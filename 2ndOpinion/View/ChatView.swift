@@ -96,7 +96,7 @@ struct ChatView: View {
     private func getDoctorsOpinion() {
         print("getDoctorsOpinion() exec")
         
-        let apiKey = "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"
+        let apiKey = "SPECIFY_ME"
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()

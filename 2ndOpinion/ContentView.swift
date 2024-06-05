@@ -17,7 +17,9 @@ struct ContentView: View {
     var body: some View {
         Group {
             if isUserProfileComplete {
-                ChatView()
+                //TODO: remove login screen later just debug purpose
+                LoginView()
+//                ChatView()
             } else {
                 UserProfileView(onProfileComplete: {
                     isUserProfileComplete = true

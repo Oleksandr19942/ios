@@ -8,9 +8,49 @@
 import Foundation
 
 struct LLAMA {
-    let url = "https://oleg.com/v1/chat/completions"
+    typealias Handler = (Result<String?, Error>) -> Void
     
+    public func completions(with reqContent: String, command prompCommand: String, completionHandler: @escaping Handler) {
+        if reqContent.isEmpty {
+            return completionHandler(.success(nil))
+        }
         
+        let url = "https://b803-5-58-224-68.ngrok-free.app/api/generate"
+        
+        let parameters: [String: Any] = [
+            "messages": [
+                [
+                    "role": "system",
+                    "content": prompCommand
+                ],
+                [
+                    "role": "user",
+                    "content": reqContent,
+                ]
+            ],
+            "model": "llama3",
+        ]
+        
+        let headers = [
+            "Content-Type": "application/json",
+        ]
+        
+        Task {
+            do {
+                let response = try await HTTP.POST(to: url, with: parameters, headers: headers)
+                
+                if let choices = response["choices"] as? [[String: Any]],
+                   let choice = choices.first,
+                   let message = choice["message"] as? [String: Any],
+                   let resContent = message["content"] as? String {
+                    
+                    completionHandler(.success(resContent))
+                }
+            } catch {
+                completionHandler(.failure(error))
+            }
+        }
+    }
 }
 
 extension LLAMA {
@@ -19,7 +59,33 @@ extension LLAMA {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping () -> Void) -> Void {}
+    public func getDoctorsOpinion(_ user: User, onFinish: @escaping () -> Void) -> Void {
+        let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
+        let command = """
+        1. Age group \(user.ageGroup!) years
+        2. Gender \(user.gender!)
+        """
+        
+        self.completions(with: with, command: command) { response in
+            switch response {
+            case .success(let value):
+                if let value = value {
+                    let jsonData = value.data(using: .utf8)!
+                    let decoder = JSONDecoder()
+    
+                    do {
+                        print(decoder)
+                    } catch {
+                        print("Failed to decode JSON: \(error)")
+                    }
+                }
+            case .failure(let error):
+                print(error)
+            }
+            
+            onFinish()
+        }
+    }
 }
 
 struct OpenAI {
@@ -61,14 +127,14 @@ struct OpenAI {
         
         Task {
             do {
-                let response = try await HTTP.POST(to: url, with: parameters, headers: headers)
+                let responseResult = try await HTTP.POST(to: url, with: parameters, headers: headers)
+                let data = try JSONSerialization.data(withJSONObject: responseResult, options: [])
+                let response = try JSONDecoder().decode(OpenAIResponse.self, from: data)
                 
-                if let choices = response["choices"] as? [[String: Any]],
-                   let choice = choices.first,
-                   let message = choice["message"] as? [String: Any],
-                   let resContent = message["content"] as? String {
-                    
-                    completionHandler(.success(resContent))
+                if let choices = response.choices.first {
+                    let content = choices.message.content
+                    print(content)
+                    completionHandler(.success(content))
                 }
             } catch {
                 completionHandler(.failure(error))
@@ -83,7 +149,7 @@ extension OpenAI {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping () -> Void) -> Void {
+    public func getDoctorsOpinion(_ user: User, onFinish: @escaping (String) -> Void) -> Void {
         let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
         let command = """
         1. Age group \(user.ageGroup!) years
@@ -94,20 +160,11 @@ extension OpenAI {
             switch response {
             case .success(let value):
                 if let value = value {
-                    let jsonData = value.data(using: .utf8)!
-                    let decoder = JSONDecoder()
-    
-                    do {
-                        print(decoder)
-                    } catch {
-                        print("Failed to decode JSON: \(error)")
-                    }
+                    onFinish(value)
                 }
             case .failure(let error):
                 print(error)
             }
-            
-            onFinish()
         }
     }
 }

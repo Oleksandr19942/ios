@@ -13,9 +13,11 @@ struct ChatView: View {
     @Query private var users: [User]
     
     @State private var isOpenAILoading = false
+    @State private var isLLAMALoading = false
+    @State private var shouldUseOpenAi = true
     
     @State private var messageText: String = ""
-    @State private var messages: [String] = []
+    @State private var messages: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
     
@@ -60,26 +62,37 @@ struct ChatView: View {
     func ChatInterface() -> some View {
         VStack {
             ScrollView {
-                VStack(alignment: .leading) {
+                VStack {
                     ForEach(messages, id: \.self) { message in
-                        Text(message)
-                            .padding()
-                            .background(Color.blue.opacity(0.1))
-                            .cornerRadius(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 2)
+                        HStack {
+                            if message.isUser {
+                                Spacer()
+                                Text(message.text)
+                                    .padding()
+                                    .background(Color.blue.opacity(0.1))
+                                    .cornerRadius(10)
+                                    .padding(.vertical, 2)
+                            } else {
+                                Text(message.text)
+                                    .padding()
+                                    .background(Color.green.opacity(0.1))
+                                    .cornerRadius(10)
+                                    .padding(.vertical, 2)
+                                Spacer()
+                            }
+                        }
                     }
                 }
+                .padding()
             }
-            .padding()
             
             HStack {
                 TextField("Type a message", text: $messageText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
                 
-                Button{
-                    getDoctorsOpinion()
+                Button {
+                    shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
                 } label: {
                     Image(systemName: "paperplane.fill")
                         .resizable()
@@ -89,25 +102,40 @@ struct ChatView: View {
                 }
                 .padding(.horizontal)
             }
-            .padding(.bottom)
+            .padding(.bottom, 16)
         }
     }
     
     private func getDoctorsOpinion() {
-        print("getDoctorsOpinion() exec")
+        print("getDoctorsOggpinion() exec")
         
-        let apiKey = "SPECIFY_ME"
+        let apiKey = ""
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
         let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
-        
-        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) {
+        let message = ChatMessage(text: messageText, isUser: true)
+        messages.append(message)
+        messageText = ""
+        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
             isOpenAILoading.toggle()
-            guard !messageText.isEmpty else { return }
-            messages.append(messageText)
+            guard !result.isEmpty else { return }
+            let responseMessage = ChatMessage(text: result, isUser: false)
+            messages.append(responseMessage)
             messageText = ""
         }
+    }
+    
+    private func getDoctorsOpinionByLLAMA() {
+        isLLAMALoading.toggle()
+        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
+        
+//        LLAMA().getDoctorsOpinion(user) {
+//            isLLAMALoading.toggle()
+//            guard !messageText.isEmpty else { return }
+//            messages.append(messageText)
+//            messageText = ""
+//        }
     }
     
     @ViewBuilder

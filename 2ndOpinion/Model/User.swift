@@ -8,6 +8,11 @@
 import Foundation
 import SwiftData
 
+struct ChatMessage: Hashable {
+    let text: String
+    let isUser: Bool
+}
+
 @Model
 class User: Identifiable, NSCopying {
     var id: UUID

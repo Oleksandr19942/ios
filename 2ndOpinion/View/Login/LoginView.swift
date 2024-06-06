@@ -10,6 +10,7 @@ import SwiftUI
 struct LoginView: View {
     @State private var emailOrUsername: String = ""
     @State private var password: String = ""
+    @State private var showTermsAndConditions = false
     
     var body: some View {
         NavigationView {
@@ -95,10 +96,14 @@ struct LoginView: View {
                 
                 Spacer()
                 
-                //TODO: Nika change this to bottom sheet style of navigation
-                NavigationLink(destination: TermsConditionView()) {
+                Button(action: {
+                    showTermsAndConditions = true
+                }) {
                     Text("Terms and Conditions")
                         .foregroundColor(.blue)
+                }
+                .sheet(isPresented: $showTermsAndConditions) {
+                    TermsConditionView()
                 }
                 .padding(.bottom, 20)
             }

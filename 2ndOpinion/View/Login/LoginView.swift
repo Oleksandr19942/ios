@@ -6,11 +6,21 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct LoginView: View {
+    @Environment(\.modelContext) private var viewContext
+    @Query private var users: [User]
+    
     @State private var emailOrUsername: String = ""
     @State private var password: String = ""
     @State private var showTermsAndConditions = false
+    @State private var navigateToChat = false
+    
+    var isPossibleLogIn: Bool {
+        return users.contains(where: { user in (user.firstName == emailOrUsername || user.email == emailOrUsername)
+            && user.password == password })
+    }
     
     var body: some View {
         NavigationView {
@@ -34,7 +44,8 @@ struct LoginView: View {
                 .padding(.bottom, 30)
                 
                 Button(action: {
-                    // TODO: Handle login action
+                    guard isPossibleLogIn else { return }
+                    navigateToChat = true
                     print("Login button tapped")
                     
                 }) {
@@ -44,6 +55,9 @@ struct LoginView: View {
                         .frame(maxWidth: .infinity)
                         .background(Color.blue)
                         .cornerRadius(10)
+                }
+                .fullScreenCover(isPresented: $navigateToChat) {
+                    ChatView()
                 }
                 .padding(.horizontal)
                 

@@ -24,6 +24,7 @@ struct RegisterView: View {
     @State private var showError = false
     @State private var isPasswordsEqual = true
     @State private var isEmailValid = true
+    @State private var navigateToChat = false
     
     let ageGroups = ["18-20", "20-25", "25-30", "30-35", "35-40", "40-45", "45-50", "50-55", "55-60", "60-65", "65-70"]
     let genders = ["Man", "Woman", "Prefer not to specify"]
@@ -157,6 +158,9 @@ struct RegisterView: View {
                     .background(Color.blue)
                     .cornerRadius(10)
             }
+            .fullScreenCover(isPresented: $navigateToChat) {
+                ChatView()
+            }
             .padding()
         }
     }
@@ -187,15 +191,25 @@ struct RegisterView: View {
         checkEmail()
         checkPasswords()
         
-        let user = User(firstName: firstName, lastName: lastName, gender: gender, ageGroup: ageGroup)
+        let user = User(
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            password: password,
+            gender: gender,
+            ageGroup: ageGroup
+        )
         
         viewContext.insert(user)
         
         do {
+            guard !showError && isPasswordsEqual && isEmailValid else { return }
             try viewContext.save()
+            navigateToChat = true
             //TODO: add proper logic to redirect to application after user has been created if user exists redirect to login page to login with existing email
         } catch {
-            // Handle the error
+            navigateToChat = false
+            fatalError("Could not open chat page: \(error)")
         }
     }
 }

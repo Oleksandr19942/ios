@@ -18,26 +18,48 @@ class User: Identifiable, NSCopying {
     var id: UUID
     var firstName: String
     var lastName: String
+    var email: String?
+    var password: String
     var ageGroup: String? // TODO: sasha: make enum later
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
-    init(id:UUID = UUID(), firstName: String, lastName: String, gender: String? = "Unspecified", ageGroup: String? = "30-35") {
+    init(
+        id:UUID = UUID(),
+         firstName: String,
+         lastName: String,
+         email: String? = "",
+         password: String,
+         gender: String? = "Unspecified",
+         ageGroup: String? = "30-35"
+    ) {
         self.id=id
         self.firstName = firstName
         self.lastName = lastName
+        self.email = email
+        self.password = password
         self.gender = gender;
         self.ageGroup = ageGroup;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
-        User(id: self.id, firstName: self.firstName, lastName: self.lastName, gender: self.gender, ageGroup: self.ageGroup)
+        User(
+            id: self.id,
+            firstName: self.firstName,
+            lastName: self.lastName,
+            email: self.email,
+            password: self.password,
+            gender: self.gender,
+            ageGroup: self.ageGroup
+        )
     }
     
     func update(_ updates: User) -> Void {
         self.firstName = updates.firstName
         self.lastName = updates.lastName
+        self.email = updates.email
+        self.password = updates.password
         self.ageGroup = updates.ageGroup
         self.gender = updates.gender
     }

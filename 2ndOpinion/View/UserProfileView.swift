@@ -12,6 +12,8 @@ struct UserProfileView: View {
     @Environment(\.modelContext) private var viewContext
     @State private var firstName: String = ""
     @State private var lastName: String = ""
+    @State private var email: String = ""
+    @State private var password: String = ""
     @State private var ageGroup: String = "30-35"
     @State private var gender: String = "Unspecified"
     @State private var showAgeGroupPicker = false
@@ -112,7 +114,14 @@ struct UserProfileView: View {
             return
         }
         
-        let user = User(firstName: firstName, lastName: lastName, gender: gender, ageGroup: ageGroup)
+        let user = User(
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            password: password,
+            gender: gender,
+            ageGroup: ageGroup
+        )
         
         viewContext.insert(user)
         

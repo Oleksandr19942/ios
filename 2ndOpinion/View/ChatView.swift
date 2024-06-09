@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct ChatView: View {
-    
+    @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
     
     @State private var isOpenAILoading = false
@@ -20,6 +20,8 @@ struct ChatView: View {
     @State private var messages: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
+    @State private var openLogIn = false
+    
     
     var body: some View {
         AnimatedSideBar(
@@ -49,9 +51,13 @@ struct ChatView: View {
                             })
                         }
                     }
+            }.fullScreenCover(isPresented: $openLogIn) {
+                LoginView()
             }
         } menuView: { safeArea in
-            SideBarMenuView(safeArea, user: self.users.first!)
+            if let user = self.users.first {
+                SideBarMenuView(safeArea, user: user)
+            }
         } background: {
             Rectangle()
                 .fill(.secondary)
@@ -113,7 +119,7 @@ struct ChatView: View {
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
-        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
+        let user = User(firstName: "Sasha", lastName: "M", password: "123", ageGroup: "30-35")
         let message = ChatMessage(text: messageText, isUser: true)
         messages.append(message)
         messageText = ""
@@ -127,8 +133,8 @@ struct ChatView: View {
     }
     
     private func getDoctorsOpinionByLLAMA() {
-        isLLAMALoading.toggle()
-        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
+//        isLLAMALoading.toggle()
+//        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
         
 //        LLAMA().getDoctorsOpinion(user) {
 //            isLLAMALoading.toggle()
@@ -152,13 +158,31 @@ struct ChatView: View {
                 Text("\(user.firstName) \(user.lastName)")
             }
             Text("Placeholder")
-            Text("Logout")
+            Button("Logout") {
+                logOut()
+            }
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 20)
         .padding(.top, safeArea.top)
         .padding(.bottom, safeArea.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    
+    private func logOut() {
+        let fetchDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        do {
+            let users = try viewContext.fetch(fetchDescriptor)
+            users.forEach { user in
+                viewContext.delete(user)
+            }
+            try viewContext.save()
+            openLogIn = true
+            print("User has been logged out")
+        } catch {
+            fatalError("Faild to logout: \(error)")
+        }
+
     }
 }
 

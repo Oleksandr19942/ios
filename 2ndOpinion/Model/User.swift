@@ -24,6 +24,9 @@ class User: Identifiable, NSCopying {
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
+    @Relationship(deleteRule: .cascade)
+    var appleHealth: AppleHealth?
+    
     init(
         id:UUID = UUID(),
          firstName: String,
@@ -57,5 +60,10 @@ class User: Identifiable, NSCopying {
         self.email = updates.email
         self.ageGroup = updates.ageGroup
         self.gender = updates.gender
+    }
+    
+    func addAppleHealth(data: String) -> Void {
+        var appleHealth = AppleHealth(userId: self.id, data: data)
+        self.appleHealth? = appleHealth
     }
 }

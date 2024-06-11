@@ -13,7 +13,6 @@ struct UserProfileView: View {
     @State private var firstName: String = ""
     @State private var lastName: String = ""
     @State private var email: String = ""
-    @State private var password: String = ""
     @State private var ageGroup: String = "30-35"
     @State private var gender: String = "Unspecified"
     @State private var showAgeGroupPicker = false
@@ -118,7 +117,6 @@ struct UserProfileView: View {
             firstName: firstName,
             lastName: lastName,
             email: email,
-            password: password,
             gender: gender,
             ageGroup: ageGroup
         )

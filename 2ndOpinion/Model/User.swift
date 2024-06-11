@@ -19,7 +19,6 @@ class User: Identifiable, NSCopying {
     var firstName: String
     var lastName: String
     var email: String?
-    var password: String
     var ageGroup: String? // TODO: sasha: make enum later
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
@@ -30,7 +29,6 @@ class User: Identifiable, NSCopying {
          firstName: String,
          lastName: String,
          email: String? = "",
-         password: String,
          gender: String? = "Unspecified",
          ageGroup: String? = "30-35"
     ) {
@@ -38,7 +36,6 @@ class User: Identifiable, NSCopying {
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
-        self.password = password
         self.gender = gender;
         self.ageGroup = ageGroup;
     }
@@ -49,7 +46,6 @@ class User: Identifiable, NSCopying {
             firstName: self.firstName,
             lastName: self.lastName,
             email: self.email,
-            password: self.password,
             gender: self.gender,
             ageGroup: self.ageGroup
         )
@@ -59,7 +55,6 @@ class User: Identifiable, NSCopying {
         self.firstName = updates.firstName
         self.lastName = updates.lastName
         self.email = updates.email
-        self.password = updates.password
         self.ageGroup = updates.ageGroup
         self.gender = updates.gender
     }

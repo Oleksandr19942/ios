@@ -10,6 +10,8 @@ import SwiftData
 
 @main
 struct _ndOpinionApp: App {
+//    @StateObject var healthKitManager = HealthKitManager.shared
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             User.self,
@@ -26,6 +28,9 @@ struct _ndOpinionApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onAppear {
+//                    healthKitManager.requestAuthorization()
+                }
         }
         .modelContainer(sharedModelContainer)
     }

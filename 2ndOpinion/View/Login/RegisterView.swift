@@ -9,16 +9,13 @@ import SwiftUI
 
 struct RegisterView: View {
     @Environment(\.modelContext) private var viewContext
-    
-    // TODO: extend model to work with email and password
-    @State private var email: String = ""
-    @State private var password: String = ""
-    @State private var confirmPassword: String = ""
+    @StateObject var healthKitManager = HealthKitManager.shared
     
     @State private var firstName: String = ""
     @State private var lastName: String = ""
     @State private var ageGroup: String = "30-35"
     @State private var gender: String = "Unspecified"
+    
     @State private var showAgeGroupPicker = false
     @State private var showGenderPicker = false
     @State private var showError = false
@@ -30,172 +27,132 @@ struct RegisterView: View {
     let genders = ["Man", "Woman", "Prefer not to specify"]
     
     var body: some View {
-        VStack {
-            TextField("Email", text: $email)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
+        NavigationView {
+            LinearGradient(gradient: Gradient(colors: [Color.black, Color.blue]), startPoint: .bottom, endPoint: .top)
+                .edgesIgnoringSafeArea(.vertical)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke((email.isEmpty && showError) || !isEmailValid ? Color.red : Color.clear, lineWidth: 1)
-                )
-            
-            if email.isEmpty && showError {
-                Text("Please input your email")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            } else if !isEmailValid {
-                Text("Please enter a valid email address")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            }
-            
-            TextField("Password", text: $password)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke((password.isEmpty && showError) || !isPasswordsEqual ? Color.red : Color.clear, lineWidth: 1)
-                )
-            
-            if password.isEmpty && showError {
-                Text("Please input your password")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            }
-            
-            TextField("Confirm Password", text: $confirmPassword)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke((confirmPassword.isEmpty && showError) || !isPasswordsEqual ? Color.red : Color.clear, lineWidth: 1)
-                )
-            
-            if confirmPassword.isEmpty && showError {
-                Text("Please confirm your password")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            } else if !isPasswordsEqual {
-                Text("Passwords do not match")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            }
-            
-            TextField("First Name", text: $firstName)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(firstName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
-                )
-            
-            if firstName.isEmpty && showError {
-                Text("Please input your first name")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            }
-            
-            TextField("Last Name", text: $lastName)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(lastName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
-                )
-            
-            if lastName.isEmpty && showError {
-                Text("Please input your last name")
-                    .foregroundColor(.red)
-                    .font(.caption)
-            }
-            
-            Button(action: {
-                showAgeGroupPicker = true
-            }) {
-                HStack {
-                    Text("Age Group: \(ageGroup)")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                }
-                .padding()
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(10)
-            }
-            .padding()
-            .actionSheet(isPresented: $showAgeGroupPicker) {
-                ActionSheet(title: Text("Select Age Group"), buttons: ageGroups.map { age in
-                        .default(Text(age)) {
-                            ageGroup = age
+                    VStack {
+                        TextField("First Name", text: $firstName)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .padding()
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(firstName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
+                            )
+                        
+                        if firstName.isEmpty && showError {
+                            Text("Please input your first name")
+                                .foregroundColor(.red)
+                                .font(.caption)
                         }
-                } + [.cancel()])
-            }
-            
-            Button(action: {
-                showGenderPicker = true
-            }) {
-                HStack {
-                    Text("Gender: \(gender)")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                }
-                .padding()
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(10)
-            }
-            .padding()
-            .actionSheet(isPresented: $showGenderPicker) {
-                ActionSheet(title: Text("Select Gender"), buttons: genders.map { genderOption in
-                        .default(Text(genderOption)) {
-                            gender = genderOption == "Prefer not to specify" ? "Unspecified" : genderOption
+                        
+                        TextField("Last Name", text: $lastName)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .padding()
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(lastName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
+                            )
+                        
+                        if lastName.isEmpty && showError {
+                            Text("Please input your last name")
+                                .foregroundColor(.red)
+                                .font(.caption)
                         }
-                } + [.cancel()])
-            }
-            
-            Button(action: saveUserProfile) {
-                Text("Save Profile")
-                    .foregroundColor(.white)
-                    .padding()
-                    .background(Color.blue)
-                    .cornerRadius(10)
-            }
-            .fullScreenCover(isPresented: $navigateToChat) {
-                ChatView()
-            }
-            .padding()
+                        
+                        Button(action: {
+                            showAgeGroupPicker = true
+                        }) {
+                            HStack {
+                                Text("Age Group: \(ageGroup)")
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                            }
+                            .padding()
+                            .background(Color.gray.opacity(0.2))
+                            .cornerRadius(10)
+                        }
+                        .padding()
+                        .actionSheet(isPresented: $showAgeGroupPicker) {
+                            ActionSheet(title: Text("Select Age Group"), buttons: ageGroups.map { age in
+                                    .default(Text(age)) {
+                                        ageGroup = age
+                                    }
+                            } + [.cancel()])
+                        }
+                        
+                        Button(action: {
+                            showGenderPicker = true
+                        }) {
+                            HStack {
+                                Text("Gender: \(gender)")
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                            }
+                            .padding()
+                            .background(Color.gray.opacity(0.2))
+                            .cornerRadius(10)
+                        }
+                        .padding()
+                        .actionSheet(isPresented: $showGenderPicker) {
+                            ActionSheet(title: Text("Select Gender"), buttons: genders.map { genderOption in
+                                    .default(Text(genderOption)) {
+                                        gender = genderOption == "Prefer not to specify" ? "Unspecified" : genderOption
+                                    }
+                            } + [.cancel()])
+                        }
+                        
+                        VStack {
+                            Button(action: authorizeAppleHealth) {
+                                HStack {
+                                    Image(systemName: "applelogo")
+                                    Text("Authorize AppleHealth")
+                                }
+                                .foregroundColor(.black)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.white)
+                                .cornerRadius(10)
+                            }
+                            
+                            Button(action: saveUserProfile) {
+                                HStack {
+                                    Image(systemName: "message.badge")
+                                    Text("Continue to application")
+                                }
+                                .foregroundColor(.black)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.white)
+                                .cornerRadius(10)
+                            }
+                            .fullScreenCover(isPresented: $navigateToChat) {
+                                ChatView()
+                            }
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal)
+                        
+                    }
+                )
+                .navigationTitle("Demo Account...")
         }
+        
     }
     
-    private func checkEmail() {
-        let emailFormat = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
-        let emailPredicate = NSPredicate(format:"SELF MATCHES %@", emailFormat)
-        isEmailValid = true
-        if !email.isEmpty && !emailPredicate.evaluate(with: email) {
-            isEmailValid = false
-            return
-        }
-    }
-    
-    private func checkPasswords() {
-        isPasswordsEqual = true
-        if (!password.isEmpty && !confirmPassword.isEmpty) && password != confirmPassword {
-            isPasswordsEqual = false
-            return
-        }
+    private func authorizeAppleHealth() {
+        healthKitManager.requestAuthorization()
     }
     
     private func saveUserProfile() {
-        if firstName.isEmpty || lastName.isEmpty || password.isEmpty || confirmPassword.isEmpty || email.isEmpty {
+        if firstName.isEmpty || lastName.isEmpty {
             showError = true
             return
         }
-        checkEmail()
-        checkPasswords()
         
         let user = User(
             firstName: firstName,
             lastName: lastName,
-            email: email,
-            password: password,
             gender: gender,
             ageGroup: ageGroup
         )

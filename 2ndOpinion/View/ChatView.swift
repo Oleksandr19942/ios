@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct ChatView: View {
+    @StateObject var healthKitManager = HealthKitManager.shared
+    
     @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
     
@@ -119,7 +121,7 @@ struct ChatView: View {
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
-        let user = User(firstName: "Sasha", lastName: "M", password: "123", ageGroup: "30-35")
+        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
         let message = ChatMessage(text: messageText, isUser: true)
         messages.append(message)
         messageText = ""
@@ -157,7 +159,9 @@ struct ChatView: View {
             if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
                 Text("\(user.firstName) \(user.lastName)")
             }
-            Text("Placeholder")
+            Text("HealthKit Data")
+            Text("Today's steps \(healthKitManager.stepCountToday)")
+            Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
             Button("Logout") {
                 logOut()
             }

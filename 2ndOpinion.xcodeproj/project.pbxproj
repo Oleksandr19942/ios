@@ -22,6 +22,7 @@
 		8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA867C2C10D659009A1D0B /* LoginView.swift */; };
 		8FBA867F2C10D672009A1D0B /* RegisterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA867E2C10D672009A1D0B /* RegisterView.swift */; };
 		8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86802C10D688009A1D0B /* TermsConditionView.swift */; };
+		8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 /* End PBXBuildFile section */
 
@@ -42,6 +43,8 @@
 		8FBA867C2C10D659009A1D0B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		8FBA867E2C10D672009A1D0B /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
 		8FBA86802C10D688009A1D0B /* TermsConditionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsConditionView.swift; sourceTree = "<group>"; };
+		8FBA86822C1641CE009A1D0B /* 2ndOpinion.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = 2ndOpinion.entitlements; sourceTree = "<group>"; };
+		8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -75,6 +78,8 @@
 		8FBA86572C0B5C39009A1D0B /* 2ndOpinion */ = {
 			isa = PBXGroup;
 			children = (
+				8FBA86832C1642A7009A1D0B /* Provider */,
+				8FBA86822C1641CE009A1D0B /* 2ndOpinion.entitlements */,
 				8FBA86752C0B9F37009A1D0B /* Preview */,
 				8FBA86702C0B9BB7009A1D0B /* View */,
 				8FBA866D2C0B5FA6009A1D0B /* Model */,
@@ -149,6 +154,22 @@
 				8FBA867E2C10D672009A1D0B /* RegisterView.swift */,
 			);
 			path = Login;
+			sourceTree = "<group>";
+		};
+		8FBA86832C1642A7009A1D0B /* Provider */ = {
+			isa = PBXGroup;
+			children = (
+				8FBA86842C1642B8009A1D0B /* HealthKit */,
+			);
+			path = Provider;
+			sourceTree = "<group>";
+		};
+		8FBA86842C1642B8009A1D0B /* HealthKit */ = {
+			isa = PBXGroup;
+			children = (
+				8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */,
+			);
+			path = HealthKit;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -229,6 +250,7 @@
 				8FBA866F2C0B5FB6009A1D0B /* User.swift in Sources */,
 				962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
+				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
 				8FBA866A2C0B5E3E009A1D0B /* HTTP.swift in Sources */,
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
@@ -365,12 +387,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BZ5V58PYQ5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -395,12 +420,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BZ5V58PYQ5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

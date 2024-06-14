@@ -24,6 +24,8 @@
 		8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86802C10D688009A1D0B /* TermsConditionView.swift */; };
 		8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */; };
 		8FBA86882C189F66009A1D0B /* AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86872C189F66009A1D0B /* AppleHealth.swift */; };
+		8FBA868A2C1CAF83009A1D0B /* Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86892C1CAF83009A1D0B /* Chat.swift */; };
+		8FBA868C2C1CB835009A1D0B /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA868B2C1CB835009A1D0B /* ChatMessage.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +49,8 @@
 		8FBA86822C1641CE009A1D0B /* 2ndOpinion.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = 2ndOpinion.entitlements; sourceTree = "<group>"; };
 		8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
 		8FBA86872C189F66009A1D0B /* AppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealth.swift; sourceTree = "<group>"; };
+		8FBA86892C1CAF83009A1D0B /* Chat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chat.swift; sourceTree = "<group>"; };
+		8FBA868B2C1CB835009A1D0B /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -118,6 +122,8 @@
 			children = (
 				8FBA866E2C0B5FB6009A1D0B /* User.swift */,
 				8FBA86872C189F66009A1D0B /* AppleHealth.swift */,
+				8FBA86892C1CAF83009A1D0B /* Chat.swift */,
+				8FBA868B2C1CB835009A1D0B /* ChatMessage.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -247,6 +253,8 @@
 			files = (
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
+				8FBA868A2C1CAF83009A1D0B /* Chat.swift in Sources */,
+				8FBA868C2C1CB835009A1D0B /* ChatMessage.swift in Sources */,
 				8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */,
 				8FBA867F2C10D672009A1D0B /* RegisterView.swift in Sources */,
 				8FBA86882C189F66009A1D0B /* AppleHealth.swift in Sources */,

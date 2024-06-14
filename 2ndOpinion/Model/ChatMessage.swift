@@ -1,0 +1,32 @@
+//
+//  Message.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Matviishyn on 14.06.2024.
+//
+
+import Foundation
+import SwiftData
+
+//struct ChatMessage: Hashable {
+//    let text: String
+//    let isUser: Bool
+//}
+
+@Model
+class ChatMessage: Identifiable {
+    var id: UUID = UUID()
+    @Relationship(inverse: \Chat.messages)
+    var chatId: UUID?
+    var content: String?
+    var text: String
+    var isUser: Bool
+    var createdAt: Int = Int(Date().timeIntervalSince1970)
+    
+    //TODO: add proper data fields
+    init(chatId: UUID?, text: String, isUser: Bool) {
+        self.chatId = chatId
+        self.text = text
+        self.isUser = isUser
+    }
+}

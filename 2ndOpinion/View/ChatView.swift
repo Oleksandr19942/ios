@@ -18,6 +18,7 @@ struct ChatView: View {
     @State private var isLLAMALoading = false
     @State private var shouldUseOpenAi = true
     
+    //TODO: fix it to query properly
     @State private var messageText: String = ""
     @State private var messages: [ChatMessage] = []
     
@@ -35,6 +36,12 @@ struct ChatView: View {
         ) { safeArea in
             NavigationStack {
                 ChatInterface()
+                    .onAppear() {
+                        if let user = self.users.first {
+                            messages = user.chats?.first?.messages ?? []
+                        }
+                    }
+                    .foregroundColor(.black)
                     .navigationTitle("ChatName")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -117,33 +124,36 @@ struct ChatView: View {
     private func getDoctorsOpinion() {
         print("getDoctorsOggpinion() exec")
         
-        let apiKey = "SpeficyME"
+        let apiKey = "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"
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
         let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
-        let message = ChatMessage(text: messageText, isUser: true)
+        //TODO: fix ChatMessage save functionality to persistant storage
+        let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
+//        user.chats?.first?.addMessage(message: message)
         messageText = ""
         OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
             isOpenAILoading.toggle()
             guard !result.isEmpty else { return }
-            let responseMessage = ChatMessage(text: result, isUser: false)
+            let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: result, isUser: false)
             messages.append(responseMessage)
+//            user.chats?.first?.addMessage(message: message)
             messageText = ""
         }
     }
     
     private func getDoctorsOpinionByLLAMA() {
-//        isLLAMALoading.toggle()
-//        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
+        //        isLLAMALoading.toggle()
+        //        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
         
-//        LLAMA().getDoctorsOpinion(user) {
-//            isLLAMALoading.toggle()
-//            guard !messageText.isEmpty else { return }
-//            messages.append(messageText)
-//            messageText = ""
-//        }
+        //        LLAMA().getDoctorsOpinion(user) {
+        //            isLLAMALoading.toggle()
+        //            guard !messageText.isEmpty else { return }
+        //            messages.append(messageText)
+        //            messageText = ""
+        //        }
     }
     
     @ViewBuilder
@@ -162,6 +172,9 @@ struct ChatView: View {
             Text("HealthKit Data")
             Text("Today's steps \(healthKitManager.stepCountToday)")
             Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
+            Text("Height \(healthKitManager.height)")
+            Text("Weight \(healthKitManager.weight)")
+            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
             Button("Logout") {
                 logOut()
             }
@@ -186,7 +199,7 @@ struct ChatView: View {
         } catch {
             fatalError("Faild to logout: \(error)")
         }
-
+        
     }
 }
 

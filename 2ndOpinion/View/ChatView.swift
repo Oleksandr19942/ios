@@ -117,18 +117,19 @@ struct ChatView: View {
     private func getDoctorsOpinion() {
         print("getDoctorsOggpinion() exec")
         
-        let apiKey = "SpeficyME"
+        let apiKey = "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"
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
         let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
-        let message = ChatMessage(text: messageText, isUser: true)
+        //TODO: fix ChatMessage
+        let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         messageText = ""
         OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
             isOpenAILoading.toggle()
             guard !result.isEmpty else { return }
-            let responseMessage = ChatMessage(text: result, isUser: false)
+            let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: result, isUser: false)
             messages.append(responseMessage)
             messageText = ""
         }
@@ -162,6 +163,9 @@ struct ChatView: View {
             Text("HealthKit Data")
             Text("Today's steps \(healthKitManager.stepCountToday)")
             Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
+            Text("Height \(healthKitManager.height)")
+            Text("Weight \(healthKitManager.weight)")
+            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
             Button("Logout") {
                 logOut()
             }

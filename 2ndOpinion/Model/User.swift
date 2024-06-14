@@ -8,11 +8,6 @@
 import Foundation
 import SwiftData
 
-struct ChatMessage: Hashable {
-    let text: String
-    let isUser: Bool
-}
-
 @Model
 class User: Identifiable, NSCopying {
     var id: UUID
@@ -23,6 +18,9 @@ class User: Identifiable, NSCopying {
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
+    
+    @Relationship(deleteRule: .cascade)
+    var chats: [Chat]?
     
     @Relationship(deleteRule: .cascade)
     var appleHealth: AppleHealth?
@@ -65,5 +63,10 @@ class User: Identifiable, NSCopying {
     func addAppleHealth(data: String) -> Void {
         var appleHealth = AppleHealth(userId: self.id, data: data)
         self.appleHealth? = appleHealth
+    }
+    
+    func addChat(message: String) -> Void {
+        var chat = Chat(userId: self.id, topic: "Main")
+        self.chats?.append(chat)
     }
 }

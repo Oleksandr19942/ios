@@ -23,4 +23,9 @@ class Chat: Identifiable {
         self.userId = userId
         self.topic = topic
     }
+    
+    func addMessage(message: ChatMessage) -> Void {
+        var message = ChatMessage(chatId: self.id, text: message.text, isUser: message.isUser)
+        self.messages?.append(message)
+    }
 }

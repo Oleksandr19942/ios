@@ -33,6 +33,19 @@
 		8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86972C203416009A1D0B /* AppleAuthManager.swift */; };
 		8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86992C203424009A1D0B /* AWSAuthManager.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
+		966BE1712C20650700799F28 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1702C20650700799F28 /* AWSAPIPlugin */; };
+		966BE1732C20650700799F28 /* AWSCloudWatchLoggingPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1722C20650700799F28 /* AWSCloudWatchLoggingPlugin */; };
+		966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1742C20650700799F28 /* AWSCognitoAuthPlugin */; };
+		966BE1772C20650700799F28 /* AWSDataStorePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1762C20650700799F28 /* AWSDataStorePlugin */; };
+		966BE1792C20650700799F28 /* AWSLocationGeoPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1782C20650700799F28 /* AWSLocationGeoPlugin */; };
+		966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE17A2C20650700799F28 /* AWSPinpointAnalyticsPlugin */; };
+		966BE17D2C20650700799F28 /* AWSPinpointPushNotificationsPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE17C2C20650700799F28 /* AWSPinpointPushNotificationsPlugin */; };
+		966BE17F2C20650700799F28 /* AWSPluginsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE17E2C20650700799F28 /* AWSPluginsCore */; };
+		966BE1812C20650700799F28 /* AWSPredictionsPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1802C20650700799F28 /* AWSPredictionsPlugin */; };
+		966BE1832C20650700799F28 /* AWSS3StoragePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1822C20650700799F28 /* AWSS3StoragePlugin */; };
+		966BE1852C20650700799F28 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1842C20650700799F28 /* Amplify */; };
+		966BE1872C20650700799F28 /* CoreMLPredictionsPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1862C20650700799F28 /* CoreMLPredictionsPlugin */; };
+		966BE1892C20650700799F28 /* InternalAmplifyCredentials in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1882C20650700799F28 /* InternalAmplifyCredentials */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -73,7 +86,20 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				966BE1812C20650700799F28 /* AWSPredictionsPlugin in Frameworks */,
+				966BE1792C20650700799F28 /* AWSLocationGeoPlugin in Frameworks */,
+				966BE1712C20650700799F28 /* AWSAPIPlugin in Frameworks */,
+				966BE17F2C20650700799F28 /* AWSPluginsCore in Frameworks */,
+				966BE1872C20650700799F28 /* CoreMLPredictionsPlugin in Frameworks */,
 				5DA1CD47D551588F3B710EC8 /* Pods_2ndOpinion.framework in Frameworks */,
+				966BE17D2C20650700799F28 /* AWSPinpointPushNotificationsPlugin in Frameworks */,
+				966BE1892C20650700799F28 /* InternalAmplifyCredentials in Frameworks */,
+				966BE1832C20650700799F28 /* AWSS3StoragePlugin in Frameworks */,
+				966BE1732C20650700799F28 /* AWSCloudWatchLoggingPlugin in Frameworks */,
+				966BE1772C20650700799F28 /* AWSDataStorePlugin in Frameworks */,
+				966BE1852C20650700799F28 /* Amplify in Frameworks */,
+				966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */,
+				966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -278,6 +304,21 @@
 			dependencies = (
 			);
 			name = 2ndOpinion;
+			packageProductDependencies = (
+				966BE1702C20650700799F28 /* AWSAPIPlugin */,
+				966BE1722C20650700799F28 /* AWSCloudWatchLoggingPlugin */,
+				966BE1742C20650700799F28 /* AWSCognitoAuthPlugin */,
+				966BE1762C20650700799F28 /* AWSDataStorePlugin */,
+				966BE1782C20650700799F28 /* AWSLocationGeoPlugin */,
+				966BE17A2C20650700799F28 /* AWSPinpointAnalyticsPlugin */,
+				966BE17C2C20650700799F28 /* AWSPinpointPushNotificationsPlugin */,
+				966BE17E2C20650700799F28 /* AWSPluginsCore */,
+				966BE1802C20650700799F28 /* AWSPredictionsPlugin */,
+				966BE1822C20650700799F28 /* AWSS3StoragePlugin */,
+				966BE1842C20650700799F28 /* Amplify */,
+				966BE1862C20650700799F28 /* CoreMLPredictionsPlugin */,
+				966BE1882C20650700799F28 /* InternalAmplifyCredentials */,
+			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
 			productType = "com.apple.product-type.application";
@@ -306,6 +347,9 @@
 				Base,
 			);
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
+			packageReferences = (
+				966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */,
+			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -612,6 +656,85 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.35.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		966BE1702C20650700799F28 /* AWSAPIPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSAPIPlugin;
+		};
+		966BE1722C20650700799F28 /* AWSCloudWatchLoggingPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSCloudWatchLoggingPlugin;
+		};
+		966BE1742C20650700799F28 /* AWSCognitoAuthPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSCognitoAuthPlugin;
+		};
+		966BE1762C20650700799F28 /* AWSDataStorePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSDataStorePlugin;
+		};
+		966BE1782C20650700799F28 /* AWSLocationGeoPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSLocationGeoPlugin;
+		};
+		966BE17A2C20650700799F28 /* AWSPinpointAnalyticsPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPinpointAnalyticsPlugin;
+		};
+		966BE17C2C20650700799F28 /* AWSPinpointPushNotificationsPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPinpointPushNotificationsPlugin;
+		};
+		966BE17E2C20650700799F28 /* AWSPluginsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPluginsCore;
+		};
+		966BE1802C20650700799F28 /* AWSPredictionsPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPredictionsPlugin;
+		};
+		966BE1822C20650700799F28 /* AWSS3StoragePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSS3StoragePlugin;
+		};
+		966BE1842C20650700799F28 /* Amplify */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = Amplify;
+		};
+		966BE1862C20650700799F28 /* CoreMLPredictionsPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = CoreMLPredictionsPlugin;
+		};
+		966BE1882C20650700799F28 /* InternalAmplifyCredentials */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = InternalAmplifyCredentials;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8FBA864D2C0B5C39009A1D0B /* Project object */;
 }

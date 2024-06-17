@@ -11,6 +11,12 @@ import SwiftData
 @main
 struct _ndOpinionApp: App {
 //    @StateObject var healthKitManager = HealthKitManager.shared
+    var awsInitializer = AWSInitializer.shared
+    
+    init() {
+        awsInitializer.configureAmplfy()
+        awsInitializer.initializeAWSMobileClient()
+    }
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([

@@ -46,6 +46,9 @@
 		966BE1852C20650700799F28 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1842C20650700799F28 /* Amplify */; };
 		966BE1872C20650700799F28 /* CoreMLPredictionsPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1862C20650700799F28 /* CoreMLPredictionsPlugin */; };
 		966BE1892C20650700799F28 /* InternalAmplifyCredentials in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1882C20650700799F28 /* InternalAmplifyCredentials */; };
+		966BE18D2C207B4300799F28 /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18A2C207B4200799F28 /* amplify_outputs.json */; };
+		966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18B2C207B4200799F28 /* amplifyconfiguration.json */; };
+		966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18C2C207B4300799F28 /* awsconfiguration.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -78,6 +81,9 @@
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
+		966BE18A2C207B4200799F28 /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
+		966BE18B2C207B4200799F28 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplifyconfiguration.json; path = ../../../../Downloads/amplifyconfiguration.json; sourceTree = "<group>"; };
+		966BE18C2C207B4300799F28 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = awsconfiguration.json; path = ../../../../Downloads/awsconfiguration.json; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -136,6 +142,9 @@
 		8FBA86572C0B5C39009A1D0B /* 2ndOpinion */ = {
 			isa = PBXGroup;
 			children = (
+				966BE18A2C207B4200799F28 /* amplify_outputs.json */,
+				966BE18B2C207B4200799F28 /* amplifyconfiguration.json */,
+				966BE18C2C207B4300799F28 /* awsconfiguration.json */,
 				8FBA86832C1642A7009A1D0B /* Provider */,
 				8FBA86822C1641CE009A1D0B /* 2ndOpinion.entitlements */,
 				8FBA86752C0B9F37009A1D0B /* Preview */,
@@ -364,8 +373,11 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */,
+				966BE18D2C207B4300799F28 /* amplify_outputs.json in Resources */,
 				8FBA86622C0B5C3C009A1D0B /* Preview Assets.xcassets in Resources */,
 				8FBA865F2C0B5C3C009A1D0B /* Assets.xcassets in Resources */,
+				966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

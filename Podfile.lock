@@ -1,0 +1,73 @@
+PODS:
+  - AppAuth (1.7.5):
+    - AppAuth/Core (= 1.7.5)
+    - AppAuth/ExternalUserAgent (= 1.7.5)
+  - AppAuth/Core (1.7.5)
+  - AppAuth/ExternalUserAgent (1.7.5):
+    - AppAuth/Core
+  - AWSAuthCore (2.12.7):
+    - AWSCore (= 2.12.7)
+  - AWSAuthUI (2.12.7):
+    - AWSAuthCore (= 2.12.7)
+    - AWSCore (= 2.12.7)
+  - AWSCognitoIdentityProvider (2.12.7):
+    - AWSCognitoIdentityProviderASF (= 1.0.1)
+    - AWSCore (= 2.12.7)
+  - AWSCognitoIdentityProviderASF (1.0.1)
+  - AWSCore (2.12.7)
+  - AWSGoogleSignIn (2.12.7):
+    - AWSAuthCore (= 2.12.7)
+  - AWSMobileClient (2.12.7):
+    - AWSAuthCore (= 2.12.7)
+    - AWSCognitoIdentityProvider (= 2.12.7)
+  - AWSUserPoolsSignIn (2.12.7):
+    - AWSAuthCore (= 2.12.7)
+    - AWSCognitoIdentityProvider (= 2.12.7)
+  - GoogleSignIn (7.1.0):
+    - AppAuth (< 2.0, >= 1.7.3)
+    - GTMAppAuth (< 5.0, >= 4.1.1)
+    - GTMSessionFetcher/Core (~> 3.3)
+  - GTMAppAuth (4.1.1):
+    - AppAuth/Core (~> 1.7)
+    - GTMSessionFetcher/Core (< 4.0, >= 3.3)
+  - GTMSessionFetcher/Core (3.4.1)
+
+DEPENDENCIES:
+  - AWSAuthUI (~> 2.12.1)
+  - AWSGoogleSignIn (~> 2.12.1)
+  - AWSMobileClient (~> 2.12.1)
+  - AWSUserPoolsSignIn (~> 2.12.1)
+  - GoogleSignIn
+
+SPEC REPOS:
+  trunk:
+    - AppAuth
+    - AWSAuthCore
+    - AWSAuthUI
+    - AWSCognitoIdentityProvider
+    - AWSCognitoIdentityProviderASF
+    - AWSCore
+    - AWSGoogleSignIn
+    - AWSMobileClient
+    - AWSUserPoolsSignIn
+    - GoogleSignIn
+    - GTMAppAuth
+    - GTMSessionFetcher
+
+SPEC CHECKSUMS:
+  AppAuth: 501c04eda8a8d11f179dbe8637b7a91bb7e5d2fa
+  AWSAuthCore: 288cb737a35ff031fbf42edaa8d0062328791d4e
+  AWSAuthUI: 464fbab1841f8878e6370ec76581f9bea67e6252
+  AWSCognitoIdentityProvider: 4998bdbfbafe5038dae0237a598580e102e7b6b5
+  AWSCognitoIdentityProviderASF: f94f1a502e72ef3d0a1de93e10bf7a79c8698118
+  AWSCore: 2f0f88ae94a63a198274d683c7d0e18709d7090b
+  AWSGoogleSignIn: 120f561aeedac2b01c48b498b2d2f035dc09da9a
+  AWSMobileClient: bf1fb0868f9187141ca7b69220383c14878c0a29
+  AWSUserPoolsSignIn: fffc46e512e326783585e53639e58c355aae320f
+  GoogleSignIn: d4281ab6cf21542b1cfaff85c191f230b399d2db
+  GTMAppAuth: f69bd07d68cd3b766125f7e072c45d7340dea0de
+  GTMSessionFetcher: 8000756fc1c19d2e5697b90311f7832d2e33f6cd
+
+PODFILE CHECKSUM: bbb5fb4dafcd2fd7a52118e66d3c764dfd3f5718
+
+COCOAPODS: 1.13.0

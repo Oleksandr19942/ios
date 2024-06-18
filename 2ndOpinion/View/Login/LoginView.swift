@@ -50,7 +50,7 @@ struct LoginView: View {
                         
                         VStack(spacing: 20) {
                             Button(action: {
-                                // Handle login with Google
+                                SignInViewController().signInWithGoogle()
                                 print("Login with Google")
                             }) {
                                 HStack {

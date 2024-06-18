@@ -21,7 +21,7 @@
 #import "AWSCocoaLumberjack.h"
 #import "AWSCategory.h"
 
-NSString *const AWSiOSSDKVersion = @"2.12.7";
+NSString *const AWSiOSSDKVersion = @"2.36.3";
 NSString *const AWSServiceErrorDomain = @"com.amazonaws.AWSServiceErrorDomain";
 
 static NSString *const AWSServiceConfigurationUnknown = @"Unknown";
@@ -122,36 +122,45 @@ static NSString *const AWSServiceConfigurationUnknown = @"Unknown";
                    serviceType:(AWSServiceType)serviceType
            credentialsProvider:(id<AWSCredentialsProvider>)credentialsProvider
            localTestingEnabled:(BOOL)localTestingEnabled {
-    if(self = [self initWithRegion:regionType credentialsProvider:credentialsProvider]){
-        _localTestingEnabled = localTestingEnabled;
-        if(localTestingEnabled) {
-            _endpoint = [[AWSEndpoint alloc] initLocalEndpointWithRegion:regionType
-                                                                 service:serviceType
-                                                            useUnsafeURL:YES];
-        }
+    AWSEndpoint *endpoint;
+    if (localTestingEnabled) {
+        endpoint = [[AWSEndpoint alloc] initLocalEndpointWithRegion:regionType
+                                                            service:serviceType
+                                                       useUnsafeURL:YES];
     }
-    
-    return self;
+    return [self initWithRegion:regionType
+                       endpoint:endpoint
+            credentialsProvider:credentialsProvider
+            localTestingEnabled:localTestingEnabled];
 }
 
 - (instancetype)initWithRegion:(AWSRegionType)regionType
            credentialsProvider:(id<AWSCredentialsProvider>)credentialsProvider {
-    if (self = [super init]) {
-        _regionType = regionType;
-        _credentialsProvider = credentialsProvider;
-        _localTestingEnabled = NO;
-    }
-
-    return self;
+    return [self initWithRegion:regionType
+                       endpoint:nil
+            credentialsProvider:credentialsProvider
+            localTestingEnabled:NO];
 }
 
 - (instancetype)initWithRegion:(AWSRegionType)regionType
                       endpoint:(AWSEndpoint *)endpoint
-           credentialsProvider:(id<AWSCredentialsProvider>)credentialsProvider{
-    if(self = [self initWithRegion:regionType credentialsProvider:credentialsProvider]){
+           credentialsProvider:(id<AWSCredentialsProvider>)credentialsProvider {
+    return [self initWithRegion:regionType
+                       endpoint:endpoint
+            credentialsProvider:credentialsProvider
+            localTestingEnabled:NO];
+}
+
+- (instancetype)initWithRegion:(AWSRegionType)regionType
+                      endpoint:(AWSEndpoint *)endpoint
+           credentialsProvider:(id<AWSCredentialsProvider>)credentialsProvider
+           localTestingEnabled:(BOOL)localTestingEnabled {
+    if (self = [super init]) {
+        _regionType = regionType;
         _endpoint = endpoint;
+        _credentialsProvider = credentialsProvider;
+        _localTestingEnabled = localTestingEnabled;
     }
-    
     return self;
 }
 
@@ -242,20 +251,30 @@ static NSString *const AWSRegionNameEUWest1 = @"eu-west-1";
 static NSString *const AWSRegionNameEUWest2 = @"eu-west-2";
 static NSString *const AWSRegionNameEUWest3 = @"eu-west-3";
 static NSString *const AWSRegionNameEUCentral1 = @"eu-central-1";
+static NSString *const AWSRegionNameEUCentral2 = @"eu-central-2";
 static NSString *const AWSRegionNameEUNorth1 = @"eu-north-1";
 static NSString *const AWSRegionNameAPEast1 = @"ap-east-1";
 static NSString *const AWSRegionNameAPSoutheast1 = @"ap-southeast-1";
 static NSString *const AWSRegionNameAPNortheast1 = @"ap-northeast-1";
 static NSString *const AWSRegionNameAPNortheast2 = @"ap-northeast-2";
 static NSString *const AWSRegionNameAPSoutheast2 = @"ap-southeast-2";
+static NSString *const AWSRegionNameAPSoutheast3 = @"ap-southeast-3";
+static NSString *const AWSRegionNameAPSoutheast4 = @"ap-southeast-4";
 static NSString *const AWSRegionNameAPSouth1 = @"ap-south-1";
+static NSString *const AWSRegionNameAPSouth2 = @"ap-south-2";
 static NSString *const AWSRegionNameSAEast1 = @"sa-east-1";
 static NSString *const AWSRegionNameCNNorth1 = @"cn-north-1";
 static NSString *const AWSRegionNameCNNorthWest1 = @"cn-northwest-1";
 static NSString *const AWSRegionNameCACentral1 = @"ca-central-1";
+static NSString *const AWSRegionNameCAWest1 = @"ca-west-1";
 static NSString *const AWSRegionNameUSGovWest1 = @"us-gov-west-1";
 static NSString *const AWSRegionNameUSGovEast1 = @"us-gov-east-1";
+static NSString *const AWSRegionNameMECentral1 = @"me-central-1";
 static NSString *const AWSRegionNameMESouth1 = @"me-south-1";
+static NSString *const AWSRegionNameAFSouth1 = @"af-south-1";
+static NSString *const AWSRegionNameEUSouth1 = @"eu-south-1";
+static NSString *const AWSRegionNameEUSouth2 = @"eu-south-2";
+static NSString *const AWSRegionNameILCentral1 = @"il-central-1";
 
 static NSString *const AWSServiceNameAPIGateway = @"execute-api";
 static NSString *const AWSServiceNameAutoScaling = @"autoscaling";
@@ -263,39 +282,43 @@ static NSString *const AWSServiceNameCloudWatch = @"monitoring";
 static NSString *const AWSServiceNameCognitoIdentity = @"cognito-identity";
 static NSString *const AWSServiceNameCognitoIdentityProvider = @"cognito-idp";
 static NSString *const AWSServiceNameCognitoSync = @"cognito-sync";
+static NSString *const AWSServiceNameComprehend = @"comprehend";
 static NSString *const AWSServiceNameConnect = @"connect";
 static NSString *const AWSServiceNameConnectParticipant = @"connectparticipant";
 static NSString *const AWSServiceNameDynamoDB = @"dynamodb";
 static NSString *const AWSServiceNameEC2 = @"ec2";
 static NSString *const AWSServiceNameElasticLoadBalancing = @"elasticloadbalancing";
+static NSString *const AWSServiceNameFirehose = @"firehose";
 static NSString *const AWSServiceNameIoT = @"execute-api";
 static NSString *const AWSServiceNameIoTData = @"iotdata";
-static NSString *const AWSServiceNameFirehose = @"firehose";
-static NSString *const AWSServiceNameKinesis = @"kinesis";
 static NSString *const AWSServiceNameKMS = @"kms";
+static NSString *const AWSServiceNameKinesis = @"kinesis";
+static NSString *const AWSServiceNameKinesisVideo = @"kinesisvideo";
+static NSString *const AWSServiceNameKinesisVideoArchivedMedia = @"kinesisvideo";
+static NSString *const AWSServiceNameKinesisVideoSignaling = @"kinesisvideo";
+static NSString *const AWSServiceNameKinesisVideoWebRTCStorage = @"kinesisvideo";
 static NSString *const AWSServiceNameLambda = @"lambda";
 static NSString *const AWSServiceNameLexRuntime = @"runtime.lex";
 static NSString *const AWSServiceNameLogs = @"logs";
 static NSString *const AWSServiceNameMachineLearning = @"machinelearning";
 static NSString *const AWSServiceNameMobileAnalytics = @"mobileanalytics";
-static NSString *const AWSServiceNamePolly = @"polly";
 static NSString *const AWSServiceNameMobileTargeting = @"mobiletargeting";
+static NSString *const AWSServiceNamePolly = @"polly";
 static NSString *const AWSServiceNameRekognition = @"rekognition";
 static NSString *const AWSServiceNameS3 = @"s3";
 static NSString *const AWSServiceNameSES = @"email";
-static NSString *const AWSServiceNameSimpleDB = @"sdb";
 static NSString *const AWSServiceNameSNS = @"sns";
 static NSString *const AWSServiceNameSQS = @"sqs";
 static NSString *const AWSServiceNameSTS = @"sts";
+static NSString *const AWSServiceNameSageMakerRuntime = @"sagemaker";
+static NSString *const AWSServiceNameSimpleDB = @"sdb";
 static NSString *const AWSServiceNameTextract = @"textract";
 static NSString *const AWSServiceNameTranscribe = @"transcribe";
-static NSString *const AWSServiceNameTranslate = @"translate";
-static NSString *const AWSServiceNameComprehend = @"comprehend";
-static NSString *const AWSServiceNameKinesisVideo = @"kinesisvideo";
-static NSString *const AWSServiceNameKinesisVideoArchivedMedia = @"kinesisvideo";
-static NSString *const AWSServiceNameKinesisVideoSignaling = @"kinesisvideo";
-static NSString *const AWSServiceNameSageMakerRuntime = @"sagemaker";
 static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
+static NSString *const AWSServiceNameTranslate = @"translate";
+static NSString *const AWSServiceNameLocation = @"location";
+static NSString *const AWSServiceNameChimeSDKMessaging = @"chime";
+static NSString *const AWSServiceNameChimeSDKIdentity = @"chime";
 
 @interface AWSEndpoint()
 
@@ -443,22 +466,34 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
             return AWSRegionNameEUWest2;
         case AWSRegionEUCentral1:
             return AWSRegionNameEUCentral1;
+        case AWSRegionEUCentral2:
+            return AWSRegionNameEUCentral2;
+        case AWSRegionILCentral1:
+            return AWSRegionNameILCentral1;
         case AWSRegionAPSoutheast1:
             return AWSRegionNameAPSoutheast1;
         case AWSRegionAPSoutheast2:
             return AWSRegionNameAPSoutheast2;
+        case AWSRegionAPSoutheast3:
+            return AWSRegionNameAPSoutheast3;
+        case AWSRegionAPSoutheast4:
+            return AWSRegionNameAPSoutheast4;
         case AWSRegionAPNortheast1:
             return AWSRegionNameAPNortheast1;
         case AWSRegionAPNortheast2:
             return AWSRegionNameAPNortheast2;
         case AWSRegionAPSouth1:
             return AWSRegionNameAPSouth1;
+        case AWSRegionAPSouth2:
+            return AWSRegionNameAPSouth2;
         case AWSRegionSAEast1:
             return AWSRegionNameSAEast1;
         case AWSRegionCNNorth1:
             return AWSRegionNameCNNorth1;
         case AWSRegionCACentral1:
             return AWSRegionNameCACentral1;
+        case AWSRegionCAWest1:
+            return AWSRegionNameCAWest1;
         case AWSRegionUSGovWest1:
             return AWSRegionNameUSGovWest1;
         case AWSRegionCNNorthWest1:
@@ -471,8 +506,16 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
             return AWSRegionNameEUNorth1;
         case AWSRegionAPEast1:
             return AWSRegionNameAPEast1;
+        case AWSRegionMECentral1:
+            return AWSRegionNameMECentral1;
         case AWSRegionMESouth1:
             return AWSRegionNameMESouth1;
+        case AWSRegionAFSouth1:
+            return AWSRegionNameAFSouth1;
+        case AWSRegionEUSouth1:
+            return AWSRegionNameEUSouth1;
+        case AWSRegionEUSouth2:
+            return AWSRegionNameEUSouth2;
         default:
             return nil;
     }
@@ -520,6 +563,8 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
             return AWSServiceNameKinesisVideoArchivedMedia;
         case AWSServiceKinesisVideoSignaling:
             return AWSServiceNameKinesisVideoSignaling;
+        case AWSServiceKinesisVideoWebRTCStorage:
+            return AWSServiceNameKinesisVideoWebRTCStorage;
         case AWSServiceLambda:
             return AWSServiceNameLambda;
         case AWSServiceLexRuntime:
@@ -558,6 +603,12 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
             return AWSServiceNameTranscribeStreaming;
         case AWSServiceTranslate:
             return AWSServiceNameTranslate;
+        case AWSServiceLocation:
+            return AWSServiceNameLocation;
+        case AWSServiceChimeSDKMessaging:
+            return AWSServiceNameChimeSDKMessaging;
+        case AWSServiceChimeSDKIdentity:
+            return AWSServiceNameChimeSDKIdentity;
         default:
             return nil;
     }
@@ -601,32 +652,12 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
             useUnsafeURL:(BOOL)useUnsafeURL {
     NSURL *URL = nil;
 
-    NSString *separator = @".";
-    if (serviceType == AWSServiceS3
-        && (regionType == AWSRegionUSEast1
-            || regionType == AWSRegionUSWest1
-            || regionType == AWSRegionUSWest2
-            || regionType == AWSRegionEUWest1
-            || regionType == AWSRegionAPEast1
-            || regionType == AWSRegionAPSoutheast1
-            || regionType == AWSRegionAPNortheast1
-            || regionType == AWSRegionAPNortheast2
-            || regionType == AWSRegionAPSoutheast2
-            || regionType == AWSRegionAPSouth1
-            || regionType == AWSRegionSAEast1
-            || regionType == AWSRegionUSGovWest1
-            || regionType == AWSRegionMESouth1)) {
-            separator = @"-";
-        }
-
     NSString *HTTPType = @"https";
     if (useUnsafeURL) {
         HTTPType = @"http";
     }
 
-    if (serviceType == AWSServiceS3 && regionType == AWSRegionUSEast1) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://s3.amazonaws.com", HTTPType]];
-    } else if (serviceType == AWSServiceSTS) {
+    if (serviceType == AWSServiceSTS) {
         if (regionType == AWSRegionCNNorth1) {
             URL = [NSURL URLWithString:@"https://sts.cn-north-1.amazonaws.com"];
         } else if (regionType == AWSRegionUSGovWest1) {
@@ -637,19 +668,25 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
     } else if (serviceType == AWSServiceSimpleDB && regionType == AWSRegionUSEast1) {
         URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://sdb.amazonaws.com", HTTPType]];
     } else if (serviceType == AWSServiceIoT) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://iot%@%@.amazonaws.com", HTTPType, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://iot.%@.amazonaws.com", HTTPType, regionName]];
     } else if (serviceType == AWSServiceIoTData) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://data%@iot%@%@.amazonaws.com", HTTPType, separator, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://data.iot.%@.amazonaws.com", HTTPType, regionName]];
     } else if (serviceType == AWSServiceMobileTargeting) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://pinpoint%@%@.amazonaws.com", HTTPType, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://pinpoint.%@.amazonaws.com", HTTPType, regionName]];
     } else if (serviceType == AWSServiceSageMakerRuntime) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://runtime.%@%@%@.amazonaws.com", HTTPType, serviceName, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://runtime.%@.%@.amazonaws.com", HTTPType, serviceName, regionName]];
     } else if (serviceType == AWSServiceTranscribeStreaming) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://transcribestreaming%@%@.amazonaws.com", HTTPType, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://transcribestreaming.%@.amazonaws.com", HTTPType, regionName]];
     }  else if (serviceType == AWSServiceConnectParticipant) {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://participant.connect%@%@.amazonaws.com", HTTPType, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://participant.connect.%@.amazonaws.com", HTTPType, regionName]];
+    } else if (serviceType == AWSServiceLocation) {
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://geo.%@.amazonaws.com", HTTPType, regionName]];
+    } else if (serviceType == AWSServiceChimeSDKMessaging) {
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://messaging-chime.%@.amazonaws.com", HTTPType, regionName]];
+    } else if (serviceType == AWSServiceChimeSDKIdentity) {
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://identity-chime.%@.amazonaws.com", HTTPType, regionName]];
     } else {
-        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://%@%@%@.amazonaws.com", HTTPType, serviceName, separator, regionName]];
+        URL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://%@.%@.amazonaws.com", HTTPType, serviceName, regionName]];
     }
 
     //need to add ".cn" at end of URL if it is in China Region
@@ -659,6 +696,13 @@ static NSString *const AWSServiceNameTranscribeStreaming = @"transcribe";
     }
     
     return URL;
+}
+
+- (NSString *)signingName {
+    if (self.serviceType == AWSServiceLocation) {
+        return @"geo";
+    }
+    return self.serviceName;
 }
 
 @end

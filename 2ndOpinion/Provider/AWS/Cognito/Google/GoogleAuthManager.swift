@@ -13,6 +13,7 @@ import AWSGoogleSignIn
 import GoogleSignIn
 
 struct SignInViewController: UIViewControllerRepresentable {
+    
     let navController =  UINavigationController()
     
     func makeUIViewController(context: Context) -> UINavigationController {
@@ -39,7 +40,7 @@ struct SignInViewController: UIViewControllerRepresentable {
 
 extension SignInViewController {
     
-    func signInWithGoogle() {
+    func signInWithGoogle(completionHandler: @escaping (User) -> Void) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first else {
             print("Unable to find the window for presentation")
@@ -59,11 +60,16 @@ extension SignInViewController {
                         print("error \(error)")
                     } else if let tokens = tokens {
                         let claims = tokens.idToken?.claims
-                        print("username? \(claims?["username"] as? String ?? "No username")")
-                        print("cognito:username? \(claims?["cognito:username"] as? String ?? "No cognito:username")")
-                        print("email? \(claims?["email"] as? String ?? "No email")")
-                        print("name? \(claims?["name"] as? String ?? "No name")")
-                        print("picture? \(claims?["picture"] as? String ?? "No picture")")
+                        let name = claims?["name"] as? String ?? ""
+                        let email = claims?["email"] as? String ?? ""
+                        
+                        let separatedNames = name.components(separatedBy: " ")
+                        let user = User(
+                            firstName: separatedNames[0],
+                            lastName: separatedNames[1],
+                            email: email
+                        )
+                        completionHandler(user)
                     }
                 }
             }

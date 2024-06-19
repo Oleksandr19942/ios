@@ -51,7 +51,7 @@ struct LoginView: View {
                         
                         VStack(spacing: 20) {
                             Button(action: {
-                                SignInViewController().signInWithGoogle { user in
+                                GoogleAuthManager().signInWithGoogle { user in
                                     viewContext.insert(user)
                                     navigateToRegisterPage = true
                                     print("Login with Google")

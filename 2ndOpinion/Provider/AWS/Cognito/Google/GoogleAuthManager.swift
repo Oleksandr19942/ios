@@ -12,7 +12,7 @@ import Amplify
 import AWSGoogleSignIn
 import GoogleSignIn
 
-struct SignInViewController: UIViewControllerRepresentable {
+struct GoogleAuthManager: UIViewControllerRepresentable {
     
     let navController =  UINavigationController()
     
@@ -30,15 +30,15 @@ struct SignInViewController: UIViewControllerRepresentable {
     }
     
     class Coordinator: NSObject {
-        var parent: SignInViewController
+        var parent: GoogleAuthManager
         
-        init(_ signInViewController: SignInViewController) {
-            self.parent = signInViewController
+        init(_ googleAuthManager: GoogleAuthManager) {
+            self.parent = googleAuthManager
         }
     }
 }
 
-extension SignInViewController {
+extension GoogleAuthManager {
     
     func signInWithGoogle(completionHandler: @escaping (User) -> Void) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,

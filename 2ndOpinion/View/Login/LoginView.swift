@@ -51,7 +51,7 @@ struct LoginView: View {
                         
                         VStack(spacing: 20) {
                             Button(action: {
-                                GoogleAuthManager().signInWithGoogle { user in
+                                AuthManager().signInWith(.google) { user in
                                     viewContext.insert(user)
                                     navigateToRegisterPage = true
                                     print("Login with Google")
@@ -69,7 +69,11 @@ struct LoginView: View {
                             }
                             
                             Button(action: {
-                                // Handle login with Apple
+                                AuthManager().signInWith(.apple) { user in
+                                    viewContext.insert(user)
+                                    navigateToRegisterPage = true
+                                    print("Login with Apple")
+                                }
                                 print("Login with Apple")
                             }) {
                                 HStack {

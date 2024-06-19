@@ -14,6 +14,7 @@ struct LoginView: View {
     
     @State private var showTermsAndConditions = false
     @State private var navigateToChat = false
+    @State private var navigateToRegisterPage = false
     
     var body: some View {
         NavigationView {
@@ -50,8 +51,11 @@ struct LoginView: View {
                         
                         VStack(spacing: 20) {
                             Button(action: {
-                                // Handle login with Google
-                                print("Login with Google")
+                                SignInViewController().signInWithGoogle { user in
+                                    viewContext.insert(user)
+                                    navigateToRegisterPage = true
+                                    print("Login with Google")
+                                }
                             }) {
                                 HStack {
                                     Image(systemName: "globe")
@@ -78,6 +82,9 @@ struct LoginView: View {
                                 .background(Color.white)
                                 .cornerRadius(10)
                             }
+                        }
+                        .fullScreenCover(isPresented: $navigateToRegisterPage) {
+                            RegisterView()
                         }
                         .padding(.horizontal)
                         

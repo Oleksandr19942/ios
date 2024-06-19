@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RegisterView: View {
     @Environment(\.modelContext) private var viewContext
@@ -35,6 +36,7 @@ struct RegisterView: View {
                         TextField("First Name", text: $firstName)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .padding()
+                            .foregroundColor(.black)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 10)
                                     .stroke(firstName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
@@ -49,6 +51,7 @@ struct RegisterView: View {
                         TextField("Last Name", text: $lastName)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .padding()
+                            .foregroundColor(.black)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 10)
                                     .stroke(lastName.isEmpty && showError ? Color.red : Color.clear, lineWidth: 1)
@@ -135,6 +138,19 @@ struct RegisterView: View {
                         
                     }
                 )
+                .onAppear {
+                    let fetchDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+                    do {
+                        let users = try viewContext.fetch(fetchDescriptor)
+                        let user = users.first
+                        guard let firstName = user?.firstName, let lastName = user?.lastName else { return }
+                        self.firstName = firstName
+                        self.lastName = lastName
+                        print("onAppear")
+                    } catch {
+                        fatalError("Faild to get user data: \(error)")
+                    }
+                }
                 .navigationTitle("Demo Account...")
         }
         

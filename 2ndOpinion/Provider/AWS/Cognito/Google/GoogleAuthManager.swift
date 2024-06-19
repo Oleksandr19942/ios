@@ -6,3 +6,74 @@
 //
 
 import Foundation
+import SwiftUI
+import AWSMobileClient
+import Amplify
+import AWSGoogleSignIn
+import GoogleSignIn
+
+struct SignInViewController: UIViewControllerRepresentable {
+    
+    let navController =  UINavigationController()
+    
+    func makeUIViewController(context: Context) -> UINavigationController {
+        navController.setNavigationBarHidden(true, animated: false)
+        let viewController = UIViewController()
+        navController.addChild(viewController)
+        return navController
+    }
+    
+    func updateUIViewController(_ pageViewController: UINavigationController, context: Context)   { }
+    
+    func makeCoordinator() -> Coordinator {
+        return Coordinator(self)
+    }
+    
+    class Coordinator: NSObject {
+        var parent: SignInViewController
+        
+        init(_ signInViewController: SignInViewController) {
+            self.parent = signInViewController
+        }
+    }
+}
+
+extension SignInViewController {
+    
+    func signInWithGoogle(completionHandler: @escaping (User) -> Void) {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first else {
+            print("Unable to find the window for presentation")
+            return
+        }
+        let hostedUIOptions = HostedUIOptions(scopes: ["openid", "email", "profile"], identityProvider: "Google")
+
+        AWSMobileClient.default().showSignIn(presentationAnchor: window, hostedUIOptions: hostedUIOptions) { (userState, error) in
+            if let error = error as? AWSMobileClientError {
+                print(error.localizedDescription)
+            }
+            if let userState = userState {
+                print("Status: \(userState.rawValue)")
+                
+                AWSMobileClient.default().getTokens { (tokens, error) in
+                    if let error = error {
+                        print("error \(error)")
+                    } else if let tokens = tokens {
+                        let claims = tokens.idToken?.claims
+                        let name = claims?["name"] as? String ?? ""
+                        let email = claims?["email"] as? String ?? ""
+                        
+                        let separatedNames = name.components(separatedBy: " ")
+                        let user = User(
+                            firstName: separatedNames[0],
+                            lastName: separatedNames[1],
+                            email: email
+                        )
+                        completionHandler(user)
+                    }
+                }
+            }
+            
+        }
+    }
+}

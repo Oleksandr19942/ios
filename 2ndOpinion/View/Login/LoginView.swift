@@ -74,7 +74,6 @@ struct LoginView: View {
                                     navigateToRegisterPage = true
                                     print("Login with Apple")
                                 }
-                                print("Login with Apple")
                             }) {
                                 HStack {
                                     Image(systemName: "applelogo")

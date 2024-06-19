@@ -43,10 +43,14 @@ extension SignInViewController {
     func signInWithGoogle(completionHandler: @escaping (User) -> Void) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first else {
-            print("Unable to find the window for presentation")
             return
         }
-        let hostedUIOptions = HostedUIOptions(scopes: ["openid", "email", "profile"], identityProvider: "Google")
+        let openIDScope = "openid"
+        let emailScope = "email"
+        let profileScope = "profile"
+        let identityProviderGoogle = "Google"
+        
+        let hostedUIOptions = HostedUIOptions(scopes: [openIDScope, emailScope, profileScope], identityProvider: identityProviderGoogle)
 
         AWSMobileClient.default().showSignIn(presentationAnchor: window, hostedUIOptions: hostedUIOptions) { (userState, error) in
             if let error = error as? AWSMobileClientError {

@@ -25,6 +25,28 @@ class HealthKitManager: ObservableObject {
                                      5: 0,
                                      6: 0,
                                      7: 0]
+    var distanceWalkingRunningSamples: [HKQuantitySample] = []
+    var runningSpeedSamples: [(startDate: Date, speed: Double)] = []
+    var strideLengthSamples: [(startDate: Date, strideLength: Double)] = []
+    var runningPowerSamples: [(startDate: Date, power: Double)] = []
+    var runningGroundContactTimeSamples: [(startDate: Date, contactTime: Double)] = []
+    var runningVerticalOscillationSamples: [(startDate: Date, oscillation: Double)] = []
+    var distanceCyclingSamples: [(startDate: Date, distance: Double)] = []
+    var pushCountSamples: [(startDate: Date, pushCount: Double)] = []
+    var distanceWheelchairSamples: [(startDate: Date, distance: Double)] = []
+    var swimmingStrokeCountSamples: [(startDate: Date, strokeCount: Double)] = []
+    var distanceSwimmingSamples: [(startDate: Date, distance: Double)] = []
+    var distanceDownhillSnowSportsSamples: [(startDate: Date, distance: Double)] = []
+    var basalEnergyBurnedSamples: [(startDate: Date, energy: Double)] = []
+    var activeEnergyBurnedSamples: [(startDate: Date, energy: Double)] = []
+    var flightsClimbedSamples: [(startDate: Date, flights: Double)] = []
+    var nikeFuelSamples: [(startDate: Date, nikeFuel: Double)] = []
+    var appleExerciseTimeSamples: [(startDate: Date, exerciseTime: Double)] = []
+    var appleMoveTimeSamples: [(startDate: Date, moveTime: Double)] = []
+    var appleStandHourSamples: [(startDate: Date, standHour: Int)] = []
+    var appleStandTimeSamples: [(startDate: Date, standTime: Double)] = []
+    var vo2MaxSamples: [(startDate: Date, vo2Max: Double)] = []
+    var lowCardioFitnessEventSamples: [(startDate: Date, event: Int)] = []
     
     static let shared = HealthKitManager()
     
@@ -40,9 +62,30 @@ class HealthKitManager: ObservableObject {
             HKCharacteristicType(.dateOfBirth),
             HKQuantityType(.bodyFatPercentage),
             HKQuantityType(.height),
-            HKQuantityType(.bodyMass)
+            HKQuantityType(.bodyMass),
             //TODO: add additional data source
-            //      HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+            HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+            HKObjectType.quantityType(forIdentifier: .runningSpeed)!,
+            HKObjectType.quantityType(forIdentifier: .runningStrideLength)!,
+            HKObjectType.quantityType(forIdentifier: .runningPower)!,
+            HKObjectType.quantityType(forIdentifier: .runningGroundContactTime)!,
+            HKObjectType.quantityType(forIdentifier: .runningVerticalOscillation)!,
+            HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
+            HKObjectType.quantityType(forIdentifier: .pushCount)!,
+            HKObjectType.quantityType(forIdentifier: .distanceWheelchair)!,
+            HKObjectType.quantityType(forIdentifier: .swimmingStrokeCount)!,
+            HKObjectType.quantityType(forIdentifier: .distanceSwimming)!,
+            HKObjectType.quantityType(forIdentifier: .distanceDownhillSnowSports)!,
+            HKObjectType.quantityType(forIdentifier: .basalEnergyBurned)!,
+            HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
+            HKObjectType.quantityType(forIdentifier: .flightsClimbed)!,
+            HKObjectType.quantityType(forIdentifier: .nikeFuel)!,
+            HKObjectType.quantityType(forIdentifier: .appleExerciseTime)!,
+            HKObjectType.quantityType(forIdentifier: .appleMoveTime)!,
+            HKObjectType.categoryType(forIdentifier: .appleStandHour)!,
+            HKObjectType.quantityType(forIdentifier: .appleStandTime)!,
+            HKObjectType.quantityType(forIdentifier: .vo2Max)!,
+            HKObjectType.categoryType(forIdentifier: .lowCardioFitnessEvent)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -67,6 +110,28 @@ class HealthKitManager: ObservableObject {
         readStepCountYesterday()
         readStepCountToday()
         readCalorieCountToday()
+        readDistanceWalkingRunning()
+        readRunningSpeed()
+        readRunningStrideLength()
+        readRunningPower()
+        readRunningGroundContactTime()
+        readRunningVerticalOscillation()
+        readDistanceCycling()
+        readPushCount()
+        readDistanceWheelchair()
+        readSwimmingStrokeCount()
+        readDistanceSwimming()
+        readDistanceDownhillSnowSports()
+        readBasalEnergyBurned()
+        readActiveEnergyBurned()
+        readFlightsClimbed()
+        readNikeFuel()
+        readAppleExerciseTime()
+        readAppleMoveTime()
+        readAppleStandHour()
+        readAppleStandTime()
+        readVo2Max()
+        readLowCardioFitnessEvent()
         
         print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")

@@ -57,6 +57,23 @@ class HealthKitManager: ObservableObject {
     var bodyFatPercentageSamples: [(startDate: Date, bodyFatPercentage: Double)] = []
     var waistCircumferenceSamples: [(startDate: Date, waistCircumference: Double)] = []
     
+    // MARK: Reproductive health
+    var menstrualFlowSamples: [(startDate: Date, menstrualFlow: Int)] = []
+    var intermenstrualBleedingSamples: [(startDate: Date, intermenstrualBleeding: Int)] = []
+    var infrequentMenstrualCyclesSamples: [(startDate: Date, infrequentMenstrualCycles: Int)] = []
+    var irregularMenstrualCyclesSamples: [(startDate: Date, irregularMenstrualCycles: Int)] = []
+    var persistentIntermenstrualBleedingSamples: [(startDate: Date, persistentIntermenstrualBleeding: Int)] = []
+    var prolongedMenstrualPeriodsSamples: [(startDate: Date, prolongedMenstrualPeriods: Int)] = []
+    var basalBodyTemperatureSamples: [(startDate: Date, basalBodyTemperature: Double)] = []
+    var cervicalMucusQualitySamples: [(startDate: Date, cervicalMucusQuality: Int)] = []
+    var ovulationTestResultSamples: [(startDate: Date, ovulationTestResult: Int)] = []
+    var progesteroneTestResultSamples: [(startDate: Date, progesteroneTestResult: Int)] = []
+    var sexualActivitySamples: [(startDate: Date, sexualActivity: Int)] = []
+    var contraceptiveSamples: [(startDate: Date, contraceptive: Int)] = []
+    var pregnancySamples: [(startDate: Date, pregnancy: Int)] = []
+    var pregnancyTestResultSamples: [(startDate: Date, result: Int)] = []
+    var lactationSamples: [(startDate: Date, lactation: Int)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -101,7 +118,23 @@ class HealthKitManager: ObservableObject {
             HKObjectType.quantityType(forIdentifier: .bodyMassIndex)!,
             HKObjectType.quantityType(forIdentifier: .leanBodyMass)!,
             HKObjectType.quantityType(forIdentifier: .bodyFatPercentage)!,
-            HKObjectType.quantityType(forIdentifier: .waistCircumference)!
+            HKObjectType.quantityType(forIdentifier: .waistCircumference)!,
+            // MARK: Reproductive health
+            HKObjectType.categoryType(forIdentifier: .menstrualFlow)!,
+            HKObjectType.categoryType(forIdentifier: .intermenstrualBleeding)!,
+            HKObjectType.categoryType(forIdentifier: .infrequentMenstrualCycles)!,
+            HKObjectType.categoryType(forIdentifier: .irregularMenstrualCycles)!,
+            HKObjectType.categoryType(forIdentifier: .persistentIntermenstrualBleeding)!,
+            HKObjectType.categoryType(forIdentifier: .prolongedMenstrualPeriods)!,
+            HKObjectType.quantityType(forIdentifier: .basalBodyTemperature)!,
+            HKObjectType.categoryType(forIdentifier: .cervicalMucusQuality)!,
+            HKObjectType.categoryType(forIdentifier: .ovulationTestResult)!,
+            HKObjectType.categoryType(forIdentifier: .progesteroneTestResult)!,
+            HKObjectType.categoryType(forIdentifier: .sexualActivity)!,
+            HKObjectType.categoryType(forIdentifier: .contraceptive)!,
+            HKObjectType.categoryType(forIdentifier: .pregnancy)!,
+            HKObjectType.categoryType(forIdentifier: .pregnancyTestResult)!,
+            HKObjectType.categoryType(forIdentifier: .lactation)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -126,6 +159,7 @@ class HealthKitManager: ObservableObject {
         readStepCountYesterday()
         readStepCountToday()
         readCalorieCountToday()
+        // MARK: Activity
         readDistanceWalkingRunning()
         readRunningSpeed()
         readRunningStrideLength()
@@ -148,6 +182,29 @@ class HealthKitManager: ObservableObject {
         readAppleStandTime()
         readVo2Max()
         readLowCardioFitnessEvent()
+        // MARK: Body measurements
+        readHeight()
+        readBodyMass()
+        readBodyMassIndex()
+        readLeanBodyMass()
+        readBodyFatPercentage()
+        readWaistCircumference()
+        // MARK: Reproductive health
+        readMenstrualFlow()
+        readIntermenstrualBleeding()
+        readInfrequentMenstrualCycles()
+        readIrregularMenstrualCycles()
+        readPersistentIntermenstrualBleeding()
+        readProlongedMenstrualPeriods()
+        readBasalBodyTemperature()
+        readCervicalMucusQuality()
+        readOvulationTestResult()
+        readProgesteroneTestResult()
+        readSexualActivity()
+        readContraceptive()
+        readPregnancy()
+        readPregnancyTestResult()
+        readLactation()
         
         print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")

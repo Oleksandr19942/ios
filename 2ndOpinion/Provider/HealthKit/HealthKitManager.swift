@@ -25,6 +25,7 @@ class HealthKitManager: ObservableObject {
                                      5: 0,
                                      6: 0,
                                      7: 0]
+    // MARK: Activity
     var distanceWalkingRunningSamples: [HKQuantitySample] = []
     var runningSpeedSamples: [(startDate: Date, speed: Double)] = []
     var strideLengthSamples: [(startDate: Date, strideLength: Double)] = []
@@ -48,6 +49,14 @@ class HealthKitManager: ObservableObject {
     var vo2MaxSamples: [(startDate: Date, vo2Max: Double)] = []
     var lowCardioFitnessEventSamples: [(startDate: Date, event: Int)] = []
     
+    // MARK: Body measurements
+    var heightSamples: [(startDate: Date, height: Double)] = []
+    var bodyMassSamples: [(startDate: Date, bodyMass: Double)] = []
+    var bodyMassIndexSamples: [(startDate: Date, bmi: Double)] = []
+    var leanBodyMassSamples: [(startDate: Date, leanBodyMass: Double)] = []
+    var bodyFatPercentageSamples: [(startDate: Date, bodyFatPercentage: Double)] = []
+    var waistCircumferenceSamples: [(startDate: Date, waistCircumference: Double)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -63,7 +72,7 @@ class HealthKitManager: ObservableObject {
             HKQuantityType(.bodyFatPercentage),
             HKQuantityType(.height),
             HKQuantityType(.bodyMass),
-            //TODO: add additional data source
+            // MARK: Activity
             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
             HKObjectType.quantityType(forIdentifier: .runningSpeed)!,
             HKObjectType.quantityType(forIdentifier: .runningStrideLength)!,
@@ -85,7 +94,14 @@ class HealthKitManager: ObservableObject {
             HKObjectType.categoryType(forIdentifier: .appleStandHour)!,
             HKObjectType.quantityType(forIdentifier: .appleStandTime)!,
             HKObjectType.quantityType(forIdentifier: .vo2Max)!,
-            HKObjectType.categoryType(forIdentifier: .lowCardioFitnessEvent)!
+            HKObjectType.categoryType(forIdentifier: .lowCardioFitnessEvent)!,
+            // MARK: Body measurements
+            HKObjectType.quantityType(forIdentifier: .height)!,
+            HKObjectType.quantityType(forIdentifier: .bodyMass)!,
+            HKObjectType.quantityType(forIdentifier: .bodyMassIndex)!,
+            HKObjectType.quantityType(forIdentifier: .leanBodyMass)!,
+            HKObjectType.quantityType(forIdentifier: .bodyFatPercentage)!,
+            HKObjectType.quantityType(forIdentifier: .waistCircumference)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -265,6 +281,18 @@ class HealthKitManager: ObservableObject {
             // Process the total calories burned
             //      print("Total calories burned today: \(totalCalories) kcal")
             self.caloriesBurnedToday = Int(totalCalories)
+        }
+        
+        healthStore.execute(query)
+    }
+    
+    func fetchHealthData(for sampleType: HKSampleType, completion: @escaping ([HKSample]?, Error?) -> Void) {
+        let startDate = Calendar.current.date(byAdding: .month, value: -1, to: Date())
+        let endDate = Date()
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
+        
+        let query = HKSampleQuery(sampleType: sampleType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { (query, samples, error) in
+            completion(samples, error)
         }
         
         healthStore.execute(query)

@@ -10,18 +10,6 @@ import HealthKit
 
 extension HealthKitManager {
     
-    func fetchHealthData(for sampleType: HKSampleType, completion: @escaping ([HKSample]?, Error?) -> Void) {
-        let startDate = Calendar.current.date(byAdding: .month, value: -1, to: Date())
-        let endDate = Date()
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
-        
-        let query = HKSampleQuery(sampleType: sampleType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { (query, samples, error) in
-            completion(samples, error)
-        }
-        
-        healthStore.execute(query)
-    }
-    
     func readDistanceWalkingRunning() {
         let distanceType = HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!
         fetchHealthData(for: distanceType) { [weak self] (samples, error) in

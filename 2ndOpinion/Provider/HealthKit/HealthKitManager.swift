@@ -81,6 +81,64 @@ class HealthKitManager: ObservableObject {
     var headphoneAudioExposureEventSamples: [(startDate: Date, event: Int)] = []
     var audioExposureEventSamples: [(startDate: Date, event: Int)] = []
     
+    // MARK: Vital signs
+    var heartRateSamples: [(startDate: Date, heartRate: Double)] = []
+    var lowHeartRateEventSamples: [(startDate: Date, event: Int)] = []
+    var highHeartRateEventSamples: [(startDate: Date, event: Int)] = []
+    var irregularHeartRhythmEventSamples: [(startDate: Date, event: Int)] = []
+    var restingHeartRateSamples: [(startDate: Date, restingHeartRate: Double)] = []
+    var heartRateVariabilitySamples: [(startDate: Date, heartRateVariability: Double)] = []
+    var heartRateRecoverySamples: [(startDate: Date, heartRateRecovery: Double)] = []
+    var atrialFibrillationBurdenSamples: [(startDate: Date, atrialFibrillationBurden: Double)] = []
+    var walkingHeartRateSamples: [(startDate: Date, walkingHeartRate: Double)] = []
+    var oxygenSaturationSamples: [(startDate: Date, oxygenSaturation: Double)] = []
+    var bodyTemperatureSamples: [(startDate: Date, bodyTemperature: Double)] = []
+    var bloodPressureSamples: [(startDate: Date, systolic: Double, diastolic: Double)] = []
+    var bloodPressureSystolicSamples: [(startDate: Date, systolic: Double)] = []
+    var bloodPressureDiastolicSamples: [(startDate: Date, diastolic: Double)] = []
+    var respiratoryRateSamples: [(startDate: Date, respiratoryRate: Double)] = []
+    
+    // MARK: Nutritions
+    var dietaryEnergyConsumedSamples: [(startDate: Date, energyConsumed: Double)] = []
+    var dietaryCarbohydratesSamples: [(startDate: Date, carbohydrates: Double)] = []
+    var dietaryFiberSamples: [(startDate: Date, fiber: Double)] = []
+    var dietarySugarSamples: [(startDate: Date, sugar: Double)] = []
+    var dietaryFatTotalSamples: [(startDate: Date, fatTotal: Double)] = []
+    var dietaryFatMonounsaturatedSamples: [(startDate: Date, fatMonounsaturated: Double)] = []
+    var dietaryFatPolyunsaturatedSamples: [(startDate: Date, fatPolyunsaturated: Double)] = []
+    var dietaryFatSaturatedSamples: [(startDate: Date, fatSaturated: Double)] = []
+    var dietaryCholesterolSamples: [(startDate: Date, cholesterol: Double)] = []
+    var dietaryProteinSamples: [(startDate: Date, protein: Double)] = []
+    var dietaryVitaminASamples: [(startDate: Date, vitaminA: Double)] = []
+    var dietaryThiaminSamples: [(startDate: Date, thiamin: Double)] = []
+    var dietaryRiboflavinSamples: [(startDate: Date, riboflavin: Double)] = []
+    var dietaryNiacinSamples: [(startDate: Date, niacin: Double)] = []
+    var dietaryPantothenicAcidSamples: [(startDate: Date, pantothenicAcid: Double)] = []
+    var dietaryVitaminB6Samples: [(startDate: Date, vitaminB6: Double)] = []
+    var dietaryBiotinSamples: [(startDate: Date, biotin: Double)] = []
+    var dietaryVitaminB12Samples: [(startDate: Date, vitaminB12: Double)] = []
+    var dietaryVitaminCSamples: [(startDate: Date, vitaminC: Double)] = []
+    var dietaryVitaminDSamples: [(startDate: Date, vitaminD: Double)] = []
+    var dietaryVitaminESamples: [(startDate: Date, vitaminE: Double)] = []
+    var dietaryVitaminKSamples: [(startDate: Date, vitaminK: Double)] = []
+    var dietaryFolateSamples: [(startDate: Date, folate: Double)] = []
+    var dietaryCalciumSamples: [(startDate: Date, calcium: Double)] = []
+    var dietaryChlorideSamples: [(startDate: Date, chloride: Double)] = []
+    var dietaryIronSamples: [(startDate: Date, iron: Double)] = []
+    var dietaryMagnesiumSamples: [(startDate: Date, magnesium: Double)] = []
+    var dietaryPhosphorusSamples: [(startDate: Date, phosphorus: Double)] = []
+    var dietaryPotassiumSamples: [(startDate: Date, potassium: Double)] = []
+    var dietarySodiumSamples: [(startDate: Date, sodium: Double)] = []
+    var dietaryZincSamples: [(startDate: Date, zinc: Double)] = []
+    var dietaryWaterSamples: [(startDate: Date, water: Double)] = []
+    var dietaryCaffeineSamples: [(startDate: Date, caffeine: Double)] = []
+    var dietaryChromiumSamples: [(startDate: Date, chromium: Double)] = []
+    var dietaryCopperSamples: [(startDate: Date, copper: Double)] = []
+    var dietaryIodineSamples: [(startDate: Date, iodine: Double)] = []
+    var dietaryManganeseSamples: [(startDate: Date, manganese: Double)] = []
+    var dietaryMolybdenumSamples: [(startDate: Date, molybdenum: Double)] = []
+    var dietarySeleniumSamples: [(startDate: Date, selenium: Double)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -147,7 +205,65 @@ class HealthKitManager: ObservableObject {
             HKObjectType.quantityType(forIdentifier: .headphoneAudioExposure)!,
             HKObjectType.categoryType(forIdentifier: .environmentalAudioExposureEvent)!,
             HKObjectType.categoryType(forIdentifier: .headphoneAudioExposureEvent)!,
-            HKObjectType.categoryType(forIdentifier: .environmentalAudioExposureEvent)!
+            HKObjectType.categoryType(forIdentifier: .environmentalAudioExposureEvent)!,
+            // MARK: Vital signs
+            HKObjectType.quantityType(forIdentifier: .heartRate)!,
+            HKObjectType.categoryType(forIdentifier: .lowHeartRateEvent)!,
+            HKObjectType.categoryType(forIdentifier: .highHeartRateEvent)!,
+            HKObjectType.categoryType(forIdentifier: .irregularHeartRhythmEvent)!,
+            HKObjectType.quantityType(forIdentifier: .restingHeartRate)!,
+            HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN)!,
+            HKObjectType.quantityType(forIdentifier: .heartRateRecoveryOneMinute)!,
+            HKObjectType.quantityType(forIdentifier: .atrialFibrillationBurden)!,
+            HKObjectType.quantityType(forIdentifier: .walkingHeartRateAverage)!,
+            HKObjectType.quantityType(forIdentifier: .oxygenSaturation)!,
+            HKObjectType.quantityType(forIdentifier: .bodyTemperature)!,
+//            HKObjectType.correlationType(forIdentifier: .bloodPressure)!, //To Do
+            HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic)!,
+            HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic)!,
+            HKObjectType.quantityType(forIdentifier: .respiratoryRate)!,
+            // MARK: Nutritions
+//            HKObjectType.correlationType(forIdentifier: .food)!, //To Do
+            HKObjectType.quantityType(forIdentifier: .dietaryEnergyConsumed)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFatTotal)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFatMonounsaturated)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFatPolyunsaturated)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFatSaturated)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryCholesterol)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryCarbohydrates)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFiber)!,
+            HKObjectType.quantityType(forIdentifier: .dietarySugar)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryProtein)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminA)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryThiamin)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryRiboflavin)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryNiacin)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryPantothenicAcid)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminB6)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryBiotin)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminB12)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminC)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminD)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminE)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryVitaminK)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryFolate)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryCalcium)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryChloride)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryIron)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryMagnesium)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryPhosphorus)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryPotassium)!,
+            HKObjectType.quantityType(forIdentifier: .dietarySodium)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryZinc)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryWater)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryCaffeine)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryChromium)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryCopper)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryIodine)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryManganese)!,
+            HKObjectType.quantityType(forIdentifier: .dietaryMolybdenum)!,
+            HKObjectType.quantityType(forIdentifier: .dietarySelenium)!
+            
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -224,6 +340,62 @@ class HealthKitManager: ObservableObject {
         readEnvironmentalAudioExposureEvent()
         readHeadphoneAudioExposureEvent()
         readAudioExposureEvent()
+        // MARK: Vital signs
+        readHeartRate()
+        readLowHeartRateEvent()
+        readHighHeartRateEvent()
+        readIrregularHeartRhythmEvent()
+        readRestingHeartRate()
+        readHeartRateVariabilitySDNN()
+        readHeartRateRecoveryOneMinute()
+        readAtrialFibrillationBurden()
+        readWalkingHeartRateAverage()
+        readOxygenSaturation()
+        readBodyTemperature()
+        readBloodPressure()
+        readBloodPressureSystolic()
+        readBloodPressureDiastolic()
+        readRespiratoryRate()
+        // MARK: Nutritions
+        self.readDietaryEnergyConsumed()
+        self.readDietaryFatTotal()
+        self.readDietaryFatMonounsaturated()
+        self.readDietaryFatPolyunsaturated()
+        self.readDietaryFatSaturated()
+        self.readDietaryCholesterol()
+        self.readDietaryCarbohydrates()
+        self.readDietaryFiber()
+        self.readDietarySugar()
+        self.readDietaryProtein()
+        self.readDietaryVitaminA()
+        self.readDietaryThiamin()
+        self.readDietaryRiboflavin()
+        self.readDietaryNiacin()
+        self.readDietaryPantothenicAcid()
+        self.readDietaryVitaminB6()
+        self.readDietaryBiotin()
+        self.readDietaryVitaminB12()
+        self.readDietaryVitaminC()
+        self.readDietaryVitaminD()
+        self.readDietaryVitaminE()
+        self.readDietaryVitaminK()
+        self.readDietaryFolate()
+        self.readDietaryCalcium()
+        self.readDietaryChloride()
+        self.readDietaryIron()
+        self.readDietaryMagnesium()
+        self.readDietaryPhosphorus()
+        self.readDietaryPotassium()
+        self.readDietarySodium()
+        self.readDietaryZinc()
+        self.readDietaryWater()
+        self.readDietaryCaffeine()
+        self.readDietaryChromium()
+        self.readDietaryCopper()
+        self.readDietaryIodine()
+        self.readDietaryManganese()
+        self.readDietaryMolybdenum()
+        self.readDietarySelenium()
         
         print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")
@@ -236,7 +408,7 @@ class HealthKitManager: ObservableObject {
                             HKCharacteristicType(.dateOfBirth),
                             HKQuantityType(.bodyFatPercentage),
                             HKQuantityType(.height),
-                            HKQuantityType(.bodyMass)])
+                            HKQuantityType(.bodyMass),])
         
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
             if success {

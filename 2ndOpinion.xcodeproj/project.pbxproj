@@ -50,6 +50,7 @@
 		966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18B2C207B4200799F28 /* amplifyconfiguration.json */; };
 		966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18C2C207B4300799F28 /* awsconfiguration.json */; };
 		9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */; };
+		9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -86,6 +87,7 @@
 		966BE18B2C207B4200799F28 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplifyconfiguration.json; path = ../../../../Downloads/amplifyconfiguration.json; sourceTree = "<group>"; };
 		966BE18C2C207B4300799F28 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = awsconfiguration.json; path = ../../../../Downloads/awsconfiguration.json; sourceTree = "<group>"; };
 		9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+ReproductiveHealth.swift"; sourceTree = "<group>"; };
+		9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Hearing.swift"; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -244,6 +246,7 @@
 				8FBA868D2C2032F4009A1D0B /* HealthKitManager+Activity.swift */,
 				8FBA868F2C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift */,
 				9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */,
+				9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */,
 			);
 			path = HealthKit;
 			sourceTree = "<group>";
@@ -448,6 +451,7 @@
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
+				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
 				8FBA866A2C0B5E3E009A1D0B /* HTTP.swift in Sources */,

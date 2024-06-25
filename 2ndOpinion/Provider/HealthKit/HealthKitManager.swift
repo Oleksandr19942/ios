@@ -74,6 +74,13 @@ class HealthKitManager: ObservableObject {
     var pregnancyTestResultSamples: [(startDate: Date, result: Int)] = []
     var lactationSamples: [(startDate: Date, lactation: Int)] = []
     
+    // MARK: Hearing
+    var environmentalAudioExposureSamples: [(startDate: Date, audioExposure: Double)] = []
+    var headphoneAudioExposureSamples: [(startDate: Date, headphoneExposure: Double)] = []
+    var environmentalAudioExposureEventSamples: [(startDate: Date, event: Int)] = []
+    var headphoneAudioExposureEventSamples: [(startDate: Date, event: Int)] = []
+    var audioExposureEventSamples: [(startDate: Date, event: Int)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -134,7 +141,13 @@ class HealthKitManager: ObservableObject {
             HKObjectType.categoryType(forIdentifier: .contraceptive)!,
             HKObjectType.categoryType(forIdentifier: .pregnancy)!,
             HKObjectType.categoryType(forIdentifier: .pregnancyTestResult)!,
-            HKObjectType.categoryType(forIdentifier: .lactation)!
+            HKObjectType.categoryType(forIdentifier: .lactation)!,
+            // MARK: Hearing
+            HKObjectType.quantityType(forIdentifier: .environmentalAudioExposure)!,
+            HKObjectType.quantityType(forIdentifier: .headphoneAudioExposure)!,
+            HKObjectType.categoryType(forIdentifier: .environmentalAudioExposureEvent)!,
+            HKObjectType.categoryType(forIdentifier: .headphoneAudioExposureEvent)!,
+            HKObjectType.categoryType(forIdentifier: .environmentalAudioExposureEvent)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -205,6 +218,12 @@ class HealthKitManager: ObservableObject {
         readPregnancy()
         readPregnancyTestResult()
         readLactation()
+        // MARK: Hearing
+        readEnvironmentalAudioExposure()
+        readHeadphoneAudioExposure()
+        readEnvironmentalAudioExposureEvent()
+        readHeadphoneAudioExposureEvent()
+        readAudioExposureEvent()
         
         print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")

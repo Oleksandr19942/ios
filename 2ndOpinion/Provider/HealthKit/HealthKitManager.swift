@@ -152,6 +152,47 @@ class HealthKitManager: ObservableObject {
     var stairAscentSpeedSamples: [(startDate: Date, ascentSpeed: Double)] = []
     var stairDescentSpeedSamples: [(startDate: Date, descentSpeed: Double)] = []
     
+    // MARK: Symptoms
+    var abdominalCrampsSamples: [(startDate: Date, event: Int)] = []
+    var bloatingSamples: [(startDate: Date, event: Int)] = []
+    var constipationSamples: [(startDate: Date, event: Int)] = []
+    var diarrheaSamples: [(startDate: Date, event: Int)] = []
+    var heartburnSamples: [(startDate: Date, event: Int)] = []
+    var nauseaSamples: [(startDate: Date, event: Int)] = []
+    var vomitingSamples: [(startDate: Date, event: Int)] = []
+    var appetiteChangesSamples: [(startDate: Date, event: Int)] = []
+    var chillsSamples: [(startDate: Date, event: Int)] = []
+    var dizzinessSamples: [(startDate: Date, event: Int)] = []
+    var faintingSamples: [(startDate: Date, event: Int)] = []
+    var fatigueSamples: [(startDate: Date, event: Int)] = []
+    var feverSamples: [(startDate: Date, event: Int)] = []
+    var generalizedBodyAcheSamples: [(startDate: Date, event: Int)] = []
+    var hotFlashesSamples: [(startDate: Date, event: Int)] = []
+    var chestTightnessOrPainSamples: [(startDate: Date, event: Int)] = []
+    var coughingSamples: [(startDate: Date, event: Int)] = []
+    var rapidPoundingOrFlutteringHeartbeatSamples: [(startDate: Date, event: Int)] = []
+    var shortnessOfBreathSamples: [(startDate: Date, event: Int)] = []
+    var skippedHeartbeatSamples: [(startDate: Date, event: Int)] = []
+    var wheezingSamples: [(startDate: Date, event: Int)] = []
+    var lowerBackPainSamples: [(startDate: Date, event: Int)] = []
+    var headacheSamples: [(startDate: Date, event: Int)] = []
+    var memoryLapseSamples: [(startDate: Date, event: Int)] = []
+    var moodChangesSamples: [(startDate: Date, event: Int)] = []
+    var lossOfSmellSamples: [(startDate: Date, event: Int)] = []
+    var lossOfTasteSamples: [(startDate: Date, event: Int)] = []
+    var runnyNoseSamples: [(startDate: Date, event: Int)] = []
+    var soreThroatSamples: [(startDate: Date, event: Int)] = []
+    var sinusCongestionSamples: [(startDate: Date, event: Int)] = []
+    var breastPainSamples: [(startDate: Date, severity: Int)] = []
+    var pelvicPainSamples: [(startDate: Date, severity: Int)] = []
+    var vaginalDrynessSamples: [(startDate: Date, severity: Int)] = []
+    var acneSamples: [(startDate: Date, severity: Int)] = []
+    var drySkinSamples: [(startDate: Date, severity: Int)] = []
+    var hairLossSamples: [(startDate: Date, severity: Int)] = []
+    var nightSweatsSamples: [(startDate: Date, severity: Int)] = []
+    var sleepChangesSamples: [(startDate: Date, severity: Int)] = []
+    var bladderIncontinenceSamples: [(startDate: Date, severity: Int)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -287,8 +328,47 @@ class HealthKitManager: ObservableObject {
             HKObjectType.quantityType(forIdentifier: .walkingAsymmetryPercentage)!,
             HKObjectType.quantityType(forIdentifier: .walkingDoubleSupportPercentage)!,
             HKObjectType.quantityType(forIdentifier: .stairAscentSpeed)!,
-            HKObjectType.quantityType(forIdentifier: .stairDescentSpeed)!
-            
+            HKObjectType.quantityType(forIdentifier: .stairDescentSpeed)!,
+            // MARK: Symptoms
+            HKObjectType.categoryType(forIdentifier: .abdominalCramps)!,
+            HKObjectType.categoryType(forIdentifier: .bloating)!,
+            HKObjectType.categoryType(forIdentifier: .constipation)!,
+            HKObjectType.categoryType(forIdentifier: .diarrhea)!,
+            HKObjectType.categoryType(forIdentifier: .heartburn)!,
+            HKObjectType.categoryType(forIdentifier: .nausea)!,
+            HKObjectType.categoryType(forIdentifier: .vomiting)!,
+            HKObjectType.categoryType(forIdentifier: .appetiteChanges)!,
+            HKObjectType.categoryType(forIdentifier: .chills)!,
+            HKObjectType.categoryType(forIdentifier: .dizziness)!,
+            HKObjectType.categoryType(forIdentifier: .fainting)!,
+            HKObjectType.categoryType(forIdentifier: .fatigue)!,
+            HKObjectType.categoryType(forIdentifier: .fever)!,
+            HKObjectType.categoryType(forIdentifier: .generalizedBodyAche)!,
+            HKObjectType.categoryType(forIdentifier: .hotFlashes)!,
+            HKObjectType.categoryType(forIdentifier: .chestTightnessOrPain)!,
+            HKObjectType.categoryType(forIdentifier: .coughing)!,
+            HKObjectType.categoryType(forIdentifier: .rapidPoundingOrFlutteringHeartbeat)!,
+            HKObjectType.categoryType(forIdentifier: .shortnessOfBreath)!,
+            HKObjectType.categoryType(forIdentifier: .skippedHeartbeat)!,
+            HKObjectType.categoryType(forIdentifier: .wheezing)!,
+            HKObjectType.categoryType(forIdentifier: .lowerBackPain)!,
+            HKObjectType.categoryType(forIdentifier: .headache)!,
+            HKObjectType.categoryType(forIdentifier: .memoryLapse)!,
+            HKObjectType.categoryType(forIdentifier: .moodChanges)!,
+            HKObjectType.categoryType(forIdentifier: .lossOfSmell)!,
+            HKObjectType.categoryType(forIdentifier: .lossOfTaste)!,
+            HKObjectType.categoryType(forIdentifier: .runnyNose)!,
+            HKObjectType.categoryType(forIdentifier: .soreThroat)!,
+            HKObjectType.categoryType(forIdentifier: .sinusCongestion)!,
+            HKObjectType.categoryType(forIdentifier: .breastPain)!,
+            HKObjectType.categoryType(forIdentifier: .pelvicPain)!,
+            HKObjectType.categoryType(forIdentifier: .vaginalDryness)!,
+            HKObjectType.categoryType(forIdentifier: .acne)!,
+            HKObjectType.categoryType(forIdentifier: .drySkin)!,
+            HKObjectType.categoryType(forIdentifier: .hairLoss)!,
+            HKObjectType.categoryType(forIdentifier: .nightSweats)!,
+            HKObjectType.categoryType(forIdentifier: .sleepChanges)!,
+            HKObjectType.categoryType(forIdentifier: .bladderIncontinence)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")

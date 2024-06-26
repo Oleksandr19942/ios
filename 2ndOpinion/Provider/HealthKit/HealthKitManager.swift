@@ -204,6 +204,16 @@ class HealthKitManager: ObservableObject {
     var peakExpiratoryFlowRateSamples: [(startDate: Date, value: Double)] = []
     var peripheralPerfusionIndexSamples: [(startDate: Date, value: Double)] = []
     
+    // MARK: Mindfulness and sleep, Self care, UV exposure, Diving
+    var mindfulSessionSamples: [(startDate: Date, value: Double)] = []
+    var sleepAnalysisSamples: [(startDate: Date, value: Double)] = []
+    var appleSleepingWristTemperatureSamples: [(startDate: Date, value: Double)] = []
+    var toothbrushingEventSamples: [(startDate: Date, value: Double)] = []
+    var handwashingEventSamples: [(startDate: Date, value: Double)] = []
+    var uvExposureSamples: [(startDate: Date, value: Double)] = []
+    var underwaterDepthSamples: [(startDate: Date, value: Double)] = []
+    var waterTemperatureSamples: [(startDate: Date, value: Double)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -389,7 +399,17 @@ class HealthKitManager: ObservableObject {
             HKObjectType.quantityType(forIdentifier: .insulinDelivery)!,
             HKObjectType.quantityType(forIdentifier: .numberOfTimesFallen)!,
             HKObjectType.quantityType(forIdentifier: .peakExpiratoryFlowRate)!,
-            HKObjectType.quantityType(forIdentifier: .peripheralPerfusionIndex)!
+            HKObjectType.quantityType(forIdentifier: .peripheralPerfusionIndex)!,
+            // MARK: Mindfulness and sleep, Self care, UV exposure, Diving
+            HKObjectType.categoryType(forIdentifier: .mindfulSession)!,
+            HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!,
+            HKObjectType.quantityType(forIdentifier: .appleSleepingWristTemperature)!,
+            HKObjectType.categoryType(forIdentifier: .toothbrushingEvent)!,
+            HKObjectType.categoryType(forIdentifier: .handwashingEvent)!,
+            HKObjectType.quantityType(forIdentifier: .uvExposure)!,
+            HKObjectType.quantityType(forIdentifier: .underwaterDepth)!,
+            HKObjectType.quantityType(forIdentifier: .waterTemperature)!
+
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")
@@ -483,45 +503,116 @@ class HealthKitManager: ObservableObject {
         readBloodPressureDiastolic()
         readRespiratoryRate()
         // MARK: Nutritions
-        self.readDietaryEnergyConsumed()
-        self.readDietaryFatTotal()
-        self.readDietaryFatMonounsaturated()
-        self.readDietaryFatPolyunsaturated()
-        self.readDietaryFatSaturated()
-        self.readDietaryCholesterol()
-        self.readDietaryCarbohydrates()
-        self.readDietaryFiber()
-        self.readDietarySugar()
-        self.readDietaryProtein()
-        self.readDietaryVitaminA()
-        self.readDietaryThiamin()
-        self.readDietaryRiboflavin()
-        self.readDietaryNiacin()
-        self.readDietaryPantothenicAcid()
-        self.readDietaryVitaminB6()
-        self.readDietaryBiotin()
-        self.readDietaryVitaminB12()
-        self.readDietaryVitaminC()
-        self.readDietaryVitaminD()
-        self.readDietaryVitaminE()
-        self.readDietaryVitaminK()
-        self.readDietaryFolate()
-        self.readDietaryCalcium()
-        self.readDietaryChloride()
-        self.readDietaryIron()
-        self.readDietaryMagnesium()
-        self.readDietaryPhosphorus()
-        self.readDietaryPotassium()
-        self.readDietarySodium()
-        self.readDietaryZinc()
-        self.readDietaryWater()
-        self.readDietaryCaffeine()
-        self.readDietaryChromium()
-        self.readDietaryCopper()
-        self.readDietaryIodine()
-        self.readDietaryManganese()
-        self.readDietaryMolybdenum()
-        self.readDietarySelenium()
+        readDietaryEnergyConsumed()
+        readDietaryFatTotal()
+        readDietaryFatMonounsaturated()
+        readDietaryFatPolyunsaturated()
+        readDietaryFatSaturated()
+        readDietaryCholesterol()
+        readDietaryCarbohydrates()
+        readDietaryFiber()
+        readDietarySugar()
+        readDietaryProtein()
+        readDietaryVitaminA()
+        readDietaryThiamin()
+        readDietaryRiboflavin()
+        readDietaryNiacin()
+        readDietaryPantothenicAcid()
+        readDietaryVitaminB6()
+        readDietaryBiotin()
+        readDietaryVitaminB12()
+        readDietaryVitaminC()
+        readDietaryVitaminD()
+        readDietaryVitaminE()
+        readDietaryVitaminK()
+        readDietaryFolate()
+        readDietaryCalcium()
+        readDietaryChloride()
+        readDietaryIron()
+        readDietaryMagnesium()
+        readDietaryPhosphorus()
+        readDietaryPotassium()
+        readDietarySodium()
+        readDietaryZinc()
+        readDietaryWater()
+        readDietaryCaffeine()
+        readDietaryChromium()
+        readDietaryCopper()
+        readDietaryIodine()
+        readDietaryManganese()
+        readDietaryMolybdenum()
+        readDietarySelenium()
+        // MARK: Alcohol consumption / Mobility
+        readBloodAlcoholContent()
+        readNumberOfAlcoholicBeverages()
+        readAppleWalkingSteadiness()
+        readAppleWalkingSteadinessEvent()
+        readSixMinuteWalkTestDistance()
+        readWalkingSpeed()
+        readWalkingStepLength()
+        readWalkingAsymmetryPercentage()
+        readWalkingDoubleSupportPercentage()
+        readStairAscentSpeed()
+        readStairDescentSpeed()
+        // MARK: Symptoms
+        readAbdominalCramps()
+        readBloating()
+        readConstipation()
+        readDiarrhea()
+        readHeartburn()
+        readNausea()
+        readVomiting()
+        readAppetiteChanges()
+        readChills()
+        readDizziness()
+        readFainting()
+        readFatigue()
+        readFever()
+        readGeneralizedBodyAche()
+        readHotFlashes()
+        readChestTightnessOrPain()
+        readCoughing()
+        readRapidPoundingOrFlutteringHeartbeat()
+        readShortnessOfBreath()
+        readSkippedHeartbeat()
+        readWheezing()
+        readLowerBackPain()
+        readHeadache()
+        readMemoryLapse()
+        readMoodChanges()
+        readLossOfSmell()
+        readLossOfTaste()
+        readRunnyNose()
+        readSoreThroat()
+        readSinusCongestion()
+        readBreastPain()
+        readPelvicPain()
+        readVaginalDryness()
+        readAcne()
+        readDrySkin()
+        readHairLoss()
+        readNightSweats()
+        readSleepChanges()
+        readBladderIncontinence()
+        // MARK: Lab and test results
+        readBloodGlucose()
+        readElectrodermalActivity()
+        readForcedExpiratoryVolume1()
+        readForcedVitalCapacity()
+        readInhalerUsage()
+        readInsulinDelivery()
+        readNumberOfTimesFallen()
+        readPeakExpiratoryFlowRate()
+        readPeripheralPerfusionIndex()
+        // MARK: Mindfulness and sleep, Self care, UV exposure, Diving
+        readMindfulSession()
+        readSleepAnalysis()
+        readAppleSleepingWristTemperature()
+        readToothbrushingEvent()
+        readHandwashingEvent()
+        readUVExposure()
+        readUnderwaterDepth()
+        readWaterTemperature()
         
         print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")

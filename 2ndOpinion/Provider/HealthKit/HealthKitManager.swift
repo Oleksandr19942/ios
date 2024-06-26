@@ -193,6 +193,17 @@ class HealthKitManager: ObservableObject {
     var sleepChangesSamples: [(startDate: Date, severity: Int)] = []
     var bladderIncontinenceSamples: [(startDate: Date, severity: Int)] = []
     
+    // MARK: Lab and test results
+    var bloodGlucoseSamples: [(startDate: Date, value: Double)] = []
+    var electrodermalActivitySamples: [(startDate: Date, value: Double)] = []
+    var forcedExpiratoryVolume1Samples: [(startDate: Date, value: Double)] = []
+    var forcedVitalCapacitySamples: [(startDate: Date, value: Double)] = []
+    var inhalerUsageSamples: [(startDate: Date, value: Double)] = []
+    var insulinDeliverySamples: [(startDate: Date, value: Double)] = []
+    var numberOfTimesFallenSamples: [(startDate: Date, value: Double)] = []
+    var peakExpiratoryFlowRateSamples: [(startDate: Date, value: Double)] = []
+    var peripheralPerfusionIndexSamples: [(startDate: Date, value: Double)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -368,7 +379,17 @@ class HealthKitManager: ObservableObject {
             HKObjectType.categoryType(forIdentifier: .hairLoss)!,
             HKObjectType.categoryType(forIdentifier: .nightSweats)!,
             HKObjectType.categoryType(forIdentifier: .sleepChanges)!,
-            HKObjectType.categoryType(forIdentifier: .bladderIncontinence)!
+            HKObjectType.categoryType(forIdentifier: .bladderIncontinence)!,
+            // MARK: Lab and test results
+            HKObjectType.quantityType(forIdentifier: .bloodGlucose)!,
+            HKObjectType.quantityType(forIdentifier: .electrodermalActivity)!,
+            HKObjectType.quantityType(forIdentifier: .forcedExpiratoryVolume1)!,
+            HKObjectType.quantityType(forIdentifier: .forcedVitalCapacity)!,
+            HKObjectType.quantityType(forIdentifier: .inhalerUsage)!,
+            HKObjectType.quantityType(forIdentifier: .insulinDelivery)!,
+            HKObjectType.quantityType(forIdentifier: .numberOfTimesFallen)!,
+            HKObjectType.quantityType(forIdentifier: .peakExpiratoryFlowRate)!,
+            HKObjectType.quantityType(forIdentifier: .peripheralPerfusionIndex)!
         ])
         guard HKHealthStore.isHealthDataAvailable() else {
             print("health data not available!")

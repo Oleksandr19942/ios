@@ -55,6 +55,7 @@
 		9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */; };
 		9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */; };
 		9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */; };
+		9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -96,6 +97,7 @@
 		9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Nutrition.swift"; sourceTree = "<group>"; };
 		9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Mobility.swift"; sourceTree = "<group>"; };
 		9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Symptoms.swift"; sourceTree = "<group>"; };
+		9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+LabAndTestResults.swift"; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -259,6 +261,7 @@
 				9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */,
 				9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */,
 				9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */,
+				9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */,
 			);
 			path = HealthKit;
 			sourceTree = "<group>";
@@ -451,6 +454,7 @@
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
 				8FBA868A2C1CAF83009A1D0B /* Chat.swift in Sources */,
+				9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */,
 				8FBA868C2C1CB835009A1D0B /* ChatMessage.swift in Sources */,
 				8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */,
 				8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */,

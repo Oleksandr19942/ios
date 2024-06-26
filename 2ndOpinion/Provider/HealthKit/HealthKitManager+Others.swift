@@ -2,7 +2,7 @@
 //  HealthKitManager+Others.swift
 //  2ndOpinion
 //
-//  Created by work on 26.06.2024.
+//  Created by Nikandr on 26.06.2024.
 //
 
 import Foundation

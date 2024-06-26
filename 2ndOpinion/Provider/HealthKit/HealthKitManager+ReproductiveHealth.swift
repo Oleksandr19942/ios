@@ -2,7 +2,7 @@
 //  HealthKitManager+ReproductiveHealth.swift
 //  2ndOpinion
 //
-//  Created by work on 24.06.2024.
+//  Created by Nikandr on 24.06.2024.
 //
 
 import Foundation

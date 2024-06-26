@@ -139,6 +139,19 @@ class HealthKitManager: ObservableObject {
     var dietaryMolybdenumSamples: [(startDate: Date, molybdenum: Double)] = []
     var dietarySeleniumSamples: [(startDate: Date, selenium: Double)] = []
     
+    // MARK: Alcohol consumption / Mobility
+    var bloodAlcoholContentSamples: [(startDate: Date, bloodAlcoholContent: Double)] = []
+    var numberOfAlcoholicBeveragesSamples: [(startDate: Date, numberOfAlcoholicBeverages: Double)] = []
+    var appleWalkingSteadinessSamples: [(startDate: Date, walkingSteadiness: Double)] = []
+    var appleWalkingSteadinessEventSamples: [(startDate: Date, event: Int)] = []
+    var sixMinuteWalkTestDistanceSamples: [(startDate: Date, walkTestDistance: Double)] = []
+    var walkingSpeedSamples: [(startDate: Date, walkingSpeed: Double)] = []
+    var walkingStepLengthSamples: [(startDate: Date, stepLength: Double)] = []
+    var walkingAsymmetryPercentageSamples: [(startDate: Date, asymmetryPercentage: Double)] = []
+    var walkingDoubleSupportPercentageSamples: [(startDate: Date, doubleSupportPercentage: Double)] = []
+    var stairAscentSpeedSamples: [(startDate: Date, ascentSpeed: Double)] = []
+    var stairDescentSpeedSamples: [(startDate: Date, descentSpeed: Double)] = []
+    
     static let shared = HealthKitManager()
     
     init() {
@@ -262,7 +275,19 @@ class HealthKitManager: ObservableObject {
             HKObjectType.quantityType(forIdentifier: .dietaryIodine)!,
             HKObjectType.quantityType(forIdentifier: .dietaryManganese)!,
             HKObjectType.quantityType(forIdentifier: .dietaryMolybdenum)!,
-            HKObjectType.quantityType(forIdentifier: .dietarySelenium)!
+            HKObjectType.quantityType(forIdentifier: .dietarySelenium)!,
+            // MARK: Alcohol consumption / Mobility
+            HKObjectType.quantityType(forIdentifier: .bloodAlcoholContent)!,
+            HKObjectType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
+            HKObjectType.quantityType(forIdentifier: .appleWalkingSteadiness)!,
+            HKObjectType.categoryType(forIdentifier: .appleWalkingSteadinessEvent)!,
+            HKObjectType.quantityType(forIdentifier: .sixMinuteWalkTestDistance)!,
+            HKObjectType.quantityType(forIdentifier: .walkingSpeed)!,
+            HKObjectType.quantityType(forIdentifier: .walkingStepLength)!,
+            HKObjectType.quantityType(forIdentifier: .walkingAsymmetryPercentage)!,
+            HKObjectType.quantityType(forIdentifier: .walkingDoubleSupportPercentage)!,
+            HKObjectType.quantityType(forIdentifier: .stairAscentSpeed)!,
+            HKObjectType.quantityType(forIdentifier: .stairDescentSpeed)!
             
         ])
         guard HKHealthStore.isHealthDataAvailable() else {

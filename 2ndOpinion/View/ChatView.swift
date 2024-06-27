@@ -37,9 +37,7 @@ struct ChatView: View {
             NavigationStack {
                 ChatInterface()
                     .onAppear() {
-                        if let user = self.users.first {
-                            messages = user.chats?.first?.messages ?? []
-                        }
+                        getSavedMessages()
                     }
                     .foregroundColor(.black)
                     .navigationTitle("ChatName")
@@ -121,6 +119,27 @@ struct ChatView: View {
         }
     }
     
+    private func saveMessage(_ message: ChatMessage) {
+        viewContext.insert(message)
+        do {
+            try viewContext.save()
+        } catch {
+            fatalError("Faild to save message: \(error)")
+        }
+    }
+    
+    private func getSavedMessages() {
+        let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
+        do {
+            let savedMessages = try viewContext.fetch(fetchDescriptor)
+            savedMessages.forEach { message in
+                messages.append(message)
+            }
+        } catch {
+            fatalError("Faild to get messages: \(error)")
+        }
+    }
+    
     private func getDoctorsOpinion() {
         print("getDoctorsOggpinion() exec")
         
@@ -132,6 +151,7 @@ struct ChatView: View {
         //TODO: fix ChatMessage save functionality to persistant storage
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
+        saveMessage(message)
 //        user.chats?.first?.addMessage(message: message)
         messageText = ""
         OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
@@ -141,6 +161,7 @@ struct ChatView: View {
             messages.append(responseMessage)
 //            user.chats?.first?.addMessage(message: message)
             messageText = ""
+            saveMessage(responseMessage)
         }
     }
     
@@ -187,11 +208,16 @@ struct ChatView: View {
     }
     
     private func logOut() {
-        let fetchDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
         do {
-            let users = try viewContext.fetch(fetchDescriptor)
+            let users = try viewContext.fetch(fetchUserDescriptor)
+            let chats = try viewContext.fetch(fetchChatDescriptor)
             users.forEach { user in
                 viewContext.delete(user)
+            }
+            chats.forEach { chat in
+                viewContext.delete(chat)
             }
             try viewContext.save()
             openLogIn = true

@@ -49,6 +49,14 @@
 		966BE18D2C207B4300799F28 /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18A2C207B4200799F28 /* amplify_outputs.json */; };
 		966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18B2C207B4200799F28 /* amplifyconfiguration.json */; };
 		966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 966BE18C2C207B4300799F28 /* awsconfiguration.json */; };
+		9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */; };
+		9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */; };
+		9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8E2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift */; };
+		9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */; };
+		9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */; };
+		9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */; };
+		9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */; };
+		9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -84,6 +92,14 @@
 		966BE18A2C207B4200799F28 /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
 		966BE18B2C207B4200799F28 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplifyconfiguration.json; path = ../../../../Downloads/amplifyconfiguration.json; sourceTree = "<group>"; };
 		966BE18C2C207B4300799F28 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = awsconfiguration.json; path = ../../../../Downloads/awsconfiguration.json; sourceTree = "<group>"; };
+		9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+ReproductiveHealth.swift"; sourceTree = "<group>"; };
+		9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Hearing.swift"; sourceTree = "<group>"; };
+		9678EF8E2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+VitalSigns.swift"; sourceTree = "<group>"; };
+		9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Nutrition.swift"; sourceTree = "<group>"; };
+		9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Mobility.swift"; sourceTree = "<group>"; };
+		9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Symptoms.swift"; sourceTree = "<group>"; };
+		9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+LabAndTestResults.swift"; sourceTree = "<group>"; };
+		9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Others.swift"; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -241,6 +257,14 @@
 				8FBA86852C1642CE009A1D0B /* HealthKitManager.swift */,
 				8FBA868D2C2032F4009A1D0B /* HealthKitManager+Activity.swift */,
 				8FBA868F2C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift */,
+				9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */,
+				9678EF8C2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift */,
+				9678EF8E2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift */,
+				9678EF902C2B099F007BC6EB /* HealthKitManager+Nutrition.swift */,
+				9678EF922C2C3C39007BC6EB /* HealthKitManager+Mobility.swift */,
+				9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */,
+				9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */,
+				9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */,
 			);
 			path = HealthKit;
 			sourceTree = "<group>";
@@ -433,6 +457,8 @@
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
 				8FBA868A2C1CAF83009A1D0B /* Chat.swift in Sources */,
+				9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */,
+				9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */,
 				8FBA868C2C1CB835009A1D0B /* ChatMessage.swift in Sources */,
 				8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */,
 				8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */,
@@ -441,13 +467,19 @@
 				8FBA86882C189F66009A1D0B /* AppleHealth.swift in Sources */,
 				8FBA86772C0B9F4A009A1D0B /* PreviewModelController.swift in Sources */,
 				8FBA866F2C0B5FB6009A1D0B /* User.swift in Sources */,
+				9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */,
 				962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */,
+				9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */,
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
+				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
+				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
+				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
 				8FBA866A2C0B5E3E009A1D0B /* HTTP.swift in Sources */,
+				9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */,
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,

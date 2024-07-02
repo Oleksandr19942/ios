@@ -33,6 +33,7 @@
 		8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86972C203416009A1D0B /* AppleAuthManager.swift */; };
 		8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86992C203424009A1D0B /* AWSAuthManager.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
+		96576D7D2C32FE5C00073A41 /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96576D7C2C32FE5C00073A41 /* Font.swift */; };
 		966BE1712C20650700799F28 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1702C20650700799F28 /* AWSAPIPlugin */; };
 		966BE1732C20650700799F28 /* AWSCloudWatchLoggingPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1722C20650700799F28 /* AWSCloudWatchLoggingPlugin */; };
 		966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1742C20650700799F28 /* AWSCognitoAuthPlugin */; };
@@ -57,6 +58,7 @@
 		9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */; };
 		9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */; };
 		9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */; };
+		96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96CF776C2C34440D003AA22E /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -89,6 +91,8 @@
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
+		96576D7C2C32FE5C00073A41 /* Font.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
+		96576D7E2C34303D00073A41 /* -ndOpinion-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "-ndOpinion-Info.plist"; sourceTree = SOURCE_ROOT; };
 		966BE18A2C207B4200799F28 /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
 		966BE18B2C207B4200799F28 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplifyconfiguration.json; path = ../../../../Downloads/amplifyconfiguration.json; sourceTree = "<group>"; };
 		966BE18C2C207B4300799F28 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = awsconfiguration.json; path = ../../../../Downloads/awsconfiguration.json; sourceTree = "<group>"; };
@@ -100,6 +104,7 @@
 		9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Symptoms.swift"; sourceTree = "<group>"; };
 		9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+LabAndTestResults.swift"; sourceTree = "<group>"; };
 		9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Others.swift"; sourceTree = "<group>"; };
+		96CF776C2C34440D003AA22E /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -158,6 +163,7 @@
 		8FBA86572C0B5C39009A1D0B /* 2ndOpinion */ = {
 			isa = PBXGroup;
 			children = (
+				96576D7E2C34303D00073A41 /* -ndOpinion-Info.plist */,
 				966BE18A2C207B4200799F28 /* amplify_outputs.json */,
 				966BE18B2C207B4200799F28 /* amplifyconfiguration.json */,
 				966BE18C2C207B4300799F28 /* awsconfiguration.json */,
@@ -171,6 +177,7 @@
 				8FBA865A2C0B5C39009A1D0B /* ContentView.swift */,
 				8FBA865C2C0B5C39009A1D0B /* Item.swift */,
 				8FBA865E2C0B5C3C009A1D0B /* Assets.xcassets */,
+				96CF776C2C34440D003AA22E /* Colors.xcassets */,
 				8FBA86602C0B5C3C009A1D0B /* Preview Content */,
 			);
 			path = 2ndOpinion;
@@ -190,6 +197,7 @@
 				8FBA86692C0B5E3E009A1D0B /* HTTP.swift */,
 				8FBA866B2C0B5E5D009A1D0B /* AIApi.swift */,
 				962013462C1094F300FD70E1 /* OpenAIResponse.swift */,
+				96576D7C2C32FE5C00073A41 /* Font.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -400,6 +408,7 @@
 				966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */,
 				966BE18D2C207B4300799F28 /* amplify_outputs.json in Resources */,
 				8FBA86622C0B5C3C009A1D0B /* Preview Assets.xcassets in Resources */,
+				96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */,
 				8FBA865F2C0B5C3C009A1D0B /* Assets.xcassets in Resources */,
 				966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */,
 			);
@@ -482,6 +491,7 @@
 				9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */,
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
+				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* _ndOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
@@ -623,11 +633,11 @@
 				DEVELOPMENT_TEAM = BZ5V58PYQ5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "-ndOpinion-Info.plist";
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -657,11 +667,11 @@
 				DEVELOPMENT_TEAM = BZ5V58PYQ5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "-ndOpinion-Info.plist";
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

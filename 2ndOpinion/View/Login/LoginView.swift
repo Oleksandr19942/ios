@@ -15,6 +15,7 @@ struct LoginView: View {
     @State private var showTermsAndConditions = false
     @State private var navigateToChat = false
     @State private var navigateToRegisterPage = false
+    @State private var authType: AuthType = .google
     
     var body: some View {
         VStack {
@@ -46,11 +47,8 @@ struct LoginView: View {
             
             VStack() {
                 Button(action: {
-                    AuthManager().signInWith(.google) { user in
-                        viewContext.insert(user)
-                        navigateToRegisterPage = true
-                        print("Login with Google")
-                    }
+                    authType = .google
+                    showTermsAndConditions = true
                 }) {
                     HStack {
                         Image("googleLogo")
@@ -69,11 +67,8 @@ struct LoginView: View {
                 Spacer().frame(height: 32)
                 
                 Button(action: {
-                    AuthManager().signInWith(.apple) { user in
-                        viewContext.insert(user)
-                        navigateToRegisterPage = true
-                        print("Login with Apple")
-                    }
+                    authType = .apple
+                    showTermsAndConditions = true
                 }) {
                     HStack {
                         Image("appleLogo")
@@ -95,7 +90,7 @@ struct LoginView: View {
             
             HStack {
                 Button(action: {
-                    showTermsAndConditions = true
+                    // Handle Terms of Service
                 }) {
                     Text("Terms of Service")
                         .font(.footnote)
@@ -122,9 +117,29 @@ struct LoginView: View {
             RegisterView()
         }
         .sheet(isPresented: $showTermsAndConditions) {
-            TermsConditionView()
+            TermsConditionView { isAccepted in
+                guard isAccepted else { return }
+                continueWith(authType)
+            }
         }
         .padding()
+    }
+    
+    private func continueWith(_ authType: AuthType) {
+        switch authType {
+        case .google:
+            AuthManager().signInWith(.google) { user in
+                viewContext.insert(user)
+                navigateToRegisterPage = true
+                print("Login with Google")
+            }
+        case .apple:
+            AuthManager().signInWith(.apple) { user in
+                viewContext.insert(user)
+                navigateToRegisterPage = true
+                print("Login with Apple")
+            }
+        }
     }
 }
 

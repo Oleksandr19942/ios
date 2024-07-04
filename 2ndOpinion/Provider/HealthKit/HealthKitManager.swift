@@ -216,11 +216,7 @@ class HealthKitManager: ObservableObject {
     
     static let shared = HealthKitManager()
     
-    init() {
-        requestAuthorization()
-    }
-    
-    func requestAuthorization() {
+    func requestAuthorization(completion: @escaping () -> Void) {
         let toReads = Set([
             HKObjectType.quantityType(forIdentifier: .stepCount)!,
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
@@ -419,6 +415,7 @@ class HealthKitManager: ObservableObject {
             success, error in
             if success {
                 self.fetchAllData()
+                completion()
             } else {
                 print("\(String(describing: error))")
             }

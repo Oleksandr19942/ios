@@ -14,7 +14,7 @@ struct LoginView: View {
     
     @State private var showTermsAndConditions = false
     @State private var navigateToChat = false
-    @State private var navigateToRegisterPage = false
+    @State private var navigateToSyncAppleHealth = false
     @State private var authType: AuthType = .google
     
     var body: some View {
@@ -113,8 +113,8 @@ struct LoginView: View {
             }
             .padding(.bottom, 24)
         }
-        .fullScreenCover(isPresented: $navigateToRegisterPage) {
-            RegisterView()
+        .fullScreenCover(isPresented: $navigateToSyncAppleHealth) {
+            SyncAppleHealthView()
         }
         .sheet(isPresented: $showTermsAndConditions) {
             TermsConditionView { isAccepted in
@@ -130,13 +130,13 @@ struct LoginView: View {
         case .google:
             AuthManager().signInWith(.google) { user in
                 viewContext.insert(user)
-                navigateToRegisterPage = true
+                navigateToSyncAppleHealth = true
                 print("Login with Google")
             }
         case .apple:
             AuthManager().signInWith(.apple) { user in
                 viewContext.insert(user)
-                navigateToRegisterPage = true
+                navigateToSyncAppleHealth = true
                 print("Login with Apple")
             }
         }

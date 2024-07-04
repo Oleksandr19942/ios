@@ -157,7 +157,7 @@ struct RegisterView: View {
     }
     
     private func authorizeAppleHealth() {
-        healthKitManager.requestAuthorization()
+//        healthKitManager.requestAuthorization()
     }
     
     private func saveUserProfile() {

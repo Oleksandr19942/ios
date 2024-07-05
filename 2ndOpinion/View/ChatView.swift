@@ -40,22 +40,19 @@ struct ChatView: View {
                         getSavedMessages()
                     }
                     .foregroundColor(.black)
-                    .navigationTitle("ChatName")
+                    .navigationTitle("Dr. AI")
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbarBackground(Color.white, for: .navigationBar)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
                             Button(action: { showMenu.toggle() }, label: {
-                                Image(systemName: showMenu ? "xmark" : "line.3.horizontal")
-                                    .foregroundStyle(Color.primary)
-                                    .contentTransition(.symbolEffect)
+                                Image("menu")
                             })
                         }
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button(action: { print("New chat clicked") }, label: {
-                                Image(systemName: "square.and.pencil")
-                                    .foregroundStyle(Color.primary)
-                                    .contentTransition(.symbolEffect)
-                            })
+                        ToolbarItemGroup(placement: .topBarTrailing) {
+                            Image("search")
+                            Spacer().frame(width: 8)
+                            Image("phone")
                         }
                     }
             }.fullScreenCover(isPresented: $openLogIn) {
@@ -81,15 +78,13 @@ struct ChatView: View {
                             if message.isUser {
                                 Spacer()
                                 Text(message.text)
-                                    .padding()
-                                    .background(Color.blue.opacity(0.1))
-                                    .cornerRadius(10)
-                                    .padding(.vertical, 2)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(Color("grey242"))
+                                    .cornerRadius(16)
                             } else {
                                 Text(message.text)
                                     .padding()
-                                    .background(Color.green.opacity(0.1))
-                                    .cornerRadius(10)
                                     .padding(.vertical, 2)
                                 Spacer()
                             }
@@ -100,18 +95,25 @@ struct ChatView: View {
             }
             
             HStack {
-                TextField("Type a message", text: $messageText)
+                Spacer().frame(width: 20)
+                Button {
+                    shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
+                } label: {
+                    Image("circle_plus")
+                }
+                TextField("Write something down", text: $messageText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
+                    .frame(height: 40)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color("grey242"), lineWidth: 1)
+                    )
                 
                 Button {
                     shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
                 } label: {
-                    Image(systemName: "paperplane.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 45, height: 45)
-                        .foregroundStyle(Color.primary)
+                    Image("send")
                 }
                 .padding(.horizontal)
             }

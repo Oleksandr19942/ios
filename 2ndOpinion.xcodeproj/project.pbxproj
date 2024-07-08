@@ -60,6 +60,7 @@
 		96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96CF776C2C34440D003AA22E /* Colors.xcassets */; };
 		96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CF77702C36B831003AA22E /* SyncAppleHealth.swift */; };
 		96CF77732C36F55A003AA22E /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 96CF77722C36F55A003AA22E /* amplify_outputs.json */; };
+		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -107,6 +108,7 @@
 		96CF776C2C34440D003AA22E /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		96CF77702C36B831003AA22E /* SyncAppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAppleHealth.swift; sourceTree = "<group>"; };
 		96CF77722C36F55A003AA22E /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
+		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -240,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				8FBA86792C0BCD4B009A1D0B /* AnimatedSideBar.swift */,
+				96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */,
 			);
 			path = SidebarMenu;
 			sourceTree = "<group>";
@@ -488,6 +491,7 @@
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
+				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,

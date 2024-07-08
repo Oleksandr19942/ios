@@ -30,8 +30,8 @@ struct ChatView: View {
         AnimatedSideBar(
             rotatesWhenExpands: false,
             disableInteraction: true,
-            sideMenuWidth: 300,
-            cornerRadius: 25,
+            sideMenuWidth: 320,
+            cornerRadius: 0,
             showMenu: $showMenu
         ) { safeArea in
             NavigationStack {
@@ -60,11 +60,11 @@ struct ChatView: View {
             }
         } menuView: { safeArea in
             if let user = self.users.first {
-                SideBarMenuView(safeArea, user: user)
+                SideBarProfile(user: user)
             }
         } background: {
             Rectangle()
-                .fill(.secondary)
+                .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255)) //Test color, change later
         }
     }
     
@@ -179,35 +179,35 @@ struct ChatView: View {
         //        }
     }
     
-    @ViewBuilder
-    func SideBarMenuView(_ safeArea: UIEdgeInsets, user: User) -> some View {
-        
-        VStack (alignment: .center, spacing: 12) {
-            Image(systemName: "person.circle")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 100, height: 100)
-                .foregroundStyle(Color.primary)
-            
-            if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
-                Text("\(user.firstName) \(user.lastName)")
-            }
-            Text("HealthKit Data")
-            Text("Today's steps \(healthKitManager.stepCountToday)")
-            Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
-            Text("Height \(healthKitManager.height)")
-            Text("Weight \(healthKitManager.weight)")
-            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
-            Button("Logout") {
-                logOut()
-            }
-        }
-        .padding(.horizontal, 15)
-        .padding(.vertical, 20)
-        .padding(.top, safeArea.top)
-        .padding(.bottom, safeArea.bottom)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
+//    @ViewBuilder
+//    func SideBarMenuView(_ safeArea: UIEdgeInsets, user: User) -> some View {
+//        
+//        VStack (alignment: .center, spacing: 12) {
+//            Image(systemName: "person.circle")
+//                .resizable()
+//                .scaledToFit()
+//                .frame(width: 100, height: 100)
+//                .foregroundStyle(Color.primary)
+//            
+//            if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
+//                Text("\(user.firstName) \(user.lastName)")
+//            }
+//            Text("HealthKit Data")
+//            Text("Today's steps \(healthKitManager.stepCountToday)")
+//            Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
+//            Text("Height \(healthKitManager.height)")
+//            Text("Weight \(healthKitManager.weight)")
+//            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
+//            Button("Logout") {
+//                logOut()
+//            }
+//        }
+//        .padding(.horizontal, 15)
+//        .padding(.vertical, 20)
+//        .padding(.top, safeArea.top)
+//        .padding(.bottom, safeArea.bottom)
+//        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+//    }
     
     private func logOut() {
         let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])

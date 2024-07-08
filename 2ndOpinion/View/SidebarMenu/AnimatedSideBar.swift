@@ -47,7 +47,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
                 .overlay {
                     if disableInteraction && progress > 0 {
                         Rectangle()
-                            .fill(.black.opacity(progress * 0.2))
+                            .fill(.black.opacity(progress * 0.5))
                             .onTapGesture {
                                 withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
                                     reset()

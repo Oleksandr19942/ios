@@ -11,6 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     
     var user: User
+    @State private var openUserProfile = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -32,6 +33,12 @@ struct SideBarProfile: View {
                         
                         Image("arrow_right")
                             .foregroundColor(.gray)
+                    }
+                    .onTapGesture {
+                        openUserProfile = true
+                    }
+                    .fullScreenCover(isPresented: $openUserProfile) {
+                        UserProfile(user: user)
                     }
                     
                     Spacer().frame(height: 8)

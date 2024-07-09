@@ -61,6 +61,7 @@
 		96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CF77702C36B831003AA22E /* SyncAppleHealth.swift */; };
 		96CF77732C36F55A003AA22E /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 96CF77722C36F55A003AA22E /* amplify_outputs.json */; };
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
+		96F31AF22C3C35BD005512BB /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF12C3C35BD005512BB /* UserProfile.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -109,6 +110,7 @@
 		96CF77702C36B831003AA22E /* SyncAppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAppleHealth.swift; sourceTree = "<group>"; };
 		96CF77722C36F55A003AA22E /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
+		96F31AF12C3C35BD005512BB /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -226,6 +228,7 @@
 				8FBA86732C0B9BE8009A1D0B /* UserProfileView.swift */,
 				8FBA86802C10D688009A1D0B /* TermsConditionView.swift */,
 				96CF77702C36B831003AA22E /* SyncAppleHealth.swift */,
+				96F31AF12C3C35BD005512BB /* UserProfile.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -471,6 +474,7 @@
 			files = (
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
+				96F31AF22C3C35BD005512BB /* UserProfile.swift in Sources */,
 				8FBA868A2C1CAF83009A1D0B /* Chat.swift in Sources */,
 				9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */,
 				9678EF972C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift in Sources */,

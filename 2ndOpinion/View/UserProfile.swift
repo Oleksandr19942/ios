@@ -76,7 +76,7 @@ struct UserProfile: View {
                 
                 VStack(alignment: .leading, spacing: 1) {
                     UserDetailRow(label: "Date of birth", value: "27-09-1989", circleTop: true)
-                    UserDetailRow(label: "Gender assigned at birth", value: "Male")
+                    UserDetailRow(label: "Gender assigned at birth", value: "Male", actionTitle: "Gender", actionMessage: "Select your gender assigned at birth.", actions: ["Male", "Female", "Prefare not to say"])
                     UserDetailRow(label: "Height", value: "180 cm")
                     UserDetailRow(label: "Weight", value: "72 Kg")
                     UserDetailRow(label: "Smoking", value: "smoker")
@@ -97,10 +97,16 @@ struct UserProfile: View {
 
 struct UserDetailRow: View {
     var label: String
-    var value: String
+    @State var value: String
     var valueColor: Color = .black
     var circleTop = false
     var circleBottom = false
+    
+    var actionTitle = ""
+    var actionMessage = ""
+    var actions: [String] = []
+    
+    @State private var showingActionSheet = false
     
     var body: some View {
         HStack {
@@ -121,6 +127,26 @@ struct UserDetailRow: View {
                 topTrailingRadius: circleTop ? 10: 0
             )
         )
+        .onTapGesture {
+            showingActionSheet = !actions.isEmpty
+        }
+        .actionSheet(isPresented: $showingActionSheet) {
+            ActionSheet(
+                title: Text(label),
+                message: Text(actionMessage),
+                buttons: actionSheetButtons()
+            )
+        }
+    }
+    
+    func actionSheetButtons() -> [ActionSheet.Button] {
+        var buttons: [ActionSheet.Button] = actions.map { text in
+                .default(Text(text), action: {
+                    value = text
+                })
+        }
+        buttons.append(.cancel())
+        return buttons
     }
 }
 

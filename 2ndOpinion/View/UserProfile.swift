@@ -11,13 +11,14 @@ import SwiftData
 
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
+    @Environment(\.modelContext) private var viewContext
     
     var user: User?
+    @State private var openLogIn = false
     
     var body: some View {
         let user = user ?? User(firstName: "", lastName: "")
         ScrollView {
-            
             Spacer().frame(height: 16)
             
             HStack {
@@ -79,12 +80,27 @@ struct UserProfile: View {
                     UserDetailRow(label: "Gender assigned at birth", value: "Male", actionTitle: "Gender", actionMessage: "Select your gender assigned at birth.", actions: ["Male", "Female", "Prefare not to say"])
                     UserDetailRow(label: "Height", value: "180 cm")
                     UserDetailRow(label: "Weight", value: "72 Kg")
-                    UserDetailRow(label: "Smoking", value: "smoker")
-                    UserDetailRow(label: "Alcohol Consumption", value: "Occasionally")
-                    UserDetailRow(label: "Activity Level", value: "active")
+                    UserDetailRow(label: "Smoking", value: "Smoker", actionTitle: "Smoking", actionMessage: "Select smoking status", actions: ["Non-smoke", "Smoker", "Former smoker"])
+                    UserDetailRow(label: "Alcohol Consumption", value: "Occasionally", actionTitle: "Alcohol Consumption", actionMessage: "Select alcohol consumption frequency", actions: ["Never", "Occasionally", "Socially", "Regularly", "Heavy"])
+                    UserDetailRow(label: "Activity Level", value: "Active", actionTitle: "Activity Level", actionMessage: "Select activity level", actions: ["Sedentary", "Active", "Very active"])
                     UserDetailRow(label: "Medical Conditions", value: "something")
                     UserDetailRow(label: "Medications", value: "nothing")
                     UserDetailRow(label: "Allergies", value: "no", circleBottom: true)
+                }
+                
+                Text("Settings")
+                    .font(.headline)
+                    .fontWeight(.bold)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                
+                VStack(spacing: 1) {
+                    UserDetailRow(label: "Help Center", circleTop: true)
+                    UserDetailRow(label: "Terms of Service")
+                    UserDetailRow(label: "Privacy Policy", circleBottom: true)
+                    
+                    Spacer().frame(height: 15)
+                    
+                    UserDetailRow(label: "Log Out", circleTop: true, circleBottom: true, onRowTap: logOut)
                 }
                 
                 Spacer()
@@ -92,15 +108,39 @@ struct UserProfile: View {
             .padding()
         }
         .background(Color(UIColor.systemGray5).edgesIgnoringSafeArea(.all))
+        .fullScreenCover(isPresented: $openLogIn) {
+            LoginView()
+        }
+    }
+    
+    private func logOut() {
+        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
+        do {
+            let users = try viewContext.fetch(fetchUserDescriptor)
+            let chats = try viewContext.fetch(fetchChatDescriptor)
+            users.forEach { user in
+                viewContext.delete(user)
+            }
+            chats.forEach { chat in
+                viewContext.delete(chat)
+            }
+            try viewContext.save()
+            openLogIn = true
+            print("User has been logged out")
+        } catch {
+            fatalError("Faild to logout: \(error)")
+        }
     }
 }
 
 struct UserDetailRow: View {
     var label: String
-    @State var value: String
+    @State var value: String = ""
     var valueColor: Color = .black
     var circleTop = false
     var circleBottom = false
+    var onRowTap: () -> Void = { }
     
     var actionTitle = ""
     var actionMessage = ""
@@ -129,6 +169,7 @@ struct UserDetailRow: View {
         )
         .onTapGesture {
             showingActionSheet = !actions.isEmpty
+            onRowTap()
         }
         .actionSheet(isPresented: $showingActionSheet) {
             ActionSheet(

@@ -227,7 +227,6 @@ struct ChatView: View {
         } catch {
             fatalError("Faild to logout: \(error)")
         }
-        
     }
 }
 

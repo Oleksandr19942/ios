@@ -59,9 +59,9 @@
 		9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */; };
 		96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96CF776C2C34440D003AA22E /* Colors.xcassets */; };
 		96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CF77702C36B831003AA22E /* SyncAppleHealth.swift */; };
-		96CF77732C36F55A003AA22E /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 96CF77722C36F55A003AA22E /* amplify_outputs.json */; };
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
 		96F31AF22C3C35BD005512BB /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF12C3C35BD005512BB /* UserProfile.swift */; };
+		96F31AF42C3EBBE7005512BB /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 96F31AF32C3EBBE7005512BB /* amplify_outputs.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -108,9 +108,9 @@
 		9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+Others.swift"; sourceTree = "<group>"; };
 		96CF776C2C34440D003AA22E /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		96CF77702C36B831003AA22E /* SyncAppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAppleHealth.swift; sourceTree = "<group>"; };
-		96CF77722C36F55A003AA22E /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		96F31AF12C3C35BD005512BB /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
+		96F31AF32C3EBBE7005512BB /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -170,7 +170,7 @@
 			isa = PBXGroup;
 			children = (
 				96576D7E2C34303D00073A41 /* -ndOpinion-Info.plist */,
-				96CF77722C36F55A003AA22E /* amplify_outputs.json */,
+				96F31AF32C3EBBE7005512BB /* amplify_outputs.json */,
 				966BE18B2C207B4200799F28 /* amplifyconfiguration.json */,
 				966BE18C2C207B4300799F28 /* awsconfiguration.json */,
 				8FBA86832C1642A7009A1D0B /* Provider */,
@@ -417,8 +417,8 @@
 				966BE18F2C207B4300799F28 /* awsconfiguration.json in Resources */,
 				8FBA86622C0B5C3C009A1D0B /* Preview Assets.xcassets in Resources */,
 				96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */,
-				96CF77732C36F55A003AA22E /* amplify_outputs.json in Resources */,
 				8FBA865F2C0B5C3C009A1D0B /* Assets.xcassets in Resources */,
+				96F31AF42C3EBBE7005512BB /* amplify_outputs.json in Resources */,
 				966BE18E2C207B4300799F28 /* amplifyconfiguration.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -14,6 +14,8 @@ struct UserProfile: View {
     @Environment(\.modelContext) private var viewContext
     
     var user: User?
+    @State private var selectedImage: UIImage?
+    @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
     
     var body: some View {
@@ -23,14 +25,11 @@ struct UserProfile: View {
             
             HStack {
                 Button(action: {
-                    // Back action
+                    presentationMode.wrappedValue.dismiss()
                 }) {
                     HStack {
                         Image("arrow_left")
                         Text("Back")
-                    }
-                    .onTapGesture {
-                        presentationMode.wrappedValue.dismiss()
                     }
                 }
                 .foregroundColor(.blue)
@@ -42,18 +41,20 @@ struct UserProfile: View {
             VStack(spacing: 16) {
                 
                 VStack {
-                    Image(systemName: "person.crop.circle.fill")
+                    Image(uiImage: selectedImage ?? UIImage(systemName: "person.crop.circle.fill")!)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 100, height: 100)
                         .clipShape(Circle())
                     
-                    Button(action: {
-                        // Edit action
-                    }) {
-                        Text("Edit")
-                            .foregroundColor(.blue)
-                    }
+                    Text("Edit")
+                        .foregroundColor(.blue)
+                }
+                .onTapGesture {
+                    isShowingPhotoPicker = true
+                }
+                .sheet(isPresented: $isShowingPhotoPicker) {
+                    PhotoPicker(selectedImage: $selectedImage)
                 }
                 
                 Text("\(user.firstName) \(user.lastName)")
@@ -61,7 +62,7 @@ struct UserProfile: View {
                     .fontWeight(.bold)
                 
                 VStack(spacing: 1) {
-                    UserDetailRow(label: "Email", value: "alex@startupsoft.com", circleTop: true)
+                    UserDetailRow(label: "Email", value: user.email ?? "", circleTop: true)
                     UserDetailRow(label: "Subscription", value: "Premium", valueColor: .green)
                     UserDetailRow(label: "Phone Number", value: "647-223-8427", circleBottom: true)
                     

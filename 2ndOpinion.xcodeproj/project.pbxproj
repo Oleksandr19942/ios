@@ -62,6 +62,7 @@
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
 		96F31AF22C3C35BD005512BB /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF12C3C35BD005512BB /* UserProfile.swift */; };
 		96F31AF42C3EBBE7005512BB /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 96F31AF32C3EBBE7005512BB /* amplify_outputs.json */; };
+		96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -111,6 +112,7 @@
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		96F31AF12C3C35BD005512BB /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		96F31AF32C3EBBE7005512BB /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = amplify_outputs.json; path = ../../../../Downloads/amplify_outputs.json; sourceTree = "<group>"; };
+		96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
 		A91447EADD08ED12F4B97A21 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -229,6 +231,7 @@
 				8FBA86802C10D688009A1D0B /* TermsConditionView.swift */,
 				96CF77702C36B831003AA22E /* SyncAppleHealth.swift */,
 				96F31AF12C3C35BD005512BB /* UserProfile.swift */,
+				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -492,6 +495,7 @@
 				9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */,
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
 				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
+				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,

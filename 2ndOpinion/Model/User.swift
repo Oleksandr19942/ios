@@ -17,6 +17,7 @@ class User: Identifiable, NSCopying {
     var ageGroup: String? // TODO: sasha: make enum later
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
+    var avatar: String?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -31,7 +32,8 @@ class User: Identifiable, NSCopying {
          lastName: String,
          email: String? = "",
          gender: String? = "Unspecified",
-         ageGroup: String? = "30-35"
+         ageGroup: String? = "30-35",
+         avatar: String? =  ""
     ) {
         self.id=id
         self.firstName = firstName
@@ -39,6 +41,7 @@ class User: Identifiable, NSCopying {
         self.email = email
         self.gender = gender;
         self.ageGroup = ageGroup;
+        self.avatar = avatar;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
@@ -48,7 +51,8 @@ class User: Identifiable, NSCopying {
             lastName: self.lastName,
             email: self.email,
             gender: self.gender,
-            ageGroup: self.ageGroup
+            ageGroup: self.ageGroup,
+            avatar: self.avatar
         )
     }
     
@@ -58,6 +62,7 @@ class User: Identifiable, NSCopying {
         self.email = updates.email
         self.ageGroup = updates.ageGroup
         self.gender = updates.gender
+        self.avatar = updates.avatar
     }
     
     func addAppleHealth(data: String) -> Void {

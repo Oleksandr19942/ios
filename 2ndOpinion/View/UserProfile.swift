@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import SwiftData
+import Amplify
 
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode

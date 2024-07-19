@@ -7,6 +7,8 @@
 
 import SwiftUI
 import SwiftData
+import Amplify
+import AWSPluginsCore
 
 struct LoginView: View {
     @Environment(\.modelContext) private var viewContext

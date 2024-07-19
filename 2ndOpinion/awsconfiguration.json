@@ -1,0 +1,24 @@
+{
+    "IdentityManager": {
+        "Default": {}
+    },
+    "CognitoUserPool": {
+        "Default": {
+            "PoolId": "eu-north-1:6a137e4b-626c-40f2-8b69-e0df38902d42",
+            "AppClientId": "3v534runp837hujcd4rld8odt9",
+            "AppClientSecret": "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",
+            "Region": "eu-north-1"
+        }
+    },
+    "Auth": {
+        "Default": {
+            "OAuth": {
+                "WebDomain": "backend7021d434-7021d434-dev.auth.eu-north-1.amazoncognito.com",
+                "AppClientId": "3v534runp837hujcd4rld8odt9",
+                "SignInRedirectURI": "myapp://",
+                "SignOutRedirectURI": "myapp://",
+                "Scopes": ["openid", "email", "profile"]
+            }
+        }
+    }
+}

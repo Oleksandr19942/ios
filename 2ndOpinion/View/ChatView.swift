@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Amplify
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared

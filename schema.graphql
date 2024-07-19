@@ -1,0 +1,498 @@
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type AppleHealth {
+  appleHealthUserId: ID
+  createdAt: AWSDateTime
+  data: String
+  id: ID!
+  updatedAt: AWSDateTime!
+  user: User
+}
+
+type Chat {
+  createdAt: AWSDateTime
+  id: ID!
+  messages(filter: ModelChatMessageFilterInput, limit: Int, nextToken: String, sortDirection: ModelSortDirection): ModelChatMessageConnection
+  topic: String
+  updatedAt: AWSDateTime!
+  user: User
+  userChatsId: ID
+}
+
+type ChatMessage {
+  chat: Chat
+  chatMessagesId: ID
+  content: String
+  createdAt: AWSDateTime
+  id: ID!
+  isSave: Boolean
+  isUser: Boolean
+  text: String
+  updatedAt: AWSDateTime!
+}
+
+type ModelAppleHealthConnection {
+  items: [AppleHealth]!
+  nextToken: String
+}
+
+type ModelChatConnection {
+  items: [Chat]!
+  nextToken: String
+}
+
+type ModelChatMessageConnection {
+  items: [ChatMessage]!
+  nextToken: String
+}
+
+type ModelUserConnection {
+  items: [User]!
+  nextToken: String
+}
+
+type Mutation {
+  createAppleHealth(condition: ModelAppleHealthConditionInput, input: CreateAppleHealthInput!): AppleHealth
+  createChat(condition: ModelChatConditionInput, input: CreateChatInput!): Chat
+  createChatMessage(condition: ModelChatMessageConditionInput, input: CreateChatMessageInput!): ChatMessage
+  createUser(condition: ModelUserConditionInput, input: CreateUserInput!): User
+  deleteAppleHealth(condition: ModelAppleHealthConditionInput, input: DeleteAppleHealthInput!): AppleHealth
+  deleteChat(condition: ModelChatConditionInput, input: DeleteChatInput!): Chat
+  deleteChatMessage(condition: ModelChatMessageConditionInput, input: DeleteChatMessageInput!): ChatMessage
+  deleteUser(condition: ModelUserConditionInput, input: DeleteUserInput!): User
+  updateAppleHealth(condition: ModelAppleHealthConditionInput, input: UpdateAppleHealthInput!): AppleHealth
+  updateChat(condition: ModelChatConditionInput, input: UpdateChatInput!): Chat
+  updateChatMessage(condition: ModelChatMessageConditionInput, input: UpdateChatMessageInput!): ChatMessage
+  updateUser(condition: ModelUserConditionInput, input: UpdateUserInput!): User
+}
+
+type Query {
+  getAppleHealth(id: ID!): AppleHealth
+  getChat(id: ID!): Chat
+  getChatMessage(id: ID!): ChatMessage
+  getUser(id: ID!): User
+  listAppleHealths(filter: ModelAppleHealthFilterInput, limit: Int, nextToken: String): ModelAppleHealthConnection
+  listChatMessages(filter: ModelChatMessageFilterInput, limit: Int, nextToken: String): ModelChatMessageConnection
+  listChats(filter: ModelChatFilterInput, limit: Int, nextToken: String): ModelChatConnection
+  listUsers(filter: ModelUserFilterInput, limit: Int, nextToken: String): ModelUserConnection
+}
+
+type Subscription {
+  onCreateAppleHealth(filter: ModelSubscriptionAppleHealthFilterInput): AppleHealth @aws_subscribe(mutations : ["createAppleHealth"])
+  onCreateChat(filter: ModelSubscriptionChatFilterInput): Chat @aws_subscribe(mutations : ["createChat"])
+  onCreateChatMessage(filter: ModelSubscriptionChatMessageFilterInput): ChatMessage @aws_subscribe(mutations : ["createChatMessage"])
+  onCreateUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["createUser"])
+  onDeleteAppleHealth(filter: ModelSubscriptionAppleHealthFilterInput): AppleHealth @aws_subscribe(mutations : ["deleteAppleHealth"])
+  onDeleteChat(filter: ModelSubscriptionChatFilterInput): Chat @aws_subscribe(mutations : ["deleteChat"])
+  onDeleteChatMessage(filter: ModelSubscriptionChatMessageFilterInput): ChatMessage @aws_subscribe(mutations : ["deleteChatMessage"])
+  onDeleteUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["deleteUser"])
+  onUpdateAppleHealth(filter: ModelSubscriptionAppleHealthFilterInput): AppleHealth @aws_subscribe(mutations : ["updateAppleHealth"])
+  onUpdateChat(filter: ModelSubscriptionChatFilterInput): Chat @aws_subscribe(mutations : ["updateChat"])
+  onUpdateChatMessage(filter: ModelSubscriptionChatMessageFilterInput): ChatMessage @aws_subscribe(mutations : ["updateChatMessage"])
+  onUpdateUser(filter: ModelSubscriptionUserFilterInput): User @aws_subscribe(mutations : ["updateUser"])
+}
+
+type User {
+  ageGroup: String
+  appleHealth: AppleHealth
+  avatar: String
+  chats(filter: ModelChatFilterInput, limit: Int, nextToken: String, sortDirection: ModelSortDirection): ModelChatConnection
+  createdAt: AWSDateTime
+  email: String
+  firstName: String
+  gender: String
+  id: ID!
+  lastName: String
+  updatedAt: AWSDateTime!
+  userAppleHealthId: ID
+}
+
+enum ModelAttributeTypes {
+  _null
+  binary
+  binarySet
+  bool
+  list
+  map
+  number
+  numberSet
+  string
+  stringSet
+}
+
+enum ModelSortDirection {
+  ASC
+  DESC
+}
+
+input CreateAppleHealthInput {
+  appleHealthUserId: ID
+  createdAt: AWSDateTime
+  data: String
+  id: ID
+}
+
+input CreateChatInput {
+  createdAt: AWSDateTime
+  id: ID
+  topic: String
+  userChatsId: ID
+}
+
+input CreateChatMessageInput {
+  chatMessagesId: ID
+  content: String
+  createdAt: AWSDateTime
+  id: ID
+  isSave: Boolean
+  isUser: Boolean
+  text: String
+}
+
+input CreateUserInput {
+  ageGroup: String
+  avatar: String
+  createdAt: AWSDateTime
+  email: String
+  firstName: String
+  gender: String
+  id: ID
+  lastName: String
+  userAppleHealthId: ID
+}
+
+input DeleteAppleHealthInput {
+  id: ID!
+}
+
+input DeleteChatInput {
+  id: ID!
+}
+
+input DeleteChatMessageInput {
+  id: ID!
+}
+
+input DeleteUserInput {
+  id: ID!
+}
+
+input ModelAppleHealthConditionInput {
+  and: [ModelAppleHealthConditionInput]
+  appleHealthUserId: ModelIDInput
+  createdAt: ModelStringInput
+  data: ModelStringInput
+  not: ModelAppleHealthConditionInput
+  or: [ModelAppleHealthConditionInput]
+  updatedAt: ModelStringInput
+}
+
+input ModelAppleHealthFilterInput {
+  and: [ModelAppleHealthFilterInput]
+  appleHealthUserId: ModelIDInput
+  createdAt: ModelStringInput
+  data: ModelStringInput
+  id: ModelIDInput
+  not: ModelAppleHealthFilterInput
+  or: [ModelAppleHealthFilterInput]
+  updatedAt: ModelStringInput
+}
+
+input ModelBooleanInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  eq: Boolean
+  ne: Boolean
+}
+
+input ModelChatConditionInput {
+  and: [ModelChatConditionInput]
+  createdAt: ModelStringInput
+  not: ModelChatConditionInput
+  or: [ModelChatConditionInput]
+  topic: ModelStringInput
+  updatedAt: ModelStringInput
+  userChatsId: ModelIDInput
+}
+
+input ModelChatFilterInput {
+  and: [ModelChatFilterInput]
+  createdAt: ModelStringInput
+  id: ModelIDInput
+  not: ModelChatFilterInput
+  or: [ModelChatFilterInput]
+  topic: ModelStringInput
+  updatedAt: ModelStringInput
+  userChatsId: ModelIDInput
+}
+
+input ModelChatMessageConditionInput {
+  and: [ModelChatMessageConditionInput]
+  chatMessagesId: ModelIDInput
+  content: ModelStringInput
+  createdAt: ModelStringInput
+  isSave: ModelBooleanInput
+  isUser: ModelBooleanInput
+  not: ModelChatMessageConditionInput
+  or: [ModelChatMessageConditionInput]
+  text: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelChatMessageFilterInput {
+  and: [ModelChatMessageFilterInput]
+  chatMessagesId: ModelIDInput
+  content: ModelStringInput
+  createdAt: ModelStringInput
+  id: ModelIDInput
+  isSave: ModelBooleanInput
+  isUser: ModelBooleanInput
+  not: ModelChatMessageFilterInput
+  or: [ModelChatMessageFilterInput]
+  text: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input ModelFloatInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  between: [Float]
+  eq: Float
+  ge: Float
+  gt: Float
+  le: Float
+  lt: Float
+  ne: Float
+}
+
+input ModelIDInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  beginsWith: ID
+  between: [ID]
+  contains: ID
+  eq: ID
+  ge: ID
+  gt: ID
+  le: ID
+  lt: ID
+  ne: ID
+  notContains: ID
+  size: ModelSizeInput
+}
+
+input ModelIntInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  le: Int
+  lt: Int
+  ne: Int
+}
+
+input ModelSizeInput {
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  le: Int
+  lt: Int
+  ne: Int
+}
+
+input ModelStringInput {
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  beginsWith: String
+  between: [String]
+  contains: String
+  eq: String
+  ge: String
+  gt: String
+  le: String
+  lt: String
+  ne: String
+  notContains: String
+  size: ModelSizeInput
+}
+
+input ModelSubscriptionAppleHealthFilterInput {
+  and: [ModelSubscriptionAppleHealthFilterInput]
+  appleHealthUserId: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  data: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  or: [ModelSubscriptionAppleHealthFilterInput]
+  updatedAt: ModelSubscriptionStringInput
+}
+
+input ModelSubscriptionBooleanInput {
+  eq: Boolean
+  ne: Boolean
+}
+
+input ModelSubscriptionChatFilterInput {
+  and: [ModelSubscriptionChatFilterInput]
+  chatMessagesId: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  or: [ModelSubscriptionChatFilterInput]
+  topic: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+}
+
+input ModelSubscriptionChatMessageFilterInput {
+  and: [ModelSubscriptionChatMessageFilterInput]
+  content: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  isSave: ModelSubscriptionBooleanInput
+  isUser: ModelSubscriptionBooleanInput
+  or: [ModelSubscriptionChatMessageFilterInput]
+  text: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+}
+
+input ModelSubscriptionFloatInput {
+  between: [Float]
+  eq: Float
+  ge: Float
+  gt: Float
+  in: [Float]
+  le: Float
+  lt: Float
+  ne: Float
+  notIn: [Float]
+}
+
+input ModelSubscriptionIDInput {
+  beginsWith: ID
+  between: [ID]
+  contains: ID
+  eq: ID
+  ge: ID
+  gt: ID
+  in: [ID]
+  le: ID
+  lt: ID
+  ne: ID
+  notContains: ID
+  notIn: [ID]
+}
+
+input ModelSubscriptionIntInput {
+  between: [Int]
+  eq: Int
+  ge: Int
+  gt: Int
+  in: [Int]
+  le: Int
+  lt: Int
+  ne: Int
+  notIn: [Int]
+}
+
+input ModelSubscriptionStringInput {
+  beginsWith: String
+  between: [String]
+  contains: String
+  eq: String
+  ge: String
+  gt: String
+  in: [String]
+  le: String
+  lt: String
+  ne: String
+  notContains: String
+  notIn: [String]
+}
+
+input ModelSubscriptionUserFilterInput {
+  ageGroup: ModelSubscriptionStringInput
+  and: [ModelSubscriptionUserFilterInput]
+  avatar: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  email: ModelSubscriptionStringInput
+  firstName: ModelSubscriptionStringInput
+  gender: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  lastName: ModelSubscriptionStringInput
+  or: [ModelSubscriptionUserFilterInput]
+  updatedAt: ModelSubscriptionStringInput
+  userAppleHealthId: ModelSubscriptionIDInput
+  userChatsId: ModelSubscriptionIDInput
+}
+
+input ModelUserConditionInput {
+  ageGroup: ModelStringInput
+  and: [ModelUserConditionInput]
+  avatar: ModelStringInput
+  createdAt: ModelStringInput
+  email: ModelStringInput
+  firstName: ModelStringInput
+  gender: ModelStringInput
+  lastName: ModelStringInput
+  not: ModelUserConditionInput
+  or: [ModelUserConditionInput]
+  updatedAt: ModelStringInput
+  userAppleHealthId: ModelIDInput
+}
+
+input ModelUserFilterInput {
+  ageGroup: ModelStringInput
+  and: [ModelUserFilterInput]
+  avatar: ModelStringInput
+  createdAt: ModelStringInput
+  email: ModelStringInput
+  firstName: ModelStringInput
+  gender: ModelStringInput
+  id: ModelIDInput
+  lastName: ModelStringInput
+  not: ModelUserFilterInput
+  or: [ModelUserFilterInput]
+  updatedAt: ModelStringInput
+  userAppleHealthId: ModelIDInput
+}
+
+input UpdateAppleHealthInput {
+  appleHealthUserId: ID
+  createdAt: AWSDateTime
+  data: String
+  id: ID!
+}
+
+input UpdateChatInput {
+  createdAt: AWSDateTime
+  id: ID!
+  topic: String
+  userChatsId: ID
+}
+
+input UpdateChatMessageInput {
+  chatMessagesId: ID
+  content: String
+  createdAt: AWSDateTime
+  id: ID!
+  isSave: Boolean
+  isUser: Boolean
+  text: String
+}
+
+input UpdateUserInput {
+  ageGroup: String
+  avatar: String
+  createdAt: AWSDateTime
+  email: String
+  firstName: String
+  gender: String
+  id: ID!
+  lastName: String
+  userAppleHealthId: ID
+}

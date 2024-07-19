@@ -11,6 +11,7 @@ import AWSCognitoAuthPlugin
 import AWSMobileClient
 import SwiftUI
 import AWSGoogleSignIn
+import AWSAPIPlugin
 
 enum AuthType: String {
     case google = "Google"
@@ -23,6 +24,7 @@ class AWSInitializer {
     func configureAmplfy() {
         do {
             try Amplify.add(plugin: AWSCognitoAuthPlugin())
+            try Amplify.add(plugin: AWSAPIPlugin())
             try Amplify.configure(with: .amplifyOutputs)
             print("Initialized Amplify")
         } catch {
@@ -82,7 +84,7 @@ extension AuthManager {
         let hostedUIOptions = HostedUIOptions(scopes: [openIDScope, emailScope, profileScope], identityProvider: type.rawValue)
 
         AWSMobileClient.default().showSignIn(presentationAnchor: window, hostedUIOptions: hostedUIOptions) { (userState, error) in
-            if let error = error as? AWSMobileClientError {
+            if let error = error {
                 print(error.localizedDescription)
             }
             if let userState = userState {
@@ -107,5 +109,9 @@ extension AuthManager {
                 }
             }
         }
+    }
+    
+    func isUserSignedIn() -> Bool {
+        AWSMobileClient.default().currentUserState == .signedIn
     }
 }

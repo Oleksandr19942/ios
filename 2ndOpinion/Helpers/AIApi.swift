@@ -59,8 +59,7 @@ extension LLAMA {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping () -> Void) -> Void {
-        let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
+    public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping () -> Void) -> Void {
         let command = """
         1. Age group \(user.ageGroup!) years
         2. Gender \(user.gender!)
@@ -149,8 +148,7 @@ extension OpenAI {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping (String) -> Void) -> Void {
-        let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
+    public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping (String) -> Void) -> Void {
         let command = """
         1. Age group \(user.ageGroup!) years
         2. Gender \(user.gender!)

@@ -38,6 +38,9 @@
 		960393C92C481507009E87E3 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393C82C481507009E87E3 /* API.swift */; };
 		960393DF2C496BED009E87E3 /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 960393DD2C496BED009E87E3 /* amplifyconfiguration.json */; };
 		960393E12C497AB8009E87E3 /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 960393E02C497AB8009E87E3 /* amplify_outputs.json */; };
+		960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E22C4A728C009E87E3 /* SavedMessages.swift */; };
+		960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E42C4A76F9009E87E3 /* SavedMessage.swift */; };
+		960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		96576D7D2C32FE5C00073A41 /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96576D7C2C32FE5C00073A41 /* Font.swift */; };
@@ -105,6 +108,9 @@
 		960393C82C481507009E87E3 /* API.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = SOURCE_ROOT; };
 		960393DD2C496BED009E87E3 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplifyconfiguration.json; sourceTree = "<group>"; };
 		960393E02C497AB8009E87E3 /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
+		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
+		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
+		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		96576D7C2C32FE5C00073A41 /* Font.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
@@ -230,6 +236,7 @@
 				8FBA86872C189F66009A1D0B /* AppleHealth.swift */,
 				8FBA86892C1CAF83009A1D0B /* Chat.swift */,
 				8FBA868B2C1CB835009A1D0B /* ChatMessage.swift */,
+				960393E42C4A76F9009E87E3 /* SavedMessage.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -245,6 +252,8 @@
 				96CF77702C36B831003AA22E /* SyncAppleHealth.swift */,
 				96F31AF12C3C35BD005512BB /* UserProfile.swift */,
 				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
+				960393E22C4A728C009E87E3 /* SavedMessages.swift */,
+				960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -524,9 +533,11 @@
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
 				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
 				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,
+				960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
+				960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */,
 				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
@@ -539,6 +550,7 @@
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* _ndOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
+				960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

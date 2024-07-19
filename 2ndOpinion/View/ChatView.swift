@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import Amplify
+import UniformTypeIdentifiers
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
@@ -38,7 +39,7 @@ struct ChatView: View {
             NavigationStack {
                 ChatInterface()
                     .onAppear() {
-                        getSavedMessages()
+                        getSavedLocalMessages()
                     }
                     .foregroundColor(.black)
                     .navigationTitle("Dr. AI")
@@ -51,7 +52,7 @@ struct ChatView: View {
                             })
                         }
                         ToolbarItemGroup(placement: .topBarTrailing) {
-                            Image("search")
+//                            Image("search") //add later
                             Spacer().frame(width: 8)
                             Image("phone")
                         }
@@ -83,12 +84,44 @@ struct ChatView: View {
                                     .padding(.vertical, 8)
                                     .background(Color("grey242"))
                                     .cornerRadius(16)
+                                if let status = message.likeStatus {
+                                    Image(status.rawValue)
+                                        .frame(width: 42, height: 36)
+                                        .background(Color("grey242"))
+                                        .cornerRadius(10)
+                                }
                             } else {
                                 Text(message.text)
                                     .padding()
                                     .padding(.vertical, 2)
+                                if let status = message.likeStatus {
+                                    Image(status.rawValue)
+                                        .frame(width: 42, height: 36)
+                                        .background(Color("grey242"))
+                                        .cornerRadius(10)
+                                }
                                 Spacer()
                             }
+                        }
+                        .contextMenu {
+                            ContextMenuMessage(
+                                onCopy: {
+                                    UIPasteboard.general.setValue(
+                                        message.text,
+                                        forPasteboardType: UTType.plainText.identifier
+                                    )
+                                },
+                                onSave: {
+                                    let message = SavedMessage(text: message.text, isUser: message.isUser)
+                                    saveMessage(message)
+                                },
+                                onLike: {
+                                    message.likeStatus = message.likeStatus == .like ? nil : .like
+                                },
+                                onDislike: {
+                                    message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                }
+                            )
                         }
                     }
                 }
@@ -97,11 +130,6 @@ struct ChatView: View {
             
             HStack {
                 Spacer().frame(width: 20)
-                Button {
-                    shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
-                } label: {
-                    Image("circle_plus")
-                }
                 TextField("Write something down", text: $messageText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
@@ -122,7 +150,7 @@ struct ChatView: View {
         }
     }
     
-    private func saveMessage(_ message: ChatMessage) {
+    private func saveMessage(_ message: SavedMessage) {
         viewContext.insert(message)
         do {
             try viewContext.save()
@@ -131,7 +159,16 @@ struct ChatView: View {
         }
     }
     
-    private func getSavedMessages() {
+    private func saveMessageLocal(_ message: ChatMessage) {
+        viewContext.insert(message)
+        do {
+            try viewContext.save()
+        } catch {
+            fatalError("Faild to save message: \(error)")
+        }
+    }
+    
+    private func getSavedLocalMessages() {
         let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
@@ -144,28 +181,29 @@ struct ChatView: View {
     }
     
     private func getDoctorsOpinion() {
+        guard let user = users.first, !messageText.isEmpty else { return }
         print("getDoctorsOggpinion() exec")
         
         let apiKey = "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"
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
-        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
         //TODO: fix ChatMessage save functionality to persistant storage
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
-        saveMessage(message)
+        saveMessageLocal(message)
 //        user.chats?.first?.addMessage(message: message)
-        messageText = ""
-        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
+        
+        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(messageText, user) { result in
             isOpenAILoading.toggle()
             guard !result.isEmpty else { return }
             let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: result, isUser: false)
             messages.append(responseMessage)
 //            user.chats?.first?.addMessage(message: message)
             messageText = ""
-            saveMessage(responseMessage)
+            saveMessageLocal(responseMessage)
         }
+        messageText = ""
     }
     
     private func getDoctorsOpinionByLLAMA() {
@@ -179,36 +217,6 @@ struct ChatView: View {
         //            messageText = ""
         //        }
     }
-    
-//    @ViewBuilder
-//    func SideBarMenuView(_ safeArea: UIEdgeInsets, user: User) -> some View {
-//        
-//        VStack (alignment: .center, spacing: 12) {
-//            Image(systemName: "person.circle")
-//                .resizable()
-//                .scaledToFit()
-//                .frame(width: 100, height: 100)
-//                .foregroundStyle(Color.primary)
-//            
-//            if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
-//                Text("\(user.firstName) \(user.lastName)")
-//            }
-//            Text("HealthKit Data")
-//            Text("Today's steps \(healthKitManager.stepCountToday)")
-//            Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
-//            Text("Height \(healthKitManager.height)")
-//            Text("Weight \(healthKitManager.weight)")
-//            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
-//            Button("Logout") {
-//                logOut()
-//            }
-//        }
-//        .padding(.horizontal, 15)
-//        .padding(.vertical, 20)
-//        .padding(.top, safeArea.top)
-//        .padding(.bottom, safeArea.bottom)
-//        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-//    }
     
     private func logOut() {
         let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])

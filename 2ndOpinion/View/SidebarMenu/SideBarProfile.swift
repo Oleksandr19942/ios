@@ -12,6 +12,7 @@ struct SideBarProfile: View {
     
     var user: User
     @State private var openUserProfile = false
+    @State private var openSavedMessages = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -61,8 +62,13 @@ struct SideBarProfile: View {
                 Image("bookmark")
                     .foregroundColor(.black)
                 
-                Text("Saved Messages")
-                    .foregroundColor(.black)
+                Button("Saved Messages") {
+                    openSavedMessages = true
+                }
+                .foregroundColor(.black)
+                .fullScreenCover(isPresented: $openSavedMessages) {
+                    SavedMessages()
+                }
                 
                 Spacer()
                 

@@ -54,7 +54,7 @@ struct TermsConditionView: View {
                         HStack {
                             CheckboxView(isChecked: $acceptedTerms)
                             Text("I have read and accept the ")
-                            + Text("[Terms of\nService](https://example.com/terms)")
+                            + Text("[Terms of\nService](http://2ndopinions.ai/terms)")
                                 .foregroundColor(.blue)
                                 .underline()
                         }
@@ -62,7 +62,7 @@ struct TermsConditionView: View {
                             CheckboxView(isChecked: $agreedToHealthInfo)
                             VStack(alignment: .leading) {
                                 Text("I agree to have my health information\nused for the interview. More information\ncan be found in the ")
-                                + Text("[Privacy Policy](https://example.com/privacy)")
+                                + Text("[Privacy Policy](http://2ndopinions.ai/privacy)")
                                     .foregroundColor(.blue)
                                     .underline()
                             }

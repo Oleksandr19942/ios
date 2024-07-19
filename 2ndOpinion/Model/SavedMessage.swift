@@ -10,6 +10,7 @@ import SwiftData
 
 @Model
 class SavedMessage: Identifiable {
+    var id: UUID = UUID()
     @Relationship(inverse: \Chat.savedMessages)
     var content: String?
     var text: String

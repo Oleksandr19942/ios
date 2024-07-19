@@ -18,6 +18,7 @@ class User: Identifiable, NSCopying {
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     var avatar: String?
+    var isAppleHealthConnected: Bool?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -33,7 +34,8 @@ class User: Identifiable, NSCopying {
          email: String? = "",
          gender: String? = "Unspecified",
          ageGroup: String? = "30-35",
-         avatar: String? =  ""
+         avatar: String? =  "",
+         isAppleHealthConnected: Bool? = false
     ) {
         self.id=id
         self.firstName = firstName
@@ -42,6 +44,7 @@ class User: Identifiable, NSCopying {
         self.gender = gender;
         self.ageGroup = ageGroup;
         self.avatar = avatar;
+        self.isAppleHealthConnected = isAppleHealthConnected;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
@@ -52,7 +55,8 @@ class User: Identifiable, NSCopying {
             email: self.email,
             gender: self.gender,
             ageGroup: self.ageGroup,
-            avatar: self.avatar
+            avatar: self.avatar,
+            isAppleHealthConnected: self.isAppleHealthConnected
         )
     }
     
@@ -63,6 +67,7 @@ class User: Identifiable, NSCopying {
         self.ageGroup = updates.ageGroup
         self.gender = updates.gender
         self.avatar = updates.avatar
+        self.isAppleHealthConnected = updates.isAppleHealthConnected
     }
     
     func addAppleHealth(data: String) -> Void {

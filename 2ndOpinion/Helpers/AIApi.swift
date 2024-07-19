@@ -150,9 +150,11 @@ extension OpenAI {
     
     public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping (String) -> Void) -> Void {
         let command = """
-        1. Age group \(user.ageGroup!) years
-        2. Gender \(user.gender!)
-        """
+            Act as a medical doctor. You should answer to medical and health questions only. You should work with \(user.firstName) \(user.lastName) and prompt to create another profile if user asks about other person.
+            Use those data as additional parameters.
+            Users age group \(user.ageGroup!) years
+            Users gender \(user.gender!)
+            """
         
         self.completions(with: with, command: command) { response in
             switch response {

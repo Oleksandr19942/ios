@@ -91,7 +91,8 @@ struct LoginView: View {
             
             HStack {
                 Button(action: {
-                    // Handle Terms of Service
+                    guard let url = URL(string: "http://2ndopinions.ai/terms") else { return }
+                    UIApplication.shared.open(url)
                 }) {
                     Text("Terms of Service")
                         .font(.footnote)
@@ -104,7 +105,8 @@ struct LoginView: View {
                     .foregroundColor(.gray)
                 
                 Button(action: {
-                    // Handle Privacy Policy
+                    guard let url = URL(string: "http://2ndopinions.ai/privacy") else { return }
+                    UIApplication.shared.open(url)
                 }) {
                     Text("Privacy Policy")
                         .font(.footnote)

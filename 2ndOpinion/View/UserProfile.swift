@@ -76,8 +76,14 @@ struct UserProfile: View {
                 
                 Section {
                     UserDetailRow(label: "Help Center")
-                    UserDetailRow(label: "Terms of Service")
-                    UserDetailRow(label: "Privacy Policy")
+                    UserDetailRow(label: "Terms of Service", onRowTap: {
+                        guard let url = URL(string: "http://2ndopinions.ai/terms") else { return }
+                        UIApplication.shared.open(url)
+                    })
+                    UserDetailRow(label: "Privacy Policy", onRowTap: {
+                        guard let url = URL(string: "http://2ndopinions.ai/privacy") else { return }
+                        UIApplication.shared.open(url)
+                    })
                 } header: {
                     Text("Setting")
                         .font(.headline)
@@ -106,14 +112,19 @@ struct UserProfile: View {
     private func logOut() {
         let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
         let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
+        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
             let users = try viewContext.fetch(fetchUserDescriptor)
             let chats = try viewContext.fetch(fetchChatDescriptor)
+            let savedMessages = try viewContext.fetch(fetchSavedMessagesDescriptor)
             users.forEach { user in
                 viewContext.delete(user)
             }
             chats.forEach { chat in
                 viewContext.delete(chat)
+            }
+            savedMessages.forEach { message in
+                viewContext.delete(message)
             }
             try viewContext.save()
             openLogIn = true

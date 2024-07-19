@@ -25,7 +25,8 @@ struct ChatView: View {
     @State private var messages: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
-    @State private var openLogIn = false
+    @State private var openUserProfile = false
+    @State private var openSavedMessages = false
     
     
     var body: some View {
@@ -57,16 +58,28 @@ struct ChatView: View {
                             Image("phone")
                         }
                     }
-            }.fullScreenCover(isPresented: $openLogIn) {
-                LoginView()
             }
         } menuView: { safeArea in
             if let user = self.users.first {
-                SideBarProfile(user: user, closeMenu: { showMenu = false })
+                SideBarProfile(user: user, closeMenu: { navigationTo in
+                    showMenu = false
+                    switch navigationTo {
+                    case .profile:
+                        openUserProfile = true
+                    case .savedMessages:
+                        openSavedMessages = true
+                    }
+                })
             }
         } background: {
             Rectangle()
                 .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
+        }
+        .fullScreenCover(isPresented: $openUserProfile) {
+            UserProfile(user: users.first)
+        }
+        .fullScreenCover(isPresented: $openSavedMessages) {
+            SavedMessages()
         }
     }
     
@@ -184,7 +197,7 @@ struct ChatView: View {
         guard let user = users.first, !messageText.isEmpty else { return }
         print("getDoctorsOggpinion() exec")
         
-        let apiKey = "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"
+        let apiKey = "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"
         let apiModel = "gpt-4"
         
         isOpenAILoading.toggle()
@@ -216,26 +229,6 @@ struct ChatView: View {
         //            messages.append(messageText)
         //            messageText = ""
         //        }
-    }
-    
-    private func logOut() {
-        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
-        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
-        do {
-            let users = try viewContext.fetch(fetchUserDescriptor)
-            let chats = try viewContext.fetch(fetchChatDescriptor)
-            users.forEach { user in
-                viewContext.delete(user)
-            }
-            chats.forEach { chat in
-                viewContext.delete(chat)
-            }
-            try viewContext.save()
-            openLogIn = true
-            print("User has been logged out")
-        } catch {
-            fatalError("Faild to logout: \(error)")
-        }
     }
 }
 

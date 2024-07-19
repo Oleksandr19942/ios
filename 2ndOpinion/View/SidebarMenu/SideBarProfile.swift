@@ -8,11 +8,15 @@
 import Foundation
 import SwiftUI
 
+enum NavigationTo {
+    case profile
+    case savedMessages
+}
+
 struct SideBarProfile: View {
     
     var user: User
-    var closeMenu: () -> Void
-    @State private var openUserProfile = false
+    var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
     
     var body: some View {
@@ -37,11 +41,7 @@ struct SideBarProfile: View {
                             .foregroundColor(.gray)
                     }
                     .onTapGesture {
-                        closeMenu()
-                        openUserProfile = true
-                    }
-                    .fullScreenCover(isPresented: $openUserProfile) {
-                        UserProfile(user: user)
+                        closeMenu(.profile)
                     }
                     
                     Spacer().frame(height: 8)
@@ -65,12 +65,9 @@ struct SideBarProfile: View {
                     .foregroundColor(.black)
                 
                 Button("Saved Messages") {
-                    openSavedMessages = true
+                    closeMenu(.savedMessages)
                 }
                 .foregroundColor(.black)
-                .fullScreenCover(isPresented: $openSavedMessages) {
-                    SavedMessages()
-                }
                 
                 Spacer()
                 

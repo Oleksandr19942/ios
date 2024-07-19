@@ -11,6 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     
     var user: User
+    var closeMenu: () -> Void
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
     
@@ -36,6 +37,7 @@ struct SideBarProfile: View {
                             .foregroundColor(.gray)
                     }
                     .onTapGesture {
+                        closeMenu()
                         openUserProfile = true
                     }
                     .fullScreenCover(isPresented: $openUserProfile) {

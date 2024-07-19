@@ -62,11 +62,11 @@ struct ChatView: View {
             }
         } menuView: { safeArea in
             if let user = self.users.first {
-                SideBarProfile(user: user)
+                SideBarProfile(user: user, closeMenu: { showMenu = false })
             }
         } background: {
             Rectangle()
-                .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255)) //Test color, change later
+                .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
         }
     }
     

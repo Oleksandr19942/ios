@@ -36,13 +36,13 @@
 		960393C62C4814FD009E87E3 /* queries.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 960393C32C4814FD009E87E3 /* queries.graphql */; };
 		960393C72C4814FD009E87E3 /* mutations.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 960393C42C4814FD009E87E3 /* mutations.graphql */; };
 		960393C92C481507009E87E3 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393C82C481507009E87E3 /* API.swift */; };
-		960393DF2C496BED009E87E3 /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 960393DD2C496BED009E87E3 /* amplifyconfiguration.json */; };
-		960393E12C497AB8009E87E3 /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 960393E02C497AB8009E87E3 /* amplify_outputs.json */; };
 		960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E22C4A728C009E87E3 /* SavedMessages.swift */; };
 		960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E42C4A76F9009E87E3 /* SavedMessage.swift */; };
 		960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
+		964CBCED2C4AC0CD0054F9DB /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */; };
+		964CBCEF2C4AC3EB0054F9DB /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */; };
 		96576D7D2C32FE5C00073A41 /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96576D7C2C32FE5C00073A41 /* Font.swift */; };
 		966BE1712C20650700799F28 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1702C20650700799F28 /* AWSAPIPlugin */; };
 		966BE1732C20650700799F28 /* AWSCloudWatchLoggingPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 966BE1722C20650700799F28 /* AWSCloudWatchLoggingPlugin */; };
@@ -106,13 +106,13 @@
 		960393C32C4814FD009E87E3 /* queries.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = queries.graphql; sourceTree = "<group>"; };
 		960393C42C4814FD009E87E3 /* mutations.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = mutations.graphql; sourceTree = "<group>"; };
 		960393C82C481507009E87E3 /* API.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = SOURCE_ROOT; };
-		960393DD2C496BED009E87E3 /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplifyconfiguration.json; sourceTree = "<group>"; };
-		960393E02C497AB8009E87E3 /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
 		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
 		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
 		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
+		964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplifyconfiguration.json; sourceTree = "<group>"; };
+		964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
 		96576D7C2C32FE5C00073A41 /* Font.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
 		96576D7E2C34303D00073A41 /* -ndOpinion-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "-ndOpinion-Info.plist"; sourceTree = SOURCE_ROOT; };
 		9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager+ReproductiveHealth.swift"; sourceTree = "<group>"; };
@@ -191,8 +191,8 @@
 				960393C12C4814FD009E87E3 /* graphql */,
 				963BF8B02C46EEB2001FA974 /* schema.graphql */,
 				96576D7E2C34303D00073A41 /* -ndOpinion-Info.plist */,
-				960393E02C497AB8009E87E3 /* amplify_outputs.json */,
-				960393DD2C496BED009E87E3 /* amplifyconfiguration.json */,
+				964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */,
+				964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */,
 				96C601C82C4195120046AD90 /* awsconfiguration.json */,
 				8FBA86832C1642A7009A1D0B /* Provider */,
 				8FBA86822C1641CE009A1D0B /* 2ndOpinion.entitlements */,
@@ -450,10 +450,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				8FBA86622C0B5C3C009A1D0B /* Preview Assets.xcassets in Resources */,
-				960393E12C497AB8009E87E3 /* amplify_outputs.json in Resources */,
 				960393C52C4814FD009E87E3 /* subscriptions.graphql in Resources */,
+				964CBCEF2C4AC3EB0054F9DB /* amplify_outputs.json in Resources */,
 				96C601C92C4195120046AD90 /* awsconfiguration.json in Resources */,
-				960393DF2C496BED009E87E3 /* amplifyconfiguration.json in Resources */,
+				964CBCED2C4AC0CD0054F9DB /* amplifyconfiguration.json in Resources */,
 				960393C72C4814FD009E87E3 /* mutations.graphql in Resources */,
 				960393C62C4814FD009E87E3 /* queries.graphql in Resources */,
 				963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */,
@@ -702,7 +702,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinion.-ndOpinion";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinions.-ndOpinions";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -736,7 +736,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinion.-ndOpinion";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinions.-ndOpinions";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

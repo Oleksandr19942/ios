@@ -15,7 +15,6 @@ struct LoginView: View {
     @Query private var users: [User]
     
     @State private var showTermsAndConditions = false
-    @State private var navigateToChat = false
     @State private var navigateToSyncAppleHealth = false
     @State private var authType: AuthType = .google
     

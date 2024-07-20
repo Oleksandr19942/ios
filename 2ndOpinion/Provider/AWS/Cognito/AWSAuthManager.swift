@@ -111,6 +111,10 @@ extension AuthManager {
         }
     }
     
+    func signOut() {
+        AWSMobileClient.default().signOut()
+    }
+    
     func isUserSignedIn() -> Bool {
         AWSMobileClient.default().currentUserState == .signedIn
     }

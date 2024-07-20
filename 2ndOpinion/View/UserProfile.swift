@@ -127,6 +127,7 @@ struct UserProfile: View {
                 viewContext.delete(message)
             }
             try viewContext.save()
+            AuthManager().signOut()
             openLogIn = true
             print("User has been logged out")
         } catch {

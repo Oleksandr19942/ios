@@ -35,7 +35,10 @@ struct SavedMessages: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button(action: { dismiss() }, label: {
-                            Image("menu")
+                            HStack {
+                                Image("arrow_left")
+                                Text("Back")
+                            }
                         })
                     }
                 }

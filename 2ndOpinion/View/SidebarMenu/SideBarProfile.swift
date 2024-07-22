@@ -71,7 +71,7 @@ struct SideBarProfile: View {
                 
                 Spacer()
                 
-                Image(systemName: "arrow_right")
+                Image("arrow_right")
                     .foregroundColor(.gray)
             }
             .padding()

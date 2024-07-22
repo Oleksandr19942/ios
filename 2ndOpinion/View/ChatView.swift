@@ -97,26 +97,37 @@ struct ChatView: View {
                             HStack {
                                 if message.isUser {
                                     Spacer()
-                                    Text(message.text)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(Color("grey242"))
-                                        .cornerRadius(16)
-                                    if let status = message.likeStatus {
-                                        Image(status.rawValue)
-                                            .frame(width: 42, height: 36)
+                                    VStack(alignment: .trailing) {
+                                        Text(message.text)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
                                             .background(Color("grey242"))
-                                            .cornerRadius(10)
+                                            .cornerRadius(16)
+                                        if let status = message.likeStatus {
+                                            Image(status.rawValue)
+                                                .frame(width: 42, height: 36)
+                                                .background(Color("grey242"))
+                                                .cornerRadius(16)
+                                                .padding(.vertical, 8)
+                                                .padding(.horizontal, 12)
+                                        }
                                     }
                                 } else {
-                                    Text(message.text)
-                                        .padding()
-                                        .padding(.vertical, 2)
-                                    if let status = message.likeStatus {
-                                        Image(status.rawValue)
-                                            .frame(width: 42, height: 36)
-                                            .background(Color("grey242"))
-                                            .cornerRadius(10)
+                                    HStack(alignment: .top) {
+                                        Image("dr_avatar")
+                                            .frame(width: 28, height: 28)
+                                        VStack(alignment: .leading) {
+                                            Text(message.text)
+                                                .padding(.vertical, 2)
+                                            if let status = message.likeStatus {
+                                                Image(status.rawValue)
+                                                    .frame(width: 42, height: 36)
+                                                    .background(Color("grey242"))
+                                                    .cornerRadius(16)
+                                                    .padding(.vertical, 8)
+                                                    .padding(.horizontal, 12)
+                                            }
+                                        }
                                     }
                                     Spacer()
                                 }
@@ -162,14 +173,15 @@ struct ChatView: View {
             
             HStack {
                 Spacer().frame(width: 20)
-                TextField("Write something down", text: $messageText)
+                TextField("Write something down", text: $messageText, axis: .vertical)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
-                    .frame(height: 40)
+                    .frame(minHeight: 40)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
                             .stroke(Color("grey242"), lineWidth: 1)
                     )
+                    .lineLimit(1...10)
                     .focused($focuseField)
                 
                 Button {

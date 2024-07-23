@@ -27,6 +27,7 @@ struct ChatView: View {
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
+    @State private var isLoading = false
     
     @FocusState private var focuseField: Bool
     
@@ -117,6 +118,9 @@ struct ChatView: View {
                                         Image("dr_avatar")
                                             .frame(width: 28, height: 28)
                                         VStack(alignment: .leading) {
+                                            if messages.last == message && isLoading {
+                                                ProgressView()
+                                            }
                                             Text(message.text)
                                                 .padding(.vertical, 2)
                                             if let status = message.likeStatus {
@@ -128,6 +132,7 @@ struct ChatView: View {
                                                     .padding(.horizontal, 12)
                                             }
                                         }
+                                        .frame(minWidth: 50, minHeight: 50)
                                     }
                                     Spacer()
                                 }
@@ -168,6 +173,17 @@ struct ChatView: View {
                             anchor: .bottom
                         )
                     }
+                }
+                .onChange(of: isLoading) {
+                    if !isLoading {
+                        withAnimation {
+                            scrollViewProxy.scrollTo(
+                                messages[messages.count - 1].id,
+                                anchor: .bottom
+                            )
+                        }
+                    }
+                    print("isLoading: \(isLoading)")
                 }
             }
             
@@ -241,14 +257,19 @@ struct ChatView: View {
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
-//        user.chats?.first?.addMessage(message: message)
         
-        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(messageText, user) { result in
+        //Adding new doctor's message
+        let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: "", isUser: false)
+        messages.append(responseMessage)
+        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(messageText, user, onLoading: { value in isLoading = value }) { result in
             isOpenAILoading.toggle()
-            guard !result.isEmpty else { return }
-            let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: result, isUser: false)
-            messages.append(responseMessage)
-//            user.chats?.first?.addMessage(message: message)
+            guard !result.isEmpty else {
+                if let newMessage = messages.firstIndex(of: responseMessage) {
+                    messages.remove(at: newMessage)
+                }
+                return
+            }
+            responseMessage.text = result
             messageText = ""
             saveMessageLocal(responseMessage)
         }

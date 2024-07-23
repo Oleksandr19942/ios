@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct LLAMA {
     typealias Handler = (Result<String?, Error>) -> Void
@@ -98,7 +99,7 @@ struct OpenAI {
         self.apiModel = apiModel
     }
     
-    public func completions(with reqContent: String, command prompCommand: String, completionHandler: @escaping Handler) {
+    public func completions(with reqContent: String, command prompCommand: String, onLoading: @escaping (Bool) -> (), completionHandler: @escaping Handler) {
         if reqContent.isEmpty {
             return completionHandler(.success(nil))
         }
@@ -125,6 +126,7 @@ struct OpenAI {
         ]
         
         Task {
+            onLoading(true)
             do {
                 let responseResult = try await HTTP.POST(to: url, with: parameters, headers: headers)
                 let data = try JSONSerialization.data(withJSONObject: responseResult, options: [])
@@ -138,6 +140,7 @@ struct OpenAI {
             } catch {
                 completionHandler(.failure(error))
             }
+            onLoading(false)
         }
     }
 }
@@ -148,7 +151,7 @@ extension OpenAI {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping (String) -> Void) -> Void {
+    public func getDoctorsOpinion(_ with: String, _ user: User, onLoading: @escaping (Bool) -> Void, onFinish: @escaping (String) -> Void) -> Void {
         let command = """
             Act as a medical doctor. You should answer to medical and health questions only. You should work with \(user.firstName) \(user.lastName) and prompt to create another profile if user asks about other person.
             Use those data as additional parameters.
@@ -156,7 +159,7 @@ extension OpenAI {
             Users gender \(user.gender!)
             """
         
-        self.completions(with: with, command: command) { response in
+        self.completions(with: with, command: command, onLoading: { value in onLoading(value) }) { response in
             switch response {
             case .success(let value):
                 if let value = value {

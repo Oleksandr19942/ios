@@ -124,12 +124,14 @@ struct ChatView: View {
                                             Text(message.text)
                                                 .padding(.vertical, 2)
                                             if let status = message.likeStatus {
-                                                Image(status.rawValue)
-                                                    .frame(width: 42, height: 36)
-                                                    .background(Color("grey242"))
-                                                    .cornerRadius(16)
-                                                    .padding(.vertical, 8)
-                                                    .padding(.horizontal, 12)
+                                                HStack {
+                                                    Image(status.rawValue)
+                                                        .frame(width: 42, height: 36)
+                                                        .background(Color("grey242"))
+                                                        .cornerRadius(16)
+                                                        .padding(.vertical, 8)
+                                                        .padding(.horizontal, 12)
+                                                }
                                             }
                                         }
                                         .frame(minWidth: 50, minHeight: 50)
@@ -151,10 +153,14 @@ struct ChatView: View {
                                         saveMessage(message)
                                     },
                                     onLike: {
-                                        message.likeStatus = message.likeStatus == .like ? nil : .like
+                                        withAnimation(.linear(duration: 0.5)) {
+                                            message.likeStatus = message.likeStatus == .like ? nil : .like
+                                        }
                                     },
                                     onDislike: {
-                                        message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                        withAnimation(.linear(duration: 0.5)) {
+                                            message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                        }
                                     }
                                 )
                             }

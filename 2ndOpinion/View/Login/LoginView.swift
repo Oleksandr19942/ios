@@ -12,10 +12,12 @@ import AWSPluginsCore
 
 struct LoginView: View {
     @Environment(\.modelContext) private var viewContext
+    @StateObject var healthKitManager = HealthKitManager.shared
     @Query private var users: [User]
     
     @State private var showTermsAndConditions = false
     @State private var navigateToSyncAppleHealth = false
+    @State private var navigateToChat = false
     @State private var authType: AuthType = .google
     
     var body: some View {
@@ -91,7 +93,7 @@ struct LoginView: View {
             
             HStack {
                 Button(action: {
-                    guard let url = URL(string: "http://2ndopinions.ai/terms") else { return }
+                    guard let url = URL(string: Constants.terms) else { return }
                     UIApplication.shared.open(url)
                 }) {
                     Text("Terms of Service")
@@ -105,7 +107,7 @@ struct LoginView: View {
                     .foregroundColor(.gray)
                 
                 Button(action: {
-                    guard let url = URL(string: "http://2ndopinions.ai/privacy") else { return }
+                    guard let url = URL(string: Constants.privacy) else { return }
                     UIApplication.shared.open(url)
                 }) {
                     Text("Privacy Policy")
@@ -119,6 +121,9 @@ struct LoginView: View {
         .fullScreenCover(isPresented: $navigateToSyncAppleHealth) {
             SyncAppleHealthView()
         }
+        .fullScreenCover(isPresented: $navigateToChat) {
+            ChatView()
+        }
         .sheet(isPresented: $showTermsAndConditions) {
             TermsConditionView { isAccepted in
                 guard isAccepted else { return }
@@ -129,17 +134,26 @@ struct LoginView: View {
     }
     
     private func continueWith(_ authType: AuthType) {
+        let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         switch authType {
         case .google:
             AuthManager().signInWith(.google) { user in
                 viewContext.insert(user)
-                navigateToSyncAppleHealth = true
+                if isHealthDataAuthorized {
+                    navigateToChat = true
+                } else {
+                    navigateToSyncAppleHealth = true
+                }
                 print("Login with Google")
             }
         case .apple:
             AuthManager().signInWith(.apple) { user in
                 viewContext.insert(user)
-                navigateToSyncAppleHealth = true
+                if isHealthDataAuthorized {
+                    navigateToChat = true
+                } else {
+                    navigateToSyncAppleHealth = true
+                }
                 print("Login with Apple")
             }
         }

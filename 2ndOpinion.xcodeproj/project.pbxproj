@@ -40,6 +40,7 @@
 		960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E42C4A76F9009E87E3 /* SavedMessage.swift */; };
 		960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
+		9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6C72C4FBEA1006B270F /* Constants.swift */; };
 		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		964CBCED2C4AC0CD0054F9DB /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */; };
 		964CBCEF2C4AC3EB0054F9DB /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */; };
@@ -110,6 +111,7 @@
 		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
 		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
+		9629F6C72C4FBEA1006B270F /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplifyconfiguration.json; sourceTree = "<group>"; };
 		964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
@@ -203,6 +205,7 @@
 				8FBA86582C0B5C39009A1D0B /* _ndOpinionApp.swift */,
 				8FBA865A2C0B5C39009A1D0B /* ContentView.swift */,
 				8FBA865C2C0B5C39009A1D0B /* Item.swift */,
+				9629F6C72C4FBEA1006B270F /* Constants.swift */,
 				8FBA865E2C0B5C3C009A1D0B /* Assets.xcassets */,
 				96CF776C2C34440D003AA22E /* Colors.xcassets */,
 				8FBA86602C0B5C3C009A1D0B /* Preview Content */,
@@ -535,6 +538,7 @@
 				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,
 				960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
+				9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
 				960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */,

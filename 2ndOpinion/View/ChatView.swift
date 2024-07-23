@@ -157,7 +157,7 @@ struct ChatView: View {
                     }
                     .padding()
                 }
-                .defaultScrollAnchor(.bottom)
+                .defaultScrollAnchor(focuseField ? .bottom : nil)
                 .onTapGesture {
                     focuseField = false
                 }
@@ -217,8 +217,12 @@ struct ChatView: View {
         let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
-            savedMessages.forEach { message in
-                messages.append(message)
+            if savedMessages.isEmpty {
+                messages.append(ChatMessage(chatId: users.first?.chats?.first?.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false))
+            } else {
+                savedMessages.forEach { message in
+                    messages.append(message)
+                }
             }
         } catch {
             fatalError("Faild to get messages: \(error)")

@@ -10,8 +10,6 @@ import SwiftData
 import Amplify
 
 struct SavedMessages: View {
-    @StateObject var healthKitManager = HealthKitManager.shared
-    
     @Environment(\.modelContext) private var viewContext
     @Environment(\.dismiss) var dismiss
     @Query private var users: [User]

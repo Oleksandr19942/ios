@@ -15,6 +15,7 @@ struct UserProfile: View {
     @Environment(\.modelContext) private var viewContext
     
     var user: User?
+    @StateObject var healthKitManager = HealthKitManager.shared
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
@@ -22,6 +23,7 @@ struct UserProfile: View {
     
     var body: some View {
         let user = user ?? User(firstName: "", lastName: "")
+        let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
             VStack {
                 Image(uiImage: selectedImage ?? UIImage(systemName: "person.crop.circle.fill")!)
@@ -53,21 +55,61 @@ struct UserProfile: View {
                     UserDetailRow(label: "Phone Number")
                 }
                 
-                UserDetailRow(label: "Apple Health", value: "Connected", valueColor: .green)
+                UserDetailRow(label: "Apple Health", value: isHealthDataAuthorized ? "Connected" : "Not Connected", valueColor: isHealthDataAuthorized ? .green : .red)
                 
                 Section {
                     DatePicker("Picker", selection: $date, displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .transition(.slide)
-                    UserDetailRow(label: "Gender assigned at birth", value: "Male", actionTitle: "Gender", actionMessage: "Select your gender assigned at birth.", actions: ["Male", "Female", "Prefare not to say"])
-                    UserDetailRow(label: "Height", value: "180 cm")
-                    UserDetailRow(label: "Weight", value: "72 Kg")
-                    UserDetailRow(label: "Smoking", value: "Smoker", actionTitle: "Smoking", actionMessage: "Select smoking status", actions: ["Non-smoke", "Smoker", "Former smoker"])
-                    UserDetailRow(label: "Alcohol Consumption", value: "Occasionally", actionTitle: "Alcohol Consumption", actionMessage: "Select alcohol consumption frequency", actions: ["Never", "Occasionally", "Socially", "Regularly", "Heavy"])
-                    UserDetailRow(label: "Activity Level", value: "Active", actionTitle: "Activity Level", actionMessage: "Select activity level", actions: ["Sedentary", "Active", "Very active"])
-                    UserDetailRow(label: "Medical Conditions", value: "something")
-                    UserDetailRow(label: "Medications", value: "nothing")
-                    UserDetailRow(label: "Allergies", value: "no")
+                    UserDetailRow(
+                        label: "Gender assigned at birth",
+                        value: user.gender ?? "",
+                        actionTitle: "Gender",
+                        actionMessage: "Select your gender assigned at birth.",
+                        actions: ["Male", "Female", "Prefare not to say"],
+                        onValueChanged: { text in
+                            user.update(gender: text)
+                            saveUser(user)
+                        }
+                    )
+                    UserDetailRow(label: "Height")
+                    UserDetailRow(label: "Weight")
+                    UserDetailRow(
+                        label: "Smoking",
+                        value: user.smoking ?? "",
+                        actionTitle: "Smoking",
+                        actionMessage: "Select smoking status",
+                        actions: ["Non-smoke", "Smoker", "Former smoker"],
+                        onValueChanged: { text in
+                            user.update(smoking: text)
+                            saveUser(user)
+                        }
+                    )
+                    UserDetailRow(
+                        label: "Alcohol Consumption",
+                        value: user.alcohol ?? "",
+                        actionTitle: "Alcohol Consumption",
+                        actionMessage: "Select alcohol consumption frequency",
+                        actions: ["Never", "Occasionally", "Socially", "Regularly", "Heavy"],
+                        onValueChanged: { text in
+                            user.update(alcohol: text)
+                            saveUser(user)
+                        }
+                    )
+                    UserDetailRow(
+                        label: "Activity Level",
+                        value: user.activity ?? "",
+                        actionTitle: "Activity Level",
+                        actionMessage: "Select activity level",
+                        actions: ["Sedentary", "Active", "Very active"],
+                        onValueChanged: { text in
+                            user.update(activity: text)
+                            saveUser(user)
+                        }
+                    )
+                    UserDetailRow(label: "Medical Conditions")
+                    UserDetailRow(label: "Medications")
+                    UserDetailRow(label: "Allergies")
                 } header: {
                     Text("About")
                         .font(.headline)
@@ -77,11 +119,11 @@ struct UserProfile: View {
                 Section {
                     UserDetailRow(label: "Help Center")
                     UserDetailRow(label: "Terms of Service", onRowTap: {
-                        guard let url = URL(string: "http://2ndopinions.ai/terms") else { return }
+                        guard let url = URL(string: Constants.terms) else { return }
                         UIApplication.shared.open(url)
                     })
                     UserDetailRow(label: "Privacy Policy", onRowTap: {
-                        guard let url = URL(string: "http://2ndopinions.ai/privacy") else { return }
+                        guard let url = URL(string: Constants.privacy) else { return }
                         UIApplication.shared.open(url)
                     })
                 } header: {
@@ -134,6 +176,15 @@ struct UserProfile: View {
             fatalError("Faild to logout: \(error)")
         }
     }
+    
+    private func saveUser(_ user: User) {
+        do {
+            viewContext.insert(user)
+            try viewContext.save()
+        } catch {
+            fatalError("Faild to logout: \(error)")
+        }
+    }
 }
 
 struct UserDetailRow: View {
@@ -145,6 +196,7 @@ struct UserDetailRow: View {
     var actionTitle = ""
     var actionMessage = ""
     var actions: [String] = []
+    var onValueChanged: (String) -> Void = { _ in }
     
     @State private var showingActionSheet = false
     
@@ -174,6 +226,7 @@ struct UserDetailRow: View {
         var buttons: [ActionSheet.Button] = actions.map { text in
                 .default(Text(text), action: {
                     value = text
+                    onValueChanged(text)
                 })
         }
         buttons.append(.cancel())

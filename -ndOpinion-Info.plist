@@ -14,6 +14,10 @@
 				<string>com.googleusercontent.apps.288621838129-76kog29njpg28ba7v12j7g1ej7omv6co</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+		</dict>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

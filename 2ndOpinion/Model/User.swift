@@ -18,7 +18,9 @@ class User: Identifiable, NSCopying {
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     var avatar: String?
-    var isAppleHealthConnected: Bool?
+    var smoking: String?
+    var alcohol: String?
+    var activity: String?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -32,10 +34,12 @@ class User: Identifiable, NSCopying {
          firstName: String,
          lastName: String,
          email: String? = "",
-         gender: String? = "Unspecified",
-         ageGroup: String? = "30-35",
+         gender: String? = "",
+         ageGroup: String? = "",
          avatar: String? =  "",
-         isAppleHealthConnected: Bool? = false
+         smoking: String? = "",
+         alcohol: String? = "",
+         activity: String? = ""
     ) {
         self.id=id
         self.firstName = firstName
@@ -44,7 +48,9 @@ class User: Identifiable, NSCopying {
         self.gender = gender;
         self.ageGroup = ageGroup;
         self.avatar = avatar;
-        self.isAppleHealthConnected = isAppleHealthConnected;
+        self.smoking = smoking;
+        self.alcohol = alcohol;
+        self.activity = activity;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
@@ -56,18 +62,38 @@ class User: Identifiable, NSCopying {
             gender: self.gender,
             ageGroup: self.ageGroup,
             avatar: self.avatar,
-            isAppleHealthConnected: self.isAppleHealthConnected
+            smoking: self.smoking,
+            alcohol: self.alcohol,
+            activity: self.activity
         )
     }
     
-    func update(_ updates: User) -> Void {
-        self.firstName = updates.firstName
-        self.lastName = updates.lastName
-        self.email = updates.email
-        self.ageGroup = updates.ageGroup
-        self.gender = updates.gender
-        self.avatar = updates.avatar
-        self.isAppleHealthConnected = updates.isAppleHealthConnected
+    func update(
+        ageGroup: String? = nil,
+        gender: String? = nil,
+        avatar: String? = nil,
+        smoking: String? = nil,
+        alcohol: String? = nil,
+        activity: String? = nil
+    ) -> Void {
+        if let newAgeGroup = ageGroup {
+            self.ageGroup = newAgeGroup
+        }
+        if let newGender = gender {
+            self.gender = newGender
+        }
+        if let newAvatar = avatar {
+            self.avatar = newAvatar
+        }
+        if let newSmoking = smoking {
+            self.smoking = newSmoking
+        }
+        if let newAlcohol = alcohol {
+            self.alcohol = newAlcohol
+        }
+        if let newActivity = activity {
+            self.activity = newActivity
+        }
     }
     
     func addAppleHealth(data: String) -> Void {

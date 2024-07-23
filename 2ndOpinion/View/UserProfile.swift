@@ -26,7 +26,7 @@ struct UserProfile: View {
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
             VStack {
-                Image(uiImage: selectedImage ?? UIImage(systemName: "person.crop.circle.fill")!)
+                Image(uiImage: user.avatar?.toImage() ?? UIImage(systemName: "person.crop.circle.fill")!)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 80, height: 80)
@@ -46,6 +46,11 @@ struct UserProfile: View {
             }
             .sheet(isPresented: $isShowingPhotoPicker) {
                 PhotoPicker(selectedImage: $selectedImage)
+            }
+            .onChange(of: selectedImage) {
+                let avatar = selectedImage?.toPngString()
+                user.update(avatar: avatar)
+                saveUser(user)
             }
             
             Form {

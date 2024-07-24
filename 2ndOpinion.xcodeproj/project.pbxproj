@@ -42,6 +42,11 @@
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 		9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6C72C4FBEA1006B270F /* Constants.swift */; };
 		9629F6CA2C50013C006B270F /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6C92C50013C006B270F /* Extensions.swift */; };
+		9629F6CC2C513025006B270F /* CallPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6CB2C513024006B270F /* CallPage.swift */; };
+		9629F6CF2C516946006B270F /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6CE2C516946006B270F /* Enums.swift */; };
+		9629F6D12C5169A2006B270F /* WhisperAIViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D02C5169A2006B270F /* WhisperAIViewModel.swift */; };
+		9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D32C516B5E006B270F /* SiriWaveView */; };
+		9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D62C516BA8006B270F /* XCAOpenAIClient */; };
 		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		964CBCED2C4AC0CD0054F9DB /* amplifyconfiguration.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */; };
 		964CBCEF2C4AC3EB0054F9DB /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */; };
@@ -114,6 +119,9 @@
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 		9629F6C72C4FBEA1006B270F /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		9629F6C92C50013C006B270F /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		9629F6CB2C513024006B270F /* CallPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallPage.swift; sourceTree = "<group>"; };
+		9629F6CE2C516946006B270F /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
+		9629F6D02C5169A2006B270F /* WhisperAIViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperAIViewModel.swift; sourceTree = "<group>"; };
 		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		964CBCEC2C4AC0CD0054F9DB /* amplifyconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplifyconfiguration.json; sourceTree = "<group>"; };
 		964CBCEE2C4AC3EB0054F9DB /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
@@ -147,12 +155,14 @@
 				966BE17F2C20650700799F28 /* AWSPluginsCore in Frameworks */,
 				966BE1872C20650700799F28 /* CoreMLPredictionsPlugin in Frameworks */,
 				5DA1CD47D551588F3B710EC8 /* Pods_2ndOpinion.framework in Frameworks */,
+				9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */,
 				966BE17D2C20650700799F28 /* AWSPinpointPushNotificationsPlugin in Frameworks */,
 				966BE1892C20650700799F28 /* InternalAmplifyCredentials in Frameworks */,
 				966BE1832C20650700799F28 /* AWSS3StoragePlugin in Frameworks */,
 				966BE1732C20650700799F28 /* AWSCloudWatchLoggingPlugin in Frameworks */,
 				966BE1772C20650700799F28 /* AWSDataStorePlugin in Frameworks */,
 				966BE1852C20650700799F28 /* Amplify in Frameworks */,
+				9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */,
 				966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */,
 				966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */,
 			);
@@ -226,6 +236,7 @@
 		8FBA86682C0B5E2E009A1D0B /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
+				9629F6CD2C51692F006B270F /* WhisperAI */,
 				8FBA86692C0B5E3E009A1D0B /* HTTP.swift */,
 				8FBA866B2C0B5E5D009A1D0B /* AIApi.swift */,
 				962013462C1094F300FD70E1 /* OpenAIResponse.swift */,
@@ -260,6 +271,7 @@
 				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
 				960393E22C4A728C009E87E3 /* SavedMessages.swift */,
 				960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */,
+				9629F6CB2C513024006B270F /* CallPage.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -369,6 +381,15 @@
 			path = graphql;
 			sourceTree = SOURCE_ROOT;
 		};
+		9629F6CD2C51692F006B270F /* WhisperAI */ = {
+			isa = PBXGroup;
+			children = (
+				9629F6CE2C516946006B270F /* Enums.swift */,
+				9629F6D02C5169A2006B270F /* WhisperAIViewModel.swift */,
+			);
+			path = WhisperAI;
+			sourceTree = "<group>";
+		};
 		AC0A630E55E6C92370E5A267 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -409,6 +430,8 @@
 				966BE1842C20650700799F28 /* Amplify */,
 				966BE1862C20650700799F28 /* CoreMLPredictionsPlugin */,
 				966BE1882C20650700799F28 /* InternalAmplifyCredentials */,
+				9629F6D32C516B5E006B270F /* SiriWaveView */,
+				9629F6D62C516BA8006B270F /* XCAOpenAIClient */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
@@ -440,6 +463,8 @@
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
 			packageReferences = (
 				966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */,
+				9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */,
+				9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
@@ -527,6 +552,7 @@
 				8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */,
 				960393C92C481507009E87E3 /* API.swift in Sources */,
 				8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */,
+				9629F6CF2C516946006B270F /* Enums.swift in Sources */,
 				8FBA867F2C10D672009A1D0B /* RegisterView.swift in Sources */,
 				8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */,
 				96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */,
@@ -536,6 +562,7 @@
 				8FBA866F2C0B5FB6009A1D0B /* User.swift in Sources */,
 				9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */,
 				962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */,
+				9629F6D12C5169A2006B270F /* WhisperAIViewModel.swift in Sources */,
 				9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */,
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
 				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
@@ -550,6 +577,7 @@
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
+				9629F6CC2C513025006B270F /* CallPage.swift in Sources */,
 				8FBA866A2C0B5E3E009A1D0B /* HTTP.swift in Sources */,
 				9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */,
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
@@ -701,6 +729,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "TBD: To read the HealthKit Data Message";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -738,6 +767,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "TBD: To read the HealthKit Data Message";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -782,6 +812,22 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/alfianlosari/SiriWaveView.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
+		};
+		9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/alfianlosari/XCAOpenAIClient.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 		966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
@@ -793,6 +839,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		9629F6D32C516B5E006B270F /* SiriWaveView */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */;
+			productName = SiriWaveView;
+		};
+		9629F6D62C516BA8006B270F /* XCAOpenAIClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */;
+			productName = XCAOpenAIClient;
+		};
 		966BE1702C20650700799F28 /* AWSAPIPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;

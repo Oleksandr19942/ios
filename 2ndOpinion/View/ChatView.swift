@@ -27,6 +27,7 @@ struct ChatView: View {
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
+    @State private var openCallPage = false
     @State private var isLoading = false
     
     @FocusState private var focuseField: Bool
@@ -60,7 +61,11 @@ struct ChatView: View {
                         ToolbarItemGroup(placement: .topBarTrailing) {
                             //                            Image("search") //add later
                             Spacer().frame(width: 8)
-                            Image("phone")
+                            Button {
+                                openCallPage = true
+                            } label: {
+                                Image("phone")
+                            }
                         }
                     }
             }
@@ -85,6 +90,9 @@ struct ChatView: View {
         }
         .fullScreenCover(isPresented: $openSavedMessages) {
             SavedMessages()
+        }
+        .fullScreenCover(isPresented: $openCallPage) {
+            CallPage()
         }
     }
     
@@ -255,9 +263,6 @@ struct ChatView: View {
         guard let user = users.first, !messageText.isEmpty else { return }
         print("getDoctorsOggpinion() exec")
         
-        let apiKey = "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"
-        let apiModel = "gpt-4"
-        
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
@@ -267,7 +272,7 @@ struct ChatView: View {
         //Adding new doctor's message
         let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: "", isUser: false)
         messages.append(responseMessage)
-        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(messageText, user, onLoading: { value in isLoading = value }) { result in
+        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel).getDoctorsOpinion(messageText, user, onLoading: { value in isLoading = value }) { result in
             isOpenAILoading.toggle()
             guard !result.isEmpty else {
                 if let newMessage = messages.firstIndex(of: responseMessage) {

@@ -14,6 +14,10 @@ extension String {
         }
         return nil
     }
+    
+    func removeSpacing() -> String {
+        return String(self.filter { !"\n".contains($0) })
+    }
 }
 
 extension UIImage {

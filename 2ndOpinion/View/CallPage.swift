@@ -6,12 +6,19 @@
 //
 
 import SwiftUI
+import SwiftData
 import SiriWaveView
 
 struct CallPage: View {
     @Environment(\.presentationMode) var presentationMode
-    @State var viewModel = ViewModel()
+    @Environment(\.modelContext) private var viewContext
+    @Query private var users: [User]
+    @State private var counter = 0
+    @State private var timer: Timer?
+    @State var viewModel = ViewModel(user: nil, onSaveMessage: { _,_ in } )
     @State var isSymbolAnimating = false
+    @State var isPlaying = false
+    @Binding var forceUpdate: Bool
     
     var body: some View {
         NavigationView {
@@ -31,7 +38,7 @@ struct CallPage: View {
                         .font(.title)
                         .foregroundColor(.white)
                     
-                    Text("00:00")
+                    Text(timeString)
                         .font(.subheadline)
                         .foregroundColor(.white)
                         .padding(.bottom, 80)
@@ -53,10 +60,11 @@ struct CallPage: View {
                         }
                         
                         Button(action: {
-                            viewModel.cancelRecording()
+                            isPlaying.toggle()
+                            viewModel.startCaptureAudio()
                         }) {
                             VStack {
-                                Image("play")
+                                Image(isPlaying ? "pause_call" : "play")
                                 Text("play")
                                     .foregroundColor(.white)
                             }
@@ -64,7 +72,7 @@ struct CallPage: View {
                         .padding(.horizontal, 40)
                         
                         Button(action: {
-                            // Action for end button
+                            onClose()
                         }) {
                             VStack {
                                 Image("end_call")
@@ -79,7 +87,7 @@ struct CallPage: View {
             }
             .navigationBarItems(leading: HStack {
                 Button(action: {
-                    presentationMode.wrappedValue.dismiss()
+                    onClose()
                 }) {
                     HStack {
                         Image("arrow_white")
@@ -90,36 +98,63 @@ struct CallPage: View {
             })
         }
         .onAppear {
+            startTimer()
+            forceUpdate = false
+            if let user = users.first {
+                viewModel = ViewModel(user: user, onSaveMessage: { (text, isUser) in
+                    MessageHelper(user: user, modelContext: viewContext).saveMessage(text, isUser: isUser)
+                })
+            }
             viewModel.startCaptureAudio()
+        }
+        .onDisappear {
+            stopTimer()
         }
     }
     
     @ViewBuilder
     var overlayView: some View {
         switch viewModel.state {
-        case .idle, .error:
-            startCaptureButton
         case .processingSpeech:
             Image(systemName: "brain")
                 .symbolEffect(.bounce.up.byLayer, options: .repeating, value: isSymbolAnimating)
                 .font(.system(size: 128))
-                .onAppear { isSymbolAnimating = true }
-                .onDisappear { isSymbolAnimating = false }
+                .onAppear {
+                    isPlaying = true
+                    isSymbolAnimating = true
+                }
+                .onDisappear {
+                    isPlaying = false
+                    isSymbolAnimating = false
+                }
         default: EmptyView()
         }
     }
     
-    var startCaptureButton: some View {
-        Button {
-            viewModel.startCaptureAudio()
-        } label: {
-            Image(systemName: "mic.circle")
-                .symbolRenderingMode(.multicolor)
-                .font(.system(size: 128))
-        }.buttonStyle(.borderless)
+    private var timeString: String {
+        let minutes = counter / 60
+        let seconds = counter % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+    
+    private func startTimer() {
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            counter += 1
+        }
+    }
+    
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+    
+    private func onClose() {
+        viewModel.cancelProcessingTask()
+        forceUpdate = true
+        presentationMode.wrappedValue.dismiss()
     }
 }
 
 #Preview {
-    CallPage()
+    CallPage(forceUpdate: .constant(false))
 }

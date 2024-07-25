@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
+    @State private var forceUpdate = false
     
     @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
@@ -92,7 +93,7 @@ struct ChatView: View {
             SavedMessages()
         }
         .fullScreenCover(isPresented: $openCallPage) {
-            CallPage()
+            CallPage(forceUpdate: $forceUpdate)
         }
     }
     
@@ -181,23 +182,18 @@ struct ChatView: View {
                     focuseField = false
                 }
                 .onChange(of: messages.count) {
-                    withAnimation {
-                        scrollViewProxy.scrollTo(
-                            messages[messages.count - 1].id,
-                            anchor: .bottom
-                        )
-                    }
+                    scrollToBottom(scrollViewProxy)
                 }
                 .onChange(of: isLoading) {
                     if !isLoading {
-                        withAnimation {
-                            scrollViewProxy.scrollTo(
-                                messages[messages.count - 1].id,
-                                anchor: .bottom
-                            )
-                        }
+                        scrollToBottom(scrollViewProxy)
                     }
                     print("isLoading: \(isLoading)")
+                }
+                .onChange(of: forceUpdate) {
+                    guard forceUpdate else { return }
+                    getSavedLocalMessages()
+                    scrollToBottom(scrollViewProxy)
                 }
             }
             
@@ -222,6 +218,15 @@ struct ChatView: View {
                 .padding(.horizontal)
             }
             .padding(.bottom, 16)
+        }
+    }
+    
+    private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
+        withAnimation {
+            scrollViewProxy.scrollTo(
+                messages[messages.count - 1].id,
+                anchor: .bottom
+            )
         }
     }
     
@@ -252,6 +257,8 @@ struct ChatView: View {
             } else {
                 savedMessages.forEach { message in
                     messages.append(message)
+                    guard message.isUser else { return }
+                    print(message.text)
                 }
             }
         } catch {

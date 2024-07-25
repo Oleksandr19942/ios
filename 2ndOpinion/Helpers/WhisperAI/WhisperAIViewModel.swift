@@ -9,9 +9,10 @@ import AVFoundation
 import Foundation
 import Observation
 import XCAOpenAIClient
+import SwiftData
 
 @Observable
-class ViewModel: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
+class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
     
     let client = OpenAIClient(apiKey: Constants.apiKey)
     var audioPlayer: AVAudioPlayer!
@@ -24,6 +25,9 @@ class ViewModel: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
     var audioPower = 0.0
     var prevAudioPower: Double?
     var processingSpeechTask: Task<Void, Never>?
+    
+    var user: User?
+    var onSaveMessage: (String, Bool) -> ()?
     
     var selectedVoice = VoiceType.alloy
     
@@ -49,7 +53,9 @@ class ViewModel: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
         }
     }
     
-    override init() {
+    init(user: User?, onSaveMessage: @escaping (String, Bool) -> ()?) {
+        self.user = user
+        self.onSaveMessage = onSaveMessage
         super.init()
         #if !os(macOS)
         do {
@@ -130,13 +136,25 @@ class ViewModel: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
             do {
                 self.state = .processingSpeech
                 let prompt = try await client.generateAudioTransciptions(audioData: audioData)
+                onSaveMessage(prompt.removeSpacing(), true)
+                try Task.checkCancellation()
+                guard let user = user else { return }
+                let responseText: String = try await withCheckedThrowingContinuation { continuation in
+                    OpenAI(
+                        apiKey: Constants.apiKey,
+                        apiModel: Constants.apiModel
+                    ).getDoctorsOpinion(prompt, user, onLoading: { _ in }) { result in
+                        if result.isEmpty {
+                            continuation.resume(throwing: NSError(domain: "NoResultError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result received"]))
+                        } else {
+                            self.onSaveMessage(result.removeSpacing(), false)
+                            continuation.resume(returning: result)
+                        }
+                    }
+                }
                 
                 try Task.checkCancellation()
-                let responseText = try await client.promptChatGPT(prompt: prompt)
-                
-                try Task.checkCancellation()
-                let data = try await client.generateSpeechFrom(input: responseText, voice:
-                        .init(rawValue: selectedVoice.rawValue) ?? .alloy)
+                let data = try await client.generateSpeechFrom(input: responseText, voice: .init(rawValue: selectedVoice.rawValue) ?? .alloy)
                 
                 try Task.checkCancellation()
                 try self.playAudio(data: data)

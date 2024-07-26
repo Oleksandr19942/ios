@@ -62,7 +62,7 @@ extension LLAMA {
     
     public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping () -> Void) -> Void {
         let command = """
-        1. Age group \(user.ageGroup!) years
+        1. Users birthday \(user.birthday!)
         2. Gender \(user.gender!)
         """
         
@@ -155,7 +155,7 @@ extension OpenAI {
         let command = """
             Act as a medical doctor. You should answer to medical and health questions only. You should work with \(user.firstName) \(user.lastName) and prompt to create another profile if user asks about other person.
             Use those data as additional parameters.
-            Users age group \(user.ageGroup!) years
+            Users birthday \(user.birthday!)
             Users gender \(user.gender!)
             """
         

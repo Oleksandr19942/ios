@@ -14,13 +14,15 @@ class User: Identifiable, NSCopying {
     var firstName: String
     var lastName: String
     var email: String?
-    var ageGroup: String? // TODO: sasha: make enum later
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     var avatar: String?
     var smoking: String?
     var alcohol: String?
     var activity: String?
+    var birthday: Date?
+    var height: String?
+    var weight: String?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -35,22 +37,26 @@ class User: Identifiable, NSCopying {
          lastName: String,
          email: String? = "",
          gender: String? = "",
-         ageGroup: String? = "",
          avatar: String? =  "",
          smoking: String? = "",
          alcohol: String? = "",
-         activity: String? = ""
+         activity: String? = "",
+         birthday: Date? = Date.now,
+         height: String? = "",
+         weight: String? = ""
     ) {
         self.id=id
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
         self.gender = gender;
-        self.ageGroup = ageGroup;
         self.avatar = avatar;
         self.smoking = smoking;
         self.alcohol = alcohol;
         self.activity = activity;
+        self.birthday = birthday;
+        self.height = height;
+        self.weight = weight;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
@@ -60,25 +66,26 @@ class User: Identifiable, NSCopying {
             lastName: self.lastName,
             email: self.email,
             gender: self.gender,
-            ageGroup: self.ageGroup,
             avatar: self.avatar,
             smoking: self.smoking,
             alcohol: self.alcohol,
-            activity: self.activity
+            activity: self.activity,
+            birthday: self.birthday,
+            height: self.height,
+            weight: self.weight
         )
     }
     
     func update(
-        ageGroup: String? = nil,
         gender: String? = nil,
         avatar: String? = nil,
         smoking: String? = nil,
         alcohol: String? = nil,
-        activity: String? = nil
+        activity: String? = nil,
+        birthday: Date? = nil,
+        height: String? = nil,
+        weight: String? = nil
     ) -> Void {
-        if let newAgeGroup = ageGroup {
-            self.ageGroup = newAgeGroup
-        }
         if let newGender = gender {
             self.gender = newGender
         }
@@ -93,6 +100,15 @@ class User: Identifiable, NSCopying {
         }
         if let newActivity = activity {
             self.activity = newActivity
+        }
+        if let newBirthday = birthday {
+            self.birthday = newBirthday
+        }
+        if let newHeight = height {
+            self.height = newHeight
+        }
+        if let newWeight = weight {
+            self.weight = newWeight
         }
     }
     

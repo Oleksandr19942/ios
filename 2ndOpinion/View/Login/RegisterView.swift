@@ -169,8 +169,7 @@ struct RegisterView: View {
         let user = User(
             firstName: firstName,
             lastName: lastName,
-            gender: gender,
-            ageGroup: ageGroup
+            gender: gender
         )
         user.addChat(message: "Hello \(firstName)")
         viewContext.insert(user)

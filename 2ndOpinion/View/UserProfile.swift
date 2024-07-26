@@ -8,7 +8,6 @@
 import Foundation
 import SwiftUI
 import SwiftData
-import Amplify
 
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
@@ -19,43 +18,59 @@ struct UserProfile: View {
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
-    @State private var date = Date.now
+    @State private var birthday = Date.now
+    @State private var height = ""
+    @State private var weight = ""
     
     var body: some View {
         let user = user ?? User(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
-            VStack {
-                Image(uiImage: user.avatar?.toImage() ?? UIImage(systemName: "person.crop.circle.fill")!)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 80, height: 80)
-                    .clipShape(Circle())
-                
-                Text("Edit")
-                    .foregroundColor(.blue)
-                
-                Text("\(user.firstName) \(user.lastName)")
-                    .font(.title)
-                    .fontWeight(.bold)
-            }
-            .frame(maxWidth: .infinity)
-            .background(Color("grey242"))
-            .onTapGesture {
-                isShowingPhotoPicker = true
-            }
-            .sheet(isPresented: $isShowingPhotoPicker) {
-                PhotoPicker(selectedImage: $selectedImage)
-            }
-            .onChange(of: selectedImage) {
-                let avatar = selectedImage?.toPngString()
-                user.update(avatar: avatar)
-                saveUser(user)
-            }
-            
             Form {
+                Section { } header: {
+                    VStack {
+                        VStack {
+                            Image(uiImage: user.avatar?.toImage() ?? UIImage(systemName: "person.crop.circle.fill")!)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 80, height: 80)
+                                .clipShape(Circle())
+                            
+                            Text("Edit")
+                                .font(.system(size: 16, weight: .light))
+                                .foregroundColor(.blue)
+                        }
+                        .onTapGesture {
+                            isShowingPhotoPicker = true
+                        }
+                        
+                        Spacer().frame(height: 8)
+                        
+                        Text("\(user.firstName) \(user.lastName)")
+                            .font(.title)
+                            .fontWeight(.bold)
+                            .foregroundColor(.black)
+                        
+                        Spacer().frame(height: 8)
+                        
+                        Text(user.email ?? "")
+                            .font(.system(size: 16, weight: .light))
+                            .foregroundColor(.gray)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(Color("grey242"))
+                    .sheet(isPresented: $isShowingPhotoPicker) {
+                        PhotoPicker(selectedImage: $selectedImage)
+                    }
+                    .onChange(of: selectedImage) {
+                        let avatar = selectedImage?.toPngString()
+                        user.update(avatar: avatar)
+                        saveUser(user)
+                    }
+                }
+                .textCase(nil)
+                
                 Section {
-                    UserDetailRow(label: "Email", value: user.email ?? "")
                     UserDetailRow(label: "Subscription", value: "Premium", valueColor: .green)
                     UserDetailRow(label: "Phone Number")
                 }
@@ -63,9 +78,11 @@ struct UserProfile: View {
                 UserDetailRow(label: "Apple Health", value: isHealthDataAuthorized ? "Connected" : "Not Connected", valueColor: isHealthDataAuthorized ? .green : .red)
                 
                 Section {
-                    DatePicker("Picker", selection: $date, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                        .transition(.slide)
+                    DatePicker("Date of birth", selection: $birthday, displayedComponents: .date)
+                        .onChange(of: birthday) {
+                            user.update(birthday: birthday)
+                            saveUser(user)
+                        }
                     UserDetailRow(
                         label: "Gender assigned at birth",
                         value: user.gender ?? "",
@@ -77,8 +94,24 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
-                    UserDetailRow(label: "Height")
-                    UserDetailRow(label: "Weight")
+                    Picker("Height", selection: $height) {
+                        ForEach(generateHeightOptions(), id: \.self) { height in
+                            Text(height).tag(height as String?)
+                        }
+                    }
+                    .onChange(of: height) {
+                        user.update(height: height)
+                        saveUser(user)
+                    }
+                    Picker("Weight", selection: $weight) {
+                        ForEach(generateWeightOptions(), id: \.self) { weight in
+                            Text(weight).tag(weight as String?)
+                        }
+                    }
+                    .onChange(of: weight) {
+                        user.update(weight: weight)
+                        saveUser(user)
+                    }
                     UserDetailRow(
                         label: "Smoking",
                         value: user.smoking ?? "",
@@ -154,6 +187,33 @@ struct UserProfile: View {
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
         }
+        .onAppear {
+            birthday = user.birthday ?? Date.now
+            height = user.height ?? ""
+            weight = user.weight ?? ""
+        }
+    }
+    
+    private func generateHeightOptions() -> [String] {
+        var heights: [String] = []
+        
+        for feet in 4...8 {
+            for inches in 0...11 {
+                heights.append("\(feet)' \(inches)\"")
+            }
+        }
+        
+        return heights
+    }
+    
+    private func generateWeightOptions() -> [String] {
+        var weights: [String] = []
+        
+        for weight in stride(from: 40, to: 250, by: 5) {
+            weights.append("\(weight) lb")
+        }
+        
+        return weights
     }
     
     private func logOut() {

@@ -12,6 +12,7 @@ pod 'AWSAuthUI'
 pod 'AWSUserPoolsSignIn'
 pod 'AWSGoogleSignIn'
 pod 'GoogleSignIn'
+pod 'AWSAppSync'
 
 end
 

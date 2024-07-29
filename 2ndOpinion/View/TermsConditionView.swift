@@ -8,32 +8,101 @@
 import SwiftUI
 
 struct TermsConditionView: View {
+    @Environment(\.presentationMode) var presentationMode
+    @State private var isOver16 = false
+    @State private var acceptedTerms = false
+    @State private var agreedToHealthInfo = false
+    
+    var onDismiss: (Bool) -> Void
+    
     var body: some View {
-            VStack {
-                Text("Terms and Conditions")
-                    .font(.title)
-                    .padding()
+        VStack {
+            ScrollView {
                 
-                ScrollView {
-                    Text("""
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin sit amet tristique justo, nec posuere dolor. Praesent luctus, libero vel facilisis volutpat, orci velit blandit nisl, non efficitur risus nisl ac risus. Nulla facilisi. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Suspendisse potenti.
-
-                    Integer nec odio ac metus interdum vestibulum. Vivamus a dapibus leo. Suspendisse potenti. Sed convallis risus nec justo vulputate mollis. Sed nec ex nec nisl auctor blandit. Maecenas eget dui id nisi tincidunt finibus. Curabitur in risus nisi. Aenean consequat orci id magna luctus bibendum.
-
-                    Phasellus nec vestibulum elit. Duis vel nunc at arcu tincidunt vestibulum. Cras scelerisque urna at magna vehicula feugiat. Vestibulum malesuada quam quis ex ultricies, ut luctus erat congue. Nam et orci ac nisi aliquam gravida. Aenean tincidunt mi at nulla vehicula, ac fermentum nunc venenatis. Morbi gravida diam ac nulla tempor, non commodo lectus vehicula.
-
-                    Donec ut dui nec orci suscipit feugiat. Sed quis libero et tortor egestas convallis. Curabitur dictum, sapien ut malesuada dapibus, orci enim vehicula nisi, et sodales nisi risus vel purus. Suspendisse condimentum cursus nibh. Integer non risus sit amet nulla venenatis volutpat. Phasellus non nisl id nunc hendrerit bibendum. Aliquam a dapibus lorem. In hac habitasse platea dictumst.
-
-                    Nullam id magna velit. Pellentesque id diam nec nulla commodo luctus. Nulla facilisi. Ut sodales urna a sapien ornare, a dignissim justo malesuada. Integer maximus risus felis, id facilisis lorem pellentesque vel. Integer finibus nisl ligula, non volutpat nisi eleifend at. Nullam porttitor turpis eget bibendum fermentum. Curabitur id arcu dolor. Cras nec dapibus nulla. Curabitur scelerisque, est at varius dictum, elit erat fermentum nulla, a tempor odio metus nec lectus. Suspendisse quis ipsum vitae ligula tristique volutpat id a lacus.
-                    """)
-                    .padding()
+                Text("Consent")
+                    .font(.title)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 26)
+                    .bold()
+                
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Before using the checkup, please read\nthe Terms of Service and remember the\nfollowing:")
+                        .padding(.bottom, 8)
+                    
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top) {
+                            Text("•")
+                            Text("Checkup isn't a diagnosis. It's only\nfor your information and not a\nqualified medical opinion.")
+                        }
+                        HStack(alignment: .top) {
+                            Text("•")
+                            Text("Checkup isn't for emergencies. Call\nyour local emergency number right\naway if there's a health emergency.")
+                        }
+                        HStack(alignment: .top) {
+                            Text("•")
+                            Text("Your data is safe. The information\nyou provide won't be shared or used\nto identify you.")
+                        }
+                    }.padding(.leading, 8)
+                    
+                    Spacer().frame(height: 24)
+                    
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            CheckboxView(isChecked: $isOver16)
+                            Text("I’m over 16.")
+                        }
+                        HStack {
+                            CheckboxView(isChecked: $acceptedTerms)
+                            Text("I have read and accept the ")
+                            + Text("[Terms of\nService](https://www.2ndopinions.ai/terms)")
+                                .foregroundColor(.blue)
+                                .underline()
+                        }
+                        HStack(alignment: .top) {
+                            CheckboxView(isChecked: $agreedToHealthInfo)
+                            VStack(alignment: .leading) {
+                                Text("I agree to have my health information\nused for the interview. More information\ncan be found in the ")
+                                + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
+                                    .foregroundColor(.blue)
+                                    .underline()
+                            }
+                        }
+                    }
                 }
+                .padding()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.white)
+            
+            Button(action: {
+                onDismiss(true)
+                presentationMode.wrappedValue.dismiss()
+            }) {
+                Text("Continue")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(isOver16 && acceptedTerms && agreedToHealthInfo ? Color.blue : Color.gray)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+            .disabled(!(isOver16 && acceptedTerms && agreedToHealthInfo))
+            .padding()
         }
+    }
+}
+
+struct CheckboxView: View {
+    @Binding var isChecked: Bool
+
+    var body: some View {
+        Button(action: {
+            self.isChecked.toggle()
+        }) {
+            Image(isChecked ? "checkmark_filled" : "checkmark")
+                .foregroundColor(isChecked ? .blue : .gray)
+                .font(.system(size: 20))
+        }
+    }
 }
 
 #Preview {
-    TermsConditionView()
+    TermsConditionView { _ in }
 }

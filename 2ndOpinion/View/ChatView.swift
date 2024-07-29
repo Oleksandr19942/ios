@@ -7,9 +7,12 @@
 
 import SwiftUI
 import SwiftData
+import Amplify
+import UniformTypeIdentifiers
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
+    @State private var forceUpdate = false
     
     @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
@@ -23,95 +26,194 @@ struct ChatView: View {
     @State private var messages: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
-    @State private var openLogIn = false
+    @State private var openUserProfile = false
+    @State private var openSavedMessages = false
+    @State private var openCallPage = false
+    @State private var isLoading = false
     
+    @FocusState private var focuseField: Bool
     
     var body: some View {
         AnimatedSideBar(
             rotatesWhenExpands: false,
             disableInteraction: true,
-            sideMenuWidth: 300,
-            cornerRadius: 25,
+            sideMenuWidth: 320,
+            cornerRadius: 0,
             showMenu: $showMenu
         ) { safeArea in
             NavigationStack {
                 ChatInterface()
                     .onAppear() {
-                        getSavedMessages()
+                        getSavedLocalMessages()
                     }
                     .foregroundColor(.black)
-                    .navigationTitle("ChatName")
+                    .navigationTitle("Dr. AI")
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbarBackground(Color.white, for: .navigationBar)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            Button(action: { showMenu.toggle() }, label: {
-                                Image(systemName: showMenu ? "xmark" : "line.3.horizontal")
-                                    .foregroundStyle(Color.primary)
-                                    .contentTransition(.symbolEffect)
+                            Button(action: {
+                                focuseField = false
+                                showMenu.toggle()
+                            }, label: {
+                                Image("menu")
                             })
                         }
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button(action: { print("New chat clicked") }, label: {
-                                Image(systemName: "square.and.pencil")
-                                    .foregroundStyle(Color.primary)
-                                    .contentTransition(.symbolEffect)
-                            })
+                        ToolbarItemGroup(placement: .topBarTrailing) {
+                            //                            Image("search") //add later
+                            Spacer().frame(width: 8)
+                            Button {
+                                openCallPage = true
+                            } label: {
+                                Image("phone")
+                            }
                         }
                     }
-            }.fullScreenCover(isPresented: $openLogIn) {
-                LoginView()
             }
         } menuView: { safeArea in
             if let user = self.users.first {
-                SideBarMenuView(safeArea, user: user)
+                SideBarProfile(user: user, closeMenu: { navigationTo in
+                    showMenu = false
+                    switch navigationTo {
+                    case .profile:
+                        openUserProfile = true
+                    case .savedMessages:
+                        openSavedMessages = true
+                    }
+                })
             }
         } background: {
             Rectangle()
-                .fill(.secondary)
+                .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
+        }
+        .fullScreenCover(isPresented: $openUserProfile) {
+            UserProfile(user: users.first)
+        }
+        .fullScreenCover(isPresented: $openSavedMessages) {
+            SavedMessages()
+        }
+        .fullScreenCover(isPresented: $openCallPage) {
+            CallPage(forceUpdate: $forceUpdate)
         }
     }
     
     @ViewBuilder
     func ChatInterface() -> some View {
         VStack {
-            ScrollView {
-                VStack {
-                    ForEach(messages, id: \.self) { message in
-                        HStack {
-                            if message.isUser {
-                                Spacer()
-                                Text(message.text)
-                                    .padding()
-                                    .background(Color.blue.opacity(0.1))
-                                    .cornerRadius(10)
-                                    .padding(.vertical, 2)
-                            } else {
-                                Text(message.text)
-                                    .padding()
-                                    .background(Color.green.opacity(0.1))
-                                    .cornerRadius(10)
-                                    .padding(.vertical, 2)
-                                Spacer()
+            ScrollViewReader { scrollViewProxy in
+                ScrollView {
+                    VStack {
+                        ForEach(messages, id: \.self) { message in
+                            HStack {
+                                if message.isUser {
+                                    Spacer()
+                                    VStack(alignment: .trailing) {
+                                        Text(message.text)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .background(Color("grey242"))
+                                            .cornerRadius(16)
+                                        if let status = message.likeStatus {
+                                            Image(status.rawValue)
+                                                .frame(width: 42, height: 36)
+                                                .background(Color("grey242"))
+                                                .cornerRadius(16)
+                                                .padding(.vertical, 8)
+                                                .padding(.horizontal, 12)
+                                        }
+                                    }
+                                } else {
+                                    HStack(alignment: .top) {
+                                        Image("dr_avatar")
+                                            .frame(width: 28, height: 28)
+                                        VStack(alignment: .leading) {
+                                            if messages.last == message && isLoading {
+                                                ProgressView()
+                                            }
+                                            Text(message.text)
+                                                .padding(.vertical, 2)
+                                            if let status = message.likeStatus {
+                                                HStack {
+                                                    Image(status.rawValue)
+                                                        .frame(width: 42, height: 36)
+                                                        .background(Color("grey242"))
+                                                        .cornerRadius(16)
+                                                        .padding(.vertical, 8)
+                                                        .padding(.horizontal, 12)
+                                                }
+                                            }
+                                        }
+                                        .frame(minWidth: 50, minHeight: 50)
+                                    }
+                                    Spacer()
+                                }
+                            }
+                            .id(message.id) //Important for scroll
+                            .contextMenu {
+                                ContextMenuMessage(
+                                    onCopy: {
+                                        UIPasteboard.general.setValue(
+                                            message.text,
+                                            forPasteboardType: UTType.plainText.identifier
+                                        )
+                                    },
+                                    onSave: {
+                                        let message = SavedMessage(text: message.text, isUser: message.isUser)
+                                        saveMessage(message)
+                                    },
+                                    onLike: {
+                                        withAnimation(.linear(duration: 0.5)) {
+                                            message.likeStatus = message.likeStatus == .like ? nil : .like
+                                        }
+                                    },
+                                    onDislike: {
+                                        withAnimation(.linear(duration: 0.5)) {
+                                            message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
+                    .padding()
                 }
-                .padding()
+                .defaultScrollAnchor(focuseField ? .bottom : nil)
+                .onTapGesture {
+                    focuseField = false
+                }
+                .onChange(of: messages.count) {
+                    scrollToBottom(scrollViewProxy)
+                }
+                .onChange(of: isLoading) {
+                    if !isLoading {
+                        scrollToBottom(scrollViewProxy)
+                    }
+                    print("isLoading: \(isLoading)")
+                }
+                .onChange(of: forceUpdate) {
+                    guard forceUpdate else { return }
+                    getSavedLocalMessages()
+                    scrollToBottom(scrollViewProxy)
+                }
             }
             
             HStack {
-                TextField("Type a message", text: $messageText)
+                Spacer().frame(width: 20)
+                TextField("Write something down", text: $messageText, axis: .vertical)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
+                    .frame(minHeight: 40)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color("grey242"), lineWidth: 1)
+                    )
+                    .lineLimit(1...10)
+                    .focused($focuseField)
                 
                 Button {
                     shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
                 } label: {
-                    Image(systemName: "paperplane.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 45, height: 45)
-                        .foregroundStyle(Color.primary)
+                    Image("send")
                 }
                 .padding(.horizontal)
             }
@@ -119,7 +221,16 @@ struct ChatView: View {
         }
     }
     
-    private func saveMessage(_ message: ChatMessage) {
+    private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
+        withAnimation {
+            scrollViewProxy.scrollTo(
+                messages[messages.count - 1].id,
+                anchor: .bottom
+            )
+        }
+    }
+    
+    private func saveMessage(_ message: SavedMessage) {
         viewContext.insert(message)
         do {
             try viewContext.save()
@@ -128,12 +239,27 @@ struct ChatView: View {
         }
     }
     
-    private func getSavedMessages() {
+    private func saveMessageLocal(_ message: ChatMessage) {
+        viewContext.insert(message)
+        do {
+            try viewContext.save()
+        } catch {
+            fatalError("Faild to save message: \(error)")
+        }
+    }
+    
+    private func getSavedLocalMessages() {
         let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
-            savedMessages.forEach { message in
-                messages.append(message)
+            if savedMessages.isEmpty {
+                messages.append(ChatMessage(chatId: users.first?.chats?.first?.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false))
+            } else {
+                savedMessages.forEach { message in
+                    messages.append(message)
+                    guard message.isUser else { return }
+                    print(message.text)
+                }
             }
         } catch {
             fatalError("Faild to get messages: \(error)")
@@ -141,28 +267,31 @@ struct ChatView: View {
     }
     
     private func getDoctorsOpinion() {
+        guard let user = users.first, !messageText.isEmpty else { return }
         print("getDoctorsOggpinion() exec")
         
-        let apiKey = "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"
-        let apiModel = "gpt-4"
-        
         isOpenAILoading.toggle()
-        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
         //TODO: fix ChatMessage save functionality to persistant storage
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
-        saveMessage(message)
-//        user.chats?.first?.addMessage(message: message)
-        messageText = ""
-        OpenAI(apiKey: apiKey, apiModel: apiModel).getDoctorsOpinion(user) { result in
+        saveMessageLocal(message)
+        
+        //Adding new doctor's message
+        let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: "", isUser: false)
+        messages.append(responseMessage)
+        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel).getDoctorsOpinion(messageText, user, onLoading: { value in isLoading = value }) { result in
             isOpenAILoading.toggle()
-            guard !result.isEmpty else { return }
-            let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: result, isUser: false)
-            messages.append(responseMessage)
-//            user.chats?.first?.addMessage(message: message)
+            guard !result.isEmpty else {
+                if let newMessage = messages.firstIndex(of: responseMessage) {
+                    messages.remove(at: newMessage)
+                }
+                return
+            }
+            responseMessage.text = result
             messageText = ""
-            saveMessage(responseMessage)
+            saveMessageLocal(responseMessage)
         }
+        messageText = ""
     }
     
     private func getDoctorsOpinionByLLAMA() {
@@ -175,57 +304,6 @@ struct ChatView: View {
         //            messages.append(messageText)
         //            messageText = ""
         //        }
-    }
-    
-    @ViewBuilder
-    func SideBarMenuView(_ safeArea: UIEdgeInsets, user: User) -> some View {
-        
-        VStack (alignment: .center, spacing: 12) {
-            Image(systemName: "person.circle")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 100, height: 100)
-                .foregroundStyle(Color.primary)
-            
-            if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
-                Text("\(user.firstName) \(user.lastName)")
-            }
-            Text("HealthKit Data")
-            Text("Today's steps \(healthKitManager.stepCountToday)")
-            Text("Today's calories \(healthKitManager.caloriesBurnedToday)")
-            Text("Height \(healthKitManager.height)")
-            Text("Weight \(healthKitManager.weight)")
-            Text("DateOfBirth \(healthKitManager.dateOfBirth)")
-            Button("Logout") {
-                logOut()
-            }
-        }
-        .padding(.horizontal, 15)
-        .padding(.vertical, 20)
-        .padding(.top, safeArea.top)
-        .padding(.bottom, safeArea.bottom)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-    
-    private func logOut() {
-        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
-        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
-        do {
-            let users = try viewContext.fetch(fetchUserDescriptor)
-            let chats = try viewContext.fetch(fetchChatDescriptor)
-            users.forEach { user in
-                viewContext.delete(user)
-            }
-            chats.forEach { chat in
-                viewContext.delete(chat)
-            }
-            try viewContext.save()
-            openLogIn = true
-            print("User has been logged out")
-        } catch {
-            fatalError("Faild to logout: \(error)")
-        }
-        
     }
 }
 

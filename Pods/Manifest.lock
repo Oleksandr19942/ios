@@ -5,6 +5,12 @@ PODS:
   - AppAuth/Core (1.7.5)
   - AppAuth/ExternalUserAgent (1.7.5):
     - AppAuth/Core
+  - AppSyncRealTimeClient (3.2.0):
+    - Starscream (= 4.0.8)
+  - AWSAppSync (3.7.1):
+    - AppSyncRealTimeClient (~> 3.2.0)
+    - AWSCore (~> 2.36.0)
+    - SQLite.swift (~> 0.12.2)
   - AWSAuthCore (2.36.3):
     - AWSCore (= 2.36.3)
   - AWSAuthUI (2.36.3):
@@ -36,8 +42,13 @@ PODS:
     - AppAuth/Core (~> 1.7)
     - GTMSessionFetcher/Core (< 4.0, >= 3.3)
   - GTMSessionFetcher/Core (3.4.1)
+  - SQLite.swift (0.12.2):
+    - SQLite.swift/standard (= 0.12.2)
+  - SQLite.swift/standard (0.12.2)
+  - Starscream (4.0.8)
 
 DEPENDENCIES:
+  - AWSAppSync
   - AWSAuthUI
   - AWSGoogleSignIn
   - AWSMobileClient
@@ -47,6 +58,8 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - AppAuth
+    - AppSyncRealTimeClient
+    - AWSAppSync
     - AWSAuthCore
     - AWSAuthUI
     - AWSCognitoIdentityProvider
@@ -58,9 +71,13 @@ SPEC REPOS:
     - GoogleSignIn
     - GTMAppAuth
     - GTMSessionFetcher
+    - SQLite.swift
+    - Starscream
 
 SPEC CHECKSUMS:
   AppAuth: 501c04eda8a8d11f179dbe8637b7a91bb7e5d2fa
+  AppSyncRealTimeClient: 35c0d2ae28234a9f5daba5dc31402acf45ad802f
+  AWSAppSync: b964ad73cc08b73e60f3f620740292b7307613be
   AWSAuthCore: 7f417226be1d233b700ee41519135e8f2cf0c95e
   AWSAuthUI: e4f9ebd134ab0365415d867dfc169818d84ebb56
   AWSCognitoIdentityProvider: fa5df959c324d90e3195583c762973893052c920
@@ -72,7 +89,9 @@ SPEC CHECKSUMS:
   GoogleSignIn: d4281ab6cf21542b1cfaff85c191f230b399d2db
   GTMAppAuth: f69bd07d68cd3b766125f7e072c45d7340dea0de
   GTMSessionFetcher: 8000756fc1c19d2e5697b90311f7832d2e33f6cd
+  SQLite.swift: d2b4642190917051ce6bd1d49aab565fe794eea3
+  Starscream: 19b5533ddb925208db698f0ac508a100b884a1b9
 
-PODFILE CHECKSUM: b8d11a858f597723a3ca377cf7eca1b75e9e7a96
+PODFILE CHECKSUM: c334d785abefe127a7ae4facef88c929b628451a
 
 COCOAPODS: 1.13.0

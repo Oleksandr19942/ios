@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct LLAMA {
     typealias Handler = (Result<String?, Error>) -> Void
@@ -59,10 +60,9 @@ extension LLAMA {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping () -> Void) -> Void {
-        let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
+    public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping () -> Void) -> Void {
         let command = """
-        1. Age group \(user.ageGroup!) years
+        1. Users birthday \(user.birthday!)
         2. Gender \(user.gender!)
         """
         
@@ -99,7 +99,7 @@ struct OpenAI {
         self.apiModel = apiModel
     }
     
-    public func completions(with reqContent: String, command prompCommand: String, completionHandler: @escaping Handler) {
+    public func completions(with reqContent: String, command prompCommand: String, onLoading: @escaping (Bool) -> (), completionHandler: @escaping Handler) {
         if reqContent.isEmpty {
             return completionHandler(.success(nil))
         }
@@ -126,6 +126,7 @@ struct OpenAI {
         ]
         
         Task {
+            onLoading(true)
             do {
                 let responseResult = try await HTTP.POST(to: url, with: parameters, headers: headers)
                 let data = try JSONSerialization.data(withJSONObject: responseResult, options: [])
@@ -139,6 +140,7 @@ struct OpenAI {
             } catch {
                 completionHandler(.failure(error))
             }
+            onLoading(false)
         }
     }
 }
@@ -149,14 +151,15 @@ extension OpenAI {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ user: User, onFinish: @escaping (String) -> Void) -> Void {
-        let with = "Act as a professional doctor and provide suggestions on med and your opinion on following:"
+    public func getDoctorsOpinion(_ with: String, _ user: User, onLoading: @escaping (Bool) -> Void, onFinish: @escaping (String) -> Void) -> Void {
         let command = """
-        1. Age group \(user.ageGroup!) years
-        2. Gender \(user.gender!)
-        """
+            Act as a medical doctor. You should answer to medical and health questions only. You should work with \(user.firstName) \(user.lastName) and prompt to create another profile if user asks about other person.
+            Use those data as additional parameters.
+            Users birthday \(user.birthday!)
+            Users gender \(user.gender!)
+            """
         
-        self.completions(with: with, command: command) { response in
+        self.completions(with: with, command: command, onLoading: { value in onLoading(value) }) { response in
             switch response {
             case .success(let value):
                 if let value = value {

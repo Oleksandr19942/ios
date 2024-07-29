@@ -1,0 +1,85 @@
+//
+//  SyncAppleHealth.swift
+//  2ndOpinion
+//
+//  Created by work on 04.07.2024.
+//
+
+import SwiftUI
+
+struct SyncAppleHealthView: View {
+    
+    @StateObject var healthKitManager = HealthKitManager.shared
+    @State private var navigateToChat = false
+    
+    var body: some View {
+        VStack {
+            Spacer()
+            
+            HStack {
+                Image("apple_health_logo")
+                    .frame(width: 64, height: 64)
+                    .padding(.leading, 8)
+                Spacer()
+            }
+            
+            Spacer().frame(height: 12)
+            
+            VStack {
+                Text("Automatically sync\nApple Health.")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                
+                Spacer().frame(height: 24)
+                
+                Text("Access to Apple Health would\nimprove the recommendations and\ndiagnosis provided by Dr. AI.")
+                    .font(.body)
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    
+            }.padding(.leading, 8)
+            
+            Spacer().frame(height: 140)
+            
+            VStack {
+                Button(action: authorizeAppleHealth) {
+                    Text("Sync Health Data")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                }
+                
+                Spacer().frame(height: 24)
+                
+                Button(action: {
+                    navigateToChat = true
+                }) {
+                    Text("Skip for Now")
+                        .font(.headline)
+                        .foregroundColor(.black)
+                }
+            }
+            .padding(.horizontal, 8)
+            
+            Spacer().frame(height: 24)
+        }
+        .fullScreenCover(isPresented: $navigateToChat) {
+            ChatView()
+        }
+        .padding()
+    }
+    
+    private func authorizeAppleHealth() {
+        healthKitManager.requestAuthorization(completion: {
+            navigateToChat = true
+        })
+    }
+}
+
+#Preview {
+    SyncAppleHealthView()
+}

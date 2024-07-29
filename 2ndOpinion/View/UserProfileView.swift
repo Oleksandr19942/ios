@@ -117,8 +117,7 @@ struct UserProfileView: View {
             firstName: firstName,
             lastName: lastName,
             email: email,
-            gender: gender,
-            ageGroup: ageGroup
+            gender: gender
         )
         
         viewContext.insert(user)

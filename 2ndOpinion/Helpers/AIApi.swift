@@ -99,24 +99,31 @@ struct OpenAI {
         self.apiModel = apiModel
     }
     
-    public func completions(with reqContent: String, command prompCommand: String, onLoading: @escaping (Bool) -> (), completionHandler: @escaping Handler) {
+    public func completions(
+        with reqContent: String,
+        command prompCommand: String,
+        historyMessages: [ChatMessage],
+        onLoading: @escaping (Bool) -> (),
+        completionHandler: @escaping Handler
+    ) {
         if reqContent.isEmpty {
             return completionHandler(.success(nil))
         }
         
         let url = "https://api.openai.com/v1/chat/completions"
+        var messagesToSend = historyMessages.map { ["role": $0.isUser ? "user" : "assistant", "content": $0.text] }
+        print(messagesToSend)
+        messagesToSend.append([
+            "role": "system",
+            "content": prompCommand
+        ])
+        messagesToSend.append([
+            "role": "user",
+            "content": reqContent
+        ])
         
         let parameters: [String: Any] = [
-            "messages": [
-                [
-                    "role": "system",
-                    "content": prompCommand
-                ],
-                [
-                    "role": "user",
-                    "content": reqContent,
-                ]
-            ],
+            "messages": messagesToSend,
             "model": apiModel.lowercased(),
         ]
         
@@ -151,7 +158,13 @@ extension OpenAI {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ with: String, _ user: User, onLoading: @escaping (Bool) -> Void, onFinish: @escaping (String) -> Void) -> Void {
+    public func getDoctorsOpinion(
+        _ with: String,
+        _ user: User,
+        historyMessages: [ChatMessage],
+        onLoading: @escaping (Bool) -> Void,
+        onFinish: @escaping (String) -> Void
+    ) -> Void {
         let command = """
             Act as a medical doctor. You should answer to medical and health questions only. You should work with \(user.firstName) \(user.lastName) and prompt to create another profile if user asks about other person.
             Use those data as additional parameters.
@@ -159,7 +172,12 @@ extension OpenAI {
             Users gender \(user.gender!)
             """
         
-        self.completions(with: with, command: command, onLoading: { value in onLoading(value) }) { response in
+        self.completions(
+            with: with,
+            command: command,
+            historyMessages: historyMessages,
+            onLoading: { value in onLoading(value) }
+        ) { response in
             switch response {
             case .success(let value):
                 if let value = value {

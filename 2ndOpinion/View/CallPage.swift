@@ -13,9 +13,10 @@ struct CallPage: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
+    @Query private var historyMessages: [ChatMessage]
     @State private var counter = 0
     @State private var timer: Timer?
-    @State var viewModel = ViewModel(user: nil, onSaveMessage: { _,_ in } )
+    @State var viewModel = ViewModel(user: nil, historyMessages: [], onSaveMessage: { _,_ in } )
     @State var isSymbolAnimating = false
     @State var isPlaying = false
     @Binding var forceUpdate: Bool
@@ -101,7 +102,7 @@ struct CallPage: View {
             startTimer()
             forceUpdate = false
             if let user = users.first {
-                viewModel = ViewModel(user: user, onSaveMessage: { (text, isUser) in
+                viewModel = ViewModel(user: user, historyMessages: historyMessages, onSaveMessage: { (text, isUser) in
                     MessageHelper(user: user, modelContext: viewContext).saveMessage(text, isUser: isUser)
                 })
             }

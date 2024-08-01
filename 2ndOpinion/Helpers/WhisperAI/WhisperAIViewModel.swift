@@ -27,6 +27,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
     var processingSpeechTask: Task<Void, Never>?
     
     var user: User?
+    var historyMessages: [ChatMessage]?
     var onSaveMessage: (String, Bool) -> ()?
     
     var selectedVoice = VoiceType.alloy
@@ -53,8 +54,9 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
         }
     }
     
-    init(user: User?, onSaveMessage: @escaping (String, Bool) -> ()?) {
+    init(user: User?, historyMessages: [ChatMessage], onSaveMessage: @escaping (String, Bool) -> ()?) {
         self.user = user
+        self.historyMessages = historyMessages
         self.onSaveMessage = onSaveMessage
         super.init()
         #if !os(macOS)
@@ -143,7 +145,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
                     OpenAI(
                         apiKey: Constants.apiKey,
                         apiModel: Constants.apiModel
-                    ).getDoctorsOpinion(prompt, user, onLoading: { _ in }) { result in
+                    ).getDoctorsOpinion(prompt, user, historyMessages: historyMessages ?? [], onLoading: { _ in }) { result in
                         if result.isEmpty {
                             continuation.resume(throwing: NSError(domain: "NoResultError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result received"]))
                         } else {

@@ -222,6 +222,7 @@ struct ChatView: View {
     }
     
     private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
+        guard !messages.isEmpty else { return }
         withAnimation {
             scrollViewProxy.scrollTo(
                 messages[messages.count - 1].id,
@@ -253,8 +254,11 @@ struct ChatView: View {
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
             if savedMessages.isEmpty {
-                messages.append(ChatMessage(chatId: users.first?.chats?.first?.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false))
+                let startMessage = ChatMessage(chatId: users.first?.chats?.first?.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
+                messages.append(startMessage)
+                saveMessageLocal(startMessage)
             } else {
+                messages.removeAll()
                 savedMessages.forEach { message in
                     messages.append(message)
                     guard message.isUser else { return }
@@ -272,6 +276,7 @@ struct ChatView: View {
         
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
+        let historyMessages = Array(messages.suffix(20))
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
@@ -279,7 +284,13 @@ struct ChatView: View {
         //Adding new doctor's message
         let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: "", isUser: false)
         messages.append(responseMessage)
-        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel).getDoctorsOpinion(messageText, user, onLoading: { value in isLoading = value }) { result in
+        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
+            .getDoctorsOpinion(
+                messageText,
+                user,
+                historyMessages: historyMessages,
+                onLoading: { value in isLoading = value }
+            ) { result in
             isOpenAILoading.toggle()
             guard !result.isEmpty else {
                 if let newMessage = messages.firstIndex(of: responseMessage) {

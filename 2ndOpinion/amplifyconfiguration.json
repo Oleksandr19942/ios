@@ -9,7 +9,7 @@
   "aws_user_pools_id": "eu-north-1_MtSCbSN1e",
   "aws_user_pools_web_client_id": "3v534runp837hujcd4rld8odt9",
   "oauth": {
-    "domain": "backend7021d434-7021d434-dev.auth.eu-north-1.amazoncognito.com",
+    "domain": "auth.2ndopinions.ai",
     "scope": [
       "phone",
       "email",

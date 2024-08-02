@@ -13,7 +13,7 @@
     "Auth": {
         "Default": {
             "OAuth": {
-                "WebDomain": "backend7021d434-7021d434-dev.auth.eu-north-1.amazoncognito.com",
+                "WebDomain": "auth.2ndopinions.ai",
                 "AppClientId": "3v534runp837hujcd4rld8odt9",
                 "SignInRedirectURI": "myapp://",
                 "SignOutRedirectURI": "myapp://",

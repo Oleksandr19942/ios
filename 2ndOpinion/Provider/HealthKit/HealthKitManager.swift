@@ -11,7 +11,8 @@ import HealthKit
 class HealthKitManager: ObservableObject {
     var healthStore = HKHealthStore()
     
-    var dateOfBirth: String = ""
+    var dateOfBirth: Date = Date.now
+    var biologicalSex: String = ""
     var weight: Int = 0
     var height: Int = 0
     var stepCountToday: Int = 0
@@ -219,7 +220,7 @@ class HealthKitManager: ObservableObject {
     let toReads = Set([
         HKObjectType.quantityType(forIdentifier: .stepCount)!,
         HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
-//        HKCharacteristicType(.biologicalSex),
+        HKCharacteristicType(.biologicalSex),
         HKCharacteristicType(.dateOfBirth),
         HKQuantityType(.bodyFatPercentage),
         HKQuantityType(.height),
@@ -288,12 +289,12 @@ class HealthKitManager: ObservableObject {
         HKObjectType.quantityType(forIdentifier: .walkingHeartRateAverage)!,
         HKObjectType.quantityType(forIdentifier: .oxygenSaturation)!,
         HKObjectType.quantityType(forIdentifier: .bodyTemperature)!,
-//            HKObjectType.correlationType(forIdentifier: .bloodPressure)!, //To Do
+        //            HKObjectType.correlationType(forIdentifier: .bloodPressure)!, //To Do
         HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic)!,
         HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic)!,
         HKObjectType.quantityType(forIdentifier: .respiratoryRate)!,
         // MARK: Nutritions
-//            HKObjectType.correlationType(forIdentifier: .food)!, //To Do
+        //            HKObjectType.correlationType(forIdentifier: .food)!, //To Do
         HKObjectType.quantityType(forIdentifier: .dietaryEnergyConsumed)!,
         HKObjectType.quantityType(forIdentifier: .dietaryFatTotal)!,
         HKObjectType.quantityType(forIdentifier: .dietaryFatMonounsaturated)!,
@@ -404,7 +405,7 @@ class HealthKitManager: ObservableObject {
         HKObjectType.quantityType(forIdentifier: .uvExposure)!,
         HKObjectType.quantityType(forIdentifier: .underwaterDepth)!,
         HKObjectType.quantityType(forIdentifier: .waterTemperature)!
-
+        
     ])
     
     func requestAuthorization(completion: @escaping () -> Void) {
@@ -657,23 +658,25 @@ class HealthKitManager: ObservableObject {
             if success {
                 debugPrint("HealthKit authorized succeed.")
                 do{
-                        debugPrint("healstore is available...")
-                        let bioSex = try self.healthStore.biologicalSex()
-                        debugPrint("\(bioSex)")
-                        let birth = try self.healthStore.dateOfBirthComponents()
-                        debugPrint(birth.date)
-                        var sampleType: HKSampleType = HKQuantityType(.height)
-                        let heightQuery = HKSampleQuery(sampleType: sampleType, predicate: nil, limit: 10, sortDescriptors: nil, resultsHandler: {(query, result, error)in
-                            debugPrint("handling results...")
-                            if let samples = result {
-                                for sample in samples {
-                                    let quantitySample = sample as! HKQuantitySample
-                                    let height = quantitySample.quantity.doubleValue(for: .meterUnit(with:.centi))
-                                    debugPrint("\(height)")
-                                }
+                    debugPrint("healstore is available...")
+                    let bioSex = try self.healthStore.biologicalSex()
+                    self.biologicalSex = "\(bioSex)"
+                    debugPrint("\(bioSex)")
+                    let birth = try self.healthStore.dateOfBirthComponents()
+                    self.dateOfBirth = birth.date ?? Date.now
+                    debugPrint(birth.date)
+                    var sampleType: HKSampleType = HKQuantityType(.height)
+                    let heightQuery = HKSampleQuery(sampleType: sampleType, predicate: nil, limit: 10, sortDescriptors: nil, resultsHandler: {(query, result, error)in
+                        debugPrint("handling results...")
+                        if let samples = result {
+                            for sample in samples {
+                                let quantitySample = sample as! HKQuantitySample
+                                let height = quantitySample.quantity.doubleValue(for: .meterUnit(with:.centi))
+                                debugPrint("\(height)")
                             }
-                        })
-                        self.healthStore.execute(heightQuery)
+                        }
+                    })
+                    self.healthStore.execute(heightQuery)
                 } catch(let error){
                     debugPrint(error)
                 }

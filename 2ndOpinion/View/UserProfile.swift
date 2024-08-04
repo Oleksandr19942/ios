@@ -18,9 +18,14 @@ struct UserProfile: View {
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
+    
     @State private var birthday = Date.now
     @State private var height = ""
     @State private var weight = ""
+    @State private var phoneNumber: String = ""
+    
+    //Hardcoded value as for now to extend it in future
+    private let isPremiumUser: Bool = false
     
     var body: some View {
         let user = user ?? User(firstName: "", lastName: "")
@@ -71,8 +76,11 @@ struct UserProfile: View {
                 .textCase(nil)
                 
                 Section {
-                    UserDetailRow(label: "Subscription", value: "Premium", valueColor: .green)
-                    UserDetailRow(label: "Phone Number")
+                    UserDetailRow(label: "Subscription", value: isPremiumUser ? "Premium" : "Free", valueColor: isPremiumUser ? .green : .gray)
+                        .onTapGesture {
+                            print("Here will be navigation to another screen with subscription")
+                        }
+                    UserPhoneView()
                 }
                 
                 UserDetailRow(label: "Apple Health", value: isHealthDataAuthorized ? "Connected" : "Not Connected", valueColor: isHealthDataAuthorized ? .green : .red)
@@ -85,7 +93,7 @@ struct UserProfile: View {
                         }
                     UserDetailRow(
                         label: "Gender assigned at birth",
-                        value: user.gender ?? "",
+                        value: user.gender ?? (isHealthDataAuthorized ? healthKitManager.biologicalSex : ""),
                         actionTitle: "Gender",
                         actionMessage: "Select your gender assigned at birth.",
                         actions: ["Male", "Female", "Prefare not to say"],
@@ -172,6 +180,9 @@ struct UserProfile: View {
                 
                 UserDetailRow(label: "Log Out", onRowTap: logOut)
             }
+            .onTapGesture {
+                self.hideKeyboard()
+            }
             .navigationBarItems(leading: HStack {
                 Button(action: {
                     presentationMode.wrappedValue.dismiss()
@@ -188,9 +199,38 @@ struct UserProfile: View {
             LoginView()
         }
         .onAppear {
-            birthday = user.birthday ?? Date.now
+            //TODO: fix it to get real user date of birth 
+            birthday = user.birthday ?? (isHealthDataAuthorized ? healthKitManager.dateOfBirth : Date.now)
             height = user.height ?? ""
             weight = user.weight ?? ""
+            phoneNumber = user.phone ?? ""
+        }
+    }
+    
+    @ViewBuilder
+    func UserPhoneView() -> some View {
+        HStack {
+            Text("Phone Number")
+            Spacer()
+            TextField("", text: $phoneNumber)
+                .multilineTextAlignment(.trailing)
+                .keyboardType(.phonePad)
+                .foregroundColor(.gray)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button ("Done") {
+                            self.hideKeyboard()
+                        }
+                    }
+                }
+                .onChange(of: phoneNumber) {
+                    if !phoneNumber.isEmpty {
+                        phoneNumber = phoneNumber.formatPhoneNumber()
+                        user!.update(phone: phoneNumber)
+                        saveUser(user!)
+                    }
+                }
         }
     }
     

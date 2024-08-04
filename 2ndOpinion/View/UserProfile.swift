@@ -199,7 +199,7 @@ struct UserProfile: View {
             LoginView()
         }
         .onAppear {
-            //TODO: fix it to get real user date of birth 
+            //TODO: fix it to get real user date of birth
             birthday = user.birthday ?? (isHealthDataAuthorized ? healthKitManager.dateOfBirth : Date.now)
             height = user.height ?? ""
             weight = user.weight ?? ""

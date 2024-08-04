@@ -645,6 +645,21 @@ class HealthKitManager: ObservableObject {
         return true
     }
     
+    private func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
+        switch biologicalSex {
+        case .female:
+            return "Female"
+        case .male:
+            return "Male"
+        case .other:
+            return "Other"
+        case .notSet:
+            return "Not Set"
+        @unknown default:
+            fatalError("Unknown")
+        }
+    }
+    
     func readUserData() {
         let allTypes = Set([
             HKCharacteristicType(.biologicalSex),
@@ -660,7 +675,7 @@ class HealthKitManager: ObservableObject {
                 do{
                     debugPrint("healstore is available...")
                     let bioSex = try self.healthStore.biologicalSex()
-                    self.biologicalSex = "\(bioSex)"
+                    self.biologicalSex = self.getBiologicalSexString(biologicalSex: bioSex.biologicalSex)
                     debugPrint("\(bioSex)")
                     let birth = try self.healthStore.dateOfBirthComponents()
                     self.dateOfBirth = birth.date ?? Date.now

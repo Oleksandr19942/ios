@@ -35,7 +35,7 @@ struct UserProfile: View {
                 Section { } header: {
                     VStack {
                         VStack {
-                            Image(uiImage: user.avatar?.toImage() ?? UIImage(systemName: "person.crop.circle.fill")!)
+                            Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)
                                 .frame(width: 80, height: 80)

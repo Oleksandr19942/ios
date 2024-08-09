@@ -18,6 +18,7 @@ struct SideBarProfile: View {
     var user: User
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
+    @State private var showUserSelector = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -26,16 +27,17 @@ struct SideBarProfile: View {
             }) {
                 HStack {
                     VStack(alignment: .leading) {
-                        HStack {
-                            Image(systemName: "person.circle.fill")
+                        HStack (spacing: 16) {
+                            Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)
-                                .frame(width: 50, height: 50)
+                                .frame(width: 48, height: 48)
                                 .clipShape(Circle())
                             
                             Text("\(user.firstName) \(user.lastName)")
                                 .font(.headline)
                                 .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                                .foregroundColor(Color(hex: "#333333"))
                             
                             Spacer()
                             
@@ -43,89 +45,21 @@ struct SideBarProfile: View {
                                 .foregroundColor(.gray)
                         }
                         
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: 16)
                         
-                        Text("Switch Account")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
-                    }
-                }
-                .padding()
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                )
-            }
-            .buttonStyle(PlainButtonStyle())
-            
-            Button (action: {
-                closeMenu(.profile)
-            }) {
-                HStack {
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 50, height: 50)
-                                .clipShape(Circle())
-                            
-                            Text("\(user.firstName) \(user.lastName)")
-                                .font(.headline)
-                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                        Button(action: {
+                            print("Clicked")
+                            showUserSelector.toggle()
+                        }) {
+                            Text("Switch Account")
+                                .font(.subheadline)
+                                .foregroundColor(.blue)
                         }
-                        
-                        Spacer().frame(height: 8)
-                        
-                        Text("Switch Account")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
-                    }
-                    
-                    Spacer()
-                    
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(.gray)
-                }
-                .padding()
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                )
-            }
-            .buttonStyle(PlainButtonStyle())
-            
-            Button (action: {
-                closeMenu(.profile)
-            }) {
-                HStack {
-                    VStack(alignment: .center) {
-                        HStack {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 50, height: 50)
-                                .clipShape(Circle())
-                            
-                            Text("\(user.firstName) \(user.lastName)")
-                                .font(.headline)
-                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
-                            
-                            Spacer()
-                            
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.gray)
-                        }
-                        
-                        Divider()
-                        
-                        Spacer().frame(height: 8)
-                        
-                        Text("Switch Account")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
+                        .sheet(isPresented: $showUserSelector) {
+                                    Text("Profile change logic will be here")
+                                        .presentationDetents([.medium])
+                                        .presentationDragIndicator(.hidden)
+                                }
                     }
                 }
                 .padding()
@@ -140,11 +74,15 @@ struct SideBarProfile: View {
             Button (action: {
                 closeMenu(.savedMessages)
             }) {
-                HStack {
+                HStack (spacing: 12) {
                     Image(systemName: "bookmark")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
                         .foregroundColor(.black)
+                        .frame(width: 16, height: 20)
                     
                     Text("Saved Messages")
+                        .foregroundColor(Color(hex: "#333333"))
                     
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -173,7 +111,7 @@ struct SideBarProfile: View {
                 alignment: .center
             )
         }
-        .padding(.top, 56)
+        .padding(.top, 64)
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }

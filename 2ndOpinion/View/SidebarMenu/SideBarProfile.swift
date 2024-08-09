@@ -18,69 +18,106 @@ struct SideBarProfile: View {
     var user: User
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
+    @State private var showUserSelector = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack {
-                    HStack {
-                        Image(systemName: "person.circle.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 50, height: 50)
-                            .clipShape(Circle())
-                        
-                        VStack(alignment: .leading) {
+            Button (action: {
+                closeMenu(.profile)
+            }) {
+                HStack {
+                    VStack(alignment: .leading) {
+                        HStack (spacing: 16) {
+                            Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 48, height: 48)
+                                .clipShape(Circle())
+                            
                             Text("\(user.firstName) \(user.lastName)")
                                 .font(.headline)
+                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                                .foregroundColor(Color(hex: "#333333"))
+                            
+                            Spacer()
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.gray)
                         }
                         
-                        Spacer()
+                        Spacer().frame(height: 16)
                         
-                        Image("arrow_right")
-                            .foregroundColor(.gray)
-                    }
-                    .onTapGesture {
-                        closeMenu(.profile)
-                    }
-                    
-                    Spacer().frame(height: 8)
-                    
-                    Button(action: {
-                        // Action for switch account
-                    }) {
-                        Text("Switch Account")
-                            .foregroundColor(.blue)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button(action: {
+                            print("Clicked")
+                            showUserSelector.toggle()
+                        }) {
+                            Text("Switch Account")
+                                .font(.subheadline)
+                                .foregroundColor(.blue)
+                        }
+                        .sheet(isPresented: $showUserSelector) {
+                                    Text("Profile change logic will be here")
+                                        .presentationDetents([.medium])
+                                        .presentationDragIndicator(.hidden)
+                                }
                     }
                 }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
             }
-            .padding()
-            .background(Color.white)
-            .cornerRadius(10)
-            .shadow(radius: 2)
+            .buttonStyle(PlainButtonStyle())
             
-            HStack {
-                Image("bookmark")
-                    .foregroundColor(.black)
-                
-                Button("Saved Messages") {
-                    closeMenu(.savedMessages)
+            Button (action: {
+                closeMenu(.savedMessages)
+            }) {
+                HStack (spacing: 12) {
+                    Image(systemName: "bookmark")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .foregroundColor(.black)
+                        .frame(width: 16, height: 20)
+                    
+                    Text("Saved Messages")
+                        .foregroundColor(Color(hex: "#333333"))
+                    
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(.gray)
                 }
-                .foregroundColor(.black)
-                
-                Spacer()
-                
-                Image("arrow_right")
-                    .foregroundColor(.gray)
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
             }
-            .padding()
-            .background(Color.white)
-            .cornerRadius(10)
-            .shadow(radius: 2)
+            .buttonStyle(PlainButtonStyle())
+            
+            Spacer()
+            
+            HStack (spacing: 16) {
+                Text("v \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as! String)")
+                    .foregroundColor(.gray)
+                    .font(.caption)
+            }
+            .padding(.bottom, 32)
+            .frame(
+                minWidth: 0,
+                maxWidth: .infinity,
+                alignment: .center
+            )
         }
-        .padding(.top, 56)
+        .padding(.top, 64)
         .padding(.horizontal, 16)
-        .background(Color.gray.opacity(0.1).edgesIgnoringSafeArea(.all))
+        .background(Color.white.edgesIgnoringSafeArea(.all))
     }
+}
+
+#Preview {
+    //    ChatView()
+    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
 }

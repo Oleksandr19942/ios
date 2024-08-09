@@ -21,66 +21,165 @@ struct SideBarProfile: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack {
-                    HStack {
-                        Image(systemName: "person.circle.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 50, height: 50)
-                            .clipShape(Circle())
-                        
-                        VStack(alignment: .leading) {
+            Button (action: {
+                closeMenu(.profile)
+            }) {
+                HStack {
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 50, height: 50)
+                                .clipShape(Circle())
+                            
                             Text("\(user.firstName) \(user.lastName)")
                                 .font(.headline)
+                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                            
+                            Spacer()
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.gray)
                         }
                         
-                        Spacer()
+                        Spacer().frame(height: 8)
                         
-                        Image("arrow_right")
-                            .foregroundColor(.gray)
-                    }
-                    .onTapGesture {
-                        closeMenu(.profile)
-                    }
-                    
-                    Spacer().frame(height: 8)
-                    
-                    Button(action: {
-                        // Action for switch account
-                    }) {
                         Text("Switch Account")
+                            .font(.subheadline)
                             .foregroundColor(.blue)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
             }
-            .padding()
-            .background(Color.white)
-            .cornerRadius(10)
-            .shadow(radius: 2)
+            .buttonStyle(PlainButtonStyle())
             
-            HStack {
-                Image("bookmark")
-                    .foregroundColor(.black)
-                
-                Button("Saved Messages") {
-                    closeMenu(.savedMessages)
+            Button (action: {
+                closeMenu(.profile)
+            }) {
+                HStack {
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 50, height: 50)
+                                .clipShape(Circle())
+                            
+                            Text("\(user.firstName) \(user.lastName)")
+                                .font(.headline)
+                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                        }
+                        
+                        Spacer().frame(height: 8)
+                        
+                        Text("Switch Account")
+                            .font(.subheadline)
+                            .foregroundColor(.blue)
+                    }
+                    
+                    Spacer()
+                    
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(.gray)
                 }
-                .foregroundColor(.black)
-                
-                Spacer()
-                
-                Image("arrow_right")
-                    .foregroundColor(.gray)
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
             }
-            .padding()
-            .background(Color.white)
-            .cornerRadius(10)
-            .shadow(radius: 2)
+            .buttonStyle(PlainButtonStyle())
+            
+            Button (action: {
+                closeMenu(.profile)
+            }) {
+                HStack {
+                    VStack(alignment: .center) {
+                        HStack {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 50, height: 50)
+                                .clipShape(Circle())
+                            
+                            Text("\(user.firstName) \(user.lastName)")
+                                .font(.headline)
+                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                            
+                            Spacer()
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.gray)
+                        }
+                        
+                        Divider()
+                        
+                        Spacer().frame(height: 8)
+                        
+                        Text("Switch Account")
+                            .font(.subheadline)
+                            .foregroundColor(.blue)
+                    }
+                }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+            
+            Button (action: {
+                closeMenu(.savedMessages)
+            }) {
+                HStack {
+                    Image(systemName: "bookmark")
+                        .foregroundColor(.black)
+                    
+                    Text("Saved Messages")
+                    
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(.gray)
+                }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+            
+            Spacer()
+            
+            HStack (spacing: 16) {
+                Text("v \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as! String)")
+                    .foregroundColor(.gray)
+                    .font(.caption)
+            }
+            .padding(.bottom, 32)
+            .frame(
+                minWidth: 0,
+                maxWidth: .infinity,
+                alignment: .center
+            )
         }
         .padding(.top, 56)
         .padding(.horizontal, 16)
-        .background(Color.gray.opacity(0.1).edgesIgnoringSafeArea(.all))
+        .background(Color.white.edgesIgnoringSafeArea(.all))
     }
+}
+
+#Preview {
+    //    ChatView()
+    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
 }

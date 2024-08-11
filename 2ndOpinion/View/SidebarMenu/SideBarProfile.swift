@@ -126,9 +126,52 @@ struct SideBarProfile: View {
     
     @ViewBuilder
     func SwitchProfileActionSheetContent() -> some View {
-        Text("Profile change logic will be here")
-            .presentationDetents([.medium])
-            .presentationDragIndicator(.visible)
+        VStack() {
+            Text("Switch account")
+                .font(.title)
+            
+            //TODO: add possible users to login and change it from concrete to abstract implementation
+            UserProfileItem()
+            
+            Spacer()
+            Button(action: {
+                print("Create new account button clicked")
+            }) {
+                Text("Create new account")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+        }
+        .padding()
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+    
+    @ViewBuilder
+    func UserProfileItem() -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                HStack (spacing: 16) {
+                    Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 48, height: 48)
+                        .clipShape(Circle())
+                    
+                    Text("\(user.firstName) \(user.lastName)")
+                        .font(.headline)
+                        .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                        .foregroundColor(Color(hex: "#333333"))
+                    
+                    Spacer()
+                    
+                    Image(systemName: "checkmark")
+                        .foregroundColor(.blue)
+                }
+            }
+        }
+        .padding()
     }
 }
 

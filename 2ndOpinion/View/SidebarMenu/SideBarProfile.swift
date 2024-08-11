@@ -22,80 +22,9 @@ struct SideBarProfile: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button (action: {
-                closeMenu(.profile)
-            }) {
-                HStack {
-                    VStack(alignment: .leading) {
-                        HStack (spacing: 16) {
-                            Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 48, height: 48)
-                                .clipShape(Circle())
-                            
-                            Text("\(user.firstName) \(user.lastName)")
-                                .font(.headline)
-                                .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
-                                .foregroundColor(Color(hex: "#333333"))
-                            
-                            Spacer()
-                            
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.gray)
-                        }
-                        
-                        Spacer().frame(height: 16)
-                        
-                        Button(action: {
-                            print("Clicked")
-                            showUserSelector.toggle()
-                        }) {
-                            Text("Switch Account")
-                                .font(.subheadline)
-                                .foregroundColor(.blue)
-                        }
-                        .sheet(isPresented: $showUserSelector) {
-                                    Text("Profile change logic will be here")
-                                        .presentationDetents([.medium])
-                                        .presentationDragIndicator(.hidden)
-                                }
-                    }
-                }
-                .padding()
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                )
-            }
-            .buttonStyle(PlainButtonStyle())
+            UserProfileMenuItem()
             
-            Button (action: {
-                closeMenu(.savedMessages)
-            }) {
-                HStack (spacing: 12) {
-                    Image(systemName: "bookmark")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .foregroundColor(.black)
-                        .frame(width: 16, height: 20)
-                    
-                    Text("Saved Messages")
-                        .foregroundColor(Color(hex: "#333333"))
-                    
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(.gray)
-                }
-                .padding()
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                )
-            }
-            .buttonStyle(PlainButtonStyle())
+            SavedMessagesMenuItem()
             
             Spacer()
             
@@ -114,6 +43,92 @@ struct SideBarProfile: View {
         .padding(.top, 64)
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
+    }
+    
+    @ViewBuilder
+    func UserProfileMenuItem() -> some View {
+        Button (action: {
+            closeMenu(.profile)
+        }) {
+            HStack {
+                VStack(alignment: .leading) {
+                    HStack (spacing: 16) {
+                        Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 48, height: 48)
+                            .clipShape(Circle())
+                        
+                        Text("\(user.firstName) \(user.lastName)")
+                            .font(.headline)
+                            .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                            .foregroundColor(Color(hex: "#333333"))
+                        
+                        Spacer()
+                        
+                        Image(systemName: "chevron.right")
+                            .foregroundColor(.gray)
+                    }
+                    
+                    Spacer().frame(height: 16)
+                    
+                    Button(action: {
+                        print("Clicked")
+                        showUserSelector.toggle()
+                    }) {
+                        Text("Switch Account")
+                            .font(.subheadline)
+                            .foregroundColor(.blue)
+                    }
+                    .sheet(isPresented: $showUserSelector) {
+                        SwitchProfileActionSheetContent()
+                    }
+                }
+            }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func SavedMessagesMenuItem() -> some View {
+        Button (action: {
+            closeMenu(.savedMessages)
+        }) {
+            HStack (spacing: 12) {
+                Image(systemName: "bookmark")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundColor(.black)
+                    .frame(width: 16, height: 20)
+                
+                Text("Saved Messages")
+                    .foregroundColor(Color(hex: "#333333"))
+                
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundColor(.gray)
+            }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func SwitchProfileActionSheetContent() -> some View {
+        Text("Profile change logic will be here")
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
     }
 }
 

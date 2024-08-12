@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		82CE994C330B4D0EDB69DEA8 /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02FB337F533BA3E7E9787DEF /* Pods_2ndOpinion.framework */; };
+		8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */; };
 		8FBA86592C0B5C39009A1D0B /* _ndOpinionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86582C0B5C39009A1D0B /* _ndOpinionApp.swift */; };
 		8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865A2C0B5C39009A1D0B /* ContentView.swift */; };
 		8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865C2C0B5C39009A1D0B /* Item.swift */; };
@@ -82,6 +83,7 @@
 
 /* Begin PBXFileReference section */
 		02FB337F533BA3E7E9787DEF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightedText.swift; sourceTree = "<group>"; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FBA86582C0B5C39009A1D0B /* _ndOpinionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = _ndOpinionApp.swift; sourceTree = "<group>"; };
 		8FBA865A2C0B5C39009A1D0B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -180,6 +182,14 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		8F2E10DF2C6AB94C009DDB9C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
 		8FBA864C2C0B5C39009A1D0B = {
 			isa = PBXGroup;
 			children = (
@@ -236,6 +246,7 @@
 		8FBA86682C0B5E2E009A1D0B /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
+				8F2E10DF2C6AB94C009DDB9C /* Views */,
 				9629F6CD2C51692F006B270F /* WhisperAI */,
 				8FBA86692C0B5E3E009A1D0B /* HTTP.swift */,
 				8FBA866B2C0B5E5D009A1D0B /* AIApi.swift */,
@@ -584,6 +595,7 @@
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
+				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* _ndOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
 				960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */,

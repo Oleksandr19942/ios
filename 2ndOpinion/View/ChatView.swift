@@ -19,7 +19,6 @@ struct ChatView: View {
     
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
-    @State private var shouldUseOpenAi = true
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
@@ -30,6 +29,8 @@ struct ChatView: View {
     @State private var openSavedMessages = false
     @State private var openCallPage = false
     @State private var isLoading = false
+    
+    @State private var searchText = ""
     
     @FocusState private var focuseField: Bool
     
@@ -60,7 +61,6 @@ struct ChatView: View {
                             })
                         }
                         ToolbarItemGroup(placement: .topBarTrailing) {
-                            //                            Image("search") //add later
                             Spacer().frame(width: 8)
                             Button {
                                 openCallPage = true
@@ -70,6 +70,7 @@ struct ChatView: View {
                         }
                     }
             }
+            .searchable(text: $searchText, placement: .automatic)
         } menuView: { safeArea in
             if let user = self.users.first {
                 SideBarProfile(user: user, closeMenu: { navigationTo in
@@ -97,18 +98,32 @@ struct ChatView: View {
         }
     }
     
+    var searchResults: [ChatMessage] {
+        if searchText.isEmpty {
+            return messages
+        } else {
+            return messages.filter { message in
+                if let content = message.content, !content.isEmpty {
+                    return content.localizedCaseInsensitiveContains(searchText)
+                } else {
+                    return message.text.localizedCaseInsensitiveContains(searchText)
+                }
+            }
+        }
+    }
+    
     @ViewBuilder
     func ChatInterface() -> some View {
         VStack {
             ScrollViewReader { scrollViewProxy in
                 ScrollView {
                     VStack {
-                        ForEach(messages, id: \.self) { message in
+                        ForEach(searchResults, id: \.self) { message in
                             HStack {
                                 if message.isUser {
                                     Spacer()
                                     VStack(alignment: .trailing) {
-                                        Text(message.text)
+                                        HighlightedText(message: message.text, searchText: searchText)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 8)
                                             .background(Color("grey242"))
@@ -130,7 +145,7 @@ struct ChatView: View {
                                             if messages.last == message && isLoading {
                                                 ProgressView()
                                             }
-                                            Text(message.text)
+                                            HighlightedText(message: message.text, searchText: searchText)
                                                 .padding(.vertical, 2)
                                             if let status = message.likeStatus {
                                                 HStack {
@@ -211,7 +226,7 @@ struct ChatView: View {
                     .focused($focuseField)
                 
                 Button {
-                    shouldUseOpenAi ? getDoctorsOpinion() : getDoctorsOpinionByLLAMA()
+                    getDoctorsOpinion()
                 } label: {
                     Image("send")
                 }
@@ -291,30 +306,18 @@ struct ChatView: View {
                 historyMessages: historyMessages,
                 onLoading: { value in isLoading = value }
             ) { result in
-            isOpenAILoading.toggle()
-            guard !result.isEmpty else {
-                if let newMessage = messages.firstIndex(of: responseMessage) {
-                    messages.remove(at: newMessage)
+                isOpenAILoading.toggle()
+                guard !result.isEmpty else {
+                    if let newMessage = messages.firstIndex(of: responseMessage) {
+                        messages.remove(at: newMessage)
+                    }
+                    return
                 }
-                return
+                responseMessage.text = result
+                messageText = ""
+                saveMessageLocal(responseMessage)
             }
-            responseMessage.text = result
-            messageText = ""
-            saveMessageLocal(responseMessage)
-        }
         messageText = ""
-    }
-    
-    private func getDoctorsOpinionByLLAMA() {
-        //        isLLAMALoading.toggle()
-        //        let user = User(firstName: "Sasha", lastName: "M", ageGroup: "30-35")
-        
-        //        LLAMA().getDoctorsOpinion(user) {
-        //            isLLAMALoading.toggle()
-        //            guard !messageText.isEmpty else { return }
-        //            messages.append(messageText)
-        //            messageText = ""
-        //        }
     }
 }
 

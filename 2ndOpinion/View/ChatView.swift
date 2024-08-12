@@ -223,7 +223,12 @@ struct ChatView: View {
                             .stroke(Color("grey242"), lineWidth: 1)
                     )
                     .lineLimit(1...10)
-                    .focused($focuseField)
+                    .focused($focuseField, equals: true)
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                          self.focuseField = true
+                        }
+                      }
                 
                 Button {
                     getDoctorsOpinion()

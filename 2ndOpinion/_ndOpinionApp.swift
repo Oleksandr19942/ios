@@ -7,7 +7,6 @@
 
 import SwiftUI
 import SwiftData
-//import SwiftUI_NotificationBanner
 
 @main
 struct _ndOpinionApp: App {

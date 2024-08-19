@@ -10,9 +10,27 @@ import Foundation
 import Observation
 import XCAOpenAIClient
 import SwiftData
+import Combine
 
 @Observable
 class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
+    
+    static let shared = ViewModel()
+    
+    var isPlaying = false {
+        didSet {
+            if isPlaying {
+                startCaptureAudio()
+                startTimer()
+            } else {
+                pauseTimer()
+            }
+        }
+    }
+    var newMessage: ChatMessage?
+    var showCallpage = false
+    var counter = 0
+    private var timer: Timer?
     
     let client = OpenAIClient(apiKey: Constants.apiKey)
     var audioPlayer: AVAudioPlayer!
@@ -52,6 +70,35 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
         case .recordingSpeech, .playingSpeech: return 1
         default: return 0
         }
+    }
+    
+    override init() {
+        self.user = nil
+        self.newMessage = nil
+        self.historyMessages = []
+        self.onSaveMessage = { _,_ in }
+    }
+    
+    func startTimer() {
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            self.counter += 1
+        }
+    }
+    
+    func pauseTimer() {
+        timer?.invalidate()
+    }
+    
+    func endTimer() {
+        timer = nil
+        counter = 0
+    }
+    
+    func endCall() {
+        isPlaying = false
+        endTimer()
+        cancelProcessingTask()
     }
     
     init(user: User?, historyMessages: [ChatMessage], onSaveMessage: @escaping (String, Bool) -> ()?) {
@@ -141,6 +188,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
                 onSaveMessage(prompt.removeSpacing(), true)
                 try Task.checkCancellation()
                 guard let user = user else { return }
+                newMessage = ChatMessage(chatId: user.chats?.first?.id, text: prompt, isUser: true)
                 let responseText: String = try await withCheckedThrowingContinuation { continuation in
                     OpenAI(
                         apiKey: Constants.apiKey,
@@ -149,6 +197,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
                         if result.isEmpty {
                             continuation.resume(throwing: NSError(domain: "NoResultError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result received"]))
                         } else {
+                            self.newMessage = ChatMessage(chatId: user.chats?.first?.id, text: result.removeSpacing(), isUser: false)
                             self.onSaveMessage(result.removeSpacing(), false)
                             continuation.resume(returning: result)
                         }

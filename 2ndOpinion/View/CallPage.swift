@@ -8,18 +8,31 @@
 import SwiftUI
 import SwiftData
 import SiriWaveView
+//import SwiftUI_NotificationBanner
 
 struct CallPage: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
-    @Query private var users: [User]
-    @Query private var historyMessages: [ChatMessage]
-    @State private var counter = 0
-    @State private var timer: Timer?
-    @State var viewModel = ViewModel(user: nil, historyMessages: [], onSaveMessage: { _,_ in } )
+    @EnvironmentObject var notificationHandler: DYNotificationHandler
+    
+    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    
     @State var isSymbolAnimating = false
-    @State var isPlaying = false
     @Binding var forceUpdate: Bool
+    
+    private var callBanner: DYNotification {
+        return DYNotification(
+            title: "",
+            message: viewModel.counter.toTimeString(),
+            displayDuration: .infinity,
+            dismissOnTap: true,
+            displayEdge: .top,
+            tapHandler: {
+                viewModel.showCallpage = true
+                notificationHandler.isSleeping = false
+            }
+        )
+    }
     
     var body: some View {
         NavigationView {
@@ -39,7 +52,7 @@ struct CallPage: View {
                         .font(.title)
                         .foregroundColor(.white)
                     
-                    Text(timeString)
+                    Text(viewModel.counter.toTimeString())
                         .font(.subheadline)
                         .foregroundColor(.white)
                         .padding(.bottom, 80)
@@ -55,18 +68,19 @@ struct CallPage: View {
                         }) {
                             VStack {
                                 Image("speaker")
+                                    .frame(width: 72, height: 72)
                                 Text("speaker")
                                     .foregroundColor(.white)
                             }
                         }
                         
                         Button(action: {
-                            isPlaying.toggle()
-                            viewModel.startCaptureAudio()
+                            viewModel.isPlaying.toggle()
                         }) {
                             VStack {
-                                Image(isPlaying ? "pause_call" : "play")
-                                Text("play")
+                                Image(viewModel.isPlaying ? "pause_call" : "play")
+                                    .frame(width: 72, height: 72)
+                                Text(viewModel.isPlaying ? "pause" : "play")
                                     .foregroundColor(.white)
                             }
                         }
@@ -77,18 +91,21 @@ struct CallPage: View {
                         }) {
                             VStack {
                                 Image("end_call")
+                                    .frame(width: 72, height: 72)
                                 Text("end")
                                     .foregroundColor(.white)
                             }
                         }
                     }
                     .padding(.bottom, 16)
-                    .padding(.horizontal, 38)
                 }
             }
             .navigationBarItems(leading: HStack {
                 Button(action: {
-                    onClose()
+                    notificationHandler.isSleeping = true
+                    notificationHandler.show(notification: callBanner)
+                    viewModel.showCallpage = false
+                    presentationMode.wrappedValue.dismiss()
                 }) {
                     HStack {
                         Image("arrow_white")
@@ -99,17 +116,9 @@ struct CallPage: View {
             })
         }
         .onAppear {
-            startTimer()
+            viewModel.isPlaying = true
+            viewModel.startCaptureAudio() //Need for the first capture (try to fix later)
             forceUpdate = false
-            if let user = users.first {
-                viewModel = ViewModel(user: user, historyMessages: historyMessages, onSaveMessage: { (text, isUser) in
-                    MessageHelper(user: user, modelContext: viewContext).saveMessage(text, isUser: isUser)
-                })
-            }
-            viewModel.startCaptureAudio()
-        }
-        .onDisappear {
-            stopTimer()
         }
     }
     
@@ -121,38 +130,21 @@ struct CallPage: View {
                 .symbolEffect(.bounce.up.byLayer, options: .repeating, value: isSymbolAnimating)
                 .font(.system(size: 128))
                 .onAppear {
-                    isPlaying = true
                     isSymbolAnimating = true
                 }
                 .onDisappear {
-                    isPlaying = false
                     isSymbolAnimating = false
                 }
         default: EmptyView()
         }
     }
     
-    private var timeString: String {
-        let minutes = counter / 60
-        let seconds = counter % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-    
-    private func startTimer() {
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            counter += 1
-        }
-    }
-    
-    private func stopTimer() {
-        timer?.invalidate()
-        timer = nil
-    }
-    
     private func onClose() {
-        viewModel.cancelProcessingTask()
+        viewModel.endCall()
         forceUpdate = true
         presentationMode.wrappedValue.dismiss()
+        viewModel.showCallpage = false
+        notificationHandler.currentNotification = nil
     }
 }
 

@@ -14,6 +14,8 @@ struct SavedMessages: View {
     @Environment(\.dismiss) var dismiss
     @Query private var users: [User]
     
+    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    
     //TODO: fix it to query properly
     @State private var messageText: String = ""
     @State private var messages: [SavedMessage] = []
@@ -41,6 +43,7 @@ struct SavedMessages: View {
                     }
                 }
         }
+        .padding(.top, viewModel.isPlaying ? 29 : 0)
     }
     
     @ViewBuilder

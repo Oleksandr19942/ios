@@ -14,7 +14,10 @@ struct UserProfile: View {
     @Environment(\.modelContext) private var viewContext
     
     var user: User?
+    
     @StateObject var healthKitManager = HealthKitManager.shared
+    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
@@ -184,6 +187,7 @@ struct UserProfile: View {
                 .foregroundColor(.blue)
             }, trailing: Text("Edit"))
         }
+        .padding(.top, viewModel.isPlaying ? 29 : 0)
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
         }
@@ -217,16 +221,16 @@ struct UserProfile: View {
     }
     
     private func logOut() {
-//        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
 //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
 //        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
-//            let users = try viewContext.fetch(fetchUserDescriptor)
+            let users = try viewContext.fetch(fetchUserDescriptor)
 //            let chats = try viewContext.fetch(fetchChatDescriptor)
 //            let savedMessages = try viewContext.fetch(fetchSavedMessagesDescriptor)
-//            users.forEach { user in
-//                viewContext.delete(user)
-//            }
+            users.forEach { user in
+                viewContext.delete(user)
+            }
 //            chats.forEach { chat in
 //                viewContext.delete(chat)
 //            }

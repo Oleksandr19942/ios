@@ -11,11 +11,15 @@ import Amplify
 import UniformTypeIdentifiers
 
 struct ChatView: View {
-    @StateObject var healthKitManager = HealthKitManager.shared
-    @State private var forceUpdate = false
-    
     @Environment(\.modelContext) private var viewContext
+    
     @Query private var users: [User]
+    @Query private var historyMessages: [ChatMessage]
+    
+    @StateObject var healthKitManager = HealthKitManager.shared
+    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    
+    @State private var forceUpdate = false
     
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
@@ -28,10 +32,18 @@ struct ChatView: View {
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var openCallPage = false
     @State private var isLoading = false
     
     @FocusState private var focuseField: Bool
+    
+    private func setViewModel() {
+        guard let user = users.first else { return }
+        viewModel.user = user
+        viewModel.historyMessages = historyMessages
+        viewModel.onSaveMessage = { (text, isUser) in
+            MessageHelper(user: user, modelContext: viewContext).saveMessage(text, isUser: isUser)
+        }
+    }
     
     var body: some View {
         AnimatedSideBar(
@@ -45,6 +57,7 @@ struct ChatView: View {
                 ChatInterface()
                     .onAppear() {
                         getSavedLocalMessages()
+                        setViewModel()
                     }
                     .foregroundColor(.black)
                     .navigationTitle("Dr. AI")
@@ -60,16 +73,16 @@ struct ChatView: View {
                             })
                         }
                         ToolbarItemGroup(placement: .topBarTrailing) {
-                            //                            Image("search") //add later
                             Spacer().frame(width: 8)
                             Button {
-                                openCallPage = true
+                                viewModel.showCallpage = true
                             } label: {
                                 Image("phone")
                             }
                         }
                     }
             }
+            .padding(.top, viewModel.isPlaying ? 73 : 0)
         } menuView: { safeArea in
             if let user = self.users.first {
                 SideBarProfile(user: user, closeMenu: { navigationTo in
@@ -91,9 +104,6 @@ struct ChatView: View {
         }
         .fullScreenCover(isPresented: $openSavedMessages) {
             SavedMessages()
-        }
-        .fullScreenCover(isPresented: $openCallPage) {
-            CallPage(forceUpdate: $forceUpdate)
         }
     }
     
@@ -191,9 +201,15 @@ struct ChatView: View {
                     print("isLoading: \(isLoading)")
                 }
                 .onChange(of: forceUpdate) {
-                    guard forceUpdate else { return }
-                    getSavedLocalMessages()
+//                    guard forceUpdate else { return }
+//                    getSavedLocalMessages()
                     scrollToBottom(scrollViewProxy)
+                }
+                .onChange(of: viewModel.newMessage) {
+                    guard let newMessage = viewModel.newMessage else { return }
+                    messages.append(newMessage)
+                    scrollToBottom(scrollViewProxy)
+                    print("HASLO: \(newMessage)")
                 }
             }
             
@@ -276,7 +292,7 @@ struct ChatView: View {
         
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
-        let historyMessages = Array(messages.suffix(20))
+        let historyMessages = Array(messages.suffix(30))
         let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)

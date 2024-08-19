@@ -17,6 +17,7 @@ struct SideBarProfile: View {
     
     var user: User
     var closeMenu: (NavigationTo) -> Void
+    @ObservedObject var viewModel = _ndOpinionApp().viewModel
     @State private var openSavedMessages = false
     
     var body: some View {
@@ -79,7 +80,7 @@ struct SideBarProfile: View {
             .cornerRadius(10)
             .shadow(radius: 2)
         }
-        .padding(.top, 56)
+        .padding(.top, viewModel.isPlaying ? 85 : 56)
         .padding(.horizontal, 16)
         .background(Color.gray.opacity(0.1).edgesIgnoringSafeArea(.all))
     }

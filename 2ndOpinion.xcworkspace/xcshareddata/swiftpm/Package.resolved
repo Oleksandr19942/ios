@@ -154,6 +154,15 @@
       }
     },
     {
+      "identity" : "swiftui_notificationbanner",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/DominikButz/SwiftUI_NotificationBanner",
+      "state" : {
+        "revision" : "442f4ab1dcca5611c377336dfae90e03ecec5d74",
+        "version" : "0.3.0"
+      }
+    },
+    {
       "identity" : "xcaopenaiclient",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/alfianlosari/XCAOpenAIClient.git",

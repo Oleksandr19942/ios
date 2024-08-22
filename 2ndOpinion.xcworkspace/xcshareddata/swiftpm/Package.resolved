@@ -1,4 +1,5 @@
 {
+  "originHash" : "59ae3267ed54b3d62e03f7079e36bbcbfcac52def81019fda7e3c4d558e823b4",
   "pins" : [
     {
       "identity" : "amplify-swift",
@@ -181,5 +182,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

@@ -14,6 +14,7 @@ class User: Identifiable, NSCopying {
     var firstName: String
     var lastName: String
     var email: String?
+    var phone: String?
     var gender: String?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     var avatar: String?
@@ -33,22 +34,24 @@ class User: Identifiable, NSCopying {
     
     init(
         id:UUID = UUID(),
-         firstName: String,
-         lastName: String,
-         email: String? = "",
-         gender: String? = "",
-         avatar: String? =  "",
-         smoking: String? = "",
-         alcohol: String? = "",
-         activity: String? = "",
-         birthday: Date? = Date.now,
-         height: String? = "",
-         weight: String? = ""
+        firstName: String,
+        lastName: String,
+        email: String? = "",
+        phone: String? = "",
+        gender: String? = "",
+        avatar: String? =  "",
+        smoking: String? = "",
+        alcohol: String? = "",
+        activity: String? = "",
+        birthday: Date? = Date.now,
+        height: String? = "",
+        weight: String? = ""
     ) {
         self.id=id
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
+        self.phone = phone
         self.gender = gender;
         self.avatar = avatar;
         self.smoking = smoking;
@@ -65,6 +68,7 @@ class User: Identifiable, NSCopying {
             firstName: self.firstName,
             lastName: self.lastName,
             email: self.email,
+            phone: self.phone,
             gender: self.gender,
             avatar: self.avatar,
             smoking: self.smoking,
@@ -77,6 +81,7 @@ class User: Identifiable, NSCopying {
     }
     
     func update(
+        phone: String? = nil,
         gender: String? = nil,
         avatar: String? = nil,
         smoking: String? = nil,
@@ -86,6 +91,9 @@ class User: Identifiable, NSCopying {
         height: String? = nil,
         weight: String? = nil
     ) -> Void {
+        if let newPhone = phone {
+            self.phone = newPhone
+        }
         if let newGender = gender {
             self.gender = newGender
         }
@@ -113,12 +121,11 @@ class User: Identifiable, NSCopying {
     }
     
     func addAppleHealth(data: String) -> Void {
-        var appleHealth = AppleHealth(userId: self.id, data: data)
-        self.appleHealth? = appleHealth
+        self.appleHealth = AppleHealth(userId: self.id, data: data)
     }
     
     func addChat(message: String) -> Void {
-        var chat = Chat(userId: self.id, topic: "Main")
+        let chat = Chat(userId: self.id, topic: "Main")
         self.chats?.append(chat)
     }
 }

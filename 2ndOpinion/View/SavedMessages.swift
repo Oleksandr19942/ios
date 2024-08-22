@@ -22,6 +22,8 @@ struct SavedMessages: View {
     
     @State private var close: Bool = false
     
+    @State private var searchText = ""
+    
     var body: some View {
         NavigationStack {
             ChatInterface()
@@ -33,6 +35,7 @@ struct SavedMessages: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(Color.white, for: .navigationBar)
                 .toolbar {
+                    
                     ToolbarItem(placement: .topBarLeading) {
                         Button(action: { dismiss() }, label: {
                             HStack {
@@ -41,9 +44,25 @@ struct SavedMessages: View {
                             }
                         })
                     }
+                    
                 }
         }
+        .searchable(text: $searchText, placement: .automatic)
         .padding(.top, viewModel.isPlaying ? 29 : 0)
+    }
+    
+    var searchResults: [SavedMessage] {
+        if searchText.isEmpty {
+            return messages
+        } else {
+            return messages.filter { message in
+                if let content = message.content, !content.isEmpty {
+                    return content.localizedCaseInsensitiveContains(searchText)
+                } else {
+                    return message.text.localizedCaseInsensitiveContains(searchText)
+                }
+            }
+        }
     }
     
     @ViewBuilder
@@ -51,17 +70,17 @@ struct SavedMessages: View {
         VStack {
             ScrollView {
                 VStack {
-                    ForEach(messages, id: \.self) { message in
+                    ForEach(searchResults, id: \.self) { message in
                         HStack {
                             if message.isUser {
                                 Spacer()
-                                Text(message.text)
+                                HighlightedText(message: message.text, searchText: searchText)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
                                     .background(Color("grey242"))
                                     .cornerRadius(16)
                             } else {
-                                Text(message.text)
+                                HighlightedText(message: message.text, searchText: searchText)
                                     .padding()
                                     .padding(.vertical, 2)
                                 Spacer()

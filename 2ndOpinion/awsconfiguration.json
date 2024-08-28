@@ -4,17 +4,17 @@
     },
     "CognitoUserPool": {
         "Default": {
-            "PoolId": "eu-north-1:6a137e4b-626c-40f2-8b69-e0df38902d42",
-            "AppClientId": "3v534runp837hujcd4rld8odt9",
-            "AppClientSecret": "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",
-            "Region": "eu-north-1"
+            "PoolId": "eu-central-1:3854643c-ddb6-4b18-ac20-57bf56ca6d17",
+            "AppClientId": "4bbik6oi7mfi8oqnnrsae55ndt",
+            "AppClientSecret": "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",
+            "Region": "eu-central-1"
         }
     },
     "Auth": {
         "Default": {
             "OAuth": {
-                "WebDomain": "auth.2ndopinions.ai",
-                "AppClientId": "3v534runp837hujcd4rld8odt9",
+                "WebDomain": "backend7021d434-7021d434-devfra.auth.eu-central-1.amazoncognito.com",
+                "AppClientId": "4bbik6oi7mfi8oqnnrsae55ndt",
                 "SignInRedirectURI": "myapp://",
                 "SignOutRedirectURI": "myapp://",
                 "Scopes": ["openid", "email", "profile"]

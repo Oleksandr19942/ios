@@ -12,12 +12,19 @@ struct ContentView: View {
     @Environment(\.modelContext) private var viewContext
     @Query private var users: [User]
     
+    @EnvironmentObject var sceneDelegate: SceneDelegate
+    @EnvironmentObject var notificationHandler:  DYNotificationHandler
+    
     @State private var isUserProfileComplete: Bool = false
     
     var body: some View {
         Group {
             if isUserProfileComplete {
                 ChatView()
+                    .onAppear {
+                        guard sceneDelegate.notificationHandler == nil else { return }
+                        sceneDelegate.notificationHandler = notificationHandler
+                    }
             } else {
                 LoginView()
             }

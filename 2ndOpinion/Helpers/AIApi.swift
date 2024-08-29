@@ -191,7 +191,6 @@ extension OpenAI {
             Activity Level: \(user.activity!)
             Alcohol Consumption: \(user.alcohol!)
             """
-        
         self.completions(
             with: with,
             command: command,

@@ -10,8 +10,12 @@ import SwiftData
 
 @main
 struct _ndOpinionApp: App {
-//    @StateObject var healthKitManager = HealthKitManager.shared
+    
+    @StateObject var notificationHandler = DYNotificationHandler()
+    @UIApplicationDelegateAdaptor var delegate: AppDelegate
+    
     var awsInitializer = AWSInitializer.shared
+    var viewModel = ViewModel.shared
     
     init() {
         awsInitializer.configureAmplfy()
@@ -33,10 +37,7 @@ struct _ndOpinionApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .onAppear {
-//                    healthKitManager.requestAuthorization()
-                }
+            ContentView().environmentObject(notificationHandler)
         }
         .modelContainer(sharedModelContainer)
     }

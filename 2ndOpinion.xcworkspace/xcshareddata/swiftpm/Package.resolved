@@ -1,5 +1,5 @@
 {
-  "originHash" : "c5cd565ca6c24ec97da1e376ed73b2a8d0c2ea1bca277d56f54d05060af7bc82",
+  "originHash" : "59ae3267ed54b3d62e03f7079e36bbcbfcac52def81019fda7e3c4d558e823b4",
   "pins" : [
     {
       "identity" : "amplify-swift",
@@ -152,6 +152,15 @@
       "state" : {
         "revision" : "6efbfda5276bbbc8b4fec5d744f0ecd8c784eb47",
         "version" : "1.0.1"
+      }
+    },
+    {
+      "identity" : "swiftui_notificationbanner",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/DominikButz/SwiftUI_NotificationBanner",
+      "state" : {
+        "revision" : "442f4ab1dcca5611c377336dfae90e03ecec5d74",
+        "version" : "0.3.0"
       }
     },
     {

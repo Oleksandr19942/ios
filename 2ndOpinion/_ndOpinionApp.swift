@@ -16,10 +16,14 @@ struct _ndOpinionApp: App {
     
     var awsInitializer = AWSInitializer.shared
     var viewModel = ViewModel.shared
+    var appleHealth = HealthKitManager.shared
     
     init() {
         awsInitializer.configureAmplfy()
         awsInitializer.initializeAWSMobileClient()
+        if appleHealth.isHealthDataAuthorized() {
+            appleHealth.fetchAllData()
+        }
     }
     
     var sharedModelContainer: ModelContainer = {

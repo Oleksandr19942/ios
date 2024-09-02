@@ -60,6 +60,26 @@ struct ChatView: View {
                         getSavedLocalMessages()
                         setViewModel()
                     }
+                    .onChange(of: healthKitManager.isDataFetched) {
+                        guard let user = users.first else { return }
+                        
+                        let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
+                            result + sample.numberOfAlcoholicBeverages
+                        }
+                        let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
+                            result + sample.stepCount
+                        }
+                        
+                        let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
+                        let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
+                        
+                        user.update(
+                            alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
+                            activity: user.activity == "" ? activityType.rawValue : user.activity,
+                            height: user.height == "0" ? String(healthKitManager.height) : user.height,
+                            weight: user.weight == "0" ? String(healthKitManager.weight) : user.weight
+                        )
+                    }
                     .foregroundColor(.black)
                     .navigationTitle("Dr. AI")
                     .navigationBarTitleDisplayMode(.inline)

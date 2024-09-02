@@ -8,9 +8,56 @@
 import Foundation
 import HealthKit
 
+enum AlcoholConsumptionTypes: String {
+    case never = "Never"
+    case occasionally = "Occasionally"
+    case socially = "Socially"
+    case regularly = "Regularly"
+    case heavy = "Heavy"
+    
+    static func getTypeByValue(_ value: Double) -> AlcoholConsumptionTypes {
+        switch value {
+        case 0:
+            return .never
+        case 1...2:
+            return .occasionally
+        case 3...4:
+            return .socially
+        case 5...6:
+            return .regularly
+        case 7...:
+            return .heavy
+        default:
+            return .never
+        }
+    }
+}
+
+enum ActivityLevelTypes: String {
+    case sedentary = "Sedentary"
+    case active = "Active"
+    case veryActive = "Very active"
+    
+    static func getTypeByValue(_ value: Double) -> ActivityLevelTypes {
+        switch value {
+        case 0...9:
+            return .sedentary
+        case 10...19:
+            return .active
+        case 20...:
+            return .veryActive
+        default:
+            return .sedentary
+        }
+    }
+}
+
 class HealthKitManager: ObservableObject {
     var healthStore = HKHealthStore()
     
+    var isDataFetched = false
+    
+    var stepCountSamples: [(startDate: Date, stepCount: Double)] = []
     var dateOfBirth: Date = Date.now
     var biologicalSex: String = ""
     var weight: Int = 0
@@ -666,32 +713,90 @@ class HealthKitManager: ObservableObject {
             HKCharacteristicType(.dateOfBirth),
             HKQuantityType(.bodyFatPercentage),
             HKQuantityType(.height),
-            HKQuantityType(.bodyMass),
+            HKQuantityType(.bodyMass) // Weight
         ])
         
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
             if success {
                 debugPrint("HealthKit authorized succeed.")
-                do{
+                do {
                     debugPrint("healstore is available...")
+                    
+                    // Biological Sex
                     let bioSex = try self.healthStore.biologicalSex()
                     self.biologicalSex = self.getBiologicalSexString(biologicalSex: bioSex.biologicalSex)
                     debugPrint("\(bioSex)")
+                    
+                    // Date of Birth
                     let birth = try self.healthStore.dateOfBirthComponents()
                     self.dateOfBirth = birth.date ?? Date.now
-                    debugPrint(birth.date)
-                    var sampleType: HKSampleType = HKQuantityType(.height)
-                    let heightQuery = HKSampleQuery(sampleType: sampleType, predicate: nil, limit: 10, sortDescriptors: nil, resultsHandler: {(query, result, error)in
-                        debugPrint("handling results...")
-                        if let samples = result {
-                            for sample in samples {
-                                let quantitySample = sample as! HKQuantitySample
-                                let height = quantitySample.quantity.doubleValue(for: .meterUnit(with:.centi))
-                                debugPrint("\(height)")
+                    debugPrint(birth.date ?? Date.now)
+                    
+                    //StepCount
+                    let stepCountType = HKObjectType.quantityType(forIdentifier: .stepCount)!
+                    self.fetchHealthData(for: stepCountType) { (samples, error) in
+                        guard let samples = samples as? [HKQuantitySample], error == nil else {
+                            print(error!)
+                            return
+                        }
+
+                        let stepCountSamples = samples.map { sample -> (startDate: Date, stepCount: Double) in
+                            let stepCount = sample.quantity.doubleValue(for: .count())
+                            return (startDate: sample.startDate, stepCount: stepCount)
+                        }
+
+                        DispatchQueue.main.async {
+                            self.stepCountSamples = stepCountSamples
+                            self.isDataFetched = true
+                            //Sedentary 0 - 10
+                            //Active 10 - 20
+                            //Very Active 20 - 30
+                        }
+                    }
+                    
+                    // Height
+                    let heightSampleType = HKSampleType.quantityType(forIdentifier: .height)!
+                    self.fetchHealthData(for: heightSampleType) { (samples, error) in
+                        guard let samples = samples as? [HKQuantitySample], error == nil else {
+                            print(error!)
+                            return
+                        }
+                        
+                        let heightSamples = samples.map { sample -> (startDate: Date, height: Double) in
+                            let height = sample.quantity.doubleValue(for: .meterUnit(with: .centi))
+                            return (startDate: sample.startDate, height: height)
+                        }
+                        
+                        DispatchQueue.main.async {
+                            guard let sample = heightSamples.first else { return }
+                            self.height = Int(sample.height)
+                            if self.height != 0 {
+                                self.isDataFetched = true
                             }
                         }
-                    })
-                    self.healthStore.execute(heightQuery)
+                    }
+                    
+                    // Weight
+                    let weightSampleType = HKSampleType.quantityType(forIdentifier: .bodyMass)!
+                    self.fetchHealthData(for: weightSampleType) { (samples, error) in
+                        guard let samples = samples as? [HKQuantitySample], error == nil else {
+                            print(error!)
+                            return
+                        }
+                        
+                        let weightSamples = samples.map { sample -> (startDate: Date, weight: Double) in
+                            let weight = sample.quantity.doubleValue(for: .gramUnit(with: .kilo))
+                            return (startDate: sample.startDate, weight: weight)
+                        }
+                        
+                        DispatchQueue.main.async {
+                            guard let sample = weightSamples.first else { return }
+                            self.weight = Int(sample.weight)
+                            if self.weight != 0 {
+                                self.isDataFetched = true
+                            }
+                        }
+                    }
                 } catch(let error){
                     debugPrint(error)
                 }

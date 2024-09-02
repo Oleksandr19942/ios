@@ -107,7 +107,7 @@ struct UserProfile: View {
                     )
                     Picker("Height", selection: $height) {
                         ForEach(generateHeightOptions(), id: \.self) { height in
-                            Text(height).tag(height as String?)
+                            Text(user.height ?? height).tag(height as String?)
                         }
                     }
                     .onChange(of: height) {
@@ -116,7 +116,7 @@ struct UserProfile: View {
                     }
                     Picker("Weight", selection: $weight) {
                         ForEach(generateWeightOptions(), id: \.self) { weight in
-                            Text(weight).tag(weight as String?)
+                            Text(user.weight ?? weight).tag(weight as String?)
                         }
                     }
                     .onChange(of: weight) {

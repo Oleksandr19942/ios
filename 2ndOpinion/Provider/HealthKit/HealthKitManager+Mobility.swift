@@ -44,6 +44,11 @@ extension HealthKitManager {
 
             DispatchQueue.main.async {
                 self.numberOfAlcoholicBeveragesSamples = numberOfAlcoholicBeveragesSamples
+                //Never - 0
+                //Occasionaly - 1-2
+                //Socialy - 3-4
+                //Regulary - 5-6
+                //Heavy - >7
             }
         }
     }

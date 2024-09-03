@@ -24,6 +24,9 @@ class User: Identifiable, NSCopying {
     var birthday: Date?
     var height: String?
     var weight: String?
+    var medicalConditions: String?
+    var medications: String?
+    var allergies: String?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -45,7 +48,10 @@ class User: Identifiable, NSCopying {
         activity: String? = "",
         birthday: Date? = Date.now,
         height: String? = "",
-        weight: String? = ""
+        weight: String? = "",
+        medicalConditions: String? = "",
+        medications: String? = "",
+        allergies: String? = ""
     ) {
         self.id=id
         self.firstName = firstName
@@ -60,6 +66,9 @@ class User: Identifiable, NSCopying {
         self.birthday = birthday;
         self.height = height;
         self.weight = weight;
+        self.medicalConditions = medicalConditions;
+        self.medications = medications;
+        self.allergies = allergies;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
@@ -76,7 +85,10 @@ class User: Identifiable, NSCopying {
             activity: self.activity,
             birthday: self.birthday,
             height: self.height,
-            weight: self.weight
+            weight: self.weight,
+            medicalConditions: self.medicalConditions,
+            medications: self.medications,
+            allergies: self.allergies
         )
     }
     
@@ -89,7 +101,10 @@ class User: Identifiable, NSCopying {
         activity: String? = nil,
         birthday: Date? = nil,
         height: String? = nil,
-        weight: String? = nil
+        weight: String? = nil,
+        medicalConditions: String? = nil,
+        medications: String? = nil,
+        allergies: String? = nil
     ) -> Void {
         if let newPhone = phone {
             self.phone = newPhone
@@ -117,6 +132,15 @@ class User: Identifiable, NSCopying {
         }
         if let newWeight = weight {
             self.weight = newWeight
+        }
+        if let newMedicalConditions = medicalConditions {
+            self.medicalConditions = newMedicalConditions
+        }
+        if let newMedications = medications {
+            self.medications = newMedications
+        }
+        if let newAllergies = allergies {
+            self.allergies = newAllergies
         }
     }
     

@@ -262,6 +262,11 @@ class HealthKitManager: ObservableObject {
     var underwaterDepthSamples: [(startDate: Date, value: Double)] = []
     var waterTemperatureSamples: [(startDate: Date, value: Double)] = []
     
+    // MARK: Medical ID
+    var medicalConditions: [(startDate: Date, condition: String)] = []
+    var medications: [(startDate: Date, medication: String)] = []
+    var allergies: [(startDate: Date, allergy: String)] = []
+    
     static let shared = HealthKitManager()
     
     let toReads = Set([
@@ -452,7 +457,6 @@ class HealthKitManager: ObservableObject {
         HKObjectType.quantityType(forIdentifier: .uvExposure)!,
         HKObjectType.quantityType(forIdentifier: .underwaterDepth)!,
         HKObjectType.quantityType(forIdentifier: .waterTemperature)!
-        
     ])
     
     func requestAuthorization(completion: @escaping () -> Void) {
@@ -475,7 +479,6 @@ class HealthKitManager: ObservableObject {
         print("****************************************")
         print("Attempting to fetch all Data")
         readUserData()
-        
         
         readStepCountYesterday()
         readStepCountToday()
@@ -713,7 +716,11 @@ class HealthKitManager: ObservableObject {
             HKCharacteristicType(.dateOfBirth),
             HKQuantityType(.bodyFatPercentage),
             HKQuantityType(.height),
-            HKQuantityType(.bodyMass) // Weight
+            HKQuantityType(.bodyMass), // Weight
+            // MARK: Medical ID
+            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
+            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
+            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
         ])
         
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
@@ -797,6 +804,12 @@ class HealthKitManager: ObservableObject {
                             }
                         }
                     }
+                    
+                    // MARK: Medical ID
+                    self.readMedicalConditions()
+                    self.readMedications()
+                    self.readAllergies()
+                    
                 } catch(let error){
                     debugPrint(error)
                 }

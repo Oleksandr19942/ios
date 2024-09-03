@@ -69,6 +69,9 @@ struct ChatView: View {
                         let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
                             result + sample.stepCount
                         }
+                        let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
+                        let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
+                        let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
                         
                         let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
                         let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
@@ -76,8 +79,11 @@ struct ChatView: View {
                         user.update(
                             alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
                             activity: user.activity == "" ? activityType.rawValue : user.activity,
-                            height: user.height == "0" ? String(healthKitManager.height) : user.height,
-                            weight: user.weight == "0" ? String(healthKitManager.weight) : user.weight
+                            height: user.height == "" ? String(healthKitManager.height) : user.height,
+                            weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
+                            medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
+                            medications: user.medications == "" ? medications : user.medications,
+                            allergies: user.allergies == "" ? allergies : user.allergies
                         )
                     }
                     .foregroundColor(.black)

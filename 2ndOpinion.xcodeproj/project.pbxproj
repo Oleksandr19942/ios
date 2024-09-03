@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		63F7764D104D2E3341AF4018 /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D5889EF2D974E7EF2988D57B /* Pods_2ndOpinion.framework */; };
+		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */; };
 		8FBA86592C0B5C39009A1D0B /* _ndOpinionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86582C0B5C39009A1D0B /* _ndOpinionApp.swift */; };
 		8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865A2C0B5C39009A1D0B /* ContentView.swift */; };
@@ -84,6 +84,7 @@
 		96B444BD2C6CCC4500AD158F /* PassThroughWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444BC2C6CCC4500AD158F /* PassThroughWindow.swift */; };
 		96B444BF2C6CCD4F00AD158F /* RoundedCornerRectangle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444BE2C6CCD4F00AD158F /* RoundedCornerRectangle.swift */; };
 		96B444C12C6CCFA700AD158F /* DYNotificationBannerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444C02C6CCFA700AD158F /* DYNotificationBannerSettings.swift */; };
+		96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */; };
 		96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96CF776C2C34440D003AA22E /* Colors.xcassets */; };
 		96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CF77702C36B831003AA22E /* SyncAppleHealth.swift */; };
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
@@ -119,6 +120,7 @@
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
 		8FFB54B52C7E4FC2003882E7 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = awsconfiguration.json; sourceTree = "<group>"; };
+		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
 		960393C22C4814FD009E87E3 /* subscriptions.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = subscriptions.graphql; sourceTree = "<group>"; };
 		960393C32C4814FD009E87E3 /* queries.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = queries.graphql; sourceTree = "<group>"; };
 		960393C42C4814FD009E87E3 /* mutations.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = mutations.graphql; sourceTree = "<group>"; };
@@ -155,14 +157,14 @@
 		96B444BC2C6CCC4500AD158F /* PassThroughWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassThroughWindow.swift; sourceTree = "<group>"; };
 		96B444BE2C6CCD4F00AD158F /* RoundedCornerRectangle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCornerRectangle.swift; sourceTree = "<group>"; };
 		96B444C02C6CCFA700AD158F /* DYNotificationBannerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DYNotificationBannerSettings.swift; sourceTree = "<group>"; };
+		96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManagerMedicalID.swift; sourceTree = "<group>"; };
 		96CF776C2C34440D003AA22E /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		96CF77702C36B831003AA22E /* SyncAppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAppleHealth.swift; sourceTree = "<group>"; };
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		96F31AF12C3C35BD005512BB /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
-		BD99C5DDDC851F2BC572DBAD /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
-		C292A552165DFF233C8E2947 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
-		D5889EF2D974E7EF2988D57B /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -186,18 +188,26 @@
 				9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */,
 				966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */,
 				966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */,
-				63F7764D104D2E3341AF4018 /* Pods_2ndOpinion.framework in Frameworks */,
+				78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3C626C9FD0D0E9978A084450 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		80AA19597F8F61087B683A86 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				C292A552165DFF233C8E2947 /* Pods-2ndOpinion.debug.xcconfig */,
-				BD99C5DDDC851F2BC572DBAD /* Pods-2ndOpinion.release.xcconfig */,
+				D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */,
+				93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -216,7 +226,7 @@
 				8FBA86572C0B5C39009A1D0B /* 2ndOpinion */,
 				8FBA86562C0B5C39009A1D0B /* Products */,
 				80AA19597F8F61087B683A86 /* Pods */,
-				DA2AFFD4E2327F1DE9BDC86F /* Frameworks */,
+				3C626C9FD0D0E9978A084450 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -357,6 +367,7 @@
 				9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */,
 				9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */,
 				9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */,
+				96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */,
 			);
 			path = HealthKit;
 			sourceTree = "<group>";
@@ -462,14 +473,6 @@
 			path = View;
 			sourceTree = "<group>";
 		};
-		DA2AFFD4E2327F1DE9BDC86F /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				D5889EF2D974E7EF2988D57B /* Pods_2ndOpinion.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -477,11 +480,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8FBA86652C0B5C3C009A1D0B /* Build configuration list for PBXNativeTarget "2ndOpinion" */;
 			buildPhases = (
-				7E6A425FAD48AE567D3F4CD7 /* [CP] Check Pods Manifest.lock */,
+				83E34D72F62332276FAE940B /* [CP] Check Pods Manifest.lock */,
 				8FBA86512C0B5C39009A1D0B /* Sources */,
 				8FBA86522C0B5C39009A1D0B /* Frameworks */,
 				8FBA86532C0B5C39009A1D0B /* Resources */,
-				7E8119CBF6E5D4DEE4E76629 /* [CP] Embed Pods Frameworks */,
+				7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -536,8 +539,8 @@
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
 			packageReferences = (
 				966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */,
-				9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView.git" */,
-				9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient.git" */,
+				9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */,
+				9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */,
 				9644F5922C63A9E200EA5CC5 /* XCRemoteSwiftPackageReference "SwiftUI_NotificationBanner" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
@@ -568,7 +571,24 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7E6A425FAD48AE567D3F4CD7 /* [CP] Check Pods Manifest.lock */ = {
+		7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		83E34D72F62332276FAE940B /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -588,23 +608,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7E8119CBF6E5D4DEE4E76629 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -653,6 +656,7 @@
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
 				960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */,
 				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
+				96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				9644F5992C650D7100EA5CC5 /* SceneDelegate.swift in Sources */,
@@ -798,7 +802,7 @@
 		};
 		8FBA86662C0B5C3C009A1D0B /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C292A552165DFF233C8E2947 /* Pods-2ndOpinion.debug.xcconfig */;
+			baseConfigurationReference = D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -836,7 +840,7 @@
 		};
 		8FBA86672C0B5C3C009A1D0B /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BD99C5DDDC851F2BC572DBAD /* Pods-2ndOpinion.release.xcconfig */;
+			baseConfigurationReference = 93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -896,7 +900,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView.git" */ = {
+		9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/alfianlosari/SiriWaveView.git";
 			requirement = {
@@ -904,7 +908,7 @@
 				minimumVersion = 1.1.0;
 			};
 		};
-		9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient.git" */ = {
+		9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/alfianlosari/XCAOpenAIClient.git";
 			requirement = {
@@ -933,12 +937,12 @@
 /* Begin XCSwiftPackageProductDependency section */
 		9629F6D32C516B5E006B270F /* SiriWaveView */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView.git" */;
+			package = 9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */;
 			productName = SiriWaveView;
 		};
 		9629F6D62C516BA8006B270F /* XCAOpenAIClient */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient.git" */;
+			package = 9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */;
 			productName = XCAOpenAIClient;
 		};
 		9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */ = {

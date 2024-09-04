@@ -9,17 +9,15 @@ import SwiftUI
 import SwiftData
 
 @main
-struct _ndOpinionApp: App {
+struct SecondOpinionApp: App {
     
     @StateObject var notificationHandler = DYNotificationHandler()
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
     
-    var awsInitializer = AWSInitializer.shared
     var viewModel = ViewModel.shared
     
     init() {
-        awsInitializer.configureAmplfy()
-        awsInitializer.initializeAWSMobileClient()
+        AWSInitializer.shared.configureAmplfy()
     }
     
     var sharedModelContainer: ModelContainer = {

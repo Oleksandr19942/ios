@@ -14,7 +14,7 @@ struct CallPage: View {
     @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var notificationHandler: DYNotificationHandler
     
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State var isSymbolAnimating = false
     @Binding var forceUpdate: Bool

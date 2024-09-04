@@ -14,7 +14,7 @@ struct SavedMessages: View {
     @Environment(\.dismiss) var dismiss
     @Query private var users: [User]
     
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
@@ -93,7 +93,7 @@ struct SavedMessages: View {
             
             HStack {
                 Spacer().frame(width: 20)
-                TextField("Write something down", text: $messageText)
+                TextField("Message", text: $messageText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
                     .frame(height: 40)

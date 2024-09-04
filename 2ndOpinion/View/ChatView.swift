@@ -17,7 +17,7 @@ struct ChatView: View {
     @Query private var historyMessages: [ChatMessage]
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State private var forceUpdate = false
     
@@ -231,7 +231,7 @@ struct ChatView: View {
             
             HStack {
                 Spacer().frame(width: 20)
-                TextField("Write something down", text: $messageText, axis: .vertical)
+                TextField("Message", text: $messageText, axis: .vertical)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
                     .frame(minHeight: 40)

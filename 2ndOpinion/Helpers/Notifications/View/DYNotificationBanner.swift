@@ -10,7 +10,7 @@ import SwiftUI
 
 public struct DYNotificationBanner: View {
     
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     var notification: DYNotification
     var settings: DYNotificationBannerSettings = DYNotificationBannerSettings()
     let frameWidth: CGFloat

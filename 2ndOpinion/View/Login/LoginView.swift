@@ -138,23 +138,33 @@ struct LoginView: View {
         switch authType {
         case .google:
             AuthManager().signInWith(.google) { user in
-                viewContext.insert(user)
-                if isHealthDataAuthorized {
-                    navigateToChat = true
+                if let user = user {
+                    viewContext.insert(user)
+                    if isHealthDataAuthorized {
+                        navigateToChat = true
+                    } else {
+                        navigateToSyncAppleHealth = true
+                    }
+                    print("Login with Google")
                 } else {
-                    navigateToSyncAppleHealth = true
+                    // Handle the case where the user is nil, possibly due to a sign-in failure
+                    print("Failed to sign in with Google, user is nil")
                 }
-                print("Login with Google")
             }
         case .apple:
             AuthManager().signInWith(.apple) { user in
-                viewContext.insert(user)
-                if isHealthDataAuthorized {
-                    navigateToChat = true
+                if let user = user {
+                    viewContext.insert(user)
+                    if isHealthDataAuthorized {
+                        navigateToChat = true
+                    } else {
+                        navigateToSyncAppleHealth = true
+                    }
+                    print("Login with Apple")
                 } else {
-                    navigateToSyncAppleHealth = true
+                    // Handle the case where the user is nil, possibly due to a sign-in failure
+                    print("Failed to sign in with Apple, user is nil")
                 }
-                print("Login with Apple")
             }
         }
     }

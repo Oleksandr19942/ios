@@ -79,27 +79,48 @@ struct UserProfile: View {
                 .textCase(nil)
                 
                 Section {
-                    UserDetailRow(label: "Subscription", value: isPremiumUser ? "Premium" : "Free", valueColor: isPremiumUser ? .green : .gray)
-                        .onTapGesture {
-                            print("Here will be navigation to another screen with subscription")
+                    UserDetailRow(
+                        label: "Subscription",
+                        value: isPremiumUser ? "Premium" : "Free",
+                        valueColor: isPremiumUser ? .green : .gray
+                    )
+                    .onTapGesture {
+                        print("Here will be navigation to another screen with subscription")
+                    }
+                    UserDetailRow(
+                        label: "Phone Number",
+                        value: phoneNumber.isEmpty ? "XXX-XXX-XXXX" : phoneNumber,
+                        onValueChanged: { text in
+                            user.update(phone: text.formatPhoneNumber())
+                            saveUser(user)
                         }
-                    UserPhoneView()
+                    )
                 }
+                .listSectionSpacing(16)
                 
-                UserDetailRow(label: "Apple Health", value: isHealthDataAuthorized ? "Connected" : "Not Connected", valueColor: isHealthDataAuthorized ? .green : .red)
+                UserDetailRow(
+                    label: "Apple Health",
+                    value: isHealthDataAuthorized ? "Connected" : "Not Connected",
+                    valueColor: isHealthDataAuthorized ? .green : .red
+                )
                 
                 Section {
+                    UserDetailRow(
+                        label: "Name",
+                        value: "\(user.firstName) \(user.lastName)",
+                        isNavigatable: true
+                    )
                     DatePicker("Date of birth", selection: $birthday, displayedComponents: .date)
                         .onChange(of: birthday) {
                             user.update(birthday: birthday)
                             saveUser(user)
                         }
                     UserDetailRow(
-                        label: "Gender assigned at birth",
+                        label: "Gender",
                         value: user.gender ?? (isHealthDataAuthorized ? healthKitManager.biologicalSex : ""),
                         actionTitle: "Gender",
                         actionMessage: "Select your gender assigned at birth.",
-                        actions: ["Male", "Female", "Prefare not to say"],
+                        actions: ["Male", "Female", "Prefer not to say"],
                         onValueChanged: { text in
                             user.update(gender: text)
                             saveUser(user)
@@ -128,7 +149,7 @@ struct UserProfile: View {
                         value: user.smoking ?? "",
                         actionTitle: "Smoking",
                         actionMessage: "Select smoking status",
-                        actions: ["Non-smoke", "Smoker", "Former smoker"],
+                        actions: ["Non-smoker", "Smoker", "Former smoker"],
                         onValueChanged: { text in
                             user.update(smoking: text)
                             saveUser(user)
@@ -156,14 +177,15 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
-                    UserDetailRow(label: "Medical Conditions")
-                    UserDetailRow(label: "Medications")
-                    UserDetailRow(label: "Allergies")
+                    UserDetailRow(label: "Conditions", isNavigatable: true)
+                    UserDetailRow(label: "Medications", isNavigatable: true)
+                    UserDetailRow(label: "Allergies", isNavigatable: true)
                 } header: {
                     Text("About")
                         .font(.headline)
                         .fontWeight(.bold)
                 }
+                .listSectionSpacing(16)
                 
                 Section {
                     UserDetailRow(label: "Help Center")
@@ -180,6 +202,7 @@ struct UserProfile: View {
                         .font(.headline)
                         .fontWeight(.bold)
                 }
+                .listSectionSpacing(16)
                 
                 UserDetailRow(label: "Log Out", onRowTap: logOut)
             }
@@ -196,7 +219,7 @@ struct UserProfile: View {
                     }
                 }
                 .foregroundColor(.blue)
-            }, trailing: Text("Edit"))
+            })
         }
         .padding(.top, viewModel.isPlaying ? 29 : 0)
         .fullScreenCover(isPresented: $openLogIn) {
@@ -208,33 +231,6 @@ struct UserProfile: View {
             height = user.height ?? ""
             weight = user.weight ?? ""
             phoneNumber = user.phone ?? ""
-        }
-    }
-    
-    @ViewBuilder
-    func UserPhoneView() -> some View {
-        HStack {
-            Text("Phone Number")
-            Spacer()
-            TextField("", text: $phoneNumber)
-                .multilineTextAlignment(.trailing)
-                .keyboardType(.phonePad)
-                .foregroundColor(.gray)
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button ("Done") {
-                            self.hideKeyboard()
-                        }
-                    }
-                }
-                .onChange(of: phoneNumber) {
-                    if !phoneNumber.isEmpty {
-                        phoneNumber = phoneNumber.formatPhoneNumber()
-                        user!.update(phone: phoneNumber)
-                        saveUser(user!)
-                    }
-                }
         }
     }
     
@@ -299,23 +295,27 @@ struct UserProfile: View {
 struct UserDetailRow: View {
     var label: String
     @State var value: String = ""
-    var valueColor: Color = .black
+    var valueColor: Color = .gray
     var onRowTap: () -> Void = { }
     
     var actionTitle = ""
     var actionMessage = ""
     var actions: [String] = []
     var onValueChanged: (String) -> Void = { _ in }
+    var isNavigatable = false
     
     @State private var showingActionSheet = false
     
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Text(label)
                 .foregroundColor(.black)
             Spacer()
             Text(value)
                 .foregroundColor(valueColor)
+            if isNavigatable {
+                Image("arrow_right_gray")
+            }
         }
         .background(Color.white)
         .onTapGesture {

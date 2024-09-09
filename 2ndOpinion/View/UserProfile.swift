@@ -27,11 +27,14 @@ struct UserProfile: View {
     @State private var weight = ""
     @State private var phoneNumber: String = ""
     
+    @State private var typeToEdit = AppleHealthType.conditions
+    @State private var navigateToAppleHealthTypePage = false
+    
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
     
     var body: some View {
-        let user = user ?? User(firstName: "", lastName: "")
+        var user = user ?? User(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
             Form {
@@ -177,9 +180,30 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
-                    UserDetailRow(label: "Conditions", isNavigatable: true)
-                    UserDetailRow(label: "Medications", isNavigatable: true)
-                    UserDetailRow(label: "Allergies", isNavigatable: true)
+                    UserDetailRow(
+                        label: "Conditions",
+                        value: user.medicalConditions,
+                        isNavigatable: true,
+                        onRowTap: {
+                        typeToEdit = .conditions
+                        navigateToAppleHealthTypePage = true
+                    })
+                    UserDetailRow(
+                        label: "Medications",
+                        value: user.medications ?? "",
+                        isNavigatable: true,
+                        onRowTap: {
+                        typeToEdit = .medications
+                        navigateToAppleHealthTypePage = true
+                    })
+                    UserDetailRow(
+                        label: "Allergies",
+                        value: user.allergies ?? "",
+                        isNavigatable: true,
+                        onRowTap: {
+                        typeToEdit = .allergies
+                        navigateToAppleHealthTypePage = true
+                    })
                 } header: {
                     Text("About")
                         .font(.headline)
@@ -224,6 +248,15 @@ struct UserProfile: View {
         .padding(.top, viewModel.isPlaying ? 29 : 0)
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
+        }
+        .fullScreenCover(isPresented: $navigateToAppleHealthTypePage) {
+            AppleHealthTypePage(
+                user: user,
+                type: typeToEdit,
+                onEditFinished: { value in
+                    print(value)
+                }
+            )
         }
         .onAppear {
             //TODO: fix it to get real user date of birth
@@ -296,13 +329,13 @@ struct UserDetailRow: View {
     var label: String
     @State var value: String = ""
     var valueColor: Color = .gray
+    var isNavigatable = false
     var onRowTap: () -> Void = { }
     
     var actionTitle = ""
     var actionMessage = ""
     var actions: [String] = []
     var onValueChanged: (String) -> Void = { _ in }
-    var isNavigatable = false
     
     @State private var showingActionSheet = false
     

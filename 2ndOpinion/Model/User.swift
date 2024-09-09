@@ -12,6 +12,7 @@ import SwiftData
 class User: Identifiable, NSCopying {
     var id: UUID
     var firstName: String
+    var middleName: String?
     var lastName: String
     var email: String?
     var phone: String?
@@ -38,6 +39,7 @@ class User: Identifiable, NSCopying {
     init(
         id:UUID = UUID(),
         firstName: String,
+        middleName: String? = "",
         lastName: String,
         email: String? = "",
         phone: String? = "",
@@ -55,6 +57,7 @@ class User: Identifiable, NSCopying {
     ) {
         self.id=id
         self.firstName = firstName
+        self.middleName = middleName
         self.lastName = lastName
         self.email = email
         self.phone = phone
@@ -75,6 +78,7 @@ class User: Identifiable, NSCopying {
         User(
             id: self.id,
             firstName: self.firstName,
+            middleName: self.middleName,
             lastName: self.lastName,
             email: self.email,
             phone: self.phone,
@@ -151,5 +155,9 @@ class User: Identifiable, NSCopying {
     func addChat(message: String) -> Void {
         let chat = Chat(userId: self.id, topic: "Main")
         self.chats?.append(chat)
+    }
+    
+    func getFullName() -> String {
+        return middleName?.isEmpty == true ? "\(firstName) \(lastName)" : "\(firstName) \(middleName!) \(lastName)"
     }
 }

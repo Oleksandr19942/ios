@@ -50,6 +50,7 @@
 		9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D62C516BA8006B270F /* XCAOpenAIClient */; };
 		9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D82C52745A006B270F /* MessageHelper.swift */; };
 		962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */; };
+		962AD5C42C8F2E010067D352 /* EditName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C32C8F2E010067D352 /* EditName.swift */; };
 		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		9644F5912C61178A00EA5CC5 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5902C61178A00EA5CC5 /* CallView.swift */; };
 		9644F5942C63A9E200EA5CC5 /* SwiftUI_NotificationBanner in Frameworks */ = {isa = PBXBuildFile; productRef = 9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */; };
@@ -137,6 +138,7 @@
 		9629F6D02C5169A2006B270F /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
 		9629F6D82C52745A006B270F /* MessageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageHelper.swift; sourceTree = "<group>"; };
 		962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthTypePage.swift; sourceTree = "<group>"; };
+		962AD5C32C8F2E010067D352 /* EditName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditName.swift; sourceTree = "<group>"; };
 		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		9644F5902C61178A00EA5CC5 /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
 		9644F5962C650D5500EA5CC5 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 				9629F6CB2C513024006B270F /* CallPage.swift */,
 				9644F5902C61178A00EA5CC5 /* CallView.swift */,
 				962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */,
+				962AD5C32C8F2E010067D352 /* EditName.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -632,6 +635,7 @@
 				8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */,
 				9629F6CF2C516946006B270F /* Enums.swift in Sources */,
 				8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */,
+				962AD5C42C8F2E010067D352 /* EditName.swift in Sources */,
 				96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */,
 				9629F6CA2C50013C006B270F /* Extensions.swift in Sources */,
 				8FBA86882C189F66009A1D0B /* AppleHealth.swift in Sources */,

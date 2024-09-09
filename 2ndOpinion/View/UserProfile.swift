@@ -29,6 +29,7 @@ struct UserProfile: View {
     
     @State private var typeToEdit = AppleHealthType.conditions
     @State private var navigateToAppleHealthTypePage = false
+    @State private var navigateToEditName = false
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
@@ -57,7 +58,7 @@ struct UserProfile: View {
                         
                         Spacer().frame(height: 8)
                         
-                        Text("\(user.firstName) \(user.lastName)")
+                        Text(user.getFullName())
                             .font(.title)
                             .fontWeight(.bold)
                             .foregroundColor(.black)
@@ -110,8 +111,11 @@ struct UserProfile: View {
                 Section {
                     UserDetailRow(
                         label: "Name",
-                        value: "\(user.firstName) \(user.lastName)",
-                        isNavigatable: true
+                        value: user.getFullName(),
+                        isNavigatable: true,
+                        onRowTap: {
+                            navigateToEditName = true
+                        }
                     )
                     DatePicker("Date of birth", selection: $birthday, displayedComponents: .date)
                         .onChange(of: birthday) {
@@ -182,7 +186,7 @@ struct UserProfile: View {
                     )
                     UserDetailRow(
                         label: "Conditions",
-                        value: user.medicalConditions,
+                        value: user.medicalConditions ?? "",
                         isNavigatable: true,
                         onRowTap: {
                         typeToEdit = .conditions
@@ -257,6 +261,9 @@ struct UserProfile: View {
                     print(value)
                 }
             )
+        }
+        .fullScreenCover(isPresented: $navigateToEditName) {
+            EditName(user: user)
         }
         .onAppear {
             //TODO: fix it to get real user date of birth

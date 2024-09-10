@@ -36,11 +36,18 @@ struct AppleHealthTypePage: View {
                     .foregroundColor(.gray)
 
                 TextField(type.rawValue, text: $value)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                
+                    .frame(height: 44)
+                    .padding(.horizontal, 20)
+                    .background(.white)
+                    .cornerRadius(10)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(lineWidth: 0)
+                    )
                 Spacer()
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .background(Color("grey242"))
             .navigationTitle("Edit \(type.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

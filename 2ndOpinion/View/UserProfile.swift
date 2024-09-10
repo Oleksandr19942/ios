@@ -334,7 +334,7 @@ struct UserProfile: View {
 
 struct UserDetailRow: View {
     var label: String
-    @State var value: String = ""
+    var value: String = ""
     var valueColor: Color = .gray
     var isNavigatable = false
     var onRowTap: () -> Void = { }
@@ -374,7 +374,6 @@ struct UserDetailRow: View {
     func actionSheetButtons() -> [ActionSheet.Button] {
         var buttons: [ActionSheet.Button] = actions.map { text in
                 .default(Text(text), action: {
-                    value = text
                     onValueChanged(text)
                 })
         }

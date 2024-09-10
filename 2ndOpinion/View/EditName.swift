@@ -61,7 +61,6 @@ struct EditName: View {
             .alert("first and last name should not be empty", isPresented: $showAlert) {
                 Button("OK", role: .cancel) { }
             }
-            .background(Color("grey242"))
             .navigationTitle("Name")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

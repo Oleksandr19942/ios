@@ -16,7 +16,7 @@ struct UserProfile: View {
     var user: User?
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -298,27 +298,35 @@ struct UserProfile: View {
     
     private func logOut() {
         let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
-//        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
-//        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
+        //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
+        //        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
             let users = try viewContext.fetch(fetchUserDescriptor)
-//            let chats = try viewContext.fetch(fetchChatDescriptor)
-//            let savedMessages = try viewContext.fetch(fetchSavedMessagesDescriptor)
+            //            let chats = try viewContext.fetch(fetchChatDescriptor)
+            //            let savedMessages = try viewContext.fetch(fetchSavedMessagesDescriptor)
             users.forEach { user in
                 viewContext.delete(user)
             }
-//            chats.forEach { chat in
-//                viewContext.delete(chat)
-//            }
-//            savedMessages.forEach { message in
-//                viewContext.delete(message)
-//            }
+            //            chats.forEach { chat in
+            //                viewContext.delete(chat)
+            //            }
+            //            savedMessages.forEach { message in
+            //                viewContext.delete(message)
+            //            }
             try viewContext.save()
-            AuthManager().signOut()
-            openLogIn = true
-            print("User has been logged out")
+            Task {
+                await signOutAndNavigate()
+            }
         } catch {
             fatalError("Faild to logout: \(error)")
+        }
+    }
+    
+    private func signOutAndNavigate() async {
+        await AuthManager().signOut()
+        DispatchQueue.main.async {
+            openLogIn = true
+            print("User has been logged out")
         }
     }
     

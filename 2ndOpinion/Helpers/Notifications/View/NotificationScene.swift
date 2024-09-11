@@ -9,7 +9,7 @@ import SwiftUI
 
 internal struct NotificationScene<N: View>: ViewModifier {
     @ObservedObject var notificationHandler: DYNotificationHandler
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     let animation: Animation
     var notificationView: (DYNotification)->N
     

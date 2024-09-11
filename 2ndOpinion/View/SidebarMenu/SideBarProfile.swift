@@ -17,7 +17,7 @@ struct SideBarProfile: View {
     
     var user: User
     var closeMenu: (NavigationTo) -> Void
-    @ObservedObject var viewModel = _ndOpinionApp().viewModel
+    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
     
@@ -123,9 +123,6 @@ struct SideBarProfile: View {
             )
         }
         .buttonStyle(PlainButtonStyle())
-        .padding(.top, viewModel.isPlaying ? 85 : 56)
-        .padding(.horizontal, 16)
-        .background(Color.gray.opacity(0.1).edgesIgnoringSafeArea(.all))
     }
     
     @ViewBuilder

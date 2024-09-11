@@ -60,7 +60,7 @@ struct SideBarProfile: View {
                             .frame(width: 48, height: 48)
                             .clipShape(Circle())
                         
-                        Text("\(user.firstName) \(user.lastName)")
+                        Text(user.getFullName())
                             .font(.headline)
                             .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
                             .foregroundColor(Color(hex: "#333333"))
@@ -160,7 +160,7 @@ struct SideBarProfile: View {
                         .frame(width: 48, height: 48)
                         .clipShape(Circle())
                     
-                    Text("\(user.firstName) \(user.lastName)")
+                    Text(user.getFullName())
                         .font(.headline)
                         .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
                         .foregroundColor(Color(hex: "#333333"))

@@ -12,6 +12,7 @@ import SwiftData
 class User: Identifiable, NSCopying {
     var id: UUID
     var firstName: String
+    var middleName: String?
     var lastName: String
     var email: String?
     var phone: String?
@@ -24,6 +25,9 @@ class User: Identifiable, NSCopying {
     var birthday: Date?
     var height: String?
     var weight: String?
+    var medicalConditions: String?
+    var medications: String?
+    var allergies: String?
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
@@ -35,6 +39,7 @@ class User: Identifiable, NSCopying {
     init(
         id:UUID = UUID(),
         firstName: String,
+        middleName: String? = "",
         lastName: String,
         email: String? = "",
         phone: String? = "",
@@ -45,10 +50,14 @@ class User: Identifiable, NSCopying {
         activity: String? = "",
         birthday: Date? = Date.now,
         height: String? = "",
-        weight: String? = ""
+        weight: String? = "",
+        medicalConditions: String? = "",
+        medications: String? = "",
+        allergies: String? = ""
     ) {
         self.id=id
         self.firstName = firstName
+        self.middleName = middleName
         self.lastName = lastName
         self.email = email
         self.phone = phone
@@ -60,12 +69,16 @@ class User: Identifiable, NSCopying {
         self.birthday = birthday;
         self.height = height;
         self.weight = weight;
+        self.medicalConditions = medicalConditions;
+        self.medications = medications;
+        self.allergies = allergies;
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
         User(
             id: self.id,
             firstName: self.firstName,
+            middleName: self.middleName,
             lastName: self.lastName,
             email: self.email,
             phone: self.phone,
@@ -76,7 +89,10 @@ class User: Identifiable, NSCopying {
             activity: self.activity,
             birthday: self.birthday,
             height: self.height,
-            weight: self.weight
+            weight: self.weight,
+            medicalConditions: self.medicalConditions,
+            medications: self.medications,
+            allergies: self.allergies
         )
     }
     
@@ -89,7 +105,10 @@ class User: Identifiable, NSCopying {
         activity: String? = nil,
         birthday: Date? = nil,
         height: String? = nil,
-        weight: String? = nil
+        weight: String? = nil,
+        medicalConditions: String? = nil,
+        medications: String? = nil,
+        allergies: String? = nil
     ) -> Void {
         if let newPhone = phone {
             self.phone = newPhone
@@ -118,6 +137,15 @@ class User: Identifiable, NSCopying {
         if let newWeight = weight {
             self.weight = newWeight
         }
+        if let newMedicalConditions = medicalConditions {
+            self.medicalConditions = newMedicalConditions
+        }
+        if let newMedications = medications {
+            self.medications = newMedications
+        }
+        if let newAllergies = allergies {
+            self.allergies = newAllergies
+        }
     }
     
     func addAppleHealth(data: String) -> Void {
@@ -127,5 +155,9 @@ class User: Identifiable, NSCopying {
     func addChat(message: String) -> Void {
         let chat = Chat(userId: self.id, topic: "Main")
         self.chats?.append(chat)
+    }
+    
+    func getFullName() -> String {
+        return middleName?.isEmpty == true ? "\(firstName) \(lastName)" : "\(firstName) \(middleName!) \(lastName)"
     }
 }

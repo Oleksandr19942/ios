@@ -70,6 +70,13 @@ extension String {
         
         return result
     }
+    
+    func limit(_ upper: Int) -> String {
+        if self.count > upper {
+            return String(self.prefix(upper))
+        }
+        return self
+    }
 }
 
 extension UIImage {

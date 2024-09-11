@@ -15,9 +15,14 @@ struct SecondOpinionApp: App {
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
     
     var viewModel = ViewModel.shared
+    var appleHealth = HealthKitManager.shared
     
     init() {
-        AWSInitializer.shared.configureAmplfy()
+        awsInitializer.configureAmplfy()
+        awsInitializer.initializeAWSMobileClient()
+        if appleHealth.isHealthDataAuthorized() {
+            appleHealth.fetchAllData()
+        }
     }
     
     var sharedModelContainer: ModelContainer = {

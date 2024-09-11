@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0EABCC92924D506EB5AAD5FA /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 37A216742C8935C98C2A2869 /* Pods_2ndOpinion.framework */; };
+		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */; };
 		8F3EF1392C82731700FC1F4B /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF1382C82731700FC1F4B /* AWSAPIPlugin */; };
 		8F3EF13B2C82731700FC1F4B /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
@@ -48,6 +48,9 @@
 		9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D32C516B5E006B270F /* SiriWaveView */; };
 		9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D62C516BA8006B270F /* XCAOpenAIClient */; };
 		9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D82C52745A006B270F /* MessageHelper.swift */; };
+		962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */; };
+		962AD5C42C8F2E010067D352 /* EditName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C32C8F2E010067D352 /* EditName.swift */; };
+		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		9644F5912C61178A00EA5CC5 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5902C61178A00EA5CC5 /* CallView.swift */; };
 		9644F5942C63A9E200EA5CC5 /* SwiftUI_NotificationBanner in Frameworks */ = {isa = PBXBuildFile; productRef = 9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */; };
 		9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5962C650D5500EA5CC5 /* AppDelegate.swift */; };
@@ -69,6 +72,7 @@
 		96B444BD2C6CCC4500AD158F /* PassThroughWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444BC2C6CCC4500AD158F /* PassThroughWindow.swift */; };
 		96B444BF2C6CCD4F00AD158F /* RoundedCornerRectangle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444BE2C6CCD4F00AD158F /* RoundedCornerRectangle.swift */; };
 		96B444C12C6CCFA700AD158F /* DYNotificationBannerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B444C02C6CCFA700AD158F /* DYNotificationBannerSettings.swift */; };
+		96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */; };
 		96CF776D2C34440D003AA22E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96CF776C2C34440D003AA22E /* Colors.xcassets */; };
 		96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CF77702C36B831003AA22E /* SyncAppleHealth.swift */; };
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
@@ -106,6 +110,12 @@
 		8FBA86952C20340B009A1D0B /* GoogleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
+		8FFB54B52C7E4FC2003882E7 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = awsconfiguration.json; sourceTree = "<group>"; };
+		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
+		960393C22C4814FD009E87E3 /* subscriptions.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = subscriptions.graphql; sourceTree = "<group>"; };
+		960393C32C4814FD009E87E3 /* queries.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = queries.graphql; sourceTree = "<group>"; };
+		960393C42C4814FD009E87E3 /* mutations.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = mutations.graphql; sourceTree = "<group>"; };
+		960393C82C481507009E87E3 /* API.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = SOURCE_ROOT; };
 		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
 		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
 		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
@@ -116,6 +126,9 @@
 		9629F6CE2C516946006B270F /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
 		9629F6D02C5169A2006B270F /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
 		9629F6D82C52745A006B270F /* MessageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageHelper.swift; sourceTree = "<group>"; };
+		962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthTypePage.swift; sourceTree = "<group>"; };
+		962AD5C32C8F2E010067D352 /* EditName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditName.swift; sourceTree = "<group>"; };
+		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		9644F5902C61178A00EA5CC5 /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
 		9644F5962C650D5500EA5CC5 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9644F5982C650D7100EA5CC5 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -137,12 +150,14 @@
 		96B444BC2C6CCC4500AD158F /* PassThroughWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassThroughWindow.swift; sourceTree = "<group>"; };
 		96B444BE2C6CCD4F00AD158F /* RoundedCornerRectangle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCornerRectangle.swift; sourceTree = "<group>"; };
 		96B444C02C6CCFA700AD158F /* DYNotificationBannerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DYNotificationBannerSettings.swift; sourceTree = "<group>"; };
+		96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManagerMedicalID.swift; sourceTree = "<group>"; };
 		96CF776C2C34440D003AA22E /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		96CF77702C36B831003AA22E /* SyncAppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAppleHealth.swift; sourceTree = "<group>"; };
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		96F31AF12C3C35BD005512BB /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
-		C1EC96F3C11E6388055419A3 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
+		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -155,18 +170,19 @@
 				9644F5942C63A9E200EA5CC5 /* SwiftUI_NotificationBanner in Frameworks */,
 				9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */,
 				9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */,
-				0EABCC92924D506EB5AAD5FA /* Pods_2ndOpinion.framework in Frameworks */,
-				8F3EF13B2C82731700FC1F4B /* AWSCognitoAuthPlugin in Frameworks */,
+				966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */,
+				966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */,
+				78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		5D3103400C26DECDD5E7133D /* Frameworks */ = {
+		3C626C9FD0D0E9978A084450 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				37A216742C8935C98C2A2869 /* Pods_2ndOpinion.framework */,
+				CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -174,8 +190,8 @@
 		80AA19597F8F61087B683A86 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				7DE70E72E633D58EC2867BDA /* Pods-2ndOpinion.debug.xcconfig */,
-				C1EC96F3C11E6388055419A3 /* Pods-2ndOpinion.release.xcconfig */,
+				D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */,
+				93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -194,7 +210,7 @@
 				8FBA86572C0B5C39009A1D0B /* 2ndOpinion */,
 				8FBA86562C0B5C39009A1D0B /* Products */,
 				80AA19597F8F61087B683A86 /* Pods */,
-				5D3103400C26DECDD5E7133D /* Frameworks */,
+				3C626C9FD0D0E9978A084450 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -280,6 +296,8 @@
 				960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */,
 				9629F6CB2C513024006B270F /* CallPage.swift */,
 				9644F5902C61178A00EA5CC5 /* CallView.swift */,
+				962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */,
+				962AD5C32C8F2E010067D352 /* EditName.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -332,6 +350,7 @@
 				9678EF942C2C4151007BC6EB /* HealthKitManager+Symptoms.swift */,
 				9678EF962C2C44A0007BC6EB /* HealthKitManager+LabAndTestResults.swift */,
 				9678EF982C2C4C3F007BC6EB /* HealthKitManager+Others.swift */,
+				96CBF9C22C8604CD003C57D1 /* HealthKitManagerMedicalID.swift */,
 			);
 			path = HealthKit;
 			sourceTree = "<group>";
@@ -434,11 +453,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8FBA86652C0B5C3C009A1D0B /* Build configuration list for PBXNativeTarget "2ndOpinion" */;
 			buildPhases = (
-				78F3850A4311D0E007ECEB8B /* [CP] Check Pods Manifest.lock */,
+				83E34D72F62332276FAE940B /* [CP] Check Pods Manifest.lock */,
 				8FBA86512C0B5C39009A1D0B /* Sources */,
 				8FBA86522C0B5C39009A1D0B /* Frameworks */,
 				8FBA86532C0B5C39009A1D0B /* Resources */,
-				2D93F3515482A68B30E5D90B /* [CP] Embed Pods Frameworks */,
+				7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -482,6 +501,7 @@
 			);
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
 			packageReferences = (
+				966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */,
 				9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */,
 				9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */,
 				9644F5922C63A9E200EA5CC5 /* XCRemoteSwiftPackageReference "SwiftUI_NotificationBanner" */,
@@ -511,7 +531,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		2D93F3515482A68B30E5D90B /* [CP] Embed Pods Frameworks */ = {
+		7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -528,7 +548,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		78F3850A4311D0E007ECEB8B /* [CP] Check Pods Manifest.lock */ = {
+		83E34D72F62332276FAE940B /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -568,6 +588,7 @@
 				8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */,
 				9629F6CF2C516946006B270F /* Enums.swift in Sources */,
 				8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */,
+				962AD5C42C8F2E010067D352 /* EditName.swift in Sources */,
 				96CF77712C36B831003AA22E /* SyncAppleHealth.swift in Sources */,
 				9629F6CA2C50013C006B270F /* Extensions.swift in Sources */,
 				8FBA86882C189F66009A1D0B /* AppleHealth.swift in Sources */,
@@ -595,6 +616,7 @@
 				8FBA86742C0B9BE8009A1D0B /* UserProfileView.swift in Sources */,
 				960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */,
 				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
+				96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				9644F5992C650D7100EA5CC5 /* SceneDelegate.swift in Sources */,
@@ -608,6 +630,7 @@
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
+				962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
@@ -740,7 +763,7 @@
 		};
 		8FBA86662C0B5C3C009A1D0B /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7DE70E72E633D58EC2867BDA /* Pods-2ndOpinion.debug.xcconfig */;
+			baseConfigurationReference = D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -778,7 +801,7 @@
 		};
 		8FBA86672C0B5C3C009A1D0B /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C1EC96F3C11E6388055419A3 /* Pods-2ndOpinion.release.xcconfig */;
+			baseConfigurationReference = 93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -838,7 +861,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		8F3EF1372C82731700FC1F4B /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
+		9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
 			requirement = {
@@ -875,7 +898,22 @@
 /* Begin XCSwiftPackageProductDependency section */
 		8F3EF1382C82731700FC1F4B /* AWSAPIPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 8F3EF1372C82731700FC1F4B /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			package = 9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */;
+			productName = SiriWaveView;
+		};
+		9629F6D62C516BA8006B270F /* XCAOpenAIClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */;
+			productName = XCAOpenAIClient;
+		};
+		9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9644F5922C63A9E200EA5CC5 /* XCRemoteSwiftPackageReference "SwiftUI_NotificationBanner" */;
+			productName = SwiftUI_NotificationBanner;
+		};
+		966BE1702C20650700799F28 /* AWSAPIPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
 			productName = AWSAPIPlugin;
 		};
 		8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */ = {

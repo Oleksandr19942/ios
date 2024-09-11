@@ -60,6 +60,32 @@ struct ChatView: View {
                         getSavedLocalMessages()
                         setViewModel()
                     }
+                    .onChange(of: healthKitManager.isDataFetched) {
+                        guard let user = users.first else { return }
+                        
+                        let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
+                            result + sample.numberOfAlcoholicBeverages
+                        }
+                        let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
+                            result + sample.stepCount
+                        }
+                        let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
+                        let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
+                        let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
+                        
+                        let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
+                        let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
+                        
+                        user.update(
+                            alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
+                            activity: user.activity == "" ? activityType.rawValue : user.activity,
+                            height: user.height == "" ? String(healthKitManager.height) : user.height,
+                            weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
+                            medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
+                            medications: user.medications == "" ? medications : user.medications,
+                            allergies: user.allergies == "" ? allergies : user.allergies
+                        )
+                    }
                     .foregroundColor(.black)
                     .navigationTitle("Dr. AI")
                     .navigationBarTitleDisplayMode(.inline)

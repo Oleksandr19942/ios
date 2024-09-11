@@ -9,10 +9,17 @@
 /* Begin PBXBuildFile section */
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */; };
-		8F3EF1392C82731700FC1F4B /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF1382C82731700FC1F4B /* AWSAPIPlugin */; };
-		8F3EF13B2C82731700FC1F4B /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
+		8F3EF1392C82731700FC1F4B /* SiriWaveView in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF1382C82731700FC1F4B /* SiriWaveView */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
 		8F3EF13F2C8647F300FC1F4B /* amplify_outputs.json in Resources */ = {isa = PBXBuildFile; fileRef = 8F3EF13E2C8647F300FC1F4B /* amplify_outputs.json */; };
+		8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
+		8F6815402C9239D200B66F05 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F68153F2C9239D200B66F05 /* AWSAPIPlugin */; };
+		8F6815422C9239D200B66F05 /* AWSCloudWatchLoggingPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815412C9239D200B66F05 /* AWSCloudWatchLoggingPlugin */; };
+		8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815432C9239D200B66F05 /* AWSCognitoAuthPlugin */; };
+		8F6815462C9239D200B66F05 /* AWSDataStorePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815452C9239D200B66F05 /* AWSDataStorePlugin */; };
+		8F6815482C9239D200B66F05 /* AWSPluginsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815472C9239D200B66F05 /* AWSPluginsCore */; };
+		8F68154A2C9239D200B66F05 /* AWSS3StoragePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815492C9239D200B66F05 /* AWSS3StoragePlugin */; };
+		8F68154C2C9239D200B66F05 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F68154B2C9239D200B66F05 /* Amplify */; };
 		8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86582C0B5C39009A1D0B /* SecondOpinionApp.swift */; };
 		8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865A2C0B5C39009A1D0B /* ContentView.swift */; };
 		8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865C2C0B5C39009A1D0B /* Item.swift */; };
@@ -50,7 +57,6 @@
 		9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D82C52745A006B270F /* MessageHelper.swift */; };
 		962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */; };
 		962AD5C42C8F2E010067D352 /* EditName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C32C8F2E010067D352 /* EditName.swift */; };
-		963BF8B12C46EEB2001FA974 /* schema.graphql in Resources */ = {isa = PBXBuildFile; fileRef = 963BF8B02C46EEB2001FA974 /* schema.graphql */; };
 		9644F5912C61178A00EA5CC5 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5902C61178A00EA5CC5 /* CallView.swift */; };
 		9644F5942C63A9E200EA5CC5 /* SwiftUI_NotificationBanner in Frameworks */ = {isa = PBXBuildFile; productRef = 9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */; };
 		9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5962C650D5500EA5CC5 /* AppDelegate.swift */; };
@@ -81,8 +87,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		37A216742C8935C98C2A2869 /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		7DE70E72E633D58EC2867BDA /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 		8F2E10E02C6AB96B009DDB9C /* HighlightedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightedText.swift; sourceTree = "<group>"; };
 		8F3EF13E2C8647F300FC1F4B /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -110,12 +114,7 @@
 		8FBA86952C20340B009A1D0B /* GoogleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
-		8FFB54B52C7E4FC2003882E7 /* awsconfiguration.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = awsconfiguration.json; sourceTree = "<group>"; };
 		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
-		960393C22C4814FD009E87E3 /* subscriptions.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = subscriptions.graphql; sourceTree = "<group>"; };
-		960393C32C4814FD009E87E3 /* queries.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = queries.graphql; sourceTree = "<group>"; };
-		960393C42C4814FD009E87E3 /* mutations.graphql */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = mutations.graphql; sourceTree = "<group>"; };
-		960393C82C481507009E87E3 /* API.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = SOURCE_ROOT; };
 		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
 		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
 		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
@@ -128,7 +127,6 @@
 		9629F6D82C52745A006B270F /* MessageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageHelper.swift; sourceTree = "<group>"; };
 		962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthTypePage.swift; sourceTree = "<group>"; };
 		962AD5C32C8F2E010067D352 /* EditName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditName.swift; sourceTree = "<group>"; };
-		963BF8B02C46EEB2001FA974 /* schema.graphql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.graphql; sourceTree = SOURCE_ROOT; };
 		9644F5902C61178A00EA5CC5 /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
 		9644F5962C650D5500EA5CC5 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9644F5982C650D7100EA5CC5 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -165,13 +163,19 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8F3EF1392C82731700FC1F4B /* AWSAPIPlugin in Frameworks */,
+				8F6815402C9239D200B66F05 /* AWSAPIPlugin in Frameworks */,
+				8F68154C2C9239D200B66F05 /* Amplify in Frameworks */,
+				8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
+				8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
+				8F68154A2C9239D200B66F05 /* AWSS3StoragePlugin in Frameworks */,
+				8F6815422C9239D200B66F05 /* AWSCloudWatchLoggingPlugin in Frameworks */,
+				8F3EF1392C82731700FC1F4B /* SiriWaveView in Frameworks */,
 				8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */,
 				9644F5942C63A9E200EA5CC5 /* SwiftUI_NotificationBanner in Frameworks */,
+				8F6815462C9239D200B66F05 /* AWSDataStorePlugin in Frameworks */,
+				8F6815482C9239D200B66F05 /* AWSPluginsCore in Frameworks */,
 				9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */,
 				9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */,
-				966BE1752C20650700799F28 /* AWSCognitoAuthPlugin in Frameworks */,
-				966BE17B2C20650700799F28 /* AWSPinpointAnalyticsPlugin in Frameworks */,
 				78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -468,9 +472,16 @@
 				9629F6D32C516B5E006B270F /* SiriWaveView */,
 				9629F6D62C516BA8006B270F /* XCAOpenAIClient */,
 				9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */,
-				8F3EF1382C82731700FC1F4B /* AWSAPIPlugin */,
+				8F3EF1382C82731700FC1F4B /* SiriWaveView */,
 				8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */,
 				8F3EF13C2C82731700FC1F4B /* Amplify */,
+				8F68153F2C9239D200B66F05 /* AWSAPIPlugin */,
+				8F6815412C9239D200B66F05 /* AWSCloudWatchLoggingPlugin */,
+				8F6815432C9239D200B66F05 /* AWSCognitoAuthPlugin */,
+				8F6815452C9239D200B66F05 /* AWSDataStorePlugin */,
+				8F6815472C9239D200B66F05 /* AWSPluginsCore */,
+				8F6815492C9239D200B66F05 /* AWSS3StoragePlugin */,
+				8F68154B2C9239D200B66F05 /* Amplify */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
@@ -501,11 +512,10 @@
 			);
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
 			packageReferences = (
-				966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */,
 				9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */,
 				9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */,
 				9644F5922C63A9E200EA5CC5 /* XCRemoteSwiftPackageReference "SwiftUI_NotificationBanner" */,
-				8F3EF1372C82731700FC1F4B /* XCRemoteSwiftPackageReference "amplify-swift" */,
+				8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
@@ -861,7 +871,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */ = {
+		8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
 			requirement = {
@@ -896,34 +906,52 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		8F3EF1382C82731700FC1F4B /* AWSAPIPlugin */ = {
+		8F3EF1382C82731700FC1F4B /* SiriWaveView */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9629F6D22C516B5D006B270F /* XCRemoteSwiftPackageReference "SiriWaveView" */;
 			productName = SiriWaveView;
 		};
-		9629F6D62C516BA8006B270F /* XCAOpenAIClient */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9629F6D52C516BA8006B270F /* XCRemoteSwiftPackageReference "XCAOpenAIClient" */;
-			productName = XCAOpenAIClient;
-		};
-		9644F5932C63A9E200EA5CC5 /* SwiftUI_NotificationBanner */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9644F5922C63A9E200EA5CC5 /* XCRemoteSwiftPackageReference "SwiftUI_NotificationBanner" */;
-			productName = SwiftUI_NotificationBanner;
-		};
-		966BE1702C20650700799F28 /* AWSAPIPlugin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 966BE16F2C20650600799F28 /* XCRemoteSwiftPackageReference "amplify-swift" */;
-			productName = AWSAPIPlugin;
-		};
 		8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 8F3EF1372C82731700FC1F4B /* XCRemoteSwiftPackageReference "amplify-swift" */;
 			productName = AWSCognitoAuthPlugin;
 		};
 		8F3EF13C2C82731700FC1F4B /* Amplify */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 8F3EF1372C82731700FC1F4B /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = Amplify;
+		};
+		8F68153F2C9239D200B66F05 /* AWSAPIPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSAPIPlugin;
+		};
+		8F6815412C9239D200B66F05 /* AWSCloudWatchLoggingPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSCloudWatchLoggingPlugin;
+		};
+		8F6815432C9239D200B66F05 /* AWSCognitoAuthPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSCognitoAuthPlugin;
+		};
+		8F6815452C9239D200B66F05 /* AWSDataStorePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSDataStorePlugin;
+		};
+		8F6815472C9239D200B66F05 /* AWSPluginsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPluginsCore;
+		};
+		8F6815492C9239D200B66F05 /* AWSS3StoragePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSS3StoragePlugin;
+		};
+		8F68154B2C9239D200B66F05 /* Amplify */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */;
 			productName = Amplify;
 		};
 		9629F6D32C516B5E006B270F /* SiriWaveView */ = {

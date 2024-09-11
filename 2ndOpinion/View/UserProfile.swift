@@ -286,6 +286,14 @@ struct UserProfile: View {
         }
     }
     
+    private func signOutAndNavigate() async {
+        await AuthManager().signOut()
+        DispatchQueue.main.async {
+            openLogIn = true
+            print("User has been logged out")
+        }
+    }
+    
     private func saveUser(_ user: User) {
         do {
             viewContext.insert(user)
@@ -293,12 +301,6 @@ struct UserProfile: View {
         } catch {
             fatalError("Faild to logout: \(error)")
         }
-    }
-    
-    private func signOutAndNavigate() async {
-        await AuthManager().signOut()
-        openLogIn = true
-        print("User has been logged out")
     }
 }
 

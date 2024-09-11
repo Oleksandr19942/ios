@@ -18,8 +18,7 @@ struct SecondOpinionApp: App {
     var appleHealth = HealthKitManager.shared
     
     init() {
-        awsInitializer.configureAmplfy()
-        awsInitializer.initializeAWSMobileClient()
+        AWSInitializer.shared.configureAmplfy()
         if appleHealth.isHealthDataAuthorized() {
             appleHealth.fetchAllData()
         }

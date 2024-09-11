@@ -1,9 +1,9 @@
 {
   "auth": {
-    "user_pool_id": "eu-central-1_B4x6rMkZN",
+    "user_pool_id": "eu-central-1_rdDuVgxBN",
     "aws_region": "eu-central-1",
-    "user_pool_client_id": "6carn2fs97j25cmnvntrroknab",
-    "identity_pool_id": "eu-central-1:4154444f-17ed-4ef8-b737-746b67894f8b",
+    "user_pool_client_id": "7obucf2hcqmibgi76sli0poms1",
+    "identity_pool_id": "eu-central-1:7f423226-4f77-4172-8dfa-a9f35ce2004a",
     "mfa_methods": [],
     "standard_required_attributes": [
       "email"
@@ -40,12 +40,12 @@
         "profile",
         "aws.cognito.signin.user.admin"
       ],
-      "domain": "7c5595ba1cffac0fa83c.auth.eu-central-1.amazoncognito.com"
+      "domain": "f23c755f2fb1da768cb9.auth.eu-central-1.amazoncognito.com"
     },
     "unauthenticated_identities_enabled": true
   },
   "data": {
-    "url": "https://zxow5syetjdv3hvjpjy4wwhlta.appsync-api.eu-central-1.amazonaws.com/graphql",
+    "url": "https://zhmq7bhdprbkzepjnz7ntnhgla.appsync-api.eu-central-1.amazonaws.com/graphql",
     "aws_region": "eu-central-1",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
     "authorization_types": [
@@ -66,6 +66,13 @@
             },
             "firstName": {
               "name": "firstName",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "middleName": {
+              "name": "middleName",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -94,6 +101,83 @@
             },
             "gender": {
               "name": "gender",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "phone": {
+              "name": "phone",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "avatar": {
+              "name": "avatar",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "smoking": {
+              "name": "smoking",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "alcohol": {
+              "name": "alcohol",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "activity": {
+              "name": "activity",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "birthday": {
+              "name": "birthday",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "height": {
+              "name": "height",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "weight": {
+              "name": "weight",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "medicalConditions": {
+              "name": "medicalConditions",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "medications": {
+              "name": "medications",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "allergies": {
+              "name": "allergies",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -309,8 +393,15 @@
             "chatId": {
               "name": "chatId",
               "isArray": false,
-              "type": "ID",
-              "isRequired": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
               "attributes": []
             },
             "chat": {
@@ -348,14 +439,6 @@
               "type": "Boolean",
               "isRequired": false,
               "attributes": []
-            },
-            "createdAt": {
-              "name": "createdAt",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false,
-              "attributes": [],
-              "isReadOnly": true
             },
             "updatedAt": {
               "name": "updatedAt",
@@ -513,6 +596,12 @@
               "isArray": false,
               "type": "String",
               "isRequired": false
+            },
+            "type": {
+              "name": "type",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
             }
           }
         }
@@ -521,7 +610,7 @@
   },
   "storage": {
     "aws_region": "eu-central-1",
-    "bucket_name": "amplify-d2ck50ym0bow5y-dev-br-assetsbucket5f3b285a-5haqq1cbovey",
+    "bucket_name": "amplify-d3neyf1lni33u0-dev-br-assetsbucket5f3b285a-z9do1tfnu2jk",
     "buckets": []
   },
   "version": "1.1"

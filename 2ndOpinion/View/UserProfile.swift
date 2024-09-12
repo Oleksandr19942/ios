@@ -33,6 +33,7 @@ struct UserProfile: View {
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
+    private let converter = UnitConverter()
     
     var body: some View {
         var user = user ?? User(firstName: "", lastName: "")
@@ -134,8 +135,8 @@ struct UserProfile: View {
                         }
                     )
                     Picker("Height", selection: $height) {
-                        ForEach(generateHeightOptions(), id: \.self) { height in
-                            Text(user.height ?? height).tag(height as String?)
+                        ForEach(converter.generateHeightOptions(), id: \.self) { heightOption in
+                            Text(heightOption).tag(heightOption as String?)
                         }
                     }
                     .onChange(of: height) {
@@ -143,8 +144,8 @@ struct UserProfile: View {
                         saveUser(user)
                     }
                     Picker("Weight", selection: $weight) {
-                        ForEach(generateWeightOptions(), id: \.self) { weight in
-                            Text(user.weight ?? weight).tag(weight as String?)
+                        ForEach(converter.generateWeightOptions(), id: \.self) { weightOption in
+                            Text(weightOption).tag(weightOption as String?)
                         }
                     }
                     .onChange(of: weight) {

@@ -158,6 +158,6 @@ class User: Identifiable, NSCopying {
     }
     
     func getFullName() -> String {
-        return middleName?.isEmpty == true ? "\(firstName) \(lastName)" : "\(firstName) \(middleName!) \(lastName)"
+        return middleName == "" ? "\(firstName) \(lastName)" : "\(firstName) \(middleName ?? "") \(lastName)"
     }
 }

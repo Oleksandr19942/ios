@@ -82,11 +82,11 @@ class UnitConverter {
         let isMetric = Locale.current.measurementSystem == .metric
         
         if isMetric {
-            for kg in stride(from: 40.0, through: 150.0, by: 0.5) {
+            for kg in stride(from: 60.0, through: 350, by: 0.5) {
                 options.append(String(format: "%.1f kg", kg))
             }
         } else {
-            for lbs in stride(from: 88.0, through: 330.0, by: 1.0) {
+            for lbs in stride(from: 132.0, through: 772.0, by: 1.0) {
                 options.append(String(format: "%.0f lb", lbs))
             }
         }

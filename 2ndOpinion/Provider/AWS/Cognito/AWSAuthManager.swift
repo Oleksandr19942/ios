@@ -98,7 +98,7 @@ extension AuthManager {
         }
     }
     
-    func signOut() async {
+    func signOut(onComplete: @escaping () -> Void) async {
         let result = await Amplify.Auth.signOut()
         guard let signOutResult = result as? AWSCognitoSignOutResult
         else {
@@ -107,6 +107,7 @@ extension AuthManager {
         }
         switch signOutResult {
         case .complete:
+            onComplete()
             print("Signed out successfully")
             
         case let .partial(revokeTokenError, globalSignOutError, hostedUIError):

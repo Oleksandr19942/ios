@@ -36,7 +36,7 @@ struct UserProfile: View {
     private let converter = UnitConverter()
     
     var body: some View {
-        var user = user ?? User(firstName: "", lastName: "")
+        let user = user ?? User(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
             Form {
@@ -213,6 +213,7 @@ struct UserProfile: View {
                     Text("About")
                         .font(.headline)
                         .fontWeight(.bold)
+                        .foregroundColor(.black)
                 }
                 .listSectionSpacing(16)
                 
@@ -230,6 +231,7 @@ struct UserProfile: View {
                     Text("Setting")
                         .font(.headline)
                         .fontWeight(.bold)
+                        .foregroundColor(.black)
                 }
                 .listSectionSpacing(16)
                 
@@ -275,28 +277,6 @@ struct UserProfile: View {
         }
     }
     
-    private func generateHeightOptions() -> [String] {
-        var heights: [String] = []
-        
-        for feet in 4...8 {
-            for inches in 0...11 {
-                heights.append("\(feet)' \(inches)\"")
-            }
-        }
-        
-        return heights
-    }
-    
-    private func generateWeightOptions() -> [String] {
-        var weights: [String] = []
-        
-        for weight in stride(from: 40, to: 250, by: 5) {
-            weights.append("\(weight) lb")
-        }
-        
-        return weights
-    }
-    
     private func logOut() {
         let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
         //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
@@ -324,10 +304,8 @@ struct UserProfile: View {
     }
     
     private func signOutAndNavigate() async {
-        await AuthManager().signOut()
-        DispatchQueue.main.async {
+        await AuthManager().signOut() {
             openLogIn = true
-            print("User has been logged out")
         }
     }
     

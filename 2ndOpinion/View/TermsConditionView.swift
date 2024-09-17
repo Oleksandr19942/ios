@@ -19,72 +19,88 @@ struct TermsConditionView: View {
         VStack {
             ScrollView {
                 
+                Spacer().frame(height: 26)
+                
                 Text("Consent")
-                    .font(.title)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 26)
-                    .bold()
+                    .font(.system(size: 18, weight: .semibold))
+                
+                Spacer().frame(height: 16)
                 
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Before using the checkup, please read\nthe Terms of Service and remember the\nfollowing:")
+                    Text("Before we start, please read the Terms of Service and note the following:")
+                        .foregroundStyle(Color("black51"))
                         .padding(.bottom, 8)
+                        .padding(.horizontal, 16)
                     
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .top) {
                             Text("•")
-                            Text("Checkup isn't a diagnosis. It's only\nfor your information and not a\nqualified medical opinion.")
+                            Text("This app is not a substitute for professional medical advice, diagnosis, or treatment.")
+                                .foregroundStyle(Color("black51"))
                         }
                         HStack(alignment: .top) {
                             Text("•")
-                            Text("Checkup isn't for emergencies. Call\nyour local emergency number right\naway if there's a health emergency.")
+                            Text("Always seek the advice of a qualified medical professional for any medical concerns or before making decisions based on the app recommendations.")
+                                .foregroundStyle(Color("black51"))
                         }
                         HStack(alignment: .top) {
                             Text("•")
-                            Text("Your data is safe. The information\nyou provide won't be shared or used\nto identify you.")
-                        }
-                    }.padding(.leading, 8)
-                    
-                    Spacer().frame(height: 24)
-                    
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack {
-                            CheckboxView(isChecked: $isOver16)
-                            Text("I’m over 16.")
-                        }
-                        HStack {
-                            CheckboxView(isChecked: $acceptedTerms)
-                            Text("I have read and accept the ")
-                            + Text("[Terms of\nService](https://www.2ndopinions.ai/terms)")
-                                .foregroundColor(.blue)
-                                .underline()
+                            Text("Your data is safe. The information you provide won't be shared or used to identify you.")
+                                .foregroundStyle(Color("black51"))
                         }
                         HStack(alignment: .top) {
-                            CheckboxView(isChecked: $agreedToHealthInfo)
-                            VStack(alignment: .leading) {
-                                Text("I agree to have my health information\nused for the interview. More information\ncan be found in the ")
-                                + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
-                                    .foregroundColor(.blue)
-                                    .underline()
-                            }
+                            Text("•")
+                            Text("In case of an emergency, call your local emergency number immediately. 2ndOpinion is not equipped to handle medical emergencies.")
+                                .foregroundStyle(Color("black51"))
                         }
                     }
+                    .padding(.horizontal, 24)
                 }
-                .padding()
             }
+            
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    CheckboxView(isChecked: $isOver16)
+                    Text("I’m over 16.")
+                        .foregroundStyle(Color("black51"))
+                }
+                HStack {
+                    CheckboxView(isChecked: $acceptedTerms)
+                    Text("I have read and accept the ")
+                        .foregroundStyle(Color("black51"))
+                    + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
+                        .foregroundColor(.blue)
+                        .underline()
+                }
+                HStack(alignment: .top) {
+                    CheckboxView(isChecked: $agreedToHealthInfo)
+                    VStack(alignment: .leading) {
+                        Text("I have read and agree to the ")
+                            .foregroundStyle(Color("black51"))
+                        + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
+                            .foregroundColor(.blue)
+                            .underline()
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            
+            Spacer().frame(height: 24)
             
             Button(action: {
                 onDismiss(true)
                 presentationMode.wrappedValue.dismiss()
             }) {
                 Text("Continue")
+                    .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(isOver16 && acceptedTerms && agreedToHealthInfo ? Color.blue : Color.gray)
-                    .foregroundColor(.white)
+                    .background(isOver16 && acceptedTerms && agreedToHealthInfo ? Color("blue43") : Color("grey242"))
+                    .foregroundColor(isOver16 && acceptedTerms && agreedToHealthInfo ? .white : Color("grey153"))
                     .cornerRadius(10)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 26)
             }
             .disabled(!(isOver16 && acceptedTerms && agreedToHealthInfo))
-            .padding()
         }
     }
 }

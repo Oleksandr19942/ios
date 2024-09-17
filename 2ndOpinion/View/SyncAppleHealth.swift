@@ -48,7 +48,7 @@ struct SyncAppleHealthView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.blue)
+                        .background(Color("blue43"))
                         .foregroundColor(.white)
                         .cornerRadius(10)
                 }

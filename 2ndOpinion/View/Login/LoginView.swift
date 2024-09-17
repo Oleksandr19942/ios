@@ -24,29 +24,27 @@ struct LoginView: View {
         VStack {
             Spacer()
             
-            Image("2ndOpinionLogo")
+            Image("smallLogo")
+                .frame(width: 56, height: 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            Spacer().frame(height: 24)
+            
+            Image("ai_man_logo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 128, height: 128)
+                .frame(width: 328, height: 250)
             
-            Spacer().frame(height: 32)
+            Spacer().frame(height: 24)
             
-            VStack(alignment: .leading) {
-                Text("Your Personal Doctor AI")
-                    .font(.getFont(.redditSans))
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                
-                Spacer().frame(height: 24)
-                
-                Text("Get a second opinion on your\ndiagnosis, causes, and treatment.")
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text("Your Personal\n Virtual Doctor AI")
+                .font(.system(size: 38))
+                .bold()
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, alignment: .center)
             
-            Spacer().frame(height: 85)
+            Spacer().frame(height: 126)
             
             VStack() {
                 Button(action: {
@@ -55,41 +53,49 @@ struct LoginView: View {
                 }) {
                     HStack {
                         Image("googleLogo")
+                            .padding(.leading, 60)
+                            .frame(width: 20, height: 23)
+                        Spacer()
                         Text("Continue with Google")
                             .foregroundColor(.black)
                             .bold()
+                        Spacer()
                     }
-                    .frame(maxWidth: .infinity, maxHeight: 54)
+                    .frame(maxWidth: .infinity, maxHeight: 44)
                     .background(.white)
                 }
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: 12)
                         .stroke(Color("grey224"), lineWidth: 1)
                 )
                 
-                Spacer().frame(height: 32)
+                Spacer().frame(height: 16)
                 
                 Button(action: {
                     authType = .apple
                     showTermsAndConditions = true
                 }) {
                     HStack {
-                        Image("appleLogo")
+                        Image("apple_white")
+                            .padding(.leading, 60)
+                            .frame(width: 23, height: 23)
+                        Spacer()
                         Text("Continue with Apple")
-                            .foregroundColor(.black)
+                            .foregroundColor(.white)
                             .bold()
+                        Spacer()
                     }
-                    .frame(maxWidth: .infinity, maxHeight: 54)
-                    .background(.white)
-                    .cornerRadius(16)
+                    .frame(maxWidth: .infinity, maxHeight: 44)
+                    .background(.black)
+                    .cornerRadius(12)
                 }
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: 12)
                         .stroke(Color("grey224"), lineWidth: 1)
                 )
             }
             
-            Spacer().frame(height: 32)
+            Spacer().frame(height: 16)
             
             HStack {
                 Button(action: {
@@ -97,21 +103,26 @@ struct LoginView: View {
                     UIApplication.shared.open(url)
                 }) {
                     Text("Terms of Service")
-                        .font(.footnote)
+                        .font(.system(size: 16))
+                        .fontWeight(.regular)
+                        .frame(height: 24)
                         .underline()
                         .foregroundColor(.black)
                 }
                 
                 Text("|")
-                    .font(.footnote)
+                    .font(.system(size: 16))
                     .foregroundColor(.gray)
+                    .frame(height: 24)
                 
                 Button(action: {
                     guard let url = URL(string: Constants.privacy) else { return }
                     UIApplication.shared.open(url)
                 }) {
                     Text("Privacy Policy")
-                        .font(.footnote)
+                        .font(.system(size: 16))
+                        .fontWeight(.regular)
+                        .frame(height: 24)
                         .underline()
                         .foregroundColor(.black)
                 }
@@ -130,7 +141,7 @@ struct LoginView: View {
                 continueWith(authType)
             }
         }
-        .padding()
+        .padding(.horizontal, 24)
     }
     
     private func continueWith(_ authType: AuthType) {

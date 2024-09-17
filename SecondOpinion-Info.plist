@@ -22,7 +22,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIImageName</key>
-		<string>2ndOpinionLogo</string>
+		<string>iconLogo</string>
 		<key>UILaunchScreen</key>
 		<string></string>
 	</dict>

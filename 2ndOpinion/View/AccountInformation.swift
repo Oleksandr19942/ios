@@ -1,0 +1,139 @@
+//
+//  AccountInformation.swift
+//  2ndOpinion
+//
+//  Created by Nikandr on 18.09.2024.
+//
+
+import SwiftUI
+
+struct AccountInformation: View {
+    
+    @Environment(\.modelContext) private var viewContext
+    @StateObject var healthKitManager = HealthKitManager.shared
+    
+    @State private var navigateToEditName = false
+    @State private var navigateToSyncAppleHealth = false
+    @State private var navigateToChat = false
+    @State private var isHealthDataAuthorized = false
+    @State private var selectGender = false
+    @State private var actions = ["Male", "Female", "Prefer not to say"]
+    
+    @State private var name = ""
+    @State private var birthday = Date.now
+    @State private var gender = ""
+    
+    var user: User
+    
+    var body: some View {
+        let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date())!
+        
+        VStack {
+            
+            Spacer().frame(height: 52)
+            
+            Text("Account\n Information")
+                .font(.system(size: 34, weight: .bold))
+                .multilineTextAlignment(.center)
+            
+            Spacer().frame(height: 16)
+            
+            Text("Please verify that your personal\n information is accurate")
+                .font(.system(size: 18, weight: .regular))
+                .multilineTextAlignment(.center)
+            
+            Form {
+                Section {
+                    HStack {
+                        Text("Name")
+                        Spacer()
+                        Text(user.getFullName())
+                            .foregroundColor(.gray)
+                        Image("arrow_right_gray")
+                    }
+                    .onTapGesture {
+                        navigateToEditName = true
+                    }
+                    DatePicker("Date of birth", selection: $birthday, in: ...sixteenYearsAgo, displayedComponents: .date)
+                        .onChange(of: birthday) {
+                            user.update(birthday: birthday)
+                            saveUser(user)
+                        }
+                    HStack {
+                        Text("Gender")
+                        Spacer()
+                        Text(gender == "" ? "Prefer not to say" : gender)
+                            .foregroundColor(.gray)
+                    }
+                    .onTapGesture {
+                        selectGender = true
+                    }
+                    .actionSheet(isPresented: $selectGender) {
+                        ActionSheet(
+                            title: Text("Gender"),
+                            message: Text("Select your gender assigned at birth."),
+                            buttons: actionSheetButtons()
+                        )
+                    }
+                } header: {
+                    
+                }
+            }
+            .onAppear {
+                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+                name = user.getFullName()
+                birthday = user.birthday ?? Date.now
+                gender = user.gender ?? ""
+            }
+            
+            Button(action: {
+                if isHealthDataAuthorized {
+                    navigateToChat = true
+                } else {
+                    navigateToSyncAppleHealth = true
+                }
+            }) {
+                Text("Continue")
+                    .fontWeight(.semibold)
+                    .frame(height: 48)
+                    .frame(maxWidth: .infinity)
+                    .background(Color("blue43"))
+                    .foregroundColor(.white)
+                    .cornerRadius(12)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 26)
+            }
+        }
+        .background(Color("grey242"))
+        .fullScreenCover(isPresented: $navigateToChat) {
+            ChatView()
+        }
+        .fullScreenCover(isPresented: $navigateToSyncAppleHealth) {
+            SyncAppleHealthView()
+        }
+        .fullScreenCover(isPresented: $navigateToEditName) {
+            EditName(user: user)
+        }
+    }
+    
+    private func actionSheetButtons() -> [ActionSheet.Button] {
+        var buttons: [ActionSheet.Button] = actions.map { text in
+                .default(Text(text), action: {
+                    gender = text
+                    user.update(gender: text)
+                    saveUser(user)
+                })
+        }
+        buttons.append(.cancel())
+        return buttons
+    }
+    
+    private func saveUser(_ user: User) {
+        do {
+            viewContext.insert(user)
+            try viewContext.save()
+        } catch {
+            fatalError("Faild to logout: \(error)")
+        }
+    }
+}

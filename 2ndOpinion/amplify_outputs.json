@@ -24,7 +24,8 @@
     },
     "oauth": {
       "identity_providers": [
-        "GOOGLE"
+        "GOOGLE",
+        "SIGN_IN_WITH_APPLE"
       ],
       "redirect_sign_in_uri": [
         "myapp://"

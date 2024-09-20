@@ -12,12 +12,10 @@ import AWSPluginsCore
 
 struct LoginView: View {
     @Environment(\.modelContext) private var viewContext
-    @StateObject var healthKitManager = HealthKitManager.shared
     @Query private var users: [User]
     
     @State private var showTermsAndConditions = false
-    @State private var navigateToSyncAppleHealth = false
-    @State private var navigateToChat = false
+    @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
     
     var body: some View {
@@ -129,11 +127,10 @@ struct LoginView: View {
             }
             .padding(.bottom, 24)
         }
-        .fullScreenCover(isPresented: $navigateToSyncAppleHealth) {
-            SyncAppleHealthView()
-        }
-        .fullScreenCover(isPresented: $navigateToChat) {
-            ChatView()
+        .fullScreenCover(isPresented: $navigateToAccountInformation) {
+            if let user = users.first {
+                AccountInformation(user: user)
+            }
         }
         .sheet(isPresented: $showTermsAndConditions) {
             TermsConditionView { isAccepted in
@@ -145,17 +142,12 @@ struct LoginView: View {
     }
     
     private func continueWith(_ authType: AuthType) {
-        let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         switch authType {
         case .google:
             AuthManager().signInWith(.google) { user in
                 if let user = user {
                     viewContext.insert(user)
-                    if isHealthDataAuthorized {
-                        navigateToChat = true
-                    } else {
-                        navigateToSyncAppleHealth = true
-                    }
+                    navigateToAccountInformation = true
                     print("Login with Google")
                 } else {
                     // Handle the case where the user is nil, possibly due to a sign-in failure
@@ -166,11 +158,7 @@ struct LoginView: View {
             AuthManager().signInWith(.apple) { user in
                 if let user = user {
                     viewContext.insert(user)
-                    if isHealthDataAuthorized {
-                        navigateToChat = true
-                    } else {
-                        navigateToSyncAppleHealth = true
-                    }
+                    navigateToAccountInformation = true
                     print("Login with Apple")
                 } else {
                     // Handle the case where the user is nil, possibly due to a sign-in failure

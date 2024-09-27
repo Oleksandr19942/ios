@@ -475,7 +475,6 @@
 				8FBA86512C0B5C39009A1D0B /* Sources */,
 				8FBA86522C0B5C39009A1D0B /* Frameworks */,
 				8FBA86532C0B5C39009A1D0B /* Resources */,
-				7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -555,23 +554,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7117B41DB1637866641C5165 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		83E34D72F62332276FAE940B /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -796,7 +778,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;
@@ -836,7 +818,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;

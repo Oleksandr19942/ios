@@ -7,10 +7,6 @@ target '2ndOpinion' do
 
   # Pods for 2ndOpinion
 
-pod 'AWSAuthUI'
-pod 'AWSUserPoolsSignIn'
-pod 'AWSGoogleSignIn'
-pod 'GoogleSignIn'
 
 end
 

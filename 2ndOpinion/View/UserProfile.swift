@@ -100,6 +100,7 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
+                    .buttonStyle(BorderlessButtonStyle())
                 }
                 .listSectionSpacing(16)
                 
@@ -139,6 +140,7 @@ struct UserProfile: View {
                             Text(heightOption).tag(heightOption as String?)
                         }
                     }
+                    .buttonStyle(BorderlessButtonStyle())
                     .onChange(of: height) {
                         user.update(height: height)
                         saveUser(user)
@@ -148,6 +150,7 @@ struct UserProfile: View {
                             Text(weightOption).tag(weightOption as String?)
                         }
                     }
+                    .buttonStyle(BorderlessButtonStyle())
                     .onChange(of: weight) {
                         user.update(weight: weight)
                         saveUser(user)
@@ -185,6 +188,7 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
+                    .buttonStyle(BorderlessButtonStyle())
                     UserDetailRow(
                         label: "Conditions",
                         value: user.medicalConditions ?? "",
@@ -223,10 +227,12 @@ struct UserProfile: View {
                         guard let url = URL(string: Constants.terms) else { return }
                         UIApplication.shared.open(url)
                     })
+                    .buttonStyle(BorderlessButtonStyle())
                     UserDetailRow(label: "Privacy Policy", onRowTap: {
                         guard let url = URL(string: Constants.privacy) else { return }
                         UIApplication.shared.open(url)
                     })
+                    .buttonStyle(BorderlessButtonStyle())
                 } header: {
                     Text("Setting")
                         .font(.headline)
@@ -236,7 +242,9 @@ struct UserProfile: View {
                 .listSectionSpacing(16)
                 
                 UserDetailRow(label: "Log Out", onRowTap: logOut)
+                    .buttonStyle(BorderlessButtonStyle())
             }
+            
             .onTapGesture {
                 self.hideKeyboard()
             }

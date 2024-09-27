@@ -71,19 +71,19 @@ struct SideBarProfile: View {
                             .foregroundColor(.gray)
                     }
                     
-                    Spacer().frame(height: 16)
-                    
-                    Button(action: {
-                        print("Clicked")
-                        showUserSelector.toggle()
-                    }) {
-                        Text("Switch Account")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
-                    }
-                    .sheet(isPresented: $showUserSelector) {
-                        SwitchProfileActionSheetContent()
-                    }
+//                    Spacer().frame(height: 16)
+//                    
+//                    Button(action: {
+//                        print("Clicked")
+//                        showUserSelector.toggle()
+//                    }) {
+//                        Text("Switch Account")
+//                            .font(.subheadline)
+//                            .foregroundColor(.blue)
+//                    }
+//                    .sheet(isPresented: $showUserSelector) {
+//                        SwitchProfileActionSheetContent()
+//                    }
                 }
             }
             .padding()
@@ -102,11 +102,7 @@ struct SideBarProfile: View {
             closeMenu(.savedMessages)
         }) {
             HStack (spacing: 12) {
-                Image(systemName: "bookmark")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .foregroundColor(.black)
-                    .frame(width: 16, height: 20)
+                Image(.icBookmark)
                 
                 Text("Saved Messages")
                     .foregroundColor(Color(hex: "#333333"))

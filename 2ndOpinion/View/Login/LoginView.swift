@@ -64,7 +64,7 @@ struct LoginView: View {
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color("grey224"), lineWidth: 1)
+                        .stroke(Color(.grey224), lineWidth: 1)
                 )
                 
                 Spacer().frame(height: 16)
@@ -89,7 +89,7 @@ struct LoginView: View {
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color("grey224"), lineWidth: 1)
+                        .stroke(Color(.grey224), lineWidth: 1)
                 )
             }
             

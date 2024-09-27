@@ -165,35 +165,46 @@ struct ChatView: View {
                                             .padding(.vertical, 8)
                                             .background(Color("grey242"))
                                             .cornerRadius(16)
-                                        if let status = message.likeStatus {
-                                            Image(status.rawValue)
-                                                .frame(width: 42, height: 36)
-                                                .background(Color("grey242"))
-                                                .cornerRadius(16)
-                                                .padding(.vertical, 8)
-                                                .padding(.horizontal, 12)
+                                        HStack {
+                                            if message.isBookmarked {
+                                                Text("Saved")
+                                                    .font(.caption)
+                                            }
+                                            if let status = message.likeStatus {
+                                                Image(status.rawValue)
+                                                    .frame(width: 42, height: 36)
+                                                    .background(Color(hex: "EBF5FF"))
+                                                    .cornerRadius(16)
+                                                    .padding(.vertical, 8)
+                                                    .padding(.horizontal, 12)
+                                            }
                                         }
                                     }
                                 } else {
                                     HStack(alignment: .top) {
-                                        Image("dr_avatar")
-                                            .frame(width: 28, height: 28)
-                                        VStack(alignment: .leading) {
+                                        VStack(alignment: .trailing) {
                                             if messages.last == message && isLoading {
                                                 ProgressView()
                                             }
                                             HighlightedText(message: message.text, searchText: searchText)
                                                 .padding(.vertical, 2)
-                                            if let status = message.likeStatus {
-                                                HStack {
+                                            HStack {
+                                                if message.isBookmarked {
+                                                    Text("Saved")
+                                                        .font(.caption)
+                                                }
+                                                if let status = message.likeStatus {
+                                                    
                                                     Image(status.rawValue)
                                                         .frame(width: 42, height: 36)
-                                                        .background(Color("grey242"))
+                                                        .background(Color(hex: "EBF5FF"))
                                                         .cornerRadius(16)
                                                         .padding(.vertical, 8)
                                                         .padding(.horizontal, 12)
+                                                    
                                                 }
                                             }
+                                            
                                         }
                                         .frame(minWidth: 50, minHeight: 50)
                                     }
@@ -210,6 +221,7 @@ struct ChatView: View {
                                         )
                                     },
                                     onSave: {
+                                        message.isBookmarked.toggle()
                                         let message = SavedMessage(text: message.text, isUser: message.isUser)
                                         saveMessage(message)
                                     },
@@ -243,8 +255,8 @@ struct ChatView: View {
                     print("isLoading: \(isLoading)")
                 }
                 .onChange(of: forceUpdate) {
-//                    guard forceUpdate else { return }
-//                    getSavedLocalMessages()
+                    //                    guard forceUpdate else { return }
+                    //                    getSavedLocalMessages()
                     scrollToBottom(scrollViewProxy)
                 }
                 .onChange(of: viewModel.newMessage) {
@@ -269,9 +281,9 @@ struct ChatView: View {
                     .focused($focuseField, equals: true)
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                          self.focuseField = true
+                            self.focuseField = true
                         }
-                      }
+                    }
                 
                 Button {
                     getDoctorsOpinion()

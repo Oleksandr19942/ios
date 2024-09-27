@@ -43,6 +43,7 @@
 		8FBA86962C20340B009A1D0B /* GoogleAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86952C20340B009A1D0B /* GoogleAuthManager.swift */; };
 		8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86972C203416009A1D0B /* AppleAuthManager.swift */; };
 		8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86992C203424009A1D0B /* AWSAuthManager.swift */; };
+		8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */; };
 		960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E22C4A728C009E87E3 /* SavedMessages.swift */; };
 		960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E42C4A76F9009E87E3 /* SavedMessage.swift */; };
 		960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */; };
@@ -116,6 +117,7 @@
 		8FBA86952C20340B009A1D0B /* GoogleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86972C203416009A1D0B /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthManager.swift; sourceTree = "<group>"; };
 		8FBA86992C203424009A1D0B /* AWSAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSAuthManager.swift; sourceTree = "<group>"; };
+		8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessagesContextMenu.swift; sourceTree = "<group>"; };
 		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
 		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
 		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
@@ -301,7 +303,7 @@
 				96CF77702C36B831003AA22E /* SyncAppleHealth.swift */,
 				96F31AF12C3C35BD005512BB /* UserProfile.swift */,
 				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
-				960393E22C4A728C009E87E3 /* SavedMessages.swift */,
+				8FFEAF712CA6EEFD00278300 /* SavedMessages */,
 				960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */,
 				9629F6CB2C513024006B270F /* CallPage.swift */,
 				9644F5902C61178A00EA5CC5 /* CallView.swift */,
@@ -405,6 +407,15 @@
 			children = (
 			);
 			path = API;
+			sourceTree = "<group>";
+		};
+		8FFEAF712CA6EEFD00278300 /* SavedMessages */ = {
+			isa = PBXGroup;
+			children = (
+				8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */,
+				960393E22C4A728C009E87E3 /* SavedMessages.swift */,
+			);
+			path = SavedMessages;
 			sourceTree = "<group>";
 		};
 		9629F6CD2C51692F006B270F /* WhisperAI */ = {
@@ -649,6 +660,7 @@
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */,
+				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
@@ -788,7 +800,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;
@@ -828,7 +840,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;

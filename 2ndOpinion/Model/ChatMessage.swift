@@ -14,8 +14,8 @@ import SwiftData
 //}
 
 enum LikeStatus: String, Codable {
-    case like = "like"
-    case dislike = "dislike"
+    case like = "ic_liked"
+    case dislike = "ic_disliked"
 }
 
 @Model
@@ -28,6 +28,7 @@ class ChatMessage: Identifiable {
     var isUser: Bool
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     var likeStatus: LikeStatus?
+    var isBookmarked: Bool = false
     
     //TODO: add proper data fields
     init(chatId: UUID?, text: String, isUser: Bool) {

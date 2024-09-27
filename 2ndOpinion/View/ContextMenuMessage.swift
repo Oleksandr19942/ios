@@ -18,12 +18,12 @@ struct ContextMenuMessage: View {
             HStack {
                 Button(action: onLike) {
                     Text("Like")
-                    Image("like")
+                    Image(.icLike)
                         .padding()
                 }
                 Button(action: onDislike) {
                     Text("Dislike")
-                    Image("dislike")
+                    Image(.icDislike)
                         .padding()
                 }
             }
@@ -33,7 +33,7 @@ struct ContextMenuMessage: View {
                 HStack {
                     Text("Copy")
                     Spacer()
-                    Image("copy")
+                    Image(.icCopy)
                 }
                 .padding()
             }
@@ -42,7 +42,7 @@ struct ContextMenuMessage: View {
                 HStack {
                     Text("Save")
                     Spacer()
-                    Image("bookmark")
+                    Image(.icBookmark)
                 }
                 .padding()
             }

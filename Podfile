@@ -7,12 +7,10 @@ target '2ndOpinion' do
 
   # Pods for 2ndOpinion
 
-pod 'AWSMobileClient'
 pod 'AWSAuthUI'
 pod 'AWSUserPoolsSignIn'
 pod 'AWSGoogleSignIn'
 pod 'GoogleSignIn'
-pod 'AWSAppSync'
 
 end
 

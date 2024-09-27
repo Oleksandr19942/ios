@@ -36,4 +36,11 @@ class ChatMessage: Identifiable {
         self.text = text
         self.isUser = isUser
     }
+    
+    init(chatId: UUID?, text: String, isUser: Bool, isBookmarked: Bool) {
+        self.chatId = chatId
+        self.text = text
+        self.isUser = isUser
+        self.isBookmarked = isBookmarked
+    }
 }

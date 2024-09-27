@@ -16,7 +16,6 @@ class Chat: Identifiable {
     var userId: UUID?
     @Relationship(deleteRule: .cascade)
     var messages: [ChatMessage]?
-    var savedMessages: [SavedMessage]?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     
     //TODO: add proper data fields
@@ -28,10 +27,5 @@ class Chat: Identifiable {
     func addMessage(message: ChatMessage) -> Void {
         var message = ChatMessage(chatId: self.id, text: message.text, isUser: message.isUser)
         self.messages?.append(message)
-    }
-    
-    func saveMessage(message: SavedMessage) -> Void {
-        var message = SavedMessage(text: message.text, isUser: message.isUser)
-        self.savedMessages?.append(message)
     }
 }

@@ -22,7 +22,7 @@ struct SavedMessagesContextMenu: View {
                 .padding()
             }
             
-            Button(action: onRemove) {
+            Button(role: .destructive, action: onRemove) {
                 HStack {
                     Text("Delete")
                         .foregroundColor(.red)

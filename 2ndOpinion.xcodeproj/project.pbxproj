@@ -45,7 +45,6 @@
 		8FBA869A2C203424009A1D0B /* AWSAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86992C203424009A1D0B /* AWSAuthManager.swift */; };
 		8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */; };
 		960393E32C4A728C009E87E3 /* SavedMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E22C4A728C009E87E3 /* SavedMessages.swift */; };
-		960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E42C4A76F9009E87E3 /* SavedMessage.swift */; };
 		960393E72C4A9E67009E87E3 /* ContextMenuMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */; };
 		962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962013462C1094F300FD70E1 /* OpenAIResponse.swift */; };
 		9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6C72C4FBEA1006B270F /* Constants.swift */; };
@@ -120,7 +119,6 @@
 		8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessagesContextMenu.swift; sourceTree = "<group>"; };
 		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
 		960393E22C4A728C009E87E3 /* SavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessages.swift; sourceTree = "<group>"; };
-		960393E42C4A76F9009E87E3 /* SavedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessage.swift; sourceTree = "<group>"; };
 		960393E62C4A9E66009E87E3 /* ContextMenuMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextMenuMessage.swift; sourceTree = "<group>"; };
 		962013462C1094F300FD70E1 /* OpenAIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponse.swift; sourceTree = "<group>"; };
 		9629F6C72C4FBEA1006B270F /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
@@ -287,7 +285,6 @@
 				8FBA86872C189F66009A1D0B /* AppleHealth.swift */,
 				8FBA86892C1CAF83009A1D0B /* Chat.swift */,
 				8FBA868B2C1CB835009A1D0B /* ChatMessage.swift */,
-				960393E42C4A76F9009E87E3 /* SavedMessage.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -635,7 +632,6 @@
 				96B444B92C6CCC2B00AD158F /* Example.swift in Sources */,
 				9644F5912C61178A00EA5CC5 /* CallView.swift in Sources */,
 				96B444C12C6CCFA700AD158F /* DYNotificationBannerSettings.swift in Sources */,
-				960393E52C4A76F9009E87E3 /* SavedMessage.swift in Sources */,
 				96B444B72C6CCC1F00AD158F /* DYNotificationBanner.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */,

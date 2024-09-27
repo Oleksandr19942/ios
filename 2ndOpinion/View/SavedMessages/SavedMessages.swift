@@ -19,7 +19,7 @@ struct SavedMessages: View {
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
-    @State private var messages: [SavedMessage] = []
+    @State private var messages: [ChatMessage] = []
     
     @State private var close: Bool = false
     
@@ -52,7 +52,7 @@ struct SavedMessages: View {
         .padding(.top, viewModel.isPlaying ? 29 : 0)
     }
     
-    var searchResults: [SavedMessage] {
+    var searchResults: [ChatMessage] {
         if searchText.isEmpty {
             return messages
         } else {
@@ -75,39 +75,56 @@ struct SavedMessages: View {
                         HStack {
                             if message.isUser {
                                 Spacer()
-                                HighlightedText(message: message.text, searchText: searchText)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(Color("grey242"))
-                                    .cornerRadius(16)
+                                VStack(alignment: .trailing) {
+                                    HighlightedText(message: message.text, searchText: searchText)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(Color(hex: "EBF5FF"))
+                                        .cornerRadius(16)
+                                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                        .contextMenu {
+                                            SavedMessagesContextMenu(
+                                                onCopy: {
+                                                    UIPasteboard.general.setValue(
+                                                        message.text,
+                                                        forPasteboardType: UTType.plainText.identifier
+                                                    )
+                                                },
+                                                onRemove: {
+                                                    removeSavedMessage(message)
+                                                }
+                                            )
+                                        }
+                                }
+                                .padding(.leading, 60)
+                                .padding(.top, 8)
                             } else {
                                 HighlightedText(message: message.text, searchText: searchText)
                                     .padding()
                                     .padding(.vertical, 2)
+                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                    .contextMenu {
+                                        SavedMessagesContextMenu(
+                                            onCopy: {
+                                                UIPasteboard.general.setValue(
+                                                    message.text,
+                                                    forPasteboardType: UTType.plainText.identifier
+                                                )
+                                            },
+                                            onRemove: {
+                                                removeSavedMessage(message)
+                                            }
+                                        )
+                                    }
                                 Spacer()
                             }
                         }
-                        .contextMenu {
-                            SavedMessagesContextMenu(
-                                onCopy: {
-                                    UIPasteboard.general.setValue(
-                                        message.text,
-                                        forPasteboardType: UTType.plainText.identifier
-                                    )
-                                },
-                                onRemove: {
-//                                    let message = SavedMessage(text: message.text, isUser: message.isUser)
-                                    removeSavedMessage(message)
-                                }
-                            )
-                        }
                     }
                 }
-                .padding()
+                .padding(.horizontal, 16)
             }
             
             HStack {
-                Spacer().frame(width: 20)
                 TextField("Message", text: $messageText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
@@ -116,51 +133,85 @@ struct SavedMessages: View {
                         RoundedRectangle(cornerRadius: 16)
                             .stroke(Color("grey242"), lineWidth: 1)
                     )
-                Button {
-                    guard !messageText.isEmpty else { return }
-                    let message = SavedMessage(text: messageText, isUser: true)
-                    saveMyMessage(message)
-                    messages.append(message)
-                    messageText = ""
-                } label: {
-                    Image("send")
+                // Conditionally show the button if messageText is not empty
+                if !messageText.isEmpty {
+                    Button {
+                        guard !messageText.isEmpty else { return }
+                        saveMyMessage(messageText)
+                        messageText = ""
+                    } label: {
+                        Image("send")
+                    }
+                    .transition(.opacity)  // Use opacity transition
+                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty) // Smooth animation
                 }
-                .padding(.horizontal)
             }
             .padding(.bottom, 16)
+            .padding(.horizontal, 20)
         }
     }
     
-    private func saveMyMessage(_ message: SavedMessage) {
-        viewContext.insert(message)
+    private func saveMyMessage(_ messageText: String) {
+        // Check if the chat already exists for the current user and topic
+        let userId = users.first?.id
+        let fetchRequest = FetchDescriptor<Chat>(
+            predicate: #Predicate { $0.userId == userId && $0.topic == "Saved Messages" }
+        )
+        
+        var chat: Chat
         do {
+            if let existingChat = try viewContext.fetch(fetchRequest).first {
+                // Reuse existing chat
+                chat = existingChat
+            } else {
+                // Create new chat if not found
+                chat = Chat(userId: userId, topic: "Saved Messages")
+                viewContext.insert(chat)
+            }
+            
+            // Create and insert the new message
+            let newMessage = ChatMessage(chatId: chat.id, text: messageText, isUser: true, isBookmarked: true)
+            viewContext.insert(newMessage)
+            
+            // Save the context
             try viewContext.save()
+            
+            // Update the messages array and reset the input
+            messages.append(newMessage)
         } catch {
-            fatalError("Faild to save message: \(error)")
+            fatalError("Failed to save message or chat: \(error)")
         }
     }
     
     private func getSavedMessages() {
-            let fetchDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.createdAt)])
-            do {
-                let savedMessages = try viewContext.fetch(fetchDescriptor)
-                messages = savedMessages
-            } catch {
-                fatalError("Failed to get messages: \(error)")
+        let fetchDescriptor = FetchDescriptor<ChatMessage>(
+            predicate: #Predicate { $0.isBookmarked == true },
+            sortBy: [SortDescriptor(\ChatMessage.createdAt)]
+        )
+        do {
+            let savedMessages = try viewContext.fetch(fetchDescriptor)
+            messages = savedMessages
+        } catch {
+            fatalError("Failed to get messages: \(error)")
+        }
+    }
+    
+    private func removeSavedMessage(_ message: ChatMessage) {
+        // Toggle the bookmark status
+        message.isBookmarked.toggle()
+        
+        // Remove the message from the messages array if it is no longer bookmarked
+        if !message.isBookmarked {
+            if let index = messages.firstIndex(of: message) {
+                messages.remove(at: index)
             }
         }
-    
-    private func removeSavedMessage(_ message: SavedMessage) {
-        // Remove message from messages array
-        if let index = messages.firstIndex(of: message) {
-            messages.remove(at: index)
-        }
-        // Remove from the data store
-        viewContext.delete(message)
+        
+        // Save the updated message to persist the change in the context
         do {
             try viewContext.save()
         } catch {
-            fatalError("Faild to remove message: \(error)")
+            fatalError("Failed to update message: \(error)")
         }
     }
 }

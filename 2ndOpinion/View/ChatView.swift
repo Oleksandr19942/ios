@@ -150,6 +150,22 @@ struct ChatView: View {
     }
     
     @ViewBuilder
+    func MessageStatusBar(message: ChatMessage) -> some View {
+        HStack {
+            if message.isBookmarked {
+                Text("Saved")
+                    .font(.caption)
+            }
+            if let status = message.likeStatus {
+                Image(status.rawValue)
+                    .frame(width: 42, height: 36)
+                    .background(Color(hex: "EBF5FF"))
+                    .cornerRadius(16)
+            }
+        }
+    }
+    
+    @ViewBuilder
     func ChatInterface() -> some View {
         VStack {
             ScrollViewReader { scrollViewProxy in
@@ -163,23 +179,36 @@ struct ChatView: View {
                                         HighlightedText(message: message.text, searchText: searchText)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 8)
-                                            .background(Color("grey242"))
+                                            .background(Color(hex: "EBF5FF"))
                                             .cornerRadius(16)
-                                        HStack {
-                                            if message.isBookmarked {
-                                                Text("Saved")
-                                                    .font(.caption)
+                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                            .contextMenu {
+                                                ContextMenuMessage(
+                                                    onCopy: {
+                                                        UIPasteboard.general.setValue(
+                                                            message.text,
+                                                            forPasteboardType: UTType.plainText.identifier
+                                                        )
+                                                    },
+                                                    onSave: {
+                                                        message.isBookmarked.toggle()
+                                                    },
+                                                    onLike: {
+                                                        withAnimation(.linear(duration: 0.5)) {
+                                                            message.likeStatus = message.likeStatus == .like ? nil : .like
+                                                        }
+                                                    },
+                                                    onDislike: {
+                                                        withAnimation(.linear(duration: 0.5)) {
+                                                            message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                                        }
+                                                    }
+                                                )
                                             }
-                                            if let status = message.likeStatus {
-                                                Image(status.rawValue)
-                                                    .frame(width: 42, height: 36)
-                                                    .background(Color(hex: "EBF5FF"))
-                                                    .cornerRadius(16)
-                                                    .padding(.vertical, 8)
-                                                    .padding(.horizontal, 12)
-                                            }
-                                        }
+                                        MessageStatusBar(message: message)
                                     }
+                                    .padding(.leading, 60)
+                                    .padding(.top, 8)
                                 } else {
                                     HStack(alignment: .top) {
                                         VStack(alignment: .trailing) {
@@ -188,58 +217,44 @@ struct ChatView: View {
                                             }
                                             HighlightedText(message: message.text, searchText: searchText)
                                                 .padding(.vertical, 2)
-                                            HStack {
-                                                if message.isBookmarked {
-                                                    Text("Saved")
-                                                        .font(.caption)
+                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                                .contextMenu {
+                                                    ContextMenuMessage(
+                                                        onCopy: {
+                                                            UIPasteboard.general.setValue(
+                                                                message.text,
+                                                                forPasteboardType: UTType.plainText.identifier
+                                                            )
+                                                        },
+                                                        onSave: {
+                                                            message.isBookmarked.toggle()
+                                                        },
+                                                        onLike: {
+                                                            withAnimation(.linear(duration: 0.5)) {
+                                                                message.likeStatus = message.likeStatus == .like ? nil : .like
+                                                            }
+                                                        },
+                                                        onDislike: {
+                                                            withAnimation(.linear(duration: 0.5)) {
+                                                                message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                                                            }
+                                                        }
+                                                    )
                                                 }
-                                                if let status = message.likeStatus {
-                                                    
-                                                    Image(status.rawValue)
-                                                        .frame(width: 42, height: 36)
-                                                        .background(Color(hex: "EBF5FF"))
-                                                        .cornerRadius(16)
-                                                        .padding(.vertical, 8)
-                                                        .padding(.horizontal, 12)
-                                                    
-                                                }
-                                            }
+                                            MessageStatusBar(message: message)
                                             
                                         }
                                         .frame(minWidth: 50, minHeight: 50)
                                     }
+                                    .padding(.top, 8)
+                                    .padding(.horizontal, 12)
                                     Spacer()
                                 }
                             }
                             .id(message.id) //Important for scroll
-                            .contextMenu {
-                                ContextMenuMessage(
-                                    onCopy: {
-                                        UIPasteboard.general.setValue(
-                                            message.text,
-                                            forPasteboardType: UTType.plainText.identifier
-                                        )
-                                    },
-                                    onSave: {
-                                        message.isBookmarked.toggle()
-                                        let message = SavedMessage(text: message.text, isUser: message.isUser)
-                                        saveMessage(message)
-                                    },
-                                    onLike: {
-                                        withAnimation(.linear(duration: 0.5)) {
-                                            message.likeStatus = message.likeStatus == .like ? nil : .like
-                                        }
-                                    },
-                                    onDislike: {
-                                        withAnimation(.linear(duration: 0.5)) {
-                                            message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
-                                        }
-                                    }
-                                )
-                            }
                         }
                     }
-                    .padding()
+                    .padding(.horizontal, 16)
                 }
                 .defaultScrollAnchor(focuseField ? .bottom : nil)
                 .onTapGesture {
@@ -255,8 +270,6 @@ struct ChatView: View {
                     print("isLoading: \(isLoading)")
                 }
                 .onChange(of: forceUpdate) {
-                    //                    guard forceUpdate else { return }
-                    //                    getSavedLocalMessages()
                     scrollToBottom(scrollViewProxy)
                 }
                 .onChange(of: viewModel.newMessage) {
@@ -268,7 +281,6 @@ struct ChatView: View {
             }
             
             HStack {
-                Spacer().frame(width: 20)
                 TextField("Message", text: $messageText, axis: .vertical)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.horizontal)
@@ -284,15 +296,19 @@ struct ChatView: View {
                             self.focuseField = true
                         }
                     }
-                
-                Button {
-                    getDoctorsOpinion()
-                } label: {
-                    Image("send")
+                // Conditionally show the button if messageText is not empty
+                if !messageText.isEmpty {
+                    Button {
+                        getDoctorsOpinion()
+                    } label: {
+                        Image("send")
+                    }
+                    .transition(.opacity)  // Use opacity transition
+                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty) // Smooth animation
                 }
-                .padding(.horizontal)
             }
             .padding(.bottom, 16)
+            .padding(.horizontal, 20)
         }
     }
     
@@ -306,15 +322,6 @@ struct ChatView: View {
         }
     }
     
-    private func saveMessage(_ message: SavedMessage) {
-        viewContext.insert(message)
-        do {
-            try viewContext.save()
-        } catch {
-            fatalError("Faild to save message: \(error)")
-        }
-    }
-    
     private func saveMessageLocal(_ message: ChatMessage) {
         viewContext.insert(message)
         do {
@@ -325,11 +332,13 @@ struct ChatView: View {
     }
     
     private func getSavedLocalMessages() {
+        let userId = users.first?.id
         let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
             if savedMessages.isEmpty {
-                let startMessage = ChatMessage(chatId: users.first?.chats?.first?.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
+                let chat = Chat(userId: userId, topic: userId!.uuidString)
+                let startMessage = ChatMessage(chatId: chat.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
                 messages.append(startMessage)
                 saveMessageLocal(startMessage)
             } else {

@@ -152,8 +152,8 @@ class User: Identifiable, NSCopying {
         self.appleHealth = AppleHealth(userId: self.id, data: data)
     }
     
-    func addChat(message: String) -> Void {
-        let chat = Chat(userId: self.id, topic: "Main")
+    func initFirstChat() -> Void {
+        let chat = Chat(userId: self.id, topic: self.id.uuidString)
         self.chats?.append(chat)
     }
     

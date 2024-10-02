@@ -39,7 +39,7 @@ struct UserProfile: View {
         let user = user ?? User(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
-            Form {
+            List {
                 Section { } header: {
                     VStack {
                         VStack {
@@ -71,7 +71,7 @@ struct UserProfile: View {
                             .foregroundColor(.gray)
                     }
                     .frame(maxWidth: .infinity)
-                    .background(Color("grey242"))
+                    .background(.grey242)
                     .sheet(isPresented: $isShowingPhotoPicker) {
                         PhotoPicker(selectedImage: $selectedImage)
                     }
@@ -92,15 +92,17 @@ struct UserProfile: View {
                     .onTapGesture {
                         print("Here will be navigation to another screen with subscription")
                     }
-                    UserDetailRow(
-                        label: "Phone Number",
-                        value: phoneNumber.isEmpty ? "XXX-XXX-XXXX" : phoneNumber,
-                        onValueChanged: { text in
-                            user.update(phone: text.formatPhoneNumber())
-                            saveUser(user)
-                        }
-                    )
-                    .buttonStyle(BorderlessButtonStyle())
+                    HStack {
+                        Text("Phone Number")
+                        Spacer()
+                        TextField("XXX-XXX-XXXX", text: $phoneNumber)
+                            .keyboardType(.phonePad)
+                            .multilineTextAlignment(.trailing)
+                            .onChange(of: phoneNumber) {
+                                user.update(phone: phoneNumber.formatPhoneNumber())
+                                saveUser(user)
+                            }
+                    }
                 }
                 .listSectionSpacing(16)
                 
@@ -135,22 +137,27 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
+                    // Fixed Height Picker
                     Picker("Height", selection: $height) {
                         ForEach(converter.generateHeightOptions(), id: \.self) { heightOption in
                             Text(heightOption).tag(heightOption as String?)
                         }
                     }
-                    .buttonStyle(BorderlessButtonStyle())
+                    .accentColor(.gray)
+                    .pickerStyle(MenuPickerStyle())  // Change picker style to avoid conflicts
                     .onChange(of: height) {
                         user.update(height: height)
                         saveUser(user)
                     }
+                    
+                    // Fixed Weight Picker
                     Picker("Weight", selection: $weight) {
                         ForEach(converter.generateWeightOptions(), id: \.self) { weightOption in
                             Text(weightOption).tag(weightOption as String?)
                         }
                     }
-                    .buttonStyle(BorderlessButtonStyle())
+                    .accentColor(.gray)
+                    .pickerStyle(MenuPickerStyle())  // Change picker style to avoid conflicts
                     .onChange(of: weight) {
                         user.update(weight: weight)
                         saveUser(user)
@@ -244,6 +251,7 @@ struct UserProfile: View {
                 UserDetailRow(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
             }
+            .listStyle(InsetGroupedListStyle())
             
             .onTapGesture {
                 self.hideKeyboard()
@@ -282,6 +290,20 @@ struct UserProfile: View {
             height = user.height ?? ""
             weight = user.weight ?? ""
             phoneNumber = user.phone ?? ""
+        }
+    }
+    
+    @ViewBuilder
+    func profileRow(label: String, value: String, action: @escaping () -> Void = {}) -> some View {
+        Button(action: {
+            action()
+        }) {
+            HStack {
+                Text(label)
+                Spacer()
+                Text(value)
+                    .foregroundColor(.gray)
+            }
         }
     }
     

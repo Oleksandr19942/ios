@@ -109,7 +109,7 @@ struct ChatView: View {
                         }
                     }
             }
-            .searchable(text: $searchText, placement: .automatic)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
             .padding(.top, viewModel.isPlaying ? 73 : 0)
         } menuView: { safeArea in
             if let user = self.users.first {
@@ -131,7 +131,7 @@ struct ChatView: View {
             UserProfile(user: users.first)
         }
         .fullScreenCover(isPresented: $openSavedMessages) {
-            SavedMessages()
+            SavedMessagesView()
         }
     }
     
@@ -183,7 +183,7 @@ struct ChatView: View {
                                             .cornerRadius(16)
                                             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                             .contextMenu {
-                                                ContextMenuMessage(
+                                                MessageContextMenu(
                                                     onCopy: {
                                                         UIPasteboard.general.setValue(
                                                             message.text,
@@ -217,9 +217,10 @@ struct ChatView: View {
                                             }
                                             HighlightedText(message: message.text, searchText: searchText)
                                                 .padding(.vertical, 2)
+                                                .padding(.horizontal, 12)
                                                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                 .contextMenu {
-                                                    ContextMenuMessage(
+                                                    MessageContextMenu(
                                                         onCopy: {
                                                             UIPasteboard.general.setValue(
                                                                 message.text,
@@ -227,15 +228,17 @@ struct ChatView: View {
                                                             )
                                                         },
                                                         onSave: {
-                                                            message.isBookmarked.toggle()
+                                                            withAnimation(.easeInOut(duration: 0.3)) {
+                                                                message.isBookmarked.toggle()
+                                                            }
                                                         },
                                                         onLike: {
-                                                            withAnimation(.linear(duration: 0.5)) {
+                                                            withAnimation(.easeInOut(duration: 0.3)) {
                                                                 message.likeStatus = message.likeStatus == .like ? nil : .like
                                                             }
                                                         },
                                                         onDislike: {
-                                                            withAnimation(.linear(duration: 0.5)) {
+                                                            withAnimation(.easeInOut(duration: 0.3)) {
                                                                 message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
                                                             }
                                                         }
@@ -247,8 +250,6 @@ struct ChatView: View {
                                         .frame(minWidth: 50, minHeight: 50)
                                     }
                                     .padding(.top, 8)
-                                    .padding(.horizontal, 12)
-                                    Spacer()
                                 }
                             }
                             .id(message.id) //Important for scroll
@@ -256,9 +257,9 @@ struct ChatView: View {
                     }
                     .padding(.horizontal, 16)
                 }
-                .defaultScrollAnchor(focuseField ? .bottom : nil)
+                .defaultScrollAnchor(.bottom)
                 .onTapGesture {
-                    focuseField = false
+                    self.hideKeyboard()
                 }
                 .onChange(of: messages.count) {
                     scrollToBottom(scrollViewProxy)
@@ -287,12 +288,12 @@ struct ChatView: View {
                     .frame(minHeight: 40)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color("grey242"), lineWidth: 1)
+                            .stroke(Color(.grey242), lineWidth: 1)
                     )
                     .lineLimit(1...10)
                     .focused($focuseField, equals: true)
                     .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        DispatchQueue.main.asyncAfter(deadline: .now()) {
                             self.focuseField = true
                         }
                     }
@@ -303,8 +304,8 @@ struct ChatView: View {
                     } label: {
                         Image("send")
                     }
-                    .transition(.opacity)  // Use opacity transition
-                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty) // Smooth animation
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                 }
             }
             .padding(.bottom, 16)

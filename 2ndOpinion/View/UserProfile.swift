@@ -282,7 +282,7 @@ struct UserProfile: View {
             )
         }
         .fullScreenCover(isPresented: $navigateToEditName) {
-            EditName(user: user)
+            EditNameView(user: user)
         }
         .onAppear {
             //TODO: fix it to get real user date of birth

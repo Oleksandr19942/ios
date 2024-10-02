@@ -1,5 +1,5 @@
 //
-//  ContextMenuMessage.swift
+//  MessageContextMenu.swift
 //  2ndOpinion
 //
 //  Created by Nikandr on 19.07.2024.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ContextMenuMessage: View {
+struct MessageContextMenu: View {
     var onCopy: () -> Void
     var onSave: () -> Void
     var onLike: () -> Void

@@ -1,5 +1,5 @@
 //
-//  SavedMessages.swift
+//  SavedMessagesView.swift
 //  2ndOpinion
 //
 //  Created by Nikandr on 19.07.2024.
@@ -10,7 +10,7 @@ import SwiftData
 import Amplify
 import UniformTypeIdentifiers
 
-struct SavedMessages: View {
+struct SavedMessagesView: View {
     @Environment(\.modelContext) private var viewContext
     @Environment(\.dismiss) var dismiss
     @Query private var users: [User]
@@ -36,11 +36,10 @@ struct SavedMessages: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(Color.white, for: .navigationBar)
                 .toolbar {
-                    
                     ToolbarItem(placement: .topBarLeading) {
                         Button(action: { dismiss() }, label: {
                             HStack {
-                                Image("arrow_left")
+                                Image(.arrowLeft)
                                 Text("Back")
                             }
                         })
@@ -70,7 +69,7 @@ struct SavedMessages: View {
     func ChatInterface() -> some View {
         VStack {
             ScrollView {
-                VStack {
+                VStack (){
                     ForEach(searchResults, id: \.self) { message in
                         HStack {
                             if message.isUser {
@@ -149,6 +148,9 @@ struct SavedMessages: View {
             .padding(.bottom, 16)
             .padding(.horizontal, 20)
         }
+        .onTapGesture {
+            self.hideKeyboard()
+        }
     }
     
     private func saveMyMessage(_ messageText: String) {
@@ -217,5 +219,5 @@ struct SavedMessages: View {
 }
 
 #Preview {
-    SavedMessages()
+    SavedMessagesView()
 }

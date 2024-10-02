@@ -1,5 +1,5 @@
 //
-//  EditName.swift
+//  EditNameView.swift
 //  2ndOpinion
 //
 //  Created by Nikandr on 09.09.2024.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct EditName: View {
+struct EditNameView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
     

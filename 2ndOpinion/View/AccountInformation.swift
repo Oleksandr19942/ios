@@ -112,7 +112,7 @@ struct AccountInformation: View {
             SyncAppleHealthView()
         }
         .fullScreenCover(isPresented: $navigateToEditName) {
-            EditName(user: user)
+            EditNameView(user: user)
         }
     }
     

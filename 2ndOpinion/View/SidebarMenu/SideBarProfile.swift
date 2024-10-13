@@ -15,7 +15,7 @@ enum NavigationTo {
 
 struct SideBarProfile: View {
     
-    var user: User
+    var user: UserModelData
     var closeMenu: (NavigationTo) -> Void
     @ObservedObject var viewModel = SecondOpinionApp().viewModel
     @State private var openSavedMessages = false
@@ -174,5 +174,5 @@ struct SideBarProfile: View {
 
 #Preview {
     //    ChatView()
-    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
+    SideBarProfile(user: UserModelData(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
 }

@@ -60,7 +60,7 @@ extension LLAMA {
         var content: String
     }
     
-    public func getDoctorsOpinion(_ with: String, _ user: User, onFinish: @escaping () -> Void) -> Void {
+    public func getDoctorsOpinion(_ with: String, _ user: UserModelData, onFinish: @escaping () -> Void) -> Void {
         let command = """
         1. Users birthday \(user.birthday!)
         2. Gender \(user.gender!)
@@ -102,7 +102,7 @@ struct OpenAI {
     public func completions(
         with reqContent: String,
         command prompCommand: String,
-        historyMessages: [ChatMessage],
+        historyMessages: [ChatMessageModelData],
         onLoading: @escaping (Bool) -> (),
         completionHandler: @escaping Handler
     ) {
@@ -160,8 +160,8 @@ extension OpenAI {
     
     public func getDoctorsOpinion(
         _ with: String,
-        _ user: User,
-        historyMessages: [ChatMessage],
+        _ user: UserModelData,
+        historyMessages: [ChatMessageModelData],
         onLoading: @escaping (Bool) -> Void,
         onFinish: @escaping (String) -> Void
     ) -> Void {

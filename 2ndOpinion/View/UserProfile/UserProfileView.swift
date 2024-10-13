@@ -113,7 +113,7 @@ struct UserProfileView: View {
             return
         }
         
-        let user = User(
+        let user = UserModelData(
             firstName: firstName,
             lastName: lastName,
             email: email,

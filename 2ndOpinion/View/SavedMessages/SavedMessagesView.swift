@@ -13,13 +13,13 @@ import UniformTypeIdentifiers
 struct SavedMessagesView: View {
     @Environment(\.modelContext) private var viewContext
     @Environment(\.dismiss) var dismiss
-    @Query private var users: [User]
+    @Query private var users: [UserModelData]
     
     @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
-    @State private var messages: [ChatMessage] = []
+    @State private var messages: [ChatMessageModelData] = []
     
     @State private var close: Bool = false
     
@@ -51,7 +51,7 @@ struct SavedMessagesView: View {
         .padding(.top, viewModel.isPlaying ? 29 : 0)
     }
     
-    var searchResults: [ChatMessage] {
+    var searchResults: [ChatMessageModelData] {
         if searchText.isEmpty {
             return messages
         } else {
@@ -156,23 +156,23 @@ struct SavedMessagesView: View {
     private func saveMyMessage(_ messageText: String) {
         // Check if the chat already exists for the current user and topic
         let userId = users.first?.id
-        let fetchRequest = FetchDescriptor<Chat>(
+        let fetchRequest = FetchDescriptor<ChatModelData>(
             predicate: #Predicate { $0.userId == userId && $0.topic == "Saved Messages" }
         )
         
-        var chat: Chat
+        var chat: ChatModelData
         do {
             if let existingChat = try viewContext.fetch(fetchRequest).first {
                 // Reuse existing chat
                 chat = existingChat
             } else {
                 // Create new chat if not found
-                chat = Chat(userId: userId, topic: "Saved Messages")
+                chat = ChatModelData(userId: userId, topic: "Saved Messages")
                 viewContext.insert(chat)
             }
             
             // Create and insert the new message
-            let newMessage = ChatMessage(chatId: chat.id, text: messageText, isUser: true, isBookmarked: true)
+            let newMessage = ChatMessageModelData(chatId: chat.id, text: messageText, isUser: true, isBookmarked: true)
             viewContext.insert(newMessage)
             
             // Save the context
@@ -186,9 +186,9 @@ struct SavedMessagesView: View {
     }
     
     private func getSavedMessages() {
-        let fetchDescriptor = FetchDescriptor<ChatMessage>(
+        let fetchDescriptor = FetchDescriptor<ChatMessageModelData>(
             predicate: #Predicate { $0.isBookmarked == true },
-            sortBy: [SortDescriptor(\ChatMessage.createdAt)]
+            sortBy: [SortDescriptor(\ChatMessageModelData.createdAt)]
         )
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
@@ -198,7 +198,7 @@ struct SavedMessagesView: View {
         }
     }
     
-    private func removeSavedMessage(_ message: ChatMessage) {
+    private func removeSavedMessage(_ message: ChatMessageModelData) {
         // Toggle the bookmark status
         message.isBookmarked.toggle()
         

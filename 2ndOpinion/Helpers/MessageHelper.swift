@@ -9,16 +9,16 @@ import SwiftUI
 import SwiftData
 
 struct MessageHelper {
-    private let user: User
+    private let user: UserModelData
     private let modelContext: ModelContext
     
-    init(user: User, modelContext: ModelContext) {
+    init(user: UserModelData, modelContext: ModelContext) {
         self.user = user
         self.modelContext = modelContext
     }
     
     func saveMessage(_ text: String, isUser: Bool) {
-        let message = ChatMessage(chatId: user.chats?.first?.id, text: text, isUser: isUser)
+        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: text, isUser: isUser)
         
         modelContext.insert(message)
         do {

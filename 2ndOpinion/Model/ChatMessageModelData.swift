@@ -19,9 +19,9 @@ enum LikeStatus: String, Codable {
 }
 
 @Model
-class ChatMessage: Identifiable {
+class ChatMessageModelData: Identifiable {
     var id: UUID = UUID()
-    @Relationship(inverse: \Chat.messages)
+    @Relationship(inverse: \ChatModelData.messages)
     var chatId: UUID?
     var content: String?
     var text: String

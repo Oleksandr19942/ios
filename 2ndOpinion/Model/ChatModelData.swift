@@ -9,13 +9,13 @@ import Foundation
 import SwiftData
 
 @Model
-class Chat: Identifiable {
+class ChatModelData: Identifiable {
     var id: UUID = UUID()
     var topic: String
-    @Relationship(inverse: \User.chats)
+    @Relationship(inverse: \UserModelData.chats)
     var userId: UUID?
     @Relationship(deleteRule: .cascade)
-    var messages: [ChatMessage]?
+    var messages: [ChatMessageModelData]?
     var createdAt: Int = Int(Date().timeIntervalSince1970)
     
     //TODO: add proper data fields
@@ -24,8 +24,8 @@ class Chat: Identifiable {
         self.topic = topic
     }
     
-    func addMessage(message: ChatMessage) -> Void {
-        var message = ChatMessage(chatId: self.id, text: message.text, isUser: message.isUser)
+    func addMessage(message: ChatMessageModelData) -> Void {
+        var message = ChatMessageModelData(chatId: self.id, text: message.text, isUser: message.isUser)
         self.messages?.append(message)
     }
 }

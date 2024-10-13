@@ -7,6 +7,7 @@
 
 import Amplify
 import AWSCognitoAuthPlugin
+import AWSAPIPlugin
 import SwiftUI
 
 enum AuthType: String {
@@ -20,6 +21,7 @@ class AWSInitializer {
     func configureAmplfy() {
         do {
             try Amplify.add(plugin: AWSCognitoAuthPlugin())
+            try Amplify.add(plugin: AWSAPIPlugin(modelRegistration: AmplifyModels()))
             try Amplify.configure(with: .amplifyOutputs)
             print("Initialized Amplify")
         } catch {
@@ -56,7 +58,7 @@ struct AuthManager: UIViewControllerRepresentable {
 
 extension AuthManager {
     
-    func signInWith(_ type: AuthProvider, completionHandler: @escaping (User?) -> Void) {
+    func signInWith(_ type: AuthProvider, completionHandler: @escaping (UserModelData?) -> Void) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first else {
             return
@@ -77,7 +79,7 @@ extension AuthManager {
         }
     }
     
-    private func fetchUserAttributes(completionHandler: @escaping (User?) -> Void) {
+    private func fetchUserAttributes(completionHandler: @escaping (UserModelData?) -> Void) {
         Task {
             do {
                 let attributes = try await Amplify.Auth.fetchUserAttributes()
@@ -85,7 +87,7 @@ extension AuthManager {
                 let name = attributes.first(where: { $0.key == .name })?.value ?? ""
                 
                 let separatedNames = name.components(separatedBy: " ")
-                let user = User(
+                let user = UserModelData(
                     firstName: separatedNames.first ?? "",
                     lastName: separatedNames.last ?? "",
                     email: email

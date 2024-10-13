@@ -10,7 +10,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var viewContext
-    @Query private var users: [User]
+    @Query private var users: [UserModelData]
     
     @EnvironmentObject var sceneDelegate: SceneDelegate
     @EnvironmentObject var notificationHandler:  DYNotificationHandler

@@ -13,7 +13,7 @@ struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
     
-    var user: User?
+    var user: UserModelData?
     
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var viewModel = SecondOpinionApp().viewModel
@@ -36,7 +36,7 @@ struct UserProfile: View {
     private let converter = UnitConverter()
     
     var body: some View {
-        let user = user ?? User(firstName: "", lastName: "")
+        let user = user ?? UserModelData(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
         NavigationStack {
             List {
@@ -308,7 +308,7 @@ struct UserProfile: View {
     }
     
     private func logOut() {
-        let fetchUserDescriptor = FetchDescriptor<User>(sortBy: [SortDescriptor(\User.id)])
+        let fetchUserDescriptor = FetchDescriptor<UserModelData>(sortBy: [SortDescriptor(\UserModelData.id)])
         //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
         //        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
@@ -339,7 +339,7 @@ struct UserProfile: View {
         }
     }
     
-    private func saveUser(_ user: User) {
+    private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)
             try viewContext.save()

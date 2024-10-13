@@ -12,11 +12,13 @@ import AWSPluginsCore
 
 struct LoginView: View {
     @Environment(\.modelContext) private var viewContext
-    @Query private var users: [User]
+    @Query private var users: [UserModelData]
     
     @State private var showTermsAndConditions = false
     @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
+    
+    @StateObject var userViewModel = UserViewModel()
     
     var body: some View {
         VStack {
@@ -147,7 +149,10 @@ struct LoginView: View {
             AuthManager().signInWith(.google) { user in
                 if let user = user {
                     viewContext.insert(user)
-                    navigateToAccountInformation = true
+                    Task {
+                        await userViewModel.createUser(user: user)
+                        navigateToAccountInformation = true
+                    }
                     print("Login with Google")
                 } else {
                     // Handle the case where the user is nil, possibly due to a sign-in failure

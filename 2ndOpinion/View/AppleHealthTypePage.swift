@@ -20,7 +20,7 @@ struct AppleHealthTypePage: View {
     @State private var value = ""
     @State private var description = ""
     
-    var user: User?
+    var user: UserModelData?
     var type = AppleHealthType.conditions
     var onEditFinished: (String) -> Void
 
@@ -89,7 +89,7 @@ struct AppleHealthTypePage: View {
         }
     }
     
-    private func saveUser(_ user: User) {
+    private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)
             try viewContext.save()

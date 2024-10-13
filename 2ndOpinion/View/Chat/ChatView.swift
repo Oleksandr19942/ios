@@ -13,8 +13,8 @@ import UniformTypeIdentifiers
 struct ChatView: View {
     @Environment(\.modelContext) private var viewContext
     
-    @Query private var users: [User]
-    @Query private var historyMessages: [ChatMessage]
+    @Query private var users: [UserModelData]
+    @Query private var historyMessages: [ChatMessageModelData]
     
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var viewModel = SecondOpinionApp().viewModel
@@ -26,7 +26,7 @@ struct ChatView: View {
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
-    @State private var messages: [ChatMessage] = []
+    @State private var messages: [ChatMessageModelData] = []
     
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
@@ -135,7 +135,7 @@ struct ChatView: View {
         }
     }
     
-    var searchResults: [ChatMessage] {
+    var searchResults: [ChatMessageModelData] {
         if searchText.isEmpty {
             return messages
         } else {
@@ -150,7 +150,7 @@ struct ChatView: View {
     }
     
     @ViewBuilder
-    func MessageStatusBar(message: ChatMessage) -> some View {
+    func MessageStatusBar(message: ChatMessageModelData) -> some View {
         HStack {
             if message.isBookmarked {
                 Text("Saved")
@@ -323,7 +323,7 @@ struct ChatView: View {
         }
     }
     
-    private func saveMessageLocal(_ message: ChatMessage) {
+    private func saveMessageLocal(_ message: ChatMessageModelData) {
         viewContext.insert(message)
         do {
             try viewContext.save()
@@ -334,12 +334,12 @@ struct ChatView: View {
     
     private func getSavedLocalMessages() {
         let userId = users.first?.id
-        let fetchDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.createdAt)])
+        let fetchDescriptor = FetchDescriptor<ChatMessageModelData>(sortBy: [SortDescriptor(\ChatMessageModelData.createdAt)])
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
             if savedMessages.isEmpty {
-                let chat = Chat(userId: userId, topic: userId!.uuidString)
-                let startMessage = ChatMessage(chatId: chat.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
+                let chat = ChatModelData(userId: userId, topic: userId!.uuidString)
+                let startMessage = ChatMessageModelData(chatId: chat.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
                 messages.append(startMessage)
                 saveMessageLocal(startMessage)
             } else {
@@ -362,12 +362,12 @@ struct ChatView: View {
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
         let historyMessages = Array(messages.suffix(30))
-        let message = ChatMessage(chatId: user.chats?.first?.id, text: messageText, isUser: true)
+        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
         
         //Adding new doctor's message
-        let responseMessage = ChatMessage(chatId: user.chats?.first?.id, text: "", isUser: false)
+        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
         messages.append(responseMessage)
         OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
             .getDoctorsOpinion(

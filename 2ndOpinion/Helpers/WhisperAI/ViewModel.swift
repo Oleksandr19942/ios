@@ -27,7 +27,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
             }
         }
     }
-    var newMessage: ChatMessage?
+    var newMessage: ChatMessageModelData?
     var showCallpage = false
     var counter = 0
     private var timer: Timer?
@@ -44,8 +44,8 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
     var prevAudioPower: Double?
     var processingSpeechTask: Task<Void, Never>?
     
-    var user: User?
-    var historyMessages: [ChatMessage]?
+    var user: UserModelData?
+    var historyMessages: [ChatMessageModelData]?
     var onSaveMessage: (String, Bool) -> ()?
     
     var selectedVoice = VoiceType.alloy
@@ -101,7 +101,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
         cancelProcessingTask()
     }
     
-    init(user: User?, historyMessages: [ChatMessage], onSaveMessage: @escaping (String, Bool) -> ()?) {
+    init(user: UserModelData?, historyMessages: [ChatMessageModelData], onSaveMessage: @escaping (String, Bool) -> ()?) {
         self.user = user
         self.historyMessages = historyMessages
         self.onSaveMessage = onSaveMessage
@@ -188,7 +188,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
                 onSaveMessage(prompt.removeSpacing(), true)
                 try Task.checkCancellation()
                 guard let user = user else { return }
-                newMessage = ChatMessage(chatId: user.chats?.first?.id, text: prompt, isUser: true)
+                newMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: prompt, isUser: true)
                 let responseText: String = try await withCheckedThrowingContinuation { continuation in
                     OpenAI(
                         apiKey: Constants.apiKey,
@@ -197,7 +197,7 @@ class ViewModel: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPla
                         if result.isEmpty {
                             continuation.resume(throwing: NSError(domain: "NoResultError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result received"]))
                         } else {
-                            self.newMessage = ChatMessage(chatId: user.chats?.first?.id, text: result.removeSpacing(), isUser: false)
+                            self.newMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: result.removeSpacing(), isUser: false)
                             self.onSaveMessage(result.removeSpacing(), false)
                             continuation.resume(returning: result)
                         }

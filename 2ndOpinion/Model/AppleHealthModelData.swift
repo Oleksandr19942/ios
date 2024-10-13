@@ -9,9 +9,9 @@ import Foundation
 import SwiftData
 
 @Model
-class AppleHealth: Identifiable {
+class AppleHealthModelData: Identifiable {
     var id: UUID = UUID()
-    @Relationship(inverse: \User.appleHealth)
+    @Relationship(inverse: \UserModelData.appleHealth)
     var userId: UUID?
     var data: String
     var createdAt: Int = Int(Date().timeIntervalSince1970)

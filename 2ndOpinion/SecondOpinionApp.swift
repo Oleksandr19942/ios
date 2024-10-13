@@ -26,7 +26,7 @@ struct SecondOpinionApp: App {
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            User.self,
+            UserModelData.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

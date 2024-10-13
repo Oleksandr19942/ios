@@ -11,6 +11,7 @@ struct AccountInformation: View {
     
     @Environment(\.modelContext) private var viewContext
     @StateObject var healthKitManager = HealthKitManager.shared
+    @StateObject var userViewModel = UserViewModel()
     
     @State private var navigateToEditName = false
     @State private var navigateToSyncAppleHealth = false
@@ -23,7 +24,7 @@ struct AccountInformation: View {
     @State private var birthday = Date.now
     @State private var gender = ""
     
-    var user: User
+    var user: UserModelData
     
     var body: some View {
         let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date())!
@@ -87,10 +88,13 @@ struct AccountInformation: View {
             }
             
             Button(action: {
-                if isHealthDataAuthorized {
-                    navigateToChat = true
-                } else {
-                    navigateToSyncAppleHealth = true
+                Task {
+                    await userViewModel.updateUser(user: user)
+                    if isHealthDataAuthorized {
+                        navigateToChat = true
+                    } else {
+                        navigateToSyncAppleHealth = true
+                    }
                 }
             }) {
                 Text("Continue")
@@ -128,7 +132,7 @@ struct AccountInformation: View {
         return buttons
     }
     
-    private func saveUser(_ user: User) {
+    private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)
             try viewContext.save()

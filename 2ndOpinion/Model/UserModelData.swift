@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 @Model
-class User: Identifiable, NSCopying {
+class UserModelData: Identifiable, NSCopying {
     var id: UUID
     var firstName: String
     var middleName: String?
@@ -31,10 +31,10 @@ class User: Identifiable, NSCopying {
     //  var updatedAt: Int = Int(Date().timeIntervalSince1970)
     
     @Relationship(deleteRule: .cascade)
-    var chats: [Chat]?
+    var chats: [ChatModelData]?
     
     @Relationship(deleteRule: .cascade)
-    var appleHealth: AppleHealth?
+    var appleHealth: AppleHealthModelData?
     
     init(
         id:UUID = UUID(),
@@ -75,7 +75,7 @@ class User: Identifiable, NSCopying {
     }
     
     func copy(with zone: NSZone? = nil) -> Any {
-        User(
+        UserModelData(
             id: self.id,
             firstName: self.firstName,
             middleName: self.middleName,
@@ -149,11 +149,11 @@ class User: Identifiable, NSCopying {
     }
     
     func addAppleHealth(data: String) -> Void {
-        self.appleHealth = AppleHealth(userId: self.id, data: data)
+        self.appleHealth = AppleHealthModelData(userId: self.id, data: data)
     }
     
     func initFirstChat() -> Void {
-        let chat = Chat(userId: self.id, topic: self.id.uuidString)
+        let chat = ChatModelData(userId: self.id, topic: self.id.uuidString)
         self.chats?.append(chat)
     }
     

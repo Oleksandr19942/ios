@@ -17,7 +17,7 @@ struct EditNameView: View {
     
     @State private var showAlert = false
     
-    var user: User?
+    var user: UserModelData?
 
     var body: some View {
         NavigationView {
@@ -87,7 +87,7 @@ struct EditNameView: View {
         }
     }
     
-    private func saveUser(_ user: User) {
+    private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)
             try viewContext.save()

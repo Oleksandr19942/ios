@@ -241,22 +241,6 @@ struct UserProfile: View {
         }
     }
     
-    private func heightOptionsButtons() -> [ActionSheet.Button] {
-        var buttons: [ActionSheet.Button] = []
-        
-        // Генеруємо кнопки з висотами
-        for heightOption in converter.generateHeightOptions() {
-            buttons.append(.default(Text(heightOption)) {
-                height = heightOption // Оновлюємо вибране значення
-                user!.update(height: heightOption)
-                saveUser(user!)
-            })
-        }
-        
-        buttons.append(.cancel()) // Додаємо кнопку "Cancel"
-        return buttons
-    }
-    
     @ViewBuilder
     func profileRow(label: String, value: String, action: @escaping () -> Void = {}) -> some View {
         Button(action: {

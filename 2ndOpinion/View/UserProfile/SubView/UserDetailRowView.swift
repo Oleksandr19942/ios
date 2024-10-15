@@ -1,0 +1,62 @@
+//
+//  UserDetailRowView.swift
+//  2ndOpinion
+//
+//  Created by MacBook Pro 13 on 13.10.2024.
+//
+
+import SwiftUI
+
+struct UserDetailRowView: View {
+    var label: String
+    var value: String = ""
+    var valueColor: Color = .gray
+    var isNavigatable = false
+    var onRowTap: () -> Void = { }
+    
+    var actionTitle = ""
+    var actionMessage = ""
+    var actions: [String] = []
+    var onValueChanged: (String) -> Void = { _ in }
+    
+    @State private var showingActionSheet = false
+    var shouldTruncate: Bool = false
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(label)
+                .foregroundColor(.black)
+            Spacer()
+            Text(value)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .foregroundColor(valueColor)
+            
+            if isNavigatable && value.isEmpty {
+                Image(.arrowRightGray) 
+            }
+        }
+        .background(Color.white)
+        .onTapGesture {
+            showingActionSheet = !actions.isEmpty
+            onRowTap()
+        }
+        .actionSheet(isPresented: $showingActionSheet) {
+            ActionSheet(
+                title: Text(label),
+                message: Text(actionMessage),
+                buttons: actionSheetButtons()
+            )
+        }
+    }
+    
+    func actionSheetButtons() -> [ActionSheet.Button] {
+        var buttons: [ActionSheet.Button] = actions.map { text in
+                .default(Text(text), action: {
+                    onValueChanged(text)
+                })
+        }
+        buttons.append(.cancel())
+        return buttons
+    }
+}

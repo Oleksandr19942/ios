@@ -22,16 +22,18 @@ struct UserProfile: View {
     @State private var openLogIn = false
     
     @State private var birthday = Date.now
-    @State private var height: String? = nil
-    @State private var weight = ""
+    @State private var height: String = ""
     @State private var phoneNumber: String = ""
+    @State private var temporaryWeight: String = ""
     
     @State private var typeToEdit = AppleHealthType.conditions
     @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
     
     @State private var isWeightPickerVisible: Bool = false
-    
+    @State private var isHeightPickerVisible: Bool = false
+    @State private var isBirthdayPickerVisible: Bool = false
+
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
     private let converter = UnitConverter()
@@ -39,6 +41,7 @@ struct UserProfile: View {
     var body: some View {
         let user = user ?? UserModelData(firstName: "", lastName: "")
         let isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+        let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date())!
         NavigationStack {
             List {
                 Section { } header: {
@@ -78,11 +81,36 @@ struct UserProfile: View {
                             navigateToEditName = true
                         }
                     )
-                    DatePicker("Date of birth", selection: $birthday, displayedComponents: .date)
-                        .onChange(of: birthday) {
-                            user.update(birthday: birthday)
-                            saveUser(user)
+                    
+                    
+                    UserDetailRowView(
+                        label: "Date of Birth",
+                        value: user.birthday?.formatted(date: .long, time: .omitted) ?? (isHealthDataAuthorized ? healthKitManager.dateOfBirth.formatted(date: .long, time: .omitted) : "Not Set"),
+                        isNavigatable: true,
+                        onRowTap: {
+                            isBirthdayPickerVisible.toggle()
                         }
+                    )
+                    
+                    if isBirthdayPickerVisible {
+                        VStack {
+                            Button(action: {
+                                user.update(birthday: birthday)
+                                saveUser(user)
+                                isBirthdayPickerVisible.toggle()
+                            }) {
+                                Text("Done")
+                                    .foregroundColor(.blue)
+                                    .padding()
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            
+                            DatePicker("Select Date", selection: $birthday,in: ...sixteenYearsAgo, displayedComponents: .date)
+                                .datePickerStyle(WheelDatePickerStyle())
+                                .frame(height: 150)
+                        }
+                    }
+                    
                     
                     UserDetailRowView(
                         label: "Gender",
@@ -96,30 +124,76 @@ struct UserProfile: View {
                             saveUser(user)
                         }
                     )
-                    Picker("Height", selection: $height) {
-                        ForEach(converter.generateHeightOptions(), id: \.self) { heightOption in
-                            Text(heightOption).tag(heightOption as String?)
+                    
+                    
+                    UserDetailRowView(
+                        label: "Height",
+                        value: user.height ?? (healthKitManager.height  > 0 ? String(healthKitManager.height) : "Not Set"),
+                        isNavigatable: true,
+                        onRowTap: {
+                            isHeightPickerVisible.toggle()
                         }
-                    }
-                    .accentColor(.gray)
-                    .pickerStyle(MenuPickerStyle())  // Change picker style to avoid conflicts
-                    .onChange(of: height) {
-                        user.update(height: height)
-                        saveUser(user)
+                    )
+                    
+                    if isHeightPickerVisible {
+                        VStack {
+                            Button(action: {
+                                user.update(height: String(height))
+                                saveUser(user)
+                                isHeightPickerVisible.toggle()
+                            }) {
+                                Text("Done")
+                                    .foregroundColor(.blue)
+                                    .padding()
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            
+                            Picker("Select Height", selection: $height) {
+                                ForEach(converter.generateHeightOptions(), id: \.self) { heightOption in
+                                    Text(heightOption).tag(heightOption)
+                                }
+                            }
+                            .pickerStyle(WheelPickerStyle())
+                            .frame(height: 130)
+                        }
                     }
                     
-                    // Fixed Weight Picker
-                    Picker("Weight", selection: $weight) {
-                        ForEach(converter.generateWeightOptions(), id: \.self) { weightOption in
-                            Text(weightOption).tag(weightOption as String?)
+                    
+                    UserDetailRowView(
+                        label: "Weight",
+                        value: user.weight ?? (healthKitManager.weight > 0 ? String(healthKitManager.weight) : "Not Set"),
+                        isNavigatable: true,
+                        onRowTap: {
+                            isWeightPickerVisible.toggle()
+                        }
+                    )
+                    
+                    if isWeightPickerVisible {
+                        VStack {
+                            Button(action: {
+                                user.update(weight: String(temporaryWeight))
+                                saveUser(user)
+                                isWeightPickerVisible.toggle()
+                            }) {
+                                Text("Done")
+                                    .foregroundColor(.blue)
+                                    .padding()
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            
+                            Picker("Select weight", selection: $temporaryWeight) {
+                                ForEach(converter.generateWeightOptions(), id: \.self) { weightOption in
+                                    Text(weightOption).tag(Int(weightOption))
+                                }
+                            }
+                            .pickerStyle(WheelPickerStyle())
+                            .frame(height: 130)
                         }
                     }
-                    .accentColor(.gray)
-                    .pickerStyle(MenuPickerStyle())  // Change picker style to avoid conflicts
-                    .onChange(of: weight) {
-                        user.update(weight: weight)
-                        saveUser(user)
-                    }
+                    
+                    
+                    
+                    
                     UserDetailRowView(
                         label: "Smoking",
                         value: user.smoking ?? "",
@@ -193,13 +267,14 @@ struct UserProfile: View {
                         .fontWeight(.bold)
                         .foregroundColor(.black)
                 }
-                .listSectionSpacing(16)
+                
                 
                 SupportSectionView()
                 
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
             }
+            
             .listStyle(InsetGroupedListStyle())
             .onTapGesture {
                 self.hideKeyboard()
@@ -231,13 +306,6 @@ struct UserProfile: View {
         }
         .fullScreenCover(isPresented: $navigateToEditName) {
             EditNameView(user: user)
-        }
-        .onAppear {
-            //TODO: fix it to get real user date of birth
-            birthday = user.birthday ?? (isHealthDataAuthorized ? healthKitManager.dateOfBirth : Date.now)
-            height = user.height ?? ""
-            weight = user.weight ?? ""
-            phoneNumber = user.phone ?? ""
         }
     }
     

@@ -34,13 +34,18 @@ struct BirthdayPickerView: View {
                 }) {
                     Text("Done")
                         .foregroundColor(.blue)
-                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color(.grey242))
+                        .cornerRadius(14)
                 }
+                .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
                 
                 DatePicker("Select Date", selection: $birthday, in: ...sixteenYearsAgo, displayedComponents: .date)
                     .datePickerStyle(WheelDatePickerStyle())
-                    .frame(height: 150)
+                    .frame(height: 170)
+                    .padding(.top)
             }
         }
     }

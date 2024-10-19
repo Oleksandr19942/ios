@@ -32,8 +32,12 @@ struct WeightPickerView: View {
                 }) {
                     Text("Done")
                         .foregroundColor(.blue)
-                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color(.grey242))
+                        .cornerRadius(14)
                 }
+                .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
                 
                 Picker("Select weight", selection: $weight) {

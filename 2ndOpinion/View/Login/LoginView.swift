@@ -131,7 +131,7 @@ struct LoginView: View {
         }
         .fullScreenCover(isPresented: $navigateToAccountInformation) {
             if let user = users.first {
-                AccountInformation(user: user)
+                AccountProfileView(user: user)
             }
         }
         .sheet(isPresented: $showTermsAndConditions) {

@@ -1,0 +1,50 @@
+//
+//  HeightPickerView.swift
+//  2ndOpinion
+//
+//  Created by MacBook Pro 13 on 19.10.2024.
+//
+
+import SwiftUI
+
+struct HeightPickerView: View {
+    @Binding var height: String
+    @Binding var isPickerVisible: Bool
+    var user: UserModelData
+    var saveUser: () -> Void
+    var healthKitHeight: Double
+    
+    var body: some View {
+        UserDetailRowView(
+            label: "Height",
+            value: user.height ?? String(healthKitHeight),
+            isNavigatable: true,
+            onRowTap: {
+                isPickerVisible.toggle()
+            }
+        )
+        
+        if isPickerVisible {
+            VStack {
+                Button(action: {
+                    saveUser()
+                    isPickerVisible.toggle()
+                }) {
+                    Text("Done")
+                        .foregroundColor(.blue)
+                        .padding()
+                }
+                .buttonStyle(PlainButtonStyle())
+                
+                Picker("Select Height", selection: $height) {
+                    ForEach(UnitConverter().generateHeightOptions(), id: \.self) { heightOption in
+                        Text(heightOption).tag(heightOption)
+                    }
+                }
+                .pickerStyle(WheelPickerStyle())
+                .frame(height: 130)
+            }
+        }
+    }
+}
+

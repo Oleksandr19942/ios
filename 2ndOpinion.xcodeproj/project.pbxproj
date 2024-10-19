@@ -99,6 +99,10 @@
 		B04063B32CBECA210034DE2C /* UserDetailSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */; };
 		B051F0F62CBC2ADB00C27CCA /* UserDetailRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */; };
 		B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */; };
+		B08307232CC3D3B1007DC7C3 /* BirthdayPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307222CC3D3AF007DC7C3 /* BirthdayPickerView.swift */; };
+		B08307252CC3D3E0007DC7C3 /* HeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */; };
+		B08307272CC3D3FD007DC7C3 /* WeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */; };
+		B0A2BE972CC3E43B004882FC /* UserHealthData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A2BE962CC3E439004882FC /* UserHealthData.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -184,6 +188,10 @@
 		B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailSectionView.swift; sourceTree = "<group>"; };
 		B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailRowView.swift; sourceTree = "<group>"; };
 		B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileHeaderView.swift; sourceTree = "<group>"; };
+		B08307222CC3D3AF007DC7C3 /* BirthdayPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayPickerView.swift; sourceTree = "<group>"; };
+		B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeightPickerView.swift; sourceTree = "<group>"; };
+		B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightPickerView.swift; sourceTree = "<group>"; };
+		B0A2BE962CC3E439004882FC /* UserHealthData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserHealthData.swift; sourceTree = "<group>"; };
 		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -407,6 +415,7 @@
 		8FBA86832C1642A7009A1D0B /* Provider */ = {
 			isa = PBXGroup;
 			children = (
+				B0A2BE952CC3E431004882FC /* HealthData */,
 				8FBA86912C2033CA009A1D0B /* AWS */,
 				8FBA86842C1642B8009A1D0B /* HealthKit */,
 			);
@@ -535,12 +544,31 @@
 		B051F0F42CBC2AC100C27CCA /* SubView */ = {
 			isa = PBXGroup;
 			children = (
+				B08307212CC3D3A8007DC7C3 /* PickerView */,
 				B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */,
 				B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */,
 				B04063B02CBEC8250034DE2C /* SupportSectionView.swift */,
 				B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */,
 			);
 			path = SubView;
+			sourceTree = "<group>";
+		};
+		B08307212CC3D3A8007DC7C3 /* PickerView */ = {
+			isa = PBXGroup;
+			children = (
+				B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */,
+				B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */,
+				B08307222CC3D3AF007DC7C3 /* BirthdayPickerView.swift */,
+			);
+			path = PickerView;
+			sourceTree = "<group>";
+		};
+		B0A2BE952CC3E431004882FC /* HealthData */ = {
+			isa = PBXGroup;
+			children = (
+				B0A2BE962CC3E439004882FC /* UserHealthData.swift */,
+			);
+			path = HealthData;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -683,6 +711,7 @@
 				8FBA866F2C0B5FB6009A1D0B /* UserModelData.swift in Sources */,
 				9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */,
 				962013472C1094F300FD70E1 /* OpenAIResponse.swift in Sources */,
+				B08307272CC3D3FD007DC7C3 /* WeightPickerView.swift in Sources */,
 				9629F6D12C5169A2006B270F /* ViewModel.swift in Sources */,
 				9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */,
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
@@ -690,6 +719,7 @@
 				9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */,
 				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,
 				B051F0F62CBC2ADB00C27CCA /* UserDetailRowView.swift in Sources */,
+				B08307232CC3D3B1007DC7C3 /* BirthdayPickerView.swift in Sources */,
 				96B444BD2C6CCC4500AD158F /* PassThroughWindow.swift in Sources */,
 				96B444BF2C6CCD4F00AD158F /* RoundedCornerRectangle.swift in Sources */,
 				96B444B92C6CCC2B00AD158F /* Example.swift in Sources */,
@@ -732,6 +762,8 @@
 				962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */,
 				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
+				B0A2BE972CC3E43B004882FC /* UserHealthData.swift in Sources */,
+				B08307252CC3D3E0007DC7C3 /* HeightPickerView.swift in Sources */,
 				8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */,
 				8FBA867A2C0BCD4B009A1D0B /* AnimatedSideBar.swift in Sources */,
 				960393E32C4A728C009E87E3 /* SavedMessagesView.swift in Sources */,

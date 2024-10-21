@@ -51,23 +51,22 @@ extension String {
     }
     
     func formatPhoneNumber() -> String {
-        let cleanNumber = components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        let cleaned = self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        let maxLength = 10
+        let limited = String(cleaned.prefix(maxLength))
         
         let mask = "(XXX) XXX-XXXX"
-        
         var result = ""
-        var startIndex = cleanNumber.startIndex
-        var endIndex = cleanNumber.endIndex
+        var index = limited.startIndex
         
-        for char in mask where startIndex < endIndex {
-            if char == "X" {
-                result.append(cleanNumber[startIndex])
-                startIndex = cleanNumber.index(after: startIndex)
+        for ch in mask where index < limited.endIndex {
+            if ch == "X" {
+                result.append(limited[index])
+                index = limited.index(after: index)
             } else {
-                result.append(char)
+                result.append(ch)
             }
         }
-        
         return result
     }
     

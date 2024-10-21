@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct AccountInformation: View {
+struct AccountProfileView: View {
     
     @Environment(\.modelContext) private var viewContext
     @StateObject var healthKitManager = HealthKitManager.shared
@@ -23,11 +23,12 @@ struct AccountInformation: View {
     @State private var name = ""
     @State private var birthday = Date.now
     @State private var gender = ""
+    @State private var isBirthdayPickerVisible: Bool = false
     
     var user: UserModelData
     
     var body: some View {
-        let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date())!
+        let healthData = UserHealthData(user: user, healthKitManager: healthKitManager)
         
         VStack {
             
@@ -50,16 +51,20 @@ struct AccountInformation: View {
                         Spacer()
                         Text(user.getFullName())
                             .foregroundColor(.gray)
-                        Image("arrow_right_gray")
+                        Image(.arrowRightGray)
                     }
                     .onTapGesture {
                         navigateToEditName = true
                     }
-                    DatePicker("Date of birth", selection: $birthday, in: ...sixteenYearsAgo, displayedComponents: .date)
-                        .onChange(of: birthday) {
-                            user.update(birthday: birthday)
-                            saveUser(user)
-                        }
+                    BirthdayPickerView(
+                        birthday: $birthday,
+                        isPickerVisible: $isBirthdayPickerVisible,
+                        user: healthData.user,
+                        saveUser: { healthData.user.update(birthday: birthday); self.saveUser(healthData.user) },
+                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                        isHealthDataAuthorized: healthData.isHealthDataAuthorized,
+                        sixteenYearsAgo: healthData.sixteenYearsAgo
+                    )
                     HStack {
                         Text("Gender")
                         Spacer()
@@ -101,14 +106,14 @@ struct AccountInformation: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(Color("blue43"))
+                    .background(Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
         }
-        .background(Color("grey242"))
+        .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {
             ChatView()
         }

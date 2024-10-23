@@ -40,7 +40,7 @@ struct WeightPickerView: View {
                 .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
                 
-                Picker("Select weight", selection: $weight) {
+                Picker("", selection: $weight) {
                     ForEach(UnitConverter().generateWeightOptions(), id: \.self) { weightOption in
                         Text(weightOption).tag(weightOption) 
                     }

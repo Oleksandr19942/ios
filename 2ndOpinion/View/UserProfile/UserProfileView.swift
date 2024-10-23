@@ -21,7 +21,7 @@ struct UserProfile: View {
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
     
-    @State private var birthday = Date.now
+    @State private var birthday: Date?
     @State private var height: String = ""
     @State private var phoneNumber: String = ""
     @State private var temporaryWeight: String = ""
@@ -40,7 +40,7 @@ struct UserProfile: View {
     
     var body: some View {
         NavigationStack {
-            let healthData = UserHealthData(user: user, healthKitManager: healthKitManager)
+            var healthData = UserHealthData(user: user, healthKitManager: healthKitManager)
             List {
                 Section { } header: {
                     UserProfileHeaderView(
@@ -60,7 +60,10 @@ struct UserProfile: View {
                     isPremiumUser: isPremiumUser,
                     phoneNumber: $phoneNumber,
                     user: healthData.user,
-                    saveUser: saveUser
+                    saveUser: { updatedUser in
+                        healthData.updatePhoneNumber(updatedUser.phone ?? "")
+                        saveUser(healthData.user)
+                    }
                 )
                 .listSectionSpacing(16)
                 
@@ -84,7 +87,12 @@ struct UserProfile: View {
                         birthday: $birthday,
                         isPickerVisible: $isBirthdayPickerVisible,
                         user: healthData.user,
-                        saveUser: { healthData.user.update(birthday: birthday); self.saveUser(healthData.user) },
+                        saveUser: {
+                            if let birthday = birthday {
+                                healthData.user.update(birthday: birthday)
+                            }
+                            self.saveUser(healthData.user)
+                        },
                         healthKitDateOfBirth: healthKitManager.dateOfBirth,
                         isHealthDataAuthorized: healthData.isHealthDataAuthorized,
                         sixteenYearsAgo: healthData.sixteenYearsAgo
@@ -204,6 +212,11 @@ struct UserProfile: View {
             .listStyle(InsetGroupedListStyle())
             .onTapGesture {
                 self.hideKeyboard()
+            }
+            .onAppear {
+                if let user = user {
+                    phoneNumber = user.phone ?? ""
+                }
             }
             .navigationBarItems(leading: HStack {
                 Button(action: {

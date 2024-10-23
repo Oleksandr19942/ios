@@ -19,14 +19,13 @@ extension AppleHealth {
     let appleHealth = AppleHealth.keys
     
     model.authRules = [
-      rule(allow: .public, provider: .apiKey, operations: [.create, .update, .delete, .read])
+      rule(allow: .private, operations: [.create, .update, .delete, .read])
     ]
     
     model.listPluralName = "AppleHealths"
     model.syncPluralName = "AppleHealths"
     
     model.attributes(
-      .index(fields: ["id"], name: nil),
       .primaryKey(fields: [appleHealth.id])
     )
     

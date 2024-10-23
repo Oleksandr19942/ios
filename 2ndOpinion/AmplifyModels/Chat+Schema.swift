@@ -9,6 +9,7 @@ extension Chat {
     case topic
     case user
     case messages
+    case owner
     case createdAt
     case updatedAt
   }
@@ -20,14 +21,13 @@ extension Chat {
     let chat = Chat.keys
     
     model.authRules = [
-      rule(allow: .public, provider: .apiKey, operations: [.create, .update, .delete, .read])
+      rule(allow: .owner, ownerField: "owner", identityClaim: "cognito:username", provider: .userPools, operations: [.create, .update, .delete, .read])
     ]
     
     model.listPluralName = "Chats"
     model.syncPluralName = "Chats"
     
     model.attributes(
-      .index(fields: ["id"], name: nil),
       .primaryKey(fields: [chat.id])
     )
     
@@ -36,6 +36,7 @@ extension Chat {
       .field(chat.topic, is: .optional, ofType: .string),
       .belongsTo(chat.user, is: .optional, ofType: User.self, targetNames: ["userId"]),
       .hasMany(chat.messages, is: .optional, ofType: ChatMessage.self, associatedFields: [ChatMessage.keys.chat]),
+      .field(chat.owner, is: .optional, ofType: .string),
       .field(chat.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(chat.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -61,6 +62,9 @@ extension ModelPath where ModelType == Chat {
     }
   public var messages: ModelPath<ChatMessage>   {
       ChatMessage.Path(name: "messages", isCollection: true, parent: self) 
+    }
+  public var owner: FieldPath<String>   {
+      string("owner") 
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

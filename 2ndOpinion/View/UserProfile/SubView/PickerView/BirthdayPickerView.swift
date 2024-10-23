@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct BirthdayPickerView: View {
-    @Binding var birthday: Date
+    @Binding var birthday: Date?
     @Binding var isPickerVisible: Bool
     var user: UserModelData
     var saveUser: () -> Void
@@ -19,7 +19,8 @@ struct BirthdayPickerView: View {
     var body: some View {
         UserDetailRowView(
             label: "Date of Birth",
-            value: user.birthday?.formatted(date: .long, time: .omitted) ?? (isHealthDataAuthorized ? healthKitDateOfBirth.formatted(date: .long, time: .omitted) : "Not Set"),
+            value: birthday != nil ? birthday!.formatted(date: .long, time: .omitted) :
+                (isHealthDataAuthorized ? healthKitDateOfBirth.formatted(date: .long, time: .omitted) : "Not Set"),
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()
@@ -29,7 +30,9 @@ struct BirthdayPickerView: View {
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    saveUser()
+                    if birthday != nil {
+                        saveUser()
+                    }
                     isPickerVisible.toggle()
                 }) {
                     Text("Done")
@@ -42,10 +45,18 @@ struct BirthdayPickerView: View {
                 .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
                 
-                DatePicker("Select Date", selection: $birthday, in: ...sixteenYearsAgo, displayedComponents: .date)
-                    .datePickerStyle(WheelDatePickerStyle())
-                    .frame(height: 170)
-                    .padding(.top)
+                DatePicker("", selection: Binding<Date>(
+                    get: { birthday ?? Date() },
+                    set: { newValue in
+                        birthday = newValue
+                    }
+                ), in: ...sixteenYearsAgo, displayedComponents: .date)
+                    .datePickerStyle(GraphicalDatePickerStyle())
+                    .ignoresSafeArea(.keyboard, edges: .bottom)
+                    .frame(maxHeight: 450)
+                    .background(Color.clear)
+                    .labelsHidden()
+                    .contentShape(Rectangle())
             }
         }
     }

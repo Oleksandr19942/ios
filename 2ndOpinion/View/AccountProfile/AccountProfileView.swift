@@ -21,7 +21,7 @@ struct AccountProfileView: View {
     @State private var actions = ["Male", "Female", "Prefer not to say"]
     
     @State private var name = ""
-    @State private var birthday = Date.now
+    @State private var birthday: Date? 
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
     

@@ -32,8 +32,11 @@ struct UserDetailSectionView: View {
                     .onChange(of: phoneNumber) { newValue in
                         let formattedPhoneNumber = newValue.formatPhoneNumber()
                         phoneNumber = formattedPhoneNumber
-                        user.update(phone: formattedPhoneNumber)
-                        saveUser(user)
+                        // Оновлюємо телефон у користувача
+                                             user.phone = formattedPhoneNumber
+
+                                             // Викликаємо метод збереження
+                                             saveUser(user)
                     }
             }
         }

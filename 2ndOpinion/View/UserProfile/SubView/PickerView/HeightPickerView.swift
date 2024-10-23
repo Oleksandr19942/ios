@@ -40,7 +40,7 @@ struct HeightPickerView: View {
                 .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
                 
-                Picker("Select Height", selection: $height) {
+                Picker("", selection: $height) {
                     ForEach(UnitConverter().generateHeightOptions(), id: \.self) { heightOption in
                         Text(heightOption).tag(heightOption)
                     }

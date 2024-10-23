@@ -102,9 +102,9 @@ struct ChatView: View {
                         ToolbarItemGroup(placement: .topBarTrailing) {
                             Spacer().frame(width: 8)
                             Button {
-                                viewModel.showCallpage = true
+                       
                             } label: {
-                                Image("phone")
+                                Image(.search)
                             }
                         }
                     }

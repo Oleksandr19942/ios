@@ -28,8 +28,13 @@ struct UserHealthData {
         self.totalAlcoholConsumption = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { $0 + $1.numberOfAlcoholicBeverages }
         self.alcoholConsumptionType = AlcoholConsumptionTypes.getTypeByValue(totalAlcoholConsumption)
         
-        self.medicalConditions = healthKitManager.medicalConditions.isEmpty ? "" : healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
-        self.medications = healthKitManager.medications.isEmpty ? "" : healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
-        self.allergies = healthKitManager.allergies.isEmpty ? "" : healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
+        self.allergies = healthKitManager.allergies.isEmpty ? (user?.allergies ?? "") : healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
+        
+        self.medicalConditions = healthKitManager.medicalConditions.isEmpty ? (user?.medicalConditions ?? "") : healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
+        self.medications = healthKitManager.medications.isEmpty ? (user?.medications ?? "") : healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
     }
+    
+    mutating func updatePhoneNumber(_ newPhoneNumber: String) {
+         user.phone = newPhoneNumber
+     }
 }

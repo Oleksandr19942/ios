@@ -26,7 +26,7 @@ struct UserProfile: View {
     @State private var phoneNumber: String = ""
     @State private var temporaryWeight: String = ""
     
-    @State private var typeToEdit = AppleHealthType.conditions
+    @State private var typeToEdit: AppleHealthType? = nil
     @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
     
@@ -235,13 +235,20 @@ struct UserProfile: View {
             LoginView()
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthTypePage) {
-            AppleHealthTypePage(
-                user: user,
-                type: typeToEdit,
-                onEditFinished: { value in
-                    print(value)
-                }
-            )
+            if let type = typeToEdit {
+                AppleHealthDetailsView(
+                    user: user,
+                    type: type,
+                    onEditFinished: { value in
+                        print("Edited \(type.rawValue) value: \(value)")
+                    }
+                )
+            }
+        }
+        .onChange(of: typeToEdit) { newValue in
+            if newValue == nil {
+                navigateToAppleHealthTypePage = false
+            }
         }
         .fullScreenCover(isPresented: $navigateToEditName) {
             EditNameView(user: user)

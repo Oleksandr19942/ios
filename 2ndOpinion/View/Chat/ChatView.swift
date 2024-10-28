@@ -20,11 +20,9 @@ struct ChatView: View {
     @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State private var forceUpdate = false
-    
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
     
-    //TODO: fix it to query properly
     @State private var messageText: String = ""
     @State private var messages: [ChatMessageModelData] = []
     
@@ -34,8 +32,11 @@ struct ChatView: View {
     @State private var isLoading = false
     
     @State private var searchText = ""
+    @State private var isSearching = false
+    @State private var focuseField = false
+    @State private var selectedResultIndex: Int?
     
-    @FocusState private var focuseField: Bool
+    @FocusState private var focuseField1: Bool
     
     private func setViewModel() {
         guard let user = users.first else { return }
@@ -55,63 +56,55 @@ struct ChatView: View {
             showMenu: $showMenu
         ) { safeArea in
             NavigationStack {
-                ChatInterface()
-                    .onAppear() {
-                        getSavedLocalMessages()
-                        setViewModel()
-                    }
-                    .onChange(of: healthKitManager.isDataFetched) {
-                        guard let user = users.first else { return }
-                        
-                        let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
-                            result + sample.numberOfAlcoholicBeverages
+                ZStack {
+                    VStack {
+                        if isSearching {
+                            SearchBarView(searchText: $searchText, isSearching: $isSearching)
+                            Spacer()
+                        } else {
+                            NavigationBarView(isSearching: $isSearching,
+                                              searchText: $searchText,
+                                              showMenu: $showMenu,
+                                              focuseField: $focuseField,
+                                              title: "Dr. AI")
+                            Spacer()
                         }
-                        let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
-                            result + sample.stepCount
-                        }
-                        let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
-                        let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
-                        let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
-                        
-                        let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
-                        let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
-                        
-                        user.update(
-                            alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
-                            activity: user.activity == "" ? activityType.rawValue : user.activity,
-                            height: user.height == "" ? String(healthKitManager.height) : user.height,
-                            weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
-                            medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
-                            medications: user.medications == "" ? medications : user.medications,
-                            allergies: user.allergies == "" ? allergies : user.allergies
-                        )
-                    }
-                    .foregroundColor(.black)
-                    .navigationTitle("Dr. AI")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbarBackground(Color.white, for: .navigationBar)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button(action: {
-                                focuseField = false
-                                showMenu.toggle()
-                            }, label: {
-                                Image("menu")
-                            })
-                        }
-                        ToolbarItemGroup(placement: .topBarTrailing) {
-                            Spacer().frame(width: 8)
-                            Button {
-                       
-                            } label: {
-                                Image(.search)
+                        ChatInterface()
+                            .onAppear() {
+                                getSavedLocalMessages()
+                                setViewModel()
                             }
-                        }
+                            .onChange(of: healthKitManager.isDataFetched) {
+                                guard let user = users.first else { return }
+                                
+                                let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
+                                    result + sample.numberOfAlcoholicBeverages
+                                }
+                                let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
+                                    result + sample.stepCount
+                                }
+                                let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
+                                let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
+                                let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
+                                
+                                let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
+                                let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
+                                
+                                user.update(
+                                    alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
+                                    activity: user.activity == "" ? activityType.rawValue : user.activity,
+                                    height: user.height == "" ? String(healthKitManager.height) : user.height,
+                                    weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
+                                    medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
+                                    medications: user.medications == "" ? medications : user.medications,
+                                    allergies: user.allergies == "" ? allergies : user.allergies
+                                )
+                            }
                     }
+                }
             }
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
-            .padding(.top, viewModel.isPlaying ? 73 : 0)
-        } menuView: { safeArea in
+        }
+        menuView: { safeArea in
             if let user = self.users.first {
                 SideBarProfile(user: user, closeMenu: { navigationTo in
                     showMenu = false
@@ -167,149 +160,192 @@ struct ChatView: View {
     
     @ViewBuilder
     func ChatInterface() -> some View {
-        VStack {
-            ScrollViewReader { scrollViewProxy in
-                ScrollView {
-                    VStack {
-                        ForEach(searchResults, id: \.self) { message in
-                            HStack {
-                                if message.isUser {
-                                    Spacer()
-                                    VStack(alignment: .trailing) {
-                                        HighlightedText(message: message.text, searchText: searchText)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(Color(hex: "EBF5FF"))
-                                            .cornerRadius(16)
-                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                            .contextMenu {
-                                                MessageContextMenu(
-                                                    onCopy: {
-                                                        UIPasteboard.general.setValue(
-                                                            message.text,
-                                                            forPasteboardType: UTType.plainText.identifier
-                                                        )
-                                                    },
-                                                    onSave: {
-                                                        message.isBookmarked.toggle()
-                                                    },
-                                                    onLike: {
-                                                        withAnimation(.linear(duration: 0.5)) {
-                                                            message.likeStatus = message.likeStatus == .like ? nil : .like
-                                                        }
-                                                    },
-                                                    onDislike: {
-                                                        withAnimation(.linear(duration: 0.5)) {
-                                                            message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        MessageStatusBar(message: message)
-                                    }
-                                    .padding(.leading, 60)
-                                    .padding(.top, 8)
-                                } else {
-                                    HStack(alignment: .top) {
+        ZStack(alignment: .bottomTrailing) {
+            VStack {
+                ScrollViewReader { scrollViewProxy in
+                    ScrollView {
+                        VStack {
+                            ForEach(messages, id: \.self) { message in
+                                HStack {
+                                    if message.isUser {
+                                        Spacer()
                                         VStack(alignment: .trailing) {
-                                            if messages.last == message && isLoading {
-                                                ProgressView()
-                                            }
                                             HighlightedText(message: message.text, searchText: searchText)
-                                                .padding(.vertical, 2)
                                                 .padding(.horizontal, 12)
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                                .padding(.vertical, 8)
+                                                .background(Color(hex: "EBF5FF"))
+                                                .cornerRadius(16)
                                                 .contextMenu {
-                                                    MessageContextMenu(
-                                                        onCopy: {
-                                                            UIPasteboard.general.setValue(
-                                                                message.text,
-                                                                forPasteboardType: UTType.plainText.identifier
-                                                            )
-                                                        },
-                                                        onSave: {
-                                                            withAnimation(.easeInOut(duration: 0.3)) {
-                                                                message.isBookmarked.toggle()
-                                                            }
-                                                        },
-                                                        onLike: {
-                                                            withAnimation(.easeInOut(duration: 0.3)) {
-                                                                message.likeStatus = message.likeStatus == .like ? nil : .like
-                                                            }
-                                                        },
-                                                        onDislike: {
-                                                            withAnimation(.easeInOut(duration: 0.3)) {
-                                                                message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
-                                                            }
-                                                        }
-                                                    )
+                                                    contextMenuOptions(message: message)
                                                 }
                                             MessageStatusBar(message: message)
-                                            
                                         }
-                                        .frame(minWidth: 50, minHeight: 50)
+                                        .padding(.leading, 60)
+                                        .padding(.top, 8)
+                                    } else {
+                                        HStack(alignment: .top) {
+                                            VStack(alignment: .leading) {
+                                                if messages.last == message && isLoading {
+                                                    ProgressView()
+                                                }
+                                                HighlightedText(message: message.text, searchText: searchText)
+                                                    .padding(.vertical, 2)
+                                                    .padding(.horizontal, 12)
+                                                    .background(Color(.systemGray6))
+                                                    .cornerRadius(16)
+                                                    .contextMenu {
+                                                        contextMenuOptions(message: message)
+                                                    }
+                                                MessageStatusBar(message: message)
+                                            }
+                                            .frame(minWidth: 50, minHeight: 50)
+                                        }
+                                        .padding(.top, 8)
                                     }
-                                    .padding(.top, 8)
                                 }
+                                .id(message.id)
                             }
-                            .id(message.id) //Important for scroll
                         }
+                        .padding(.horizontal, 16)
                     }
-                    .padding(.horizontal, 16)
-                }
-                .defaultScrollAnchor(.bottom)
-                .onTapGesture {
-                    self.hideKeyboard()
-                }
-                .onChange(of: messages.count) {
-                    scrollToBottom(scrollViewProxy)
-                }
-                .onChange(of: isLoading) {
-                    if !isLoading {
+                    .defaultScrollAnchor(.bottom)
+                    .onTapGesture {
+                        self.hideKeyboard()
+                    }
+                    .onChange(of: searchText) { _ in
+                        scrollToFirstMatch(scrollViewProxy)
+                    }
+                    .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
                     }
-                    print("isLoading: \(isLoading)")
-                }
-                .onChange(of: forceUpdate) {
-                    scrollToBottom(scrollViewProxy)
-                }
-                .onChange(of: viewModel.newMessage) {
-                    guard let newMessage = viewModel.newMessage else { return }
-                    messages.append(newMessage)
-                    scrollToBottom(scrollViewProxy)
-                    print("HASLO: \(newMessage)")
-                }
-            }
-            
-            HStack {
-                TextField("Message", text: $messageText, axis: .vertical)
-                    .textFieldStyle(PlainTextFieldStyle())
-                    .padding(.horizontal)
-                    .frame(minHeight: 40)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color(.grey242), lineWidth: 1)
-                    )
-                    .lineLimit(1...10)
-                    .focused($focuseField, equals: true)
-                    .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now()) {
-                            self.focuseField = true
+                    .onChange(of: isLoading) {
+                        if !isLoading {
+                            scrollToBottom(scrollViewProxy)
                         }
                     }
-                // Conditionally show the button if messageText is not empty
-                if !messageText.isEmpty {
-                    Button {
-                        getDoctorsOpinion()
-                    } label: {
-                        Image("send")
+                    .onChange(of: forceUpdate) {
+                        scrollToBottom(scrollViewProxy)
                     }
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
+                    .onChange(of: viewModel.newMessage) {
+                        guard let newMessage = viewModel.newMessage else { return }
+                        messages.append(newMessage)
+                        scrollToBottom(scrollViewProxy)
+                    }
+                    .onChange(of: selectedResultIndex) { index in
+                        if let index = index {
+                            let result = searchResults[index]
+                            scrollViewProxy.scrollTo(result.id, anchor: .top)
+                        }
+                    }
+                    
+                    if let selectedIndex = selectedResultIndex {
+                        Text("Обрано результат \(selectedIndex + 1) з \(searchResults.count)")
+                            .font(.subheadline)
+                            .padding(.bottom)
+                    }
+                }
+                
+                HStack {
+                    TextField("Message", text: $messageText, axis: .vertical)
+                        .textFieldStyle(PlainTextFieldStyle())
+                        .padding(.horizontal)
+                        .frame(minHeight: 40)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color(.grey242), lineWidth: 1)
+                        )
+                        .lineLimit(1...10)
+                        .focused($focuseField1, equals: true)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now()) {
+                                self.focuseField = true
+                            }
+                        }
+                    
+                    if !messageText.isEmpty {
+                        Button {
+                            getDoctorsOpinion()
+                        } label: {
+                            Image("send")
+                        }
+                        .transition(.opacity)
+                        .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
+                    }
+                }
+                .padding(.bottom, 16)
+                .padding(.horizontal, 20)
+            }
+            VStack(spacing: 8) {
+                Button(action: {
+                    if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                        selectedResultIndex = currentIndex - 1
+                    } else if selectedResultIndex == nil {
+                        selectedResultIndex = 0
+                    }
+                }) {
+                    Image(.scrollTop)
+                        .frame(width: 44, height: 44)
+                        .background(Color.white.opacity(0.8))
+                        .clipShape(Circle())
+                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+                }
+                
+                Button(action: {
+                    if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
+                        selectedResultIndex = currentIndex + 1
+                    } else if selectedResultIndex == nil {
+                        selectedResultIndex = 0
+                    }
+                }) {
+                    Image(.scrollBotton)
+                        .frame(width: 44, height: 44)
+                        .background(Color.white.opacity(0.8))
+                        .clipShape(Circle())
+                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
                 }
             }
-            .padding(.bottom, 16)
-            .padding(.horizontal, 20)
+            .padding(.trailing, 16)
+            .padding(.bottom, 80)
+        }
+    }
+    
+    private func contextMenuOptions(message: ChatMessageModelData) -> some View {
+        Group {
+            Button(action: {
+                UIPasteboard.general.setValue(
+                    message.text,
+                    forPasteboardType: UTType.plainText.identifier
+                )
+            }) {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    message.isBookmarked.toggle()
+                }
+            }) {
+                Label("Bookmark", systemImage: message.isBookmarked ? "bookmark.fill" : "bookmark")
+            }
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    message.likeStatus = message.likeStatus == .like ? nil : .like
+                }
+            }) {
+                Label("Like", systemImage: "hand.thumbsup")
+            }
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
+                }
+            }) {
+                Label("Dislike", systemImage: "hand.thumbsdown")
+            }
+        }
+    }
+    
+    private func scrollToFirstMatch(_ scrollViewProxy: ScrollViewProxy) {
+        if let firstMatch = messages.first(where: { $0.text.localizedCaseInsensitiveContains(searchText) }) {
+            scrollViewProxy.scrollTo(firstMatch.id, anchor: .top)
         }
     }
     

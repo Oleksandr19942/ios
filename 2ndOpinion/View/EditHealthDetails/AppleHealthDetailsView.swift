@@ -1,19 +1,13 @@
 //
-//  AppleHelthTypePage.swift
+//  AppleHealthDetailsView.swift
 //  2ndOpinion
 //
-//  Created by Nikandr on 06.09.2024.
+//  Created by MacBook Pro 13 on 26.10.2024.
 //
 
 import SwiftUI
 
-enum AppleHealthType: String {
-    case conditions = "Conditions"
-    case medications = "Medications"
-    case allergies = "Allergies"
-}
-
-struct AppleHealthTypePage: View {
+struct AppleHealthDetailsView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
     
@@ -21,15 +15,16 @@ struct AppleHealthTypePage: View {
     @State private var description = ""
     
     var user: UserModelData?
-    var type = AppleHealthType.conditions
+    var type: AppleHealthType
     var onEditFinished: (String) -> Void
 
     var body: some View {
         NavigationView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading) {
                 Text(type.rawValue)
                     .font(.title2)
                     .fontWeight(.bold)
+                    .padding(.top, 16)
                 
                 Text("Information about your \(description) will help Dr. AI provide better recommendations")
                     .font(.body)
@@ -44,9 +39,10 @@ struct AppleHealthTypePage: View {
                         RoundedRectangle(cornerRadius: 10)
                             .stroke(lineWidth: 0)
                     )
+                    .padding(.top, 16)
                 Spacer()
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 24)
             .background(Color("grey242"))
             .navigationTitle("Edit \(type.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
@@ -74,27 +70,36 @@ struct AppleHealthTypePage: View {
                 }
             }
             .onAppear {
-                switch type {
-                case .conditions:
-                    description = "health condition"
-                    value = user?.medicalConditions ?? ""
-                case .medications:
-                    description = "medications"
-                    value = user?.medications ?? ""
-                case .allergies:
-                    description = "allergies"
-                    value = user?.allergies ?? ""
-                }
+                updateFields()
+            }
+            .onChange(of: type) { _ in
+                updateFields()
             }
         }
     }
     
+    private func updateFields() {
+        guard let user = user else { return }
+        switch type {
+        case .conditions:
+            description = "health condition"
+            value = user.medicalConditions ?? ""
+        case .medications:
+            description = "medications"
+            value = user.medications ?? ""
+        case .allergies:
+            description = "allergies"
+            value = user.allergies ?? ""
+        }
+    }
+
     private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)
             try viewContext.save()
         } catch {
-            fatalError("Faild to logout: \(error)")
+            fatalError("Failed to save user: \(error)")
         }
     }
 }
+

@@ -64,7 +64,6 @@
 		9629F6D42C516B5E006B270F /* SiriWaveView in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D32C516B5E006B270F /* SiriWaveView */; };
 		9629F6D72C516BA8006B270F /* XCAOpenAIClient in Frameworks */ = {isa = PBXBuildFile; productRef = 9629F6D62C516BA8006B270F /* XCAOpenAIClient */; };
 		9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D82C52745A006B270F /* MessageHelper.swift */; };
-		962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */; };
 		962AD5C42C8F2E010067D352 /* EditNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C32C8F2E010067D352 /* EditNameView.swift */; };
 		964223ED2C931D130016482E /* Converters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964223EC2C931D130016482E /* Converters.swift */; };
 		9644F5912C61178A00EA5CC5 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5902C61178A00EA5CC5 /* CallView.swift */; };
@@ -103,6 +102,10 @@
 		B08307252CC3D3E0007DC7C3 /* HeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */; };
 		B08307272CC3D3FD007DC7C3 /* WeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */; };
 		B0A2BE972CC3E43B004882FC /* UserHealthData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A2BE962CC3E439004882FC /* UserHealthData.swift */; };
+		B0AF561B2CCD6B1E00B2C57B /* NavigationBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AF561A2CCD6B1D00B2C57B /* NavigationBarView.swift */; };
+		B0AF561D2CCD7C5800B2C57B /* SearchBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */; };
+		B0CC1BBE2CCD155F00D076D0 /* AppleHealthDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */; };
+		B0CC1BC02CCD15A800D076D0 /* AppleHealthType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -153,7 +156,6 @@
 		9629F6CE2C516946006B270F /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
 		9629F6D02C5169A2006B270F /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
 		9629F6D82C52745A006B270F /* MessageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageHelper.swift; sourceTree = "<group>"; };
-		962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthTypePage.swift; sourceTree = "<group>"; };
 		962AD5C32C8F2E010067D352 /* EditNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditNameView.swift; sourceTree = "<group>"; };
 		964223EC2C931D130016482E /* Converters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Converters.swift; sourceTree = "<group>"; };
 		9644F5902C61178A00EA5CC5 /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
@@ -192,6 +194,10 @@
 		B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeightPickerView.swift; sourceTree = "<group>"; };
 		B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightPickerView.swift; sourceTree = "<group>"; };
 		B0A2BE962CC3E439004882FC /* UserHealthData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserHealthData.swift; sourceTree = "<group>"; };
+		B0AF561A2CCD6B1D00B2C57B /* NavigationBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationBarView.swift; sourceTree = "<group>"; };
+		B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchBarView.swift; sourceTree = "<group>"; };
+		B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthDetailsView.swift; sourceTree = "<group>"; };
+		B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthType.swift; sourceTree = "<group>"; };
 		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -249,6 +255,7 @@
 		8F85E0462CADE1FE00D998D1 /* Chat */ = {
 			isa = PBXGroup;
 			children = (
+				B0AF56192CCD6B1600B2C57B /* SubView */,
 				8FBA86712C0B9BD2009A1D0B /* ChatView.swift */,
 				960393E62C4A9E66009E87E3 /* MessageContextMenu.swift */,
 			);
@@ -376,13 +383,13 @@
 				8FBA86782C0BCD2D009A1D0B /* SidebarMenu */,
 				8F85E0462CADE1FE00D998D1 /* Chat */,
 				8F85E0472CADF76C00D998D1 /* UserProfile */,
+				B0CC1BBC2CCD152600D076D0 /* EditHealthDetails */,
 				8FBA86802C10D688009A1D0B /* TermsConditionView.swift */,
 				96CF77702C36B831003AA22E /* SyncAppleHealthView.swift */,
 				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
 				8FFEAF712CA6EEFD00278300 /* SavedMessages */,
 				9629F6CB2C513024006B270F /* CallPage.swift */,
 				9644F5902C61178A00EA5CC5 /* CallView.swift */,
-				962AD5C12C8B250B0067D352 /* AppleHealthTypePage.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -571,12 +578,30 @@
 			path = HealthData;
 			sourceTree = "<group>";
 		};
+		B0AF56192CCD6B1600B2C57B /* SubView */ = {
+			isa = PBXGroup;
+			children = (
+				B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */,
+				B0AF561A2CCD6B1D00B2C57B /* NavigationBarView.swift */,
+			);
+			path = SubView;
+			sourceTree = "<group>";
+		};
 		B0B9289F2CC44B6800CD9A65 /* AccountProfile */ = {
 			isa = PBXGroup;
 			children = (
 				96673B732C9B248300AF6F34 /* AccountProfileView.swift */,
 			);
 			path = AccountProfile;
+			sourceTree = "<group>";
+		};
+		B0CC1BBC2CCD152600D076D0 /* EditHealthDetails */ = {
+			isa = PBXGroup;
+			children = (
+				B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */,
+				B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */,
+			);
+			path = EditHealthDetails;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -699,8 +724,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
+				B0CC1BC02CCD15A800D076D0 /* AppleHealthType.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
 				96F31AF22C3C35BD005512BB /* UserProfileView.swift in Sources */,
+				B0AF561B2CCD6B1E00B2C57B /* NavigationBarView.swift in Sources */,
 				B04063B12CBEC8270034DE2C /* SupportSectionView.swift in Sources */,
 				8FBA868A2C1CAF83009A1D0B /* ChatModelData.swift in Sources */,
 				9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */,
@@ -715,6 +742,7 @@
 				9629F6CA2C50013C006B270F /* Extensions.swift in Sources */,
 				96673B742C9B248300AF6F34 /* AccountProfileView.swift in Sources */,
 				8FBA86882C189F66009A1D0B /* AppleHealthModelData.swift in Sources */,
+				B0AF561D2CCD7C5800B2C57B /* SearchBarView.swift in Sources */,
 				8FBA86772C0B9F4A009A1D0B /* PreviewModelController.swift in Sources */,
 				8FBA866F2C0B5FB6009A1D0B /* UserModelData.swift in Sources */,
 				9678EF932C2C3C39007BC6EB /* HealthKitManager+Mobility.swift in Sources */,
@@ -748,6 +776,7 @@
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
 				9644F5992C650D7100EA5CC5 /* SceneDelegate.swift in Sources */,
 				96B444A92C6CC9CE00AD158F /* NotificationHandler.swift in Sources */,
+				B0CC1BBE2CCD155F00D076D0 /* AppleHealthDetailsView.swift in Sources */,
 				8F85E06F2CB7344000D998D1 /* UserViewModel.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
 				9629F6CC2C513025006B270F /* CallPage.swift in Sources */,
@@ -767,7 +796,6 @@
 				8F5CA5962CC9435F009D5E91 /* User.swift in Sources */,
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
-				962AD5C22C8B250C0067D352 /* AppleHealthTypePage.swift in Sources */,
 				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				B0A2BE972CC3E43B004882FC /* UserHealthData.swift in Sources */,

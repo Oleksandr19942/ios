@@ -41,7 +41,6 @@ struct NavigationBarView: View {
                         .padding()
                 }
             }
-            .padding(.horizontal)
             Text(title)
                 .font(.headline)
                 .foregroundColor(.black)

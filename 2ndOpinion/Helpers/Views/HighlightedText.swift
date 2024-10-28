@@ -13,14 +13,14 @@ struct HighlightedText: View {
     
     var body: some View {
         Text(highlightedText)
+            .cornerRadius(5)
     }
     
     private var highlightedText: AttributedString {
         var attributedString = AttributedString(message)
         
         if let range = attributedString.range(of: searchText, options: .caseInsensitive) {
-            attributedString[range].font = .system(size: 16, weight: .bold)
-            attributedString[range].foregroundColor = .yellow 
+            attributedString[range].backgroundColor = .yellow
         }
         
         return attributedString

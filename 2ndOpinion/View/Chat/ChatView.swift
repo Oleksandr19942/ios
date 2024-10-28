@@ -212,8 +212,14 @@ struct ChatView: View {
                     .onTapGesture {
                         self.hideKeyboard()
                     }
-                    .onChange(of: searchText) { _ in
+                    .onChange(of: searchText) { newValue in
+                        isSearching = !newValue.isEmpty
                         scrollToFirstMatch(scrollViewProxy)
+                        if newValue.isEmpty {
+                            selectedResultIndex = nil
+                        } else {
+                            selectedResultIndex = 0
+                        }
                     }
                     .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
@@ -237,75 +243,80 @@ struct ChatView: View {
                             scrollViewProxy.scrollTo(result.id, anchor: .top)
                         }
                     }
-                    
-                    if let selectedIndex = selectedResultIndex {
-                        Text("Обрано результат \(selectedIndex + 1) з \(searchResults.count)")
-                            .font(.subheadline)
-                            .padding(.bottom)
-                    }
                 }
-                
-                HStack {
-                    TextField("Message", text: $messageText, axis: .vertical)
-                        .textFieldStyle(PlainTextFieldStyle())
-                        .padding(.horizontal)
-                        .frame(minHeight: 40)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(Color(.grey242), lineWidth: 1)
-                        )
-                        .lineLimit(1...10)
-                        .focused($focuseField1, equals: true)
-                        .onAppear {
-                            DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                self.focuseField = true
+                VStack(spacing: 0) {
+                    if !searchText.isEmpty && !searchResults.isEmpty {
+                        HStack {
+                            Image(.countSearch)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 20, maxHeight: 20)
+                                .padding(.trailing, 8)
+                                .padding(.leading, 16)
+                            
+                            if let selectedIndex = selectedResultIndex {
+                                Text("\(selectedIndex + 1) of \(searchResults.count)")
+                                    .font(.subheadline)
                             }
+                            
+                            Spacer()
                         }
+                        .frame(maxWidth: .infinity, maxHeight: 44)
+                        .background(Color(hex: "E6E8E5"))
+                    }
                     
-                    if !messageText.isEmpty {
-                        Button {
-                            getDoctorsOpinion()
-                        } label: {
-                            Image("send")
+                    HStack {
+                        TextField("Message", text: $messageText, axis: .vertical)
+                            .textFieldStyle(PlainTextFieldStyle())
+                            .padding(.horizontal)
+                            .frame(minHeight: 40)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Color(.grey242), lineWidth: 1)
+                            )
+                            .lineLimit(1...10)
+                            .focused($focuseField1, equals: true)
+                            .onAppear {
+                                DispatchQueue.main.asyncAfter(deadline: .now()) {
+                                    self.focuseField = true
+                                }
+                            }
+                        
+                        if !messageText.isEmpty {
+                            Button {
+                                getDoctorsOpinion()
+                            } label: {
+                                Image("send")
+                            }
+                            .transition(.opacity)
+                            .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                         }
-                        .transition(.opacity)
-                        .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                     }
-                }
-                .padding(.bottom, 16)
-                .padding(.horizontal, 20)
-            }
-            VStack(spacing: 8) {
-                Button(action: {
-                    if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                        selectedResultIndex = currentIndex - 1
-                    } else if selectedResultIndex == nil {
-                        selectedResultIndex = 0
-                    }
-                }) {
-                    Image(.scrollTop)
-                        .frame(width: 44, height: 44)
-                        .background(Color.white.opacity(0.8))
-                        .clipShape(Circle())
-                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+                    .padding(.bottom, 16)
+                    .padding(.horizontal, 20)
                 }
                 
-                Button(action: {
-                    if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                        selectedResultIndex = currentIndex + 1
-                    } else if selectedResultIndex == nil {
-                        selectedResultIndex = 0
-                    }
-                }) {
-                    Image(.scrollBotton)
-                        .frame(width: 44, height: 44)
-                        .background(Color.white.opacity(0.8))
-                        .clipShape(Circle())
-                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
-                }
             }
-            .padding(.trailing, 16)
-            .padding(.bottom, 80)
+            if !searchText.isEmpty && !searchResults.isEmpty {
+                SearchNavigationView(
+                    selectedResultIndex: $selectedResultIndex,
+                    searchResultsCount: searchResults.count,
+                    onPrevious: {
+                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                            selectedResultIndex = currentIndex - 1
+                        } else if selectedResultIndex == nil {
+                            selectedResultIndex = 0
+                        }
+                    },
+                    onNext: {
+                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
+                            selectedResultIndex = currentIndex + 1
+                        } else if selectedResultIndex == nil {
+                            selectedResultIndex = 0
+                        }
+                    }
+                )
+            }
         }
     }
     

@@ -17,7 +17,6 @@ struct SideBarProfile: View {
     
     var user: UserModelData
     var closeMenu: (NavigationTo) -> Void
-    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
     
@@ -71,19 +70,19 @@ struct SideBarProfile: View {
                             .foregroundColor(.gray)
                     }
                     
-//                    Spacer().frame(height: 16)
-//                    
-//                    Button(action: {
-//                        print("Clicked")
-//                        showUserSelector.toggle()
-//                    }) {
-//                        Text("Switch Account")
-//                            .font(.subheadline)
-//                            .foregroundColor(.blue)
-//                    }
-//                    .sheet(isPresented: $showUserSelector) {
-//                        SwitchProfileActionSheetContent()
-//                    }
+                    Spacer().frame(height: 16)
+                    
+                    Button(action: {
+                        print("Clicked")
+                        showUserSelector.toggle()
+                    }) {
+                        Text("Switch Account")
+                            .font(.subheadline)
+                            .foregroundColor(.blue)
+                    }
+                    .sheet(isPresented: $showUserSelector) {
+                        SwitchProfileActionSheetContent()
+                    }
                 }
             }
             .padding()

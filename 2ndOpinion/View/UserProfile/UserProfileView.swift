@@ -15,7 +15,6 @@ struct UserProfile: View {
     var user: UserModelData?
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -230,7 +229,6 @@ struct UserProfile: View {
                 .foregroundColor(.blue)
             })
         }
-        .padding(.top, viewModel.isPlaying ? 29 : 0)
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
         }

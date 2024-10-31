@@ -17,7 +17,6 @@ struct ChatView: View {
     @Query private var historyMessages: [ChatMessageModelData]
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    @ObservedObject var viewModel = SecondOpinionApp().viewModel
     
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
@@ -37,15 +36,6 @@ struct ChatView: View {
     @State private var selectedResultIndex: Int?
     
     @FocusState private var focuseField1: Bool
-    
-    private func setViewModel() {
-        guard let user = users.first else { return }
-        viewModel.user = user
-        viewModel.historyMessages = historyMessages
-        viewModel.onSaveMessage = { (text, isUser) in
-            MessageHelper(user: user, modelContext: viewContext).saveMessage(text, isUser: isUser)
-        }
-    }
     
     var body: some View {
         AnimatedSideBar(
@@ -72,7 +62,6 @@ struct ChatView: View {
                         ChatInterface()
                             .onAppear() {
                                 getSavedLocalMessages()
-                                setViewModel()
                             }
                             .onChange(of: healthKitManager.isDataFetched) {
                                 guard let user = users.first else { return }
@@ -230,11 +219,6 @@ struct ChatView: View {
                         }
                     }
                     .onChange(of: forceUpdate) {
-                        scrollToBottom(scrollViewProxy)
-                    }
-                    .onChange(of: viewModel.newMessage) {
-                        guard let newMessage = viewModel.newMessage else { return }
-                        messages.append(newMessage)
                         scrollToBottom(scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in

@@ -13,7 +13,6 @@ struct ContentView: View {
     @Query private var users: [UserModelData]
     
     @EnvironmentObject var sceneDelegate: SceneDelegate
-    @EnvironmentObject var notificationHandler:  DYNotificationHandler
     
     @State private var isUserProfileComplete: Bool = false
     
@@ -21,10 +20,6 @@ struct ContentView: View {
         Group {
             if isUserProfileComplete {
                 ChatView()
-                    .onAppear {
-                        guard sceneDelegate.notificationHandler == nil else { return }
-                        sceneDelegate.notificationHandler = notificationHandler
-                    }
             } else {
                 LoginView()
             }

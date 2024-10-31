@@ -11,10 +11,8 @@ import SwiftData
 @main
 struct SecondOpinionApp: App {
     
-    @StateObject var notificationHandler = DYNotificationHandler()
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
     
-    var viewModel = ViewModel.shared
     var appleHealth = HealthKitManager.shared
     
     init() {
@@ -39,7 +37,7 @@ struct SecondOpinionApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView().environmentObject(notificationHandler)
+            ContentView()
         }
         .modelContainer(sharedModelContainer)
     }

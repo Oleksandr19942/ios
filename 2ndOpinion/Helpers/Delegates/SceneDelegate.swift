@@ -10,12 +10,6 @@ import SwiftUI
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate, ObservableObject {
     
-    var notificationHandler: DYNotificationHandler? {
-        didSet {
-            setupNotificationWindow()
-        }
-    }
-    
     var notificationWindow: UIWindow?
     weak var windowScene: UIWindowScene?
     
@@ -25,20 +19,5 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, ObservableObject {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         windowScene = scene as? UIWindowScene
-    }
-    
-    func setupNotificationWindow() {
-        guard let windowScene = windowScene, let notificationHandler = notificationHandler else {
-            
-            return
-        }
-        
-        let notificationViewController = UIHostingController(rootView: CallView().environmentObject(notificationHandler))
-        notificationViewController.view.backgroundColor = .clear
-        
-        let notificationWindow = PassThroughWindow(windowScene: windowScene)
-        notificationWindow.rootViewController = notificationViewController
-        notificationWindow.isHidden = false
-        self.notificationWindow = notificationWindow
     }
 }

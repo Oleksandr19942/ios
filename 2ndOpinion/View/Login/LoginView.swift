@@ -150,7 +150,8 @@ struct LoginView: View {
                 if let user = user {
                     viewContext.insert(user)
                     Task {
-                        await userViewModel.createUser(user: user)
+//                        await userViewModel.createUser(user: user)
+                        await userViewModel.profile()
                         navigateToAccountInformation = true
                     }
                     print("Login with Google")

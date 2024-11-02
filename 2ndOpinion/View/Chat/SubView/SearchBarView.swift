@@ -35,13 +35,12 @@ struct SearchBarView: View {
                         }
                     }
                 }
-                .frame(height: 35)
+                .frame(height: 40)
                 .background(Color.clear)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("grey242"), lineWidth: 1)
                 )
-                
                 Button(action: {
                     isSearching = false
                     searchText = ""

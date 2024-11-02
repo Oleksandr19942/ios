@@ -56,7 +56,7 @@ struct ChatView: View {
                                               searchText: $searchText,
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
-                                              title: "Dr. AI")
+                                              title: "Doctor AI")
                             Spacer()
                         }
                         ChatInterface()
@@ -249,35 +249,37 @@ struct ChatView: View {
                         .background(Color(hex: "E6E8E5"))
                     }
                     
-                    HStack {
-                        TextField("Message", text: $messageText, axis: .vertical)
-                            .textFieldStyle(PlainTextFieldStyle())
-                            .padding(.horizontal)
-                            .frame(minHeight: 40)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color(.grey242), lineWidth: 1)
-                            )
-                            .lineLimit(1...10)
-                            .focused($focuseField1, equals: true)
-                            .onAppear {
-                                DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                    self.focuseField = true
+                    if searchText.isEmpty || searchResults.isEmpty {
+                        HStack {
+                            TextField("Message", text: $messageText, axis: .vertical)
+                                .textFieldStyle(PlainTextFieldStyle())
+                                .padding(.horizontal)
+                                .frame(minHeight: 40)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(Color(.grey242), lineWidth: 1)
+                                )
+                                .lineLimit(1...10)
+                                .focused($focuseField1, equals: true)
+                                .onAppear {
+                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
+                                        self.focuseField = true
+                                    }
                                 }
+                            
+                            if !messageText.isEmpty {
+                                Button {
+                                    getDoctorsOpinion()
+                                } label: {
+                                    Image("send")
+                                }
+                                .transition(.opacity)
+                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                             }
-                        
-                        if !messageText.isEmpty {
-                            Button {
-                                getDoctorsOpinion()
-                            } label: {
-                                Image("send")
-                            }
-                            .transition(.opacity)
-                            .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                         }
+                        .padding(.bottom, 16)
+                        .padding(.horizontal, 20)
                     }
-                    .padding(.bottom, 16)
-                    .padding(.horizontal, 20)
                 }
                 
             }

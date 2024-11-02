@@ -94,7 +94,7 @@ struct AccountProfileView: View {
             
             Button(action: {
                 Task {
-                    await userViewModel.updateUser(user: user)
+                    await userViewModel.updateUser(userData: user)
                     if isHealthDataAuthorized {
                         navigateToChat = true
                     } else {

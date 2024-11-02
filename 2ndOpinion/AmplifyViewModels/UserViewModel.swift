@@ -15,6 +15,35 @@ class UserViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
+    func profile() async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.query(request: .list(User.self))
+            switch result {
+            case .success(let users):
+                if let user = users.first {
+                    print("User fetched successfully: \(user)")
+                    self.user = user
+                } else {
+                    print("User not found.")
+                    self.errorMessage = "User not found."
+                }
+            case .failure(let error):
+                print("Failed to fetch user: \(error)")
+                self.errorMessage = "Failed to fetch user: \(error)"
+            }
+        } catch let error as APIError {
+            print("Failed to fetch user: \(error)")
+            self.errorMessage = "Failed to fetch user: \(error)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+    }
+    
+    //TODO: don't use it as for now
     func createUser(user: UserModelData) async {
         let user = User(
             firstName: user.firstName,

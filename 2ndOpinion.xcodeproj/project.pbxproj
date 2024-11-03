@@ -350,7 +350,6 @@
 				8F85E0462CADE1FE00D998D1 /* Chat */,
 				8F85E0472CADF76C00D998D1 /* UserProfile */,
 				B0CC1BBC2CCD152600D076D0 /* EditHealthDetails */,
-				8FBA86802C10D688009A1D0B /* TermsConditionView.swift */,
 				96CF77702C36B831003AA22E /* SyncAppleHealthView.swift */,
 				96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */,
 				8FFEAF712CA6EEFD00278300 /* SavedMessages */,
@@ -379,6 +378,7 @@
 			isa = PBXGroup;
 			children = (
 				8FBA867C2C10D659009A1D0B /* LoginView.swift */,
+				8FBA86802C10D688009A1D0B /* TermsConditionView.swift */,
 			);
 			path = Login;
 			sourceTree = "<group>";

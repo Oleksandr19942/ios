@@ -109,7 +109,7 @@ class UserViewModel: ObservableObject {
     }
     
     //TODO: change UserModelData => User (e.g. SwiftData to Amplify models)
-    func updateUser(userData: UserModelData) async {
+    func updateUser(userData: User) async {
         guard let existingUser = self.user else { return }
         
         var updatedUser = existingUser

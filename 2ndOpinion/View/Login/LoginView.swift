@@ -112,7 +112,7 @@ struct LoginView: View {
                 
                 Text("|")
                     .font(.system(size: 16))
-                    .foregroundColor(.gray)
+                    .foregroundColor(.black)
                     .frame(height: 24)
                 
                 Button(action: {

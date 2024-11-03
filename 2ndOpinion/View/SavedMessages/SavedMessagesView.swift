@@ -86,18 +86,40 @@ struct SavedMessagesView: View {
     func ChatInterface() -> some View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
-                ScrollView {
-                    VStack (){
-                        ForEach(searchResults, id: \.self) { message in
-                            HStack {
-                                if message.isUser {
-                                    Spacer()
-                                    VStack(alignment: .trailing) {
+                ScrollViewReader { scrollViewProxy in
+                    ScrollView {
+                        VStack {
+                            ForEach(messages, id: \.self) { message in
+                                HStack {
+                                    if message.isUser {
+                                        Spacer()
+                                        VStack(alignment: .trailing) {
+                                            HighlightedText(message: message.text, searchText: searchText)
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 8)
+                                                .background(Color(hex: "EBF5FF"))
+                                                .cornerRadius(16)
+                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                                .contextMenu {
+                                                    SavedMessagesContextMenu(
+                                                        onCopy: {
+                                                            UIPasteboard.general.setValue(
+                                                                message.text,
+                                                                forPasteboardType: UTType.plainText.identifier
+                                                            )
+                                                        },
+                                                        onRemove: {
+                                                            removeSavedMessage(message)
+                                                        }
+                                                    )
+                                                }
+                                        }
+                                        .padding(.leading, 60)
+                                        .padding(.top, 8)
+                                    } else {
                                         HighlightedText(message: message.text, searchText: searchText)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(Color(hex: "EBF5FF"))
-                                            .cornerRadius(16)
+                                            .padding()
+                                            .padding(.vertical, 2)
                                             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                             .contextMenu {
                                                 SavedMessagesContextMenu(
@@ -113,34 +135,35 @@ struct SavedMessagesView: View {
                                                 )
                                             }
                                     }
-                                    .padding(.leading, 60)
-                                    .padding(.top, 8)
-                                } else {
-                                    HighlightedText(message: message.text, searchText: searchText)
-                                        .padding()
-                                        .padding(.vertical, 2)
-                                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                        .contextMenu {
-                                            SavedMessagesContextMenu(
-                                                onCopy: {
-                                                    UIPasteboard.general.setValue(
-                                                        message.text,
-                                                        forPasteboardType: UTType.plainText.identifier
-                                                    )
-                                                },
-                                                onRemove: {
-                                                    removeSavedMessage(message)
-                                                }
-                                            )
-                                        }
-                                    Spacer()
                                 }
+                                .id(message.id)
                             }
                         }
+                        .padding(.horizontal, 16)
                     }
-                    .padding(.horizontal, 16)
+                    .defaultScrollAnchor(.bottom)
+                    .onTapGesture {
+                        self.hideKeyboard()
+                    }
+                    .onChange(of: searchText) { newValue in
+                        isSearching = !newValue.isEmpty
+                        scrollToFirstMatch(scrollViewProxy)
+                        if newValue.isEmpty {
+                            selectedResultIndex = nil
+                        } else {
+                            selectedResultIndex = 0
+                        }
+                    }
+                    .onChange(of: messages.count) {
+                        scrollToBottom(scrollViewProxy)
+                    }
+                    .onChange(of: selectedResultIndex) { index in
+                        if let index = index {
+                            let result = searchResults[index]
+                            scrollViewProxy.scrollTo(result.id, anchor: .top)
+                        }
+                    }
                 }
-                
                 VStack(spacing: 0) {
                     if !searchText.isEmpty && !searchResults.isEmpty {
                         HStack {
@@ -164,15 +187,15 @@ struct SavedMessagesView: View {
                     
                     if searchText.isEmpty || searchResults.isEmpty {
                         HStack {
-                            TextField("Message", text: $messageText)
+                            TextField("Message", text: $messageText, axis: .vertical)
                                 .textFieldStyle(PlainTextFieldStyle())
                                 .padding(.horizontal)
-                                .frame(height: 40)
+                                .frame(minHeight: 40)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color("grey242"), lineWidth: 1)
+                                        .stroke(Color(.grey242), lineWidth: 1)
                                 )
-                            // Conditionally show the button if messageText is not empty
+                            
                             if !messageText.isEmpty {
                                 Button {
                                     guard !messageText.isEmpty else { return }
@@ -181,19 +204,16 @@ struct SavedMessagesView: View {
                                 } label: {
                                     Image("send")
                                 }
-                                .transition(.opacity)  // Use opacity transition
-                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty) // Smooth animation
+                                .transition(.opacity)
+                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                             }
                         }
                         .padding(.bottom, 16)
                         .padding(.horizontal, 20)
                     }
                 }
+                
             }
-            .onTapGesture {
-                self.hideKeyboard()
-            }
-            
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
@@ -214,6 +234,22 @@ struct SavedMessagesView: View {
                     }
                 )
             }
+        }
+    }
+    
+    private func scrollToFirstMatch(_ scrollViewProxy: ScrollViewProxy) {
+        if let firstMatch = messages.first(where: { $0.text.localizedCaseInsensitiveContains(searchText) }) {
+            scrollViewProxy.scrollTo(firstMatch.id, anchor: .top)
+        }
+    }
+    
+    private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
+        guard !messages.isEmpty else { return }
+        withAnimation {
+            scrollViewProxy.scrollTo(
+                messages[messages.count - 1].id,
+                anchor: .bottom
+            )
         }
     }
     

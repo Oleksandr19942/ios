@@ -69,8 +69,8 @@ struct TermsConditionView: View {
                     Text("I have read and accept the ")
                         .foregroundStyle(Color("black51"))
                     + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
-                        .foregroundColor(.blue)
-                        .underline()
+                        .foregroundColor(Color(hex: "#098BFF"))
+          
                 }
                 HStack(alignment: .top) {
                     CheckboxView(isChecked: $agreedToHealthInfo)
@@ -78,8 +78,8 @@ struct TermsConditionView: View {
                         Text("I have read and agree to the ")
                             .foregroundStyle(Color("black51"))
                         + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
-                            .foregroundColor(.blue)
-                            .underline()
+                            .foregroundColor(Color(hex: "#098BFF"))
+                   
                     }
                 }
             }

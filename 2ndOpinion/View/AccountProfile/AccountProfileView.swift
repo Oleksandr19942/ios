@@ -21,9 +21,10 @@ struct AccountProfileView: View {
     @State private var actions = ["Male", "Female", "Prefer not to say"]
     
     @State private var name = ""
-    @State private var birthday: Date? 
+    @State private var birthday: Date?
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
+    @State private var showAlert = true
     
     var user: UserModelData
     
@@ -90,11 +91,12 @@ struct AccountProfileView: View {
                 name = user.getFullName()
                 birthday = user.birthday ?? Date.now
                 gender = user.gender ?? ""
+                showAlert = true
             }
             
             Button(action: {
                 Task {
-                    await userViewModel.updateUser(userData: user)
+//                    await userViewModel.updateUser(userData: user)
                     if isHealthDataAuthorized {
                         navigateToChat = true
                     } else {
@@ -123,6 +125,14 @@ struct AccountProfileView: View {
         .fullScreenCover(isPresented: $navigateToEditName) {
             EditNameView(user: user)
         }
+        .alert(isPresented: $showAlert) {
+            Alert(
+                title: Text("IMPORTANT"),
+                message: Text("A minimum allowed age is 16."),
+                dismissButton: .default(Text("OK"))
+            )
+        }
+
     }
     
     private func actionSheetButtons() -> [ActionSheet.Button] {

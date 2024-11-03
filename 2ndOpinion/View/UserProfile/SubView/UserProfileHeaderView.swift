@@ -47,6 +47,7 @@ struct UserProfileHeaderView: View {
         .background(Color("grey242"))
         .sheet(isPresented: $isShowingPhotoPicker) {
             PhotoPicker(selectedImage: $selectedImage)
+                .edgesIgnoringSafeArea(.all)
         }
         .onChange(of: selectedImage) { newImage in
             onAvatarChanged(newImage)

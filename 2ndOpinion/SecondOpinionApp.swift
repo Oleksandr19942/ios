@@ -12,7 +12,7 @@ import SwiftData
 struct SecondOpinionApp: App {
     
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
-    
+    @StateObject private var userViewModel = UserViewModel()
     var appleHealth = HealthKitManager.shared
     
     init() {
@@ -38,6 +38,7 @@ struct SecondOpinionApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(userViewModel)
         }
         .modelContainer(sharedModelContainer)
     }

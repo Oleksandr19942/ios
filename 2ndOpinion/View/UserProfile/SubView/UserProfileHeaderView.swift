@@ -10,7 +10,7 @@ import SwiftUI
 struct UserProfileHeaderView: View {
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
-    var user: UserModelData
+    var user: User
     var onAvatarChanged: (UIImage?) -> Void
     
     var body: some View {
@@ -32,7 +32,7 @@ struct UserProfileHeaderView: View {
             
             Spacer().frame(height: 8)
             
-            Text(user.getFullName())
+            Text(user.displayName ?? "")
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.black)

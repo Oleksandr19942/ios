@@ -10,7 +10,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var viewContext
-    @Query private var users: [UserModelData]
+    @EnvironmentObject var userViewModel: UserViewModel
     
     @EnvironmentObject var sceneDelegate: SceneDelegate
     
@@ -25,16 +25,20 @@ struct ContentView: View {
             }
         }
         .onAppear {
-            checkUserProfile()
+            Task {
+                await userViewModel.profile()
+                checkUserProfile()
+            }
         }
     }
     
     private func checkUserProfile() {
-        if let user = users.first, !user.firstName.isEmpty, !user.lastName.isEmpty {
-            isUserProfileComplete = true
-        } else {
+        guard let user = userViewModel.user else {
+            print("No current user found")
             isUserProfileComplete = false
+            return
         }
+        isUserProfileComplete = true
     }
 }
 

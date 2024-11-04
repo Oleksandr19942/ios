@@ -58,7 +58,7 @@ struct AuthManager: UIViewControllerRepresentable {
 
 extension AuthManager {
     
-    func signInWith(_ type: AuthProvider, completionHandler: @escaping (UserModelData?) -> Void) {
+    func signInWith(_ type: AuthProvider, completionHandler: @escaping (User?) -> Void) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first else {
             return
@@ -79,7 +79,7 @@ extension AuthManager {
         }
     }
     
-    private func fetchUserAttributes(completionHandler: @escaping (UserModelData?) -> Void) {
+    private func fetchUserAttributes(completionHandler: @escaping (User?) -> Void) {
         Task {
             do {
                 let attributes = try await Amplify.Auth.fetchUserAttributes()
@@ -87,7 +87,7 @@ extension AuthManager {
                 let name = attributes.first(where: { $0.key == .name })?.value ?? ""
                 
                 let separatedNames = name.components(separatedBy: " ")
-                let user = UserModelData(
+                let user = User(
                     firstName: separatedNames.first ?? "",
                     lastName: separatedNames.last ?? "",
                     email: email

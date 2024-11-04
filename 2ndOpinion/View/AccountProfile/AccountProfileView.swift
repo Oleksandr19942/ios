@@ -11,7 +11,7 @@ struct AccountProfileView: View {
     
     @Environment(\.modelContext) private var viewContext
     @StateObject var healthKitManager = HealthKitManager.shared
-    @StateObject var userViewModel = UserViewModel()
+    @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var navigateToEditName = false
     @State private var navigateToSyncAppleHealth = false
@@ -21,18 +21,15 @@ struct AccountProfileView: View {
     @State private var actions = ["Male", "Female", "Prefer not to say"]
     
     @State private var name = ""
-    @State private var birthday: Date?
+    @State private var birthday: String?
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var showAlert = true
-    
-    var user: UserModelData
+    var user: User
     
     var body: some View {
-        let healthData = UserHealthData(user: user, healthKitManager: healthKitManager)
         
         VStack {
-            
             Spacer().frame(height: 52)
             
             Text("Account\n Information")
@@ -50,7 +47,7 @@ struct AccountProfileView: View {
                     HStack {
                         Text("Name")
                         Spacer()
-                        Text(user.getFullName())
+                        Text(userViewModel.user?.displayName ?? "")
                             .foregroundColor(.gray)
                         Image(.arrowRightGray)
                     }
@@ -60,11 +57,18 @@ struct AccountProfileView: View {
                     BirthdayPickerView(
                         birthday: $birthday,
                         isPickerVisible: $isBirthdayPickerVisible,
-                        user: healthData.user,
-                        saveUser: { healthData.user.update(birthday: birthday); self.saveUser(healthData.user) },
+                        user: user,
+                        saveUser: {
+                            if var updatedUser = userViewModel.user {
+                                updatedUser.birthday = birthday
+                                Task {
+                                    await userViewModel.updateUser(userData: updatedUser)
+                                }
+                            }
+                        },
                         healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        isHealthDataAuthorized: healthData.isHealthDataAuthorized,
-                        sixteenYearsAgo: healthData.sixteenYearsAgo
+                        isHealthDataAuthorized: isHealthDataAuthorized,
+                        sixteenYearsAgo: Date()
                     )
                     HStack {
                         Text("Gender")
@@ -88,10 +92,11 @@ struct AccountProfileView: View {
             }
             .onAppear {
                 isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-                name = user.getFullName()
-                birthday = user.birthday ?? Date.now
-                gender = user.gender ?? ""
-                showAlert = true
+//                name = userViewModel.getFullName()
+//                birthday = userViewModel.user?.birthday
+//                gender = userViewModel.user.gender ?? ""
+//                showAlert = true
+                print("User name: \(userViewModel.user?.displayName ?? "No user")")
             }
             
             Button(action: {
@@ -139,8 +144,8 @@ struct AccountProfileView: View {
         var buttons: [ActionSheet.Button] = actions.map { text in
                 .default(Text(text), action: {
                     gender = text
-                    user.update(gender: text)
-                    saveUser(user)
+//                    user.update(gender: text)
+//                    saveUser(user)
                 })
         }
         buttons.append(.cancel())

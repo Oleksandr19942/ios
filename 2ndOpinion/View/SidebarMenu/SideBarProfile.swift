@@ -14,8 +14,8 @@ enum NavigationTo {
 }
 
 struct SideBarProfile: View {
-    
-    var user: UserModelData
+    @EnvironmentObject var userViewModel: UserViewModel
+    var user: User
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
@@ -59,7 +59,7 @@ struct SideBarProfile: View {
                             .frame(width: 48, height: 48)
                             .clipShape(Circle())
                         
-                        Text(user.getFullName())
+                        Text(userViewModel.user?.displayName ?? "")
                             .font(.headline)
                             .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
                             .foregroundColor(Color(hex: "#333333"))
@@ -155,7 +155,7 @@ struct SideBarProfile: View {
                         .frame(width: 48, height: 48)
                         .clipShape(Circle())
                     
-                    Text(user.getFullName())
+                    Text(userViewModel.user?.displayName ?? "")
                         .font(.headline)
                         .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
                         .foregroundColor(Color(hex: "#333333"))
@@ -172,6 +172,5 @@ struct SideBarProfile: View {
 }
 
 #Preview {
-    //    ChatView()
-    SideBarProfile(user: UserModelData(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
+    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
 }

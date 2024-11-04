@@ -12,12 +12,10 @@ import UniformTypeIdentifiers
 
 struct ChatView: View {
     @Environment(\.modelContext) private var viewContext
-    
-    @Query private var users: [UserModelData]
     @Query private var historyMessages: [ChatMessageModelData]
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    
+    @EnvironmentObject var userViewModel: UserViewModel
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
@@ -56,45 +54,45 @@ struct ChatView: View {
                                               searchText: $searchText,
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
-                                              title: "Dr. AI")
+                                              title: "Doctor AI")
                             Spacer()
                         }
                         ChatInterface()
                             .onAppear() {
                                 getSavedLocalMessages()
                             }
-                            .onChange(of: healthKitManager.isDataFetched) {
-                                guard let user = users.first else { return }
-                                
-                                let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
-                                    result + sample.numberOfAlcoholicBeverages
-                                }
-                                let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
-                                    result + sample.stepCount
-                                }
-                                let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
-                                let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
-                                let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
-                                
-                                let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
-                                let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
-                                
-                                user.update(
-                                    alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
-                                    activity: user.activity == "" ? activityType.rawValue : user.activity,
-                                    height: user.height == "" ? String(healthKitManager.height) : user.height,
-                                    weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
-                                    medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
-                                    medications: user.medications == "" ? medications : user.medications,
-                                    allergies: user.allergies == "" ? allergies : user.allergies
-                                )
-                            }
+//                            .onChange(of: healthKitManager.isDataFetched) {
+//                                guard let user = users.first else { return }
+//                                
+//                                let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
+//                                    result + sample.numberOfAlcoholicBeverages
+//                                }
+//                                let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
+//                                    result + sample.stepCount
+//                                }
+//                                let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
+//                                let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
+//                                let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
+//                                
+//                                let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
+//                                let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
+//                                
+//                                user.update(
+//                                    alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
+//                                    activity: user.activity == "" ? activityType.rawValue : user.activity,
+//                                    height: user.height == "" ? String(healthKitManager.height) : user.height,
+//                                    weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
+//                                    medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
+//                                    medications: user.medications == "" ? medications : user.medications,
+//                                    allergies: user.allergies == "" ? allergies : user.allergies
+//                                )
+//                            }
                     }
                 }
             }
         }
         menuView: { safeArea in
-            if let user = self.users.first {
+            if let user = self.userViewModel.user {
                 SideBarProfile(user: user, closeMenu: { navigationTo in
                     showMenu = false
                     switch navigationTo {
@@ -110,7 +108,9 @@ struct ChatView: View {
                 .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
         }
         .fullScreenCover(isPresented: $openUserProfile) {
-            UserProfile(user: users.first)
+            if let user = userViewModel.user {
+                UserProfile(user: user)
+            }
         }
         .fullScreenCover(isPresented: $openSavedMessages) {
             SavedMessagesView()
@@ -249,35 +249,37 @@ struct ChatView: View {
                         .background(Color(hex: "E6E8E5"))
                     }
                     
-                    HStack {
-                        TextField("Message", text: $messageText, axis: .vertical)
-                            .textFieldStyle(PlainTextFieldStyle())
-                            .padding(.horizontal)
-                            .frame(minHeight: 40)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color(.grey242), lineWidth: 1)
-                            )
-                            .lineLimit(1...10)
-                            .focused($focuseField1, equals: true)
-                            .onAppear {
-                                DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                    self.focuseField = true
+                    if searchText.isEmpty || searchResults.isEmpty {
+                        HStack {
+                            TextField("Message", text: $messageText, axis: .vertical)
+                                .textFieldStyle(PlainTextFieldStyle())
+                                .padding(.horizontal)
+                                .frame(minHeight: 40)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(Color(.grey242), lineWidth: 1)
+                                )
+                                .lineLimit(1...10)
+                                .focused($focuseField1, equals: true)
+                                .onAppear {
+                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
+                                        self.focuseField = true
+                                    }
                                 }
+                            
+                            if !messageText.isEmpty {
+                                Button {
+                                    getDoctorsOpinion()
+                                } label: {
+                                    Image("send")
+                                }
+                                .transition(.opacity)
+                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                             }
-                        
-                        if !messageText.isEmpty {
-                            Button {
-                                getDoctorsOpinion()
-                            } label: {
-                                Image("send")
-                            }
-                            .transition(.opacity)
-                            .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                         }
+                        .padding(.bottom, 16)
+                        .padding(.horizontal, 20)
                     }
-                    .padding(.bottom, 16)
-                    .padding(.horizontal, 20)
                 }
                 
             }
@@ -364,13 +366,29 @@ struct ChatView: View {
     }
     
     private func getSavedLocalMessages() {
-        let userId = users.first?.id
+        let userIdString = userViewModel.users.first?.id
+        guard let userIdString = userIdString else {
+            print("User ID is not available.")
+            return
+        }
+
+        guard let userId = UUID(uuidString: userIdString) else {
+            print("Invalid User ID format.")
+            return
+        }
+
         let fetchDescriptor = FetchDescriptor<ChatMessageModelData>(sortBy: [SortDescriptor(\ChatMessageModelData.createdAt)])
+        
         do {
             let savedMessages = try viewContext.fetch(fetchDescriptor)
+            
             if savedMessages.isEmpty {
-                let chat = ChatModelData(userId: userId, topic: userId!.uuidString)
-                let startMessage = ChatMessageModelData(chatId: chat.id, text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?", isUser: false)
+                let chat = ChatModelData(userId: userId, topic: userIdString)
+                let startMessage = ChatMessageModelData(
+                    chatId: chat.id,
+                    text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?",
+                    isUser: false
+                )
                 messages.append(startMessage)
                 saveMessageLocal(startMessage)
             } else {
@@ -382,42 +400,42 @@ struct ChatView: View {
                 }
             }
         } catch {
-            fatalError("Faild to get messages: \(error)")
+            print("Failed to get messages: \(error)")
         }
     }
-    
+
     private func getDoctorsOpinion() {
-        guard let user = users.first, !messageText.isEmpty else { return }
+        guard let user = userViewModel.users.first, !messageText.isEmpty else { return }
         print("getDoctorsOggpinion() exec")
         
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
-        let historyMessages = Array(messages.suffix(30))
-        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
-        messages.append(message)
-        saveMessageLocal(message)
-        
-        //Adding new doctor's message
-        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
-        messages.append(responseMessage)
-        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
-            .getDoctorsOpinion(
-                messageText,
-                user,
-                historyMessages: historyMessages,
-                onLoading: { value in isLoading = value }
-            ) { result in
-                isOpenAILoading.toggle()
-                guard !result.isEmpty else {
-                    if let newMessage = messages.firstIndex(of: responseMessage) {
-                        messages.remove(at: newMessage)
-                    }
-                    return
-                }
-                responseMessage.text = result
-                messageText = ""
-                saveMessageLocal(responseMessage)
-            }
+//        let historyMessages = Array(messages.suffix(30))
+//        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
+//        messages.append(message)
+//        saveMessageLocal(message)
+//        
+//        //Adding new doctor's message
+//        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
+//        messages.append(responseMessage)
+//        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
+//            .getDoctorsOpinion(
+//                messageText,
+//                user,
+//                historyMessages: historyMessages,
+//                onLoading: { value in isLoading = value }
+//            ) { result in
+//                isOpenAILoading.toggle()
+//                guard !result.isEmpty else {
+//                    if let newMessage = messages.firstIndex(of: responseMessage) {
+//                        messages.remove(at: newMessage)
+//                    }
+//                    return
+//                }
+//                responseMessage.text = result
+//                messageText = ""
+//                saveMessageLocal(responseMessage)
+//            }
         messageText = ""
     }
 }

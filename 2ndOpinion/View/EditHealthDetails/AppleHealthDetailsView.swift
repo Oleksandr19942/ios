@@ -10,14 +10,14 @@ import SwiftUI
 struct AppleHealthDetailsView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
-    
+    @EnvironmentObject var userViewModel: UserViewModel
     @State private var value = ""
     @State private var description = ""
     
-    var user: UserModelData?
+    var user: User?
     var type: AppleHealthType
     var onEditFinished: (String) -> Void
-
+    
     var body: some View {
         NavigationView {
             VStack(alignment: .leading) {
@@ -29,7 +29,7 @@ struct AppleHealthDetailsView: View {
                 Text("Information about your \(description) will help Dr. AI provide better recommendations")
                     .font(.body)
                     .foregroundColor(.gray)
-
+                
                 TextField(type.rawValue, text: $value)
                     .frame(height: 44)
                     .padding(.horizontal, 20)
@@ -57,13 +57,18 @@ struct AppleHealthDetailsView: View {
                         guard let user = user else { return }
                         switch type {
                         case .conditions:
-                            user.update(medicalConditions: value)
+                            Task {
+                                await userViewModel.updateUser(userData: user)
+                            }
                         case .medications:
-                            user.update(medications: value)
+                            Task {
+                                await userViewModel.updateUser(userData: user)
+                            }
                         case .allergies:
-                            user.update(allergies: value)
+                            Task {
+                                await userViewModel.updateUser(userData: user)
+                            }
                         }
-                        saveUser(user)
                         onEditFinished(value)
                         presentationMode.wrappedValue.dismiss()
                     }
@@ -92,7 +97,7 @@ struct AppleHealthDetailsView: View {
             value = user.allergies ?? ""
         }
     }
-
+    
     private func saveUser(_ user: UserModelData) {
         do {
             viewContext.insert(user)

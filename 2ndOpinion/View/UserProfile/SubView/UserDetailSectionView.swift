@@ -10,7 +10,7 @@ import SwiftUI
 struct UserDetailSectionView: View {
     var isPremiumUser: Bool
     @Binding var phoneNumber: String
-    var user: UserModelData
+    var user: User
     var saveUser: (UserModelData) -> Void
 
     var body: some View {
@@ -32,11 +32,6 @@ struct UserDetailSectionView: View {
                     .onChange(of: phoneNumber) { newValue in
                         let formattedPhoneNumber = newValue.formatPhoneNumber()
                         phoneNumber = formattedPhoneNumber
-                        // Оновлюємо телефон у користувача
-                                             user.phone = formattedPhoneNumber
-
-                                             // Викликаємо метод збереження
-                                             saveUser(user)
                     }
             }
         }

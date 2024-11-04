@@ -10,7 +10,7 @@ import SwiftUI
 struct WeightPickerView: View {
     @Binding var weight: String
     @Binding var isPickerVisible: Bool
-    var user: UserModelData
+    var user: User
     var saveUser: () -> Void
     var healthKitWeight: Double
     

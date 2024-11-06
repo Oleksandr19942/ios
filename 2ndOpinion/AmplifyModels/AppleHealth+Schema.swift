@@ -6,7 +6,7 @@ extension AppleHealth {
   // MARK: - CodingKeys 
    public enum CodingKeys: String, ModelKey {
     case id
-    case user
+    case userId
     case data
     case createdAt
     case updatedAt
@@ -26,12 +26,13 @@ extension AppleHealth {
     model.syncPluralName = "AppleHealths"
     
     model.attributes(
+      .index(fields: ["userId"], name: "appleHealthsByUserId"),
       .primaryKey(fields: [appleHealth.id])
     )
     
     model.fields(
       .field(appleHealth.id, is: .required, ofType: .string),
-      .belongsTo(appleHealth.user, is: .optional, ofType: User.self, targetNames: ["userId"]),
+      .field(appleHealth.userId, is: .optional, ofType: .string),
       .field(appleHealth.data, is: .optional, ofType: .string),
       .field(appleHealth.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(appleHealth.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -50,8 +51,8 @@ extension ModelPath where ModelType == AppleHealth {
   public var id: FieldPath<String>   {
       string("id") 
     }
-  public var user: ModelPath<User>   {
-      User.Path(name: "user", parent: self) 
+  public var userId: FieldPath<String>   {
+      string("userId") 
     }
   public var data: FieldPath<String>   {
       string("data") 

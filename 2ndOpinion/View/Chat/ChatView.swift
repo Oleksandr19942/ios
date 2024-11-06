@@ -15,7 +15,10 @@ struct ChatView: View {
     @Query private var historyMessages: [ChatMessageModelData]
     
     @StateObject var healthKitManager = HealthKitManager.shared
-    @EnvironmentObject var userViewModel: UserViewModel
+    
+    @StateObject var chatViewModel = ChatViewModel()
+    @StateObject var userViewModel = UserViewModel()
+
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
@@ -59,6 +62,12 @@ struct ChatView: View {
                         }
                         ChatInterface()
                             .onAppear() {
+                                Task {
+                                    //TODO: cleanup debug purpose only
+                                    await chatViewModel.fetchAllChats()
+//                                    await userViewModel.profile()
+//                                    await userViewModel.profileCustomQuery()
+                                }
                                 getSavedLocalMessages()
                             }
 //                            .onChange(of: healthKitManager.isDataFetched) {
@@ -410,32 +419,44 @@ struct ChatView: View {
         
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
-//        let historyMessages = Array(messages.suffix(30))
-//        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
-//        messages.append(message)
-//        saveMessageLocal(message)
-//        
-//        //Adding new doctor's message
-//        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
-//        messages.append(responseMessage)
-//        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
-//            .getDoctorsOpinion(
-//                messageText,
-//                user,
-//                historyMessages: historyMessages,
-//                onLoading: { value in isLoading = value }
-//            ) { result in
-//                isOpenAILoading.toggle()
-//                guard !result.isEmpty else {
-//                    if let newMessage = messages.firstIndex(of: responseMessage) {
-//                        messages.remove(at: newMessage)
-//                    }
-//                    return
-//                }
-//                responseMessage.text = result
-//                messageText = ""
-//                saveMessageLocal(responseMessage)
-//            }
+        let historyMessages = Array(messages.suffix(30))
+        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
+        messages.append(message)
+        saveMessageLocal(message)
+        
+        var updatedChat = chatViewModel.chats.first
+      //TODO: remove it after the test
+        updatedChat?.topic = "New Topic"
+        
+        Task {
+//            await chatViewModel.sendMessage(message: message.text)
+//            await userViewModel.updateUser(userData: userViewModel.user ?? User())
+            await chatViewModel.updateChat(chat: updatedChat!)
+            
+//            await chatViewModel.sendMessageCustomQuery(message: message.text, chatId: "af5d33da-edaf-4973-bfb9-32ac97fa4350")
+        }
+        
+        //Adding new doctor's message
+        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
+        messages.append(responseMessage)
+        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
+            .getDoctorsOpinion(
+                messageText,
+                user,
+                historyMessages: historyMessages,
+                onLoading: { value in isLoading = value }
+            ) { result in
+                isOpenAILoading.toggle()
+                guard !result.isEmpty else {
+                    if let newMessage = messages.firstIndex(of: responseMessage) {
+                        messages.remove(at: newMessage)
+                    }
+                    return
+                }
+                responseMessage.text = result
+                messageText = ""
+                saveMessageLocal(responseMessage)
+            }
         messageText = ""
     }
 }

@@ -58,15 +58,15 @@ struct AppleHealthDetailsView: View {
                         switch type {
                         case .conditions:
                             Task {
-                                await userViewModel.updateUser(userData: user)
+                                await userViewModel.updateUser(user: user)
                             }
                         case .medications:
                             Task {
-                                await userViewModel.updateUser(userData: user)
+                                await userViewModel.updateUser(user: user)
                             }
                         case .allergies:
                             Task {
-                                await userViewModel.updateUser(userData: user)
+                                await userViewModel.updateUser(user: user)
                             }
                         }
                         onEditFinished(value)

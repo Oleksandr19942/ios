@@ -160,7 +160,7 @@ extension OpenAI {
     
     public func getDoctorsOpinion(
         _ with: String,
-        _ user: UserModelData,
+        _ user: User,
         historyMessages: [ChatMessageModelData],
         onLoading: @escaping (Bool) -> Void,
         onFinish: @escaping (String) -> Void

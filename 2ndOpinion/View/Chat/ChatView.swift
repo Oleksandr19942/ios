@@ -415,12 +415,14 @@ struct ChatView: View {
 
     private func getDoctorsOpinion() {
         guard let user = userViewModel.users.first, !messageText.isEmpty else { return }
+        guard let chat = chatViewModel.chats.first else { return }
         print("getDoctorsOggpinion() exec")
         
         isOpenAILoading.toggle()
         //TODO: fix ChatMessage save functionality to persistant storage
         let historyMessages = Array(messages.suffix(30))
-        let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
+        //TODO: fix it
+        let message = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
         
@@ -437,7 +439,7 @@ struct ChatView: View {
         }
         
         //Adding new doctor's message
-        let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)
+        let responseMessage = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: "", isUser: false)
         messages.append(responseMessage)
         OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
             .getDoctorsOpinion(

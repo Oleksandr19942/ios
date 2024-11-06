@@ -36,7 +36,7 @@ struct SearchNavigationView: View {
             }
         }
         .padding(.trailing, 16)
-        .padding(.bottom, 130)
+        .padding(.bottom, 100)
     }
 }
 

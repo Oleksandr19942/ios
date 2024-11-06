@@ -10,8 +10,8 @@ import SwiftUI
 struct HeightPickerView: View {
     @Binding var height: String
     @Binding var isPickerVisible: Bool
-    var user: UserModelData
-    var saveUser: () -> Void
+    var user: User
+    var saveUser: (User) -> Void // Pass updated user to the saveUser closure
     var healthKitHeight: Double
     
     var body: some View {
@@ -27,14 +27,16 @@ struct HeightPickerView: View {
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    saveUser()
-                    isPickerVisible.toggle()
+                    var updatedUser = user
+                      updatedUser.height = height // height повинен бути рядком
+                      saveUser(updatedUser)
+                      isPickerVisible.toggle()
                 }) {
                     Text("Done")
                         .foregroundColor(.blue)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(Color(.grey242))
+                        .background(Color(.systemGray5))
                         .cornerRadius(14)
                 }
                 .contentShape(Rectangle())
@@ -51,4 +53,5 @@ struct HeightPickerView: View {
         }
     }
 }
+
 

@@ -10,15 +10,14 @@ import SwiftUI
 struct EditNameView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var viewContext
+    @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var firstName = ""
     @State private var middleName = ""
     @State private var lastName = ""
-    
     @State private var showAlert = false
+    var user: User?
     
-    var user: UserModelData?
-
     var body: some View {
         NavigationView {
             Form {
@@ -53,10 +52,10 @@ struct EditNameView: View {
                 }
             }
             .onAppear {
-                guard let user = user else { return }
-                firstName = user.firstName
+                guard let user = userViewModel.user else { return }
+                firstName = user.firstName ?? ""
                 middleName = user.middleName ?? ""
-                lastName = user.lastName
+                lastName = user.lastName ?? ""
             }
             .alert("first and last name should not be empty", isPresented: $showAlert) {
                 Button("OK", role: .cancel) { }
@@ -76,10 +75,10 @@ struct EditNameView: View {
                             return
                         }
                         guard let user = user else { return }
-                        user.firstName = firstName
-                        user.middleName = middleName
-                        user.lastName = lastName
-                        saveUser(user)
+                        userViewModel.user?.firstName = firstName
+                        userViewModel.user?.middleName = middleName
+                        userViewModel.user?.lastName = lastName
+                        //                        saveUser(user)
                         presentationMode.wrappedValue.dismiss()
                     }
                 }

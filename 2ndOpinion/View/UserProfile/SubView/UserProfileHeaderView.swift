@@ -10,7 +10,7 @@ import SwiftUI
 struct UserProfileHeaderView: View {
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
-    var user: UserModelData
+    var user: User
     var onAvatarChanged: (UIImage?) -> Void
     
     var body: some View {
@@ -32,7 +32,7 @@ struct UserProfileHeaderView: View {
             
             Spacer().frame(height: 8)
             
-            Text(user.getFullName())
+            Text(user.displayName ?? "")
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.black)
@@ -47,6 +47,7 @@ struct UserProfileHeaderView: View {
         .background(Color("grey242"))
         .sheet(isPresented: $isShowingPhotoPicker) {
             PhotoPicker(selectedImage: $selectedImage)
+                .edgesIgnoringSafeArea(.all)
         }
         .onChange(of: selectedImage) { newImage in
             onAvatarChanged(newImage)

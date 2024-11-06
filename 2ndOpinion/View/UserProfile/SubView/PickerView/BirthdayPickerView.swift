@@ -8,18 +8,18 @@
 import SwiftUI
 
 struct BirthdayPickerView: View {
-    @Binding var birthday: Date?
+    @Binding var birthday: String? 
     @Binding var isPickerVisible: Bool
-    var user: UserModelData
+    var user: User
     var saveUser: () -> Void
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
     var sixteenYearsAgo: Date
-    
+
     var body: some View {
         UserDetailRowView(
             label: "Date of Birth",
-            value: birthday != nil ? birthday!.formatted(date: .long, time: .omitted) :
+            value: birthday != nil ? birthday! :
                 (isHealthDataAuthorized ? healthKitDateOfBirth.formatted(date: .long, time: .omitted) : "Not Set"),
             isNavigatable: true,
             onRowTap: {
@@ -44,19 +44,31 @@ struct BirthdayPickerView: View {
                 }
                 .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
-                
+
+                // Використовуємо DatePicker з конвертацією
                 DatePicker("", selection: Binding<Date>(
-                    get: { birthday ?? Date() },
+                    get: {
+                        if let birthdayString = birthday {
+                            // Спробуйте перетворити рядок у дату
+                            let dateFormatter = DateFormatter()
+                            dateFormatter.dateFormat = "yyyy-MM-dd" // Формат дати
+                            return dateFormatter.date(from: birthdayString) ?? Date() // Повертаємо поточну дату, якщо конвертація не вдається
+                        }
+                        return Date() // Якщо день народження не встановлено, повертаємо поточну дату
+                    },
                     set: { newValue in
-                        birthday = newValue
+                        // Конвертуємо дату назад у рядок
+                        let dateFormatter = DateFormatter()
+                        dateFormatter.dateFormat = "yyyy-MM-dd" // Формат дати
+                        birthday = dateFormatter.string(from: newValue)
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
-                    .datePickerStyle(GraphicalDatePickerStyle())
-                    .ignoresSafeArea(.keyboard, edges: .bottom)
-                    .frame(maxHeight: 450)
-                    .background(Color.clear)
-                    .labelsHidden()
-                    .contentShape(Rectangle())
+                .datePickerStyle(GraphicalDatePickerStyle())
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+                .frame(maxHeight: 450)
+                .background(Color.clear)
+                .labelsHidden()
+                .contentShape(Rectangle())
             }
         }
     }

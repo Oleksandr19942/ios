@@ -6,13 +6,13 @@ extension ChatMessage {
   // MARK: - CodingKeys 
    public enum CodingKeys: String, ModelKey {
     case id
+    case chatId
     case createdAt
     case updatedAt
-    case chat
     case content
     case text
     case isUser
-    case like
+    case likeStatus
     case isBookmarked
     case owner
   }
@@ -31,18 +31,19 @@ extension ChatMessage {
     model.syncPluralName = "ChatMessages"
     
     model.attributes(
+      .index(fields: ["chatId"], name: "chatMessagesByChatId"),
       .primaryKey(fields: [chatMessage.id])
     )
     
     model.fields(
       .field(chatMessage.id, is: .required, ofType: .string),
+      .field(chatMessage.chatId, is: .required, ofType: .string),
       .field(chatMessage.createdAt, is: .required, ofType: .string),
       .field(chatMessage.updatedAt, is: .required, ofType: .string),
-      .belongsTo(chatMessage.chat, is: .optional, ofType: Chat.self, targetNames: ["chatId"]),
       .field(chatMessage.content, is: .optional, ofType: .string),
       .field(chatMessage.text, is: .optional, ofType: .string),
       .field(chatMessage.isUser, is: .optional, ofType: .bool),
-      .field(chatMessage.like, is: .optional, ofType: .int),
+      .field(chatMessage.likeStatus, is: .optional, ofType: .int),
       .field(chatMessage.isBookmarked, is: .optional, ofType: .bool),
       .field(chatMessage.owner, is: .optional, ofType: .string)
     )
@@ -60,14 +61,14 @@ extension ModelPath where ModelType == ChatMessage {
   public var id: FieldPath<String>   {
       string("id") 
     }
+  public var chatId: FieldPath<String>   {
+      string("chatId") 
+    }
   public var createdAt: FieldPath<String>   {
       string("createdAt") 
     }
   public var updatedAt: FieldPath<String>   {
       string("updatedAt") 
-    }
-  public var chat: ModelPath<Chat>   {
-      Chat.Path(name: "chat", parent: self) 
     }
   public var content: FieldPath<String>   {
       string("content") 
@@ -78,8 +79,8 @@ extension ModelPath where ModelType == ChatMessage {
   public var isUser: FieldPath<Bool>   {
       bool("isUser") 
     }
-  public var like: FieldPath<Int>   {
-      int("like") 
+  public var likeStatus: FieldPath<Int>   {
+      int("likeStatus") 
     }
   public var isBookmarked: FieldPath<Bool>   {
       bool("isBookmarked") 

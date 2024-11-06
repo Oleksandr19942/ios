@@ -24,8 +24,6 @@ extension User {
     case medicalConditions
     case medications
     case allergies
-    case appleHealth
-    case chats
     case owner
     case createdAt
     case updatedAt
@@ -68,8 +66,6 @@ extension User {
       .field(user.medicalConditions, is: .optional, ofType: .string),
       .field(user.medications, is: .optional, ofType: .string),
       .field(user.allergies, is: .optional, ofType: .string),
-      .hasOne(user.appleHealth, is: .optional, ofType: AppleHealth.self, associatedFields: [AppleHealth.keys.user]),
-      .hasMany(user.chats, is: .optional, ofType: Chat.self, associatedFields: [Chat.keys.user]),
       .field(user.owner, is: .optional, ofType: .string),
       .field(user.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(user.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -141,12 +137,6 @@ extension ModelPath where ModelType == User {
     }
   public var allergies: FieldPath<String>   {
       string("allergies") 
-    }
-  public var appleHealth: ModelPath<AppleHealth>   {
-      AppleHealth.Path(name: "appleHealth", parent: self) 
-    }
-  public var chats: ModelPath<Chat>   {
-      Chat.Path(name: "chats", isCollection: true, parent: self) 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

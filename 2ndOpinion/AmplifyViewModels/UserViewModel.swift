@@ -41,6 +41,8 @@ class UserViewModel: ObservableObject {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
+        
+        isLoading = false
     }
     
     //TODO: don't use it as for now
@@ -108,31 +110,14 @@ class UserViewModel: ObservableObject {
         }
     }
     
-    //TODO: change UserModelData => User (e.g. SwiftData to Amplify models)
-    func updateUser(userData: UserModelData) async {
+    func updateUser(user: User) async {
         guard let existingUser = self.user else { return }
-        
-        var updatedUser = existingUser
-        updatedUser.firstName = userData.firstName
-        updatedUser.lastName = userData.lastName
-        updatedUser.email = userData.email
-        updatedUser.gender = userData.gender
-        updatedUser.phone = userData.phone
-        updatedUser.avatar = userData.avatar
-        updatedUser.smoking = userData.smoking
-        updatedUser.alcohol = userData.alcohol
-        updatedUser.activity = userData.activity
-        updatedUser.height = userData.height
-        updatedUser.weight = userData.weight
-        updatedUser.medicalConditions = userData.medicalConditions
-        updatedUser.medications = userData.medications
-        updatedUser.allergies = userData.allergies
-        
+
         isLoading = true
         errorMessage = nil
         
         do {
-            let result = try await Amplify.API.mutate(request: .update(updatedUser))
+            let result = try await Amplify.API.mutate(request: .update(user))
             switch result {
             case .success(let updatedUser):
                 print("Successfully updated user: \(updatedUser)")

@@ -7,8 +7,7 @@ extension Chat {
    public enum CodingKeys: String, ModelKey {
     case id
     case topic
-    case user
-    case messages
+    case userId
     case owner
     case createdAt
     case updatedAt
@@ -28,14 +27,14 @@ extension Chat {
     model.syncPluralName = "Chats"
     
     model.attributes(
+      .index(fields: ["userId"], name: "chatsByUserId"),
       .primaryKey(fields: [chat.id])
     )
     
     model.fields(
       .field(chat.id, is: .required, ofType: .string),
       .field(chat.topic, is: .optional, ofType: .string),
-      .belongsTo(chat.user, is: .optional, ofType: User.self, targetNames: ["userId"]),
-      .hasMany(chat.messages, is: .optional, ofType: ChatMessage.self, associatedFields: [ChatMessage.keys.chat]),
+      .field(chat.userId, is: .required, ofType: .string),
       .field(chat.owner, is: .optional, ofType: .string),
       .field(chat.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(chat.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -57,11 +56,8 @@ extension ModelPath where ModelType == Chat {
   public var topic: FieldPath<String>   {
       string("topic") 
     }
-  public var user: ModelPath<User>   {
-      User.Path(name: "user", parent: self) 
-    }
-  public var messages: ModelPath<ChatMessage>   {
-      ChatMessage.Path(name: "messages", isCollection: true, parent: self) 
+  public var userId: FieldPath<String>   {
+      string("userId") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

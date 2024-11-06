@@ -18,6 +18,9 @@ struct ChatView: View {
     
     @StateObject var healthKitManager = HealthKitManager.shared
     
+    @StateObject var chatViewModel = ChatViewModel()
+    @StateObject var userViewModel = UserViewModel()
+    
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
@@ -56,11 +59,17 @@ struct ChatView: View {
                                               searchText: $searchText,
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
-                                              title: "Dr. AI")
+                                              title: "Doctor AI")
                             Spacer()
                         }
                         ChatInterface()
                             .onAppear() {
+                                Task {
+                                    //TODO: cleanup debug purpose only
+                                    await chatViewModel.fetchAllChats()
+//                                    await userViewModel.profile()
+//                                    await userViewModel.profileCustomQuery()
+                                }
                                 getSavedLocalMessages()
                             }
                             .onChange(of: healthKitManager.isDataFetched) {
@@ -396,6 +405,20 @@ struct ChatView: View {
         let message = ChatMessageModelData(chatId: user.chats?.first?.id, text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
+        
+//        userViewModel.user?.alcohol = "Test String 123"
+        
+        var updatedChat = chatViewModel.chats.first
+        updatedChat?.topic = "New Topic"
+        
+        
+        Task {
+//            await chatViewModel.sendMessage(message: message.text)
+//            await userViewModel.updateUser(userData: userViewModel.user ?? User())
+            await chatViewModel.updateChat(chat: updatedChat!)
+            
+//            await chatViewModel.sendMessageCustomQuery(message: message.text, chatId: "af5d33da-edaf-4973-bfb9-32ac97fa4350")
+        }
         
         //Adding new doctor's message
         let responseMessage = ChatMessageModelData(chatId: user.chats?.first?.id, text: "", isUser: false)

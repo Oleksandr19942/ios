@@ -62,13 +62,12 @@ struct ChatView: View {
                         }
                         ChatInterface()
                             .onAppear() {
+                                //TODO: fix this logic here it leads to empty chatview (user is not present while we are trying to retrieve chat messages)
+                                getSavedLocalMessages()
                                 Task {
                                     //TODO: cleanup debug purpose only
-                                    await chatViewModel.fetchAllChats()
-//                                    await userViewModel.profile()
-//                                    await userViewModel.profileCustomQuery()
+                                    await userViewModel.profile()
                                 }
-                                getSavedLocalMessages()
                             }
 //                            .onChange(of: healthKitManager.isDataFetched) {
 //                                guard let user = users.first else { return }
@@ -375,7 +374,7 @@ struct ChatView: View {
     }
     
     private func getSavedLocalMessages() {
-        let userIdString = userViewModel.users.first?.id
+        let userIdString = userViewModel.user?.id
         guard let userIdString = userIdString else {
             print("User ID is not available.")
             return
@@ -414,8 +413,9 @@ struct ChatView: View {
     }
 
     private func getDoctorsOpinion() {
-        guard let user = userViewModel.users.first, !messageText.isEmpty else { return }
-        guard let chat = chatViewModel.chats.first else { return }
+        guard let user = userViewModel.user, !messageText.isEmpty else { return }
+        guard let chat = chatViewModel.chat else { return }
+        
         print("getDoctorsOggpinion() exec")
         
         isOpenAILoading.toggle()
@@ -425,18 +425,6 @@ struct ChatView: View {
         let message = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: messageText, isUser: true)
         messages.append(message)
         saveMessageLocal(message)
-        
-        var updatedChat = chatViewModel.chats.first
-      //TODO: remove it after the test
-        updatedChat?.topic = "New Topic"
-        
-        Task {
-//            await chatViewModel.sendMessage(message: message.text)
-//            await userViewModel.updateUser(userData: userViewModel.user ?? User())
-            await chatViewModel.updateChat(chat: updatedChat!)
-            
-//            await chatViewModel.sendMessageCustomQuery(message: message.text, chatId: "af5d33da-edaf-4973-bfb9-32ac97fa4350")
-        }
         
         //Adding new doctor's message
         let responseMessage = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: "", isUser: false)

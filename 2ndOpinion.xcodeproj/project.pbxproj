@@ -29,6 +29,8 @@
 		8FAA81D02CDA9D8F00D1D68D /* User+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C92CDA9D8F00D1D68D /* User+Schema.swift */; };
 		8FAA81D12CDA9D8F00D1D68D /* AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C22CDA9D8F00D1D68D /* AppleHealth.swift */; };
 		8FAA81D22CDA9D8F00D1D68D /* Chat+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C52CDA9D8F00D1D68D /* Chat+Schema.swift */; };
+		8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D32CE0AA5300D1D68D /* UserViewModel+AppleHealth.swift */; };
+		8FAA81D62CE0B29000D1D68D /* ChatViewModel+ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D52CE0B28600D1D68D /* ChatViewModel+ChatMessage.swift */; };
 		8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86582C0B5C39009A1D0B /* SecondOpinionApp.swift */; };
 		8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865A2C0B5C39009A1D0B /* ContentView.swift */; };
 		8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865C2C0B5C39009A1D0B /* Item.swift */; };
@@ -107,6 +109,8 @@
 		8FAA81C72CDA9D8F00D1D68D /* ChatMessage+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatMessage+Schema.swift"; sourceTree = "<group>"; };
 		8FAA81C82CDA9D8F00D1D68D /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		8FAA81C92CDA9D8F00D1D68D /* User+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "User+Schema.swift"; sourceTree = "<group>"; };
+		8FAA81D32CE0AA5300D1D68D /* UserViewModel+AppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserViewModel+AppleHealth.swift"; sourceTree = "<group>"; };
+		8FAA81D52CE0B28600D1D68D /* ChatViewModel+ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatViewModel+ChatMessage.swift"; sourceTree = "<group>"; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FBA86582C0B5C39009A1D0B /* SecondOpinionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondOpinionApp.swift; sourceTree = "<group>"; };
 		8FBA865A2C0B5C39009A1D0B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -261,6 +265,8 @@
 		8F85E06D2CB7341B00D998D1 /* AmplifyViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				8FAA81D52CE0B28600D1D68D /* ChatViewModel+ChatMessage.swift */,
+				8FAA81D32CE0AA5300D1D68D /* UserViewModel+AppleHealth.swift */,
 				8FAA819B2CD818FB00D1D68D /* ChatViewModel.swift */,
 				8F85E06E2CB7343600D998D1 /* UserViewModel.swift */,
 			);
@@ -678,6 +684,7 @@
 				B04063B32CBECA210034DE2C /* UserDetailSectionView.swift in Sources */,
 				8FBA86982C203416009A1D0B /* AppleAuthManager.swift in Sources */,
 				9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */,
+				8FAA81D62CE0B29000D1D68D /* ChatViewModel+ChatMessage.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
 				960393E72C4A9E67009E87E3 /* MessageContextMenu.swift in Sources */,
 				B02B2FE22CD0126C0094100A /* SearchNavigationView.swift in Sources */,
@@ -699,6 +706,7 @@
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				8FAA81CA2CDA9D8F00D1D68D /* AppleHealth+Schema.swift in Sources */,
+				8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */,
 				8FAA81CB2CDA9D8F00D1D68D /* ChatMessage.swift in Sources */,
 				8FAA81CC2CDA9D8F00D1D68D /* User.swift in Sources */,
 				8FAA81CD2CDA9D8F00D1D68D /* ChatMessage+Schema.swift in Sources */,

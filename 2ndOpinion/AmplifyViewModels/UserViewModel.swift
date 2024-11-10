@@ -12,9 +12,11 @@ import SwiftUI
 class UserViewModel: ObservableObject {
     @Published var user: User?
     @Published var users: [User] = []
+    @Published var appleHealth: AppleHealth?
+    
     @Published var isLoading = false
     @Published var errorMessage: String?
-        
+    
     func profile() async {
         isLoading = true
         errorMessage = nil
@@ -112,7 +114,7 @@ class UserViewModel: ObservableObject {
     
     func updateUser(user: User) async {
         guard let existingUser = self.user else { return }
-
+        
         isLoading = true
         errorMessage = nil
         

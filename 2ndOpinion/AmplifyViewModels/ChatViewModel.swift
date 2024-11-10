@@ -10,7 +10,8 @@ import SwiftUI
 
 @MainActor
 class ChatViewModel: ObservableObject {
-    @Published var chats: [Chat] = []
+    @Published var chat: Chat?
+    @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -24,7 +25,7 @@ class ChatViewModel: ObservableObject {
             switch result {
             case .success(let chats):
                 print("Chats fetched successfully: \(chats)")
-                self.chats.append(contentsOf: chats)
+                self.allChats.append(contentsOf: chats)
             case .failure(let error):
                 print("Failed to fetch chat: \(error)")
                 self.errorMessage = "Failed to fetch chat: \(error)"
@@ -32,6 +33,38 @@ class ChatViewModel: ObservableObject {
         } catch let error as APIError {
             print("Failed to fetch chat: \(error)")
             self.errorMessage = "Failed to fetch chat: \(error)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+        
+        isLoading = false
+    }
+    
+    func getChatByUserID(_ userID: String) async {
+        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID)
+        
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let chatData):
+                if !chatData.isEmpty {
+                    print("Chat data fetched successfully for userID: \(userID)")
+                    self.chat = chatData.first
+                } else {
+                    print("No Chat data found for userID: \(userID)")
+                    self.errorMessage = "No Chat data found."
+                }
+            case .failure(let error):
+                print("Failed to fetch Chat data: \(error)")
+                self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
+            }
+        } catch let error as APIError {
+            print("Failed to fetch Chat data: \(error)")
+            self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
         } catch {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
@@ -59,75 +92,6 @@ class ChatViewModel: ObservableObject {
         } catch {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
-    func sendMessage(message: String) async {
-        isLoading = true
-        errorMessage = nil
-        
-//        let newMessage = Chat
-//        
-//        do {
-//            let result = try await Amplify.API.mutate(request: .create(newMessage))
-//            switch result {
-//            case .success(let savedMessage):
-//                print("Message sent successfully: \(savedMessage)")
-//                self.messages.append(savedMessage)
-//            case .failure(let apiError):
-//                print("Failed to send message: \(apiError)")
-//                self.errorMessage = "Failed to send message: \(apiError)"
-//            }
-//        } catch let apiError as APIError {
-//            print("API error while sending message: \(apiError)")
-//            self.errorMessage = "Unable to send message: \(apiError.errorDescription)"
-//        } catch {
-//            print("Unexpected error: \(error)")
-//            self.errorMessage = "An unexpected error occurred. Please try again."
-//        }
-        
-        isLoading = false
-    }
-    
-    
-    func sendMessageCustomQuery(message: String, chatId: String) async {
-        isLoading = true
-        errorMessage = nil
-        
-        let customQuery = """
-            query SendMessage {
-              sendMessage {
-                chatId
-                message
-                type
-              }
-            }
-            """
-        
-        let request = GraphQLRequest<ChatMessage>(
-            document: customQuery,
-            variables: ["message" : message, "type": "text", "chatId": chatId],
-            responseType: ChatMessage.self
-        )
-        
-        do {
-            let result = try await Amplify.API.mutate(request: request)
-            switch result {
-            case .success(let savedMessage):
-                print("Message sent successfully: \(savedMessage)")
-                self.messages.append(savedMessage)
-            case .failure(let apiError):
-                print("Failed to send message: \(apiError)")
-                self.errorMessage = "Failed to send message: \(apiError)"
-            }
-        } catch let apiError as APIError {
-            print("API error while sending message: \(apiError)")
-            self.errorMessage = "Unable to send message: \(apiError.errorDescription)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "An unexpected error occurred. Please try again."
         }
         
         isLoading = false

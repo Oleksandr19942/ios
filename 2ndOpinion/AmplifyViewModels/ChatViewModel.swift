@@ -13,6 +13,7 @@ class ChatViewModel: ObservableObject {
     @Published var chat: Chat?
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
+    @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
     

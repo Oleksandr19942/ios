@@ -7,14 +7,13 @@ extension ChatMessage {
    public enum CodingKeys: String, ModelKey {
     case id
     case chatId
-    case createdAt
-    case updatedAt
     case content
-    case text
     case isUser
     case likeStatus
     case isBookmarked
     case owner
+    case createdAt
+    case updatedAt
   }
   
   public static let keys = CodingKeys.self
@@ -38,14 +37,13 @@ extension ChatMessage {
     model.fields(
       .field(chatMessage.id, is: .required, ofType: .string),
       .field(chatMessage.chatId, is: .required, ofType: .string),
-      .field(chatMessage.createdAt, is: .required, ofType: .string),
-      .field(chatMessage.updatedAt, is: .required, ofType: .string),
       .field(chatMessage.content, is: .optional, ofType: .string),
-      .field(chatMessage.text, is: .optional, ofType: .string),
       .field(chatMessage.isUser, is: .optional, ofType: .bool),
       .field(chatMessage.likeStatus, is: .optional, ofType: .int),
       .field(chatMessage.isBookmarked, is: .optional, ofType: .bool),
-      .field(chatMessage.owner, is: .optional, ofType: .string)
+      .field(chatMessage.owner, is: .optional, ofType: .string),
+      .field(chatMessage.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
+      .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }
     public class Path: ModelPath<ChatMessage> { }
@@ -64,17 +62,8 @@ extension ModelPath where ModelType == ChatMessage {
   public var chatId: FieldPath<String>   {
       string("chatId") 
     }
-  public var createdAt: FieldPath<String>   {
-      string("createdAt") 
-    }
-  public var updatedAt: FieldPath<String>   {
-      string("updatedAt") 
-    }
   public var content: FieldPath<String>   {
       string("content") 
-    }
-  public var text: FieldPath<String>   {
-      string("text") 
     }
   public var isUser: FieldPath<Bool>   {
       bool("isUser") 
@@ -87,5 +76,11 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var owner: FieldPath<String>   {
       string("owner") 
+    }
+  public var createdAt: FieldPath<Temporal.DateTime>   {
+      datetime("createdAt") 
+    }
+  public var updatedAt: FieldPath<Temporal.DateTime>   {
+      datetime("updatedAt") 
     }
 }

@@ -413,6 +413,12 @@ struct ChatView: View {
     }
 
     private func getDoctorsOpinion() {
+        //TODO: debug purpose only
+        Task {
+//            await chatViewModel.sendMessage(message: "Who are you?", chatId: "602bf8be-64a3-4307-af3f-a58dd843b0b8")
+//            await chatViewModel.fetchMessagesForChat(chatId: "602bf8be-64a3-4307-af3f-a58dd843b0b8")
+        }
+        
         guard let user = userViewModel.user, !messageText.isEmpty else { return }
         guard let chat = chatViewModel.chat else { return }
         

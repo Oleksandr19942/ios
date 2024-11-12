@@ -192,38 +192,6 @@
               "isRequired": false,
               "attributes": []
             },
-            "appleHealth": {
-              "name": "appleHealth",
-              "isArray": false,
-              "type": {
-                "model": "AppleHealth"
-              },
-              "isRequired": false,
-              "attributes": [],
-              "association": {
-                "connectionType": "HAS_ONE",
-                "associatedWith": [
-                  "userId"
-                ],
-                "targetNames": []
-              }
-            },
-            "chats": {
-              "name": "chats",
-              "isArray": true,
-              "type": {
-                "model": "Chat"
-              },
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true,
-              "association": {
-                "connectionType": "HAS_MANY",
-                "associatedWith": [
-                  "userId"
-                ]
-              }
-            },
             "owner": {
               "name": "owner",
               "isArray": false,
@@ -305,37 +273,6 @@
               "isRequired": true,
               "attributes": []
             },
-            "user": {
-              "name": "user",
-              "isArray": false,
-              "type": {
-                "model": "User"
-              },
-              "isRequired": false,
-              "attributes": [],
-              "association": {
-                "connectionType": "BELONGS_TO",
-                "targetNames": [
-                  "userId"
-                ]
-              }
-            },
-            "messages": {
-              "name": "messages",
-              "isArray": true,
-              "type": {
-                "model": "ChatMessage"
-              },
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true,
-              "association": {
-                "connectionType": "HAS_MANY",
-                "associatedWith": [
-                  "chatId"
-                ]
-              }
-            },
             "owner": {
               "name": "owner",
               "isArray": false,
@@ -366,6 +303,16 @@
             {
               "type": "model",
               "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "chatsByUserId",
+                "queryField": "listChatByUserId",
+                "fields": [
+                  "userId"
+                ]
+              }
             },
             {
               "type": "auth",
@@ -410,35 +357,6 @@
               "isRequired": true,
               "attributes": []
             },
-            "createdAt": {
-              "name": "createdAt",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true,
-              "attributes": []
-            },
-            "updatedAt": {
-              "name": "updatedAt",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true,
-              "attributes": []
-            },
-            "chat": {
-              "name": "chat",
-              "isArray": false,
-              "type": {
-                "model": "Chat"
-              },
-              "isRequired": false,
-              "attributes": [],
-              "association": {
-                "connectionType": "BELONGS_TO",
-                "targetNames": [
-                  "chatId"
-                ]
-              }
-            },
             "content": {
               "name": "content",
               "isArray": false,
@@ -480,6 +398,22 @@
               "type": "String",
               "isRequired": false,
               "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
             }
           },
           "syncable": true,
@@ -488,6 +422,16 @@
             {
               "type": "model",
               "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "chatMessagesByChatId",
+                "queryField": "listChatMessageByChatId",
+                "fields": [
+                  "chatId"
+                ]
+              }
             },
             {
               "type": "auth",
@@ -532,20 +476,12 @@
               "isRequired": false,
               "attributes": []
             },
-            "user": {
-              "name": "user",
+            "isConnected": {
+              "name": "isConnected",
               "isArray": false,
-              "type": {
-                "model": "User"
-              },
+              "type": "Boolean",
               "isRequired": false,
-              "attributes": [],
-              "association": {
-                "connectionType": "BELONGS_TO",
-                "targetNames": [
-                  "userId"
-                ]
-              }
+              "attributes": []
             },
             "data": {
               "name": "data",
@@ -579,6 +515,16 @@
               "properties": {}
             },
             {
+              "type": "key",
+              "properties": {
+                "name": "appleHealthsByUserId",
+                "queryField": "listAppleHealthByUserId",
+                "fields": [
+                  "userId"
+                ]
+              }
+            },
+            {
               "type": "auth",
               "properties": {
                 "rules": [
@@ -608,26 +554,22 @@
         "sendMessage": {
           "name": "sendMessage",
           "isArray": false,
-          "type": "String",
+          "type": {
+            "model": "ChatMessage"
+          },
           "isRequired": false,
           "arguments": {
             "message": {
               "name": "message",
               "isArray": false,
               "type": "String",
-              "isRequired": false
-            },
-            "type": {
-              "name": "type",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
+              "isRequired": true
             },
             "chatId": {
               "name": "chatId",
               "isArray": false,
               "type": "String",
-              "isRequired": false
+              "isRequired": true
             }
           }
         },
@@ -644,11 +586,11 @@
   },
   "storage": {
     "aws_region": "eu-central-1",
-    "bucket_name": "amplify-d3neyf1lni33u0-dev-br-assetsbucket5f3b285a-z9do1tfnu2jk",
+    "bucket_name": "amplify-d3neyf1lni33u0-de-opensearchbackupbucketbu-5cjbafwlpvq4",
     "buckets": [
       {
-        "name": "assets",
-        "bucket_name": "amplify-d3neyf1lni33u0-dev-br-assetsbucket5f3b285a-z9do1tfnu2jk",
+        "name": "opensearch-backup-bucket",
+        "bucket_name": "amplify-d3neyf1lni33u0-de-opensearchbackupbucketbu-5cjbafwlpvq4",
         "aws_region": "eu-central-1"
       }
     ]

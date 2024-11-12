@@ -20,17 +20,17 @@
 		8F68154C2C9239D200B66F05 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F68154B2C9239D200B66F05 /* Amplify */; };
 		8F85E06F2CB7344000D998D1 /* UserViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F85E06E2CB7343600D998D1 /* UserViewModel.swift */; };
 		8FAA819C2CD8190200D1D68D /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA819B2CD818FB00D1D68D /* ChatViewModel.swift */; };
-		8FAA81CA2CDA9D8F00D1D68D /* AppleHealth+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C32CDA9D8F00D1D68D /* AppleHealth+Schema.swift */; };
-		8FAA81CB2CDA9D8F00D1D68D /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C62CDA9D8F00D1D68D /* ChatMessage.swift */; };
-		8FAA81CC2CDA9D8F00D1D68D /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C82CDA9D8F00D1D68D /* User.swift */; };
-		8FAA81CD2CDA9D8F00D1D68D /* ChatMessage+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C72CDA9D8F00D1D68D /* ChatMessage+Schema.swift */; };
-		8FAA81CE2CDA9D8F00D1D68D /* Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C42CDA9D8F00D1D68D /* Chat.swift */; };
-		8FAA81CF2CDA9D8F00D1D68D /* AmplifyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C12CDA9D8F00D1D68D /* AmplifyModels.swift */; };
-		8FAA81D02CDA9D8F00D1D68D /* User+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C92CDA9D8F00D1D68D /* User+Schema.swift */; };
-		8FAA81D12CDA9D8F00D1D68D /* AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C22CDA9D8F00D1D68D /* AppleHealth.swift */; };
-		8FAA81D22CDA9D8F00D1D68D /* Chat+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81C52CDA9D8F00D1D68D /* Chat+Schema.swift */; };
 		8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D32CE0AA5300D1D68D /* UserViewModel+AppleHealth.swift */; };
 		8FAA81D62CE0B29000D1D68D /* ChatViewModel+ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D52CE0B28600D1D68D /* ChatViewModel+ChatMessage.swift */; };
+		8FAA81E02CE276F100D1D68D /* AppleHealth+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D92CE276F100D1D68D /* AppleHealth+Schema.swift */; };
+		8FAA81E12CE276F100D1D68D /* AmplifyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D72CE276F100D1D68D /* AmplifyModels.swift */; };
+		8FAA81E22CE276F100D1D68D /* Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DA2CE276F100D1D68D /* Chat.swift */; };
+		8FAA81E32CE276F100D1D68D /* Chat+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DB2CE276F100D1D68D /* Chat+Schema.swift */; };
+		8FAA81E42CE276F100D1D68D /* User+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DF2CE276F100D1D68D /* User+Schema.swift */; };
+		8FAA81E52CE276F100D1D68D /* ChatMessage+Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DD2CE276F100D1D68D /* ChatMessage+Schema.swift */; };
+		8FAA81E62CE276F100D1D68D /* AppleHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81D82CE276F100D1D68D /* AppleHealth.swift */; };
+		8FAA81E72CE276F100D1D68D /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DC2CE276F100D1D68D /* ChatMessage.swift */; };
+		8FAA81E82CE276F100D1D68D /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAA81DE2CE276F100D1D68D /* User.swift */; };
 		8FBA86592C0B5C39009A1D0B /* SecondOpinionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA86582C0B5C39009A1D0B /* SecondOpinionApp.swift */; };
 		8FBA865B2C0B5C39009A1D0B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865A2C0B5C39009A1D0B /* ContentView.swift */; };
 		8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBA865C2C0B5C39009A1D0B /* Item.swift */; };
@@ -100,17 +100,17 @@
 		8F3EF13E2C8647F300FC1F4B /* amplify_outputs.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = amplify_outputs.json; sourceTree = "<group>"; };
 		8F85E06E2CB7343600D998D1 /* UserViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserViewModel.swift; sourceTree = "<group>"; };
 		8FAA819B2CD818FB00D1D68D /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
-		8FAA81C12CDA9D8F00D1D68D /* AmplifyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmplifyModels.swift; sourceTree = "<group>"; };
-		8FAA81C22CDA9D8F00D1D68D /* AppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealth.swift; sourceTree = "<group>"; };
-		8FAA81C32CDA9D8F00D1D68D /* AppleHealth+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppleHealth+Schema.swift"; sourceTree = "<group>"; };
-		8FAA81C42CDA9D8F00D1D68D /* Chat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chat.swift; sourceTree = "<group>"; };
-		8FAA81C52CDA9D8F00D1D68D /* Chat+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Chat+Schema.swift"; sourceTree = "<group>"; };
-		8FAA81C62CDA9D8F00D1D68D /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
-		8FAA81C72CDA9D8F00D1D68D /* ChatMessage+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatMessage+Schema.swift"; sourceTree = "<group>"; };
-		8FAA81C82CDA9D8F00D1D68D /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
-		8FAA81C92CDA9D8F00D1D68D /* User+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "User+Schema.swift"; sourceTree = "<group>"; };
 		8FAA81D32CE0AA5300D1D68D /* UserViewModel+AppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserViewModel+AppleHealth.swift"; sourceTree = "<group>"; };
 		8FAA81D52CE0B28600D1D68D /* ChatViewModel+ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatViewModel+ChatMessage.swift"; sourceTree = "<group>"; };
+		8FAA81D72CE276F100D1D68D /* AmplifyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmplifyModels.swift; sourceTree = "<group>"; };
+		8FAA81D82CE276F100D1D68D /* AppleHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealth.swift; sourceTree = "<group>"; };
+		8FAA81D92CE276F100D1D68D /* AppleHealth+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppleHealth+Schema.swift"; sourceTree = "<group>"; };
+		8FAA81DA2CE276F100D1D68D /* Chat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chat.swift; sourceTree = "<group>"; };
+		8FAA81DB2CE276F100D1D68D /* Chat+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Chat+Schema.swift"; sourceTree = "<group>"; };
+		8FAA81DC2CE276F100D1D68D /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
+		8FAA81DD2CE276F100D1D68D /* ChatMessage+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatMessage+Schema.swift"; sourceTree = "<group>"; };
+		8FAA81DE2CE276F100D1D68D /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		8FAA81DF2CE276F100D1D68D /* User+Schema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "User+Schema.swift"; sourceTree = "<group>"; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FBA86582C0B5C39009A1D0B /* SecondOpinionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondOpinionApp.swift; sourceTree = "<group>"; };
 		8FBA865A2C0B5C39009A1D0B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -249,15 +249,15 @@
 		8F85E0512CB731F900D998D1 /* AmplifyModels */ = {
 			isa = PBXGroup;
 			children = (
-				8FAA81C12CDA9D8F00D1D68D /* AmplifyModels.swift */,
-				8FAA81C22CDA9D8F00D1D68D /* AppleHealth.swift */,
-				8FAA81C32CDA9D8F00D1D68D /* AppleHealth+Schema.swift */,
-				8FAA81C42CDA9D8F00D1D68D /* Chat.swift */,
-				8FAA81C52CDA9D8F00D1D68D /* Chat+Schema.swift */,
-				8FAA81C62CDA9D8F00D1D68D /* ChatMessage.swift */,
-				8FAA81C72CDA9D8F00D1D68D /* ChatMessage+Schema.swift */,
-				8FAA81C82CDA9D8F00D1D68D /* User.swift */,
-				8FAA81C92CDA9D8F00D1D68D /* User+Schema.swift */,
+				8FAA81D72CE276F100D1D68D /* AmplifyModels.swift */,
+				8FAA81D82CE276F100D1D68D /* AppleHealth.swift */,
+				8FAA81D92CE276F100D1D68D /* AppleHealth+Schema.swift */,
+				8FAA81DA2CE276F100D1D68D /* Chat.swift */,
+				8FAA81DB2CE276F100D1D68D /* Chat+Schema.swift */,
+				8FAA81DC2CE276F100D1D68D /* ChatMessage.swift */,
+				8FAA81DD2CE276F100D1D68D /* ChatMessage+Schema.swift */,
+				8FAA81DE2CE276F100D1D68D /* User.swift */,
+				8FAA81DF2CE276F100D1D68D /* User+Schema.swift */,
 			);
 			path = AmplifyModels;
 			sourceTree = "<group>";
@@ -699,22 +699,22 @@
 				8F85E06F2CB7344000D998D1 /* UserViewModel.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,
 				8FBA866A2C0B5E3E009A1D0B /* HTTP.swift in Sources */,
+				8FAA81E02CE276F100D1D68D /* AppleHealth+Schema.swift in Sources */,
+				8FAA81E12CE276F100D1D68D /* AmplifyModels.swift in Sources */,
+				8FAA81E22CE276F100D1D68D /* Chat.swift in Sources */,
+				8FAA81E32CE276F100D1D68D /* Chat+Schema.swift in Sources */,
+				8FAA81E42CE276F100D1D68D /* User+Schema.swift in Sources */,
+				8FAA81E52CE276F100D1D68D /* ChatMessage+Schema.swift in Sources */,
+				8FAA81E62CE276F100D1D68D /* AppleHealth.swift in Sources */,
+				8FAA81E72CE276F100D1D68D /* ChatMessage.swift in Sources */,
+				8FAA81E82CE276F100D1D68D /* User.swift in Sources */,
 				9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */,
 				9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */,
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
-				8FAA81CA2CDA9D8F00D1D68D /* AppleHealth+Schema.swift in Sources */,
 				8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */,
-				8FAA81CB2CDA9D8F00D1D68D /* ChatMessage.swift in Sources */,
-				8FAA81CC2CDA9D8F00D1D68D /* User.swift in Sources */,
-				8FAA81CD2CDA9D8F00D1D68D /* ChatMessage+Schema.swift in Sources */,
-				8FAA81CE2CDA9D8F00D1D68D /* Chat.swift in Sources */,
-				8FAA81CF2CDA9D8F00D1D68D /* AmplifyModels.swift in Sources */,
-				8FAA81D02CDA9D8F00D1D68D /* User+Schema.swift in Sources */,
-				8FAA81D12CDA9D8F00D1D68D /* AppleHealth.swift in Sources */,
-				8FAA81D22CDA9D8F00D1D68D /* Chat+Schema.swift in Sources */,
 				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				B0A2BE972CC3E43B004882FC /* UserHealthData.swift in Sources */,

@@ -8,19 +8,18 @@
 import SwiftUI
 
 struct BirthdayPickerView: View {
-    @Binding var birthday: String? 
+    @EnvironmentObject var userViewModel: UserViewModel
+    @Binding var birthday: String?
     @Binding var isPickerVisible: Bool
+    let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date()) ?? Date()
     var user: User
-    var saveUser: () -> Void
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
-    var sixteenYearsAgo: Date
 
     var body: some View {
         UserDetailRowView(
             label: "Date of Birth",
-            value: birthday != nil ? birthday! :
-                (isHealthDataAuthorized ? healthKitDateOfBirth.formatted(date: .long, time: .omitted) : "Not Set"),
+            value: userViewModel.user?.birthday ?? healthKitDateOfBirth.formatted(date: .long, time: .omitted),
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()
@@ -30,8 +29,11 @@ struct BirthdayPickerView: View {
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    if birthday != nil {
-                        saveUser()
+                    if let updatedBirthday = birthday, var updatedUser = userViewModel.user {
+                        updatedUser.birthday = updatedBirthday
+                        Task {
+                            await userViewModel.updateUser(user: updatedUser)
+                        }
                     }
                     isPickerVisible.toggle()
                 }) {
@@ -45,30 +47,24 @@ struct BirthdayPickerView: View {
                 .contentShape(Rectangle())
                 .buttonStyle(PlainButtonStyle())
 
-                // Використовуємо DatePicker з конвертацією
-                DatePicker("", selection: Binding<Date>(
+                DatePicker("", selection: Binding(
                     get: {
-                        if let birthdayString = birthday {
-                            // Спробуйте перетворити рядок у дату
-                            let dateFormatter = DateFormatter()
-                            dateFormatter.dateFormat = "yyyy-MM-dd" // Формат дати
-                            return dateFormatter.date(from: birthdayString) ?? Date() // Повертаємо поточну дату, якщо конвертація не вдається
+                        if let birthdayString = birthday, let date = DateFormatter().date(from: birthdayString) {
+                            return date
                         }
-                        return Date() // Якщо день народження не встановлено, повертаємо поточну дату
+                        return Date()
                     },
                     set: { newValue in
-                        // Конвертуємо дату назад у рядок
                         let dateFormatter = DateFormatter()
-                        dateFormatter.dateFormat = "yyyy-MM-dd" // Формат дати
+                        dateFormatter.dateFormat = "yyyy-MM-dd"
                         birthday = dateFormatter.string(from: newValue)
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
-                .ignoresSafeArea(.keyboard, edges: .bottom)
                 .frame(maxHeight: 450)
                 .background(Color.clear)
                 .labelsHidden()
-                .contentShape(Rectangle())
+                .ignoresSafeArea(.keyboard, edges: .bottom)
             }
         }
     }

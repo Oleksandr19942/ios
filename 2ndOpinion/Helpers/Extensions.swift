@@ -51,24 +51,29 @@ extension String {
     }
     
     func formatPhoneNumber() -> String {
-        let cleaned = self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        let maxLength = 10
-        let limited = String(cleaned.prefix(maxLength))
-        
-        let mask = "(XXX) XXX-XXXX"
-        var result = ""
-        var index = limited.startIndex
-        
-        for ch in mask where index < limited.endIndex {
-            if ch == "X" {
-                result.append(limited[index])
-                index = limited.index(after: index)
-            } else {
-                result.append(ch)
-            }
-        }
-        return result
-    }
+          let cleaned = self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+          let maxLength = 10
+          let limited = String(cleaned.prefix(maxLength))
+          
+          let mask = "(XXX) XXX-XXXX"
+          var result = ""
+          var index = limited.startIndex
+          
+          for ch in mask where index < limited.endIndex {
+              if ch == "X" {
+                  result.append(limited[index])
+                  index = limited.index(after: index)
+              } else {
+                  result.append(ch)
+              }
+          }
+          return result
+      }
+
+      func isCompletePhoneNumber() -> Bool {
+          let cleaned = self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+          return cleaned.count == 10
+      }
     
     func limit(_ upper: Int) -> String {
         if self.count > upper {
@@ -79,9 +84,27 @@ extension String {
 }
 
 extension UIImage {
+    func resized(to targetSize: CGSize) -> UIImage? {
+        let size = self.size
+        let widthRatio  = targetSize.width  / size.width
+        let heightRatio = targetSize.height / size.height
+        let scaleFactor = min(widthRatio, heightRatio)
+        let newSize = CGSize(width: size.width * scaleFactor, height: size.height * scaleFactor)
+
+        UIGraphicsBeginImageContextWithOptions(newSize, false, self.scale)
+        self.draw(in: CGRect(origin: .zero, size: newSize))
+        let resizedImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+
+        return resizedImage
+    }
+
     func toPngString() -> String? {
-        let data = self.pngData()
-        return data?.base64EncodedString(options: .endLineWithLineFeed)
+        guard let resizedImage = resized(to: CGSize(width: 200, height: 200)),
+              let data = resizedImage.pngData() else {
+            return nil
+        }
+        return data.base64EncodedString()
     }
   
     func toJpegString(compressionQuality cq: CGFloat) -> String? {

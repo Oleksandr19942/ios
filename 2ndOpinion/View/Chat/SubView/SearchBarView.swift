@@ -10,6 +10,7 @@ import SwiftUI
 struct SearchBarView: View {
     @Binding var searchText: String
     @Binding var isSearching: Bool
+    @Binding var isSearchActive: Bool
 
     var body: some View {
         VStack {
@@ -43,6 +44,7 @@ struct SearchBarView: View {
                 )
                 Button(action: {
                     isSearching = false
+                    isSearchActive = false
                     searchText = ""
                 }) {
                     Text("Cancel")
@@ -56,4 +58,3 @@ struct SearchBarView: View {
         .transition(.move(edge: .top))
     }
 }
-

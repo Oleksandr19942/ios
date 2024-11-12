@@ -8,10 +8,9 @@
 import SwiftUI
 
 struct AccountProfileView: View {
-    
-    @Environment(\.modelContext) private var viewContext
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
     
     @State private var navigateToEditName = false
     @State private var navigateToSyncAppleHealth = false
@@ -20,7 +19,6 @@ struct AccountProfileView: View {
     @State private var selectGender = false
     @State private var actions = ["Male", "Female", "Prefer not to say"]
     
-    @State private var name = ""
     @State private var birthday: String?
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
@@ -59,16 +57,15 @@ struct AccountProfileView: View {
                         isPickerVisible: $isBirthdayPickerVisible,
                         user: user,
                         saveUser: {
-//                            if var updatedUser = userViewModel.user {
-//                                updatedUser.birthday = birthday
-//                                Task {
-//                                    await userViewModel.updateUser(userData: updatedUser)
-//                                }
-//                            }
+                            if var updatedUser = userViewModel.user {
+                                updatedUser.birthday = birthday
+                                Task {
+                                    await userViewModel.updateUser(user: updatedUser)
+                                }
+                            }
                         },
                         healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        isHealthDataAuthorized: isHealthDataAuthorized,
-                        sixteenYearsAgo: Date()
+                        isHealthDataAuthorized: isHealthDataAuthorized
                     )
                     HStack {
                         Text("Gender")
@@ -92,16 +89,11 @@ struct AccountProfileView: View {
             }
             .onAppear {
                 isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-//                name = userViewModel.getFullName()
-//                birthday = userViewModel.user?.birthday
-//                gender = userViewModel.user.gender ?? ""
-//                showAlert = true
-                print("User name: \(userViewModel.user?.displayName ?? "No user")")
+                gender = userViewModel.user?.gender ?? "Prefer not to say"
             }
             
             Button(action: {
                 Task {
-//                    await userViewModel.updateUser(userData: user)
                     if isHealthDataAuthorized {
                         navigateToChat = true
                     } else {
@@ -137,27 +129,26 @@ struct AccountProfileView: View {
                 dismissButton: .default(Text("OK"))
             )
         }
-
+        .overlay {
+            if !networkMonitor.isConnected {
+                NetworkErrorLabel()
+            }
+        }
     }
     
     private func actionSheetButtons() -> [ActionSheet.Button] {
-        var buttons: [ActionSheet.Button] = actions.map { text in
-                .default(Text(text), action: {
-                    gender = text
-//                    user.update(gender: text)
-//                    saveUser(user)
-                })
-        }
-        buttons.append(.cancel())
-        return buttons
-    }
-    
-    private func saveUser(_ user: UserModelData) {
-        do {
-            viewContext.insert(user)
-            try viewContext.save()
-        } catch {
-            fatalError("Faild to logout: \(error)")
-        }
-    }
+         var buttons: [ActionSheet.Button] = actions.map { text in
+             .default(Text(text), action: {
+                 gender = text
+                 if var updatedUser = userViewModel.user {
+                     updatedUser.gender = gender
+                     Task {
+                         await userViewModel.updateUser(user: updatedUser)
+                     }
+                 }
+             })
+         }
+         buttons.append(.cancel())
+         return buttons
+     }
 }

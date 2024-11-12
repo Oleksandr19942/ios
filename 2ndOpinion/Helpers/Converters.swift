@@ -64,13 +64,16 @@ class UnitConverter {
         let isMetric = Locale.current.measurementSystem == .metric
         
         if isMetric {
-            for cm in stride(from: 100.0, through: 210.0, by: 1.0) {
+            for cm in stride(from: 90.0, through: 240.0, by: 1.0) {
                 options.append(String(format: "%.0f cm", cm))
             }
         } else {
-            for feet in 4...7 {
+            for feet in 3...7 {
                 for inches in 0...11 {
-                    options.append("\(feet)'\(inches)\"")
+                    let totalHeightInCm = Double(feet) * 30.48 + Double(inches) * 2.54
+                    if totalHeightInCm >= 90.0 && totalHeightInCm <= 240.0 {
+                        options.append("\(feet)'\(inches)\"")
+                    }
                 }
             }
         }
@@ -82,11 +85,11 @@ class UnitConverter {
         let isMetric = Locale.current.measurementSystem == .metric
         
         if isMetric {
-            for kg in stride(from: 60.0, through: 350, by: 0.5) {
+            for kg in stride(from: 30.0, through: 350.0, by: 0.5) {
                 options.append(String(format: "%.1f kg", kg))
             }
         } else {
-            for lbs in stride(from: 132.0, through: 772.0, by: 1.0) {
+            for lbs in stride(from: 70.0, through: 772.0, by: 1.0) {
                 options.append(String(format: "%.0f lb", lbs))
             }
         }

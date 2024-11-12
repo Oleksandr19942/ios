@@ -22,11 +22,13 @@ struct SavedMessagesView: View {
     @State private var close: Bool = false
     @State private var isSearching = false
     @State private var searchText = ""
+    @State private var isSearchActive = false
     @State private var selectedResultIndex: Int?
+    @FocusState private var searchFieldIsFocused: Bool
     
     var body: some View {
         NavigationStack {
-            ChatInterface()
+            ChatInterface(isSearchActive: isSearchActive)
                 .onAppear {
                     getSavedMessages()
                 }
@@ -34,10 +36,11 @@ struct SavedMessagesView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(Color.white, for: .navigationBar)
                 .toolbar {
-                    if isSearching {
+                    if isSearchActive {
                         ToolbarItem(placement: .principal) {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching)
+                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                 .padding(.horizontal, -16)
+                                .focused($searchFieldIsFocused)
                         }
                     } else {
                         ToolbarItem(placement: .navigationBarLeading) {
@@ -57,8 +60,9 @@ struct SavedMessagesView: View {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             Button(action: {
                                 withAnimation {
-                                    isSearching = true
+                                    isSearchActive = true
                                 }
+                                searchFieldIsFocused = true
                             }) {
                                 Image(.search)
                             }
@@ -83,7 +87,8 @@ struct SavedMessagesView: View {
     }
     
     @ViewBuilder
-    func ChatInterface() -> some View {
+    func ChatInterface(isSearchActive: Bool) -> some View {
+        let reversedSearchResults = searchResults.reversed()
         ZStack(alignment: .bottomTrailing) {
             VStack {
                 ScrollViewReader { scrollViewProxy in
@@ -145,22 +150,16 @@ struct SavedMessagesView: View {
                     .onTapGesture {
                         self.hideKeyboard()
                     }
-                    .onChange(of: searchText) { newValue in
-                        isSearching = !newValue.isEmpty
-                        scrollToFirstMatch(scrollViewProxy)
-                        if newValue.isEmpty {
-                            selectedResultIndex = nil
-                        } else {
-                            selectedResultIndex = 0
-                        }
-                    }
                     .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in
                         if let index = index {
-                            let result = searchResults[index]
-                            scrollViewProxy.scrollTo(result.id, anchor: .top)
+                            let reversedIndex = searchResults.count - 1 - index
+                            let result = searchResults[reversedIndex]
+                            withAnimation {
+                                scrollViewProxy.scrollTo(result.id, anchor: .center)
+                            }
                         }
                     }
                 }
@@ -177,6 +176,7 @@ struct SavedMessagesView: View {
                             if let selectedIndex = selectedResultIndex {
                                 Text("\(selectedIndex + 1) of \(searchResults.count)")
                                     .font(.subheadline)
+                                    .foregroundColor(.gray)
                             }
                             
                             Spacer()
@@ -195,6 +195,7 @@ struct SavedMessagesView: View {
                                     RoundedRectangle(cornerRadius: 16)
                                         .stroke(Color(.grey242), lineWidth: 1)
                                 )
+                                .disabled(isSearchActive)
                             
                             if !messageText.isEmpty {
                                 Button {
@@ -219,27 +220,21 @@ struct SavedMessagesView: View {
                     selectedResultIndex: $selectedResultIndex,
                     searchResultsCount: searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
+                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
+                            selectedResultIndex = currentIndex + 1
                         } else if selectedResultIndex == nil {
                             selectedResultIndex = 0
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
+                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                            selectedResultIndex = currentIndex - 1
                         } else if selectedResultIndex == nil {
                             selectedResultIndex = 0
                         }
                     }
                 )
             }
-        }
-    }
-    
-    private func scrollToFirstMatch(_ scrollViewProxy: ScrollViewProxy) {
-        if let firstMatch = messages.first(where: { $0.text.localizedCaseInsensitiveContains(searchText) }) {
-            scrollViewProxy.scrollTo(firstMatch.id, anchor: .top)
         }
     }
     

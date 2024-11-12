@@ -8,15 +8,15 @@
 import SwiftUI
 
 struct UserProfileHeaderView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
     var user: User
-    var onAvatarChanged: (UIImage?) -> Void
-    
+
     var body: some View {
         VStack {
             VStack {
-                Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
+                Image(uiImage: userViewModel.user?.avatar?.toImage() ?? .avatarNotSet)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 80, height: 80)
@@ -50,7 +50,19 @@ struct UserProfileHeaderView: View {
                 .edgesIgnoringSafeArea(.all)
         }
         .onChange(of: selectedImage) { newImage in
-            onAvatarChanged(newImage)
-        }
+              if let newAvatar = newImage {
+                  if let avatarString = newAvatar.toPngString() {
+                      Task {
+                          await updateUserAvatar(with: avatarString)
+                      }
+                  }
+              }
+          }
+    }
+
+    private func updateUserAvatar(with avatarString: String) async {
+        guard var user = userViewModel.user else { return }
+        user.avatar = avatarString
+        await userViewModel.updateUser(user: user)
     }
 }

@@ -39,4 +39,3 @@ struct SearchNavigationView: View {
         .padding(.bottom, 100)
     }
 }
-

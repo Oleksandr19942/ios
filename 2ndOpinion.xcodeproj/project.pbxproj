@@ -93,6 +93,8 @@
 		B0AF561D2CCD7C5800B2C57B /* SearchBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */; };
 		B0CC1BBE2CCD155F00D076D0 /* AppleHealthDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */; };
 		B0CC1BC02CCD15A800D076D0 /* AppleHealthType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */; };
+		B0FC87C02CE3DFF600380CB6 /* NetworkErrorLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FC87BF2CE3DFF500380CB6 /* NetworkErrorLabel.swift */; };
+		B0FC87C22CE3E00A00380CB6 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FC87C12CE3E00900380CB6 /* NetworkMonitor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -177,6 +179,8 @@
 		B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchBarView.swift; sourceTree = "<group>"; };
 		B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthDetailsView.swift; sourceTree = "<group>"; };
 		B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthType.swift; sourceTree = "<group>"; };
+		B0FC87BF2CE3DFF500380CB6 /* NetworkErrorLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkErrorLabel.swift; sourceTree = "<group>"; };
+		B0FC87C12CE3E00900380CB6 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -353,6 +357,7 @@
 		8FBA86702C0B9BB7009A1D0B /* View */ = {
 			isa = PBXGroup;
 			children = (
+				B0FC87BE2CE3DFE400380CB6 /* Network */,
 				B0B9289F2CC44B6800CD9A65 /* AccountProfile */,
 				8FBA867B2C10D62B009A1D0B /* Login */,
 				8FBA86782C0BCD2D009A1D0B /* SidebarMenu */,
@@ -538,6 +543,15 @@
 			path = EditHealthDetails;
 			sourceTree = "<group>";
 		};
+		B0FC87BE2CE3DFE400380CB6 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				B0FC87C12CE3E00900380CB6 /* NetworkMonitor.swift */,
+				B0FC87BF2CE3DFF500380CB6 /* NetworkErrorLabel.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -686,11 +700,13 @@
 				9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */,
 				8FAA81D62CE0B29000D1D68D /* ChatViewModel+ChatMessage.swift in Sources */,
 				9678EF912C2B099F007BC6EB /* HealthKitManager+Nutrition.swift in Sources */,
+				B0FC87C22CE3E00A00380CB6 /* NetworkMonitor.swift in Sources */,
 				960393E72C4A9E67009E87E3 /* MessageContextMenu.swift in Sources */,
 				B02B2FE22CD0126C0094100A /* SearchNavigationView.swift in Sources */,
 				964223ED2C931D130016482E /* Converters.swift in Sources */,
 				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
 				96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */,
+				B0FC87C02CE3DFF600380CB6 /* NetworkErrorLabel.swift in Sources */,
 				B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,

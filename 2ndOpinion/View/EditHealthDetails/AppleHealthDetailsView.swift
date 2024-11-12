@@ -9,7 +9,6 @@ import SwiftUI
 
 struct AppleHealthDetailsView: View {
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
     @State private var value = ""
     @State private var description = ""
@@ -53,26 +52,23 @@ struct AppleHealthDetailsView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        guard let user = user else { return }
-                        switch type {
-                        case .conditions:
-                            Task {
-                                await userViewModel.updateUser(user: user)
-                            }
-                        case .medications:
-                            Task {
-                                await userViewModel.updateUser(user: user)
-                            }
-                        case .allergies:
-                            Task {
-                                await userViewModel.updateUser(user: user)
-                            }
-                        }
-                        onEditFinished(value)
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
+                      Button("Done") {
+                          guard var user = userViewModel.user else { return }
+                          switch type {
+                          case .conditions:
+                              user.medicalConditions = value
+                          case .medications:
+                              user.medications = value
+                          case .allergies:
+                              user.allergies = value
+                          }
+                          Task {
+                              await userViewModel.updateUser(user: user)
+                          }
+                          onEditFinished(value)
+                          presentationMode.wrappedValue.dismiss()
+                      }
+                  }
             }
             .onAppear {
                 updateFields()
@@ -84,27 +80,18 @@ struct AppleHealthDetailsView: View {
     }
     
     private func updateFields() {
-        guard let user = user else { return }
-        switch type {
-        case .conditions:
-            description = "health condition"
-            value = user.medicalConditions ?? ""
-        case .medications:
-            description = "medications"
-            value = user.medications ?? ""
-        case .allergies:
-            description = "allergies"
-            value = user.allergies ?? ""
-        }
-    }
-    
-    private func saveUser(_ user: UserModelData) {
-        do {
-            viewContext.insert(user)
-            try viewContext.save()
-        } catch {
-            fatalError("Failed to save user: \(error)")
+        if let user = userViewModel.user {
+            switch type {
+            case .conditions:
+                value = user.medicalConditions ?? ""
+                description = "medical conditions"
+            case .medications:
+                value = user.medications ?? ""
+                description = "medications"
+            case .allergies:
+                value = user.allergies ?? ""
+                description = "allergies"
+            }
         }
     }
 }
-

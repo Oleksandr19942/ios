@@ -11,7 +11,7 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
-    
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var sceneDelegate: SceneDelegate
     
     @State private var isUserProfileComplete: Bool = false
@@ -28,6 +28,11 @@ struct ContentView: View {
             Task {
                 await userViewModel.profile()
                 checkUserProfile()
+            }
+        }
+        .overlay {
+            if !networkMonitor.isConnected {
+                NetworkErrorLabel()
             }
         }
     }

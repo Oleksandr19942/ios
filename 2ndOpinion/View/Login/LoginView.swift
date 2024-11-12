@@ -162,7 +162,7 @@ struct LoginView: View {
         case .apple:
             AuthManager().signInWith(.apple) { user in
                 if let user = user {
-//           
+//
                     navigateToAccountInformation = true
                     print("Login with Apple")
                 } else {

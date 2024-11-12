@@ -9,7 +9,6 @@ import SwiftUI
 
 struct EditNameView: View {
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var firstName = ""
@@ -57,7 +56,7 @@ struct EditNameView: View {
                 middleName = user.middleName ?? ""
                 lastName = user.lastName ?? ""
             }
-            .alert("first and last name should not be empty", isPresented: $showAlert) {
+            .alert("First and last name should not be empty", isPresented: $showAlert) {
                 Button("OK", role: .cancel) { }
             }
             .navigationTitle("Name")
@@ -74,24 +73,16 @@ struct EditNameView: View {
                             showAlert = true
                             return
                         }
-                        guard let user = user else { return }
-                        userViewModel.user?.firstName = firstName
-                        userViewModel.user?.middleName = middleName
-                        userViewModel.user?.lastName = lastName
-                        //                        saveUser(user)
-                        presentationMode.wrappedValue.dismiss()
+                        Task {
+                            userViewModel.user?.firstName = firstName
+                            userViewModel.user?.middleName = middleName
+                            userViewModel.user?.lastName = lastName
+                            await userViewModel.updateUser(user: userViewModel.user!)
+                            presentationMode.wrappedValue.dismiss()
+                        }
                     }
                 }
             }
-        }
-    }
-    
-    private func saveUser(_ user: UserModelData) {
-        do {
-            viewContext.insert(user)
-            try viewContext.save()
-        } catch {
-            fatalError("Faild to logout: \(error)")
         }
     }
 }

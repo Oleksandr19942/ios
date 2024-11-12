@@ -17,7 +17,7 @@ struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     
     @StateObject var chatViewModel = ChatViewModel()
-    @StateObject var userViewModel = UserViewModel()
+    @EnvironmentObject var userViewModel: UserViewModel
 
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
@@ -32,10 +32,11 @@ struct ChatView: View {
     @State private var isLoading = false
     
     @State private var searchText = ""
+    @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var focuseField = false
     @State private var selectedResultIndex: Int?
-    
+    @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
     
     var body: some View {
@@ -49,52 +50,40 @@ struct ChatView: View {
             NavigationStack {
                 ZStack {
                     VStack {
-                        if isSearching {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching)
+                        if isSearchActive {
+                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                                .focused($searchFieldIsFocused)
                             Spacer()
                         } else {
-                            NavigationBarView(isSearching: $isSearching,
+                            NavigationBarView(isSearching: $isSearchActive,
                                               searchText: $searchText,
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
                                               title: "Doctor AI")
                             Spacer()
                         }
-                        ChatInterface()
+                        ChatInterface(isSearchActive: isSearchActive)
                             .onAppear() {
                                 //TODO: fix this logic here it leads to empty chatview (user is not present while we are trying to retrieve chat messages)
                                 getSavedLocalMessages()
                                 Task {
                                     //TODO: cleanup debug purpose only
+
+//                                    await chatViewModel.fetchAllChats()
+//                                    await userViewModel.profile()
+//                                    await userViewModel.profileCustomQuery()
+
+
                                     await userViewModel.profile()
                                 }
                             }
-//                            .onChange(of: healthKitManager.isDataFetched) {
-//                                guard let user = users.first else { return }
-//                                
-//                                let totalNumberOfAlcoholicBeverages = healthKitManager.numberOfAlcoholicBeveragesSamples.reduce(0.0) { (result, sample) in
-//                                    result + sample.numberOfAlcoholicBeverages
-//                                }
-//                                let totalNumberOfActivityBeverages = healthKitManager.stepCountSamples.reduce(0.0) { (result, sample) in
-//                                    result + sample.stepCount
-//                                }
-//                                let medicalConditions = healthKitManager.medicalConditions.map { $0.condition }.joined(separator: ", ")
-//                                let medications = healthKitManager.medications.map { $0.medication }.joined(separator: ", ")
-//                                let allergies = healthKitManager.allergies.map { $0.allergy }.joined(separator: ", ")
-//                                
-//                                let alcoholType = AlcoholConsumptionTypes.getTypeByValue(totalNumberOfAlcoholicBeverages)
-//                                let activityType = ActivityLevelTypes.getTypeByValue(totalNumberOfActivityBeverages)
-//                                
-//                                user.update(
-//                                    alcohol: user.alcohol == "" ? alcoholType.rawValue : user.alcohol,
-//                                    activity: user.activity == "" ? activityType.rawValue : user.activity,
-//                                    height: user.height == "" ? String(healthKitManager.height) : user.height,
-//                                    weight: user.weight == "" ? String(healthKitManager.weight) : user.weight,
-//                                    medicalConditions: user.medicalConditions == "" ? medicalConditions : user.medicalConditions,
-//                                    medications: user.medications == "" ? medications : user.medications,
-//                                    allergies: user.allergies == "" ? allergies : user.allergies
-//                                )
-//                            }
+                    }
+                    .onChange(of: isSearchActive) { newValue in
+                        if newValue {
+                            searchFieldIsFocused = true
+                        } else {
+                            searchFieldIsFocused = false
+                        }
                     }
                 }
             }
@@ -156,7 +145,7 @@ struct ChatView: View {
     }
     
     @ViewBuilder
-    func ChatInterface() -> some View {
+    func ChatInterface(isSearchActive: Bool) -> some View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
                 ScrollViewReader { scrollViewProxy in
@@ -209,15 +198,6 @@ struct ChatView: View {
                     .onTapGesture {
                         self.hideKeyboard()
                     }
-                    .onChange(of: searchText) { newValue in
-                        isSearching = !newValue.isEmpty
-                        scrollToFirstMatch(scrollViewProxy)
-                        if newValue.isEmpty {
-                            selectedResultIndex = nil
-                        } else {
-                            selectedResultIndex = 0
-                        }
-                    }
                     .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
                     }
@@ -231,8 +211,11 @@ struct ChatView: View {
                     }
                     .onChange(of: selectedResultIndex) { index in
                         if let index = index {
-                            let result = searchResults[index]
-                            scrollViewProxy.scrollTo(result.id, anchor: .top)
+                            let reversedIndex = searchResults.count - 1 - index
+                            let result = searchResults[reversedIndex]
+                            withAnimation {
+                                scrollViewProxy.scrollTo(result.id, anchor: .center)
+                            }
                         }
                     }
                 }
@@ -249,6 +232,7 @@ struct ChatView: View {
                             if let selectedIndex = selectedResultIndex {
                                 Text("\(selectedIndex + 1) of \(searchResults.count)")
                                     .font(.subheadline)
+                                    .foregroundColor(.gray)
                             }
                             
                             Spacer()
@@ -274,6 +258,7 @@ struct ChatView: View {
                                         self.focuseField = true
                                     }
                                 }
+                                .disabled(isSearchActive)
                             
                             if !messageText.isEmpty {
                                 Button {
@@ -289,22 +274,21 @@ struct ChatView: View {
                         .padding(.horizontal, 20)
                     }
                 }
-                
             }
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
                     searchResultsCount: searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
+                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
+                            selectedResultIndex = currentIndex + 1
                         } else if selectedResultIndex == nil {
                             selectedResultIndex = 0
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
+                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                            selectedResultIndex = currentIndex - 1
                         } else if selectedResultIndex == nil {
                             selectedResultIndex = 0
                         }
@@ -345,12 +329,6 @@ struct ChatView: View {
             }) {
                 Label("Dislike", systemImage: "hand.thumbsdown")
             }
-        }
-    }
-    
-    private func scrollToFirstMatch(_ scrollViewProxy: ScrollViewProxy) {
-        if let firstMatch = messages.first(where: { $0.text.localizedCaseInsensitiveContains(searchText) }) {
-            scrollViewProxy.scrollTo(firstMatch.id, anchor: .top)
         }
     }
     
@@ -413,6 +391,7 @@ struct ChatView: View {
     }
 
     private func getDoctorsOpinion() {
+
         //TODO: debug purpose only
         Task {
 //            await chatViewModel.sendMessage(message: "Who are you?", chatId: "602bf8be-64a3-4307-af3f-a58dd843b0b8")

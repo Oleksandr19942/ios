@@ -8,33 +8,46 @@
 import SwiftUI
 
 struct WeightPickerView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @Binding var weight: String
     @Binding var isPickerVisible: Bool
     var user: User
-    var saveUser: () -> Void
     var healthKitWeight: Double
+    
+    @State private var initialWeight: String = ""
     
     var body: some View {
         UserDetailRowView(
             label: "Weight",
-            value: user.weight ?? String(healthKitWeight),
+            value: userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg",
             isNavigatable: true,
             onRowTap: {
+                if weight.isEmpty {
+                    weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg"
+                }
+                initialWeight = weight
                 isPickerVisible.toggle()
             }
         )
-        
+
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    saveUser()
+                    if var updatedUser = userViewModel.user {
+                        if weight != initialWeight {
+                            updatedUser.weight = weight
+                            Task {
+                                await userViewModel.updateUser(user: updatedUser)
+                            }
+                        }
+                    }
                     isPickerVisible.toggle()
                 }) {
                     Text("Done")
                         .foregroundColor(.blue)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(Color(.grey242))
+                        .background(Color(.systemGray5))
                         .cornerRadius(14)
                 }
                 .contentShape(Rectangle())
@@ -42,11 +55,16 @@ struct WeightPickerView: View {
                 
                 Picker("", selection: $weight) {
                     ForEach(UnitConverter().generateWeightOptions(), id: \.self) { weightOption in
-                        Text(weightOption).tag(weightOption) 
+                        Text(weightOption).tag(weightOption)
                     }
                 }
                 .pickerStyle(WheelPickerStyle())
                 .frame(height: 130)
+                .onAppear {
+                    if weight.isEmpty {
+                        weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg"
+                    }
+                }
             }
         }
     }

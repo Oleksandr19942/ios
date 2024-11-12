@@ -8,29 +8,40 @@
 import SwiftUI
 
 struct HeightPickerView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @Binding var height: String
     @Binding var isPickerVisible: Bool
     var user: User
-    var saveUser: (User) -> Void // Pass updated user to the saveUser closure
     var healthKitHeight: Double
+    
+    @State private var initialHeight: String = ""
     
     var body: some View {
         UserDetailRowView(
             label: "Height",
-            value: user.height ?? String(healthKitHeight),
+            value: userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm",
             isNavigatable: true,
             onRowTap: {
+                if height.isEmpty {
+                    height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm"
+                }
+                initialHeight = height
                 isPickerVisible.toggle()
             }
         )
-        
+
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    var updatedUser = user
-                      updatedUser.height = height // height повинен бути рядком
-                      saveUser(updatedUser)
-                      isPickerVisible.toggle()
+                    if var updatedUser = userViewModel.user {
+                        if height != initialHeight {
+                            updatedUser.height = height
+                            Task {
+                                await userViewModel.updateUser(user: updatedUser)
+                            }
+                        }
+                    }
+                    isPickerVisible.toggle()
                 }) {
                     Text("Done")
                         .foregroundColor(.blue)
@@ -49,9 +60,12 @@ struct HeightPickerView: View {
                 }
                 .pickerStyle(WheelPickerStyle())
                 .frame(height: 130)
+                .onAppear {
+                    if height.isEmpty {
+                        height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm"
+                    }
+                }
             }
         }
     }
 }
-
-

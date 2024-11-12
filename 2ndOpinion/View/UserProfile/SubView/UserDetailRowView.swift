@@ -33,7 +33,7 @@ struct UserDetailRowView: View {
                 .foregroundColor(valueColor)
             
             if isNavigatable && value.isEmpty {
-                Image(.arrowRightGray) 
+                Image(.arrowRightGray)
             }
         }
         .background(Color.white)

@@ -10,8 +10,7 @@ import SwiftData
 
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.modelContext) private var viewContext
-    
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     
@@ -45,13 +44,7 @@ struct UserProfile: View {
                     UserProfileHeaderView(
                         selectedImage: $selectedImage,
                         isShowingPhotoPicker: $isShowingPhotoPicker,
-                        user: user,
-                        onAvatarChanged: {
-                            avatar in
-                            let avatarString = avatar?.toPngString()
-                            //                            userViewModel.user.update(avatar: avatarString)
-                            //                            saveUser(healthData.user)
-                        }
+                        user: user
                     )
                 }
                 .textCase(nil)
@@ -59,11 +52,7 @@ struct UserProfile: View {
                 UserDetailSectionView(
                     isPremiumUser: isPremiumUser,
                     phoneNumber: $phoneNumber,
-                    user: user,
-                    saveUser: { updatedUser in
-                        //                        userViewModel.updatePhoneNumber(userViewModel.phone ?? "")
-                        //                        saveUser(healthData.user)
-                    }
+                    user: user
                 )
                 .listSectionSpacing(16)
                 
@@ -76,7 +65,7 @@ struct UserProfile: View {
                 Section {
                     UserDetailRowView(
                         label: "Name",
-                        value: user.displayName ?? "",
+                        value: userViewModel.user?.displayName ?? "",
                         isNavigatable: true,
                         onRowTap: {
                             navigateToEditName = true
@@ -88,30 +77,29 @@ struct UserProfile: View {
                         isPickerVisible: $isBirthdayPickerVisible,
                         user: user,
                         saveUser: {
-//                            if var updatedUser = userViewModel.user {
-//                                updatedUser.birthday = birthday
-//                                Task {
-//                                    await userViewModel.updateUser(userData: updatedUser)
-//                                }
-//                            }
+                            if var updatedUser = userViewModel.user {
+                                updatedUser.birthday = birthday
+                                Task {
+                                    await userViewModel.updateUser(userData: updatedUser)
+                                }
+                            }
                         },
                         healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        isHealthDataAuthorized: isHealthDataAuthorized,
-                        sixteenYearsAgo: Date()
+                        isHealthDataAuthorized: isHealthDataAuthorized
                     )
                     
                     UserDetailRowView(
                         label: "Gender",
-                        value: user.gender ?? healthKitManager.biologicalSex,
+                        value: userViewModel.user?.gender ?? healthKitManager.biologicalSex,
                         isNavigatable: true,
                         actionTitle: "Gender",
                         actionMessage: "Select your gender assigned at birth.",
                         actions: ["Male", "Female", "Prefer not to say"],
                         onValueChanged: { newValue in
-                            var updatedUser = user
-                            updatedUser.gender = newValue
                             Task {
-//                                await userViewModel.updateUser(userData: updatedUser)
+                                var updatedUser = user
+                                updatedUser.gender = newValue
+                                await userViewModel.updateUser(user: updatedUser)
                             }
                         }
                     )
@@ -120,7 +108,6 @@ struct UserProfile: View {
                         height: $height,
                         isPickerVisible: $isHeightPickerVisible,
                         user: user,
-                        saveUser: {_ in },
                         healthKitHeight: Double(healthKitManager.height)
                     )
                     
@@ -128,56 +115,61 @@ struct UserProfile: View {
                         weight: $temporaryWeight,
                         isPickerVisible: $isWeightPickerVisible,
                         user: user,
-                        saveUser: { /*healthData.user.update(weight: String(temporaryWeight)); self.saveUser(healthData.user) */},
                         healthKitWeight: Double(healthKitManager.weight)
                     )
                     
                     UserDetailRowView(
                         label: "Smoking",
-                        value: user.smoking ?? "",
+                        value: userViewModel.user?.smoking ?? "",
                         isNavigatable: true,
                         actionTitle: "Smoking",
                         actionMessage: "Select smoking status",
                         actions: ["Non-smoker", "Smoker", "Former smoker"],
-                        onValueChanged: {_ in
-                            //                            text in
-                            //                            healthData.user.update(smoking: text)
-                            //                            saveUser(healthData.user)
+                        onValueChanged: { newSmoking in
+                            Task {
+                                var updatedUser = user
+                                updatedUser.smoking = newSmoking
+                                await userViewModel.updateUser(user: updatedUser)
+                            }
                         }
                     )
                     
                     UserDetailRowView(
                         label: "Alcohol Consumption",
-                        value: user.alcohol ?? "" /*"?? $healthKitManager.alcoholConsumptionType.rawValue"*/,
+                        value: userViewModel.user?.alcohol ?? "",
                         isNavigatable: true,
                         actionTitle: "Alcohol Consumption",
                         actionMessage: "Select alcohol consumption frequency",
                         actions: ["Never", "Occasionally", "Socially", "Regularly", "Heavy"],
-                        onValueChanged: {_ in
-                            //                            text in
-                            //                            healthData.user.update(alcohol: text)
-                            //                            saveUser(healthData.user)
+                        onValueChanged: { newAlcohol in
+                            Task {
+                                var updatedUser = user
+                                updatedUser.alcohol = newAlcohol
+                                await userViewModel.updateUser(user: updatedUser)
+                            }
                         }
                     )
                     
                     UserDetailRowView(
                         label: "Activity Level",
-                        value: user.activity ?? ""/*userViewModel.activityType.rawValue*/,
+                        value: userViewModel.user?.activity ?? "",
                         isNavigatable: true,
                         actionTitle: "Activity Level",
                         actionMessage: "Select activity level",
                         actions: ["Sedentary", "Active", "Very active"],
-                        onValueChanged: {_ in
-                            //                            text in
-                            //                            healthData.user.update(activity: text)
-                            //                            saveUser(healthData.user)
+                        onValueChanged: { newActivity in
+                            Task {
+                                var updatedUser = user
+                                updatedUser.activity = newActivity
+                                await userViewModel.updateUser(user: updatedUser)
+                            }
                         }
                     )
                     .buttonStyle(BorderlessButtonStyle())
                     
                     UserDetailRowView(
                         label: "Conditions",
-                        value: user.medicalConditions ?? "",
+                        value: userViewModel.user?.medicalConditions ?? "",
                         isNavigatable: true,
                         onRowTap: {
                             typeToEdit = .conditions
@@ -185,10 +177,10 @@ struct UserProfile: View {
                         },
                         shouldTruncate: true
                     )
-                    
+
                     UserDetailRowView(
                         label: "Medications",
-                        value: user.medications ?? "",
+                        value: userViewModel.user?.medications ?? "",
                         isNavigatable: true,
                         onRowTap: {
                             typeToEdit = .medications
@@ -196,10 +188,10 @@ struct UserProfile: View {
                         },
                         shouldTruncate: true
                     )
-                    
+
                     UserDetailRowView(
                         label: "Allergies",
-                        value: user.allergies ?? "" ,
+                        value: userViewModel.user?.allergies ?? "",
                         isNavigatable: true,
                         onRowTap: {
                             typeToEdit = .allergies
@@ -216,6 +208,11 @@ struct UserProfile: View {
                 SupportSectionView()
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
+            }
+            .overlay {
+                if !networkMonitor.isConnected {
+                    NetworkErrorLabel()
+                }
             }
             .listStyle(InsetGroupedListStyle())
             .onTapGesture {
@@ -281,19 +278,6 @@ struct UserProfile: View {
         //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
         //        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
-            let users = try viewContext.fetch(fetchUserDescriptor)
-            //            let chats = try viewContext.fetch(fetchChatDescriptor)
-            //            let savedMessages = try viewContext.fetch(fetchSavedMessagesDescriptor)
-            users.forEach { user in
-                viewContext.delete(user)
-            }
-            //            chats.forEach { chat in
-            //                viewContext.delete(chat)
-            //            }
-            //            savedMessages.forEach { message in
-            //                viewContext.delete(message)
-            //            }
-            try viewContext.save()
             Task {
                 await signOutAndNavigate()
             }
@@ -307,14 +291,4 @@ struct UserProfile: View {
             openLogIn = true
         }
     }
-    
-    private func saveUser(_ user: UserModelData) {
-        do {
-            viewContext.insert(user)
-            try viewContext.save()
-        } catch {
-            fatalError("Faild to logout: \(error)")
-        }
-    }
 }
-

@@ -7,11 +7,12 @@
 
 import SwiftUI
 
+
 struct UserDetailSectionView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     var isPremiumUser: Bool
     @Binding var phoneNumber: String
     var user: User
-    var saveUser: (UserModelData) -> Void
 
     var body: some View {
         Section {
@@ -20,9 +21,7 @@ struct UserDetailSectionView: View {
                 value: isPremiumUser ? "Premium" : "Free Plan",
                 valueColor: isPremiumUser ? .green : .gray
             )
-            .onTapGesture {
- 
-            }
+            
             HStack {
                 Text("Phone Number")
                 Spacer()
@@ -35,6 +34,18 @@ struct UserDetailSectionView: View {
                     }
             }
         }
+        .onChange(of: phoneNumber) { newPhoneNumber in
+            Task {
+                if newPhoneNumber.isCompletePhoneNumber() {
+                    await updatePhoneNumber(newPhoneNumber)
+                }
+            }
+        }
+    }
+
+    private func updatePhoneNumber(_ newPhoneNumber: String) async {
+        guard var user = userViewModel.user else { return }
+        user.phone = newPhoneNumber
+        await userViewModel.updateUser(user: user)
     }
 }
-

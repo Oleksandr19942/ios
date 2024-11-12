@@ -76,14 +76,6 @@ struct UserProfile: View {
                         birthday: $birthday,
                         isPickerVisible: $isBirthdayPickerVisible,
                         user: user,
-                        saveUser: {
-                            if var updatedUser = userViewModel.user {
-                                updatedUser.birthday = birthday
-                                Task {
-                                    await userViewModel.updateUser(userData: updatedUser)
-                                }
-                            }
-                        },
                         healthKitDateOfBirth: healthKitManager.dateOfBirth,
                         isHealthDataAuthorized: isHealthDataAuthorized
                     )
@@ -292,3 +284,4 @@ struct UserProfile: View {
         }
     }
 }
+

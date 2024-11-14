@@ -12,13 +12,12 @@ import UniformTypeIdentifiers
 
 struct ChatView: View {
     @Environment(\.modelContext) private var viewContext
-    @Query private var historyMessages: [ChatMessageModelData]
     
     @StateObject var healthKitManager = HealthKitManager.shared
     
-    @StateObject var chatViewModel = ChatViewModel()
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
-
+    
     @State private var forceUpdate = false
     @State private var isOpenAILoading = false
     @State private var isLLAMALoading = false
@@ -65,15 +64,19 @@ struct ChatView: View {
                         ChatInterface(isSearchActive: isSearchActive)
                             .onAppear() {
                                 //TODO: fix this logic here it leads to empty chatview (user is not present while we are trying to retrieve chat messages)
-                                getSavedLocalMessages()
                                 Task {
                                     //TODO: cleanup debug purpose only
-
-//                                    await chatViewModel.fetchAllChats()
-//                                    await userViewModel.profile()
-//                                    await userViewModel.profileCustomQuery()
-
-
+                                    
+                                    //                                    await chatViewModel.fetchAllChats()
+                                    //                                    await userViewModel.profile()
+                                    //                                    await userViewModel.profileCustomQuery()
+                                    if let user = userViewModel.user {
+                                        await chatViewModel.getChatByUserID(user.id)
+                                    } else {
+                                        print("User data is not available")
+                                    }
+                                    
+                                    await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
                                     await userViewModel.profile()
                                 }
                             }
@@ -114,32 +117,16 @@ struct ChatView: View {
         }
     }
     
-    var searchResults: [ChatMessageModelData] {
+    var searchResults: [ChatMessage] {
         if searchText.isEmpty {
-            return messages
+            return chatViewModel.messages
         } else {
-            return messages.filter { message in
+            return chatViewModel.messages.filter { message in
                 if let content = message.content, !content.isEmpty {
                     return content.localizedCaseInsensitiveContains(searchText)
                 } else {
-                    return message.text.localizedCaseInsensitiveContains(searchText)
+                    return ((message.content?.localizedCaseInsensitiveContains(searchText)) != nil)
                 }
-            }
-        }
-    }
-    
-    @ViewBuilder
-    func MessageStatusBar(message: ChatMessageModelData) -> some View {
-        HStack {
-            if message.isBookmarked {
-                Text("Saved")
-                    .font(.caption)
-            }
-            if let status = message.likeStatus {
-                Image(status.rawValue)
-                    .frame(width: 42, height: 36)
-                    .background(Color(hex: "EBF5FF"))
-                    .cornerRadius(16)
             }
         }
     }
@@ -151,38 +138,39 @@ struct ChatView: View {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         VStack {
-                            ForEach(messages, id: \.self) { message in
+                            ForEach($chatViewModel.messages, id: \.id) { $message in
                                 HStack {
-                                    if message.isUser {
+                                    if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            HighlightedText(message: message.text, searchText: searchText)
+                                            HighlightedText(message: message.content ?? "", searchText: searchText)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
                                                 .contextMenu {
-                                                    contextMenuOptions(message: message)
+                                                    MessageContextMenuView(message: $message)
                                                 }
-                                            MessageStatusBar(message: message)
+                                            MessageStatusBarView(message: $message)
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-                                                if messages.last == message && isLoading {
+                                                if chatViewModel.messages.last?.id == message.id && isLoading {
                                                     ProgressView()
+                                                        .padding(.bottom, 8)
                                                 }
-                                                HighlightedText(message: message.text, searchText: searchText)
+                                                HighlightedText(message: message.content ?? "", searchText: searchText)
                                                     .padding(.vertical, 2)
                                                     .padding(.horizontal, 12)
                                                     .background(Color(.systemGray6))
                                                     .cornerRadius(16)
                                                     .contextMenu {
-                                                        contextMenuOptions(message: message)
+                                                        MessageContextMenuView(message: $message)
                                                     }
-                                                MessageStatusBar(message: message)
+                                                MessageStatusBarView(message: $message)
                                             }
                                             .frame(minWidth: 50, minHeight: 50)
                                         }
@@ -220,26 +208,11 @@ struct ChatView: View {
                     }
                 }
                 VStack(spacing: 0) {
-                    if !searchText.isEmpty && !searchResults.isEmpty {
-                        HStack {
-                            Image(.countSearch)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: 20, maxHeight: 20)
-                                .padding(.trailing, 8)
-                                .padding(.leading, 16)
-                            
-                            if let selectedIndex = selectedResultIndex {
-                                Text("\(selectedIndex + 1) of \(searchResults.count)")
-                                    .font(.subheadline)
-                                    .foregroundColor(.gray)
-                            }
-                            
-                            Spacer()
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: 44)
-                        .background(Color(hex: "E6E8E5"))
-                    }
+                    SearchResultsFooter(
+                        searchText: searchText,
+                        searchResults: searchResults,
+                        selectedResultIndex: selectedResultIndex
+                    )
                     
                     if searchText.isEmpty || searchResults.isEmpty {
                         HStack {
@@ -262,7 +235,7 @@ struct ChatView: View {
                             
                             if !messageText.isEmpty {
                                 Button {
-                                    getDoctorsOpinion()
+                                    sendMessage()
                                 } label: {
                                     Image("send")
                                 }
@@ -298,37 +271,15 @@ struct ChatView: View {
         }
     }
     
-    private func contextMenuOptions(message: ChatMessageModelData) -> some View {
-        Group {
-            Button(action: {
-                UIPasteboard.general.setValue(
-                    message.text,
-                    forPasteboardType: UTType.plainText.identifier
-                )
-            }) {
-                Label("Copy", systemImage: "doc.on.doc")
-            }
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    message.isBookmarked.toggle()
-                }
-            }) {
-                Label("Bookmark", systemImage: message.isBookmarked ? "bookmark.fill" : "bookmark")
-            }
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    message.likeStatus = message.likeStatus == .like ? nil : .like
-                }
-            }) {
-                Label("Like", systemImage: "hand.thumbsup")
-            }
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    message.likeStatus = message.likeStatus == .dislike ? nil : .dislike
-                }
-            }) {
-                Label("Dislike", systemImage: "hand.thumbsdown")
-            }
+    private func sendMessage() {
+        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id else {
+            print("No message text or chat selected")
+            return
+        }
+        
+        Task {
+            await chatViewModel.sendMessage(chatId: chatId, message: messageText)
+            messageText = ""
         }
     }
     
@@ -340,99 +291,6 @@ struct ChatView: View {
                 anchor: .bottom
             )
         }
-    }
-    
-    private func saveMessageLocal(_ message: ChatMessageModelData) {
-        viewContext.insert(message)
-        do {
-            try viewContext.save()
-        } catch {
-            fatalError("Faild to save message: \(error)")
-        }
-    }
-    
-    private func getSavedLocalMessages() {
-        let userIdString = userViewModel.user?.id
-        guard let userIdString = userIdString else {
-            print("User ID is not available.")
-            return
-        }
-
-        guard let userId = UUID(uuidString: userIdString) else {
-            print("Invalid User ID format.")
-            return
-        }
-
-        let fetchDescriptor = FetchDescriptor<ChatMessageModelData>(sortBy: [SortDescriptor(\ChatMessageModelData.createdAt)])
-        
-        do {
-            let savedMessages = try viewContext.fetch(fetchDescriptor)
-            
-            if savedMessages.isEmpty {
-                let chat = ChatModelData(userId: userId, topic: userIdString)
-                let startMessage = ChatMessageModelData(
-                    chatId: chat.id,
-                    text: "Hello, welcome to 2ndOpinion. My name is Dr.AI. Please, remember that I am not a real doctor and my assessment is not a medical diagnosis. If you’re experiencing serious symptoms, please contact emergency services. How may I help you today?",
-                    isUser: false
-                )
-                messages.append(startMessage)
-                saveMessageLocal(startMessage)
-            } else {
-                messages.removeAll()
-                savedMessages.forEach { message in
-                    messages.append(message)
-                    guard message.isUser else { return }
-                    print(message.text)
-                }
-            }
-        } catch {
-            print("Failed to get messages: \(error)")
-        }
-    }
-
-    private func getDoctorsOpinion() {
-
-        //TODO: debug purpose only
-        Task {
-//            await chatViewModel.sendMessage(message: "Who are you?", chatId: "602bf8be-64a3-4307-af3f-a58dd843b0b8")
-//            await chatViewModel.fetchMessagesForChat(chatId: "602bf8be-64a3-4307-af3f-a58dd843b0b8")
-        }
-        
-        guard let user = userViewModel.user, !messageText.isEmpty else { return }
-        guard let chat = chatViewModel.chat else { return }
-        
-        print("getDoctorsOggpinion() exec")
-        
-        isOpenAILoading.toggle()
-        //TODO: fix ChatMessage save functionality to persistant storage
-        let historyMessages = Array(messages.suffix(30))
-        //TODO: fix it
-        let message = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: messageText, isUser: true)
-        messages.append(message)
-        saveMessageLocal(message)
-        
-        //Adding new doctor's message
-        let responseMessage = ChatMessageModelData(chatId: UUID(uuidString: chat.id), text: "", isUser: false)
-        messages.append(responseMessage)
-        OpenAI(apiKey: Constants.apiKey, apiModel: Constants.apiModel)
-            .getDoctorsOpinion(
-                messageText,
-                user,
-                historyMessages: historyMessages,
-                onLoading: { value in isLoading = value }
-            ) { result in
-                isOpenAILoading.toggle()
-                guard !result.isEmpty else {
-                    if let newMessage = messages.firstIndex(of: responseMessage) {
-                        messages.remove(at: newMessage)
-                    }
-                    return
-                }
-                responseMessage.text = result
-                messageText = ""
-                saveMessageLocal(responseMessage)
-            }
-        messageText = ""
     }
 }
 

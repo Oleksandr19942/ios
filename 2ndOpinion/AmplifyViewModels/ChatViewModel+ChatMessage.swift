@@ -16,7 +16,7 @@ extension ChatViewModel {
         errorMessage = nil
         
         let customMutation = """
-        mutation SendMessage($chatId: String!, $message: String!) {
+        query SendMessage($chatId: String!, $message: String!) {
           sendMessage(chatId: $chatId, message: $message) {
             id
             chatId
@@ -35,7 +35,7 @@ extension ChatViewModel {
         )
         
         do {
-            let result = try await Amplify.API.mutate(request: request)
+            let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let response):
                 let messageData = response.sendMessage

@@ -13,6 +13,7 @@ struct SecondOpinionApp: App {
     
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
     @StateObject private var userViewModel = UserViewModel()
+    @StateObject private var chatViewModel = ChatViewModel()
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
     
@@ -40,6 +41,7 @@ struct SecondOpinionApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(userViewModel)
+                .environmentObject(chatViewModel)
                 .environment(networkMonitor)
         }
         .modelContainer(sharedModelContainer)

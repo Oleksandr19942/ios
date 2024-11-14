@@ -85,6 +85,9 @@
 		B04063B32CBECA210034DE2C /* UserDetailSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */; };
 		B051F0F62CBC2ADB00C27CCA /* UserDetailRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */; };
 		B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */; };
+		B07CAA062CE6A08C00A6F5EB /* MessageStatusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA052CE6A08B00A6F5EB /* MessageStatusBarView.swift */; };
+		B07CAA082CE6A0E800A6F5EB /* MessageContextMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA072CE6A0E600A6F5EB /* MessageContextMenuView.swift */; };
+		B07CAA0A2CE6A3A700A6F5EB /* SearchResultsFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA092CE6A3A600A6F5EB /* SearchResultsFooter.swift */; };
 		B08307232CC3D3B1007DC7C3 /* BirthdayPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307222CC3D3AF007DC7C3 /* BirthdayPickerView.swift */; };
 		B08307252CC3D3E0007DC7C3 /* HeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */; };
 		B08307272CC3D3FD007DC7C3 /* WeightPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */; };
@@ -171,6 +174,9 @@
 		B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailSectionView.swift; sourceTree = "<group>"; };
 		B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailRowView.swift; sourceTree = "<group>"; };
 		B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileHeaderView.swift; sourceTree = "<group>"; };
+		B07CAA052CE6A08B00A6F5EB /* MessageStatusBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageStatusBarView.swift; sourceTree = "<group>"; };
+		B07CAA072CE6A0E600A6F5EB /* MessageContextMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageContextMenuView.swift; sourceTree = "<group>"; };
+		B07CAA092CE6A3A600A6F5EB /* SearchResultsFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultsFooter.swift; sourceTree = "<group>"; };
 		B08307222CC3D3AF007DC7C3 /* BirthdayPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayPickerView.swift; sourceTree = "<group>"; };
 		B08307242CC3D3DF007DC7C3 /* HeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeightPickerView.swift; sourceTree = "<group>"; };
 		B08307262CC3D3FC007DC7C3 /* WeightPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightPickerView.swift; sourceTree = "<group>"; };
@@ -519,6 +525,9 @@
 		B0AF56192CCD6B1600B2C57B /* SubView */ = {
 			isa = PBXGroup;
 			children = (
+				B07CAA092CE6A3A600A6F5EB /* SearchResultsFooter.swift */,
+				B07CAA072CE6A0E600A6F5EB /* MessageContextMenuView.swift */,
+				B07CAA052CE6A08B00A6F5EB /* MessageStatusBarView.swift */,
 				B02B2FE12CD0126B0094100A /* SearchNavigationView.swift */,
 				B0AF561C2CCD7C5400B2C57B /* SearchBarView.swift */,
 				B0AF561A2CCD6B1D00B2C57B /* NavigationBarView.swift */,
@@ -665,9 +674,11 @@
 			files = (
 				8FBA86812C10D688009A1D0B /* TermsConditionView.swift in Sources */,
 				B0CC1BC02CCD15A800D076D0 /* AppleHealthType.swift in Sources */,
+				B07CAA062CE6A08C00A6F5EB /* MessageStatusBarView.swift in Sources */,
 				8FBA866C2C0B5E5D009A1D0B /* AIApi.swift in Sources */,
 				96F31AF22C3C35BD005512BB /* UserProfileView.swift in Sources */,
 				B0AF561B2CCD6B1E00B2C57B /* NavigationBarView.swift in Sources */,
+				B07CAA082CE6A0E800A6F5EB /* MessageContextMenuView.swift in Sources */,
 				B04063B12CBEC8270034DE2C /* SupportSectionView.swift in Sources */,
 				8FBA868A2C1CAF83009A1D0B /* ChatModelData.swift in Sources */,
 				9678EF992C2C4C3F007BC6EB /* HealthKitManager+Others.swift in Sources */,
@@ -690,6 +701,7 @@
 				B08307272CC3D3FD007DC7C3 /* WeightPickerView.swift in Sources */,
 				9678EF8F2C2ADF0F007BC6EB /* HealthKitManager+VitalSigns.swift in Sources */,
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
+				B07CAA0A2CE6A3A700A6F5EB /* SearchResultsFooter.swift in Sources */,
 				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
 				9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */,
 				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,

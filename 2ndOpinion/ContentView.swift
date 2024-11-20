@@ -6,44 +6,57 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
-    @EnvironmentObject var sceneDelegate: SceneDelegate
     
     @State private var isUserProfileComplete: Bool = false
+    @State private var isLoading: Bool = true
     
     var body: some View {
-        Group {
-            if isUserProfileComplete {
-                ChatView()
-            } else {
-                LoginView()
+        ZStack {
+            Group {
+                if isLoading {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle())
+                        .scaleEffect(2)
+                        .padding(20)
+                        .background(Color.white.opacity(0.7))
+                        .cornerRadius(10)
+                } else {
+                    if isUserProfileComplete {
+                        ChatView()
+                    } else {
+                        LoginView()
+                    }
+                }
             }
-        }
-        .onAppear {
-            Task {
-                await userViewModel.profile()
-                checkUserProfile()
+            .onAppear {
+                Task {
+                    await loadUserProfile()
+                }
             }
-        }
-        .overlay {
-            if !networkMonitor.isConnected {
-                NetworkErrorLabel()
+            .overlay {
+                if !networkMonitor.isConnected {
+                    NetworkErrorLabel()
+                }
             }
         }
     }
     
+    private func loadUserProfile() async {
+        await userViewModel.profile()
+        checkUserProfile()
+    }
+    
     private func checkUserProfile() {
-        guard let user = userViewModel.user else {
-            print("No current user found")
+        if userViewModel.user != nil {
+            isUserProfileComplete = true
+        } else {
             isUserProfileComplete = false
-            return
         }
-        isUserProfileComplete = true
+        isLoading = false
     }
 }
 

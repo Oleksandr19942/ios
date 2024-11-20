@@ -11,26 +11,29 @@ import Amplify
 import UniformTypeIdentifiers
 
 struct SavedMessagesView: View {
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Environment(\.modelContext) private var viewContext
     @Environment(\.dismiss) var dismiss
     @Query private var users: [UserModelData]
+    @State private var messages: [ChatMessageModelData] = []
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
-    @State private var messages: [ChatMessageModelData] = []
     
     @State private var close: Bool = false
     @State private var isSearching = false
     @State private var searchText = ""
     @State private var isSearchActive = false
     @State private var selectedResultIndex: Int?
+    @State private var isLoading: Bool = false
+    @State private var forceUpdate = false
     @FocusState private var searchFieldIsFocused: Bool
     
     var body: some View {
         NavigationStack {
             ChatInterface(isSearchActive: isSearchActive)
                 .onAppear {
-                    getSavedMessages()
+        
                 }
                 .foregroundColor(.black)
                 .navigationBarTitleDisplayMode(.inline)
@@ -72,15 +75,15 @@ struct SavedMessagesView: View {
         }
     }
     
-    var searchResults: [ChatMessageModelData] {
-        if searchText.isEmpty {
-            return messages
+    var searchResults: [ChatMessage] {
+        if searchText.count < 3 {
+            return []
         } else {
-            return messages.filter { message in
+            return chatViewModel.bookmarkedMessagesSaved.filter { message in
                 if let content = message.content, !content.isEmpty {
                     return content.localizedCaseInsensitiveContains(searchText)
                 } else {
-                    return message.text.localizedCaseInsensitiveContains(searchText)
+                    return false
                 }
             }
         }
@@ -88,57 +91,74 @@ struct SavedMessagesView: View {
     
     @ViewBuilder
     func ChatInterface(isSearchActive: Bool) -> some View {
-        let reversedSearchResults = searchResults.reversed()
         ZStack(alignment: .bottomTrailing) {
             VStack {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         VStack {
-                            ForEach(messages, id: \.self) { message in
+                            ForEach(chatViewModel.bookmarkedMessagesSaved, id: \.id) { message in
                                 HStack {
-                                    if message.isUser {
+                                    if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            HighlightedText(message: message.text, searchText: searchText)
+                                            HighlightedText(message: message.content ?? "", searchText: searchText)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                 .contextMenu {
-                                                    SavedMessagesContextMenu(
-                                                        onCopy: {
-                                                            UIPasteboard.general.setValue(
-                                                                message.text,
-                                                                forPasteboardType: UTType.plainText.identifier
-                                                            )
+                                                    MessageContextMenuView(
+                                                        message: message,
+                                                        onBookmarkToggle: { updatedMessage in
+                                                            chatViewModel.updateBookmark(for: updatedMessage)
                                                         },
-                                                        onRemove: {
-                                                            removeSavedMessage(message)
+                                                        onLikeToggle: { updatedMessage in
+                                                            chatViewModel.updateLike(for: updatedMessage)
+                                                        },
+                                                        onDislikeToggle: { updatedMessage in
+                                                            chatViewModel.updateDislike(for: updatedMessage)
                                                         }
                                                     )
                                                 }
+                                            MessageStatusBarView(message: message)
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
                                     } else {
-                                        HighlightedText(message: message.text, searchText: searchText)
-                                            .padding()
-                                            .padding(.vertical, 2)
-                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                            .contextMenu {
-                                                SavedMessagesContextMenu(
-                                                    onCopy: {
-                                                        UIPasteboard.general.setValue(
-                                                            message.text,
-                                                            forPasteboardType: UTType.plainText.identifier
+                                        HStack(alignment: .top) {
+                                            VStack(alignment: .leading) {
+//                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
+//                                                    ProgressView()
+//                                                        .progressViewStyle(CircularProgressViewStyle())
+//                                                        .padding(.bottom, 8)
+//                                                }
+                                                HighlightedText(message: message.content ?? "", searchText: searchText)
+                                                    .padding(.vertical, 8)
+                                                    .padding(.horizontal, 12)
+                                                    .background(Color(.systemGray6))
+                                                    .cornerRadius(16)
+                                                    .contextMenu {
+                                                        MessageContextMenuView(
+                                                            message: message,
+                                                            onBookmarkToggle: { updatedMessage in
+                                                                chatViewModel.updateBookmark(for: updatedMessage)
+                                                          
+                                                            },
+                                                            onLikeToggle: { updatedMessage in
+                                                                chatViewModel.updateLike(for: updatedMessage)
+                                                            },
+                                                            onDislikeToggle: { updatedMessage in
+                                                                chatViewModel.updateDislike(for: updatedMessage)
+                                                            }
                                                         )
-                                                    },
-                                                    onRemove: {
-                                                        removeSavedMessage(message)
                                                     }
-                                                )
+
+
+                                                MessageStatusBarView(message: message)
                                             }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                        }
+                                        .padding(.top, 8)
                                     }
                                 }
                                 .id(message.id)
@@ -153,9 +173,21 @@ struct SavedMessagesView: View {
                     .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
                     }
+                    .onChange(of: messages.count) {
+                        scrollToBottom(scrollViewProxy)
+                    }
+                    .onChange(of: isLoading) {
+                        if !isLoading {
+                            scrollToBottom(scrollViewProxy)
+                        }
+                    }
+                    .onChange(of: forceUpdate) {
+                        scrollToBottom(scrollViewProxy)
+                    }
                     .onChange(of: selectedResultIndex) { index in
-                        if let index = index {
-                            let reversedIndex = searchResults.count - 1 - index
+                        guard let index = index, !searchResults.isEmpty else { return }
+                        let reversedIndex = searchResults.count - 1 - index
+                        if reversedIndex >= 0 && reversedIndex < searchResults.count {
                             let result = searchResults[reversedIndex]
                             withAnimation {
                                 scrollViewProxy.scrollTo(result.id, anchor: .center)
@@ -164,26 +196,12 @@ struct SavedMessagesView: View {
                     }
                 }
                 VStack(spacing: 0) {
-                    if !searchText.isEmpty && !searchResults.isEmpty {
-                        HStack {
-                            Image(.countSearch)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: 20, maxHeight: 20)
-                                .padding(.trailing, 8)
-                                .padding(.leading, 16)
-                            
-                            if let selectedIndex = selectedResultIndex {
-                                Text("\(selectedIndex + 1) of \(searchResults.count)")
-                                    .font(.subheadline)
-                                    .foregroundColor(.gray)
-                            }
-                            
-                            Spacer()
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: 44)
-                        .background(Color(hex: "E6E8E5"))
-                    }
+                    SearchResultsFooter(
+                        searchText: searchText,
+                        searchResults: searchResults,
+                        selectedResultIndex: selectedResultIndex
+                    )
+                    .contentShape(Rectangle())
                     
                     if searchText.isEmpty || searchResults.isEmpty {
                         HStack {
@@ -195,13 +213,18 @@ struct SavedMessagesView: View {
                                     RoundedRectangle(cornerRadius: 16)
                                         .stroke(Color(.grey242), lineWidth: 1)
                                 )
+                                .lineLimit(1...10)
+                                .focused($searchFieldIsFocused, equals: true)
+                                .onAppear {
+                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
+                                        self.searchFieldIsFocused = true
+                                    }
+                                }
                                 .disabled(isSearchActive)
                             
                             if !messageText.isEmpty {
                                 Button {
-                                    guard !messageText.isEmpty else { return }
-                                    saveMyMessage(messageText)
-                                    messageText = ""
+//                                    saveMessage()
                                 } label: {
                                     Image("send")
                                 }
@@ -213,30 +236,60 @@ struct SavedMessagesView: View {
                         .padding(.horizontal, 20)
                     }
                 }
-                
             }
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
                     searchResultsCount: searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
-                        } else if selectedResultIndex == nil {
+                        if let currentIndex = selectedResultIndex {
+                            if currentIndex < searchResults.count - 1 {
+                                selectedResultIndex = currentIndex + 1
+                            }
+                        } else {
                             selectedResultIndex = 0
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
-                        } else if selectedResultIndex == nil {
-                            selectedResultIndex = 0
+                        if let currentIndex = selectedResultIndex {
+                            if currentIndex > 0 {
+                                selectedResultIndex = currentIndex - 1
+                            }
+                        } else {
+                            selectedResultIndex = searchResults.count - 1
                         }
                     }
                 )
+                
             }
         }
     }
+    
+    private func saveMessage() {
+        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id else {
+            print("No message text or chat selected")
+            return
+        }
+        
+        let currentMessageText = messageText
+        let currentDate = Date()
+
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            content: currentMessageText,
+            isUser: true,
+            likeStatus: nil, 
+            isBookmarked: true,
+            updatedAt: Temporal.DateTime(currentDate)
+        )
+        
+        Task {
+            await chatViewModel.addSavedMessage(message: newMessage)
+        }
+        messageText = ""
+    }
+
     
     private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
         guard !messages.isEmpty else { return }
@@ -249,67 +302,6 @@ struct SavedMessagesView: View {
     }
     
     private func saveMyMessage(_ messageText: String) {
-        // Check if the chat already exists for the current user and topic
-        let userId = users.first?.id
-        let fetchRequest = FetchDescriptor<ChatModelData>(
-            predicate: #Predicate { $0.userId == userId && $0.topic == "Saved Messages" }
-        )
-        
-        var chat: ChatModelData
-        do {
-            if let existingChat = try viewContext.fetch(fetchRequest).first {
-                // Reuse existing chat
-                chat = existingChat
-            } else {
-                // Create new chat if not found
-                chat = ChatModelData(userId: userId, topic: "Saved Messages")
-                viewContext.insert(chat)
-            }
-            
-            // Create and insert the new message
-            let newMessage = ChatMessageModelData(chatId: chat.id, text: messageText, isUser: true, isBookmarked: true)
-            viewContext.insert(newMessage)
-            
-            // Save the context
-            try viewContext.save()
-            
-            // Update the messages array and reset the input
-            messages.append(newMessage)
-        } catch {
-            fatalError("Failed to save message or chat: \(error)")
-        }
-    }
-    
-    private func getSavedMessages() {
-        let fetchDescriptor = FetchDescriptor<ChatMessageModelData>(
-            predicate: #Predicate { $0.isBookmarked == true },
-            sortBy: [SortDescriptor(\ChatMessageModelData.createdAt)]
-        )
-        do {
-            let savedMessages = try viewContext.fetch(fetchDescriptor)
-            messages = savedMessages
-        } catch {
-            fatalError("Failed to get messages: \(error)")
-        }
-    }
-    
-    private func removeSavedMessage(_ message: ChatMessageModelData) {
-        // Toggle the bookmark status
-        message.isBookmarked.toggle()
-        
-        // Remove the message from the messages array if it is no longer bookmarked
-        if !message.isBookmarked {
-            if let index = messages.firstIndex(of: message) {
-                messages.remove(at: index)
-            }
-        }
-        
-        // Save the updated message to persist the change in the context
-        do {
-            try viewContext.save()
-        } catch {
-            fatalError("Failed to update message: \(error)")
-        }
     }
 }
 

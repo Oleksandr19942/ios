@@ -108,7 +108,9 @@ struct AccountProfileView: View {
         .fullScreenCover(isPresented: $navigateToChat) {
             ChatView()
         }
-        .fullScreenCover(isPresented: $navigateToSyncAppleHealth) {
+        .fullScreenCover(isPresented: $navigateToSyncAppleHealth, onDismiss: {
+            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+        }) {
             SyncAppleHealthView()
         }
         .fullScreenCover(isPresented: $navigateToEditName) {

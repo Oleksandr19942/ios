@@ -13,7 +13,7 @@ struct SearchResultsFooter: View {
     var selectedResultIndex: Int?
     
     var body: some View {
-        if !searchText.isEmpty && !searchResults.isEmpty {
+        if !searchText.isEmpty {
             HStack {
                 Image(.countSearch)
                     .resizable()
@@ -22,8 +22,13 @@ struct SearchResultsFooter: View {
                     .padding(.trailing, 8)
                     .padding(.leading, 16)
                 
-                if let selectedIndex = selectedResultIndex {
-                    Text("\(selectedIndex + 1) of \(searchResults.count)")
+                if searchResults.isEmpty {
+                    Text("0 results")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
+                } else if let selectedIndex = selectedResultIndex {
+                    let reversedIndex = searchResults.count - 1 - selectedIndex
+                    Text("\(reversedIndex + 1) of \(searchResults.count)")
                         .font(.subheadline)
                         .foregroundColor(.gray)
                 }

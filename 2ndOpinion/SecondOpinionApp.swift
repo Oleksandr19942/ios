@@ -6,12 +6,9 @@
 //
 
 import SwiftUI
-import SwiftData
 
 @main
 struct SecondOpinionApp: App {
-    
-    @UIApplicationDelegateAdaptor var delegate: AppDelegate
     @StateObject private var userViewModel = UserViewModel()
     @StateObject private var chatViewModel = ChatViewModel()
     @State private var networkMonitor = NetworkMonitor()
@@ -23,19 +20,6 @@ struct SecondOpinionApp: App {
             appleHealth.fetchAllData()
         }
     }
-    
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            UserModelData.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
 
     var body: some Scene {
         WindowGroup {
@@ -44,6 +28,5 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environment(networkMonitor)
         }
-        .modelContainer(sharedModelContainer)
     }
 }

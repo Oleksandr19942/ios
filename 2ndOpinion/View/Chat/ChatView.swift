@@ -11,24 +11,19 @@ import Amplify
 import UniformTypeIdentifiers
 
 struct ChatView: View {
-    @Environment(\.modelContext) private var viewContext
-    
     @StateObject var healthKitManager = HealthKitManager.shared
-    
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var forceUpdate = false
-    @State private var isOpenAILoading = false
-    @State private var isLLAMALoading = false
-    
     @State private var messageText: String = ""
     @State private var messages: [ChatMessageModelData] = []
+    @State private var mymessages: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var isLoading = false
+    @State private var isLoading: Bool = false
     
     @State private var searchText = ""
     @State private var isSearchActive = false
@@ -62,14 +57,11 @@ struct ChatView: View {
                             Spacer()
                         }
                         ChatInterface(isSearchActive: isSearchActive)
-                            .onAppear() {
-                                //TODO: fix this logic here it leads to empty chatview (user is not present while we are trying to retrieve chat messages)
+                            .onAppear {
                                 Task {
-                                    //TODO: cleanup debug purpose only
+                                    isLoading = true
+                                    defer { isLoading = false }
                                     
-                                    //                                    await chatViewModel.fetchAllChats()
-                                    //                                    await userViewModel.profile()
-                                    //                                    await userViewModel.profileCustomQuery()
                                     if let user = userViewModel.user {
                                         await chatViewModel.getChatByUserID(user.id)
                                     } else {
@@ -77,7 +69,6 @@ struct ChatView: View {
                                     }
                                     
                                     await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
-                                    await userViewModel.profile()
                                 }
                             }
                     }
@@ -118,14 +109,14 @@ struct ChatView: View {
     }
     
     var searchResults: [ChatMessage] {
-        if searchText.isEmpty {
-            return chatViewModel.messages
+        if searchText.count < 3 {
+            return []
         } else {
-            return chatViewModel.messages.filter { message in
+            return chatViewModel.sortedMessages.filter { message in
                 if let content = message.content, !content.isEmpty {
                     return content.localizedCaseInsensitiveContains(searchText)
                 } else {
-                    return ((message.content?.localizedCaseInsensitiveContains(searchText)) != nil)
+                    return false
                 }
             }
         }
@@ -138,7 +129,7 @@ struct ChatView: View {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         VStack {
-                            ForEach($chatViewModel.messages, id: \.id) { $message in
+                            ForEach(chatViewModel.sortedMessages, id: \.id) { message in
                                 HStack {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
@@ -149,30 +140,56 @@ struct ChatView: View {
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
                                                 .contextMenu {
-                                                    MessageContextMenuView(message: $message)
+                                                    MessageContextMenuView(
+                                                        message: message,
+                                                        onBookmarkToggle: { updatedMessage in
+                                                            chatViewModel.updateBookmark(for: updatedMessage)
+                                                        },
+                                                        onLikeToggle: { updatedMessage in
+                                                            chatViewModel.updateLike(for: updatedMessage)
+                                                        },
+                                                        onDislikeToggle: { updatedMessage in
+                                                            chatViewModel.updateDislike(for: updatedMessage)
+                                                        }
+                                                    )
                                                 }
-                                            MessageStatusBarView(message: $message)
+                                            MessageStatusBarView(message: message)
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-                                                if chatViewModel.messages.last?.id == message.id && isLoading {
+                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
                                                     ProgressView()
+                                                        .progressViewStyle(CircularProgressViewStyle())
                                                         .padding(.bottom, 8)
                                                 }
                                                 HighlightedText(message: message.content ?? "", searchText: searchText)
-                                                    .padding(.vertical, 2)
+                                                    .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
                                                     .background(Color(.systemGray6))
                                                     .cornerRadius(16)
                                                     .contextMenu {
-                                                        MessageContextMenuView(message: $message)
+                                                        MessageContextMenuView(
+                                                            message: message,
+                                                            onBookmarkToggle: { updatedMessage in
+                                                                chatViewModel.updateBookmark(for: updatedMessage)
+                                                                
+                                                            },
+                                                            onLikeToggle: { updatedMessage in
+                                                                chatViewModel.updateLike(for: updatedMessage)
+                                                            },
+                                                            onDislikeToggle: { updatedMessage in
+                                                                chatViewModel.updateDislike(for: updatedMessage)
+                                                            }
+                                                        )
                                                     }
-                                                MessageStatusBarView(message: $message)
+                                                
+                                                
+                                                MessageStatusBarView(message: message)
                                             }
-                                            .frame(minWidth: 50, minHeight: 50)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                         }
                                         .padding(.top, 8)
                                     }
@@ -198,14 +215,16 @@ struct ChatView: View {
                         scrollToBottom(scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in
-                        if let index = index {
-                            let reversedIndex = searchResults.count - 1 - index
+                        guard let index = index, !searchResults.isEmpty else { return }
+                        let reversedIndex = searchResults.count - 1 - index
+                        if reversedIndex >= 0 && reversedIndex < searchResults.count {
                             let result = searchResults[reversedIndex]
                             withAnimation {
                                 scrollViewProxy.scrollTo(result.id, anchor: .center)
                             }
                         }
                     }
+                    
                 }
                 VStack(spacing: 0) {
                     SearchResultsFooter(
@@ -213,6 +232,7 @@ struct ChatView: View {
                         searchResults: searchResults,
                         selectedResultIndex: selectedResultIndex
                     )
+                    .contentShape(Rectangle())
                     
                     if searchText.isEmpty || searchResults.isEmpty {
                         HStack {
@@ -253,20 +273,25 @@ struct ChatView: View {
                     selectedResultIndex: $selectedResultIndex,
                     searchResultsCount: searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
-                        } else if selectedResultIndex == nil {
+                        if let currentIndex = selectedResultIndex {
+                            if currentIndex < searchResults.count - 1 {
+                                selectedResultIndex = currentIndex + 1
+                            }
+                        } else {
                             selectedResultIndex = 0
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
-                        } else if selectedResultIndex == nil {
-                            selectedResultIndex = 0
+                        if let currentIndex = selectedResultIndex {
+                            if currentIndex > 0 {
+                                selectedResultIndex = currentIndex - 1
+                            }
+                        } else {
+                            selectedResultIndex = searchResults.count - 1
                         }
                     }
                 )
+                
             }
         }
     }
@@ -276,10 +301,21 @@ struct ChatView: View {
             print("No message text or chat selected")
             return
         }
+        let currentMessageText = messageText
+        messageText = ""
         
+        let currentDate = Date()
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            content: currentMessageText,
+            isUser: true,
+            updatedAt: Temporal.DateTime(currentDate)
+        )
+        
+        chatViewModel.messages.append(newMessage)
         Task {
-            await chatViewModel.sendMessage(chatId: chatId, message: messageText)
-            messageText = ""
+            await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText)
         }
     }
     

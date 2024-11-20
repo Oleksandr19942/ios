@@ -31,6 +31,7 @@ struct UserProfile: View {
     @State private var isWeightPickerVisible: Bool = false
     @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
+    @State private var navigateToAppleHealthSync = false
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
@@ -57,10 +58,16 @@ struct UserProfile: View {
                 .listSectionSpacing(16)
                 
                 UserDetailRowView(
-                    label: "Apple Health",
-                    value: healthKitManager.isHealthDataAuthorized() ? "Connected" : "Not Connected",
-                    valueColor: healthKitManager.isHealthDataAuthorized() ? .green : .red
-                )
+                      label: "Apple Health",
+                      value: healthKitManager.isHealthDataAuthorized() ? "Connected" : "Not Connected",
+                      valueColor: healthKitManager.isHealthDataAuthorized() ? .green : .red,
+                      isNavigatable: !healthKitManager.isHealthDataAuthorized(),
+                      onRowTap: {
+                          if !healthKitManager.isHealthDataAuthorized() {
+                              navigateToAppleHealthSync = true
+                          }
+                      }
+                  )
                 
                 Section {
                     UserDetailRowView(
@@ -72,13 +79,15 @@ struct UserProfile: View {
                         }
                     )
                     
-                    BirthdayPickerView(
-                        birthday: $birthday,
-                        isPickerVisible: $isBirthdayPickerVisible,
-                        user: user,
-                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        isHealthDataAuthorized: isHealthDataAuthorized
-                    )
+                    VStack {
+                        BirthdayPickerView(
+                            birthday: $birthday,
+                            isPickerVisible: $isBirthdayPickerVisible,
+                            user: user,
+                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                            isHealthDataAuthorized: isHealthDataAuthorized
+                        )
+                    }
                     
                     UserDetailRowView(
                         label: "Gender",
@@ -95,20 +104,23 @@ struct UserProfile: View {
                             }
                         }
                     )
+                    VStack {
+                        HeightPickerView(
+                            height: $height,
+                            isPickerVisible: $isHeightPickerVisible,
+                            user: user,
+                            healthKitHeight: Double(healthKitManager.height)
+                        )
+                    }
                     
-                    HeightPickerView(
-                        height: $height,
-                        isPickerVisible: $isHeightPickerVisible,
-                        user: user,
-                        healthKitHeight: Double(healthKitManager.height)
-                    )
-                    
-                    WeightPickerView(
-                        weight: $temporaryWeight,
-                        isPickerVisible: $isWeightPickerVisible,
-                        user: user,
-                        healthKitWeight: Double(healthKitManager.weight)
-                    )
+                    VStack {
+                        WeightPickerView(
+                            weight: $temporaryWeight,
+                            isPickerVisible: $isWeightPickerVisible,
+                            user: user,
+                            healthKitWeight: Double(healthKitManager.weight)
+                        )
+                    }
                     
                     UserDetailRowView(
                         label: "Smoking",
@@ -200,6 +212,7 @@ struct UserProfile: View {
                 SupportSectionView()
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
+                
             }
             .overlay {
                 if !networkMonitor.isConnected {
@@ -229,6 +242,11 @@ struct UserProfile: View {
         }
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
+        }
+        .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
+            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+        }) {
+            SyncAppleHealthView(isFromProfile: true)
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthTypePage) {
             if let type = typeToEdit {

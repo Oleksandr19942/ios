@@ -29,7 +29,6 @@ struct HeightPickerView: View {
                 isPickerVisible.toggle()
             }
         )
-
         if isPickerVisible {
             VStack {
                 Button(action: {

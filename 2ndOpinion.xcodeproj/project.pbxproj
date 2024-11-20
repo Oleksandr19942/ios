@@ -62,8 +62,6 @@
 		9629F6D92C52745A006B270F /* MessageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9629F6D82C52745A006B270F /* MessageHelper.swift */; };
 		962AD5C42C8F2E010067D352 /* EditNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962AD5C32C8F2E010067D352 /* EditNameView.swift */; };
 		964223ED2C931D130016482E /* Converters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964223EC2C931D130016482E /* Converters.swift */; };
-		9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5962C650D5500EA5CC5 /* AppDelegate.swift */; };
-		9644F5992C650D7100EA5CC5 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9644F5982C650D7100EA5CC5 /* SceneDelegate.swift */; };
 		96576D7D2C32FE5C00073A41 /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96576D7C2C32FE5C00073A41 /* Font.swift */; };
 		96673B742C9B248300AF6F34 /* AccountProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96673B732C9B248300AF6F34 /* AccountProfileView.swift */; };
 		9678EF8B2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9678EF8A2C29A13D007BC6EB /* HealthKitManager+ReproductiveHealth.swift */; };
@@ -150,8 +148,6 @@
 		9629F6D82C52745A006B270F /* MessageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageHelper.swift; sourceTree = "<group>"; };
 		962AD5C32C8F2E010067D352 /* EditNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditNameView.swift; sourceTree = "<group>"; };
 		964223EC2C931D130016482E /* Converters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Converters.swift; sourceTree = "<group>"; };
-		9644F5962C650D5500EA5CC5 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		9644F5982C650D7100EA5CC5 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		96576D7C2C32FE5C00073A41 /* Font.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
 		96576D7E2C34303D00073A41 /* SecondOpinion-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SecondOpinion-Info.plist"; sourceTree = SOURCE_ROOT; };
 		96673B732C9B248300AF6F34 /* AccountProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountProfileView.swift; sourceTree = "<group>"; };
@@ -337,7 +333,6 @@
 			isa = PBXGroup;
 			children = (
 				8F2E10DF2C6AB94C009DDB9C /* Views */,
-				9644F5952C650D3A00EA5CC5 /* Delegates */,
 				8FBA86692C0B5E3E009A1D0B /* HTTP.swift */,
 				8FBA866B2C0B5E5D009A1D0B /* AIApi.swift */,
 				962013462C1094F300FD70E1 /* OpenAIResponse.swift */,
@@ -481,15 +476,6 @@
 				960393E22C4A728C009E87E3 /* SavedMessagesView.swift */,
 			);
 			path = SavedMessages;
-			sourceTree = "<group>";
-		};
-		9644F5952C650D3A00EA5CC5 /* Delegates */ = {
-			isa = PBXGroup;
-			children = (
-				9644F5962C650D5500EA5CC5 /* AppDelegate.swift */,
-				9644F5982C650D7100EA5CC5 /* SceneDelegate.swift */,
-			);
-			path = Delegates;
 			sourceTree = "<group>";
 		};
 		B051F0F42CBC2AC100C27CCA /* SubView */ = {
@@ -703,7 +689,6 @@
 				8FBA868E2C2032F4009A1D0B /* HealthKitManager+Activity.swift in Sources */,
 				B07CAA0A2CE6A3A700A6F5EB /* SearchResultsFooter.swift in Sources */,
 				9678EF952C2C4151007BC6EB /* HealthKitManager+Symptoms.swift in Sources */,
-				9644F5972C650D5500EA5CC5 /* AppDelegate.swift in Sources */,
 				96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */,
 				B051F0F62CBC2ADB00C27CCA /* UserDetailRowView.swift in Sources */,
 				B08307232CC3D3B1007DC7C3 /* BirthdayPickerView.swift in Sources */,
@@ -722,7 +707,6 @@
 				B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,
-				9644F5992C650D7100EA5CC5 /* SceneDelegate.swift in Sources */,
 				B0CC1BBE2CCD155F00D076D0 /* AppleHealthDetailsView.swift in Sources */,
 				8F85E06F2CB7344000D998D1 /* UserViewModel.swift in Sources */,
 				8FBA867D2C10D659009A1D0B /* LoginView.swift in Sources */,

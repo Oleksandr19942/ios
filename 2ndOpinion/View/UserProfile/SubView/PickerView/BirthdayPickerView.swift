@@ -61,7 +61,6 @@ struct BirthdayPickerView: View {
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
-                .frame(maxHeight: 450)
                 .background(Color.clear)
                 .labelsHidden()
                 .ignoresSafeArea(.keyboard, edges: .bottom)

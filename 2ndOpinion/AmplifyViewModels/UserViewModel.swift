@@ -16,7 +16,7 @@ class UserViewModel: ObservableObject {
     
     @Published var isLoading = false
     @Published var errorMessage: String?
-    
+        
     func profile() async {
         isLoading = true
         errorMessage = nil

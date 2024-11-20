@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct SyncAppleHealthView: View {
-    
+    @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var navigateToChat = false
+    var isFromProfile: Bool = false
     
     var body: some View {
         VStack {
@@ -37,7 +38,7 @@ struct SyncAppleHealthView: View {
                     .font(.body)
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    
+                
             }.padding(.leading, 8)
             
             Spacer().frame(height: 140)
@@ -56,7 +57,7 @@ struct SyncAppleHealthView: View {
                 Spacer().frame(height: 24)
                 
                 Button(action: {
-                    navigateToChat = true
+                    skipAction()
                 }) {
                     Text("Skip for Now")
                         .font(.headline)
@@ -75,8 +76,20 @@ struct SyncAppleHealthView: View {
     
     private func authorizeAppleHealth() {
         healthKitManager.requestAuthorization(completion: {
-            navigateToChat = true
+            if !isFromProfile {
+                navigateToChat = true
+            } else {
+                dismiss()
+            }
         })
+    }
+    
+    private func skipAction() {
+        if isFromProfile {
+            dismiss()
+        } else {
+            navigateToChat = true
+        }
     }
 }
 

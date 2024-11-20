@@ -9,7 +9,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct MessageContextMenuView: View {
-    @Binding var message: ChatMessage
+    var message: ChatMessage
+    var onBookmarkToggle: (ChatMessage) -> Void
+    var onLikeToggle: (ChatMessage) -> Void
+    var onDislikeToggle: (ChatMessage) -> Void
     
     var body: some View {
         Group {
@@ -24,7 +27,7 @@ struct MessageContextMenuView: View {
             
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
-                    message.isBookmarked?.toggle()
+                    onBookmarkToggle(message)
                 }
             }) {
                 Label("Bookmark", systemImage: message.isBookmarked == true ? "bookmark.fill" : "bookmark")
@@ -32,7 +35,7 @@ struct MessageContextMenuView: View {
             
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
-                    message.likeStatus = message.likeStatus == 1 ? nil : 1
+                    onLikeToggle(message)
                 }
             }) {
                 Label("Like", systemImage: "hand.thumbsup")
@@ -40,7 +43,7 @@ struct MessageContextMenuView: View {
             
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
-                    message.likeStatus = message.likeStatus == -1 ? nil : -1
+                    onDislikeToggle(message)
                 }
             }) {
                 Label("Dislike", systemImage: "hand.thumbsdown")
@@ -48,3 +51,4 @@ struct MessageContextMenuView: View {
         }
     }
 }
+

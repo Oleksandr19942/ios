@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MessageStatusBarView: View {
-    @Binding var message: ChatMessage
+    var message: ChatMessage
     
     var body: some View {
         HStack {

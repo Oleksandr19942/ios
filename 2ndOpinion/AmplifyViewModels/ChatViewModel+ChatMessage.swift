@@ -124,6 +124,7 @@ extension ChatViewModel {
             switch result {
             case .success(let savedMessage):
                 print("Message created successfully: \(savedMessage)")
+                bookmarkedMessages.append(savedMessage)
             case .failure(let error):
                 print("Failed to create message: \(error)")
                 self.errorMessage = "Failed to create message: \(error)"

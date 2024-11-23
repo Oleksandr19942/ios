@@ -16,6 +16,11 @@ class ChatViewModel: ObservableObject {
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    private let messagesKey = "storedMessages"
+    
+    init() {
+        loadMessages()
+    }
     
     var sortedMessages: [ChatMessage] {
         messages.sorted { (message1, message2) -> Bool in
@@ -27,8 +32,9 @@ class ChatViewModel: ObservableObject {
     }
     
     var bookmarkedMessagesSaved: [ChatMessage] {
-        messages
+        let savedFromMessages = messages
             .filter { $0.isBookmarked == true }
+        return (savedFromMessages + bookmarkedMessages)
             .sorted { (message1, message2) -> Bool in
                 guard let createdAt1 = message1.createdAt, let createdAt2 = message2.createdAt else {
                     return false
@@ -36,7 +42,7 @@ class ChatViewModel: ObservableObject {
                 return createdAt1 < createdAt2
             }
     }
-    
+
     func fetchAllChats() async {
         isLoading = true
         errorMessage = nil
@@ -180,5 +186,75 @@ class ChatViewModel: ObservableObject {
         }
         
         isLoading = false
+    }
+    
+    func addInitialMessagesIfFirstLaunch(userName: String) {
+        if AppLaunchManager.shared.isFirstLaunch() {
+            Task {
+                let initialMessages = [
+                    ChatMessage(
+                        id: UUID().uuidString,
+                        chatId: chat?.id ?? UUID().uuidString,
+                        content: "Hello \(userName), welcome to 2ND Opinion! My name is Dr. AI, and I’m here to help you make informed decisions about your health.",
+                        isUser: false,
+                        likeStatus: nil,
+                        isBookmarked: nil,
+                        owner: nil,
+                        createdAt: Temporal.DateTime.now(),
+                        updatedAt: Temporal.DateTime.now()
+                    ),
+                    ChatMessage(
+                        id: UUID().uuidString,
+                        chatId: chat?.id ?? UUID().uuidString,
+                        content: "While I’m not a real person or licensed medical professional, I’m designed to provide reliable health information. Please note though: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.",
+                        isUser: false,
+                        likeStatus: nil,
+                        isBookmarked: nil,
+                        owner: nil,
+                        createdAt: Temporal.DateTime.now(),
+                        updatedAt: Temporal.DateTime.now()
+                    ),
+                    ChatMessage(
+                        id: UUID().uuidString,
+                        chatId: chat?.id ?? UUID().uuidString,
+                        content: "To get started, simply type your question or describe your symptoms as you would to a real doctor.",
+                        isUser: false,
+                        likeStatus: nil,
+                        isBookmarked: nil,
+                        owner: nil,
+                        createdAt: Temporal.DateTime.now(),
+                        updatedAt: Temporal.DateTime.now()
+                    )
+                ]
+
+                // Додаємо повідомлення до моделі і зберігаємо їх у UserDefaults
+                for message in initialMessages {
+                    await addMessageWithDelay(message)
+                }
+                saveMessages()
+            }
+        }
+    }
+
+    // Функція для додавання повідомлення з затримкою
+    @MainActor
+    private func addMessageWithDelay(_ message: ChatMessage) async {
+        messages.append(message)
+        try? await Task.sleep(nanoseconds: 3 * 1_000_000_000) // Затримка 3 секунди
+    }
+
+    // Функція для збереження повідомлень в UserDefaults
+    private func saveMessages() {
+        if let encoded = try? JSONEncoder().encode(messages) {
+            UserDefaults.standard.set(encoded, forKey: messagesKey)
+        }
+    }
+
+    // Функція для завантаження повідомлень з UserDefaults
+    func loadMessages() {
+        if let savedMessages = UserDefaults.standard.data(forKey: messagesKey),
+           let decodedMessages = try? JSONDecoder().decode([ChatMessage].self, from: savedMessages) {
+            messages = decodedMessages
+        }
     }
 }

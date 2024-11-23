@@ -19,12 +19,13 @@ struct MessageStatusBarView: View {
             
             if let status = message.likeStatus {
                 if status != 0 {
-                    Image(status == 1 ? "ic_like" : "ic_dislike")
+                    Image(status == 1 ? "ic_liked" : "ic_disliked")
                         .frame(width: 42, height: 36)
                         .background(Color(hex: "EBF5FF"))
                         .cornerRadius(16)
                 }
             }
         }
+        .padding(.leading, 12)
     }
 }

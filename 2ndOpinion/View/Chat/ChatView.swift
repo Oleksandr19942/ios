@@ -39,6 +39,9 @@ struct ChatView: View {
             disableInteraction: true,
             sideMenuWidth: 320,
             cornerRadius: 0,
+            onSwipeLeft: {
+                focuseField1 = false
+            },
             showMenu: $showMenu
         ) { safeArea in
             NavigationStack {
@@ -53,24 +56,11 @@ struct ChatView: View {
                                               searchText: $searchText,
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
+                                              focuseFieldKeabord: _focuseField1,
                                               title: "Doctor AI")
                             Spacer()
                         }
                         ChatInterface(isSearchActive: isSearchActive)
-                            .onAppear {
-                                Task {
-                                    isLoading = true
-                                    defer { isLoading = false }
-                                    
-                                    if let user = userViewModel.user {
-                                        await chatViewModel.getChatByUserID(user.id)
-                                    } else {
-                                        print("User data is not available")
-                                    }
-                                    
-                                    await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
-                                }
-                            }
                     }
                     .onChange(of: isSearchActive) { newValue in
                         if newValue {
@@ -81,6 +71,7 @@ struct ChatView: View {
                     }
                 }
             }
+            
         }
         menuView: { safeArea in
             if let user = self.userViewModel.user {
@@ -139,6 +130,8 @@ struct ChatView: View {
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
+                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                 .contextMenu {
                                                     MessageContextMenuView(
                                                         message: message,
@@ -160,16 +153,17 @@ struct ChatView: View {
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
-                                                    ProgressView()
-                                                        .progressViewStyle(CircularProgressViewStyle())
-                                                        .padding(.bottom, 8)
-                                                }
+//                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
+//                                                    ProgressView()
+//                                                        .progressViewStyle(CircularProgressViewStyle())
+//                                                        .padding(.bottom, 8)
+//                                                }
                                                 HighlightedText(message: message.content ?? "", searchText: searchText)
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
-                                                    .background(Color(.systemGray6))
                                                     .cornerRadius(16)
+                                                    .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                     .contextMenu {
                                                         MessageContextMenuView(
                                                             message: message,
@@ -234,7 +228,7 @@ struct ChatView: View {
                     )
                     .contentShape(Rectangle())
                     
-                    if searchText.isEmpty || searchResults.isEmpty {
+                    if !isSearchActive {
                         HStack {
                             TextField("Message", text: $messageText, axis: .vertical)
                                 .textFieldStyle(PlainTextFieldStyle())

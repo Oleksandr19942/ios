@@ -26,6 +26,9 @@ struct EditNameView: View {
                         TextField("", text: $firstName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
+                            .onChange(of: firstName) { _ in
+                                updateDisplayName()
+                            }
                             .onChange(of: firstName) {
                                 firstName = firstName.limit(32)
                             }
@@ -35,6 +38,9 @@ struct EditNameView: View {
                         TextField("Optional", text: $middleName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
+                            .onChange(of: middleName) { _ in
+                                updateDisplayName()
+                            }
                             .onChange(of: middleName) {
                                 middleName = middleName.limit(32)
                             }
@@ -44,6 +50,9 @@ struct EditNameView: View {
                         TextField("", text: $lastName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
+                            .onChange(of: lastName) { _ in
+                                updateDisplayName()
+                            }
                             .onChange(of: lastName) {
                                 lastName = lastName.limit(32)
                             }
@@ -77,6 +86,7 @@ struct EditNameView: View {
                             userViewModel.user?.firstName = firstName
                             userViewModel.user?.middleName = middleName
                             userViewModel.user?.lastName = lastName
+                            userViewModel.user?.displayName = generateDisplayName()
                             await userViewModel.updateUser(user: userViewModel.user!)
                             presentationMode.wrappedValue.dismiss()
                         }
@@ -85,4 +95,14 @@ struct EditNameView: View {
             }
         }
     }
+    
+    private func updateDisplayName() {
+        userViewModel.user?.displayName = generateDisplayName()
+    }
+
+    private func generateDisplayName() -> String {
+        let components = [firstName, middleName, lastName].filter { !$0.isEmpty }
+        return components.joined(separator: " ")
+    }
 }
+

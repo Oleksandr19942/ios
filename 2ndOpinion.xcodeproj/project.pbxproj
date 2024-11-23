@@ -83,6 +83,7 @@
 		B04063B32CBECA210034DE2C /* UserDetailSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */; };
 		B051F0F62CBC2ADB00C27CCA /* UserDetailRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */; };
 		B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */; };
+		B06F4F622CF230EB00191146 /* AppLaunchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B06F4F612CF230E800191146 /* AppLaunchManager.swift */; };
 		B07CAA062CE6A08C00A6F5EB /* MessageStatusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA052CE6A08B00A6F5EB /* MessageStatusBarView.swift */; };
 		B07CAA082CE6A0E800A6F5EB /* MessageContextMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA072CE6A0E600A6F5EB /* MessageContextMenuView.swift */; };
 		B07CAA0A2CE6A3A700A6F5EB /* SearchResultsFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07CAA092CE6A3A600A6F5EB /* SearchResultsFooter.swift */; };
@@ -170,6 +171,7 @@
 		B04063B22CBECA1F0034DE2C /* UserDetailSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailSectionView.swift; sourceTree = "<group>"; };
 		B051F0F52CBC2AD600C27CCA /* UserDetailRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailRowView.swift; sourceTree = "<group>"; };
 		B051F0F72CBC323A00C27CCA /* UserProfileHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileHeaderView.swift; sourceTree = "<group>"; };
+		B06F4F612CF230E800191146 /* AppLaunchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchManager.swift; sourceTree = "<group>"; };
 		B07CAA052CE6A08B00A6F5EB /* MessageStatusBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageStatusBarView.swift; sourceTree = "<group>"; };
 		B07CAA072CE6A0E600A6F5EB /* MessageContextMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageContextMenuView.swift; sourceTree = "<group>"; };
 		B07CAA092CE6A3A600A6F5EB /* SearchResultsFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultsFooter.swift; sourceTree = "<group>"; };
@@ -332,6 +334,7 @@
 		8FBA86682C0B5E2E009A1D0B /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
+				B06F4F612CF230E800191146 /* AppLaunchManager.swift */,
 				8F2E10DF2C6AB94C009DDB9C /* Views */,
 				8FBA86692C0B5E3E009A1D0B /* HTTP.swift */,
 				8FBA866B2C0B5E5D009A1D0B /* AIApi.swift */,
@@ -704,6 +707,7 @@
 				96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */,
 				96CBF9C32C8604CD003C57D1 /* HealthKitManagerMedicalID.swift in Sources */,
 				B0FC87C02CE3DFF600380CB6 /* NetworkErrorLabel.swift in Sources */,
+				B06F4F622CF230EB00191146 /* AppLaunchManager.swift in Sources */,
 				B051F0F82CBC323A00C27CCA /* UserProfileHeaderView.swift in Sources */,
 				9678EF8D2C2ADBD1007BC6EB /* HealthKitManager+Hearing.swift in Sources */,
 				8FBA86862C1642CE009A1D0B /* HealthKitManager.swift in Sources */,

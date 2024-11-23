@@ -64,16 +64,18 @@ struct TermsConditionView: View {
                     Text("I’m over 16.")
                         .foregroundStyle(Color("black51"))
                 }
-                HStack {
+                HStack(alignment: .top) { 
                     CheckboxView(isChecked: $acceptedTerms)
+                        .alignmentGuide(.top) { _ in 0 }
                     Text("I have read and accept the ")
                         .foregroundStyle(Color("black51"))
                     + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
                         .foregroundColor(Color(hex: "#098BFF"))
-          
                 }
+
                 HStack(alignment: .top) {
                     CheckboxView(isChecked: $agreedToHealthInfo)
+                        .alignmentGuide(.top) { _ in 0 }
                     VStack(alignment: .leading) {
                         Text("I have read and agree to the ")
                             .foregroundStyle(Color("black51"))

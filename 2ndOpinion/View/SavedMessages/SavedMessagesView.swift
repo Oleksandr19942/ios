@@ -50,7 +50,9 @@ struct SavedMessagesView: View {
                             Button(action: { dismiss() }) {
                                 HStack {
                                     Image(.arrowLeft)
+                                        .foregroundColor(Color(hex: "#2B99D2"))
                                     Text("Back")
+                                        .foregroundColor(Color(hex: "#2B99D2"))
                                 }
                             }
                         }
@@ -106,6 +108,8 @@ struct SavedMessagesView: View {
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
+                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                 .contextMenu {
                                                     MessageContextMenuView(
                                                         message: message,
@@ -127,15 +131,11 @@ struct SavedMessagesView: View {
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-//                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
-//                                                    ProgressView()
-//                                                        .progressViewStyle(CircularProgressViewStyle())
-//                                                        .padding(.bottom, 8)
-//                                                }
                                                 HighlightedText(message: message.content ?? "", searchText: searchText)
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
-                                                    .background(Color(.systemGray6))
+                                                    .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                     .cornerRadius(16)
                                                     .contextMenu {
                                                         MessageContextMenuView(
@@ -203,7 +203,7 @@ struct SavedMessagesView: View {
                     )
                     .contentShape(Rectangle())
                     
-                    if searchText.isEmpty || searchResults.isEmpty {
+                    if !isSearchActive {
                         HStack {
                             TextField("Message", text: $messageText, axis: .vertical)
                                 .textFieldStyle(PlainTextFieldStyle())
@@ -224,7 +224,7 @@ struct SavedMessagesView: View {
                             
                             if !messageText.isEmpty {
                                 Button {
-//                                    saveMessage()
+                                    saveMessage()
                                 } label: {
                                     Image("send")
                                 }

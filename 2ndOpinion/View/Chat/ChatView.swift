@@ -61,6 +61,19 @@ struct ChatView: View {
                             Spacer()
                         }
                         ChatInterface(isSearchActive: isSearchActive)
+                            .onAppear {
+                                Task {
+                                    if let user = userViewModel.user {
+                                        await chatViewModel.getChatByUserID(user.id)
+                                    } else {
+                                        print("User data is not available")
+                                    }
+                                    
+                                    await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
+                                }
+                                chatViewModel.addInitialMessagesIfFirstLaunch(userName: userViewModel.user?.displayName ?? "")
+                            }
+
                     }
                     .onChange(of: isSearchActive) { newValue in
                         if newValue {

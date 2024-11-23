@@ -12,7 +12,7 @@ struct NetworkErrorLabel: View {
         VStack {
             ZStack {
                 HStack {
-                    Text("No internet connecrion.")
+                    Text("No internet connection.")
                         .foregroundColor(Color(hex: "#F03E3E"))
                         .multilineTextAlignment(.center)
                         .padding(.trailing, 16)

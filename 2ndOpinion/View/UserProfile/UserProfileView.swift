@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import SwiftData
+import Amplify
 
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
@@ -234,10 +234,11 @@ struct UserProfile: View {
                 }) {
                     HStack {
                         Image("arrow_left")
+                            .foregroundColor(Color(hex: "#2B99D2"))
                         Text("Back")
+                            .foregroundColor(Color(hex: "#2B99D2"))
                     }
                 }
-                .foregroundColor(.blue)
             })
         }
         .fullScreenCover(isPresented: $openLogIn) {
@@ -284,9 +285,6 @@ struct UserProfile: View {
     }
     
     private func logOut() {
-        let fetchUserDescriptor = FetchDescriptor<UserModelData>(sortBy: [SortDescriptor(\UserModelData.id)])
-        //        let fetchChatDescriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\ChatMessage.id)])
-        //        let fetchSavedMessagesDescriptor = FetchDescriptor<SavedMessage>(sortBy: [SortDescriptor(\SavedMessage.id)])
         do {
             Task {
                 await signOutAndNavigate()
@@ -299,6 +297,12 @@ struct UserProfile: View {
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
             openLogIn = true
+        }
+        do {
+            try await Amplify.Auth.signOut()
+            openLogIn = true
+        } catch {
+            print("Failed to sign out from Amplify: \(error)")
         }
     }
 }

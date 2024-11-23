@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+import SwiftUI
+
 struct BirthdayPickerView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var birthday: String?
@@ -16,10 +18,16 @@ struct BirthdayPickerView: View {
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
 
+    private let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+    
     var body: some View {
         UserDetailRowView(
             label: "Date of Birth",
-            value: userViewModel.user?.birthday ?? healthKitDateOfBirth.formatted(date: .long, time: .omitted),
+            value: getDisplayValue(),
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()
@@ -29,12 +37,7 @@ struct BirthdayPickerView: View {
         if isPickerVisible {
             VStack {
                 Button(action: {
-                    if let updatedBirthday = birthday, var updatedUser = userViewModel.user {
-                        updatedUser.birthday = updatedBirthday
-                        Task {
-                            await userViewModel.updateUser(user: updatedUser)
-                        }
-                    }
+                    saveBirthday()
                     isPickerVisible.toggle()
                 }) {
                     Text("Done")
@@ -49,14 +52,12 @@ struct BirthdayPickerView: View {
 
                 DatePicker("", selection: Binding(
                     get: {
-                        if let birthdayString = birthday, let date = DateFormatter().date(from: birthdayString) {
+                        if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
                             return date
                         }
                         return Date()
                     },
                     set: { newValue in
-                        let dateFormatter = DateFormatter()
-                        dateFormatter.dateFormat = "yyyy-MM-dd"
                         birthday = dateFormatter.string(from: newValue)
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
@@ -67,4 +68,29 @@ struct BirthdayPickerView: View {
             }
         }
     }
+    
+    private func saveBirthday() {
+        guard let updatedBirthday = birthday else { return }
+        guard var updatedUser = userViewModel.user else { return }
+        updatedUser.birthday = updatedBirthday
+        
+        Task {
+            await userViewModel.updateUser(user: updatedUser)
+            userViewModel.user = updatedUser
+        }
+    }
+    
+    private func getDisplayValue() -> String {
+        if let birthday = birthday {
+            return birthday
+        }
+        if let userBirthday = userViewModel.user?.birthday {
+            return userBirthday
+        }
+        if isHealthDataAuthorized {
+            return healthKitDateOfBirth.formatted(date: .long, time: .omitted)
+        }
+        return ""
+    }
 }
+

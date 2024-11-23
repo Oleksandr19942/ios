@@ -13,6 +13,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
     var disableInteraction: Bool = true
     var sideMenuWidth: CGFloat = 200
     var cornerRadius: CGFloat = 25
+    var onSwipeLeft: (() -> Void)?
     
     @Binding var showMenu: Bool
     
@@ -102,6 +103,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
                     
                     if total > (sideMenuWidth * 0.6) {
                         showSideBar()
+                        onSwipeLeft?()
                     } else {
                         reset()
                     }

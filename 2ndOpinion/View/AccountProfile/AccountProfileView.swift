@@ -52,13 +52,15 @@ struct AccountProfileView: View {
                     .onTapGesture {
                         navigateToEditName = true
                     }
-                    BirthdayPickerView(
-                        birthday: $birthday,
-                        isPickerVisible: $isBirthdayPickerVisible,
-                        user: user,
-                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        isHealthDataAuthorized: isHealthDataAuthorized
-                    )
+                    VStack {
+                        BirthdayPickerView(
+                            birthday: $birthday,
+                            isPickerVisible: $isBirthdayPickerVisible,
+                            user: user,
+                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                            isHealthDataAuthorized: isHealthDataAuthorized
+                        )
+                    }
                     HStack {
                         Text("Gender")
                         Spacer()
@@ -97,12 +99,13 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(Color(.blue43))
+                    .background(isBirthdayPickerVisible ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
+            .disabled(isBirthdayPickerVisible)
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     
     @State private var isUserProfileComplete: Bool = false
@@ -36,6 +37,18 @@ struct ContentView: View {
                 Task {
                     await loadUserProfile()
                 }
+            }
+            .onAppear {
+                Task {
+                    if let user = userViewModel.user {
+                        await chatViewModel.getChatByUserID(user.id)
+                    } else {
+                        print("User data is not available")
+                    }
+                    
+                    await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
+                }
+                chatViewModel.addInitialMessagesIfFirstLaunch(userName: userViewModel.user?.displayName ?? "")
             }
             .overlay {
                 if !networkMonitor.isConnected {

@@ -12,6 +12,7 @@ struct NavigationBarView: View {
     @Binding var searchText: String
     @Binding var showMenu: Bool
     @Binding var focuseField: Bool
+    @FocusState var focuseFieldKeabord: Bool
     let title: String
     
     var body: some View {
@@ -21,6 +22,7 @@ struct NavigationBarView: View {
             
             HStack {
                 Button(action: {
+                    focuseFieldKeabord = false
                     focuseField = false
                     showMenu.toggle()
                 }) {

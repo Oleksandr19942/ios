@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-import SwiftUI
-
 struct BirthdayPickerView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var birthday: String?
@@ -36,26 +34,28 @@ struct BirthdayPickerView: View {
         
         if isPickerVisible {
             VStack {
-                Button(action: {
-                    saveBirthday()
-                    isPickerVisible.toggle()
-                }) {
-                    Text("Done")
-                        .foregroundColor(.blue)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color(.grey242))
-                        .cornerRadius(14)
-                }
-                .contentShape(Rectangle())
-                .buttonStyle(PlainButtonStyle())
+//                Button(action: {
+//                    saveBirthday()
+//                    isPickerVisible.toggle()
+//                }) {
+//                    Text("Done")
+//                        .foregroundColor(.blue)
+//                        .frame(maxWidth: .infinity)
+//                        .frame(height: 50)
+//                        .background(Color(.grey242))
+//                        .cornerRadius(14)
+//                }
+//                .contentShape(Rectangle())
+//                .buttonStyle(PlainButtonStyle())
 
                 DatePicker("", selection: Binding(
                     get: {
                         if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
                             return date
+                        } else if let userBirthday = userViewModel.user?.birthday, let userDate = dateFormatter.date(from: userBirthday) {
+                            return userDate 
                         }
-                        return Date()
+                        return sixteenYearsAgo
                     },
                     set: { newValue in
                         birthday = dateFormatter.string(from: newValue)

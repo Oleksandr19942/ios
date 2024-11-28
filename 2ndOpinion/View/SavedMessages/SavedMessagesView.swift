@@ -124,7 +124,7 @@ struct SavedMessagesView: View {
                                                         }
                                                     )
                                                 }
-                                            MessageStatusBarView(message: message)
+                                            MessageStatusBarView(message: message, showSavedText: false)
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
@@ -154,7 +154,7 @@ struct SavedMessagesView: View {
                                                     }
 
 
-                                                MessageStatusBarView(message: message)
+                                                MessageStatusBarView(message: message, showSavedText: false)
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                         }
@@ -208,6 +208,7 @@ struct SavedMessagesView: View {
                             TextField("Message", text: $messageText, axis: .vertical)
                                 .textFieldStyle(PlainTextFieldStyle())
                                 .padding(.horizontal)
+                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
                                 .frame(minHeight: 40)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)

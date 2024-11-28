@@ -17,9 +17,13 @@ struct TermsConditionView: View {
     
     var body: some View {
         VStack {
+            Capsule()
+                .fill(Color.gray.opacity(0.5))
+                .frame(width: 36, height: 5)
+                .padding(.top, 8)
             ScrollView {
                 
-                Spacer().frame(height: 26)
+                Spacer().frame(height: 8)
                 
                 Text("Consent")
                     .font(.system(size: 18, weight: .semibold))
@@ -63,29 +67,23 @@ struct TermsConditionView: View {
                     CheckboxView(isChecked: $isOver16)
                     Text("I’m over 16.")
                         .foregroundStyle(Color("black51"))
+                    Spacer()
                 }
-                HStack(alignment: .top) { 
+                HStack(alignment: .top) {
                     CheckboxView(isChecked: $acceptedTerms)
                         .alignmentGuide(.top) { _ in 0 }
-                    Text("I have read and accept the ")
+                    Text("I have read and agree to the ")
                         .foregroundStyle(Color("black51"))
                     + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
                         .foregroundColor(Color(hex: "#098BFF"))
-                }
-
-                HStack(alignment: .top) {
-                    CheckboxView(isChecked: $agreedToHealthInfo)
-                        .alignmentGuide(.top) { _ in 0 }
-                    VStack(alignment: .leading) {
-                        Text("I have read and agree to the ")
-                            .foregroundStyle(Color("black51"))
-                        + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
-                            .foregroundColor(Color(hex: "#098BFF"))
-                   
-                    }
+                    + Text(" and ")
+                        .foregroundStyle(Color("black51"))
+                    + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
+                        .foregroundColor(Color(hex: "#098BFF"))
+                    Spacer()
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 24)
             
             Spacer().frame(height: 24)
             
@@ -96,20 +94,20 @@ struct TermsConditionView: View {
                 Text("Continue")
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(isOver16 && acceptedTerms && agreedToHealthInfo ? Color("blue43") : Color("grey242"))
-                    .foregroundColor(isOver16 && acceptedTerms && agreedToHealthInfo ? .white : Color("grey153"))
+                    .background(isOver16 && acceptedTerms ? Color("blue43") : Color("grey242"))
+                    .foregroundColor(isOver16 && acceptedTerms ? .white : Color("grey153"))
                     .cornerRadius(10)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-            .disabled(!(isOver16 && acceptedTerms && agreedToHealthInfo))
+            .disabled(!(isOver16 && acceptedTerms))
         }
     }
 }
 
 struct CheckboxView: View {
     @Binding var isChecked: Bool
-
+    
     var body: some View {
         Button(action: {
             self.isChecked.toggle()

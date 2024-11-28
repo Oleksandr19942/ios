@@ -163,7 +163,11 @@ struct LoginView: View {
             AuthManager().signInWith(.apple) { user in
                 if let user = user {
 //
-                    navigateToAccountInformation = true
+                    Task {
+//                        await userViewModel.createUser(user: user)
+                        await userViewModel.profile()
+                        navigateToAccountInformation = true
+                    }
                     print("Login with Apple")
                 } else {
                     // Handle the case where the user is nil, possibly due to a sign-in failure

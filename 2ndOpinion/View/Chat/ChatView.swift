@@ -65,14 +65,19 @@ struct ChatView: View {
                                 Task {
                                     if let user = userViewModel.user {
                                         await chatViewModel.getChatByUserID(user.id)
+                                        if let chat = chatViewModel.chat {
+                                            print("Chat loaded successfully: \(chat.id)")
+                                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                                            await chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayName ?? "")
+                                        } else {
+                                            print("Failed to load chat for user: \(user.id)")
+                                        }
                                     } else {
                                         print("User data is not available")
                                     }
-                                    
-                                    await chatViewModel.fetchMessagesForChat(chatId: chatViewModel.chat?.id ?? "")
                                 }
-                                chatViewModel.addInitialMessagesIfFirstLaunch(userName: userViewModel.user?.displayName ?? "")
                             }
+
 
                     }
                     .onChange(of: isSearchActive) { newValue in
@@ -159,18 +164,13 @@ struct ChatView: View {
                                                         }
                                                     )
                                                 }
-                                            MessageStatusBarView(message: message)
+                                            MessageStatusBarView(message: message, showSavedText: true)
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-//                                                if chatViewModel.messages.last?.id == message.id && chatViewModel.isLoading {
-//                                                    ProgressView()
-//                                                        .progressViewStyle(CircularProgressViewStyle())
-//                                                        .padding(.bottom, 8)
-//                                                }
                                                 HighlightedText(message: message.content ?? "", searchText: searchText)
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
@@ -193,8 +193,7 @@ struct ChatView: View {
                                                         )
                                                     }
                                                 
-                                                
-                                                MessageStatusBarView(message: message)
+                                                MessageStatusBarView(message: message, showSavedText: true)
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                         }
@@ -205,6 +204,15 @@ struct ChatView: View {
                             }
                         }
                         .padding(.horizontal, 16)
+                        if chatViewModel.isLoading {
+                            HStack {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                    .padding()
+                                Spacer()
+                            }
+                            .padding(.leading, 8)
+                        }
                     }
                     .defaultScrollAnchor(.bottom)
                     .onTapGesture {
@@ -246,6 +254,7 @@ struct ChatView: View {
                             TextField("Message", text: $messageText, axis: .vertical)
                                 .textFieldStyle(PlainTextFieldStyle())
                                 .padding(.horizontal)
+                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
                                 .frame(minHeight: 40)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)

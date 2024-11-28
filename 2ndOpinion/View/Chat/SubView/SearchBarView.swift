@@ -48,7 +48,7 @@ struct SearchBarView: View {
                     searchText = ""
                 }) {
                     Text("Cancel")
-                        .foregroundColor(.blue)
+                        .foregroundColor(Color(hex: "#2B99D2"))
                 }
             }
         }

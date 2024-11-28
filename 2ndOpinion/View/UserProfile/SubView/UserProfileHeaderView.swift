@@ -24,7 +24,7 @@ struct UserProfileHeaderView: View {
                 
                 Text("Edit")
                     .font(.system(size: 16, weight: .light))
-                    .foregroundColor(.blue)
+                    .foregroundColor(Color(hex: "#2B99D2"))
             }
             .onTapGesture {
                 isShowingPhotoPicker = true

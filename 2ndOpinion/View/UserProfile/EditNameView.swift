@@ -10,13 +10,18 @@ import SwiftUI
 struct EditNameView: View {
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var userViewModel: UserViewModel
-    
+
+    @State private var tempFirstName = ""
+    @State private var tempMiddleName = ""
+    @State private var tempLastName = ""
+
     @State private var firstName = ""
     @State private var middleName = ""
     @State private var lastName = ""
     @State private var showAlert = false
+
     var user: User?
-    
+
     var body: some View {
         NavigationView {
             Form {
@@ -26,9 +31,6 @@ struct EditNameView: View {
                         TextField("", text: $firstName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: firstName) { _ in
-                                updateDisplayName()
-                            }
                             .onChange(of: firstName) {
                                 firstName = firstName.limit(32)
                             }
@@ -38,9 +40,6 @@ struct EditNameView: View {
                         TextField("Optional", text: $middleName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: middleName) { _ in
-                                updateDisplayName()
-                            }
                             .onChange(of: middleName) {
                                 middleName = middleName.limit(32)
                             }
@@ -50,9 +49,6 @@ struct EditNameView: View {
                         TextField("", text: $lastName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: lastName) { _ in
-                                updateDisplayName()
-                            }
                             .onChange(of: lastName) {
                                 lastName = lastName.limit(32)
                             }
@@ -61,9 +57,13 @@ struct EditNameView: View {
             }
             .onAppear {
                 guard let user = userViewModel.user else { return }
-                firstName = user.firstName ?? ""
-                middleName = user.middleName ?? ""
-                lastName = user.lastName ?? ""
+                tempFirstName = user.firstName ?? ""
+                tempMiddleName = user.middleName ?? ""
+                tempLastName = user.lastName ?? ""
+
+                firstName = tempFirstName
+                middleName = tempMiddleName
+                lastName = tempLastName
             }
             .alert("First and last name should not be empty", isPresented: $showAlert) {
                 Button("OK", role: .cancel) { }
@@ -73,6 +73,9 @@ struct EditNameView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
+                        firstName = tempFirstName
+                        middleName = tempMiddleName
+                        lastName = tempLastName
                         presentationMode.wrappedValue.dismiss()
                     }
                 }
@@ -95,14 +98,9 @@ struct EditNameView: View {
             }
         }
     }
-    
-    private func updateDisplayName() {
-        userViewModel.user?.displayName = generateDisplayName()
-    }
 
     private func generateDisplayName() -> String {
         let components = [firstName, middleName, lastName].filter { !$0.isEmpty }
         return components.joined(separator: " ")
     }
 }
-

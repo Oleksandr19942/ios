@@ -26,14 +26,10 @@ struct LoginView: View {
                 .frame(width: 56, height: 20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            Spacer().frame(height: 24)
-            
-            Image("ai_man_logo")
-                .resizable()
+            GifImageView("2nd")
+                .frame(width: 328, height: 320)
+                .scaleEffect(0.8)
                 .scaledToFit()
-                .frame(width: 328, height: 250)
-            
-            Spacer().frame(height: 24)
             
             Text("Your Personal\n Virtual Doctor AI")
                 .font(.system(size: 38))
@@ -42,7 +38,7 @@ struct LoginView: View {
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, alignment: .center)
             
-            Spacer().frame(height: 126)
+            Spacer().frame(height: 100)
             
             VStack() {
                 Button(action: {
@@ -177,3 +173,25 @@ struct LoginView: View {
 #Preview {
     LoginView()
 }
+
+import SwiftUI
+import WebKit
+
+
+struct GifImageView: UIViewRepresentable {
+    private let name: String
+    init(_ name: String) {
+        self.name = name
+    }
+func makeUIView(context: Context) -> WKWebView {
+        let webview = WKWebView()
+        let url = Bundle.main.url(forResource: name, withExtension: "gif")!
+        let data = try! Data(contentsOf: url)
+        webview.load(data, mimeType: "image/gif", characterEncodingName: "UTF-8", baseURL: url.deletingLastPathComponent())
+        return webview
+    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        uiView.reload()
+    }
+}
+

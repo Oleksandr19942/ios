@@ -16,11 +16,6 @@ class ChatViewModel: ObservableObject {
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
-    private let messagesKey = "storedMessages"
-    
-    init() {
-        loadMessages()
-    }
     
     var sortedMessages: [ChatMessage] {
         messages.sorted { (message1, message2) -> Bool in
@@ -189,72 +184,90 @@ class ChatViewModel: ObservableObject {
     }
     
     func addInitialMessagesIfFirstLaunch(userName: String) {
-        if AppLaunchManager.shared.isFirstLaunch() {
-            Task {
-                let initialMessages = [
-                    ChatMessage(
-                        id: UUID().uuidString,
-                        chatId: chat?.id ?? UUID().uuidString,
-                        content: "Hello \(userName), welcome to 2ND Opinion! My name is Dr. AI, and I’m here to help you make informed decisions about your health.",
-                        isUser: false,
-                        likeStatus: nil,
-                        isBookmarked: nil,
-                        owner: nil,
-                        createdAt: Temporal.DateTime.now(),
-                        updatedAt: Temporal.DateTime.now()
-                    ),
-                    ChatMessage(
-                        id: UUID().uuidString,
-                        chatId: chat?.id ?? UUID().uuidString,
-                        content: "While I’m not a real person or licensed medical professional, I’m designed to provide reliable health information. Please note though: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.",
-                        isUser: false,
-                        likeStatus: nil,
-                        isBookmarked: nil,
-                        owner: nil,
-                        createdAt: Temporal.DateTime.now(),
-                        updatedAt: Temporal.DateTime.now()
-                    ),
-                    ChatMessage(
-                        id: UUID().uuidString,
-                        chatId: chat?.id ?? UUID().uuidString,
-                        content: "To get started, simply type your question or describe your symptoms as you would to a real doctor.",
-                        isUser: false,
-                        likeStatus: nil,
-                        isBookmarked: nil,
-                        owner: nil,
-                        createdAt: Temporal.DateTime.now(),
-                        updatedAt: Temporal.DateTime.now()
-                    )
-                ]
+        guard chat != nil, messages.isEmpty else {
+            print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
+            return
+        }
 
-                // Додаємо повідомлення до моделі і зберігаємо їх у UserDefaults
-                for message in initialMessages {
+        Task {
+            let initialMessages = [
+                ChatMessage(
+                    id: UUID().uuidString,
+                    chatId: chat?.id ?? UUID().uuidString,
+                    content: "Hello \(userName), welcome to 2ND Opinion! My name is Dr. AI, and I’m here to help you make informed decisions about your health.",
+                    isUser: false,
+                    likeStatus: nil,
+                    isBookmarked: nil,
+                    owner: nil,
+                    createdAt: Temporal.DateTime.now(),
+                    updatedAt: Temporal.DateTime.now()
+                ),
+                ChatMessage(
+                    id: UUID().uuidString,
+                    chatId: chat?.id ?? UUID().uuidString,
+                    content: "While I’m not a real person or licensed medical professional, I’m designed to provide reliable health information. Please note though: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.",
+                    isUser: false,
+                    likeStatus: nil,
+                    isBookmarked: nil,
+                    owner: nil,
+                    createdAt: Temporal.DateTime.now(),
+                    updatedAt: Temporal.DateTime.now()
+                ),
+                ChatMessage(
+                    id: UUID().uuidString,
+                    chatId: chat?.id ?? UUID().uuidString,
+                    content: "To get started, simply type your question or describe your symptoms as you would to a real doctor.",
+                    isUser: false,
+                    likeStatus: nil,
+                    isBookmarked: nil,
+                    owner: nil,
+                    createdAt: Temporal.DateTime.now(),
+                    updatedAt: Temporal.DateTime.now()
+                )
+            ]
+
+            let chunkSize = 3
+            let messageChunks = stride(from: 0, to: initialMessages.count, by: chunkSize).map {
+                Array(initialMessages[$0..<min($0 + chunkSize, initialMessages.count)])
+            }
+
+            for chunk in messageChunks {
+                for message in chunk {
                     await addMessageWithDelay(message)
+                    await saveMessageToDatabase(message)
                 }
-                saveMessages()
             }
         }
     }
-
-    // Функція для додавання повідомлення з затримкою
     @MainActor
     private func addMessageWithDelay(_ message: ChatMessage) async {
         messages.append(message)
-        try? await Task.sleep(nanoseconds: 3 * 1_000_000_000) // Затримка 3 секунди
+        try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
     }
 
-    // Функція для збереження повідомлень в UserDefaults
-    private func saveMessages() {
-        if let encoded = try? JSONEncoder().encode(messages) {
-            UserDefaults.standard.set(encoded, forKey: messagesKey)
+    func saveMessageToDatabase(_ message: ChatMessage) async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.mutate(request: .create(message))
+            
+            switch result {
+            case .success(let createdMessage):
+                print("Message added successfully to database: \(createdMessage)")
+            case .failure(let error):
+                print("Failed to add message to database: \(error)")
+                self.errorMessage = "Failed to add message to database: \(error.localizedDescription)"
+            }
+        } catch let error as APIError {
+            print("Failed to add message to database: \(error)")
+            self.errorMessage = "Failed to add message to database: \(error.localizedDescription)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
         }
+        
+        isLoading = false
     }
 
-    // Функція для завантаження повідомлень з UserDefaults
-    func loadMessages() {
-        if let savedMessages = UserDefaults.standard.data(forKey: messagesKey),
-           let decodedMessages = try? JSONDecoder().decode([ChatMessage].self, from: savedMessages) {
-            messages = decodedMessages
-        }
-    }
 }

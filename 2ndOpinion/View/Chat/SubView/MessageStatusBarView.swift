@@ -9,10 +9,11 @@ import SwiftUI
 
 struct MessageStatusBarView: View {
     var message: ChatMessage
-    
+    var showSavedText: Bool
+
     var body: some View {
         HStack {
-            if message.isBookmarked == true {
+            if showSavedText && message.isBookmarked == true {
                 Text("Saved")
                     .font(.caption)
             }

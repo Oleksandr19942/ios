@@ -20,7 +20,7 @@ struct ContentView: View {
             Group {
                 if isLoading {
                     ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
+                        .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
                         .scaleEffect(2)
                         .padding(20)
                         .background(Color.white.opacity(0.7))

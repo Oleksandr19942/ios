@@ -10,15 +10,15 @@ import SwiftUI
 struct NetworkErrorLabel: View {
     var body: some View {
         VStack {
-            ZStack {
-                HStack {
-                    Text("No internet connection.")
-                        .foregroundColor(Color(hex: "#F03E3E"))
-                        .multilineTextAlignment(.center)
-                        .padding(.trailing, 16)
-                }
-            }
+            Text("No Internet Connection")
+                .foregroundColor(Color(hex: "#F03E3E"))
+                .multilineTextAlignment(.center)
+                .padding()
+                .background(Color.white.opacity(0.9))
+                .cornerRadius(8)
+                .shadow(radius: 4)
         }
+        .padding()
         .background(Color.clear)
     }
 }

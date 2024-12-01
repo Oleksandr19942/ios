@@ -20,6 +20,7 @@ extension UserViewModel {
             case .success(let user):
                 print("User created successfully: \(user)")
                 self.associatedAccounts.append(user)
+                self.activeAccount = user
             case .failure(let error):
                 print("Failed to create user: \(error)")
                 self.errorMessage = "Failed to create user: \(error)"

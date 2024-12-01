@@ -141,7 +141,7 @@ struct SideBarProfile: View {
             Button(action: {
                 print("Create new account button clicked")
                 Task {
-                    await userViewModel.addAssociatedAccount(account: User(firstName: "Sasha", lastName: "Test", email: ""))
+                    await userViewModel.addAssociatedAccount(account: User(firstName: "Sasha", lastName: "Test2", email: ""))
                 }
             }) {
                 Text("Create new account")
@@ -183,8 +183,11 @@ struct SideBarProfile: View {
                     Spacer()
                     
                     // Checkmark
-                    Image(systemName: "checkmark")
-                        .foregroundColor(.blue)
+                    if user.id == userViewModel.activeAccount?.id {
+                        Image(systemName: "checkmark")
+                            .foregroundColor(.blue)
+                    }
+                    
                 }
             }
         }

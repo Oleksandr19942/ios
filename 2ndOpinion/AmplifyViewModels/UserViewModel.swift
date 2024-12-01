@@ -8,10 +8,15 @@
 import Amplify
 import SwiftUI
 
+extension User: Identifiable {
+    
+}
+
 @MainActor
 class UserViewModel: ObservableObject {
     @Published var user: User?
-    @Published var users: [User] = []
+    @Published var activeAccount: User?
+    @Published var associatedAccounts: [User] = []
     @Published var appleHealth: AppleHealth?
     
     @Published var isLoading = false
@@ -65,7 +70,6 @@ class UserViewModel: ObservableObject {
             case .success(let user):
                 print("User created successfully: \(user)")
                 self.user = user
-                self.users.append(user)
             case .failure(let error):
                 print("Failed to create user: \(error)")
                 self.errorMessage = "Failed to create user: \(error)"

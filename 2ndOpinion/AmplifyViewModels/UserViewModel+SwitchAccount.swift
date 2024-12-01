@@ -67,8 +67,8 @@ extension UserViewModel {
         isLoading = false
     }
     
-    func switchAccount() async {
-        
+    func switchAccount(selectedAccount: User) {
+        self.activeAccount = selectedAccount
     }
     
     func updateAssociatedAccount() async {

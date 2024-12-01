@@ -126,12 +126,23 @@ struct SideBarProfile: View {
             Text("Switch account")
                 .font(.title)
             
-            //TODO: add possible users to login and change it from concrete to abstract implementation
-            UserProfileItem()
+            if userViewModel.isLoading {
+                ProgressView("Loading accounts...")
+            } else if let error = userViewModel.errorMessage {
+                Text(error)
+                    .foregroundColor(.red)
+            } else {
+                ForEach(userViewModel.associatedAccounts) { user in
+                    UserProfileItem(user: user)
+                }
+            }
             
             Spacer()
             Button(action: {
                 print("Create new account button clicked")
+                Task {
+                    await userViewModel.addAssociatedAccount(account: User(firstName: "Sasha", lastName: "Test", email: ""))
+                }
             }) {
                 Text("Create new account")
                     .frame(maxWidth: .infinity)
@@ -139,29 +150,39 @@ struct SideBarProfile: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
         }
+        .onAppear() {
+            Task {
+                await userViewModel.fetchAssociatedAccounts()
+            }
+        }
         .padding()
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
     }
     
     @ViewBuilder
-    func UserProfileItem() -> some View {
+    func UserProfileItem(user: User) -> some View {
         HStack {
             VStack(alignment: .leading) {
-                HStack (spacing: 16) {
-                    Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
+                HStack(spacing: 16) {
+                    // Avatar Image
+                    let avatarImage = user.avatar?.toImage() ?? .avatarNotSet
+                    Image(uiImage: avatarImage)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 48, height: 48)
                         .clipShape(Circle())
                     
-                    Text(userViewModel.user?.displayName ?? "")
+                    // Display Name or Full Name
+                    let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
+                    Text(displayName)
                         .font(.headline)
-                        .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                        .lineLimit(1)
                         .foregroundColor(Color(hex: "#333333"))
                     
                     Spacer()
                     
+                    // Checkmark
                     Image(systemName: "checkmark")
                         .foregroundColor(.blue)
                 }

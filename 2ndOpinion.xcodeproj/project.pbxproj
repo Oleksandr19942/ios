@@ -878,6 +878,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SecondOpinion-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion";
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "TBD: To read the HealthKit Data Message";
@@ -920,6 +921,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SecondOpinion-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion";
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "TBD: To read the HealthKit Data Message";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "TBD: To read the HealthKit Data Message";

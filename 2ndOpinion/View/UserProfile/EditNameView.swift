@@ -78,6 +78,7 @@ struct EditNameView: View {
                         lastName = tempLastName
                         presentationMode.wrappedValue.dismiss()
                     }
+                    .foregroundColor(Color(hex: "#2B99D2"))
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") {
@@ -94,6 +95,7 @@ struct EditNameView: View {
                             presentationMode.wrappedValue.dismiss()
                         }
                     }
+                    .foregroundColor(Color(hex: "#2B99D2")) 
                 }
             }
         }

@@ -16,10 +16,10 @@ struct SavedMessagesView: View {
     @Environment(\.dismiss) var dismiss
     @Query private var users: [UserModelData]
     @State private var messages: [ChatMessageModelData] = []
+    @State private var searchResults: [ChatMessage] = []
     
     //TODO: fix it to query properly
     @State private var messageText: String = ""
-    
     @State private var close: Bool = false
     @State private var isSearching = false
     @State private var searchText = ""
@@ -74,20 +74,6 @@ struct SavedMessagesView: View {
                         }
                     }
                 }
-        }
-    }
-    
-    var searchResults: [ChatMessage] {
-        if searchText.count < 3 {
-            return []
-        } else {
-            return chatViewModel.bookmarkedMessagesSaved.filter { message in
-                if let content = message.content, !content.isEmpty {
-                    return content.localizedCaseInsensitiveContains(searchText)
-                } else {
-                    return false
-                }
-            }
         }
     }
     
@@ -189,11 +175,44 @@ struct SavedMessagesView: View {
                         let reversedIndex = searchResults.count - 1 - index
                         if reversedIndex >= 0 && reversedIndex < searchResults.count {
                             let result = searchResults[reversedIndex]
-                            withAnimation {
-                                scrollViewProxy.scrollTo(result.id, anchor: .center)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
+                                }
                             }
                         }
                     }
+                    .onChange(of: searchText) { newText in
+                        if newText.count >= 3 {
+                            searchResults = chatViewModel.bookmarkedMessagesSaved.filter { message in
+                                if let content = message.content, !content.isEmpty {
+                                    return content.localizedCaseInsensitiveContains(newText)
+                                } else {
+                                    return false
+                                }
+                            }
+                            selectedResultIndex = searchResults.isEmpty ? nil : 0
+                        } else {
+                            searchResults = []
+                            selectedResultIndex = nil
+                        }
+                    }
+//                    .overlay(
+//                        Button(action: {
+//                            withAnimation {
+//                                scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessagesSaved.last?.id, anchor: .bottom)
+//                            }
+//                        }) {
+//                            Image(.scrollBotton)
+//                                .frame(width: 44, height: 44)
+//                                .background(Color.white.opacity(0.8))
+//                                .clipShape(Circle())
+//                                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+//                        }
+//                        .padding(.bottom, 40)
+//                        .padding(.trailing, 20),
+//                        alignment: .bottomTrailing
+//                    )
                 }
                 VStack(spacing: 0) {
                     SearchResultsFooter(
@@ -261,7 +280,6 @@ struct SavedMessagesView: View {
                         }
                     }
                 )
-                
             }
         }
     }

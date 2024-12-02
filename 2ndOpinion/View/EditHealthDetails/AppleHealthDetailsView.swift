@@ -50,6 +50,7 @@ struct AppleHealthDetailsView: View {
                     Button("Cancel") {
                         presentationMode.wrappedValue.dismiss()
                     }
+                    .foregroundColor(Color(hex: "#2B99D2"))
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                       Button("Done") {
@@ -68,6 +69,7 @@ struct AppleHealthDetailsView: View {
                           onEditFinished(value)
                           presentationMode.wrappedValue.dismiss()
                       }
+                      .foregroundColor(Color(hex: "#2B99D2"))
                   }
             }
             .onAppear {

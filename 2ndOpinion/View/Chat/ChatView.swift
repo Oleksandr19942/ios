@@ -18,7 +18,7 @@ struct ChatView: View {
     @State private var forceUpdate = false
     @State private var messageText: String = ""
     @State private var messages: [ChatMessageModelData] = []
-    @State private var mymessages: [ChatMessage] = []
+    @State private var searchResults: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
@@ -116,20 +116,7 @@ struct ChatView: View {
             SavedMessagesView()
         }
     }
-    
-    var searchResults: [ChatMessage] {
-        if searchText.count < 3 {
-            return []
-        } else {
-            return chatViewModel.sortedMessages.filter { message in
-                if let content = message.content, !content.isEmpty {
-                    return content.localizedCaseInsensitiveContains(searchText)
-                } else {
-                    return false
-                }
-            }
-        }
-    }
+
     
     @ViewBuilder
     func ChatInterface(isSearchActive: Bool) -> some View {
@@ -204,7 +191,7 @@ struct ChatView: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        if chatViewModel.isLoading {
+                        if chatViewModel.isLoadingMessages {
                             HStack {
                                 ProgressView()
                                     .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
@@ -234,12 +221,28 @@ struct ChatView: View {
                         let reversedIndex = searchResults.count - 1 - index
                         if reversedIndex >= 0 && reversedIndex < searchResults.count {
                             let result = searchResults[reversedIndex]
-                            withAnimation {
-                                scrollViewProxy.scrollTo(result.id, anchor: .center)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
+                                }
                             }
                         }
                     }
-                    
+                    .onChange(of: searchText) { newText in
+                        if newText.count >= 3 {
+                            searchResults = chatViewModel.sortedMessages.filter { message in
+                                if let content = message.content, !content.isEmpty {
+                                    return content.localizedCaseInsensitiveContains(newText)
+                                } else {
+                                    return false
+                                }
+                            }
+                            selectedResultIndex = searchResults.isEmpty ? nil : 0
+                        } else {
+                            searchResults = []
+                            selectedResultIndex = nil
+                        }
+                    }
                 }
                 VStack(spacing: 0) {
                     SearchResultsFooter(

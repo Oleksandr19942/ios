@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct UserDetailRowView: View {
-    var label: String
+    var label = "Log Out"
     var value: String = ""
     var valueColor: Color = .gray
     var isNavigatable = false

@@ -59,6 +59,7 @@ struct BirthdayPickerView: View {
                     },
                     set: { newValue in
                         birthday = dateFormatter.string(from: newValue)
+                        saveBirthday()
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())

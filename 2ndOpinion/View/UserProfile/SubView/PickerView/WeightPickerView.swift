@@ -44,10 +44,10 @@ struct WeightPickerView: View {
                     isPickerVisible.toggle()
                 }) {
                     Text("Done")
-                        .foregroundColor(.blue)
+                        .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(Color(.systemGray5))
+                        .background(Color(.grey242))
                         .cornerRadius(14)
                 }
                 .contentShape(Rectangle())

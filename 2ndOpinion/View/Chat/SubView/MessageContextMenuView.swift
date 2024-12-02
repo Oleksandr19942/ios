@@ -22,7 +22,12 @@ struct MessageContextMenuView: View {
                     forPasteboardType: UTType.plainText.identifier
                 )
             }) {
-                Label("Copy", systemImage: "doc.on.doc")
+                HStack {
+                    Image("copy")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Copy")
+                }
             }
             
             Button(action: {
@@ -30,15 +35,24 @@ struct MessageContextMenuView: View {
                     onBookmarkToggle(message)
                 }
             }) {
-                Label("Bookmark", systemImage: message.isBookmarked == true ? "bookmark.fill" : "bookmark")
-            }
-            
+                HStack {
+                    Image("ic_bookmark")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Bookmark")
+                }
+            }            
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
                     onLikeToggle(message)
                 }
             }) {
-                Label("Like", systemImage: "hand.thumbsup")
+                HStack {
+                    Image("ic_liked")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Like")
+                }
             }
             
             Button(action: {
@@ -46,7 +60,12 @@ struct MessageContextMenuView: View {
                     onDislikeToggle(message)
                 }
             }) {
-                Label("Dislike", systemImage: "hand.thumbsdown")
+                HStack {
+                    Image("ic_disliked")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Dislike")
+                }
             }
         }
     }

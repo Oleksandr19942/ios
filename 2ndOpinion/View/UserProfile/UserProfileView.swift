@@ -12,6 +12,7 @@ struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     
     @State private var selectedImage: UIImage?
@@ -40,7 +41,7 @@ struct UserProfile: View {
     
     var body: some View {
         NavigationStack {
-            List {
+            Form {
                 Section { } header: {
                     UserProfileHeaderView(
                         selectedImage: $selectedImage,
@@ -58,16 +59,16 @@ struct UserProfile: View {
                 .listSectionSpacing(16)
                 
                 UserDetailRowView(
-                      label: "Apple Health",
-                      value: healthKitManager.isHealthDataAuthorized() ? "Connected" : "Not Connected",
-                      valueColor: healthKitManager.isHealthDataAuthorized() ? .green : .red,
-                      isNavigatable: !healthKitManager.isHealthDataAuthorized(),
-                      onRowTap: {
-                          if !healthKitManager.isHealthDataAuthorized() {
-                              navigateToAppleHealthSync = true
-                          }
-                      }
-                  )
+                    label: "Apple Health",
+                    value: healthKitManager.isHealthDataAuthorized() ? "Connected" : "Not Connected",
+                    valueColor: healthKitManager.isHealthDataAuthorized() ? .green : .red,
+                    isNavigatable: !healthKitManager.isHealthDataAuthorized(),
+                    onRowTap: {
+                        if !healthKitManager.isHealthDataAuthorized() {
+                            navigateToAppleHealthSync = true
+                        }
+                    }
+                )
                 
                 Section {
                     UserDetailRowView(
@@ -181,7 +182,7 @@ struct UserProfile: View {
                         },
                         shouldTruncate: true
                     )
-
+                    
                     UserDetailRowView(
                         label: "Medications",
                         value: userViewModel.user?.medications ?? "",
@@ -192,7 +193,7 @@ struct UserProfile: View {
                         },
                         shouldTruncate: true
                     )
-
+                    
                     UserDetailRowView(
                         label: "Allergies",
                         value: userViewModel.user?.allergies ?? "",
@@ -212,16 +213,11 @@ struct UserProfile: View {
                 SupportSectionView()
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
-                
             }
             .overlay {
                 if !networkMonitor.isConnected {
                     NetworkErrorLabel()
                 }
-            }
-            .listStyle(InsetGroupedListStyle())
-            .onTapGesture {
-                self.hideKeyboard()
             }
             .onAppear {
                 if let user = userViewModel.user {
@@ -270,20 +266,6 @@ struct UserProfile: View {
         }
     }
     
-    @ViewBuilder
-    func profileRow(label: String, value: String, action: @escaping () -> Void = {}) -> some View {
-        Button(action: {
-            action()
-        }) {
-            HStack {
-                Text(label)
-                Spacer()
-                Text(value)
-                    .foregroundColor(.gray)
-            }
-        }
-    }
-    
     private func logOut() {
         do {
             Task {
@@ -300,6 +282,7 @@ struct UserProfile: View {
         }
         do {
             try await Amplify.Auth.signOut()
+            chatViewModel.clearChatData()
             openLogIn = true
         } catch {
             print("Failed to sign out from Amplify: \(error)")

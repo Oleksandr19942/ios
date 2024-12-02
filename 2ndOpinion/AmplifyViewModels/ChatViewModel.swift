@@ -15,6 +15,7 @@ class ChatViewModel: ObservableObject {
     @Published var messages: [ChatMessage] = []
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
+    @Published var isLoadingMessages = false
     @Published var errorMessage: String?
     
     var sortedMessages: [ChatMessage] {
@@ -269,5 +270,11 @@ class ChatViewModel: ObservableObject {
         
         isLoading = false
     }
-
+    
+    func clearChatData() {
+        chat = nil
+        allChats.removeAll()
+        messages.removeAll()
+        bookmarkedMessages.removeAll()
+    }
 }

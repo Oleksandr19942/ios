@@ -12,7 +12,7 @@ import Amplify
 extension ChatViewModel {
     
     func sendMessage(chatId: String, message: String) async {
-        isLoading = true
+        isLoadingMessages = true
         errorMessage = nil
         
         let customMutation = """
@@ -58,7 +58,7 @@ extension ChatViewModel {
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
         
-        isLoading = false
+        isLoadingMessages = false
     }
     
     func fetchMessagesForChat(chatId: String) async {

@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct UserDetailRowView: View {
-    var label = "Log Out"
+    var label: String = ""
     var value: String = ""
     var valueColor: Color = .gray
+    var rowBackgroundColor: Color = .white
     var isNavigatable = false
     var onRowTap: () -> Void = { }
     
@@ -36,7 +37,7 @@ struct UserDetailRowView: View {
                 Image(.arrowRightGray)
             }
         }
-        .background(Color.white)
+        .background(rowBackgroundColor)
         .onTapGesture {
             showingActionSheet = !actions.isEmpty
             onRowTap()

@@ -277,4 +277,27 @@ class ChatViewModel: ObservableObject {
         messages.removeAll()
         bookmarkedMessages.removeAll()
     }
+    
+    func createChat(for userID: String) async {
+        let newChat = Chat(userId: userID)
+        
+        do {
+            let result = try await Amplify.API.mutate(request: .create(newChat))
+            switch result {
+            case .success(let createdChat):
+                print("Chat created successfully for userID: \(userID)")
+                self.chat = createdChat
+            case .failure(let error):
+                print("Failed to create chat: \(error)")
+                self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
+            }
+        } catch let error as APIError {
+            print("API error during chat creation: \(error.localizedDescription)")
+            self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
+        } catch {
+            print("Unexpected error during chat creation: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+    }
+
 }

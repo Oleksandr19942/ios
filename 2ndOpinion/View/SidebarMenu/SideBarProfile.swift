@@ -15,10 +15,14 @@ enum NavigationTo {
 
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     var user: User
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
+    @State private var showChildProfile = false
+    @State private var showChatScreen = false
+    @State private var accountCount: Int = 0
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -76,7 +80,7 @@ struct SideBarProfile: View {
                         print("Clicked")
                         showUserSelector.toggle()
                     }) {
-                        Text("Switch Account")
+                        Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
                             .font(.subheadline)
                             .foregroundColor(.blue)
                     }
@@ -122,35 +126,50 @@ struct SideBarProfile: View {
     
     @ViewBuilder
     func SwitchProfileActionSheetContent() -> some View {
-        VStack() {
-            Text("Switch account")
+        VStack {
+            Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
                 .font(.title)
             
             if userViewModel.isLoading {
                 ProgressView("Loading accounts...")
-            } else if let error = userViewModel.errorMessage {
-                Text(error)
-                    .foregroundColor(.red)
             } else {
-                ForEach(userViewModel.associatedAccounts) { user in
-                    UserProfileItem(user: user)
+                ScrollView {
+                    ForEach(userViewModel.associatedAccounts) { user in
+                        Button(action: {
+                            Task {
+                                userViewModel.switchAccount(selectedAccount: user)
+                                if let userID = userViewModel.activeAccount?.id {
+                                    await userViewModel.fetchUserByID(userID)
+                                    await MainActor.run {
+                                        showChatScreen = true
+                                    }
+                                }
+                            }
+                            chatViewModel.clearChatData()
+                        }) {
+                            UserProfileItem(user: user)
+                                .padding()
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                                )
+                        }
+                        .padding(.vertical, 4)
+                    }
                 }
             }
-            
             Spacer()
             Button(action: {
-                print("Create new account button clicked")
-                Task {
-                    await userViewModel.addAssociatedAccount(account: User(firstName: "Sasha", lastName: "Test2", email: ""))
-                }
+                showChildProfile = true
             }) {
-                Text("Create new account")
+                Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child Account" : "Create New Account")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
         }
-        .onAppear() {
+        .onAppear {
             Task {
                 await userViewModel.fetchAssociatedAccounts()
             }
@@ -158,6 +177,12 @@ struct SideBarProfile: View {
         .padding()
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
+        .fullScreenCover(isPresented: $showChildProfile) {
+            ChildProfile()
+        }
+        .fullScreenCover(isPresented: $showChatScreen) {
+            ChatView()
+        }
     }
     
     @ViewBuilder
@@ -182,7 +207,6 @@ struct SideBarProfile: View {
                     
                     Spacer()
                     
-                    // Checkmark
                     if user.id == userViewModel.activeAccount?.id {
                         Image(systemName: "checkmark")
                             .foregroundColor(.blue)
@@ -191,7 +215,7 @@ struct SideBarProfile: View {
                 }
             }
         }
-        .padding()
+        .padding(.vertical)
     }
 }
 

@@ -2,7 +2,7 @@
 import Amplify
 import Foundation
 
-public struct User: Model {
+public struct User: Model, Equatable {
   public let id: String
   public var displayName: String?
   public var firstName: String?

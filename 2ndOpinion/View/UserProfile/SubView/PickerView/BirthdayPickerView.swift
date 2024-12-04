@@ -12,9 +12,10 @@ struct BirthdayPickerView: View {
     @Binding var birthday: String?
     @Binding var isPickerVisible: Bool
     let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date()) ?? Date()
-    var user: User
+    var user: User?
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
+    var isSpecialCase: Bool = false
 
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -26,6 +27,7 @@ struct BirthdayPickerView: View {
         UserDetailRowView(
             label: "Date of Birth",
             value: getDisplayValue(),
+            rowBackgroundColor: isSpecialCase ? Color("grey224") : .white,
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()

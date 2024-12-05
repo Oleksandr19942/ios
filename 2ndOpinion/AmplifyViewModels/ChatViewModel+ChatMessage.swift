@@ -61,22 +61,72 @@ extension ChatViewModel {
         isLoadingMessages = false
     }
     
-    func fetchMessagesForChat(chatId: String) async {
-        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.chatId == chatId)
-        
+    func fetchMessagesForChat(chatId: String, limit: Int = 2, nextToken: String? = nil) async {
         isLoading = true
         errorMessage = nil
         
         do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let messages):
-                print("Messages fetched successfully for chat \(chatId): \(messages)")
-                self.messages.append(contentsOf: messages)
-            case .failure(let error):
-                print("Failed to fetch messages for chat \(chatId): \(error)")
-                self.errorMessage = "Failed to fetch messages: \(error)"
+            let operationName = "listChatMessageByChatIdAndCreatedAt";
+            let tokenArgument = nextToken != nil ? ", nextToken: \"\(nextToken!)\"" : ""
+            let document = """
+            query ListChatMessageByChatIdAndCreatedAt {
+                \(operationName)(chatId: "\(chatId)", limit: \(limit)\(tokenArgument)) {
+                    items {
+                        id
+                        chatId
+                        content
+                        isUser
+                        likeStatus
+                        isBookmarked
+                        owner
+                        createdAt
+                        updatedAt
+                    }
+                    nextToken
+                }
             }
+            """
+            struct ChatMessageQueryResponse: Codable {
+                let items: [ChatMessage]
+                let nextToken: String?
+            }
+            
+            struct GraphQLResponse: Codable {
+                let listChatMessageByChatIdAndCreatedAt: ChatMessageQueryResponse
+            }
+            
+            let request = GraphQLRequest<GraphQLResponse>(
+                document: document,
+                responseType: GraphQLResponse.self
+            )
+            
+            let result = try await Amplify.API.query(request: request)
+            
+            switch result {
+                        case .success(let response):
+                            let queryResponse = response.listChatMessageByChatIdAndCreatedAt
+                            let fetchedMessages = queryResponse.items
+                            self.nextToken = queryResponse.nextToken
+                            
+                            if !fetchedMessages.isEmpty {
+                                print("Messages fetched successfully for chat \(chatId): \(fetchedMessages)")
+                                self.messages.append(contentsOf: fetchedMessages)
+                            } else {
+                                print("No messages found.")
+                                self.errorMessage = "No messages found."
+                            }
+                            
+                            if let nextToken = self.nextToken {
+                                print("Next token for pagination: \(nextToken)")
+                            } else {
+                                print("No more pages to fetch.")
+                            }
+                            
+                        case .failure(let error):
+                            print("Failed to fetch messages for chat \(chatId): \(error)")
+                            self.errorMessage = "Failed to fetch books: \(error)"
+                        }
+            
         } catch let error as APIError {
             print("Failed to fetch messages for chat \(chatId): \(error)")
             self.errorMessage = "Failed to fetch messages: \(error)"

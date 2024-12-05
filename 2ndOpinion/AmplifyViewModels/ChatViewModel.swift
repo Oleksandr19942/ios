@@ -16,6 +16,7 @@ class ChatViewModel: ObservableObject {
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var isLoadingMessages = false
+    @Published var nextToken: String? = nil
     @Published var errorMessage: String?
     
     var sortedMessages: [ChatMessage] {

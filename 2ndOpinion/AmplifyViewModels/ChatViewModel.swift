@@ -11,6 +11,7 @@ import SwiftUI
 @MainActor
 class ChatViewModel: ObservableObject {
     @Published var chat: Chat?
+    @Published var savedMessagesChat: Chat?
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
     @Published var bookmarkedMessages: [ChatMessage] = []

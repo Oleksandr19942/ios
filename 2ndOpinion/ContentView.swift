@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Amplify
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
@@ -47,7 +48,9 @@ struct ContentView: View {
     }
     
     private func loadUserProfile() async {
+//        await AuthManager().isUserSignedIn()
         await userViewModel.profile()
+//        await userViewModel.fetchUserByID(user.id)
         checkUserProfile()
     }
     

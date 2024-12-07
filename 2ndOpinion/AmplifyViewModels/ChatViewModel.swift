@@ -11,11 +11,13 @@ import SwiftUI
 @MainActor
 class ChatViewModel: ObservableObject {
     @Published var chat: Chat?
+    @Published var savedMessagesChat: Chat?
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var isLoadingMessages = false
+    @Published var nextToken: String? = nil
     @Published var errorMessage: String?
     
     var sortedMessages: [ChatMessage] {

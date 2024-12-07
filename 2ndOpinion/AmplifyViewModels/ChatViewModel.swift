@@ -171,6 +171,13 @@ class ChatViewModel: ObservableObject {
             switch result {
             case .success(let updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
+                //TODO: add guard let....
+//                updatedChatMessage.chatId = self.savedMessagesChat?.id
+                if updatedChatMessage.isBookmarked! {
+                    await addSavedMessage(message: updatedChatMessage)
+                } else {
+                    await removeSavedMessage(message: updatedChatMessage)
+                }
             case .failure(let error):
                 print("Failed to update message: \(error)")
                 self.errorMessage = "Failed to update message: \(error.localizedDescription)"

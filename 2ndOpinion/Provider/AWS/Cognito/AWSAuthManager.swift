@@ -140,4 +140,14 @@ extension AuthManager {
             return false
         }
     }
+    
+    func getSignedUserIdIfExist() async -> String? {
+        do {
+            let user = try await Amplify.Auth.getCurrentUser()
+            return user.userId
+        } catch {
+            print("Failed to get current user: \(error.localizedDescription)")
+            return nil
+        }
+    }
 }

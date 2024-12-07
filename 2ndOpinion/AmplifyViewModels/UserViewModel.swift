@@ -114,6 +114,8 @@ class UserViewModel: ObservableObject {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
+        
+        isLoading = false
     }
     
     func updateUser(user: User) async {

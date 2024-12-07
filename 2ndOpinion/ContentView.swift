@@ -48,9 +48,11 @@ struct ContentView: View {
     }
     
     private func loadUserProfile() async {
-//        await AuthManager().isUserSignedIn()
-        await userViewModel.profile()
-//        await userViewModel.fetchUserByID(user.id)
+        //TODO: if not show login
+        let userId = await AuthManager().getSignedUserIdIfExist()
+        //TODO: success
+        await userViewModel.fetchUserByID(userId ?? "")
+        //TODO: failure navigate to login view
         checkUserProfile()
     }
     

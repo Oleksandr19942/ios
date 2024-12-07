@@ -138,33 +138,6 @@ extension ChatViewModel {
         isLoading = false
     }
     
-    func fetchSavedMessages(savedMessagesChatId: String) async {
-        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true || ChatMessage.keys.chatId == savedMessagesChatId)
-        
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let messages):
-                print("Messages fetched successfully: \(messages)")
-                self.bookmarkedMessages.append(contentsOf: messages)
-            case .failure(let error):
-                print("Failed to fetch messages: \(error)")
-                self.errorMessage = "Failed to fetch messages: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to fetch messages: \(error)")
-            self.errorMessage = "Failed to fetch messages: \(error)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
     func createSavedMessagesChat(userId: String) async {
         isLoading = true
         errorMessage = nil
@@ -211,6 +184,30 @@ extension ChatViewModel {
         } catch let error as APIError {
             print("Failed to create message: \(error)")
             self.errorMessage = "Failed to create message: \(error)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+        
+        isLoading = false
+    }
+    
+    func removeSavedMessage(message: ChatMessage) async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.query(request: .delete(message))
+            switch result {
+            case .success(let deletedMessage):
+                print("Message deleted successfully: \(deletedMessage)")
+            case .failure(let error):
+                print("Failed to delete message: \(error)")
+                self.errorMessage = "Failed to delete message: \(error)"
+            }
+        } catch let error as APIError {
+            print("Failed to delete message: \(error)")
+            self.errorMessage = "Failed to delete message: \(error)"
         } catch {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."

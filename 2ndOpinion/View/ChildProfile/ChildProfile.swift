@@ -20,6 +20,7 @@ struct ChildProfile: View {
     @State private var showChatScreen = false
     
     @State private var isBirthdayPickerVisible: Bool = false
+    @State private var isKeyboardVisible = false
     
     @State private var firstName: String = ""
     @State private var lastName: String = ""
@@ -41,7 +42,7 @@ struct ChildProfile: View {
                 .foregroundColor(Color(hex: "#2B99D2"))
                 Spacer()
             }
-            
+            if !isKeyboardVisible {
             Image(.childProfile)
                 .frame(width: 300, height: 200)
                 .padding(.top, 24)
@@ -51,16 +52,30 @@ struct ChildProfile: View {
                 .lineLimit(3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            
+            }
             Form {
                 Section {
                     HStack {
-                        TextField("Child’s First Name", text: $firstName)
-                            .multilineTextAlignment(.leading)
+                        ZStack(alignment: .leading) {
+                            if firstName.isEmpty {
+                                Text("Child’s First Name")
+                                    .foregroundColor(.black)
+                                    .fontWeight(.light)
+                            }
+                            TextField("", text: $firstName)
+                                .foregroundColor(.black)
+                        }
                     }
                     HStack {
-                        TextField("Child’s Last Name", text: $lastName)
-                            .multilineTextAlignment(.leading)
+                        ZStack(alignment: .leading) {
+                            if lastName.isEmpty {
+                                Text("Child’s Last Name")
+                                    .foregroundColor(.black)
+                                    .fontWeight(.light)
+                            }
+                            TextField("", text: $lastName)
+                                .foregroundColor(.black)
+                        }
                     }
                     VStack {
                         BirthdayPickerView(
@@ -89,7 +104,7 @@ struct ChildProfile: View {
                         )
                     }
                 }
-                .listRowBackground(Color("grey224"))
+                .listRowBackground(Color("grey242"))
             }
             .background(Color.clear)
             .scrollContentBackground(.hidden)
@@ -104,21 +119,33 @@ struct ChildProfile: View {
                     )
                     let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
                     if isSuccess, let createdUserID = userViewModel.activeAccount?.id {
-                           if chatViewModel.chat == nil {
-                               await chatViewModel.createChat(for: createdUserID)
-                           }
-                           
-                           await MainActor.run {
-                               showChatScreen = true
-                           }
-                       }
+                        await chatViewModel.createChat(for: createdUserID)
+                        if let newChat = chatViewModel.chat, newChat.userId == createdUserID {
+                            userViewModel.switchAccount(selectedAccount: newAccount)
+                            
+                            Task {
+                                if let userID = userViewModel.activeAccount?.id {
+                                    try await userViewModel.fetchUserByID(userID)
+                                    await MainActor.run {
+                                        showChatScreen = true
+                                    }
+                                }
+                            }
+                            chatViewModel.clearChatData()
+                            await MainActor.run {
+                                showChatScreen = true
+                            }
+                        } else {
+                            print("Failed to associate chat with the new user")
+                        }
+                    }
                 }
             }) {
                 Text("Continue")
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(isFormValid ? Color(.blue43) : Color(.gray))
+                    .background(isFormValid ? Color(.blue43) : Color("grey242"))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
@@ -127,6 +154,17 @@ struct ChildProfile: View {
             .disabled(!isFormValid)
             .fullScreenCover(isPresented: $showChatScreen) {
                 ChatView()
+            }
+        }
+        .onAppear {
+            addKeyboardObservers()
+        }
+        .onDisappear {
+            removeKeyboardObservers()
+        }
+        .overlay {
+            if !networkMonitor.isConnected {
+                NetworkErrorLabel()
             }
         }
     }
@@ -139,6 +177,24 @@ struct ChildProfile: View {
         }
         buttons.append(.cancel())
         return buttons
+    }
+    
+    private func addKeyboardObservers() {
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
+            withAnimation {
+                isKeyboardVisible = true
+            }
+        }
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+            withAnimation {
+                isKeyboardVisible = false
+            }
+        }
+    }
+    
+    private func removeKeyboardObservers() {
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 }
 

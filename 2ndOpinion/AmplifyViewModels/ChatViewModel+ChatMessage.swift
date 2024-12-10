@@ -61,16 +61,16 @@ extension ChatViewModel {
         isLoadingMessages = false
     }
     
-    func fetchMessagesForChat(chatId: String, limit: Int = 2, nextToken: String? = nil) async {
-        isLoading = true
+    func fetchMessagesForChat(chatId: String, limit: Int = 20, nextToken: String? = nil) async {
+        isLoadingPagination = true
         errorMessage = nil
-        
+
         do {
-            let operationName = "listChatMessageByChatIdAndCreatedAt";
+            let operationName = "listChatMessageByChatIdAndCreatedAt"
             let tokenArgument = nextToken != nil ? ", nextToken: \"\(nextToken!)\"" : ""
             let document = """
             query ListChatMessageByChatIdAndCreatedAt {
-                \(operationName)(chatId: "\(chatId)", limit: \(limit)\(tokenArgument)) {
+                \(operationName)(chatId: "\(chatId)", limit: \(limit), sortDirection: DESC\(tokenArgument)) {
                     items {
                         id
                         chatId
@@ -110,7 +110,16 @@ extension ChatViewModel {
                 
                 if !fetchedMessages.isEmpty {
                     print("Messages fetched successfully for chat \(chatId): \(fetchedMessages)")
-                    self.messages.append(contentsOf: fetchedMessages)
+                    let allMessages = (fetchedMessages + self.messages)
+                        .reduce(into: [ChatMessage]()) { uniqueMessages, message in
+                            if !uniqueMessages.contains(where: { $0.id == message.id }) {
+                                uniqueMessages.append(message)
+                            }
+                        }
+                    self.messages = allMessages.sorted { (msg1, msg2) -> Bool in
+                        guard let date1 = msg1.createdAt, let date2 = msg2.createdAt else { return false }
+                        return date1 < date2
+                    }
                 } else {
                     print("No messages found.")
                     self.errorMessage = "No messages found."
@@ -124,7 +133,7 @@ extension ChatViewModel {
                 
             case .failure(let error):
                 print("Failed to fetch messages for chat \(chatId): \(error)")
-                self.errorMessage = "Failed to fetch books: \(error)"
+                self.errorMessage = "Failed to fetch messages: \(error)"
             }
             
         } catch let error as APIError {
@@ -134,8 +143,8 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
-        
-        isLoading = false
+
+        isLoadingPagination = false
     }
     
     func createSavedMessagesChat(userId: String) async {
@@ -175,8 +184,10 @@ extension ChatViewModel {
             let result = try await Amplify.API.query(request: .create(message))
             switch result {
             case .success(let savedMessage):
+                DispatchQueue.main.async {
+                    self.bookmarkedMessages.append(savedMessage)
+                }
                 print("Message created successfully: \(savedMessage)")
-                bookmarkedMessages.append(savedMessage)
             case .failure(let error):
                 print("Failed to create message: \(error)")
                 self.errorMessage = "Failed to create message: \(error)"

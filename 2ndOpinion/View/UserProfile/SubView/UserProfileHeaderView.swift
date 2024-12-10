@@ -32,7 +32,7 @@ struct UserProfileHeaderView: View {
             
             Spacer().frame(height: 8)
             
-            Text(user.displayName ?? "")
+            Text(user.displayableName)
                 .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(.black)

@@ -24,6 +24,8 @@ struct ChatView: View {
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
     @State private var isLoading: Bool = false
+    @State private var scrollOffset: CGFloat = 0
+    @State private var previousScrollOffset: CGFloat = 0
     
     @State private var searchText = ""
     @State private var isSearchActive = false
@@ -63,6 +65,7 @@ struct ChatView: View {
                         ChatInterface(isSearchActive: isSearchActive)
                             .onAppear {
                                 Task {
+                                    await userViewModel.fetchAssociatedAccounts()
                                     if let user = userViewModel.user {
                                         await chatViewModel.getChatByUserID(user.id)
                                         if let chat = chatViewModel.chat {
@@ -77,8 +80,6 @@ struct ChatView: View {
                                     }
                                 }
                             }
-
-
                     }
                     .onChange(of: isSearchActive) { newValue in
                         if newValue {
@@ -116,7 +117,6 @@ struct ChatView: View {
             SavedMessagesView()
         }
     }
-
     
     @ViewBuilder
     func ChatInterface(isSearchActive: Bool) -> some View {
@@ -124,8 +124,15 @@ struct ChatView: View {
             VStack {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
-                        VStack {
-                            ForEach(chatViewModel.sortedMessages, id: \.id) { message in
+                        if chatViewModel.isLoadingPagination {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                .padding()
+                        }
+                        ScrollOffsetView(offset: $scrollOffset)
+                            .frame(height: 0)
+                        LazyVStack {
+                            ForEach(chatViewModel.messages, id: \.id) { message in
                                 HStack {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
@@ -230,7 +237,7 @@ struct ChatView: View {
                     }
                     .onChange(of: searchText) { newText in
                         if newText.count >= 3 {
-                            searchResults = chatViewModel.sortedMessages.filter { message in
+                            searchResults = chatViewModel.messages.filter { message in
                                 if let content = message.content, !content.isEmpty {
                                     return content.localizedCaseInsensitiveContains(newText)
                                 } else {
@@ -242,6 +249,9 @@ struct ChatView: View {
                             searchResults = []
                             selectedResultIndex = nil
                         }
+                    }
+                    .onChange(of: scrollOffset) { newValue in
+                        handleScroll(newOffset: newValue)
                     }
                 }
                 VStack(spacing: 0) {
@@ -312,6 +322,24 @@ struct ChatView: View {
                 )
                 
             }
+        }
+    }
+    
+    private func handleScroll(newOffset: CGFloat) {
+        if newOffset < 10 && previousScrollOffset > newOffset {
+            triggerPaginationIfNeeded()
+        }
+        previousScrollOffset = newOffset
+    }
+
+    private func triggerPaginationIfNeeded() {
+        guard !chatViewModel.isLoadingPagination, chatViewModel.nextToken != nil else { return }
+
+        Task {
+            await chatViewModel.fetchMessagesForChat(
+                chatId: chatViewModel.chat?.id ?? "",
+                nextToken: chatViewModel.nextToken
+            )
         }
     }
     

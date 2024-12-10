@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
 
 struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.modelContext) private var viewContext
     @Environment(\.dismiss) var dismiss
     @Query private var users: [UserModelData]
@@ -33,7 +34,12 @@ struct SavedMessagesView: View {
         NavigationStack {
             ChatInterface(isSearchActive: isSearchActive)
                 .onAppear {
-        
+                    if chatViewModel.savedMessagesChat == nil {
+                        Task {
+                            await chatViewModel.createSavedMessagesChat(userId: userViewModel.user?.id ?? "")
+                        }
+
+                    }
                 }
                 .foregroundColor(.black)
                 .navigationBarTitleDisplayMode(.inline)

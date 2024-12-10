@@ -48,21 +48,27 @@ struct ContentView: View {
     }
     
     private func loadUserProfile() async {
-        //TODO: if not show login
-        let userId = await AuthManager().getSignedUserIdIfExist()
-        //TODO: success
-        await userViewModel.fetchUserByID(userId ?? "")
-        //TODO: failure navigate to login view
-        checkUserProfile()
+        isLoading = true
+        defer { isLoading = false }
+        
+        do {
+            guard let userId = await AuthManager().getSignedUserIdIfExist() else {
+                navigateToLogin()
+                return
+            }
+            try await userViewModel.fetchUserByID(userId)
+            isUserProfileComplete = (userViewModel.user != nil)
+            if !isUserProfileComplete {
+                navigateToLogin()
+            }
+        } catch {
+            print("Error loading user profile: \(error.localizedDescription)")
+            navigateToLogin()
+        }
     }
     
-    private func checkUserProfile() {
-        if userViewModel.user != nil {
-            isUserProfileComplete = true
-        } else {
-            isUserProfileComplete = false
-        }
-        isLoading = false
+    private func navigateToLogin() {
+        isUserProfileComplete = false
     }
 }
 

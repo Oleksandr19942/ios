@@ -17,17 +17,9 @@ class ChatViewModel: ObservableObject {
     @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var isLoading = false
     @Published var isLoadingMessages = false
+    @Published var isLoadingPagination = false
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
-    
-    var sortedMessages: [ChatMessage] {
-        messages.sorted { (message1, message2) -> Bool in
-            guard let createdAt1 = message1.createdAt, let createdAt2 = message2.createdAt else {
-                return false
-            }
-            return createdAt1 < createdAt2
-        }
-    }
     
     var bookmarkedMessagesSaved: [ChatMessage] {
         let savedFromMessages = messages
@@ -169,14 +161,21 @@ class ChatViewModel: ObservableObject {
         do {
             let result = try await Amplify.API.mutate(request: .update(updatedMessage))
             switch result {
-            case .success(let updatedChatMessage):
+            case .success(var updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
-                //TODO: add guard let....
-//                updatedChatMessage.chatId = self.savedMessagesChat?.id
-                if updatedChatMessage.isBookmarked! {
-                    await addSavedMessage(message: updatedChatMessage)
+                if let chatId = self.savedMessagesChat?.id {
+                    updatedChatMessage.chatId = chatId
                 } else {
-                    await removeSavedMessage(message: updatedChatMessage)
+                    print("chatId is nil, skipping assignment")
+                }
+                if let isBookmarked = updatedChatMessage.isBookmarked {
+                    if isBookmarked {
+                        await addSavedMessage(message: updatedChatMessage)
+                    } else {
+                        await removeSavedMessage(message: updatedChatMessage)
+                    }
+                } else {
+                    print("isBookmarked is nil, skipping further operations")
                 }
             case .failure(let error):
                 print("Failed to update message: \(error)")
@@ -289,7 +288,6 @@ class ChatViewModel: ObservableObject {
     
     func createChat(for userID: String) async {
         let newChat = Chat(userId: userID)
-        
         do {
             let result = try await Amplify.API.mutate(request: .create(newChat))
             switch result {
@@ -308,5 +306,4 @@ class ChatViewModel: ObservableObject {
             self.errorMessage = "Unexpected error occurred."
         }
     }
-
 }

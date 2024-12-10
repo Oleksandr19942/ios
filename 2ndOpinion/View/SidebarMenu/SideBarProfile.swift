@@ -63,7 +63,7 @@ struct SideBarProfile: View {
                             .frame(width: 48, height: 48)
                             .clipShape(Circle())
                         
-                        Text(userViewModel.user?.displayName ?? "")
+                        Text(userViewModel.user?.displayableName ?? "")
                             .font(.headline)
                             .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
                             .foregroundColor(Color(hex: "#333333"))
@@ -132,6 +132,7 @@ struct SideBarProfile: View {
             
             if userViewModel.isLoading {
                 ProgressView("Loading accounts...")
+                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
             } else {
                 ScrollView {
                     ForEach(userViewModel.associatedAccounts) { user in
@@ -139,7 +140,7 @@ struct SideBarProfile: View {
                             Task {
                                 userViewModel.switchAccount(selectedAccount: user)
                                 if let userID = userViewModel.activeAccount?.id {
-                                    await userViewModel.fetchUserByID(userID)
+                                    try await userViewModel.fetchUserByID(userID)
                                     await MainActor.run {
                                         showChatScreen = true
                                     }

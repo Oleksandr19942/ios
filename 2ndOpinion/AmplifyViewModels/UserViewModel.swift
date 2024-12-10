@@ -86,7 +86,7 @@ class UserViewModel: ObservableObject {
         isLoading = false
     }
     
-    func fetchUserByID(_ userID: String) async {
+    func fetchUserByID(_ userID: String) async throws {
         let request = GraphQLRequest<User>.get(User.self, byId: userID)
         
         isLoading = true
@@ -140,5 +140,19 @@ class UserViewModel: ObservableObject {
         }
         
         isLoading = false
+    }
+}
+
+public extension User {
+    var displayableName: String {
+        if let displayName = displayName, !displayName.isEmpty {
+            return displayName
+        }
+        
+        let fullName = [firstName, middleName, lastName]
+            .compactMap { $0 }
+            .joined(separator: " ")
+        
+        return fullName.isEmpty ? "Unnamed User" : fullName
     }
 }

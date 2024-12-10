@@ -73,7 +73,7 @@ struct UserProfile: View {
                 Section {
                     UserDetailRowView(
                         label: "Name",
-                        value: userViewModel.user?.displayName ?? "",
+                        value: userViewModel.user?.displayableName ?? "",
                         isNavigatable: true,
                         onRowTap: {
                             navigateToEditName = true

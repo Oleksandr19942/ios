@@ -27,7 +27,7 @@ struct BirthdayPickerView: View {
         UserDetailRowView(
             label: "Date of Birth",
             value: getDisplayValue(),
-            rowBackgroundColor: isSpecialCase ? Color("grey224") : .white,
+            rowBackgroundColor: isSpecialCase ? Color("grey242") : .white,
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()
@@ -36,20 +36,6 @@ struct BirthdayPickerView: View {
         
         if isPickerVisible {
             VStack {
-//                Button(action: {
-//                    saveBirthday()
-//                    isPickerVisible.toggle()
-//                }) {
-//                    Text("Done")
-//                        .foregroundColor(.blue)
-//                        .frame(maxWidth: .infinity)
-//                        .frame(height: 50)
-//                        .background(Color(.grey242))
-//                        .cornerRadius(14)
-//                }
-//                .contentShape(Rectangle())
-//                .buttonStyle(PlainButtonStyle())
-
                 DatePicker("", selection: Binding(
                     get: {
                         if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
@@ -61,7 +47,9 @@ struct BirthdayPickerView: View {
                     },
                     set: { newValue in
                         birthday = dateFormatter.string(from: newValue)
-                        saveBirthday()
+                        if !isSpecialCase {
+                            saveBirthday()
+                        }
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
@@ -87,7 +75,7 @@ struct BirthdayPickerView: View {
         if let birthday = birthday {
             return birthday
         }
-        if let userBirthday = userViewModel.user?.birthday {
+        if !isSpecialCase, let userBirthday = userViewModel.user?.birthday {
             return userBirthday
         }
         if isHealthDataAuthorized {

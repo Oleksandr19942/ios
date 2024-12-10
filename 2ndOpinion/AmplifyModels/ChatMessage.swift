@@ -2,7 +2,7 @@
 import Amplify
 import Foundation
 
-public struct ChatMessage: Model ,Equatable {
+public struct ChatMessage: Model {
   public let id: String
   public var chatId: String
   public var content: String?

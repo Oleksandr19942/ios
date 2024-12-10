@@ -39,7 +39,7 @@ struct BirthdayPickerView: View {
                 DatePicker("", selection: Binding(
                     get: {
                         if isSpecialCase {
-                            return sixteenYearsAgo
+                            return Date()
                         }
                         if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
                             return date
@@ -54,7 +54,7 @@ struct BirthdayPickerView: View {
                             saveBirthday()
                         }
                     }
-                ), in: ...sixteenYearsAgo, displayedComponents: .date)
+                ), in: isSpecialCase ? Date.distantPast...Date() : Date.distantPast...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .background(Color.clear)
                 .labelsHidden()

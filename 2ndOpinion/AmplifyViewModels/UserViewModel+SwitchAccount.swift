@@ -82,6 +82,7 @@ extension UserViewModel {
                 case .success(let user):
                     if let user = user {
                         self.activeAccount = user
+                        saveActiveAccountToStorage(userID: user.id)
                         print("Data updated successfully for user: \(user)")
                     } else {
                         print("User not found.")

@@ -71,7 +71,7 @@ struct ChatView: View {
                                         if let chat = chatViewModel.chat {
                                             print("Chat loaded successfully: \(chat.id)")
                                             await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                                            await chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayName ?? "")
+                                            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
                                         } else {
                                             print("Failed to load chat for user: \(user.id)")
                                         }

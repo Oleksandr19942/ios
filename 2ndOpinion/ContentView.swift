@@ -52,12 +52,17 @@ struct ContentView: View {
         defer { isLoading = false }
         
         do {
-            guard let userId = await AuthManager().getSignedUserIdIfExist() else {
-                navigateToLogin()
-                return
+            if let userId = UserDefaults.standard.string(forKey: "activeUserID") {
+                try await userViewModel.fetchUserByID(userId)
+                isUserProfileComplete = (userViewModel.user != nil)
+            } else {
+                guard let userId = await AuthManager().getSignedUserIdIfExist() else {
+                    navigateToLogin()
+                    return
+                }
+                try await userViewModel.fetchUserByID(userId)
+                isUserProfileComplete = (userViewModel.user != nil)
             }
-            try await userViewModel.fetchUserByID(userId)
-            isUserProfileComplete = (userViewModel.user != nil)
             if !isUserProfileComplete {
                 navigateToLogin()
             }

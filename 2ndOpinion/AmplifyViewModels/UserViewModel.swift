@@ -21,6 +21,8 @@ class UserViewModel: ObservableObject {
     
     @Published var isLoading = false
     @Published var errorMessage: String?
+    
+    private let activeUserKey = "activeUserID"
         
     func profile() async {
         isLoading = true
@@ -141,6 +143,10 @@ class UserViewModel: ObservableObject {
         
         isLoading = false
     }
+    
+    func saveActiveAccountToStorage(userID: String) {
+        UserDefaults.standard.set(userID, forKey: activeUserKey)
+    }
 }
 
 public extension User {
@@ -151,7 +157,7 @@ public extension User {
         
         let fullName = [firstName, middleName, lastName]
             .compactMap { $0 }
-            .joined(separator: " ")
+            .joined(separator: "")
         
         return fullName.isEmpty ? "Unnamed User" : fullName
     }

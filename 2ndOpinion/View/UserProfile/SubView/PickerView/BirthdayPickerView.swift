@@ -16,7 +16,7 @@ struct BirthdayPickerView: View {
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
     var isSpecialCase: Bool = false
-
+    
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
@@ -38,10 +38,13 @@ struct BirthdayPickerView: View {
             VStack {
                 DatePicker("", selection: Binding(
                     get: {
+                        if isSpecialCase {
+                            return Date()
+                        }
                         if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
                             return date
                         } else if let userBirthday = userViewModel.user?.birthday, let userDate = dateFormatter.date(from: userBirthday) {
-                            return userDate 
+                            return userDate
                         }
                         return sixteenYearsAgo
                     },
@@ -51,7 +54,7 @@ struct BirthdayPickerView: View {
                             saveBirthday()
                         }
                     }
-                ), in: ...sixteenYearsAgo, displayedComponents: .date)
+                ), in: isSpecialCase ? Date.distantPast...Date() : Date.distantPast...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .background(Color.clear)
                 .labelsHidden()

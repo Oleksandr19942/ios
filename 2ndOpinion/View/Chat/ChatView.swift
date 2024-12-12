@@ -344,7 +344,7 @@ struct ChatView: View {
     }
     
     private func sendMessage() {
-        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id else {
+        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
             print("No message text or chat selected")
             return
         }
@@ -362,7 +362,7 @@ struct ChatView: View {
         
         chatViewModel.messages.append(newMessage)
         Task {
-            await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText)
+            await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText, userId: userId)
         }
     }
     

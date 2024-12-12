@@ -291,7 +291,7 @@ struct SavedMessagesView: View {
     }
     
     private func saveMessage() {
-        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id else {
+        guard !messageText.isEmpty, let chatId = chatViewModel.savedMessagesChat?.id else {
             print("No message text or chat selected")
             return
         }

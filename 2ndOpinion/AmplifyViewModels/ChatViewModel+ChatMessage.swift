@@ -11,13 +11,13 @@ import Amplify
 @MainActor
 extension ChatViewModel {
     
-    func sendMessage(chatId: String, message: String) async {
+    func sendMessage(chatId: String, message: String, userId: String) async {
         isLoadingMessages = true
         errorMessage = nil
         
         let customMutation = """
-        query SendMessage($chatId: String!, $message: String!) {
-          sendMessage(chatId: $chatId, message: $message) {
+        query SendMessage($chatId: String!, $message: String!, $userId: String!) {
+          sendMessage(chatId: $chatId, message: $message, userId: $userId) {
             id
             chatId
             content
@@ -30,7 +30,7 @@ extension ChatViewModel {
         
         let request = GraphQLRequest<SendMessageResponse>(
             document: customMutation,
-            variables: ["chatId": chatId, "message": message],
+            variables: ["chatId": chatId, "message": message, "userId": userId],
             responseType: SendMessageResponse.self
         )
         

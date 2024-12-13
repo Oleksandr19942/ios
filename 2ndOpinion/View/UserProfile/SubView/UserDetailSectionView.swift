@@ -25,9 +25,9 @@ struct UserDetailSectionView: View {
             HStack {
                 Text("Phone Number")
                 Spacer()
-                TextField("XXX-XXX-XXXX", text: $phoneNumber)
-                    .keyboardType(.phonePad)
+                KeyboardToolbarTextField(text: $phoneNumber, placeholder: "XXX-XXX-XXXX", textColor: .gray)
                     .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 120)
                     .onChange(of: phoneNumber) { newValue in
                         let formattedPhoneNumber = newValue.formatPhoneNumber()
                         phoneNumber = formattedPhoneNumber

@@ -13,6 +13,7 @@ struct MessageContextMenuView: View {
     var onBookmarkToggle: (ChatMessage) -> Void
     var onLikeToggle: (ChatMessage) -> Void
     var onDislikeToggle: (ChatMessage) -> Void
+    var showLikeDislikeButtons: Bool
     
     var body: some View {
         Group {
@@ -39,35 +40,36 @@ struct MessageContextMenuView: View {
                     Image("ic_bookmark")
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Bookmark")
+                    Text("Save")
                 }
             }            
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    onLikeToggle(message)
+            if showLikeDislikeButtons {
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        onLikeToggle(message)
+                    }
+                }) {
+                    HStack {
+                        Image("ic_liked")
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                        Text("Like")
+                    }
                 }
-            }) {
-                HStack {
-                    Image("ic_liked")
-                        .resizable()
-                        .frame(width: 20, height: 20)
-                    Text("Like")
-                }
-            }
-            
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    onDislikeToggle(message)
-                }
-            }) {
-                HStack {
-                    Image("ic_disliked")
-                        .resizable()
-                        .frame(width: 20, height: 20)
-                    Text("Dislike")
+                
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        onDislikeToggle(message)
+                    }
+                }) {
+                    HStack {
+                        Image("ic_disliked")
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                        Text("Dislike")
+                    }
                 }
             }
         }
     }
 }
-

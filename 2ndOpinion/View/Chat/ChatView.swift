@@ -131,7 +131,7 @@ struct ChatView: View {
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
-                        LazyVStack {
+                        VStack {
                             ForEach(chatViewModel.messages, id: \.id) { message in
                                 HStack {
                                     if let isUser = message.isUser, isUser {
@@ -155,7 +155,8 @@ struct ChatView: View {
                                                         },
                                                         onDislikeToggle: { updatedMessage in
                                                             chatViewModel.updateDislike(for: updatedMessage)
-                                                        }
+                                                        },
+                                                        showLikeDislikeButtons: true
                                                     )
                                                 }
                                             MessageStatusBarView(message: message, showSavedText: true)
@@ -183,7 +184,8 @@ struct ChatView: View {
                                                             },
                                                             onDislikeToggle: { updatedMessage in
                                                                 chatViewModel.updateDislike(for: updatedMessage)
-                                                            }
+                                                            },
+                                                            showLikeDislikeButtons: true
                                                         )
                                                     }
                                                 

@@ -124,7 +124,34 @@ class ChatViewModel: ObservableObject {
             }
         }
     }
+    
+    func updateBookmarkSave(for message: ChatMessage) {
+        if let index = messages.firstIndex(where: { $0.id == message.id }) {
+            messages[index].isBookmarked = !(messages[index].isBookmarked ?? false)
+            print("Bookmark status updated in messages for ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
 
+            if let isBookmarked = messages[index].isBookmarked, isBookmarked == false {
+                bookmarkedMessages.removeAll { $0.id == message.id }
+            } else if let isBookmarked = messages[index].isBookmarked, isBookmarked == true {
+                if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
+                    bookmarkedMessages.append(messages[index])
+                }
+            }
+        }
+        
+        if let index = bookmarkedMessages.firstIndex(where: { $0.id == message.id }) {
+            bookmarkedMessages[index].isBookmarked = !(bookmarkedMessages[index].isBookmarked ?? false)
+            print("Bookmark status updated in bookmarkedMessages for ID: \(message.id), new status: \(bookmarkedMessages[index].isBookmarked ?? false)")
+
+            if let isBookmarked = bookmarkedMessages[index].isBookmarked, isBookmarked == false {
+                bookmarkedMessages.remove(at: index)
+            }
+        }
+
+        Task {
+            await updateMessageInDatabase(message)
+        }
+    }
 
     func updateLike(for message: ChatMessage) {
         if let index = messages.firstIndex(where: { $0.id == message.id }) {

@@ -39,7 +39,7 @@ struct BirthdayPickerView: View {
                 DatePicker("", selection: Binding(
                     get: {
                         if isSpecialCase {
-                            return Date()
+                            return birthday != nil ? dateFormatter.date(from: birthday!) ?? Date() : Date()
                         }
                         if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
                             return date

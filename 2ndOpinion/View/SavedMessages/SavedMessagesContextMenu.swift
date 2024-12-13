@@ -6,34 +6,40 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SavedMessagesContextMenu: View {
-    var onCopy: () -> Void
-    var onRemove: () -> Void
+    var message: ChatMessage
+    var onBookmarkToggle: (ChatMessage) -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button(action: onCopy) {
+        Group {
+            Button(action: {
+                UIPasteboard.general.setValue(
+                    message.content ?? "",
+                    forPasteboardType: UTType.plainText.identifier
+                )
+            }) {
                 HStack {
+                    Image("copy")
+                        .resizable()
+                        .frame(width: 20, height: 20)
                     Text("Copy")
-                    Spacer()
-                    Image(.icCopy)
                 }
-                .padding()
             }
             
-            Button(role: .destructive, action: onRemove) {
-                HStack {
-                    Text("Delete")
-                        .foregroundColor(.red)
-                    Spacer()
-                    Image(.icTrash)
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    onBookmarkToggle(message)
                 }
-                .padding()
+            }) {
+                HStack {
+                    Image("ic_bookmark")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Save")
+                }
             }
         }
-        .cornerRadius(10)
-        .shadow(radius: 5)
-        .padding()
     }
 }

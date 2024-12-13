@@ -61,7 +61,7 @@ extension ChatViewModel {
         isLoadingMessages = false
     }
     
-    func fetchMessagesForChat(chatId: String, limit: Int = 20, nextToken: String? = nil) async {
+    func fetchMessagesForChat(chatId: String, limit: Int = 50, nextToken: String? = nil) async {
         isLoadingPagination = true
         errorMessage = nil
 
@@ -174,6 +174,44 @@ extension ChatViewModel {
         
         isLoading = false
     }
+    
+    func fetchSavedMessages() async {
+        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true)
+
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let messages):
+                print("Messages fetched successfully: \(messages)")
+
+                let sortedMessages = messages.sorted { (message1, message2) -> Bool in
+                    guard let createdAt1 = message1.createdAt, let createdAt2 = message2.createdAt else {
+                        return false
+                    }
+                    return createdAt1 < createdAt2
+                }
+
+                self.bookmarkedMessages = sortedMessages
+                
+            case .failure(let error):
+                print("Failed to fetch messages: \(error)")
+                self.errorMessage = "Failed to fetch messages: \(error)"
+            }
+        } catch let error as APIError {
+            print("Failed to fetch messages: \(error)")
+            self.errorMessage = "Failed to fetch messages: \(error)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+
+        isLoading = false
+    }
+
+
     
     //TODO: replace chatID for proper id once you want to add a saved message
     func addSavedMessage(message: ChatMessage) async {

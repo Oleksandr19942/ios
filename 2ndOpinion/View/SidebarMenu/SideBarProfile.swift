@@ -74,19 +74,19 @@ struct SideBarProfile: View {
                             .foregroundColor(.gray)
                     }
                     
-                    Spacer().frame(height: 16)
-                    
-                    Button(action: {
-                        print("Clicked")
-                        showUserSelector.toggle()
-                    }) {
-                        Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
-                    }
-                    .sheet(isPresented: $showUserSelector) {
-                        SwitchProfileActionSheetContent()
-                    }
+//                    Spacer().frame(height: 16)
+//                    
+//                    Button(action: {
+//                        print("Clicked")
+//                        showUserSelector.toggle()
+//                    }) {
+//                        Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
+//                            .font(.subheadline)
+//                            .foregroundColor(.blue)
+//                    }
+//                    .sheet(isPresented: $showUserSelector) {
+//                        SwitchProfileActionSheetContent()
+//                    }
                 }
             }
             .padding()
@@ -165,10 +165,13 @@ struct SideBarProfile: View {
                 showChildProfile = true
             }) {
                 Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child Account" : "Create New Account")
+                    .font(.headline)
                     .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color("blue43"))
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
         }
         .onAppear {
             Task {

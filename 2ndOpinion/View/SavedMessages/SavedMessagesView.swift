@@ -38,7 +38,6 @@ struct SavedMessagesView: View {
                         Task {
                             await chatViewModel.createSavedMessagesChat(userId: userViewModel.user?.id ?? "")
                         }
-
                     }
                 }
                 .foregroundColor(.black)
@@ -90,7 +89,7 @@ struct SavedMessagesView: View {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         VStack {
-                            ForEach(chatViewModel.bookmarkedMessagesSaved, id: \.id) { message in
+                            ForEach(chatViewModel.bookmarkedMessages, id: \.id) { message in
                                 HStack {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
@@ -103,16 +102,10 @@ struct SavedMessagesView: View {
                                                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                 .contextMenu {
-                                                    MessageContextMenuView(
+                                                    SavedMessagesContextMenu(
                                                         message: message,
                                                         onBookmarkToggle: { updatedMessage in
-                                                            chatViewModel.updateBookmark(for: updatedMessage)
-                                                        },
-                                                        onLikeToggle: { updatedMessage in
-                                                            chatViewModel.updateLike(for: updatedMessage)
-                                                        },
-                                                        onDislikeToggle: { updatedMessage in
-                                                            chatViewModel.updateDislike(for: updatedMessage)
+                                                            chatViewModel.updateBookmarkSave(for: updatedMessage)
                                                         }
                                                     )
                                                 }
@@ -130,17 +123,10 @@ struct SavedMessagesView: View {
                                                     .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                     .cornerRadius(16)
                                                     .contextMenu {
-                                                        MessageContextMenuView(
+                                                        SavedMessagesContextMenu(
                                                             message: message,
                                                             onBookmarkToggle: { updatedMessage in
-                                                                chatViewModel.updateBookmark(for: updatedMessage)
-                                                          
-                                                            },
-                                                            onLikeToggle: { updatedMessage in
-                                                                chatViewModel.updateLike(for: updatedMessage)
-                                                            },
-                                                            onDislikeToggle: { updatedMessage in
-                                                                chatViewModel.updateDislike(for: updatedMessage)
+                                                                chatViewModel.updateBookmarkSave(for: updatedMessage)
                                                             }
                                                         )
                                                     }
@@ -263,6 +249,12 @@ struct SavedMessagesView: View {
                     }
                 }
             }
+            .onAppear {
+                Task {
+                    await chatViewModel.fetchSavedMessages()
+                }
+            }
+
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
@@ -304,7 +296,7 @@ struct SavedMessagesView: View {
             chatId: chatId,
             content: currentMessageText,
             isUser: true,
-            likeStatus: nil, 
+            likeStatus: nil,
             isBookmarked: true,
             updatedAt: Temporal.DateTime(currentDate)
         )

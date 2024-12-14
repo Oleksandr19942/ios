@@ -72,7 +72,9 @@ struct SavedMessagesView: View {
                                 withAnimation {
                                     isSearchActive = true
                                 }
-                                searchFieldIsFocused = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                    searchFieldIsFocused = true
+                                }
                             }) {
                                 Image(.search)
                             }
@@ -227,11 +229,6 @@ struct SavedMessagesView: View {
                                 )
                                 .lineLimit(1...10)
                                 .focused($searchFieldIsFocused, equals: true)
-                                .onAppear {
-                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                        self.searchFieldIsFocused = true
-                                    }
-                                }
                                 .disabled(isSearchActive)
                             
                             if !messageText.isEmpty {

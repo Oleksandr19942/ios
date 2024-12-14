@@ -50,7 +50,7 @@ struct MessageContextMenuView: View {
                     }
                 }) {
                     HStack {
-                        Image("ic_liked")
+                        Image(message.likeStatus == 1 ? "ic_liked" : "ic_like")
                             .resizable()
                             .frame(width: 20, height: 20)
                         Text("Like")
@@ -63,7 +63,7 @@ struct MessageContextMenuView: View {
                     }
                 }) {
                     HStack {
-                        Image("ic_disliked")
+                        Image(message.likeStatus == -1 ? "ic_disliked" : "ic_dislike")
                             .resizable()
                             .frame(width: 20, height: 20)
                         Text("Dislike")

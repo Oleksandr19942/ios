@@ -208,11 +208,15 @@ struct ChatView: View {
                                 Spacer()
                             }
                             .padding(.leading, 8)
+                            .id("loadingIndicator")
                         }
                     }
                     .defaultScrollAnchor(.bottom)
                     .onTapGesture {
                         self.hideKeyboard()
+                    }
+                    .onChange(of: chatViewModel.isLoadingMessages) { _ in
+                        scrollToIndicator(scrollViewProxy)
                     }
                     .onChange(of: messages.count) {
                         scrollToBottom(scrollViewProxy)
@@ -299,6 +303,21 @@ struct ChatView: View {
                     }
                 }
             }
+            
+//            VStack(spacing: 8) {
+//              Button(action: {
+//                  
+//                }) {
+//                    Image(.scrollBotton)
+//                        .frame(width: 44, height: 44)
+//                        .background(Color.white.opacity(0.8))
+//                        .clipShape(Circle())
+//                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+//                }
+//            }
+//            .padding(.trailing, 16)
+//            .padding(.bottom, 50)
+            
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
@@ -377,6 +396,19 @@ struct ChatView: View {
             )
         }
     }
+    
+    private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
+        if chatViewModel.isLoadingMessages {
+            withAnimation {
+                scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
+            }
+        } else if let lastMessage = chatViewModel.messages.last {
+            withAnimation {
+                scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
+            }
+        }
+    }
+
 }
 
 #Preview {

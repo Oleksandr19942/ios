@@ -37,7 +37,7 @@ struct SavedMessagesContextMenu: View {
                     Image("ic_bookmark")
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Save")
+                    Text("Remove")
                 }
             }
         }

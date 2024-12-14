@@ -86,7 +86,7 @@ struct UserProfile: View {
                             isPickerVisible: $isBirthdayPickerVisible,
                             user: user,
                             healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                            isHealthDataAuthorized: isHealthDataAuthorized
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
                         )
                     }
                     

@@ -28,10 +28,10 @@ struct EditNameView: View {
                 Section {
                     HStack {
                         Text("First")
-                        TextField("", text: $firstName)
+                        TextField("First Name", text: $firstName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: firstName) {
+                            .onChange(of: firstName) { _ in
                                 firstName = firstName.limit(32)
                             }
                     }
@@ -40,30 +40,31 @@ struct EditNameView: View {
                         TextField("Optional", text: $middleName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: middleName) {
+                            .onChange(of: middleName) { _ in
                                 middleName = middleName.limit(32)
                             }
                     }
                     HStack {
                         Text("Last")
-                        TextField("", text: $lastName)
+                        TextField("Last Name", text: $lastName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: lastName) {
+                            .onChange(of: lastName) { _ in
                                 lastName = lastName.limit(32)
                             }
                     }
                 }
             }
             .onAppear {
-                guard let user = userViewModel.user else { return }
-                tempFirstName = user.firstName ?? ""
-                tempMiddleName = user.middleName ?? ""
-                tempLastName = user.lastName ?? ""
-
-                firstName = tempFirstName
-                middleName = tempMiddleName
-                lastName = tempLastName
+                if let user = userViewModel.user {
+                    let names = splitDisplayName(user.displayName ?? "")
+                    firstName = names.first
+                    middleName = names.middle
+                    lastName = names.last
+                    tempFirstName = firstName
+                    tempMiddleName = middleName
+                    tempLastName = lastName
+                }
             }
             .alert("First and last name should not be empty", isPresented: $showAlert) {
                 Button("OK", role: .cancel) { }
@@ -73,9 +74,7 @@ struct EditNameView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
-                        firstName = tempFirstName
-                        middleName = tempMiddleName
-                        lastName = tempLastName
+                        resetToTemporaryValues()
                         presentationMode.wrappedValue.dismiss()
                     }
                     .foregroundColor(Color(hex: "#2B99D2"))
@@ -95,14 +94,28 @@ struct EditNameView: View {
                             presentationMode.wrappedValue.dismiss()
                         }
                     }
-                    .foregroundColor(Color(hex: "#2B99D2")) 
+                    .foregroundColor(Color(hex: "#2B99D2"))
                 }
             }
         }
     }
 
+    private func splitDisplayName(_ displayName: String) -> (first: String, middle: String, last: String) {
+        let components = displayName.split(separator: " ").map { String($0) }
+        let first = components.first ?? ""
+        let last = components.last ?? ""
+        let middle = components.dropFirst().dropLast().joined(separator: " ")
+        return (first, middle, last)
+    }
+
     private func generateDisplayName() -> String {
         let components = [firstName, middleName, lastName].filter { !$0.isEmpty }
         return components.joined(separator: " ")
+    }
+
+    private func resetToTemporaryValues() {
+        firstName = tempFirstName
+        middleName = tempMiddleName
+        lastName = tempLastName
     }
 }

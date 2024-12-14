@@ -59,7 +59,7 @@ class ChatViewModel: ObservableObject {
     }
     
     func getChatByUserID(_ userID: String) async {
-        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID)
+        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic != "Saved Messages")
         
         isLoading = true
         errorMessage = nil

@@ -175,6 +175,39 @@ extension ChatViewModel {
         isLoading = false
     }
     
+    func getSavedMessagesChatOrCreate(userID: String) async {
+        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic == "Saved Messages")
+        
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let chatData):
+                if !chatData.isEmpty {
+                    print("Chat data fetched successfully for userID: \(userID)")
+                    self.savedMessagesChat = chatData.first
+                } else {
+                    print("No Chat data found for userID: \(userID)")
+                    self.errorMessage = "No Chat data found."
+                    await self.createSavedMessagesChat(userId: userID)
+                }
+            case .failure(let error):
+                print("Failed to fetch Chat data: \(error)")
+                self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
+            }
+        } catch let error as APIError {
+            print("Failed to fetch Chat data: \(error)")
+            self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+        
+        isLoading = false
+    }
+    
     func fetchSavedMessages() async {
         let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true)
 
@@ -219,7 +252,7 @@ extension ChatViewModel {
         errorMessage = nil
         
         do {
-            let result = try await Amplify.API.query(request: .create(message))
+            let result = try await Amplify.API.mutate(request: .create(message))
             switch result {
             case .success(let savedMessage):
                 DispatchQueue.main.async {

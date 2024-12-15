@@ -220,6 +220,7 @@ struct UserProfile: View {
                 }
             }
             .onAppear {
+                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
                 if let user = userViewModel.user {
                     phoneNumber = user.phone ?? ""
                 }

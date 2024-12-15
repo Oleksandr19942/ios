@@ -722,24 +722,24 @@ class HealthKitManager: ObservableObject {
             HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
             HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
         ])
-        
+
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
             if success {
                 debugPrint("HealthKit authorized succeed.")
                 do {
-                    debugPrint("healstore is available...")
-                    
+                    debugPrint("HealthStore is available...")
+
                     // Biological Sex
                     let bioSex = try self.healthStore.biologicalSex()
                     self.biologicalSex = self.getBiologicalSexString(biologicalSex: bioSex.biologicalSex)
                     debugPrint("\(bioSex)")
-                    
+
                     // Date of Birth
                     let birth = try self.healthStore.dateOfBirthComponents()
                     self.dateOfBirth = birth.date ?? Date.now
                     debugPrint(birth.date ?? Date.now)
-                    
-                    //StepCount
+
+                    // Step Count
                     let stepCountType = HKObjectType.quantityType(forIdentifier: .stepCount)!
                     self.fetchHealthData(for: stepCountType) { (samples, error) in
                         guard let samples = samples as? [HKQuantitySample], error == nil else {
@@ -755,67 +755,92 @@ class HealthKitManager: ObservableObject {
                         DispatchQueue.main.async {
                             self.stepCountSamples = stepCountSamples
                             self.isDataFetched = true
-                            //Sedentary 0 - 10
-                            //Active 10 - 20
-                            //Very Active 20 - 30
                         }
                     }
-                    
+
                     // Height
-                    let heightSampleType = HKSampleType.quantityType(forIdentifier: .height)!
-                    self.fetchHealthData(for: heightSampleType) { (samples, error) in
-                        guard let samples = samples as? [HKQuantitySample], error == nil else {
-                            print(error!)
+                    let heightSampleType = HKQuantityType.quantityType(forIdentifier: .height)!
+                    self.fetchHealthDataWithAnchor(for: heightSampleType) { (samples, error) in
+                        if let error = error {
+                            print("Error fetching height: \(error.localizedDescription)")
                             return
                         }
-                        
-                        let heightSamples = samples.map { sample -> (startDate: Date, height: Double) in
-                            let height = sample.quantity.doubleValue(for: .meterUnit(with: .centi))
-                            return (startDate: sample.startDate, height: height)
+
+                        guard let samples = samples, !samples.isEmpty else {
+                            print("No height samples found")
+                            return
                         }
-                        
+
+                        let latestSample = samples.first!
+                        let height = latestSample.quantity.doubleValue(for: .meterUnit(with: .centi))
+                        print("Latest height: \(height) cm")
+
                         DispatchQueue.main.async {
-                            guard let sample = heightSamples.first else { return }
-                            self.height = Int(sample.height)
+                            self.height = Int(height)
                             if self.height != 0 {
                                 self.isDataFetched = true
                             }
                         }
                     }
-                    
+
                     // Weight
-                    let weightSampleType = HKSampleType.quantityType(forIdentifier: .bodyMass)!
-                    self.fetchHealthData(for: weightSampleType) { (samples, error) in
-                        guard let samples = samples as? [HKQuantitySample], error == nil else {
-                            print(error!)
+                    let weightSampleType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
+                    self.fetchHealthDataWithAnchor(for: weightSampleType) { (samples, error) in
+                        if let error = error {
+                            print("Error fetching weight: \(error.localizedDescription)")
                             return
                         }
-                        
-                        let weightSamples = samples.map { sample -> (startDate: Date, weight: Double) in
-                            let weight = sample.quantity.doubleValue(for: .gramUnit(with: .kilo))
-                            return (startDate: sample.startDate, weight: weight)
+
+                        guard let samples = samples, !samples.isEmpty else {
+                            print("No weight samples found")
+                            return
                         }
-                        
+
+                        let latestSample = samples.first!
+                        let weight = latestSample.quantity.doubleValue(for: .gramUnit(with: .kilo))
+                        print("Latest weight: \(weight) kg")
+
                         DispatchQueue.main.async {
-                            guard let sample = weightSamples.first else { return }
-                            self.weight = Int(sample.weight)
+                            self.weight = Int(weight)
                             if self.weight != 0 {
                                 self.isDataFetched = true
                             }
                         }
                     }
-                    
+
                     // MARK: Medical ID
                     self.readMedicalConditions()
                     self.readMedications()
                     self.readAllergies()
-                    
-                } catch(let error){
+
+                } catch(let error) {
                     debugPrint(error)
                 }
+            } else {
+                debugPrint("HealthKit authorization failed: \(String(describing: error))")
             }
         }
     }
+
+    func fetchHealthDataWithAnchor(for sampleType: HKSampleType, completion: @escaping ([HKQuantitySample]?, Error?) -> Void) {
+        let predicate = HKQuery.predicateForSamples(withStart: nil, end: nil, options: [])
+        let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+        
+        let query = HKSampleQuery(sampleType: sampleType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sortDescriptor]) { (_, samples, error) in
+            if let error = error {
+                completion(nil, error)
+                return
+            }
+            guard let samples = samples as? [HKQuantitySample] else {
+                completion(nil, nil)
+                return
+            }
+            completion(samples, nil)
+        }
+        healthStore.execute(query)
+    }
+
+
     
     func readStepCountYesterday() {
         guard let stepCountType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {

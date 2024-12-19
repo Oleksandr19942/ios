@@ -46,7 +46,8 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
             toolbar.sizeToFit()
 
             let doneButton = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(dismissKeyboard))
-            doneButton.tintColor = .init(hex: "#2B99D2")
+            doneButton.tintColor = UIColor(named: "blue43")
+
             let spacer = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
 
             toolbar.items = [spacer, doneButton]

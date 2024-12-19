@@ -105,12 +105,14 @@ struct UserProfile: View {
                             }
                         }
                     )
+
                     VStack {
                         HeightPickerView(
                             height: $height,
                             isPickerVisible: $isHeightPickerVisible,
                             user: user,
-                            healthKitHeight: Double(healthKitManager.height)
+                            healthKitHeight: Double(healthKitManager.height),
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
                         )
                     }
                     
@@ -119,7 +121,8 @@ struct UserProfile: View {
                             weight: $temporaryWeight,
                             isPickerVisible: $isWeightPickerVisible,
                             user: user,
-                            healthKitWeight: Double(healthKitManager.weight)
+                            healthKitWeight: Double(healthKitManager.weight),
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
                         )
                     }
                     
@@ -220,10 +223,17 @@ struct UserProfile: View {
                 }
             }
             .onAppear {
-                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
                 if let user = userViewModel.user {
                     phoneNumber = user.phone ?? ""
                 }
+                HealthKitSyncManager.shared.updateAllFromHealthKit(
+                    healthKitWeight: Double(healthKitManager.weight),
+                    healthKitHeight: Double(healthKitManager.height),
+                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                    healthKitGender: healthKitManager.biologicalSex,
+                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                    userViewModel: userViewModel
+                )
             }
             .navigationBarItems(leading: HStack {
                 Button(action: {
@@ -243,7 +253,17 @@ struct UserProfile: View {
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-        }) {
+            
+            HealthKitSyncManager.shared.updateAllFromHealthKit(
+                healthKitWeight: Double(healthKitManager.weight),
+                healthKitHeight: Double(healthKitManager.height),
+                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                healthKitGender: healthKitManager.biologicalSex,
+                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                userViewModel: userViewModel
+            )
+        })
+        {
             SyncAppleHealthView(isFromProfile: true)
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthTypePage) {

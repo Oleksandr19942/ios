@@ -13,6 +13,7 @@ struct HeightPickerView: View {
     @Binding var isPickerVisible: Bool
     var user: User
     var healthKitHeight: Double
+    var isHealthDataAuthorized: Bool
     
     @State private var initialHeight: String = ""
     
@@ -29,6 +30,7 @@ struct HeightPickerView: View {
                 isPickerVisible.toggle()
             }
         )
+        
         if isPickerVisible {
             VStack {
                 Button(action: {

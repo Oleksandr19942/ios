@@ -45,6 +45,8 @@ struct BirthdayPickerView: View {
                             return date
                         } else if let userBirthday = userViewModel.user?.birthday, let userDate = dateFormatter.date(from: userBirthday) {
                             return userDate
+                        } else if healthKitDateOfBirth != Date() { 
+                            return healthKitDateOfBirth
                         }
                         return sixteenYearsAgo
                     },

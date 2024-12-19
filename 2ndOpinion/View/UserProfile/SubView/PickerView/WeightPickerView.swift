@@ -13,6 +13,7 @@ struct WeightPickerView: View {
     @Binding var isPickerVisible: Bool
     var user: User
     var healthKitWeight: Double
+    var isHealthDataAuthorized: Bool
     
     @State private var initialWeight: String = ""
     

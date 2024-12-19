@@ -884,7 +884,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 45;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;
@@ -927,7 +927,7 @@
 				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 45;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
 				DEVELOPMENT_TEAM = AAZHPDPD2B;
 				ENABLE_PREVIEWS = YES;

@@ -16,11 +16,11 @@ struct UserDetailSectionView: View {
 
     var body: some View {
         Section {
-            UserDetailRowView(
-                label: "Subscription",
-                value: isPremiumUser ? "Premium" : "Free Plan",
-                valueColor: isPremiumUser ? .green : .gray
-            )
+//            UserDetailRowView(
+//                label: "Subscription",
+//                value: isPremiumUser ? "Premium" : "Free Plan",
+//                valueColor: isPremiumUser ? .green : .gray
+//            )
             
             HStack {
                 Text("Phone Number")

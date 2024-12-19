@@ -54,7 +54,7 @@ struct SavedMessagesView: View {
                         ToolbarItem(placement: .navigationBarLeading) {
                             Button(action: { dismiss() }) {
                                 HStack {
-                                    Image(.arrowLeft)
+                                    Image(systemName: "chevron.left")
                                         .foregroundColor(Color(hex: "#2B99D2"))
                                     Text("Back")
                                         .foregroundColor(Color(hex: "#2B99D2"))

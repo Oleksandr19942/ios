@@ -64,23 +64,28 @@ struct TermsConditionView: View {
             
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    CheckboxView(isChecked: $isOver16)
-                    Text("I’m over 16.")
-                        .foregroundStyle(Color("black51"))
-                    Spacer()
+                    Toggle(isOn: $isOver16) {
+                        Text("I’m over 16.")
+                            .foregroundStyle(Color("black51"))
+                    }
+                    .toggleStyle(CheckboxToggleStyle())
                 }
                 HStack(alignment: .top) {
-                    CheckboxView(isChecked: $acceptedTerms)
-                        .alignmentGuide(.top) { _ in 0 }
-                    Text("I have read and agree to the ")
-                        .foregroundStyle(Color("black51"))
-                    + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
-                        .foregroundColor(Color(hex: "#098BFF"))
-                    + Text(" and ")
-                        .foregroundStyle(Color("black51"))
-                    + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
-                        .foregroundColor(Color(hex: "#098BFF"))
-                    Spacer()
+                    Toggle(isOn: $acceptedTerms) {
+                        Text("I have read and agree to the ")
+                            .foregroundStyle(Color("black51"))
+                        + Text("[Terms of Service](https://www.2ndopinions.ai/terms)")
+                            .foregroundColor(Color(hex: "#098BFF"))
+                        + Text(" and ")
+                            .foregroundStyle(Color("black51"))
+                        + Text("[Privacy Policy](https://www.2ndopinions.ai/privacy)")
+                            .foregroundColor(Color(hex: "#098BFF"))
+                    }
+                    .toggleStyle(CheckboxToggleStyle())
+                    .environment(\.openURL, OpenURLAction { url in
+                        UIApplication.shared.open(url) // Open the link in the browser
+                        return .handled
+                    })
                 }
             }
             .padding(.horizontal, 24)
@@ -105,17 +110,19 @@ struct TermsConditionView: View {
     }
 }
 
-struct CheckboxView: View {
-    @Binding var isChecked: Bool
-    
-    var body: some View {
+struct CheckboxToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
         Button(action: {
-            self.isChecked.toggle()
+            configuration.isOn.toggle()
         }) {
-            Image(isChecked ? "checkmark_filled" : "checkmark")
-                .foregroundColor(isChecked ? .blue : .gray)
-                .font(.system(size: 20))
+            HStack {
+                Image(configuration.isOn ? "checkmark_filled" : "checkmark")
+                    .foregroundColor(configuration.isOn ? .blue : .gray)
+                    .font(.system(size: 20))
+                configuration.label
+            }
         }
+        .buttonStyle(PlainButtonStyle())
     }
 }
 

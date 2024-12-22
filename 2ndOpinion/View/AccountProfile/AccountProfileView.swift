@@ -115,11 +115,14 @@ struct AccountProfileView: View {
         }
         .fullScreenCover(isPresented: $navigateToSyncAppleHealth, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+//            healthKitManager.isHealthDataAuthorizedFlag = true
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
                 healthKitDateOfBirth: healthKitManager.dateOfBirth,
                 healthKitGender: healthKitManager.biologicalSex,
+                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
                 userViewModel: userViewModel
             )

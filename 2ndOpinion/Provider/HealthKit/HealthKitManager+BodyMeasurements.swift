@@ -85,42 +85,4 @@ extension HealthKitManager {
             }
         }
     }
-    
-    func readBodyFatPercentage() {
-        let bodyFatType = HKObjectType.quantityType(forIdentifier: .bodyFatPercentage)!
-        fetchHealthData(for: bodyFatType) { (samples, error) in
-            guard let samples = samples as? [HKQuantitySample], error == nil else {
-                print(error!)
-                return
-            }
-
-            let bodyFatSamples = samples.map { sample -> (startDate: Date, bodyFatPercentage: Double) in
-                let bodyFat = sample.quantity.doubleValue(for: HKUnit.percent())
-                return (startDate: sample.startDate, bodyFatPercentage: bodyFat)
-            }
-
-            DispatchQueue.main.async {
-                self.bodyFatPercentageSamples = bodyFatSamples
-            }
-        }
-    }
-    
-    func readWaistCircumference() {
-        let waistCircumferenceType = HKObjectType.quantityType(forIdentifier: .waistCircumference)!
-        fetchHealthData(for: waistCircumferenceType) { (samples, error) in
-            guard let samples = samples as? [HKQuantitySample], error == nil else {
-                print(error!)
-                return
-            }
-
-            let waistCircumferenceSamples = samples.map { sample -> (startDate: Date, waistCircumference: Double) in
-                let waistCircumference = sample.quantity.doubleValue(for: HKUnit.meter())
-                return (startDate: sample.startDate, waistCircumference: waistCircumference)
-            }
-
-            DispatchQueue.main.async {
-                self.waistCircumferenceSamples = waistCircumferenceSamples
-            }
-        }
-    }
 }

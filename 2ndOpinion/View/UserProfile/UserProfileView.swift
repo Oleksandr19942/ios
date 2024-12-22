@@ -60,11 +60,11 @@ struct UserProfile: View {
                 
                 UserDetailRowView(
                     label: "Apple Health",
-                    value: healthKitManager.isHealthDataAuthorized() ? "Connected" : "Not Connected",
-                    valueColor: healthKitManager.isHealthDataAuthorized() ? .green : .red,
-                    isNavigatable: !healthKitManager.isHealthDataAuthorized(),
+                    value: (healthKitManager.isHealthDataAuthorized() ) ? "Connected" : "Not Connected",
+                    valueColor: (healthKitManager.isHealthDataAuthorized() ) ? .green : .red,
+                    isNavigatable: !(healthKitManager.isHealthDataAuthorized()),
                     onRowTap: {
-                        if !healthKitManager.isHealthDataAuthorized() {
+                        if !(healthKitManager.isHealthDataAuthorized() ) {
                             navigateToAppleHealthSync = true
                         }
                     }
@@ -154,6 +154,10 @@ struct UserProfile: View {
                                 var updatedUser = user
                                 updatedUser.alcohol = newAlcohol
                                 await userViewModel.updateUser(user: updatedUser)
+                                
+                                DispatchQueue.main.async {
+                                    self.healthKitManager.alcoholConsumptionType = AlcoholConsumptionTypes(rawValue: newAlcohol) ?? .never
+                                }
                             }
                         }
                     )
@@ -170,6 +174,10 @@ struct UserProfile: View {
                                 var updatedUser = user
                                 updatedUser.activity = newActivity
                                 await userViewModel.updateUser(user: updatedUser)
+                                
+                                DispatchQueue.main.async {
+                                    self.healthKitManager.activityLevel = ActivityLevelTypes(rawValue: newActivity) ?? .sedentary
+                                }
                             }
                         }
                     )
@@ -226,11 +234,14 @@ struct UserProfile: View {
                 if let user = userViewModel.user {
                     phoneNumber = user.phone ?? ""
                 }
+                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
                 HealthKitSyncManager.shared.updateAllFromHealthKit(
                     healthKitWeight: Double(healthKitManager.weight),
                     healthKitHeight: Double(healthKitManager.height),
                     healthKitDateOfBirth: healthKitManager.dateOfBirth,
                     healthKitGender: healthKitManager.biologicalSex,
+                    healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                    healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
                     isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
                     userViewModel: userViewModel
                 )
@@ -253,12 +264,14 @@ struct UserProfile: View {
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-            
+//            healthKitManager.isHealthDataAuthorizedFlag = true
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
                 healthKitDateOfBirth: healthKitManager.dateOfBirth,
                 healthKitGender: healthKitManager.biologicalSex,
+                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
                 userViewModel: userViewModel
             )

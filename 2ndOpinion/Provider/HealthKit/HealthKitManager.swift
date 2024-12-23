@@ -128,9 +128,10 @@ class HealthKitManager: ObservableObject {
             HKQuantityType(.leanBodyMass),
             HKQuantityType(.activeEnergyBurned),
 
-            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
-            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
-            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
+            //TODO: removed prompt for clinical records
+//            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
+//            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
+//            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
         ]
 
         healthStore.requestAuthorization(toShare: nil, read: allTypes) { success, error in

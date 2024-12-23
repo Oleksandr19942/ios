@@ -87,7 +87,7 @@ struct BirthdayPickerView: View {
         if isHealthDataAuthorized {
             return healthKitDateOfBirth.formatted(date: .long, time: .omitted)
         }
-        return ""
+        return "Please specify"
     }
 }
 

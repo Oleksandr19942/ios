@@ -100,14 +100,13 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(Color(.blue43))
-//                    .background(isBirthdayPickerVisible ? Color(.gray) : Color(.blue43))
+                    .background(birthday == nil ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-//            .disabled(isBirthdayPickerVisible)
+            .disabled(birthday == nil)
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {

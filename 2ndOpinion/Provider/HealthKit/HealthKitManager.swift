@@ -231,9 +231,9 @@ class HealthKitManager: ObservableObject {
             HKQuantityType(.height),
             HKQuantityType(.bodyMass), // Weight
             // MARK: Medical ID
-            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
-            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
-            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
+//            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
+//            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
+//            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
         ])
 
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in

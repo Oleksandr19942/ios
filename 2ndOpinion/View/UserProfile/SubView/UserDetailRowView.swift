@@ -12,6 +12,7 @@ struct UserDetailRowView: View {
     var value: String = ""
     var valueColor: Color = .gray
     var rowBackgroundColor: Color = .white
+    var alwaysShowImage = false
     var isNavigatable = false
     var onRowTap: () -> Void = { }
     
@@ -33,7 +34,7 @@ struct UserDetailRowView: View {
                 .truncationMode(.tail)
                 .foregroundColor(valueColor)
             
-            if isNavigatable && value.isEmpty {
+            if alwaysShowImage || (isNavigatable && value.isEmpty) {
                 Image(.arrowRightGray)
             }
         }

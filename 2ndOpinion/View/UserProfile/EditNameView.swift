@@ -101,6 +101,11 @@ struct EditNameView: View {
     }
 
     private func splitDisplayName(_ displayName: String) -> (first: String, middle: String, last: String) {
+        let trimmedDisplayName = displayName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if trimmedDisplayName == "unknown" {
+            return ("", "", "")
+        }
+        
         let components = displayName.split(separator: " ").map { String($0) }
         let first = components.first ?? ""
         let last = components.last ?? ""

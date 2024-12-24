@@ -18,6 +18,7 @@ class ChatViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isLoadingMessages = false
     @Published var isLoadingPagination = false
+    @Published var isLoadingFirstMessages = false
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
     
@@ -262,27 +263,33 @@ class ChatViewModel: ObservableObject {
                 )
             ]
 
+            let totalMessages = initialMessages.count
             let chunkSize = 3
-            let messageChunks = stride(from: 0, to: initialMessages.count, by: chunkSize).map {
-                Array(initialMessages[$0..<min($0 + chunkSize, initialMessages.count)])
+            let messageChunks = stride(from: 0, to: totalMessages, by: chunkSize).map {
+                Array(initialMessages[$0..<min($0 + chunkSize, totalMessages)])
             }
 
             for chunk in messageChunks {
-                for message in chunk {
-                    await addMessageWithDelay(message)
+                for (index, message) in chunk.enumerated() {
+                    let isLastMessage = index == totalMessages - 1
+                    await addMessageWithDelay(message, isLastMessage: isLastMessage)
                     await saveMessageToDatabase(message)
                 }
             }
         }
     }
+
     @MainActor
-    private func addMessageWithDelay(_ message: ChatMessage) async {
+    private func addMessageWithDelay(_ message: ChatMessage, isLastMessage: Bool) async {
         messages.append(message)
-        try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
+        if !isLastMessage {
+            isLoadingFirstMessages = true
+            try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
+            isLoadingFirstMessages = false
+        }
     }
 
     func saveMessageToDatabase(_ message: ChatMessage) async {
-        isLoading = true
         errorMessage = nil
         
         do {
@@ -303,7 +310,6 @@ class ChatViewModel: ObservableObject {
             self.errorMessage = "Unexpected error occurred."
         }
         
-        isLoading = false
     }
     
     func clearChatData() {

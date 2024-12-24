@@ -200,7 +200,7 @@ struct ChatView: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        if chatViewModel.isLoadingMessages {
+                        if chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages  {
                             HStack {
                                 ProgressView()
                                     .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))

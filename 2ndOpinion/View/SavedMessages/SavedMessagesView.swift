@@ -96,7 +96,7 @@ struct SavedMessagesView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            HighlightedText(message: message.content ?? "", searchText: searchText)
+                                            HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
@@ -118,7 +118,7 @@ struct SavedMessagesView: View {
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-                                                HighlightedText(message: message.content ?? "", searchText: searchText)
+                                                HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true)
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
                                                     .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))

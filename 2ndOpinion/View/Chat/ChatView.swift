@@ -137,7 +137,7 @@ struct ChatView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            HighlightedText(message: message.content ?? "", searchText: searchText)
+                                            HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
@@ -166,7 +166,7 @@ struct ChatView: View {
                                     } else {
                                         HStack(alignment: .top) {
                                             VStack(alignment: .leading) {
-                                                HighlightedText(message: message.content ?? "", searchText: searchText)
+                                                HighlightedText(message: message.content ?? "", searchText: searchText, isUser: false)
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)
                                                     .cornerRadius(16)

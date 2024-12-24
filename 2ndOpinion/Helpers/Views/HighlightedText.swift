@@ -10,10 +10,35 @@ import SwiftUI
 struct HighlightedText: View {
     let message: String
     let searchText: String
+    let isUser: Bool
+    
+    //Animation block
+    @State private var animatedText: String = ""
     
     var body: some View {
-        Text(highlightedText)
-            .cornerRadius(5)
+        Group {
+            if isUser {
+                Text(highlightedText) // Use AttributedString for highlighting
+            } else {
+                Text(animatedText) // Use String for animation
+            }
+        }
+        .cornerRadius(5)
+        .onAppear {
+            if !isUser {
+                animateText()
+            }
+        }
+    }
+    
+    func animateText() {
+        for (index, character) in message.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.05) {
+                animatedText.append(character)
+                // You can add haptic feedback to support typing animation.(optional)
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+        }
     }
     
     private var highlightedText: AttributedString {

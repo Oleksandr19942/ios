@@ -40,51 +40,65 @@ struct AccountProfileView: View {
                 .font(.system(size: 18, weight: .regular))
                 .multilineTextAlignment(.center)
             
-            Form {
-                Section {
-                    HStack {
-                        Text("Name")
-                        Spacer()
-                        Text(userViewModel.user?.displayName ?? "")
-                            .foregroundColor(.gray)
-                        Image(.arrowRightGray)
+            ZStack(alignment: .topLeading) {
+                Form {
+                    Section {
+                        HStack {
+                            Text("Name")
+                            Spacer()
+                            Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "Please specify" : (userViewModel.user?.displayName ?? ""))
+                                .foregroundColor(.gray)
+                            Image(.arrowRightGray)
+                        }
+                        .onTapGesture {
+                            navigateToEditName = true
+                        }
+                        HStack {
+                            Text("Gender")
+                            Spacer()
+                            Text(gender == "" ? "Prefer not to say" : gender)
+                                .foregroundColor(.gray)
+                            Image(.arrowRightGray)
+                        }
+                        .onTapGesture {
+                            selectGender = true
+                        }
+                        .actionSheet(isPresented: $selectGender) {
+                            ActionSheet(
+                                title: Text("Gender"),
+                                message: Text("Select your gender assigned at birth."),
+                                buttons: actionSheetButtons()
+                            )
+                        }
+                        VStack {
+                            BirthdayPickerView(
+                                birthday: $birthday,
+                                isPickerVisible: $isBirthdayPickerVisible,
+                                user: user,
+                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                isHealthDataAuthorized: isHealthDataAuthorized,
+                                isSpecialCaseAccount: true
+                            )
+                        }
                     }
-                    .onTapGesture {
-                        navigateToEditName = true
-                    }
-                    HStack {
-                        Text("Gender")
-                        Spacer()
-                        Text(gender == "" ? "Prefer not to say" : gender)
-                            .foregroundColor(.gray)
-                    }
-                    .onTapGesture {
-                        selectGender = true
-                    }
-                    .actionSheet(isPresented: $selectGender) {
-                        ActionSheet(
-                            title: Text("Gender"),
-                            message: Text("Select your gender assigned at birth."),
-                            buttons: actionSheetButtons()
-                        )
-                    }
-                    VStack {
-                        BirthdayPickerView(
-                            birthday: $birthday,
-                            isPickerVisible: $isBirthdayPickerVisible,
-                            user: user,
-                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                            isHealthDataAuthorized: isHealthDataAuthorized
-                        )
-                    }
-                } header: {
-                    
                 }
-            }
-            .onAppear {
-                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-                gender = userViewModel.user?.gender ?? "Prefer not to say"
-                showAlert = true
+                .onAppear {
+                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+                    gender = userViewModel.user?.gender ?? "Prefer not to say"
+                    showAlert = true
+                }
+                
+                if !isBirthdayPickerVisible {
+                      VStack {
+                          Spacer()
+                              .frame(height: 160)
+                          Text("A minimum allowed age is 16.")
+                              .foregroundColor(Color(hex: "#FF3B2F"))
+                              .font(.footnote)
+                              .padding(.leading, 24)
+                              .padding(.top)
+                      }
+                  }
             }
             
             Button(action: {
@@ -100,13 +114,13 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(birthday == nil ? Color(.gray) : Color(.blue43))
+                    .background(user.birthday == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-            .disabled(birthday == nil)
+            .disabled(user.birthday == nil || user.displayName?.lowercased() == "unknown")
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {
@@ -114,7 +128,6 @@ struct AccountProfileView: View {
         }
         .fullScreenCover(isPresented: $navigateToSyncAppleHealth, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-//            healthKitManager.isHealthDataAuthorizedFlag = true
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
@@ -146,18 +159,18 @@ struct AccountProfileView: View {
     }
     
     private func actionSheetButtons() -> [ActionSheet.Button] {
-         var buttons: [ActionSheet.Button] = actions.map { text in
-             .default(Text(text), action: {
-                 gender = text
-                 if var updatedUser = userViewModel.user {
-                     updatedUser.gender = gender
-                     Task {
-                         await userViewModel.updateUser(user: updatedUser)
-                     }
-                 }
-             })
-         }
-         buttons.append(.cancel())
-         return buttons
-     }
+        var buttons: [ActionSheet.Button] = actions.map { text in
+                .default(Text(text), action: {
+                    gender = text
+                    if var updatedUser = userViewModel.user {
+                        updatedUser.gender = gender
+                        Task {
+                            await userViewModel.updateUser(user: updatedUser)
+                        }
+                    }
+                })
+        }
+        buttons.append(.cancel())
+        return buttons
+    }
 }

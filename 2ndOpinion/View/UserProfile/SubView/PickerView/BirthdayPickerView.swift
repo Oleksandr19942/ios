@@ -16,6 +16,7 @@ struct BirthdayPickerView: View {
     var healthKitDateOfBirth: Date
     var isHealthDataAuthorized: Bool
     var isSpecialCase: Bool = false
+    var isSpecialCaseAccount: Bool = false
     
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -28,6 +29,7 @@ struct BirthdayPickerView: View {
             label: "Date of Birth",
             value: getDisplayValue(),
             rowBackgroundColor: isSpecialCase ? Color("grey242") : .white,
+            alwaysShowImage: isSpecialCaseAccount,
             isNavigatable: true,
             onRowTap: {
                 isPickerVisible.toggle()
@@ -56,6 +58,7 @@ struct BirthdayPickerView: View {
                         if !isSpecialCase {
                             saveBirthday()
                         }
+                        isPickerVisible = false
                     }
                 ), in: ...sixteenYearsAgo, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())

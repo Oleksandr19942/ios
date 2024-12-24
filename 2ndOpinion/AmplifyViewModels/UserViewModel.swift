@@ -151,14 +151,21 @@ class UserViewModel: ObservableObject {
 
 public extension User {
     var displayableName: String {
-        if let displayName = displayName, !displayName.isEmpty {
+        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+           displayName == "unknown" {
+            return "Please specify"
+        }
+        
+        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines), !displayName.isEmpty {
             return displayName
         }
         
         let fullName = [firstName, middleName, lastName]
-            .compactMap { $0 }
-            .joined(separator: "")
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
         
         return fullName.isEmpty ? "Unnamed User" : fullName
     }
 }
+

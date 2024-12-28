@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SyncAppleHealthView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var navigateToChat = false
@@ -69,7 +70,9 @@ struct SyncAppleHealthView: View {
             Spacer().frame(height: 24)
         }
         .fullScreenCover(isPresented: $navigateToChat) {
-            ChatView()
+            if let user = userViewModel.user {
+                AccountProfileView(user: user)
+            }
         }
         .padding()
     }

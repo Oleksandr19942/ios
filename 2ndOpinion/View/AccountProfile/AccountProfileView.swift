@@ -103,11 +103,7 @@ struct AccountProfileView: View {
             
             Button(action: {
                 Task {
-                    if isHealthDataAuthorized {
-                        navigateToChat = true
-                    } else {
-                        navigateToSyncAppleHealth = true
-                    }
+                    navigateToChat = true
                 }
             }) {
                 Text("Continue")
@@ -125,21 +121,6 @@ struct AccountProfileView: View {
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {
             ChatView()
-        }
-        .fullScreenCover(isPresented: $navigateToSyncAppleHealth, onDismiss: {
-            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-            HealthKitSyncManager.shared.updateAllFromHealthKit(
-                healthKitWeight: Double(healthKitManager.weight),
-                healthKitHeight: Double(healthKitManager.height),
-                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                healthKitGender: healthKitManager.biologicalSex,
-                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
-                userViewModel: userViewModel
-            )
-        }) {
-            SyncAppleHealthView()
         }
         .fullScreenCover(isPresented: $navigateToEditName) {
             EditNameView(user: user)

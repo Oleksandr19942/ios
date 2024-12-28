@@ -11,43 +11,58 @@ struct HighlightedText: View {
     let message: String
     let searchText: String
     let isUser: Bool
+    let isLastMessage: Bool
+    var onAnimationComplete: (() -> Void)?
     
-    //Animation block
     @State private var animatedText: String = ""
+    @Binding var isAnimating: Bool
+    
+    @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
     var body: some View {
         Group {
-            if isUser {
-                Text(highlightedText) // Use AttributedString for highlighting
+            if isLastMessage && !isUser {
+                Text(animatedText)
             } else {
-                Text(animatedText) // Use String for animation
+                Text(highlightedText)
             }
         }
         .cornerRadius(5)
         .onAppear {
-            if !isUser {
-                animateText()
+            if isLastMessage && !isUser {
+                if lastAnimatedMessageID != message {
+                    isAnimating = true
+                    lastAnimatedMessageID = message
+                    animateText {
+                        isAnimating = false
+                        onAnimationComplete?()
+                    }
+                } else {
+                    animatedText = message
+                }
             }
         }
     }
     
-    func animateText() {
+    func animateText(completion: @escaping () -> Void) {
+        animatedText = ""
         for (index, character) in message.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.05) {
                 animatedText.append(character)
-                // You can add haptic feedback to support typing animation.(optional)
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                
+                if index == message.count - 1 {
+                    completion()
+                }
             }
         }
     }
     
     private var highlightedText: AttributedString {
         var attributedString = AttributedString(message)
-        
         if let range = attributedString.range(of: searchText, options: .caseInsensitive) {
             attributedString[range].backgroundColor = .yellow
         }
-        
         return attributedString
     }
 }

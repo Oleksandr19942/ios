@@ -13,6 +13,8 @@ import AWSPluginsCore
 struct LoginView: View {
     @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
+    @StateObject var healthKitManager = HealthKitManager.shared
+    @State private var isHealthDataAuthorized = false
     
     @State private var showTermsAndConditions = false
     @State private var navigateToAccountInformation = false
@@ -123,10 +125,20 @@ struct LoginView: View {
             }
             .padding(.bottom, 24)
         }
-        .fullScreenCover(isPresented: $navigateToAccountInformation) {
-            if let user = userViewModel.user {
-                AccountProfileView(user: user)
-            }
+        .fullScreenCover(isPresented: $navigateToAccountInformation, onDismiss: {
+            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+            HealthKitSyncManager.shared.updateAllFromHealthKit(
+                healthKitWeight: Double(healthKitManager.weight),
+                healthKitHeight: Double(healthKitManager.height),
+                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                healthKitGender: healthKitManager.biologicalSex,
+                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                userViewModel: userViewModel
+            )
+        }) {
+            SyncAppleHealthView()
         }
         .sheet(isPresented: $showTermsAndConditions) {
             TermsConditionView { isAccepted in

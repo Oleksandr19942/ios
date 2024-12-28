@@ -32,6 +32,8 @@ struct ChatView: View {
     @State private var isSearching = false
     @State private var focuseField = false
     @State private var selectedResultIndex: Int?
+    @State private var animatedMessageID: String? = nil
+    @State private var isAnimating: Bool = false
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
     
@@ -137,10 +139,50 @@ struct ChatView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            HighlightedText(message: message.content ?? "", searchText: searchText)
-                                                .padding(.horizontal, 12)
+                                            HighlightedText(
+                                                message: message.content ?? "",
+                                                searchText: searchText,
+                                                isUser: true,
+                                                isLastMessage: false,
+                                                isAnimating: .constant(false)
+                                            )
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .background(Color(hex: "EBF5FF"))
+                                            .cornerRadius(16)
+                                            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                            .contextMenu {
+                                                MessageContextMenuView(
+                                                    message: message,
+                                                    onBookmarkToggle: { updatedMessage in
+                                                        chatViewModel.updateBookmark(for: updatedMessage)
+                                                    },
+                                                    onLikeToggle: { updatedMessage in
+                                                        chatViewModel.updateLike(for: updatedMessage)
+                                                    },
+                                                    onDislikeToggle: { updatedMessage in
+                                                        chatViewModel.updateDislike(for: updatedMessage)
+                                                    },
+                                                    showLikeDislikeButtons: true
+                                                )
+                                            }
+                                            MessageStatusBarView(message: message, showSavedText: true)
+                                        }
+                                        .padding(.leading, 60)
+                                        .padding(.top, 8)
+                                    } else {
+                                        HStack(alignment: .top) {
+                                            VStack(alignment: .leading) {
+                                                HighlightedText(
+                                                    message: message.content ?? "",
+                                                    searchText: searchText,
+                                                    isUser: false,
+                                                    isLastMessage: chatViewModel.messages.last?.id == message.id,
+                                                    isAnimating: $isAnimating
+                                                )
                                                 .padding(.vertical, 8)
-                                                .background(Color(hex: "EBF5FF"))
+                                                .padding(.horizontal, 12)
                                                 .cornerRadius(16)
                                                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
@@ -149,6 +191,7 @@ struct ChatView: View {
                                                         message: message,
                                                         onBookmarkToggle: { updatedMessage in
                                                             chatViewModel.updateBookmark(for: updatedMessage)
+                                                            
                                                         },
                                                         onLikeToggle: { updatedMessage in
                                                             chatViewModel.updateLike(for: updatedMessage)
@@ -159,35 +202,6 @@ struct ChatView: View {
                                                         showLikeDislikeButtons: true
                                                     )
                                                 }
-                                            MessageStatusBarView(message: message, showSavedText: true)
-                                        }
-                                        .padding(.leading, 60)
-                                        .padding(.top, 8)
-                                    } else {
-                                        HStack(alignment: .top) {
-                                            VStack(alignment: .leading) {
-                                                HighlightedText(message: message.content ?? "", searchText: searchText)
-                                                    .padding(.vertical, 8)
-                                                    .padding(.horizontal, 12)
-                                                    .cornerRadius(16)
-                                                    .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                    .contextMenu {
-                                                        MessageContextMenuView(
-                                                            message: message,
-                                                            onBookmarkToggle: { updatedMessage in
-                                                                chatViewModel.updateBookmark(for: updatedMessage)
-                                                                
-                                                            },
-                                                            onLikeToggle: { updatedMessage in
-                                                                chatViewModel.updateLike(for: updatedMessage)
-                                                            },
-                                                            onDislikeToggle: { updatedMessage in
-                                                                chatViewModel.updateDislike(for: updatedMessage)
-                                                            },
-                                                            showLikeDislikeButtons: true
-                                                        )
-                                                    }
                                                 
                                                 MessageStatusBarView(message: message, showSavedText: true)
                                             }
@@ -294,6 +308,7 @@ struct ChatView: View {
                                 } label: {
                                     Image("send")
                                 }
+                                .disabled(isAnimating)
                                 .transition(.opacity)
                                 .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                             }
@@ -304,19 +319,19 @@ struct ChatView: View {
                 }
             }
             
-//            VStack(spacing: 8) {
-//              Button(action: {
-//                  
-//                }) {
-//                    Image(.scrollBotton)
-//                        .frame(width: 44, height: 44)
-//                        .background(Color.white.opacity(0.8))
-//                        .clipShape(Circle())
-//                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
-//                }
-//            }
-//            .padding(.trailing, 16)
-//            .padding(.bottom, 50)
+            //            VStack(spacing: 8) {
+            //              Button(action: {
+            //
+            //                }) {
+            //                    Image(.scrollBotton)
+            //                        .frame(width: 44, height: 44)
+            //                        .background(Color.white.opacity(0.8))
+            //                        .clipShape(Circle())
+            //                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+            //                }
+            //            }
+            //            .padding(.trailing, 16)
+            //            .padding(.bottom, 50)
             
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
@@ -352,10 +367,10 @@ struct ChatView: View {
         }
         previousScrollOffset = newOffset
     }
-
+    
     private func triggerPaginationIfNeeded() {
         guard !chatViewModel.isLoadingPagination, chatViewModel.nextToken != nil else { return }
-
+        
         Task {
             await chatViewModel.fetchMessagesForChat(
                 chatId: chatViewModel.chat?.id ?? "",
@@ -408,7 +423,6 @@ struct ChatView: View {
             }
         }
     }
-
 }
 
 #Preview {

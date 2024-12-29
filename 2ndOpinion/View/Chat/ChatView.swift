@@ -380,7 +380,7 @@ struct ChatView: View {
     }
     
     private func sendMessage() {
-        guard !messageText.isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
+        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
             print("No message text or chat selected")
             return
         }

@@ -57,7 +57,7 @@ struct AccountProfileView: View {
                         HStack {
                             Text("Gender")
                             Spacer()
-                            Text(gender == "" ? "Prefer not to say" : gender)
+                            Text(gender == "" ? "Please specify" : gender)
                                 .foregroundColor(.gray)
                             Image(.arrowRightGray)
                         }
@@ -86,7 +86,7 @@ struct AccountProfileView: View {
                 }
                 .onAppear {
                     isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-                    gender = userViewModel.user?.gender ?? "Prefer not to say"
+                    gender = userViewModel.user?.gender ?? "Please specify"
                     showAlert = true
                 }
                 
@@ -94,10 +94,10 @@ struct AccountProfileView: View {
                       VStack {
                           Spacer()
                               .frame(height: 160)
-                          Text("A minimum allowed age is 16.")
+                          Text("Name, gender and date of birth are required to proceed. Please complete these fields to continue.")
                               .foregroundColor(Color(hex: "#FF3B2F"))
                               .font(.footnote)
-                              .padding(.leading, 24)
+                              .padding(.horizontal, 28)
                               .padding(.top)
                       }
                   }
@@ -112,13 +112,15 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(user.birthday == nil || user.displayName == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
+                    //TODO: cleanup those statement later
+                    .background(user.birthday == nil || user.gender == "" || user.gender?.lowercased() == "not set" || user.displayName == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-            .disabled(user.birthday == nil || user.displayName == nil || user.displayName?.lowercased() == "unknown")
+            //TODO: cleanup those statement later
+            .disabled(user.birthday == nil || user.gender == "" || user.gender?.lowercased() == "not set" || user.displayName == nil || user.displayName?.lowercased() == "unknown")
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {

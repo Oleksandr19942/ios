@@ -8,6 +8,10 @@
 import SwiftUI
 import Amplify
 
+enum PickerType {
+    case birthday, height, weight
+}
+
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(NetworkMonitor.self) private var networkMonitor
@@ -29,6 +33,7 @@ struct UserProfile: View {
     @State private var navigateToEditName = false
     @State private var isHealthDataAuthorized = false
     
+    @State private var activePicker: PickerType? = nil
     @State private var isWeightPickerVisible: Bool = false
     @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
@@ -83,7 +88,12 @@ struct UserProfile: View {
                     VStack {
                         BirthdayPickerView(
                             birthday: $birthday,
-                            isPickerVisible: $isBirthdayPickerVisible,
+                            isPickerVisible: Binding(
+                                get: { activePicker == .birthday },
+                                set: { isVisible in
+                                    activePicker = isVisible ? .birthday : nil
+                                }
+                            ),
                             user: user,
                             healthKitDateOfBirth: healthKitManager.dateOfBirth,
                             isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
@@ -105,11 +115,16 @@ struct UserProfile: View {
                             }
                         }
                     )
-
+                    
                     VStack {
                         HeightPickerView(
                             height: $height,
-                            isPickerVisible: $isHeightPickerVisible,
+                            isPickerVisible: Binding(
+                                get: { activePicker == .height },
+                                set: { isVisible in
+                                    activePicker = isVisible ? .height : nil
+                                }
+                            ),
                             user: user,
                             healthKitHeight: Double(healthKitManager.height),
                             isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
@@ -119,7 +134,12 @@ struct UserProfile: View {
                     VStack {
                         WeightPickerView(
                             weight: $temporaryWeight,
-                            isPickerVisible: $isWeightPickerVisible,
+                            isPickerVisible: Binding(
+                                get: { activePicker == .weight },
+                                set: { isVisible in
+                                    activePicker = isVisible ? .weight : nil
+                                }
+                            ),
                             user: user,
                             healthKitWeight: Double(healthKitManager.weight),
                             isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
@@ -264,7 +284,6 @@ struct UserProfile: View {
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-//            healthKitManager.isHealthDataAuthorizedFlag = true
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
@@ -303,6 +322,7 @@ struct UserProfile: View {
     private func logOut() {
         do {
             Task {
+                UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
                 await signOutAndNavigate()
             }
         } catch {

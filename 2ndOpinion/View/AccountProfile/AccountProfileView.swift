@@ -52,6 +52,7 @@ struct AccountProfileView: View {
                         }
                         .onTapGesture {
                             navigateToEditName = true
+                            isBirthdayPickerVisible = false
                         }
                         HStack {
                             Text("Gender")
@@ -62,6 +63,7 @@ struct AccountProfileView: View {
                         }
                         .onTapGesture {
                             selectGender = true
+                            isBirthdayPickerVisible = false
                         }
                         .actionSheet(isPresented: $selectGender) {
                             ActionSheet(
@@ -110,13 +112,13 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(user.birthday == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
+                    .background(user.birthday == nil || user.displayName == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-            .disabled(user.birthday == nil || user.displayName?.lowercased() == "unknown")
+            .disabled(user.birthday == nil || user.displayName == nil || user.displayName?.lowercased() == "unknown")
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {

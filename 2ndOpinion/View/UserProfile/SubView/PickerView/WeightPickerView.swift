@@ -44,7 +44,7 @@ struct WeightPickerView: View {
                     }
                     isPickerVisible.toggle()
                 }) {
-                    Text("Done")
+                    Text(weight != initialWeight ? "Done" : "Close")
                         .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)

@@ -18,13 +18,13 @@ struct BirthdayPickerView: View {
     var isSpecialCase: Bool = false
     var isSpecialCaseAccount: Bool = false
     
-    @State private var hasChangedDayMonth = false
-    @State private var hasChangedYear = false
-    @State private var initialDate: Date? = nil 
+    @State private var originalBirthday: String?
     
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
+        formatter.locale = Locale.current
         return formatter
     }()
     
@@ -36,36 +36,41 @@ struct BirthdayPickerView: View {
             alwaysShowImage: isSpecialCaseAccount,
             isNavigatable: true,
             onRowTap: {
+                originalBirthday = birthday
                 isPickerVisible.toggle()
-                if isPickerVisible {
-                    initialDate = determineInitialDate()
-                }
             }
         )
         
         if isPickerVisible {
             VStack {
-                DatePicker("", selection: Binding(
-                    get: {
-                        determineInitialDate()
-                    },
-                    set: { newValue in
-                        let previousDate = initialDate ?? newValue
-                        birthday = dateFormatter.string(from: newValue)
-                        if !isSpecialCase {
-                            saveBirthday()
-                        }
-                        
-                        updateChangedComponents(previousDate: previousDate, newDate: newValue)
-                        
-                        if hasChangedDayMonth && hasChangedYear {
-                            isPickerVisible = false
-                            resetChangedFlags()
-                        }
+                Button(action: {
+                    if hasBirthdayChanged() {
+                        saveBirthday()
                     }
-                ),
-                in: ...sixteenYearsAgo,
-                displayedComponents: [.date]
+                    isPickerVisible = false
+                }) {
+                    Text(hasBirthdayChanged() ? "Done" : "Close")
+                        .foregroundColor(Color(hex: "#2B99D2"))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color(.grey242))
+                        .cornerRadius(14)
+                }
+                .contentShape(Rectangle())
+                .buttonStyle(PlainButtonStyle())
+                
+                DatePicker(
+                    "",
+                    selection: Binding(
+                        get: {
+                            determineInitialDate()
+                        },
+                        set: { newValue in
+                            birthday = dateFormatter.string(from: newValue)
+                        }
+                    ),
+                    in: ...sixteenYearsAgo,
+                    displayedComponents: [.date]
                 )
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .background(Color.clear)
@@ -73,6 +78,10 @@ struct BirthdayPickerView: View {
                 .ignoresSafeArea(.keyboard, edges: .bottom)
             }
         }
+    }
+    
+    private func hasBirthdayChanged() -> Bool {
+        return originalBirthday != birthday
     }
     
     private func determineInitialDate() -> Date {
@@ -89,28 +98,6 @@ struct BirthdayPickerView: View {
             return healthKitDateOfBirth
         }
         return sixteenYearsAgo
-    }
-
-    private func updateChangedComponents(previousDate: Date, newDate: Date) {
-        let calendar = Calendar.current
-
-        let prevDayMonth = calendar.dateComponents([.day, .month], from: previousDate)
-        let newDayMonth = calendar.dateComponents([.day, .month], from: newDate)
-        if prevDayMonth != newDayMonth {
-            hasChangedDayMonth = true
-        }
-        
-        let prevYear = calendar.component(.year, from: previousDate)
-        let newYear = calendar.component(.year, from: newDate)
-        if prevYear != newYear {
-            hasChangedYear = true
-        }
-    }
-
-    private func resetChangedFlags() {
-        hasChangedDayMonth = false
-        hasChangedYear = false
-        initialDate = nil
     }
     
     private func saveBirthday() {
@@ -132,7 +119,7 @@ struct BirthdayPickerView: View {
             return userBirthday
         }
         if isHealthDataAuthorized {
-            return healthKitDateOfBirth.formatted(date: .long, time: .omitted)
+            return dateFormatter.string(from: healthKitDateOfBirth)
         }
         return "Please specify"
     }

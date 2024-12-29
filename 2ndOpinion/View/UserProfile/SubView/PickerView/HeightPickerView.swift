@@ -44,7 +44,7 @@ struct HeightPickerView: View {
                     }
                     isPickerVisible.toggle()
                 }) {
-                    Text("Done")
+                    Text(height != initialHeight ? "Done" : "Close")
                         .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)

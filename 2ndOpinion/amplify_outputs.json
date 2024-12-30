@@ -1,9 +1,9 @@
 {
   "auth": {
-    "user_pool_id": "eu-central-1_rdDuVgxBN",
-    "aws_region": "eu-central-1",
-    "user_pool_client_id": "7obucf2hcqmibgi76sli0poms1",
-    "identity_pool_id": "eu-central-1:7f423226-4f77-4172-8dfa-a9f35ce2004a",
+    "user_pool_id": "us-east-1_NgmwJfmK5",
+    "aws_region": "us-east-1",
+    "user_pool_client_id": "1tqtncge5a6f5t5pt2jj4ku9ve",
+    "identity_pool_id": "us-east-1:bda595ea-12f8-43e2-82e5-869255d82b22",
     "mfa_methods": [],
     "standard_required_attributes": [
       "email"
@@ -24,7 +24,8 @@
     },
     "oauth": {
       "identity_providers": [
-        "GOOGLE"
+        "GOOGLE",
+        "SIGN_IN_WITH_APPLE"
       ],
       "redirect_sign_in_uri": [
         "myapp://",
@@ -42,13 +43,13 @@
         "profile",
         "aws.cognito.signin.user.admin"
       ],
-      "domain": "f23c755f2fb1da768cb9.auth.eu-central-1.amazoncognito.com"
+      "domain": "auth.2ndopinions.ai"
     },
     "unauthenticated_identities_enabled": true
   },
   "data": {
-    "url": "https://zhmq7bhdprbkzepjnz7ntnhgla.appsync-api.eu-central-1.amazonaws.com/graphql",
-    "aws_region": "eu-central-1",
+    "url": "https://w2fbrfrl35g7bastedeznfulyi.appsync-api.us-east-1.amazonaws.com/graphql",
+    "aws_region": "us-east-1",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
     "authorization_types": [
       "AWS_IAM"
@@ -192,20 +193,19 @@
               "isRequired": false,
               "attributes": []
             },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
             "owner": {
               "name": "owner",
               "isArray": false,
               "type": "String",
               "isRequired": false,
               "attributes": []
-            },
-            "createdAt": {
-              "name": "createdAt",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false,
-              "attributes": [],
-              "isReadOnly": true
             },
             "updatedAt": {
               "name": "updatedAt",
@@ -222,6 +222,17 @@
             {
               "type": "model",
               "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "usersByOwnerAndCreatedAt",
+                "queryField": "listUserByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
+                ]
+              }
             },
             {
               "type": "auth",
@@ -273,20 +284,19 @@
               "isRequired": true,
               "attributes": []
             },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
             "owner": {
               "name": "owner",
               "isArray": false,
               "type": "String",
               "isRequired": false,
               "attributes": []
-            },
-            "createdAt": {
-              "name": "createdAt",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false,
-              "attributes": [],
-              "isReadOnly": true
             },
             "updatedAt": {
               "name": "updatedAt",
@@ -307,10 +317,22 @@
             {
               "type": "key",
               "properties": {
-                "name": "chatsByUserId",
-                "queryField": "listChatByUserId",
+                "name": "chatsByUserIdAndCreatedAt",
+                "queryField": "listChatByUserIdAndCreatedAt",
                 "fields": [
-                  "userId"
+                  "userId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "chatsByOwnerAndCreatedAt",
+                "queryField": "listChatByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
                 ]
               }
             },
@@ -364,13 +386,6 @@
               "isRequired": false,
               "attributes": []
             },
-            "text": {
-              "name": "text",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
             "isUser": {
               "name": "isUser",
               "isArray": false,
@@ -392,20 +407,19 @@
               "isRequired": false,
               "attributes": []
             },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
             "owner": {
               "name": "owner",
               "isArray": false,
               "type": "String",
               "isRequired": false,
               "attributes": []
-            },
-            "createdAt": {
-              "name": "createdAt",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false,
-              "attributes": [],
-              "isReadOnly": true
             },
             "updatedAt": {
               "name": "updatedAt",
@@ -426,10 +440,22 @@
             {
               "type": "key",
               "properties": {
-                "name": "chatMessagesByChatId",
-                "queryField": "listChatMessageByChatId",
+                "name": "chatMessagesByChatIdAndCreatedAt",
+                "queryField": "listChatMessageByChatIdAndCreatedAt",
                 "fields": [
-                  "chatId"
+                  "chatId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "chatMessagesByOwnerAndCreatedAt",
+                "queryField": "listChatMessageByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
                 ]
               }
             },
@@ -495,8 +521,14 @@
               "isArray": false,
               "type": "AWSDateTime",
               "isRequired": false,
-              "attributes": [],
-              "isReadOnly": true
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
             },
             "updatedAt": {
               "name": "updatedAt",
@@ -517,10 +549,22 @@
             {
               "type": "key",
               "properties": {
-                "name": "appleHealthsByUserId",
-                "queryField": "listAppleHealthByUserId",
+                "name": "appleHealthsByUserIdAndCreatedAt",
+                "queryField": "listAppleHealthByUserIdAndCreatedAt",
                 "fields": [
-                  "userId"
+                  "userId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "appleHealthsByOwnerAndCreatedAt",
+                "queryField": "listAppleHealthByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
                 ]
               }
             },
@@ -570,6 +614,12 @@
               "isArray": false,
               "type": "String",
               "isRequired": true
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
             }
           }
         },
@@ -580,18 +630,70 @@
             "model": "User"
           },
           "isRequired": false
+        },
+        "searchChatMessages": {
+          "name": "searchChatMessages",
+          "isArray": true,
+          "type": {
+            "model": "ChatMessage"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "limit": {
+              "name": "limit",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
+        },
+        "searchChats": {
+          "name": "searchChats",
+          "isArray": true,
+          "type": {
+            "model": "Chat"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "limit": {
+              "name": "limit",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
         }
       }
     }
   },
   "storage": {
-    "aws_region": "eu-central-1",
-    "bucket_name": "amplify-d3neyf1lni33u0-de-opensearchbackupbucketbu-5cjbafwlpvq4",
+    "aws_region": "us-east-1",
+    "bucket_name": "amplify-d125ycbunpoqco-main-b-assetsbucket5f3b285a-5c0dnz8d5icd",
     "buckets": [
       {
-        "name": "opensearch-backup-bucket",
-        "bucket_name": "amplify-d3neyf1lni33u0-de-opensearchbackupbucketbu-5cjbafwlpvq4",
-        "aws_region": "eu-central-1"
+        "name": "assets",
+        "bucket_name": "amplify-d125ycbunpoqco-main-b-assetsbucket5f3b285a-5c0dnz8d5icd",
+        "aws_region": "us-east-1"
       }
     ]
   },

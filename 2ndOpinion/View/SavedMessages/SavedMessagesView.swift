@@ -284,12 +284,12 @@ struct SavedMessagesView: View {
     }
     
     private func saveMessage() {
-        guard !messageText.isEmpty, let chatId = chatViewModel.savedMessagesChat?.id else {
+        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.savedMessagesChat?.id else {
             print("No message text or chat selected")
             return
         }
         
-        let currentMessageText = messageText
+        let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let currentDate = Date()
 
         let newMessage = ChatMessage(

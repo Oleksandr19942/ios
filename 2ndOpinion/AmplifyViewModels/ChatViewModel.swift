@@ -8,6 +8,13 @@
 import Amplify
 import SwiftUI
 
+enum MessageAction {
+    case like
+    case dislike
+    case bookmark
+    case remove
+}
+
 @MainActor
 class ChatViewModel: ObservableObject {
     @Published var chat: Chat?
@@ -121,7 +128,7 @@ class ChatViewModel: ObservableObject {
             print("Bookmark status changed for message ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
             
             Task {
-                await updateMessageInDatabase(messages[index])
+                await updateMessageInDatabase(messages[index], action: messages[index].isBookmarked ?? false ? .bookmark : .remove)
             }
         }
     }
@@ -136,6 +143,10 @@ class ChatViewModel: ObservableObject {
             } else if let isBookmarked = messages[index].isBookmarked, isBookmarked == true {
                 if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
                     bookmarkedMessages.append(messages[index])
+                    
+                    Task {
+                        await updateMessageInDatabase(message, action: .bookmark)
+                    }
                 }
             }
         }
@@ -146,12 +157,14 @@ class ChatViewModel: ObservableObject {
             
             if let isBookmarked = bookmarkedMessages[index].isBookmarked, isBookmarked == false {
                 bookmarkedMessages.remove(at: index)
+                
+                Task {
+                    await updateMessageInDatabase(message, action: .remove)
+                }
             }
         }
         
-        Task {
-            await updateMessageInDatabase(message)
-        }
+        
     }
     
     func updateLike(for message: ChatMessage) {
@@ -160,7 +173,7 @@ class ChatViewModel: ObservableObject {
             print("Like status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
             
             Task {
-                await updateMessageInDatabase(messages[index])
+                await updateMessageInDatabase(messages[index], action: .like)
             }
         }
     }
@@ -171,12 +184,12 @@ class ChatViewModel: ObservableObject {
             print("Dislike status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
             
             Task {
-                await updateMessageInDatabase(messages[index])
+                await updateMessageInDatabase(messages[index], action: .dislike)
             }
         }
     }
     
-    func updateMessageInDatabase(_ message: ChatMessage) async {
+    func updateMessageInDatabase(_ message: ChatMessage, action: MessageAction) async {
         isLoading = true
         errorMessage = nil
         
@@ -187,7 +200,7 @@ class ChatViewModel: ObservableObject {
         ]
         
         do {
-            let result = try await Amplify.API.mutate(request: .update(updatedMessage))
+            let result = try await Amplify.API.query(request: .update(updatedMessage))
             switch result {
             case .success(var updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
@@ -197,9 +210,9 @@ class ChatViewModel: ObservableObject {
                     print("chatId is nil, skipping assignment")
                 }
                 if let isBookmarked = updatedChatMessage.isBookmarked {
-                    if isBookmarked {
+                    if action == .bookmark {
                         await addSavedMessage(message: updatedChatMessage)
-                    } else {
+                    } else if action == .remove {
                         await removeSavedMessage(message: updatedChatMessage)
                     }
                 } else {

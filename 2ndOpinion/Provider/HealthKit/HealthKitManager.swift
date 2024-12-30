@@ -60,7 +60,7 @@ class HealthKitManager: ObservableObject {
     var isDataFetched = false
     
     var stepCountSamples: [(startDate: Date, stepCount: Double)] = []
-    var dateOfBirth: Date = Date.now
+    var dateOfBirth: Date?
     var biologicalSex: String = ""
     var weight: Int = 0
     var height: Int = 0

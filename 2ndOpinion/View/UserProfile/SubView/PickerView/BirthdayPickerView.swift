@@ -13,7 +13,7 @@ struct BirthdayPickerView: View {
     @Binding var isPickerVisible: Bool
     let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date()) ?? Date()
     var user: User?
-    var healthKitDateOfBirth: Date
+    var healthKitDateOfBirth: Date?
     var isHealthDataAuthorized: Bool
     var isSpecialCase: Bool = false
     var isSpecialCaseAccount: Bool = false
@@ -32,7 +32,7 @@ struct BirthdayPickerView: View {
         UserDetailRowView(
             label: "Date of Birth",
             value: getDisplayValue(),
-            rowBackgroundColor: isSpecialCase ? Color("grey242") : .white,
+            rowBackgroundColor: isSpecialCase ? Color(.grey242) : .white,
             alwaysShowImage: isSpecialCaseAccount,
             isNavigatable: true,
             onRowTap: {
@@ -56,15 +56,12 @@ struct BirthdayPickerView: View {
                         .background(Color(.grey242))
                         .cornerRadius(14)
                 }
-                .contentShape(Rectangle())
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(.borderless)
                 
                 DatePicker(
                     "",
                     selection: Binding(
-                        get: {
-                            determineInitialDate()
-                        },
+                        get: { determineInitialDate() },
                         set: { newValue in
                             birthday = dateFormatter.string(from: newValue)
                         }
@@ -86,28 +83,35 @@ struct BirthdayPickerView: View {
     
     private func determineInitialDate() -> Date {
         if isSpecialCase {
-            return birthday != nil ? dateFormatter.date(from: birthday!) ?? sixteenYearsAgo : sixteenYearsAgo
+            return dateFormatter.date(from: birthday ?? "") ?? sixteenYearsAgo
         }
-        if let birthdayString = birthday, let date = dateFormatter.date(from: birthdayString) {
+        
+        if let dateString = birthday, let date = dateFormatter.date(from: dateString) {
             return date
         }
+        
         if let userBirthday = userViewModel.user?.birthday, let userDate = dateFormatter.date(from: userBirthday) {
             return userDate
         }
-        if healthKitDateOfBirth != Date() {
-            return healthKitDateOfBirth
-        }
+        
+        if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
+               return healthKitDate
+           }
+        
         return sixteenYearsAgo
     }
     
     private func saveBirthday() {
-        guard let updatedBirthday = birthday else { return }
-        guard var updatedUser = userViewModel.user else { return }
+        guard let updatedBirthday = birthday, var updatedUser = userViewModel.user else { return }
         updatedUser.birthday = updatedBirthday
         
         Task {
-            await userViewModel.updateUser(user: updatedUser)
-            userViewModel.user = updatedUser
+            do {
+                await userViewModel.updateUser(user: updatedUser)
+                userViewModel.user = updatedUser
+            } catch {
+                print("Failed to update user: \(error)")
+            }
         }
     }
     
@@ -115,12 +119,15 @@ struct BirthdayPickerView: View {
         if let birthday = birthday {
             return birthday
         }
+        
         if !isSpecialCase, let userBirthday = userViewModel.user?.birthday {
             return userBirthday
         }
-        if isHealthDataAuthorized {
-            return dateFormatter.string(from: healthKitDateOfBirth)
-        }
+        
+        if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
+               return dateFormatter.string(from: healthKitDate)
+           }
+        
         return "Please specify"
     }
 }

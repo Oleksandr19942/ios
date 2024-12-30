@@ -16,7 +16,7 @@ class HealthKitSyncManager {
     func updateAllFromHealthKit(
         healthKitWeight: Double,
         healthKitHeight: Double,
-        healthKitDateOfBirth: Date,
+        healthKitDateOfBirth: Date?,
         healthKitGender: String,
         healthKitAlcoholConsumption: String,
         healthKitActivityLevel: String,
@@ -31,8 +31,8 @@ class HealthKitSyncManager {
                 if shouldUpdateHeightFromHealthKit(healthKitHeight) {
                     await saveHeightFromHealthKit(healthKitHeight, userViewModel)
                 }
-                if shouldUpdateBirthdayFromHealthKit(healthKitDateOfBirth) {
-                    await saveBirthdayFromHealthKit(healthKitDateOfBirth, userViewModel)
+                if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
+                    await saveBirthdayFromHealthKit(birthday, userViewModel)
                 }
                 if shouldUpdateGenderFromHealthKit(healthKitGender) {
                     await saveGenderFromHealthKit(healthKitGender, userViewModel)

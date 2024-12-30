@@ -33,7 +33,7 @@ class ChatViewModel: ObservableObject {
                 return createdAt1 < createdAt2
             }
     }
-
+    
     func fetchAllChats() async {
         isLoading = true
         errorMessage = nil
@@ -119,7 +119,7 @@ class ChatViewModel: ObservableObject {
         if let index = messages.firstIndex(where: { $0.id == message.id }) {
             messages[index].isBookmarked = !(messages[index].isBookmarked ?? false)
             print("Bookmark status changed for message ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
-
+            
             Task {
                 await updateMessageInDatabase(messages[index])
             }
@@ -130,7 +130,7 @@ class ChatViewModel: ObservableObject {
         if let index = messages.firstIndex(where: { $0.id == message.id }) {
             messages[index].isBookmarked = !(messages[index].isBookmarked ?? false)
             print("Bookmark status updated in messages for ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
-
+            
             if let isBookmarked = messages[index].isBookmarked, isBookmarked == false {
                 bookmarkedMessages.removeAll { $0.id == message.id }
             } else if let isBookmarked = messages[index].isBookmarked, isBookmarked == true {
@@ -143,39 +143,39 @@ class ChatViewModel: ObservableObject {
         if let index = bookmarkedMessages.firstIndex(where: { $0.id == message.id }) {
             bookmarkedMessages[index].isBookmarked = !(bookmarkedMessages[index].isBookmarked ?? false)
             print("Bookmark status updated in bookmarkedMessages for ID: \(message.id), new status: \(bookmarkedMessages[index].isBookmarked ?? false)")
-
+            
             if let isBookmarked = bookmarkedMessages[index].isBookmarked, isBookmarked == false {
                 bookmarkedMessages.remove(at: index)
             }
         }
-
+        
         Task {
             await updateMessageInDatabase(message)
         }
     }
-
+    
     func updateLike(for message: ChatMessage) {
         if let index = messages.firstIndex(where: { $0.id == message.id }) {
             messages[index].likeStatus = messages[index].likeStatus == 1 ? nil : 1
             print("Like status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
-
+            
             Task {
                 await updateMessageInDatabase(messages[index])
             }
         }
     }
-
+    
     func updateDislike(for message: ChatMessage) {
         if let index = messages.firstIndex(where: { $0.id == message.id }) {
             messages[index].likeStatus = messages[index].likeStatus == -1 ? nil : -1
             print("Dislike status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
-
+            
             Task {
                 await updateMessageInDatabase(messages[index])
             }
         }
     }
-
+    
     func updateMessageInDatabase(_ message: ChatMessage) async {
         isLoading = true
         errorMessage = nil
@@ -225,7 +225,7 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
-
+        
         Task {
             let initialMessages = [
                 ChatMessage(
@@ -262,39 +262,33 @@ class ChatViewModel: ObservableObject {
                     updatedAt: Temporal.DateTime.now()
                 )
             ]
-
-            for (index, message) in initialMessages.enumerated() {
-                let isLastMessage = index == initialMessages.count - 1
-                await addMessageWithDelay(message, isLastMessage: isLastMessage)
-                await saveMessageToDatabase(message)
+            
+            let totalMessages = initialMessages.count
+            let chunkSize = 3
+            let messageChunks = stride(from: 0, to: totalMessages, by: chunkSize).map {
+                Array(initialMessages[$0..<min($0 + chunkSize, totalMessages)])
+            }
+            
+            for chunk in messageChunks {
+                for (index, message) in chunk.enumerated() {
+                    let isLastMessage = index == totalMessages - 1
+                    await addMessageWithDelay(message, isLastMessage: isLastMessage)
+                    await saveMessageToDatabase(message)
+                }
             }
         }
     }
-
-
+    
     @MainActor
     private func addMessageWithDelay(_ message: ChatMessage, isLastMessage: Bool) async {
         messages.append(message)
-
         if !isLastMessage {
             isLoadingFirstMessages = true
-            
-            // Очікуємо завершення анімації
-            await withCheckedContinuation { continuation in
-                DispatchQueue.main.async {
-                    NotificationCenter.default.addObserver(forName: .animationComplete, object: message.id, queue: .main) { _ in
-                        NotificationCenter.default.removeObserver(self, name: .animationComplete, object: message.id)
-                        continuation.resume()
-                    }
-                }
-            }
-            
+            try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
             isLoadingFirstMessages = false
         }
     }
-
-
-
+    
     func saveMessageToDatabase(_ message: ChatMessage) async {
         errorMessage = nil
         
@@ -345,9 +339,4 @@ class ChatViewModel: ObservableObject {
             self.errorMessage = "Unexpected error occurred."
         }
     }
-}
-
-
-extension NSNotification.Name {
-    static let animationComplete = NSNotification.Name("animationComplete")
 }

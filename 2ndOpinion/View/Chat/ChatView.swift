@@ -384,7 +384,7 @@ struct ChatView: View {
             print("No message text or chat selected")
             return
         }
-        let currentMessageText = messageText
+        let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         messageText = ""
         
         let currentDate = Date()

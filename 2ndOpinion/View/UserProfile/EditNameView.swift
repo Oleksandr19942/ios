@@ -10,18 +10,18 @@ import SwiftUI
 struct EditNameView: View {
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var userViewModel: UserViewModel
-
+    
     @State private var tempFirstName = ""
     @State private var tempMiddleName = ""
     @State private var tempLastName = ""
-
+    
     @State private var firstName = ""
     @State private var middleName = ""
     @State private var lastName = ""
     @State private var showAlert = false
-
+    
     var user: User?
-
+    
     var body: some View {
         NavigationView {
             Form {
@@ -29,6 +29,7 @@ struct EditNameView: View {
                     HStack {
                         Text("First")
                         TextField("First Name", text: $firstName)
+                            .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
                             .onChange(of: firstName) { _ in
@@ -66,8 +67,12 @@ struct EditNameView: View {
                     tempLastName = lastName
                 }
             }
-            .alert("First and last name should not be empty", isPresented: $showAlert) {
-                Button("OK", role: .cancel) { }
+            .alert("First Name and Last Name should not be empty", isPresented: $showAlert) {
+                Button("OK", role: .cancel) {
+                    firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : firstName
+                    lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : lastName
+                    middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : middleName
+                }
             }
             .navigationTitle("Name")
             .navigationBarTitleDisplayMode(.inline)
@@ -81,14 +86,14 @@ struct EditNameView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") {
-                        guard !firstName.isEmpty && !lastName.isEmpty else {
+                        guard !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                             showAlert = true
                             return
                         }
                         Task {
-                            userViewModel.user?.firstName = firstName
-                            userViewModel.user?.middleName = middleName
-                            userViewModel.user?.lastName = lastName
+                            userViewModel.user?.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            userViewModel.user?.middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            userViewModel.user?.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
                             userViewModel.user?.displayName = generateDisplayName()
                             await userViewModel.updateUser(user: userViewModel.user!)
                             presentationMode.wrappedValue.dismiss()
@@ -99,7 +104,7 @@ struct EditNameView: View {
             }
         }
     }
-
+    
     private func splitDisplayName(_ displayName: String) -> (first: String, middle: String, last: String) {
         let trimmedDisplayName = displayName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if trimmedDisplayName == "unknown" {
@@ -112,12 +117,17 @@ struct EditNameView: View {
         let middle = components.dropFirst().dropLast().joined(separator: " ")
         return (first, middle, last)
     }
-
+    
     private func generateDisplayName() -> String {
-        let components = [firstName, middleName, lastName].filter { !$0.isEmpty }
+        let components = [
+            firstName.trimmingCharacters(in: .whitespacesAndNewlines),
+            middleName.trimmingCharacters(in: .whitespacesAndNewlines),
+            lastName.trimmingCharacters(in: .whitespacesAndNewlines)].filter {
+                !$0.isEmpty
+            }
         return components.joined(separator: " ")
     }
-
+    
     private func resetToTemporaryValues() {
         firstName = tempFirstName
         middleName = tempMiddleName

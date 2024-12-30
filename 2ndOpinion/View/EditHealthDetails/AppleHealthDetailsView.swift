@@ -29,8 +29,10 @@ struct AppleHealthDetailsView: View {
                     .font(.body)
                     .foregroundColor(.gray)
                 
-                TextField(type.rawValue, text: $value)
-                    .frame(height: 44)
+                TextField(type.rawValue, text: $value, axis: .vertical)
+                    .padding(.vertical, 8)
+                    .lineLimit(1 ... 40)
+                    .frame(minHeight: 44)
                     .padding(.horizontal, 20)
                     .background(.white)
                     .cornerRadius(10)
@@ -57,11 +59,11 @@ struct AppleHealthDetailsView: View {
                           guard var user = userViewModel.user else { return }
                           switch type {
                           case .conditions:
-                              user.medicalConditions = value
+                              user.medicalConditions = value.trimmingCharacters(in: .whitespacesAndNewlines)
                           case .medications:
-                              user.medications = value
+                              user.medications = value.trimmingCharacters(in: .whitespacesAndNewlines)
                           case .allergies:
-                              user.allergies = value
+                              user.allergies = value.trimmingCharacters(in: .whitespacesAndNewlines)
                           }
                           Task {
                               await userViewModel.updateUser(user: user)

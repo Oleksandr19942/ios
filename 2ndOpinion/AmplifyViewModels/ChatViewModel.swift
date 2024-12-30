@@ -263,31 +263,37 @@ class ChatViewModel: ObservableObject {
                 )
             ]
 
-            let totalMessages = initialMessages.count
-            let chunkSize = 3
-            let messageChunks = stride(from: 0, to: totalMessages, by: chunkSize).map {
-                Array(initialMessages[$0..<min($0 + chunkSize, totalMessages)])
-            }
-
-            for chunk in messageChunks {
-                for (index, message) in chunk.enumerated() {
-                    let isLastMessage = index == totalMessages - 1
-                    await addMessageWithDelay(message, isLastMessage: isLastMessage)
-                    await saveMessageToDatabase(message)
-                }
+            for (index, message) in initialMessages.enumerated() {
+                let isLastMessage = index == initialMessages.count - 1
+                await addMessageWithDelay(message, isLastMessage: isLastMessage)
+                await saveMessageToDatabase(message)
             }
         }
     }
+
 
     @MainActor
     private func addMessageWithDelay(_ message: ChatMessage, isLastMessage: Bool) async {
         messages.append(message)
+
         if !isLastMessage {
             isLoadingFirstMessages = true
-            try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
+            
+            // Очікуємо завершення анімації
+            await withCheckedContinuation { continuation in
+                DispatchQueue.main.async {
+                    NotificationCenter.default.addObserver(forName: .animationComplete, object: message.id, queue: .main) { _ in
+                        NotificationCenter.default.removeObserver(self, name: .animationComplete, object: message.id)
+                        continuation.resume()
+                    }
+                }
+            }
+            
             isLoadingFirstMessages = false
         }
     }
+
+
 
     func saveMessageToDatabase(_ message: ChatMessage) async {
         errorMessage = nil
@@ -339,4 +345,9 @@ class ChatViewModel: ObservableObject {
             self.errorMessage = "Unexpected error occurred."
         }
     }
+}
+
+
+extension NSNotification.Name {
+    static let animationComplete = NSNotification.Name("animationComplete")
 }

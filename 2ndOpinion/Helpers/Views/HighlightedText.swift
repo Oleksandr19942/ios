@@ -36,6 +36,7 @@ struct HighlightedText: View {
                     animateText {
                         isAnimating = false
                         onAnimationComplete?()
+                        NotificationCenter.default.post(name: .animationComplete, object: message)
                     }
                 } else {
                     animatedText = message

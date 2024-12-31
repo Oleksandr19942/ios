@@ -42,7 +42,7 @@ struct MessageContextMenuView: View {
                         .frame(width: 20, height: 20)
                     Text("Save")
                 }
-            }            
+            }
             if showLikeDislikeButtons {
                 Button(action: {
                     withAnimation(.easeInOut(duration: 0.3)) {
@@ -70,6 +70,8 @@ struct MessageContextMenuView: View {
                     }
                 }
             }
+            
+            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from Dr.AI"), message: Text(message.content ?? ""))
         }
     }
 }

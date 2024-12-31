@@ -193,7 +193,7 @@ class ChatViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        let updatedMessage = message
+        var updatedMessage = message
         
         let _: [String: Any] = [
             "likeStatus": updatedMessage.likeStatus ?? NSNull()
@@ -205,19 +205,13 @@ class ChatViewModel: ObservableObject {
             case .success(var updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
                 if let chatId = self.savedMessagesChat?.id {
-                    updatedChatMessage.chatId = chatId
+                    updatedMessage.chatId = chatId
                 } else {
                     print("chatId is nil, skipping assignment")
+                    await self.getSavedMessagesChatOrCreate(userID: await AuthManager().getSignedUserIdIfExist() ?? "")
+                    updatedMessage.chatId  = self.savedMessagesChat!.id
                 }
-                if let isBookmarked = updatedChatMessage.isBookmarked {
-                    if action == .bookmark {
-                        await addSavedMessage(message: updatedChatMessage)
-                    } else if action == .remove {
-                        await removeSavedMessage(message: updatedChatMessage)
-                    }
-                } else {
-                    print("isBookmarked is nil, skipping further operations")
-                }
+                await self.handleAction(action, with: updatedMessage)
             case .failure(let error):
                 print("Failed to update message: \(error)")
                 self.errorMessage = "Failed to update message: \(error.localizedDescription)"
@@ -231,6 +225,27 @@ class ChatViewModel: ObservableObject {
         }
         
         isLoading = false
+    }
+    
+    private func handleAction(_ action: MessageAction, with message: ChatMessage) async {
+        switch action {
+        case .bookmark:
+            await addSavedMessage(message: ChatMessage(
+                chatId: message.chatId,
+                content: message.content,
+                isUser: message.isUser,
+                isBookmarked: message.isBookmarked,
+                owner: message.owner
+            ))
+        case .remove:
+            if let messageToRemove = bookmarkedMessagesSaved.first(where: { $0.content == message.content && $0.chatId == message.chatId }) {
+                await removeSavedMessage(message: messageToRemove)
+            } else {
+                print("Message not found for removal")
+            }
+        default:
+            break
+        }
     }
     
     func addInitialMessagesIfFirstLaunch(userName: String) {

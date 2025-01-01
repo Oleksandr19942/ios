@@ -25,6 +25,14 @@ struct AccountProfileView: View {
     @State private var showAlert = true
     var user: User
     
+    var isFormIncomplete: Bool {
+        user.birthday == nil ||
+        (user.gender ?? "").isEmpty ||
+        user.gender?.lowercased() == "not set" ||
+        user.displayName?.isEmpty == true ||
+        user.displayName?.lowercased() == "unknown"
+    }
+
     var body: some View {
         
         VStack {
@@ -84,6 +92,7 @@ struct AccountProfileView: View {
                         }
                     }
                 }
+                .scrollDisabled(!isBirthdayPickerVisible)
                 .onAppear {
                     isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
                     gender = userViewModel.user?.gender ?? "Please specify"
@@ -112,15 +121,13 @@ struct AccountProfileView: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    //TODO: cleanup those statement later
-                    .background(user.birthday == nil || user.gender == "" || user.gender?.lowercased() == "not set" || user.displayName == nil || user.displayName?.lowercased() == "unknown" ? Color(.gray) : Color(.blue43))
+                    .background(isFormIncomplete ? Color(.gray) : Color(.blue43))
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 26)
             }
-            //TODO: cleanup those statement later
-            .disabled(user.birthday == nil || user.gender == "" || user.gender?.lowercased() == "not set" || user.displayName == nil || user.displayName?.lowercased() == "unknown")
+            .disabled(isFormIncomplete)
         }
         .background(Color(.grey242))
         .fullScreenCover(isPresented: $navigateToChat) {

@@ -208,8 +208,8 @@ extension ChatViewModel {
         isLoading = false
     }
     
-    func fetchSavedMessages(chatId: String) async {
-        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.chatId == chatId)
+    func fetchSavedMessages() async {
+        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true)
 
         isLoading = true
         errorMessage = nil

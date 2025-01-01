@@ -136,37 +136,32 @@ class ChatViewModel: ObservableObject {
     }
     
     func updateBookmarkSave(for message: ChatMessage) {
+        // Find the message in the `messages` array
         if let index = messages.firstIndex(where: { $0.id == message.id }) {
-            messages[index].isBookmarked = !(messages[index].isBookmarked ?? false)
-            print("Bookmark status updated in messages for ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
+            // Toggle the bookmark status
+            let newStatus = !(messages[index].isBookmarked ?? false)
+            messages[index].isBookmarked = newStatus
+            print("Bookmark status updated in messages for ID: \(message.id), new status: \(newStatus)")
             
-            if let isBookmarked = messages[index].isBookmarked, isBookmarked == false {
-                bookmarkedMessages.removeAll { $0.id == message.id }
-            } else if let isBookmarked = messages[index].isBookmarked, isBookmarked == true {
+            // Update the `bookmarkedMessages` array
+            if newStatus {
+                // Add to bookmarkedMessages if not already present
                 if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
                     bookmarkedMessages.append(messages[index])
-                    
                     Task {
-                        await updateMessageInDatabase(message, action: .bookmark)
+                        await updateMessageInDatabase(messages[index], action: .bookmark)
                     }
                 }
-            }
-        }
-        
-        if let index = bookmarkedMessages.firstIndex(where: { $0.id == message.id }) {
-            bookmarkedMessages[index].isBookmarked = !(bookmarkedMessages[index].isBookmarked ?? false)
-            print("Bookmark status updated in bookmarkedMessages for ID: \(message.id), new status: \(bookmarkedMessages[index].isBookmarked ?? false)")
-            
-            if let isBookmarked = bookmarkedMessages[index].isBookmarked, isBookmarked == false {
-                bookmarkedMessages.remove(at: index)
-                
+            } else {
+                // Remove from bookmarkedMessages if it exists
+                bookmarkedMessages.removeAll { $0.id == message.id }
                 Task {
-                    await updateMessageInDatabase(message, action: .remove)
+                    await updateMessageInDatabase(messages[index], action: .remove)
                 }
             }
+        } else {
+            print("Message not found in messages array for ID: \(message.id)")
         }
-        
-        
     }
     
     func updateLike(for message: ChatMessage) {
@@ -195,25 +190,16 @@ class ChatViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        var updatedMessage = message
-        
         let _: [String: Any] = [
-            "likeStatus": updatedMessage.likeStatus ?? NSNull()
+            "likeStatus": message.likeStatus ?? NSNull()
         ]
         
         do {
-            let result = try await Amplify.API.query(request: .update(updatedMessage))
+            let result = try await Amplify.API.query(request: .update(message))
             switch result {
-            case .success(var updatedChatMessage):
+            case .success(let updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
-                if let chatId = self.savedMessagesChat?.id {
-                    updatedMessage.chatId = chatId
-                } else {
-                    print("chatId is nil, skipping assignment")
-                    await self.getSavedMessagesChatOrCreate(userID: await AuthManager().getSignedUserIdIfExist() ?? "")
-                    updatedMessage.chatId  = self.savedMessagesChat!.id
-                }
-                await self.handleAction(action, with: updatedMessage)
+                await self.handleAction(action, with: message)
             case .failure(let error):
                 print("Failed to update message: \(error)")
                 self.errorMessage = "Failed to update message: \(error.localizedDescription)"
@@ -231,19 +217,9 @@ class ChatViewModel: ObservableObject {
     
     private func handleAction(_ action: MessageAction, with message: ChatMessage) async {
         switch action {
-        case .bookmark:
-            await addSavedMessage(message: ChatMessage(
-                chatId: message.chatId,
-                content: message.content,
-                isUser: message.isUser,
-                isBookmarked: message.isBookmarked,
-                owner: message.owner
-            ))
         case .remove:
-            if let messageToRemove = bookmarkedMessagesSaved.first(where: { $0.content == message.content && $0.chatId == message.chatId }) {
-                await removeSavedMessage(message: messageToRemove)
-            } else {
-                print("Message not found for removal")
+            if message.chatId == self.savedMessagesChat?.id {
+                await removeSavedMessage(message: message)
             }
         default:
             break
@@ -255,7 +231,7 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
-
+        
         Task {
             let initialMessages = [
                 ChatMessage(
@@ -292,13 +268,14 @@ class ChatViewModel: ObservableObject {
                     updatedAt: Temporal.DateTime.now()
                 )
             ]
-
+            
             for message in initialMessages {
                 await addMessageWithAnimation(message)
+                await saveMessageToDatabase(message)
             }
         }
     }
-
+    
     @MainActor
     private func addMessageWithAnimation(_ message: ChatMessage) async {
         messages.append(message)

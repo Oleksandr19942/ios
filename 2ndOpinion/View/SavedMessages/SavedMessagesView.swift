@@ -258,10 +258,7 @@ struct SavedMessagesView: View {
             }
             .onAppear {
                 Task {
-                    if chatViewModel.savedMessagesChat == nil {
-                        await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
-                    }
-                    await chatViewModel.fetchSavedMessages(chatId: chatViewModel.savedMessagesChat!.id)
+                    await chatViewModel.fetchSavedMessages()
                 }
             }
             

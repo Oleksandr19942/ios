@@ -29,6 +29,8 @@ class ChatViewModel: ObservableObject {
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
     
+    var onAnimationComplete: (() -> Void)?
+    
     var bookmarkedMessagesSaved: [ChatMessage] {
         let savedFromMessages = messages
             .filter { $0.isBookmarked == true }
@@ -253,7 +255,7 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
-        
+
         Task {
             let initialMessages = [
                 ChatMessage(
@@ -290,30 +292,21 @@ class ChatViewModel: ObservableObject {
                     updatedAt: Temporal.DateTime.now()
                 )
             ]
-            
-            let totalMessages = initialMessages.count
-            let chunkSize = 3
-            let messageChunks = stride(from: 0, to: totalMessages, by: chunkSize).map {
-                Array(initialMessages[$0..<min($0 + chunkSize, totalMessages)])
-            }
-            
-            for chunk in messageChunks {
-                for (index, message) in chunk.enumerated() {
-                    let isLastMessage = index == totalMessages - 1
-                    await addMessageWithDelay(message, isLastMessage: isLastMessage)
-                    await saveMessageToDatabase(message)
-                }
+
+            for message in initialMessages {
+                await addMessageWithAnimation(message)
             }
         }
     }
-    
+
     @MainActor
-    private func addMessageWithDelay(_ message: ChatMessage, isLastMessage: Bool) async {
+    private func addMessageWithAnimation(_ message: ChatMessage) async {
         messages.append(message)
-        if !isLastMessage {
-            isLoadingFirstMessages = true
-            try? await Task.sleep(nanoseconds: 3 * 1_000_000_000)
-            isLoadingFirstMessages = false
+        
+        await withCheckedContinuation { continuation in
+            onAnimationComplete = {
+                continuation.resume()
+            }
         }
     }
     

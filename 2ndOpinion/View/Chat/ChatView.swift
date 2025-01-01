@@ -179,6 +179,9 @@ struct ChatView: View {
                                                     searchText: searchText,
                                                     isUser: false,
                                                     isLastMessage: chatViewModel.messages.last?.id == message.id,
+                                                    onAnimationComplete: {
+                                                        chatViewModel.onAnimationComplete?()
+                                                    },
                                                     isAnimating: $isAnimating
                                                 )
                                                 .padding(.vertical, 8)

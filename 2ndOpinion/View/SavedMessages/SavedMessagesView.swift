@@ -32,26 +32,10 @@ struct SavedMessagesView: View {
     
     var body: some View {
         NavigationStack {
-            ChatInterface(isSearchActive: isSearchActive)
-                .onAppear {
-                    if chatViewModel.savedMessagesChat == nil {
-                        Task {
-                            await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
-                        }
-                    }
-                }
-                .foregroundColor(.black)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(Color.white, for: .navigationBar)
-                .toolbar {
-                    if isSearchActive {
-                        ToolbarItem(placement: .principal) {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                                .padding(.horizontal, -16)
-                                .focused($searchFieldIsFocused)
-                        }
-                    } else {
-                        ToolbarItem(placement: .navigationBarLeading) {
+            VStack(spacing: 0) {
+                VStack {
+                    HStack {
+                        if !isSearchActive {
                             Button(action: { dismiss() }) {
                                 HStack {
                                     Image(systemName: "chevron.left")
@@ -60,27 +44,49 @@ struct SavedMessagesView: View {
                                         .foregroundColor(Color(hex: "#2B99D2"))
                                 }
                             }
+                            .padding(.leading)
                         }
-                        
-                        ToolbarItem(placement: .principal) {
-                            Text("Saved Messages")
-                                .font(.headline)
+                        Spacer()
+                        if isSearchActive {
+                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                                .focused($searchFieldIsFocused)
                         }
-                        
-                        ToolbarItem(placement: .navigationBarTrailing) {
+                        Spacer()
+                        if !isSearchActive {
                             Button(action: {
-                                withAnimation {
-                                    isSearchActive = true
-                                }
+                                isSearchActive = true
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                                     searchFieldIsFocused = true
                                 }
                             }) {
                                 Image(.search)
                             }
+                            .padding(.trailing)
                         }
                     }
+                    .padding(.top, 8)
+                    .overlay(
+                        Group {
+                            if !isSearchActive {
+                                Text("Saved Messages")
+                                    .font(.headline)
+                                    .foregroundColor(.black)
+                                    .allowsHitTesting(false)
+                            }
+                        },
+                        alignment: .center
+                    )
                 }
+                
+                ChatInterface(isSearchActive: isSearchActive)
+                    .onAppear {
+                        if chatViewModel.savedMessagesChat == nil {
+                            Task {
+                                await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
+                            }
+                        }
+                    }
+            }
         }
     }
     
@@ -99,20 +105,20 @@ struct SavedMessagesView: View {
                                             HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
                                                             isLastMessage: false,
                                                             isAnimating: .constant(false))
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 8)
-                                                .background(Color(hex: "EBF5FF"))
-                                                .cornerRadius(16)
-                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                .contextMenu {
-                                                    SavedMessagesContextMenu(
-                                                        message: message,
-                                                        onBookmarkToggle: { updatedMessage in
-                                                            chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                                        }
-                                                    )
-                                                }
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .background(Color(hex: "EBF5FF"))
+                                            .cornerRadius(16)
+                                            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                            .contextMenu {
+                                                SavedMessagesContextMenu(
+                                                    message: message,
+                                                    onBookmarkToggle: { updatedMessage in
+                                                        chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                                    }
+                                                )
+                                            }
                                             MessageStatusBarView(message: message, showSavedText: false)
                                         }
                                         .padding(.leading, 60)
@@ -123,21 +129,21 @@ struct SavedMessagesView: View {
                                                 HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
                                                                 isLastMessage: false,
                                                                 isAnimating: .constant(false))
-                                                    .padding(.vertical, 8)
-                                                    .padding(.horizontal, 12)
-                                                    .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                    .cornerRadius(16)
-                                                    .contextMenu {
-                                                        SavedMessagesContextMenu(
-                                                            message: message,
-                                                            onBookmarkToggle: { updatedMessage in
-                                                                chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                                            }
-                                                        )
-                                                    }
-
-
+                                                .padding(.vertical, 8)
+                                                .padding(.horizontal, 12)
+                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                                                .cornerRadius(16)
+                                                .contextMenu {
+                                                    SavedMessagesContextMenu(
+                                                        message: message,
+                                                        onBookmarkToggle: { updatedMessage in
+                                                            chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                                        }
+                                                    )
+                                                }
+                                                
+                                                
                                                 MessageStatusBarView(message: message, showSavedText: false)
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,22 +201,22 @@ struct SavedMessagesView: View {
                             selectedResultIndex = nil
                         }
                     }
-//                    .overlay(
-//                        Button(action: {
-//                            withAnimation {
-//                                scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessagesSaved.last?.id, anchor: .bottom)
-//                            }
-//                        }) {
-//                            Image(.scrollBotton)
-//                                .frame(width: 44, height: 44)
-//                                .background(Color.white.opacity(0.8))
-//                                .clipShape(Circle())
-//                                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
-//                        }
-//                        .padding(.bottom, 40)
-//                        .padding(.trailing, 20),
-//                        alignment: .bottomTrailing
-//                    )
+                    //                    .overlay(
+                    //                        Button(action: {
+                    //                            withAnimation {
+                    //                                scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessagesSaved.last?.id, anchor: .bottom)
+                    //                            }
+                    //                        }) {
+                    //                            Image(.scrollBotton)
+                    //                                .frame(width: 44, height: 44)
+                    //                                .background(Color.white.opacity(0.8))
+                    //                                .clipShape(Circle())
+                    //                                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+                    //                        }
+                    //                        .padding(.bottom, 40)
+                    //                        .padding(.trailing, 20),
+                    //                        alignment: .bottomTrailing
+                    //                    )
                 }
                 VStack(spacing: 0) {
                     SearchResultsFooter(
@@ -258,7 +264,7 @@ struct SavedMessagesView: View {
                     await chatViewModel.fetchSavedMessages(chatId: chatViewModel.savedMessagesChat!.id)
                 }
             }
-
+            
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
@@ -294,7 +300,7 @@ struct SavedMessagesView: View {
         
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let currentDate = Date()
-
+        
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,
@@ -310,7 +316,7 @@ struct SavedMessagesView: View {
         }
         messageText = ""
     }
-
+    
     
     private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
         guard !messages.isEmpty else { return }

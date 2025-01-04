@@ -65,7 +65,7 @@ struct AccountProfileView: View {
                         HStack {
                             Text("Gender")
                             Spacer()
-                            Text(gender == "" ? "Please specify" : gender)
+                            Text(userViewModel.user?.gender ?? "Please specify")
                                 .foregroundColor(.gray)
                             Image(.arrowRightGray)
                         }
@@ -95,8 +95,17 @@ struct AccountProfileView: View {
                 .scrollDisabled(!isBirthdayPickerVisible)
                 .onAppear {
                     isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
-                    gender = userViewModel.user?.gender ?? "Please specify"
                     showAlert = true
+                    HealthKitSyncManager.shared.updateAllFromHealthKit(
+                        healthKitWeight: Double(healthKitManager.weight),
+                        healthKitHeight: Double(healthKitManager.height),
+                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                        healthKitGender: healthKitManager.biologicalSex,
+                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                        userViewModel: userViewModel
+                    )
                 }
                 
                 if !isBirthdayPickerVisible {

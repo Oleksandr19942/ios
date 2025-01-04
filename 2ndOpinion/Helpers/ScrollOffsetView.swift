@@ -34,7 +34,9 @@ struct ScrollOffsetView: UIViewRepresentable {
         }
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
-            offset = scrollView.contentOffset.y
+            DispatchQueue.main.async {
+                self.offset = scrollView.contentOffset.y
+            }
         }
     }
 

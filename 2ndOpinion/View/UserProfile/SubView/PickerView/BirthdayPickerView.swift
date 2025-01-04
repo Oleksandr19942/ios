@@ -12,6 +12,7 @@ struct BirthdayPickerView: View {
     @Binding var birthday: String?
     @Binding var isPickerVisible: Bool
     let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date()) ?? Date()
+    let oneHundredTwentyYearsAgo = Calendar.current.date(byAdding: .year, value: -120, to: Date()) ?? Date()
     var user: User?
     var healthKitDateOfBirth: Date?
     var isHealthDataAuthorized: Bool
@@ -66,7 +67,7 @@ struct BirthdayPickerView: View {
                             birthday = dateFormatter.string(from: newValue)
                         }
                     ),
-                    in: ...sixteenYearsAgo,
+                    in: oneHundredTwentyYearsAgo...sixteenYearsAgo,
                     displayedComponents: [.date]
                 )
                 .datePickerStyle(GraphicalDatePickerStyle())

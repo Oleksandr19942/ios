@@ -8,10 +8,6 @@
 import SwiftUI
 import Amplify
 
-enum PickerType {
-    case birthday, height, weight
-}
-
 struct UserProfile: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(NetworkMonitor.self) private var networkMonitor
@@ -245,6 +241,14 @@ struct UserProfile: View {
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
             }
+            .gesture(
+                DragGesture()
+                    .onEnded { value in
+                        if value.translation.width > 100 {
+                            presentationMode.wrappedValue.dismiss()
+                        }
+                    }
+            )
             .overlay {
                 if !networkMonitor.isConnected {
                     NetworkErrorLabel()

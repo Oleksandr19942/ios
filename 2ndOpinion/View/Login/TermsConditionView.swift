@@ -110,22 +110,6 @@ struct TermsConditionView: View {
     }
 }
 
-struct CheckboxToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button(action: {
-            configuration.isOn.toggle()
-        }) {
-            HStack {
-                Image(configuration.isOn ? "checkmark_filled" : "checkmark")
-                    .foregroundColor(configuration.isOn ? .blue : .gray)
-                    .font(.system(size: 20))
-                configuration.label
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-}
-
 #Preview {
     TermsConditionView { _ in }
 }

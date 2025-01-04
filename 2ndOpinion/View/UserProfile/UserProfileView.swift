@@ -320,26 +320,16 @@ struct UserProfile: View {
     }
     
     private func logOut() {
-        do {
-            Task {
-                UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
-                await signOutAndNavigate()
-            }
-        } catch {
-            fatalError("Faild to logout: \(error)")
+        Task {
+            await signOutAndNavigate()
         }
     }
     
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
+            UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
             openLogIn = true
-        }
-        do {
-            try await Amplify.Auth.signOut()
             chatViewModel.clearChatData()
-            openLogIn = true
-        } catch {
-            print("Failed to sign out from Amplify: \(error)")
         }
     }
 }

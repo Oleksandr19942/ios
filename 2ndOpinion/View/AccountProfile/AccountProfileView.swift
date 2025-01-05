@@ -108,7 +108,7 @@ struct AccountProfileView: View {
                     )
                 }
                 
-                if !isBirthdayPickerVisible {
+                if !isBirthdayPickerVisible && isFormIncomplete {
                       VStack {
                           Spacer()
                               .frame(height: 160)

@@ -8,11 +8,6 @@
 import Foundation
 import SwiftUI
 
-enum NavigationTo {
-    case profile
-    case savedMessages
-}
-
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel

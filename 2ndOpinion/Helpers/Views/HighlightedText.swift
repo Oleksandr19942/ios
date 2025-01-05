@@ -65,4 +65,22 @@ struct HighlightedText: View {
         }
         return attributedString
     }
+    
+//    private var highlightedText: AttributedString {
+//        var attributedString = AttributedString(message)
+//        let lowercasedMessage = message.lowercased()
+//        let lowercasedSearchText = searchText.lowercased()
+//
+//        var startIndex = lowercasedMessage.startIndex
+//        while let range = lowercasedMessage.range(of: lowercasedSearchText, options: [], range: startIndex..<lowercasedMessage.endIndex) {
+//            if let attributedRangeStart = AttributedString.Index(range.lowerBound, within: attributedString),
+//               let attributedRangeEnd = AttributedString.Index(range.upperBound, within: attributedString) {
+//                // Застосовуємо стилі до виділеної області
+//                attributedString[attributedRangeStart..<attributedRangeEnd].backgroundColor = .yellow
+//            }
+//            startIndex = range.upperBound
+//        }
+//
+//        return attributedString
+//    }
 }

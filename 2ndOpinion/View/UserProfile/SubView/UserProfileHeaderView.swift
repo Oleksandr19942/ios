@@ -12,7 +12,7 @@ struct UserProfileHeaderView: View {
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
     var user: User
-
+    
     var body: some View {
         VStack {
             VStack {
@@ -50,16 +50,16 @@ struct UserProfileHeaderView: View {
                 .edgesIgnoringSafeArea(.all)
         }
         .onChange(of: selectedImage) { newImage in
-              if let newAvatar = newImage {
-                  if let avatarString = newAvatar.toPngString() {
-                      Task {
-                          await updateUserAvatar(with: avatarString)
-                      }
-                  }
-              }
-          }
+            if let newAvatar = newImage {
+                if let avatarString = newAvatar.toPngString() {
+                    Task {
+                        await updateUserAvatar(with: avatarString)
+                    }
+                }
+            }
+        }
     }
-
+    
     private func updateUserAvatar(with avatarString: String) async {
         guard var user = userViewModel.user else { return }
         user.avatar = avatarString

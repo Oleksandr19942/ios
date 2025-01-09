@@ -307,7 +307,9 @@ struct ChatView: View {
                             
                             if !messageText.isEmpty {
                                 Button {
-                                    sendMessage()
+                                    Task {
+                                        await sendMessage()
+                                    }
                                 } label: {
                                     Image("send")
                                 }
@@ -382,7 +384,7 @@ struct ChatView: View {
         }
     }
     
-    private func sendMessage() {
+    private func sendMessage() async {
         guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
             print("No message text or chat selected")
             return
@@ -400,9 +402,14 @@ struct ChatView: View {
         )
         
         chatViewModel.messages.append(newMessage)
-        Task {
-            await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText, userId: userId)
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask(priority: .background) {
+                print("Background task started")
+                await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText, userId: userId)
+                print("Background task completed")
+            }
         }
+        print("Message sending finished")
     }
     
     private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {

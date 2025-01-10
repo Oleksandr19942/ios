@@ -15,15 +15,12 @@ struct ChatView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
-    @State private var forceUpdate = false
     @State private var messageText: String = ""
-    @State private var messages: [ChatMessageModelData] = []
     @State private var searchResults: [ChatMessage] = []
     
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var isLoading: Bool = false
     @State private var scrollOffset: CGFloat = 0
     @State private var previousScrollOffset: CGFloat = 0
     
@@ -32,7 +29,6 @@ struct ChatView: View {
     @State private var isSearching = false
     @State private var focuseField = false
     @State private var selectedResultIndex: Int?
-    @State private var animatedMessageID: String? = nil
     @State private var isAnimating: Bool = false
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -232,19 +228,8 @@ struct ChatView: View {
                     .onTapGesture {
                         self.hideKeyboard()
                     }
-                    .onChange(of: chatViewModel.isLoadingMessages) { _ in
+                    .onChange(of: chatViewModel.isLoadingMessages) {
                         scrollToIndicator(scrollViewProxy)
-                    }
-                    .onChange(of: messages.count) {
-                        scrollToBottom(scrollViewProxy)
-                    }
-                    .onChange(of: isLoading) {
-                        if !isLoading {
-                            scrollToBottom(scrollViewProxy)
-                        }
-                    }
-                    .onChange(of: forceUpdate) {
-                        scrollToBottom(scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index, !searchResults.isEmpty else { return }
@@ -324,20 +309,6 @@ struct ChatView: View {
                 }
             }
             
-            //            VStack(spacing: 8) {
-            //              Button(action: {
-            //
-            //                }) {
-            //                    Image(.scrollBotton)
-            //                        .frame(width: 44, height: 44)
-            //                        .background(Color.white.opacity(0.8))
-            //                        .clipShape(Circle())
-            //                        .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
-            //                }
-            //            }
-            //            .padding(.trailing, 16)
-            //            .padding(.bottom, 50)
-            
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
@@ -410,16 +381,6 @@ struct ChatView: View {
             }
         }
         print("Message sending finished")
-    }
-    
-    private func scrollToBottom(_ scrollViewProxy: ScrollViewProxy) {
-        guard !messages.isEmpty else { return }
-        withAnimation {
-            scrollViewProxy.scrollTo(
-                messages[messages.count - 1].id,
-                anchor: .bottom
-            )
-        }
     }
     
     private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {

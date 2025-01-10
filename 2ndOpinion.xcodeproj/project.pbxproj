@@ -64,6 +64,7 @@
 		96F31AF02C3C1F85005512BB /* SideBarProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */; };
 		96F31AF22C3C35BD005512BB /* UserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF12C3C35BD005512BB /* UserProfileView.swift */; };
 		96F31AF62C3ECFB0005512BB /* PhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */; };
+		B01DA5272D31C5C90014A523 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01DA5262D31C5C80014A523 /* EmptyStateView.swift */; };
 		B02B2FE22CD0126C0094100A /* SearchNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02B2FE12CD0126B0094100A /* SearchNavigationView.swift */; };
 		B04060BB2CF631B4003900E8 /* 2nd.gif in Resources */ = {isa = PBXBuildFile; fileRef = B04060BA2CF631B4003900E8 /* 2nd.gif */; };
 		B04063B12CBEC8270034DE2C /* SupportSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04063B02CBEC8250034DE2C /* SupportSectionView.swift */; };
@@ -145,6 +146,7 @@
 		96F31AEF2C3C1F85005512BB /* SideBarProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideBarProfile.swift; sourceTree = "<group>"; };
 		96F31AF12C3C35BD005512BB /* UserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileView.swift; sourceTree = "<group>"; };
 		96F31AF52C3ECFB0005512BB /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
+		B01DA5262D31C5C80014A523 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		B02B2FE12CD0126B0094100A /* SearchNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchNavigationView.swift; sourceTree = "<group>"; };
 		B04060BA2CF631B4003900E8 /* 2nd.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = 2nd.gif; sourceTree = "<group>"; };
 		B04063B02CBEC8250034DE2C /* SupportSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportSectionView.swift; sourceTree = "<group>"; };
@@ -430,10 +432,19 @@
 		8FFEAF712CA6EEFD00278300 /* SavedMessages */ = {
 			isa = PBXGroup;
 			children = (
-				8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */,
+				B01DA5252D31C5980014A523 /* SubView */,
 				960393E22C4A728C009E87E3 /* SavedMessagesView.swift */,
 			);
 			path = SavedMessages;
+			sourceTree = "<group>";
+		};
+		B01DA5252D31C5980014A523 /* SubView */ = {
+			isa = PBXGroup;
+			children = (
+				B01DA5262D31C5C80014A523 /* EmptyStateView.swift */,
+				8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */,
+			);
+			path = SubView;
 			sourceTree = "<group>";
 		};
 		B051F0F42CBC2AC100C27CCA /* SubView */ = {
@@ -719,6 +730,7 @@
 				B05357072D29448B0049E001 /* CheckboxToggleStyle.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */,
+				B01DA5272D31C5C90014A523 /* EmptyStateView.swift in Sources */,
 				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				B05356FF2D2943C00049E001 /* PickerType.swift in Sources */,

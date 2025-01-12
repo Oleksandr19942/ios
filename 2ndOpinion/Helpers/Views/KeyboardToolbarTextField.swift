@@ -17,6 +17,7 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
         textField.placeholder = placeholder
         textField.textColor = textColor
         textField.keyboardType = .phonePad
+        textField.textAlignment = .right 
         textField.delegate = context.coordinator
         textField.inputAccessoryView = context.coordinator.createToolbar()
         return textField

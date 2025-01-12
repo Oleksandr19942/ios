@@ -1,4 +1,3 @@
-//
 //  UserDetailRowView.swift
 //  2ndOpinion
 //
@@ -11,6 +10,7 @@ struct UserDetailRowView: View {
     var label: String = ""
     var value: String = ""
     var valueColor: Color = .gray
+    var labelColor: Color = .black
     var rowBackgroundColor: Color = .white
     var alwaysShowImage = false
     var isNavigatable = false
@@ -27,7 +27,7 @@ struct UserDetailRowView: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(label)
-                .foregroundColor(.black)
+                .foregroundColor(labelColor)
             Spacer()
             Text(value)
                 .lineLimit(1)

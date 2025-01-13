@@ -240,6 +240,19 @@ struct UserProfile: View {
                 SupportSectionView()
                 UserDetailRowView(label: "Log Out", onRowTap: logOut)
                     .buttonStyle(BorderlessButtonStyle())
+                UserDetailRowView(
+                    label: "Delete Profile",
+                    labelColor: Color(hex: "#FF3B2F"),
+                    onRowTap: {},
+                    actionMessage: "Are you sure you want to delete your profile? This action cannot be undone.",
+                    actions: ["Confirm"],
+                    onValueChanged: { action in
+                        if action == "Confirm" {
+                            print("Profile deleted")
+                        }
+                    }
+                )
+                .buttonStyle(BorderlessButtonStyle())
             }
             .gesture(
                 DragGesture()

@@ -88,6 +88,9 @@
 		B0C6C5B12D079EDC0089207B /* ScrollOffsetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C6C5B02D079EDB0089207B /* ScrollOffsetView.swift */; };
 		B0CC1BBE2CCD155F00D076D0 /* AppleHealthDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */; };
 		B0CC1BC02CCD15A800D076D0 /* AppleHealthType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */; };
+		B0DB16B32D33E64C008C37B6 /* BackButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB16B22D33E64A008C37B6 /* BackButtonView.swift */; };
+		B0DB16B52D33E672008C37B6 /* SavedMessagesHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB16B42D33E671008C37B6 /* SavedMessagesHeader.swift */; };
+		B0DB16B72D33E698008C37B6 /* SearchButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB16B62D33E697008C37B6 /* SearchButton.swift */; };
 		B0E242982CFE574900AEC48F /* ChildProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E242972CFE574000AEC48F /* ChildProfile.swift */; };
 		B0FC87C02CE3DFF600380CB6 /* NetworkErrorLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FC87BF2CE3DFF500380CB6 /* NetworkErrorLabel.swift */; };
 		B0FC87C22CE3E00A00380CB6 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FC87C12CE3E00900380CB6 /* NetworkMonitor.swift */; };
@@ -170,6 +173,9 @@
 		B0C6C5B02D079EDB0089207B /* ScrollOffsetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollOffsetView.swift; sourceTree = "<group>"; };
 		B0CC1BBD2CCD155400D076D0 /* AppleHealthDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthDetailsView.swift; sourceTree = "<group>"; };
 		B0CC1BBF2CCD15A500D076D0 /* AppleHealthType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthType.swift; sourceTree = "<group>"; };
+		B0DB16B22D33E64A008C37B6 /* BackButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackButtonView.swift; sourceTree = "<group>"; };
+		B0DB16B42D33E671008C37B6 /* SavedMessagesHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessagesHeader.swift; sourceTree = "<group>"; };
+		B0DB16B62D33E697008C37B6 /* SearchButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchButton.swift; sourceTree = "<group>"; };
 		B0E242972CFE574000AEC48F /* ChildProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChildProfile.swift; sourceTree = "<group>"; };
 		B0FC87BF2CE3DFF500380CB6 /* NetworkErrorLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkErrorLabel.swift; sourceTree = "<group>"; };
 		B0FC87C12CE3E00900380CB6 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
@@ -441,6 +447,9 @@
 		B01DA5252D31C5980014A523 /* SubView */ = {
 			isa = PBXGroup;
 			children = (
+				B0DB16B62D33E697008C37B6 /* SearchButton.swift */,
+				B0DB16B42D33E671008C37B6 /* SavedMessagesHeader.swift */,
+				B0DB16B22D33E64A008C37B6 /* BackButtonView.swift */,
 				B01DA5262D31C5C80014A523 /* EmptyStateView.swift */,
 				8FFEAF722CA6EF3C00278300 /* SavedMessagesContextMenu.swift */,
 			);
@@ -702,6 +711,7 @@
 				9629F6C82C4FBEA1006B270F /* Constants.swift in Sources */,
 				8FAA81D62CE0B29000D1D68D /* ChatViewModel+ChatMessage.swift in Sources */,
 				B0FC87C22CE3E00A00380CB6 /* NetworkMonitor.swift in Sources */,
+				B0DB16B72D33E698008C37B6 /* SearchButton.swift in Sources */,
 				B074E30A2D14C11B00970AE5 /* HealthKitSyncManager.swift in Sources */,
 				B02B2FE22CD0126C0094100A /* SearchNavigationView.swift in Sources */,
 				964223ED2C931D130016482E /* Converters.swift in Sources */,
@@ -726,11 +736,13 @@
 				8FBA86722C0B9BD2009A1D0B /* ChatView.swift in Sources */,
 				8FBA865D2C0B5C39009A1D0B /* Item.swift in Sources */,
 				96576D7D2C32FE5C00073A41 /* Font.swift in Sources */,
+				B0DB16B32D33E64C008C37B6 /* BackButtonView.swift in Sources */,
 				B09CBE8D2D0C99FE00D3C9AB /* KeyboardToolbarTextField.swift in Sources */,
 				B05357072D29448B0049E001 /* CheckboxToggleStyle.swift in Sources */,
 				8FBA86902C20331F009A1D0B /* HealthKitManager+BodyMeasurements.swift in Sources */,
 				8FAA81D42CE0AA6B00D1D68D /* UserViewModel+AppleHealth.swift in Sources */,
 				B01DA5272D31C5C90014A523 /* EmptyStateView.swift in Sources */,
+				B0DB16B52D33E672008C37B6 /* SavedMessagesHeader.swift in Sources */,
 				8FFEAF732CA6EF5900278300 /* SavedMessagesContextMenu.swift in Sources */,
 				8F2E10E12C6AB96B009DDB9C /* HighlightedText.swift in Sources */,
 				B05356FF2D2943C00049E001 /* PickerType.swift in Sources */,

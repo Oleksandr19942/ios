@@ -24,6 +24,7 @@ struct SavedMessagesView: View {
     @State private var selectedResultIndex: Int?
     @FocusState private var searchFieldIsFocused: Bool
     @State private var showScrollButton = false
+    @State private var initialMinY: CGFloat = 0
     
     var body: some View {
         NavigationStack {
@@ -31,15 +32,7 @@ struct SavedMessagesView: View {
                 VStack {
                     HStack {
                         if !isSearchActive {
-                            Button(action: { dismiss() }) {
-                                HStack {
-                                    Image(systemName: "chevron.left")
-                                        .foregroundColor(Color(hex: "#2B99D2"))
-                                    Text("Back")
-                                        .foregroundColor(Color(hex: "#2B99D2"))
-                                }
-                            }
-                            .padding(.leading)
+                            BackButtonView(dismiss: { dismiss() })
                         }
                         Spacer()
                         if isSearchActive {
@@ -48,27 +41,12 @@ struct SavedMessagesView: View {
                         }
                         Spacer()
                         if !isSearchActive {
-                            Button(action: {
-                                isSearchActive = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                    searchFieldIsFocused = true
-                                }
-                            }) {
-                                Image(.search)
-                            }
-                            .padding(.trailing)
+                            SearchButton(isSearchActive: $isSearchActive, searchFieldIsFocused: $searchFieldIsFocused)
                         }
                     }
                     .padding(.top, 8)
                     .overlay(
-                        Group {
-                            if !isSearchActive {
-                                Text("Saved Messages")
-                                    .font(.headline)
-                                    .foregroundColor(.black)
-                                    .allowsHitTesting(false)
-                            }
-                        },
+                        SavedMessagesHeader(isSearchActive: isSearchActive),
                         alignment: .center
                     )
                 }
@@ -162,7 +140,15 @@ struct SavedMessagesView: View {
                                 GeometryReader { geometry -> Color in
                                     DispatchQueue.main.async {
                                         let offset = geometry.frame(in: .global).minY
-                                        showScrollButton = offset > 50
+                                        print("minY: \(offset)")
+                                        if initialMinY == 0 {
+                                            initialMinY = offset
+                                        }
+                                        if offset > initialMinY {
+                                            showScrollButton = true
+                                        } else {
+                                            showScrollButton = false
+                                        }
                                     }
                                     return Color.clear
                                 }
@@ -199,27 +185,27 @@ struct SavedMessagesView: View {
                                 selectedResultIndex = nil
                             }
                         }
-//                        .overlay(
-//                            Group {
-//                                if !isSearchActive {
-//                                    Button(action: {
-//                                        withAnimation {
-//                                            scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
-//                                        }
-//                                    }) {
-//                                        Image(.scrollBotton)
-//                                            .frame(width: 44, height: 44)
-//                                            .background(Color.white.opacity(0.8))
-//                                            .clipShape(Circle())
-//                                            .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
-//                                    }
-//                                    .padding(.bottom, 40)
-//                                    .padding(.trailing, 20)
-//                                    .opacity(showScrollButton ? 1 : 0)
-//                                }
-//                            },
-//                            alignment: .bottomTrailing
-//                        )
+                        .overlay(
+                            Group {
+                                if !isSearchActive {
+                                    Button(action: {
+                                        withAnimation {
+                                            scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
+                                        }
+                                    }) {
+                                        Image(.scrollBotton)
+                                            .frame(width: 44, height: 44)
+                                            .background(Color.white.opacity(0.8))
+                                            .clipShape(Circle())
+                                            .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
+                                    }
+                                    .padding(.bottom, 40)
+                                    .padding(.trailing, 20)
+                                    .opacity(showScrollButton ? 1 : 0)
+                                }
+                            },
+                            alignment: .bottomTrailing
+                        )
                     }
                 }
                 VStack(spacing: 0) {

@@ -57,7 +57,7 @@ struct ChatView: View {
                                               showMenu: $showMenu,
                                               focuseField: $focuseField,
                                               focuseFieldKeabord: _focuseField1,
-                                              title: "Doctor AI")
+                                              title: "2ND Opinion")
                             Spacer()
                         }
                         ChatInterface(isSearchActive: isSearchActive)

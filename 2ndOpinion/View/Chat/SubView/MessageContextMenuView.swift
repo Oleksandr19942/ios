@@ -71,7 +71,7 @@ struct MessageContextMenuView: View {
                 }
             }
             
-            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from Dr.AI"), message: Text(message.content ?? ""))
+            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from 2ND Opinion"), message: Text(message.content ?? ""))
         }
     }
 }

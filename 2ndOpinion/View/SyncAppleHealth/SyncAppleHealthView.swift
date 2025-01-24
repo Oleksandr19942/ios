@@ -35,7 +35,7 @@ struct SyncAppleHealthView: View {
                 
                 Spacer().frame(height: 24)
                 
-                Text("Access to Apple Health would\nimprove the recommendations and\ndiagnosis provided by Dr. AI.")
+                Text("Access to Apple Health would\nimprove the recommendations and\ndiagnosis provided by 2ND Opinion.")
                     .font(.body)
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity, alignment: .leading)

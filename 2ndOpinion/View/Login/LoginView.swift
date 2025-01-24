@@ -33,11 +33,10 @@ struct LoginView: View {
                 .scaleEffect(0.8)
                 .scaledToFit()
             
-            Text("Your Personal\n Virtual Doctor AI")
-                .font(.system(size: 38))
+            Text("Your Personal\n Virtual 2ND Opinion")
+                .font(.system(size: 35))
                 .bold()
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, alignment: .center)
             
             Spacer().frame(height: 100)

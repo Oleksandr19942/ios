@@ -248,7 +248,13 @@ struct UserProfile: View {
                     actions: ["Confirm"],
                     onValueChanged: { action in
                         if action == "Confirm" {
-                            print("Profile deleted")
+                            Task {
+                                await userViewModel.deleteUser()
+                                if userViewModel.navigateToLoginView {
+//                                    chatViewModel.clearChatData()
+                                    openLogIn = true
+                                }
+                            }
                         }
                     }
                 )

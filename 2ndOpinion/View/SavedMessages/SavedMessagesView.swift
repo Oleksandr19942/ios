@@ -195,9 +195,6 @@ struct SavedMessagesView: View {
                                     }) {
                                         Image(.scrollBotton)
                                             .frame(width: 44, height: 44)
-                                            .background(Color.white.opacity(0.8))
-                                            .clipShape(Circle())
-                                            .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
                                     }
                                     .padding(.bottom, 40)
                                     .padding(.trailing, 20)

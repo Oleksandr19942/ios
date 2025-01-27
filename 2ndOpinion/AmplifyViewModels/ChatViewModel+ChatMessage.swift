@@ -248,7 +248,7 @@ extension ChatViewModel {
     
     //TODO: replace chatID for proper id once you want to add a saved message
     func addSavedMessage(message: ChatMessage) async {
-        isLoading = true
+        addSavedMessageIsLoading = true
         errorMessage = nil
         
         do {
@@ -271,7 +271,7 @@ extension ChatViewModel {
             self.errorMessage = "Unexpected error occurred."
         }
         
-        isLoading = false
+        addSavedMessageIsLoading = false
     }
     
     func removeSavedMessage(message: ChatMessage) async {
@@ -301,6 +301,7 @@ extension ChatViewModel {
     func updateMessage(message: ChatMessage) async {
         isLoading = true
         errorMessage = nil
+        //Owner nil
         
         do {
             let result = try await Amplify.API.mutate(request: .update(message))

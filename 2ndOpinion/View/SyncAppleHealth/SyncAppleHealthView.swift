@@ -12,6 +12,8 @@ struct SyncAppleHealthView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var navigateToChat = false
+    @State private var showHealthKitAlert = false
+    @State private var hasShownPrompt = false
     var isFromProfile: Bool = false
     
     var body: some View {
@@ -74,6 +76,20 @@ struct SyncAppleHealthView: View {
                 AccountProfileView(user: user)
             }
         }
+        .alert(isPresented: $showHealthKitAlert) {
+             Alert(
+                 title: Text("Health Data Access"),
+                 message: Text("To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings."),
+                 primaryButton: .default(Text("Go to Settings")) {
+                     if let url = URL(string: UIApplication.openSettingsURLString) {
+                         UIApplication.shared.open(url)
+                     }
+                 },
+                 secondaryButton: .cancel() {
+                     self.hasShownPrompt = true
+                 }
+             )
+         }
         .padding()
     }
     

@@ -6,12 +6,10 @@
 //
 
 import SwiftUI
-import SwiftData
 import Amplify
 import AWSPluginsCore
 
 struct LoginView: View {
-    @Environment(\.modelContext) private var viewContext
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var isHealthDataAuthorized = false
@@ -153,9 +151,7 @@ struct LoginView: View {
         case .google:
             AuthManager().signInWith(.google) { user in
                 if let user = user {
-//                    viewContext.insert(user)
                     Task {
-//                        await userViewModel.createUser(user: user)
                         await userViewModel.profile()
                         navigateToAccountInformation = true
                     }
@@ -169,9 +165,7 @@ struct LoginView: View {
         case .apple:
             AuthManager().signInWith(.apple) { user in
                 if let user = user {
-//
                     Task {
-//                        await userViewModel.createUser(user: user)
                         await userViewModel.profile()
                         navigateToAccountInformation = true
                     }

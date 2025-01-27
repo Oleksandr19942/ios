@@ -44,6 +44,7 @@ extension UserViewModel {
     func updateAppleHealth(_ appleHealth: AppleHealth) async {
         isLoading = true
         errorMessage = nil
+        //Owner nil
         
         do {
             let result = try await Amplify.API.mutate(request: .update(appleHealth))

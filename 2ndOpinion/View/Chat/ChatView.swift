@@ -30,6 +30,10 @@ struct ChatView: View {
     @State private var focuseField = false
     @State private var selectedResultIndex: Int?
     @State private var isAnimating: Bool = false
+    @State private var scrollOffsetBottom: CGFloat = 0
+    @State private var isUserScrollingUp: Bool = false
+    @State private var initialOffset: CGFloat = 0
+    @State private var showScrollButton = false
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
     
@@ -213,6 +217,21 @@ struct ChatView: View {
                             }
                         }
                         .padding(.horizontal, 16)
+                        .background(
+                            GeometryReader { geometry in
+                                Color.clear
+                                    .onChange(of: geometry.frame(in: .global).maxY) { maxY in
+                                        let contentHeight = geometry.size.height
+                                        let screenHeight = UIScreen.main.bounds.height
+                                        
+                                        if maxY <= screenHeight {
+                                            showScrollButton = false
+                                        } else {
+                                            showScrollButton = true
+                                        }
+                                    }
+                            }
+                        )
                         if chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages  {
                             HStack {
                                 ProgressView()
@@ -227,6 +246,13 @@ struct ChatView: View {
                     .defaultScrollAnchor(.bottom)
                     .onTapGesture {
                         self.hideKeyboard()
+                    }
+                    .onChange(of: isUserScrollingUp) { isScrollingUp in
+                        if isScrollingUp {
+                            showScrollButton = true
+                        } else if scrollOffsetBottom >= initialOffset {
+                            showScrollButton = false
+                        }
                     }
                     .onChange(of: chatViewModel.isLoadingMessages) {
                         scrollToIndicator(scrollViewProxy)
@@ -261,6 +287,25 @@ struct ChatView: View {
                     .onChange(of: scrollOffset) { newValue in
                         handleScroll(newOffset: newValue)
                     }
+                    .overlay(
+                        Group {
+                            if !isSearchActive {
+                                Button(action: {
+                                    withAnimation {
+                                        scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
+                                    }
+                                    showScrollButton = false
+                                }) {
+                                    Image(.scrollBotton)
+                                        .frame(width: 44, height: 44)
+                                }
+                                .padding(.bottom, 40)
+                                .padding(.trailing, 20)
+                                .opacity(showScrollButton ? 1 : 0)
+                            }
+                        },
+                        alignment: .bottomTrailing
+                    )
                 }
                 VStack(spacing: 0) {
                     SearchResultsFooter(

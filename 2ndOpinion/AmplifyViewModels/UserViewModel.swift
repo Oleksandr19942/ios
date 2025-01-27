@@ -164,8 +164,11 @@ class UserViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
+        var tempUser = user
+        tempUser.owner = nil
+        
         do {
-            let result = try await Amplify.API.mutate(request: .update(user))
+            let result = try await Amplify.API.mutate(request: .update(tempUser))
             switch result {
             case .success(let updatedUser):
                 print("Successfully updated user: \(updatedUser)")

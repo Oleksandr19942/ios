@@ -301,7 +301,7 @@ extension ChatViewModel {
     func updateMessage(message: ChatMessage) async {
         isLoading = true
         errorMessage = nil
-        //Owner nil
+        //TODO: Check owner for nil in the future
         
         do {
             let result = try await Amplify.API.mutate(request: .update(message))

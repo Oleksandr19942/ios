@@ -14,7 +14,7 @@ struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.dismiss) var dismiss
-    @Query private var users: [UserModelData]
+    @Binding var openSavedMessages: Bool
     @State private var searchResults: [ChatMessage] = []
     
     @State private var messageText: String = ""
@@ -34,7 +34,7 @@ struct SavedMessagesView: View {
                 VStack {
                     HStack {
                         if !isSearchActive {
-                            BackButtonView(dismiss: { dismiss() })
+                            BackButtonView(dismiss: { openSavedMessages = false })
                         }
                         Spacer()
                         if isSearchActive {
@@ -265,6 +265,14 @@ struct SavedMessagesView: View {
                     await chatViewModel.fetchSavedMessages()
                 }
             }
+            .gesture(
+                DragGesture()
+                    .onEnded { value in
+                        if value.translation.width > 100 {
+                            openSavedMessages = false
+                        }
+                    }
+            )
             
             if !searchText.isEmpty && !searchResults.isEmpty {
                 SearchNavigationView(
@@ -320,5 +328,5 @@ struct SavedMessagesView: View {
 }
 
 #Preview {
-    SavedMessagesView()
+    SavedMessagesView(openSavedMessages: .constant(true))
 }

@@ -14,6 +14,7 @@ struct UserProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
+    @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -264,7 +265,7 @@ struct UserProfile: View {
                 DragGesture()
                     .onEnded { value in
                         if value.translation.width > 100 {
-                            presentationMode.wrappedValue.dismiss()
+                            openUserProfile = false 
                         }
                     }
             )
@@ -291,7 +292,7 @@ struct UserProfile: View {
             }
             .navigationBarItems(leading: HStack {
                 Button(action: {
-                    presentationMode.wrappedValue.dismiss()
+                    openUserProfile = false 
                 }) {
                     HStack {
                         Image(systemName: "chevron.left")

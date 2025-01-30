@@ -74,7 +74,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
         .background(background)
         .ignoresSafeArea()
         .onChange(of: showMenu, initial: true) { oldValue, newValue in
-            withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
+            withAnimation(.easeInOut(duration: 0.3)) {
                 if newValue {
                     showSideBar()
                 } else {

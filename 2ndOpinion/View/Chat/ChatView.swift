@@ -38,86 +38,97 @@ struct ChatView: View {
     @FocusState private var focuseField1: Bool
     
     var body: some View {
-        AnimatedSideBar(
-            rotatesWhenExpands: false,
-            disableInteraction: true,
-            sideMenuWidth: 320,
-            cornerRadius: 0,
-            onSwipeLeft: {
-                focuseField1 = false
-            },
-            showMenu: $showMenu
-        ) { safeArea in
-            NavigationStack {
-                ZStack {
-                    VStack {
-                        if isSearchActive {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                                .focused($searchFieldIsFocused)
-                            Spacer()
-                        } else {
-                            NavigationBarView(isSearching: $isSearchActive,
-                                              searchText: $searchText,
-                                              showMenu: $showMenu,
-                                              focuseField: $focuseField,
-                                              focuseFieldKeabord: _focuseField1,
-                                              title: "2ND Opinion")
-                            Spacer()
-                        }
-                        ChatInterface(isSearchActive: isSearchActive)
-                            .onAppear {
-                                Task {
-                                    await userViewModel.fetchAssociatedAccounts()
-                                    if let user = userViewModel.user {
-                                        await chatViewModel.getChatByUserID(user.id)
-                                        if let chat = chatViewModel.chat {
-                                            print("Chat loaded successfully: \(chat.id)")
-                                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                                            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+        ZStack {
+            AnimatedSideBar(
+                rotatesWhenExpands: false,
+                disableInteraction: true,
+                sideMenuWidth: 320,
+                cornerRadius: 0,
+                onSwipeLeft: {
+                    focuseField1 = false
+                },
+                showMenu: $showMenu
+            ) { safeArea in
+                NavigationStack {
+                    ZStack {
+                        VStack {
+                            if isSearchActive {
+                                SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                                    .focused($searchFieldIsFocused)
+                                Spacer()
+                            } else {
+                                NavigationBarView(isSearching: $isSearchActive,
+                                                  searchText: $searchText,
+                                                  showMenu: $showMenu,
+                                                  focuseField: $focuseField,
+                                                  focuseFieldKeabord: _focuseField1,
+                                                  title: "2ND Opinion")
+                                Spacer()
+                            }
+                            ChatInterface(isSearchActive: isSearchActive)
+                                .onAppear {
+                                    Task {
+                                        await userViewModel.fetchAssociatedAccounts()
+                                        if let user = userViewModel.user {
+                                            await chatViewModel.getChatByUserID(user.id)
+                                            if let chat = chatViewModel.chat {
+                                                print("Chat loaded successfully: \(chat.id)")
+                                                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                                                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+                                            } else {
+                                                print("Failed to load chat for user: \(user.id)")
+                                            }
                                         } else {
-                                            print("Failed to load chat for user: \(user.id)")
+                                            print("User data is not available")
                                         }
-                                    } else {
-                                        print("User data is not available")
                                     }
                                 }
+                        }
+                        .onChange(of: isSearchActive) { newValue in
+                            if newValue {
+                                searchFieldIsFocused = true
+                            } else {
+                                searchFieldIsFocused = false
                             }
-                    }
-                    .onChange(of: isSearchActive) { newValue in
-                        if newValue {
-                            searchFieldIsFocused = true
-                        } else {
-                            searchFieldIsFocused = false
                         }
                     }
                 }
             }
+            menuView: { safeArea in
+                if let user = self.userViewModel.user {
+                    SideBarProfile(user: user, closeMenu: { navigationTo in
+                        showMenu = false
+                        switch navigationTo {
+                        case .profile:
+                            openUserProfile = true
+                        case .savedMessages:
+                            openSavedMessages = true
+                        }
+                    })
+                }
+            }
+            background: {
+                Rectangle()
+                    .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
+            }
             
-        }
-        menuView: { safeArea in
-            if let user = self.userViewModel.user {
-                SideBarProfile(user: user, closeMenu: { navigationTo in
-                    showMenu = false
-                    switch navigationTo {
-                    case .profile:
-                        openUserProfile = true
-                    case .savedMessages:
-                        openSavedMessages = true
-                    }
-                })
+            if openUserProfile {
+                if let user = userViewModel.user {
+                    UserProfile(openUserProfile: $openUserProfile, user: user)
+                        .transition(.move(edge: .trailing))
+                        .zIndex(1)
+                }
+                
             }
-        } background: {
-            Rectangle()
-                .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
-        }
-        .fullScreenCover(isPresented: $openUserProfile) {
-            if let user = userViewModel.user {
-                UserProfile(user: user)
+            
+            if openSavedMessages {
+                SavedMessagesView(openSavedMessages: $openSavedMessages)
+                    .transition(.move(edge: .trailing))
+                    .zIndex(1)
             }
         }
-        .fullScreenCover(isPresented: $openSavedMessages) {
-            SavedMessagesView()
-        }
+        .animation(.easeInOut, value: openUserProfile)
+        .animation(.easeInOut, value: openSavedMessages)
     }
     
     @ViewBuilder

@@ -15,6 +15,7 @@ struct HighlightedText: View {
     var onAnimationComplete: (() -> Void)?
     
     @State private var animatedText: String = ""
+    @State private var hasCalledCompletion = false
     @Binding var isAnimating: Bool
     
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
@@ -34,6 +35,8 @@ struct HighlightedText: View {
                     isAnimating = true
                     lastAnimatedMessageID = message
                     animateText {
+                        guard !hasCalledCompletion else { return }
+                        hasCalledCompletion = true
                         isAnimating = false
                         onAnimationComplete?()
                     }

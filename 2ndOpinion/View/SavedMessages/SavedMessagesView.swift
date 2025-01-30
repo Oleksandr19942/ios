@@ -24,7 +24,9 @@ struct SavedMessagesView: View {
     @State private var selectedResultIndex: Int?
     @FocusState private var searchFieldIsFocused: Bool
     @State private var showScrollButton = false
-    @State private var initialMinY: CGFloat = 0
+    @State private var scrollOffset: CGFloat = 0
+    @State private var isUserScrollingUp: Bool = false
+    @State private var initialOffset: CGFloat = 0
     
     var body: some View {
         NavigationStack {
@@ -137,26 +139,40 @@ struct SavedMessagesView: View {
                             }
                             .padding(.horizontal, 16)
                             .background(
-                                GeometryReader { geometry -> Color in
-                                    DispatchQueue.main.async {
-                                        let offset = geometry.frame(in: .global).minY
-                                        print("minY: \(offset)")
-                                        if initialMinY == 0 {
-                                            initialMinY = offset
+                                GeometryReader { geometry in
+                                    Color.clear
+                                        .onChange(of: geometry.frame(in: .global).maxY) { maxY in
+                                            let contentHeight = geometry.size.height
+                                            let screenHeight = UIScreen.main.bounds.height
+                                            
+                                            if maxY <= screenHeight {
+                                                showScrollButton = false
+                                            } else {
+                                                showScrollButton = true
+                                            }
                                         }
-                                        if offset > initialMinY {
-                                            showScrollButton = true
-                                        } else {
-                                            showScrollButton = false
-                                        }
-                                    }
-                                    return Color.clear
                                 }
                             )
+                            if chatViewModel.addSavedMessageIsLoading {
+                                HStack {
+                                    Spacer()
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                        .padding()
+                                }
+                                .padding(.trailing, 8)
+                            }
                         }
                         .defaultScrollAnchor(.bottom)
                         .onTapGesture {
                             self.hideKeyboard()
+                        }
+                        .onChange(of: isUserScrollingUp) { isScrollingUp in
+                            if isScrollingUp {
+                                showScrollButton = true
+                            } else if scrollOffset >= initialOffset {
+                                showScrollButton = false
+                            }
                         }
                         .onChange(of: selectedResultIndex) { index in
                             guard let index = index, !searchResults.isEmpty else { return }
@@ -192,6 +208,7 @@ struct SavedMessagesView: View {
                                         withAnimation {
                                             scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
                                         }
+                                        showScrollButton = false
                                     }) {
                                         Image(.scrollBotton)
                                             .frame(width: 44, height: 44)

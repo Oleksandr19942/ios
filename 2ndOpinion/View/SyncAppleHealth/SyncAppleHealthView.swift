@@ -12,6 +12,8 @@ struct SyncAppleHealthView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var navigateToChat = false
+    @State private var showHealthKitAlert = false
+    @State private var hasShownPrompt = false
     var isFromProfile: Bool = false
     
     var body: some View {
@@ -69,23 +71,70 @@ struct SyncAppleHealthView: View {
             
             Spacer().frame(height: 24)
         }
+//        .onAppear {
+//            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+//                if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
+//                    print("✅ Full HealthKit access granted after settings update.")
+//                    proceedAfterAuthorization()
+//                } else {
+//                    print("❌ Still missing some permissions.")
+//                }
+//            }
+//        }
+
         .fullScreenCover(isPresented: $navigateToChat) {
             if let user = userViewModel.user {
                 AccountProfileView(user: user)
             }
         }
+        .alert(isPresented: $showHealthKitAlert) {
+             Alert(
+                 title: Text("Health Data Access"),
+                 message: Text("To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings."),
+                 primaryButton: .default(Text("Go to Settings")) {
+                     if let url = URL(string: UIApplication.openSettingsURLString) {
+                         UIApplication.shared.open(url)
+                     }
+                 },
+                 secondaryButton: .cancel() {
+                     self.hasShownPrompt = true
+                 }
+             )
+         }
         .padding()
     }
     
     private func authorizeAppleHealth() {
-        healthKitManager.requestAuthorization(completion: {
-            if !isFromProfile {
-                navigateToChat = true
-            } else {
-                dismiss()
+        print("🔄 Checking HealthKit authorization status...")
+        
+        if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
+            print("✅ HealthKit access already granted.")
+            proceedAfterAuthorization()
+            return
+        }
+        
+        healthKitManager.requestAuthorization { success in
+            DispatchQueue.main.async {
+                if success, self.healthKitManager.isHealthDataAuthorized(for: self.healthKitManager.allTypes) {
+                    print("✅ Authorization successful after request.")
+                    self.proceedAfterAuthorization()
+                } else {
+                    print("❌ Authorization denied or partial access granted.")
+                    self.showHealthKitAlert = true
+                }
             }
-        })
+        }
     }
+
+
+    private func proceedAfterAuthorization() {
+        if !isFromProfile {
+            navigateToChat = true
+        } else {
+            dismiss()
+        }
+    }
+
     
     private func skipAction() {
         if isFromProfile {

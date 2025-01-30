@@ -16,7 +16,7 @@ struct SecondOpinionApp: App {
     
     init() {
         AWSInitializer.shared.configureAmplfy()
-        if appleHealth.isHealthDataAuthorized() {
+        if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {
             appleHealth.fetchAllData()
         }
     }

@@ -26,6 +26,7 @@ class ChatViewModel: ObservableObject {
     @Published var isLoadingMessages = false
     @Published var isLoadingPagination = false
     @Published var isLoadingFirstMessages = false
+    @Published var addSavedMessageIsLoading = false
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
     
@@ -103,6 +104,7 @@ class ChatViewModel: ObservableObject {
     func updateChat(chat: Chat) async {
         isLoading = true
         errorMessage = nil
+        //Owner nil
         
         do {
             let result = try await Amplify.API.mutate(request: .update(chat))
@@ -190,12 +192,15 @@ class ChatViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
+        var tempMessage = message
+        tempMessage.owner = nil
+        
         let _: [String: Any] = [
             "likeStatus": message.likeStatus ?? NSNull()
         ]
         
         do {
-            let result = try await Amplify.API.query(request: .update(message))
+            let result = try await Amplify.API.query(request: .update(tempMessage))
             switch result {
             case .success(let updatedChatMessage):
                 print("Message updated successfully in the database: \(updatedChatMessage)")
@@ -281,8 +286,13 @@ class ChatViewModel: ObservableObject {
         messages.append(message)
         
         await withCheckedContinuation { continuation in
+            var hasResumed = false
+            
             onAnimationComplete = {
-                continuation.resume()
+                if !hasResumed {
+                    hasResumed = true
+                    continuation.resume()
+                }
             }
         }
     }

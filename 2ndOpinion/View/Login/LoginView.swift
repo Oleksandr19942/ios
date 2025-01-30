@@ -123,7 +123,7 @@ struct LoginView: View {
             .padding(.bottom, 24)
         }
         .fullScreenCover(isPresented: $navigateToAccountInformation, onDismiss: {
-            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
@@ -131,7 +131,7 @@ struct LoginView: View {
                 healthKitGender: healthKitManager.biologicalSex,
                 healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                 healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                 userViewModel: userViewModel
             )
         }) {

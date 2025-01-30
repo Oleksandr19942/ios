@@ -53,7 +53,11 @@ enum ActivityLevelTypes: String {
 }
 
 class HealthKitManager: ObservableObject {
-    var healthStore = HKHealthStore()
+    static let shared = HealthKitManager()
+    private let healthStore = HKHealthStore()
+
+    private init() {}
+    
     private var isHealthKitActive: Bool = true
     var alcoholConsumptionType: AlcoholConsumptionTypes = .never
     var activityLevel: ActivityLevelTypes = .sedentary
@@ -91,61 +95,27 @@ class HealthKitManager: ObservableObject {
     var medications: [(startDate: Date, medication: String)] = []
     var allergies: [(startDate: Date, allergy: String)] = []
     
-    static let shared = HealthKitManager()
-    
-    let toReads = Set([
-        HKObjectType.quantityType(forIdentifier: .stepCount)!,
-        HKCharacteristicType(.biologicalSex),
-        HKCharacteristicType(.dateOfBirth),
-        HKQuantityType(.height),
-        HKQuantityType(.bodyMass),
-
-        // MARK: Body measurements
-        HKObjectType.quantityType(forIdentifier: .height)!,
-        HKObjectType.quantityType(forIdentifier: .bodyMass)!,
-
-        // MARK: Alcohol consumption / Mobility
-        HKObjectType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
-    ])
-    
-    func requestAuthorization(completion: @escaping () -> Void) {
+    func requestAuthorization(completion: @escaping (Bool) -> Void) {
         guard HKHealthStore.isHealthDataAvailable() else {
             print("Health data is not available!")
+            completion(false)
             return
         }
 
-        let allTypes: Set<HKObjectType> = [
-            HKCharacteristicType(.biologicalSex),
-            HKCharacteristicType(.dateOfBirth),
-
-            HKQuantityType(.stepCount),
-            HKQuantityType(.bodyFatPercentage),
-            HKQuantityType(.height),
-            HKQuantityType(.bodyMass),
-            HKQuantityType(.bloodAlcoholContent),
-            HKQuantityType(.numberOfAlcoholicBeverages),
-            HKQuantityType(.bodyMassIndex),
-            HKQuantityType(.leanBodyMass),
-            HKQuantityType(.activeEnergyBurned),
-
-            //TODO: removed prompt for clinical records
-//            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
-//            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
-//            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
-        ]
-
-        healthStore.requestAuthorization(toShare: nil, read: allTypes) { success, error in
+        healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
             if let error = error {
                 print("Authorization error: \(error.localizedDescription)")
+                completion(false)
+                return
             }
-            
-            if success {
+
+            if self.isHealthDataAuthorized(for: self.allTypes) {
                 print("Authorization successful.")
                 self.fetchAllData()
-                completion()
+                completion(true)
             } else {
-                print("Authorization denied.")
-                completion()
+                print("Authorization denied or partial access granted.")
+                completion(false)
             }
         }
     }
@@ -159,11 +129,11 @@ class HealthKitManager: ObservableObject {
         readStepCountToday()
         readCalorieCountToday()
         // MARK: Body measurements
-        readHeight()
-        readBodyMass()
-        readBodyMassIndex()
-        readLeanBodyMass()
-        // MARK: Alcohol consumption / Mobility
+//        readHeight()
+//        readBodyMass()
+//        readBodyMassIndex()
+//        readLeanBodyMass()
+//        // MARK: Alcohol consumption / Mobility
         readBloodAlcoholContent()
         readNumberOfAlcoholicBeverages()
         
@@ -173,40 +143,62 @@ class HealthKitManager: ObservableObject {
         print("****************************************")
     }
     
-    func isHealthDataAuthorized() -> Bool {
-        guard isHealthKitActive else {
-                 print("HealthKit is inactive")
-                 return false
-             }
+    let allTypesForSharing: Set<HKSampleType> = [
+        HKQuantityType.quantityType(forIdentifier: .stepCount)!,
+        HKQuantityType.quantityType(forIdentifier: .height)!,
+        HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
+        HKQuantityType.quantityType(forIdentifier: .bloodAlcoholContent)!,
+        HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
+        HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
+    ]
+    
+    let allTypes: Set<HKObjectType> = [
+        HKCharacteristicType(.biologicalSex),
+        HKCharacteristicType(.dateOfBirth),
+        
+        HKQuantityType(.stepCount),
+        HKQuantityType(.height),
+        HKQuantityType(.bodyMass),
+        HKQuantityType(.bloodAlcoholContent),
+        HKQuantityType(.numberOfAlcoholicBeverages),
+        HKQuantityType(.activeEnergyBurned),
+    ]
+
+    
+    func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
+            print("❌ Health data is not available.")
             return false
         }
-        
-        for type in toReads {
+
+        var hasAtLeastOneAuthorized = false
+        var deniedPermissions: [String] = []
+
+        for type in types {
             let status = healthStore.authorizationStatus(for: type)
-            
+
             switch status {
             case .notDetermined:
-                print("notDetermined (0)")
+                print("\(type) - ❔ notDetermined")
+                deniedPermissions.append("\(type)")
             case .sharingDenied:
-                print("sharingDenied (1)")
+                print("\(type) - ❌ sharingDenied")
+                deniedPermissions.append("\(type)")
             case .sharingAuthorized:
-                print("sharingAuthorized (2)")
-            default:
-                break
-            }
-            
-            if status == .notDetermined {
+                print("\(type) - ✅ sharingAuthorized")
+                hasAtLeastOneAuthorized = true 
+            @unknown default:
                 return false
             }
         }
-        
-        return true
+
+        if !deniedPermissions.isEmpty {
+            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
+        }
+
+        return hasAtLeastOneAuthorized
     }
-    
-    func setHealthKitInactive() {
-        isHealthKitActive = false
-    }
+
     
     private func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
         switch biologicalSex {
@@ -224,18 +216,6 @@ class HealthKitManager: ObservableObject {
     }
     
     func readUserData() {
-        let allTypes = Set([
-            HKCharacteristicType(.biologicalSex),
-            HKCharacteristicType(.dateOfBirth),
-            HKQuantityType(.bodyFatPercentage),
-            HKQuantityType(.height),
-            HKQuantityType(.bodyMass), // Weight
-            // MARK: Medical ID
-//            HKObjectType.clinicalType(forIdentifier: .conditionRecord)!,
-//            HKObjectType.clinicalType(forIdentifier: .medicationRecord)!,
-//            HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
-        ])
-
         healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
             if success {
                 debugPrint("HealthKit authorized succeed.")

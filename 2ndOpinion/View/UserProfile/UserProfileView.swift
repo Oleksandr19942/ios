@@ -61,11 +61,11 @@ struct UserProfile: View {
                 
                 UserDetailRowView(
                     label: "Apple Health",
-                    value: (healthKitManager.isHealthDataAuthorized() ) ? "Connected" : "Not Connected",
-                    valueColor: (healthKitManager.isHealthDataAuthorized() ) ? .green : .red,
-                    isNavigatable: !(healthKitManager.isHealthDataAuthorized()),
+                    value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected" : "Not Connected",
+                    valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
+                    isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
                     onRowTap: {
-                        if !(healthKitManager.isHealthDataAuthorized() ) {
+                        if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
                             navigateToAppleHealthSync = true
                         }
                     }
@@ -92,7 +92,7 @@ struct UserProfile: View {
                             ),
                             user: user,
                             healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         )
                     }
                     
@@ -123,7 +123,7 @@ struct UserProfile: View {
                             ),
                             user: user,
                             healthKitHeight: Double(healthKitManager.height),
-                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         )
                     }
                     
@@ -138,7 +138,7 @@ struct UserProfile: View {
                             ),
                             user: user,
                             healthKitWeight: Double(healthKitManager.weight),
-                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized()
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         )
                     }
                     
@@ -277,7 +277,7 @@ struct UserProfile: View {
                 if let user = userViewModel.user {
                     phoneNumber = user.phone ?? ""
                 }
-                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                 HealthKitSyncManager.shared.updateAllFromHealthKit(
                     healthKitWeight: Double(healthKitManager.weight),
                     healthKitHeight: Double(healthKitManager.height),
@@ -285,7 +285,7 @@ struct UserProfile: View {
                     healthKitGender: healthKitManager.biologicalSex,
                     healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                     healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                     userViewModel: userViewModel
                 )
             }
@@ -306,7 +306,8 @@ struct UserProfile: View {
             LoginView()
         }
         .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
-            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+            healthKitManager.fetchAllData()
+            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
             HealthKitSyncManager.shared.updateAllFromHealthKit(
                 healthKitWeight: Double(healthKitManager.weight),
                 healthKitHeight: Double(healthKitManager.height),
@@ -314,7 +315,7 @@ struct UserProfile: View {
                 healthKitGender: healthKitManager.biologicalSex,
                 healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                 healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                 userViewModel: userViewModel
             )
         })

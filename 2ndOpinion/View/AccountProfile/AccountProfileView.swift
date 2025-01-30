@@ -94,7 +94,7 @@ struct AccountProfileView: View {
                 }
                 .scrollDisabled(!isBirthdayPickerVisible)
                 .onAppear {
-                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized()
+                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                     showAlert = true
                     HealthKitSyncManager.shared.updateAllFromHealthKit(
                         healthKitWeight: Double(healthKitManager.weight),
@@ -103,7 +103,7 @@ struct AccountProfileView: View {
                         healthKitGender: healthKitManager.biologicalSex,
                         healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                         healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(),
+                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                         userViewModel: userViewModel
                     )
                 }

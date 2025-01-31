@@ -322,6 +322,7 @@ class ChatViewModel: ObservableObject {
     
     func clearChatData() {
         chat = nil
+        savedMessagesChat = nil
         allChats.removeAll()
         messages.removeAll()
         bookmarkedMessages.removeAll()

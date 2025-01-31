@@ -251,8 +251,9 @@ struct UserProfile: View {
                         if action == "Confirm" {
                             Task {
                                 await userViewModel.deleteUser()
+                                chatViewModel.clearChatData()
+                                UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
                                 if userViewModel.navigateToLoginView {
-//                                    chatViewModel.clearChatData()
                                     openLogIn = true
                                 }
                             }

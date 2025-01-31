@@ -76,6 +76,14 @@ struct SavedMessagesView: View {
                     Spacer()
                 } else if chatViewModel.bookmarkedMessages.isEmpty {
                     EmptyStateView()
+                        .gesture(
+                            DragGesture()
+                                .onEnded { value in
+                                    if value.translation.width > 100 {
+                                        openSavedMessages = false
+                                    }
+                                }
+                        )
                 } else {
                     ScrollViewReader { scrollViewProxy in
                         ScrollView {

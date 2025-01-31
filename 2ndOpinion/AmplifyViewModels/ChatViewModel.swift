@@ -284,15 +284,18 @@ class ChatViewModel: ObservableObject {
     @MainActor
     private func addMessageWithAnimation(_ message: ChatMessage) async {
         messages.append(message)
-        
         await withCheckedContinuation { continuation in
             var hasResumed = false
-            
+
             onAnimationComplete = {
                 if !hasResumed {
                     hasResumed = true
                     continuation.resume()
                 }
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.onAnimationComplete?()
             }
         }
     }
@@ -326,6 +329,8 @@ class ChatViewModel: ObservableObject {
         allChats.removeAll()
         messages.removeAll()
         bookmarkedMessages.removeAll()
+        onAnimationComplete = nil
+        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }
     
     func createChat(for userID: String) async {

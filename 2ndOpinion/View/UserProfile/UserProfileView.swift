@@ -252,7 +252,6 @@ struct UserProfile: View {
                             Task {
                                 await userViewModel.deleteUser()
                                 chatViewModel.clearChatData()
-                                UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
                                 if userViewModel.navigateToLoginView {
                                     openLogIn = true
                                 }
@@ -353,7 +352,6 @@ struct UserProfile: View {
     
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
-            UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
             openLogIn = true
             chatViewModel.clearChatData()
         }

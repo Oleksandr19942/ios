@@ -37,7 +37,6 @@ struct ChatView: View {
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
     @State private var dragOffset: CGFloat = 0
-    @State private var dragOffsetA: CGFloat = 0
     
     var body: some View {
         ZStack {
@@ -118,12 +117,12 @@ struct ChatView: View {
                 if let user = userViewModel.user {
                     UserProfile(openUserProfile: $openUserProfile, user: user)
                         .zIndex(1)
-                        .offset(x: dragOffsetA)
+                        .offset(x: dragOffset)
                         .gesture(
                             DragGesture()
                                 .onChanged { value in
                                     if value.translation.width > 0 {
-                                        dragOffsetA = value.translation.width
+                                        dragOffset = value.translation.width
                                     }
                                 }
                                 .onEnded { value in
@@ -131,7 +130,7 @@ struct ChatView: View {
                                         openUserProfile = false
                                     }
                                     withAnimation {
-                                        dragOffsetA = 0
+                                        dragOffset = 0
                                     }
                                 }
                         )

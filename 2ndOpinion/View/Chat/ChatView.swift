@@ -36,6 +36,7 @@ struct ChatView: View {
     @State private var showScrollButton = false
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
+    @State private var dragOffset: CGFloat = 0
     
     var body: some View {
         ZStack {
@@ -115,16 +116,49 @@ struct ChatView: View {
             if openUserProfile {
                 if let user = userViewModel.user {
                     UserProfile(openUserProfile: $openUserProfile, user: user)
-                        .transition(.move(edge: .trailing))
                         .zIndex(1)
+                        .offset(x: dragOffset)
+                        .gesture(
+                            DragGesture()
+                                .onChanged { value in
+                                    if value.translation.width > 0 {
+                                        dragOffset = value.translation.width
+                                    }
+                                }
+                                .onEnded { value in
+                                    if value.translation.width > 100 {
+                                        openUserProfile = false
+                                    }
+                                    withAnimation {
+                                        dragOffset = 0
+                                    }
+                                }
+                        )
+                        .transition(.move(edge: .trailing))
                 }
-                
             }
             
             if openSavedMessages {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
-                    .transition(.move(edge: .trailing))
                     .zIndex(1)
+                    .offset(x: dragOffset)
+                    .gesture(
+                        DragGesture()
+                            .onChanged { value in
+                                if value.translation.width > 0 {
+                                    dragOffset = value.translation.width
+                                }
+                            }
+                            .onEnded { value in
+                                if value.translation.width > 100 {
+                                    openSavedMessages = false
+                                }
+                                withAnimation {
+                                    dragOffset = 0
+                                }
+                            }
+                    )
+                    .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut, value: openUserProfile)

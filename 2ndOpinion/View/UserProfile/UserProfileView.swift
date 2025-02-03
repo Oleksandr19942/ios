@@ -261,14 +261,6 @@ struct UserProfile: View {
                 )
                 .buttonStyle(BorderlessButtonStyle())
             }
-            .gesture(
-                DragGesture()
-                    .onEnded { value in
-                        if value.translation.width > 100 {
-                            openUserProfile = false 
-                        }
-                    }
-            )
             .overlay {
                 if !networkMonitor.isConnected {
                     NetworkErrorLabel()

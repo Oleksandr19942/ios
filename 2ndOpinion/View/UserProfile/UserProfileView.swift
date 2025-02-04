@@ -347,6 +347,7 @@ struct UserProfile: View {
         await AuthManager().signOut() {
             openLogIn = true
             chatViewModel.clearChatData()
+            healthKitManager.reset()
         }
     }
 }

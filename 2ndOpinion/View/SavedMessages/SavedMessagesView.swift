@@ -13,19 +13,19 @@ import UniformTypeIdentifiers
 struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
-    @Environment(\.dismiss) var dismiss
     @Binding var openSavedMessages: Bool
     
     @State private var messageText: String = ""
-    @State private var isSearching = false
     @State private var searchText = ""
+    @State private var isSearching = false
     @State private var isSearchActive = false
-    @State private var selectedResultIndex: Int?
-    @FocusState private var searchFieldIsFocused: Bool
     @State private var showScrollButton = false
-    @State private var scrollOffset: CGFloat = 0
     @State private var isUserScrollingUp: Bool = false
     @State private var initialOffset: CGFloat = 0
+    @State private var scrollOffset: CGFloat = 0
+    @State private var selectedResultIndex: Int?
+    
+    @FocusState private var searchFieldIsFocused: Bool
     
     var body: some View {
         NavigationStack {

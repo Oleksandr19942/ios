@@ -11,7 +11,7 @@ struct SearchResultsFooter: View {
     var searchText: String
     var searchResults: [ChatMessage]
     var selectedResultIndex: Int?
-    
+
     var body: some View {
         if !searchText.isEmpty {
             HStack {
@@ -21,18 +21,21 @@ struct SearchResultsFooter: View {
                     .frame(maxWidth: 20, maxHeight: 20)
                     .padding(.trailing, 8)
                     .padding(.leading, 16)
-                
+
                 if searchResults.isEmpty {
-                    Text("0 results")
+                    Text("No results found")
                         .font(.subheadline)
                         .foregroundColor(.gray)
                 } else if let selectedIndex = selectedResultIndex {
-                    let reversedIndex = searchResults.count - 1 - selectedIndex
-                    Text("\(reversedIndex + 1) of \(searchResults.count)")
+                    Text("\(selectedIndex + 1) of \(searchResults.count)")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
+                } else {
+                    Text("\(searchResults.count) results found")
                         .font(.subheadline)
                         .foregroundColor(.gray)
                 }
-                
+
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: 44)

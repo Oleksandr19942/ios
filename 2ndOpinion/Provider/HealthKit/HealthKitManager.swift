@@ -9,13 +9,15 @@ import Foundation
 import HealthKit
 
 enum AlcoholConsumptionTypes: String {
+    case none = ""
     case never = "Never"
     case occasionally = "Occasionally"
     case socially = "Socially"
     case regularly = "Regularly"
     case heavy = "Heavy"
     
-    static func getTypeByValue(_ value: Double) -> AlcoholConsumptionTypes {
+    static func getTypeByValue(_ value: Double?) -> AlcoholConsumptionTypes {
+        guard let value = value else { return .none }
         switch value {
         case 0:
             return .never
@@ -28,17 +30,19 @@ enum AlcoholConsumptionTypes: String {
         case 7...:
             return .heavy
         default:
-            return .never
+            return .none
         }
     }
 }
 
 enum ActivityLevelTypes: String {
+    case none = ""
     case sedentary = "Sedentary"
     case active = "Active"
     case veryActive = "Very active"
     
-    static func getTypeByValue(_ value: Double) -> ActivityLevelTypes {
+    static func getTypeByValue(_ value: Double?) -> ActivityLevelTypes {
+        guard let value = value else { return .none } 
         switch value {
         case 0..<5000:
             return .sedentary
@@ -47,10 +51,11 @@ enum ActivityLevelTypes: String {
         case 10000...:
             return .veryActive
         default:
-            return .sedentary
+            return .none
         }
     }
 }
+
 
 class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
@@ -166,6 +171,10 @@ class HealthKitManager: ObservableObject {
 
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
+//        guard isHealthKitActive else {
+//            print("❌ HealthKit profile has been deleted or is inactive.")
+//            return false
+//        }
         guard HKHealthStore.isHealthDataAvailable() else {
             print("❌ Health data is not available.")
             return false
@@ -521,5 +530,30 @@ class HealthKitManager: ObservableObject {
         }
         
         healthStore.execute(query)
+    }
+    
+    func reset() {
+        DispatchQueue.main.async {
+            self.isHealthKitActive = false
+            self.alcoholConsumptionType = .none
+            self.activityLevel = .none
+
+            self.stepCountSamples.removeAll()
+            self.dateOfBirth = nil
+            self.biologicalSex = ""
+            self.weight = 0
+            self.height = 0
+            self.stepCountToday = 0
+            self.stepCountYesterday = 0
+            self.caloriesBurnedToday = 0
+
+            self.heightSamples.removeAll()
+            self.bodyMassSamples.removeAll()
+            self.bodyMassIndexSamples.removeAll()
+            self.leanBodyMassSamples.removeAll()
+
+            self.bloodAlcoholContentSamples.removeAll()
+            self.numberOfAlcoholicBeveragesSamples.removeAll()
+        }
     }
 }

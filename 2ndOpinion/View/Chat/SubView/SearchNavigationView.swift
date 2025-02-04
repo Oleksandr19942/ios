@@ -12,11 +12,13 @@ struct SearchNavigationView: View {
     let searchResultsCount: Int
     let onPrevious: () -> Void
     let onNext: () -> Void
-    
+
     var body: some View {
         VStack(spacing: 8) {
             Button(action: {
-                onPrevious()
+                if searchResultsCount > 0 {
+                    onPrevious()
+                }
             }) {
                 Image(.scrollTop)
                     .frame(width: 44, height: 44)
@@ -24,9 +26,12 @@ struct SearchNavigationView: View {
                     .clipShape(Circle())
                     .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
             }
-            
+            .disabled(searchResultsCount == 0)
+
             Button(action: {
-                onNext()
+                if searchResultsCount > 0 {
+                    onNext()
+                }
             }) {
                 Image(.scrollBotton)
                     .frame(width: 44, height: 44)
@@ -34,8 +39,10 @@ struct SearchNavigationView: View {
                     .clipShape(Circle())
                     .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
             }
+            .disabled(searchResultsCount == 0)
         }
         .padding(.trailing, 16)
         .padding(.bottom, 100)
     }
 }
+

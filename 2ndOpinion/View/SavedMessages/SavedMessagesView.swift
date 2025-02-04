@@ -13,20 +13,19 @@ import UniformTypeIdentifiers
 struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
-    @Environment(\.dismiss) var dismiss
     @Binding var openSavedMessages: Bool
-    @State private var searchResults: [ChatMessage] = []
     
     @State private var messageText: String = ""
-    @State private var isSearching = false
     @State private var searchText = ""
+    @State private var isSearching = false
     @State private var isSearchActive = false
-    @State private var selectedResultIndex: Int?
-    @FocusState private var searchFieldIsFocused: Bool
     @State private var showScrollButton = false
-    @State private var scrollOffset: CGFloat = 0
     @State private var isUserScrollingUp: Bool = false
     @State private var initialOffset: CGFloat = 0
+    @State private var scrollOffset: CGFloat = 0
+    @State private var selectedResultIndex: Int?
+    
+    @FocusState private var searchFieldIsFocused: Bool
     
     var body: some View {
         NavigationStack {
@@ -59,6 +58,15 @@ struct SavedMessagesView: View {
                             Task {
                                 await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
                             }
+                        }
+                    }
+                    .onChange(of: searchText) { newValue in
+                        if let chatId = chatViewModel.chat?.id {
+                            Task {
+                                await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
+                            }
+                        } else {
+                            print("Chat ID is not available yet.")
                         }
                     }
             }
@@ -175,30 +183,13 @@ struct SavedMessagesView: View {
                             }
                         }
                         .onChange(of: selectedResultIndex) { index in
-                            guard let index = index, !searchResults.isEmpty else { return }
-                            let reversedIndex = searchResults.count - 1 - index
-                            if reversedIndex >= 0 && reversedIndex < searchResults.count {
-                                let result = searchResults[reversedIndex]
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                    withAnimation {
-                                        scrollViewProxy.scrollTo(result.id, anchor: .top)
-                                    }
+                            guard let index = index, !chatViewModel.messages.isEmpty else { return }
+                            
+                            let result = chatViewModel.messages[index]
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
                                 }
-                            }
-                        }
-                        .onChange(of: searchText) { newText in
-                            if newText.count >= 3 {
-                                searchResults = chatViewModel.bookmarkedMessagesSaved.filter { message in
-                                    if let content = message.content, !content.isEmpty {
-                                        return content.localizedCaseInsensitiveContains(newText)
-                                    } else {
-                                        return false
-                                    }
-                                }
-                                selectedResultIndex = searchResults.isEmpty ? nil : 0
-                            } else {
-                                searchResults = []
-                                selectedResultIndex = nil
                             }
                         }
                         .overlay(
@@ -225,7 +216,7 @@ struct SavedMessagesView: View {
                 VStack(spacing: 0) {
                     SearchResultsFooter(
                         searchText: searchText,
-                        searchResults: searchResults,
+                        searchResults: chatViewModel.searchResults,
                         selectedResultIndex: selectedResultIndex
                     )
                     .contentShape(Rectangle())
@@ -266,26 +257,22 @@ struct SavedMessagesView: View {
                 }
             }
             
-            if !searchText.isEmpty && !searchResults.isEmpty {
+            if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
-                    searchResultsCount: searchResults.count,
+                    searchResultsCount: chatViewModel.searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex {
-                            if currentIndex < searchResults.count - 1 {
-                                selectedResultIndex = currentIndex + 1
-                            }
+                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                            selectedResultIndex = currentIndex - 1
                         } else {
-                            selectedResultIndex = 0
+                            selectedResultIndex = chatViewModel.searchResults.count - 1
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex {
-                            if currentIndex > 0 {
-                                selectedResultIndex = currentIndex - 1
-                            }
+                        if let currentIndex = selectedResultIndex, currentIndex < chatViewModel.searchResults.count - 1 {
+                            selectedResultIndex = currentIndex + 1
                         } else {
-                            selectedResultIndex = searchResults.count - 1
+                            selectedResultIndex = 0
                         }
                     }
                 )

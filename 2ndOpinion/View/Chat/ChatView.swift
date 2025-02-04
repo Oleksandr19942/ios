@@ -16,27 +16,26 @@ struct ChatView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var messageText: String = ""
-    @State private var searchResults: [ChatMessage] = []
-    
+    @State private var searchText = ""
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var scrollOffset: CGFloat = 0
-    @State private var previousScrollOffset: CGFloat = 0
-    
-    @State private var searchText = ""
+    @State private var openChatProfileView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
-    @State private var focuseField = false
-    @State private var selectedResultIndex: Int?
-    @State private var isAnimating: Bool = false
-    @State private var scrollOffsetBottom: CGFloat = 0
-    @State private var isUserScrollingUp: Bool = false
-    @State private var initialOffset: CGFloat = 0
     @State private var showScrollButton = false
+    @State private var isAnimating: Bool = false
+    @State private var isUserScrollingUp: Bool = false
+    @State private var focuseField = false
+    @State private var scrollOffset: CGFloat = 0
+    @State private var previousScrollOffset: CGFloat = 0
+    @State private var scrollOffsetBottom: CGFloat = 0
+    @State private var initialOffset: CGFloat = 0
+    @State private var dragOffset: CGFloat = 0
+    @State private var selectedResultIndex: Int?
+
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
-    @State private var dragOffset: CGFloat = 0
     
     var body: some View {
         ZStack {
@@ -63,7 +62,12 @@ struct ChatView: View {
                                                   showMenu: $showMenu,
                                                   focuseField: $focuseField,
                                                   focuseFieldKeabord: _focuseField1,
-                                                  title: "2ND Opinion")
+                                                  title: "2ND Opinion"
+                                )
+                                .onTapGesture {
+                                    openChatProfileView = true
+                                }
+                                
                                 Spacer()
                             }
                             ChatInterface(isSearchActive: isSearchActive)
@@ -82,6 +86,15 @@ struct ChatView: View {
                                         } else {
                                             print("User data is not available")
                                         }
+                                    }
+                                }
+                                .onChange(of: searchText) { newValue in
+                                    if let chatId = chatViewModel.chat?.id {
+                                        Task {
+                                            await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
+                                        }
+                                    } else {
+                                        print("Chat ID is not available yet.")
                                     }
                                 }
                         }
@@ -113,56 +126,23 @@ struct ChatView: View {
                     .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
             }
             
-            if openUserProfile {
+            DraggableOverlay(isOpen: $openUserProfile) {
                 if let user = userViewModel.user {
                     UserProfile(openUserProfile: $openUserProfile, user: user)
-                        .zIndex(1)
-                        .offset(x: dragOffset)
-                        .gesture(
-                            DragGesture()
-                                .onChanged { value in
-                                    if value.translation.width > 0 {
-                                        dragOffset = value.translation.width
-                                    }
-                                }
-                                .onEnded { value in
-                                    if value.translation.width > 100 {
-                                        openUserProfile = false
-                                    }
-                                    withAnimation {
-                                        dragOffset = 0
-                                    }
-                                }
-                        )
-                        .transition(.move(edge: .trailing))
                 }
             }
             
-            if openSavedMessages {
+            DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
-                    .zIndex(1)
-                    .offset(x: dragOffset)
-                    .gesture(
-                        DragGesture()
-                            .onChanged { value in
-                                if value.translation.width > 0 {
-                                    dragOffset = value.translation.width
-                                }
-                            }
-                            .onEnded { value in
-                                if value.translation.width > 100 {
-                                    openSavedMessages = false
-                                }
-                                withAnimation {
-                                    dragOffset = 0
-                                }
-                            }
-                    )
-                    .transition(.move(edge: .trailing))
+            }
+            
+            DraggableOverlay(isOpen: $openChatProfileView) {
+                ChatProvileView(openChatProfileView: $openChatProfileView)
             }
         }
         .animation(.easeInOut, value: openUserProfile)
         .animation(.easeInOut, value: openSavedMessages)
+        .animation(.easeInOut, value: openChatProfileView)
     }
     
     @ViewBuilder
@@ -299,35 +279,18 @@ struct ChatView: View {
                             showScrollButton = false
                         }
                     }
+                    .onChange(of: selectedResultIndex) { index in
+                        guard let index = index, !chatViewModel.messages.isEmpty else { return }
+                        
+                        let result = chatViewModel.messages[index]
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            withAnimation {
+                                scrollViewProxy.scrollTo(result.id, anchor: .top)
+                            }
+                        }
+                    }
                     .onChange(of: chatViewModel.isLoadingMessages) {
                         scrollToIndicator(scrollViewProxy)
-                    }
-                    .onChange(of: selectedResultIndex) { index in
-                        guard let index = index, !searchResults.isEmpty else { return }
-                        let reversedIndex = searchResults.count - 1 - index
-                        if reversedIndex >= 0 && reversedIndex < searchResults.count {
-                            let result = searchResults[reversedIndex]
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                withAnimation {
-                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
-                                }
-                            }
-                        }
-                    }
-                    .onChange(of: searchText) { newText in
-                        if newText.count >= 3 {
-                            searchResults = chatViewModel.messages.filter { message in
-                                if let content = message.content, !content.isEmpty {
-                                    return content.localizedCaseInsensitiveContains(newText)
-                                } else {
-                                    return false
-                                }
-                            }
-                            selectedResultIndex = searchResults.isEmpty ? nil : 0
-                        } else {
-                            searchResults = []
-                            selectedResultIndex = nil
-                        }
                     }
                     .onChange(of: scrollOffset) { newValue in
                         handleScroll(newOffset: newValue)
@@ -355,7 +318,7 @@ struct ChatView: View {
                 VStack(spacing: 0) {
                     SearchResultsFooter(
                         searchText: searchText,
-                        searchResults: searchResults,
+                        searchResults: chatViewModel.searchResults,
                         selectedResultIndex: selectedResultIndex
                     )
                     .contentShape(Rectangle())
@@ -399,30 +362,25 @@ struct ChatView: View {
                 }
             }
             
-            if !searchText.isEmpty && !searchResults.isEmpty {
+            if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
                 SearchNavigationView(
                     selectedResultIndex: $selectedResultIndex,
-                    searchResultsCount: searchResults.count,
+                    searchResultsCount: chatViewModel.searchResults.count,
                     onPrevious: {
-                        if let currentIndex = selectedResultIndex {
-                            if currentIndex < searchResults.count - 1 {
-                                selectedResultIndex = currentIndex + 1
-                            }
+                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                            selectedResultIndex = currentIndex - 1
                         } else {
-                            selectedResultIndex = 0
+                            selectedResultIndex = chatViewModel.searchResults.count - 1
                         }
                     },
                     onNext: {
-                        if let currentIndex = selectedResultIndex {
-                            if currentIndex > 0 {
-                                selectedResultIndex = currentIndex - 1
-                            }
+                        if let currentIndex = selectedResultIndex, currentIndex < chatViewModel.searchResults.count - 1 {
+                            selectedResultIndex = currentIndex + 1
                         } else {
-                            selectedResultIndex = searchResults.count - 1
+                            selectedResultIndex = 0
                         }
                     }
                 )
-                
             }
         }
     }

@@ -22,6 +22,7 @@ class ChatViewModel: ObservableObject {
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
     @Published var bookmarkedMessages: [ChatMessage] = []
+    @Published var searchResults: [ChatMessage] = []
     @Published var isLoading = false
     @Published var isLoadingMessages = false
     @Published var isLoadingPagination = false

@@ -252,6 +252,7 @@ struct UserProfile: View {
                             Task {
                                 await userViewModel.deleteUser()
                                 chatViewModel.clearChatData()
+//                                healthKitManager.reset()
                                 if userViewModel.navigateToLoginView {
                                     openLogIn = true
                                 }
@@ -346,6 +347,7 @@ struct UserProfile: View {
         await AuthManager().signOut() {
             openLogIn = true
             chatViewModel.clearChatData()
+            healthKitManager.reset()
         }
     }
 }

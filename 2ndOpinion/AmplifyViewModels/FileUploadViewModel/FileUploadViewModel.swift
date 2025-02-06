@@ -13,7 +13,8 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadProgress: Double = 0.0
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
-
+    @Published var uploadedFileUrl: URL?
+    
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
         DispatchQueue.main.async {
             self.isUploading = true
@@ -22,16 +23,13 @@ class FileUploadViewModel: ObservableObject {
             self.uploadSuccess = false
         }
         
-        // Створення шляху для завантаження на сервер
         let filePath = "users/\(userId)/chats/\(chatId)/files/\(fileName)"
         
-        // Завантаження файлу в S3 через Amplify
         let uploadTask = Amplify.Storage.uploadFile(
             path: .fromString(filePath),
             local: fileURL
         )
         
-        // Спостереження за прогресом завантаження
         Task {
             do {
                 for await progress in await uploadTask.progress {
@@ -40,20 +38,38 @@ class FileUploadViewModel: ObservableObject {
                     }
                 }
                 
-                let result = try await uploadTask.value
-                DispatchQueue.main.async {
-                    self.uploadSuccess = true
-                    self.isUploading = false
-                    print("Upload completed: \(result)")
+                let uploadedFilePath = try await uploadTask.value
+                let url = try await Amplify.Storage.getURL(path: .fromString(uploadedFilePath))
+                
+                // Очищення URL від параметрів підпису
+                if let cleanUrl = url.deletingQueryParameters() {
+                    DispatchQueue.main.async {
+                        self.uploadSuccess = true
+                        self.isUploading = false
+                        self.uploadedFileUrl = cleanUrl
+                        print("Upload completed: \(cleanUrl.absoluteString)")
+                    }
                 }
+                
             } catch {
                 DispatchQueue.main.async {
                     self.uploadError = error
                     self.isUploading = false
+                    print("Upload failed: \(error.localizedDescription)")
                 }
             }
         }
     }
 }
+
+extension URL {
+    func deletingQueryParameters() -> URL? {
+        var components = URLComponents(url: self, resolvingAgainstBaseURL: false)
+        components?.query = nil
+        return components?.url
+    }
+}
+
+
 
 

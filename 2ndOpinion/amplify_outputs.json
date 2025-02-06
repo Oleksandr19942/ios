@@ -200,6 +200,15 @@
               "isRequired": false,
               "attributes": []
             },
+            "additionalInfo": {
+              "name": "additionalInfo",
+              "isArray": false,
+              "type": {
+                "nonModel": "UserAdditionalInfo"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
             "owner": {
               "name": "owner",
               "isArray": false,
@@ -601,7 +610,27 @@
         }
       },
       "enums": {},
-      "nonModels": {},
+      "nonModels": {
+        "UserAdditionalInfo": {
+          "name": "UserAdditionalInfo",
+          "fields": {
+            "pregnancy": {
+              "name": "pregnancy",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "pregnancyTerm": {
+              "name": "pregnancyTerm",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        }
+      },
       "queries": {
         "sendMessage": {
           "name": "sendMessage",

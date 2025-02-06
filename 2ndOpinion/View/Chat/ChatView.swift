@@ -17,11 +17,8 @@ struct ChatView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
-    @State private var showPhotoPicker = false
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var selectedDocumentURL: URL?
-    @State private var isDocumentPickerPresented = false
-    
     @State private var messageText: String = ""
     @State private var searchText = ""
     @State private var showMenu: Bool = false
@@ -35,6 +32,8 @@ struct ChatView: View {
     @State private var isUserScrollingUp: Bool = false
     @State private var focuseField = false
     @State private var showOptions = false
+    @State private var isDocumentPickerPresented = false
+    @State private var showPhotoPicker = false
     @State private var scrollOffset: CGFloat = 0
     @State private var previousScrollOffset: CGFloat = 0
     @State private var scrollOffsetBottom: CGFloat = 0
@@ -145,7 +144,7 @@ struct ChatView: View {
             }
             
             DraggableOverlay(isOpen: $openChatProfileView) {
-                ChatProvileView(openChatProfileView: $openChatProfileView)
+                ChatProfileView(openChatProfileView: $openChatProfileView)
             }
         }
         .animation(.easeInOut, value: openUserProfile)
@@ -370,17 +369,29 @@ struct ChatView: View {
                                 }
                             }
                         }
-                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf, .plainText, .image]) { result in
+                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf/*, .plainText, .image*/]) { result in
                             switch result {
                             case .success(let url):
-                                selectedDocumentURL = url
-                                if let user = userViewModel.user, let chat = chatViewModel.chat {
-                                    let userId = user.id
-                                    let chatId = chat.id
-                                    if let documentURL = selectedDocumentURL {
-                                        let fileName = documentURL.lastPathComponent
-                                        fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
+                                do {
+                                    let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
+                                    if let fileSize = fileAttributes[.size] as? NSNumber {
+                                        let fileSizeInMB = fileSize.intValue / 1024 / 1024
+                                        if fileSizeInMB > 20 {
+                                            print("The selected file is too large. Please select a file smaller than 20MB.")
+                                        } else {
+                                            selectedDocumentURL = url
+                                            if let user = userViewModel.user, let chat = chatViewModel.chat {
+                                                let userId = user.id
+                                                let chatId = chat.id
+                                                if let documentURL = selectedDocumentURL {
+                                                    let fileName = documentURL.lastPathComponent
+                                                    fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
+                                                }
+                                            }
+                                        }
                                     }
+                                } catch {
+                                    print("Error getting file attributes: \(error.localizedDescription)")
                                 }
                             case .failure(let error):
                                 print("Error selecting file: \(error.localizedDescription)")
@@ -481,16 +492,26 @@ struct ChatView: View {
         )
         
         chatViewModel.messages.append(newMessage)
+        
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { [$0.absoluteString] }
+        print("Uploaded file URLs: \(uploadedFileUrls ?? [])")
+        
         await withTaskGroup(of: Void.self) { group in
             group.addTask(priority: .background) {
                 print("Background task started")
-                await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText, userId: userId)
+                await chatViewModel.sendMessage(
+                    chatId: chatId,
+                    message: currentMessageText,
+                    userId: userId
+//                    files: uploadedFileUrls
+                )
                 print("Background task completed")
             }
         }
         print("Message sending finished")
     }
-    
+
+
     private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
         if chatViewModel.isLoadingMessages {
             withAnimation {

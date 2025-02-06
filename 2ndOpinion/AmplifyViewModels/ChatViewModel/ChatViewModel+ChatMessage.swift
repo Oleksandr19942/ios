@@ -11,29 +11,40 @@ import Amplify
 @MainActor
 extension ChatViewModel {
     
-    func sendMessage(chatId: String, message: String, userId: String) async {
+    func sendMessage(chatId: String, message: String, userId: String, files: [String]? = nil) async {
         isLoadingMessages = true
         errorMessage = nil
-        
+
         let customMutation = """
-        query SendMessage($chatId: String!, $message: String!, $userId: String!) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId) {
+        query SendMessage($chatId: String!, $message: String!, $userId: String!, $files: [String]) {
+          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files) {
             id
             chatId
             content
             isUser
             likeStatus
             isBookmarked
+            files
           }
         }
         """
+
+        var variables: [String: Any] = [
+            "chatId": chatId,
+            "message": message,
+            "userId": userId
+        ]
         
+        if let files = files {
+            variables["files"] = files
+        }
+
         let request = GraphQLRequest<SendMessageResponse>(
             document: customMutation,
-            variables: ["chatId": chatId, "message": message, "userId": userId],
+            variables: variables,
             responseType: SendMessageResponse.self
         )
-        
+
         do {
             let result = try await Amplify.API.query(request: request)
             switch result {
@@ -44,7 +55,8 @@ extension ChatViewModel {
                     id: messageData.id ?? "",
                     chatId: messageData.chatId,
                     content: messageData.content,
-                    isUser: messageData.isUser
+                    isUser: messageData.isUser,
+                    files: messageData.files ?? []
                 ))
             case .failure(let apiError):
                 print("Failed to send message: \(apiError)")
@@ -57,7 +69,6 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-        
         isLoadingMessages = false
     }
     
@@ -332,6 +343,7 @@ struct SendMessageResponse: Decodable {
         let chatId: String
         let content: String
         let isUser: Bool
+        let files: [String]?
     }
     let sendMessage: SendMessage
 }

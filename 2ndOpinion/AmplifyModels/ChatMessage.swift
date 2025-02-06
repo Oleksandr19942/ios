@@ -12,6 +12,7 @@ public struct ChatMessage: Model {
   public var owner: String?
   public var createdAt: Temporal.DateTime?
   public var updatedAt: Temporal.DateTime?
+  public var files: [String]?
   
   public init(id: String = UUID().uuidString,
       chatId: String,
@@ -19,7 +20,8 @@ public struct ChatMessage: Model {
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
-      owner: String? = nil) {
+      owner: String? = nil,
+      files: [String]? = nil) {
     self.init(id: id,
       chatId: chatId,
       content: content,
@@ -28,7 +30,8 @@ public struct ChatMessage: Model {
       isBookmarked: isBookmarked,
       owner: owner,
       createdAt: nil,
-      updatedAt: nil)
+      updatedAt: nil,
+      files: files)
   }
   internal init(id: String = UUID().uuidString,
       chatId: String,
@@ -38,7 +41,8 @@ public struct ChatMessage: Model {
       isBookmarked: Bool? = nil,
       owner: String? = nil,
       createdAt: Temporal.DateTime? = nil,
-      updatedAt: Temporal.DateTime? = nil) {
+      updatedAt: Temporal.DateTime? = nil,
+      files: [String]? = nil) {
       self.id = id
       self.chatId = chatId
       self.content = content
@@ -48,5 +52,6 @@ public struct ChatMessage: Model {
       self.owner = owner
       self.createdAt = createdAt
       self.updatedAt = updatedAt
+      self.files = files
   }
 }

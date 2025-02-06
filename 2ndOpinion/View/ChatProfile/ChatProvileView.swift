@@ -7,9 +7,17 @@
 
 import SwiftUI
 
-struct ChatProvileView: View {
+struct ChatProfileView: View {
     @Binding var openChatProfileView: Bool
     @State private var isMuted = false
+    @State private var selectedTab = 0
+    
+    let documents = [
+        ("Document 1", "pdf"),
+        ("Document 2", "pdf"),
+        ("Document 3", "pdf"),
+        ("Document 4", "pdf")
+    ]
     
     var body: some View {
         VStack {
@@ -45,22 +53,50 @@ struct ChatProvileView: View {
             .padding(.top, 8)
             .padding(.horizontal)
             
-            Text("About")
-                .font(.system(size: 28))
-                .bold()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading)
-                .padding(.vertical)
+            TabSwitcher(selectedTab: $selectedTab)
             
-            Text(Constants.aboutDoctor)
-                .font(.system(size: 16))
-                .foregroundColor(.black)
-                .multilineTextAlignment(.leading)
-                .padding()
-                .background(Color.white)
-                .cornerRadius(10)
-                .padding(.horizontal)
-            Spacer()
+            TabView(selection: $selectedTab) {
+                VStack(alignment: .leading) {
+                    Text(Constants.aboutDoctor)
+                        .font(.system(size: 16))
+                        .foregroundColor(.black)
+                        .multilineTextAlignment(.leading)
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(10)
+                        .padding(.horizontal)
+                    Spacer()
+                }
+                .tag(0)
+                
+                VStack {
+                    List(documents, id: \.0) { document in
+                        HStack {
+                            Image(systemName: "doc.text.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 20, height: 20)
+                                .foregroundColor(.blue43)
+                            
+                            Text(document.0)
+                                .font(.system(size: 16))
+                                .background(Color.white)
+                                .cornerRadius(10)
+                                .onTapGesture {
+                                    print("Tapped on document: \(document.0)")
+                                }
+                        }
+                    }
+                    .frame(maxHeight: .infinity)
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .listRowInsets(EdgeInsets())
+                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal)
+                }
+                .tag(1)
+            }
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
         }
         .background(Color(.grey242))
         .edgesIgnoringSafeArea(.bottom)

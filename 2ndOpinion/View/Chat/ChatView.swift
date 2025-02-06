@@ -6,14 +6,21 @@
 //
 
 import SwiftUI
-import SwiftData
+import PhotosUI
 import Amplify
 import UniformTypeIdentifiers
+import FileProvider
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
+    @StateObject var fileUploadViewModel = FileUploadViewModel()
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
+    
+    @State private var showPhotoPicker = false
+    @State private var selectedItems: [PhotosPickerItem] = []
+    @State private var selectedDocumentURL: URL?
+    @State private var isDocumentPickerPresented = false
     
     @State private var messageText: String = ""
     @State private var searchText = ""
@@ -27,6 +34,7 @@ struct ChatView: View {
     @State private var isAnimating: Bool = false
     @State private var isUserScrollingUp: Bool = false
     @State private var focuseField = false
+    @State private var showOptions = false
     @State private var scrollOffset: CGFloat = 0
     @State private var previousScrollOffset: CGFloat = 0
     @State private var scrollOffsetBottom: CGFloat = 0
@@ -241,7 +249,8 @@ struct ChatView: View {
                                 .id(message.id)
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.trailing, 16)
+                        .padding(.leading, 8)
                         .background(
                             GeometryReader { geometry in
                                 Color.clear
@@ -322,44 +331,95 @@ struct ChatView: View {
                         selectedResultIndex: selectedResultIndex
                     )
                     .contentShape(Rectangle())
-                    
+                
                     if !isSearchActive {
-                        HStack {
-                            TextField("Message", text: $messageText, axis: .vertical)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding(.horizontal)
-                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                                .frame(minHeight: 40)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color(.grey242), lineWidth: 1)
-                                )
-                                .lineLimit(1...10)
-                                .focused($focuseField1, equals: true)
-                                .onAppear {
-                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                        self.focuseField = true
+                        MessageInputView(
+                            messageText: $messageText,
+                            showOptions: $showOptions,
+                            isFocused: $focuseField1,
+                            isSearchActive: isSearchActive,
+                            isAnimating: isAnimating,
+                            sendMessage: { await sendMessage() }
+                        )
+                        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
+                        .onChange(of: selectedItems) { newItems in
+                            if let selectedItem = newItems.first {
+                                selectedItem.loadTransferable(type: Data.self) { result in
+                                    switch result {
+                                    case .success(let data):
+                                        print("Photo data: \(data)")
+                                        guard let photoData = data else {
+                                            print("Error: Photo data is nil")
+                                            return
+                                        }
+                                        if let user = userViewModel.user, let chat = chatViewModel.chat {
+                                            let userId = user.id
+                                            let chatId = chat.id
+                                            let tempDirectory = FileManager.default.temporaryDirectory
+                                            let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+                                            do {
+                                                try photoData.write(to: tempFileURL)
+                                                fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+                                            } catch {
+                                                print("Error saving photo data to temporary file: \(error.localizedDescription)")
+                                            }
+                                        }
+                                    case .failure(let error):
+                                        print("Error loading photo: \(error)")
                                     }
                                 }
-                                .disabled(isSearchActive)
-                            
-                            if !messageText.isEmpty {
-                                Button {
-                                    Task {
-                                        await sendMessage()
-                                    }
-                                } label: {
-                                    Image("send")
-                                }
-                                .disabled(isAnimating)
-                                .transition(.opacity)
-                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
                             }
                         }
-                        .padding(.bottom, 16)
-                        .padding(.horizontal, 20)
+                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf, .plainText, .image]) { result in
+                            switch result {
+                            case .success(let url):
+                                selectedDocumentURL = url
+                                if let user = userViewModel.user, let chat = chatViewModel.chat {
+                                    let userId = user.id
+                                    let chatId = chat.id
+                                    if let documentURL = selectedDocumentURL {
+                                        let fileName = documentURL.lastPathComponent
+                                        fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
+                                    }
+                                }
+                            case .failure(let error):
+                                print("Error selecting file: \(error.localizedDescription)")
+                            }
+                        }
                     }
                 }
+            }
+            
+            if showOptions {
+                HStack {
+                    VStack(spacing: 0) {
+                        Button {
+                            print("Документ обрано")
+                            showOptions = false
+                            isDocumentPickerPresented = true
+                        } label: {
+                            UploadOptionButtonView(icon: "ic_add_documents", title: "Upload a document")
+                        }
+                        
+                        Divider()
+                            .background(Color(.grey242))
+                        
+                        Button {
+                            print("Зображення обрано")
+                            showOptions = false
+                            showPhotoPicker = true
+                        } label: {
+                            UploadOptionButtonView(icon: "ic_add_photo", title: "Share a photo")
+                        }
+                    }
+                    .frame(width: 250)
+                    .cornerRadius(10)
+                    .zIndex(1)
+                    
+                    Spacer()
+                }
+                .padding(.leading, 16)
+                .padding(.bottom, 60)
             }
             
             if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {

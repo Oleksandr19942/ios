@@ -17,9 +17,10 @@ struct TabSwitcher: View {
         HStack {
             ForEach(0..<tabTitles.count, id: \.self) { index in
                 Text(tabTitles[index])
-                    .font(.system(size: 20))
+                    .font(.system(size: 15))
                     .bold()
-                    .padding()
+                    .padding(.horizontal)
+                    .padding(.top, 8)
                     .onTapGesture {
                         selectedTab = index
                     }

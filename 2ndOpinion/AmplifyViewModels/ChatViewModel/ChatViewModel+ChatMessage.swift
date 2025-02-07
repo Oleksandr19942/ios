@@ -10,7 +10,7 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    
+    // TODO: Update model,`message` optional (String?)
     func sendMessage(chatId: String, message: String, userId: String, files: [String]? = nil) async {
         isLoadingMessages = true
         errorMessage = nil

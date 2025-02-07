@@ -70,7 +70,7 @@ struct ChatProfileView: View {
                 .tag(0)
                 
                 VStack {
-                    List(documents, id: \.0) { document in
+                    ForEach(documents, id: \.0) { document in
                         HStack {
                             Image(systemName: "doc.text.fill")
                                 .resizable()
@@ -85,14 +85,16 @@ struct ChatProfileView: View {
                                 .onTapGesture {
                                     print("Tapped on document: \(document.0)")
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .padding(.horizontal)
                     }
                     .frame(maxHeight: .infinity)
+                    .frame(height: 40)
                     .background(Color.white)
                     .cornerRadius(10)
-                    .listRowInsets(EdgeInsets())
-                    .scrollContentBackground(.hidden)
                     .padding(.horizontal)
+                    Spacer()
                 }
                 .tag(1)
             }

@@ -13,12 +13,12 @@ import FileProvider
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
-    @StateObject var fileUploadViewModel = FileUploadViewModel()
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
     @State private var selectedItems: [PhotosPickerItem] = []
-    @State private var selectedDocumentURL: URL?
+    @State private var selectedDocumentURLs: [URL] = []
     @State private var messageText: String = ""
     @State private var searchText = ""
     @State private var showMenu: Bool = false
@@ -171,6 +171,10 @@ struct ChatView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
+                                            if let fileURL = fileUploadViewModel.uploadedFileUrl, !fileURL.absoluteString.isEmpty,
+                                                chatViewModel.messages.last?.id == message.id  {
+                                                FileRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
+                                             }
                                             HighlightedText(
                                                 message: message.content ?? "",
                                                 searchText: searchText,
@@ -335,11 +339,46 @@ struct ChatView: View {
                         MessageInputView(
                             messageText: $messageText,
                             showOptions: $showOptions,
+                            selectedFiles: $selectedDocumentURLs,
                             isFocused: $focuseField1,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessage() }
                         )
+                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf/*, .plainText, .image*/]) { result in
+                            switch result {
+                            case .success(let urls):
+                                let documentURLs = urls as? [URL] ?? [urls]
+
+                                let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
+                                    do {
+                                        let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
+                                        if let fileSize = fileAttributes[.size] as? NSNumber {
+                                            let fileSizeInMB = fileSize.intValue / 1024 / 1024
+                                            return fileSizeInMB <= 20 ? url : nil
+                                        }
+                                    } catch {
+                                        print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")
+                                    }
+                                    return nil
+                                }
+                                
+                                selectedDocumentURLs = Array(validFiles)
+                                
+                                if let user = userViewModel.user, let chat = chatViewModel.chat {
+                                    let userId = user.id
+                                    let chatId = chat.id
+                                    
+                                    for documentURL in selectedDocumentURLs {
+                                        let fileName = documentURL.lastPathComponent
+                                        fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
+                                    }
+                                }
+                                
+                            case .failure(let error):
+                                print("Error selecting file: \(error.localizedDescription)")
+                            }
+                        }
                         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
                         .onChange(of: selectedItems) { newItems in
                             if let selectedItem = newItems.first {
@@ -367,34 +406,6 @@ struct ChatView: View {
                                         print("Error loading photo: \(error)")
                                     }
                                 }
-                            }
-                        }
-                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf/*, .plainText, .image*/]) { result in
-                            switch result {
-                            case .success(let url):
-                                do {
-                                    let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
-                                    if let fileSize = fileAttributes[.size] as? NSNumber {
-                                        let fileSizeInMB = fileSize.intValue / 1024 / 1024
-                                        if fileSizeInMB > 20 {
-                                            print("The selected file is too large. Please select a file smaller than 20MB.")
-                                        } else {
-                                            selectedDocumentURL = url
-                                            if let user = userViewModel.user, let chat = chatViewModel.chat {
-                                                let userId = user.id
-                                                let chatId = chat.id
-                                                if let documentURL = selectedDocumentURL {
-                                                    let fileName = documentURL.lastPathComponent
-                                                    fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
-                                                }
-                                            }
-                                        }
-                                    }
-                                } catch {
-                                    print("Error getting file attributes: \(error.localizedDescription)")
-                                }
-                            case .failure(let error):
-                                print("Error selecting file: \(error.localizedDescription)")
                             }
                         }
                     }
@@ -502,8 +513,8 @@ struct ChatView: View {
                 await chatViewModel.sendMessage(
                     chatId: chatId,
                     message: currentMessageText,
-                    userId: userId
-//                    files: uploadedFileUrls
+                    userId: userId,
+                    files: uploadedFileUrls ?? []
                 )
                 print("Background task completed")
             }

@@ -11,6 +11,7 @@ import SwiftUI
 struct SecondOpinionApp: App {
     @StateObject private var userViewModel = UserViewModel()
     @StateObject private var chatViewModel = ChatViewModel()
+    @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
     
@@ -26,6 +27,7 @@ struct SecondOpinionApp: App {
             ContentView()
                 .environmentObject(userViewModel)
                 .environmentObject(chatViewModel)
+                .environmentObject(fileUploadViewModel)
                 .environment(networkMonitor)
         }
     }

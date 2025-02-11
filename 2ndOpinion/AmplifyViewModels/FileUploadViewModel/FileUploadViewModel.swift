@@ -13,7 +13,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadProgress: Double = 0.0
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
-    @Published var uploadedFileUrl: URL?
+    @Published var uploadedFileUrl: [URL] = []
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
         DispatchQueue.main.async {
@@ -46,7 +46,7 @@ class FileUploadViewModel: ObservableObject {
                     DispatchQueue.main.async {
                         self.uploadSuccess = true
                         self.isUploading = false
-                        self.uploadedFileUrl = cleanUrl
+                        self.uploadedFileUrl.append(cleanUrl)
                         print("Upload completed: \(cleanUrl.absoluteString)")
                     }
                 }

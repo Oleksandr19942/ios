@@ -22,9 +22,8 @@ struct SideBarProfile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             UserProfileMenuItem()
-            
+            MedicalRecordsItem()
             SavedMessagesMenuItem()
-            
             Spacer()
             
             HStack (spacing: 16) {
@@ -102,7 +101,32 @@ struct SideBarProfile: View {
             HStack (spacing: 12) {
                 Image(.icBookmark)
                 
-                Text("Saved Messages")
+                Text("My Notes")
+                    .foregroundColor(Color(hex: "#333333"))
+                
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundColor(.gray)
+            }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func MedicalRecordsItem() -> some View {
+        Button (action: {
+            closeMenu(.medicalRecords)
+        }) {
+            HStack (spacing: 12) {
+                Image(.icMdRecords)
+                
+                Text("Medical Records")
                     .foregroundColor(Color(hex: "#333333"))
                 
                 Spacer()

@@ -10,6 +10,7 @@ import SwiftUI
 struct CustomTextField: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @Binding var messageText: String
+    @Binding var showOptions: Bool
     @Binding var selectedFiles: [URL]
     var isFocused: FocusState<Bool>.Binding
     let isSearchActive: Bool
@@ -39,12 +40,19 @@ struct CustomTextField: View {
                 }
             }
             
-            TextEditor(text: $messageText)
-                .frame(maxHeight: 40)
+            TextField("Message", text: $messageText, axis: .vertical)
+                .textFieldStyle(PlainTextFieldStyle())
                 .padding(.horizontal)
-                .focused(isFocused)
-                .disabled(isSearchActive)
+                .padding(.vertical, messageText.count > 30 ? 8 : 0)
+                .frame(minHeight: 40)
                 .lineLimit(1...10)
+                .focused(isFocused, equals: true)
+//                .onAppear {
+//                    DispatchQueue.main.asyncAfter(deadline: .now()) {
+//                        self.focuseField = true
+//                    }
+//                }
+                .disabled(isSearchActive)
         }
         .background(
             RoundedRectangle(cornerRadius: 16)
@@ -66,6 +74,7 @@ struct MessageInputView: View {
     
     var body: some View {
         VStack(spacing: 8) {
+          //  alignment: .top
             HStack {
                 Button {
                     withAnimation(.spring()) {
@@ -77,6 +86,7 @@ struct MessageInputView: View {
                 
                 CustomTextField(
                     messageText: $messageText,
+                    showOptions: $showOptions,
                     selectedFiles: $selectedFiles,
                     isFocused: isFocused,
                     isSearchActive: isSearchActive

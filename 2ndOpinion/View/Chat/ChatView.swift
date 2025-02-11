@@ -25,6 +25,7 @@ struct ChatView: View {
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
     @State private var openChatProfileView = false
+    @State private var openMedicalRecordsView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var showScrollButton = false
@@ -124,6 +125,8 @@ struct ChatView: View {
                             openUserProfile = true
                         case .savedMessages:
                             openSavedMessages = true
+                        case .medicalRecords:
+                            openMedicalRecordsView = true
                         }
                     })
                 }
@@ -139,6 +142,10 @@ struct ChatView: View {
                 }
             }
             
+            DraggableOverlay(isOpen: $openMedicalRecordsView) {
+                MedicalRecordsView(openMedecalRecordsView: $openMedicalRecordsView)
+            }
+            
             DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
@@ -147,9 +154,7 @@ struct ChatView: View {
                 ChatProfileView(openChatProfileView: $openChatProfileView)
             }
         }
-        .animation(.easeInOut, value: openUserProfile)
-        .animation(.easeInOut, value: openSavedMessages)
-        .animation(.easeInOut, value: openChatProfileView)
+        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openChatProfileView)
     }
     
     @ViewBuilder
@@ -171,10 +176,11 @@ struct ChatView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            if let fileURL = fileUploadViewModel.uploadedFileUrl, !fileURL.absoluteString.isEmpty,
-                                                chatViewModel.messages.last?.id == message.id  {
-                                                FileRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
-                                             }
+                                            ForEach(fileUploadViewModel.uploadedFileUrl, id: \.self) { fileURL in
+                                                if !fileURL.absoluteString.isEmpty, chatViewModel.messages.last?.id == message.id {
+                                                    FileRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
+                                                }
+                                            }
                                             HighlightedText(
                                                 message: message.content ?? "",
                                                 searchText: searchText,
@@ -345,11 +351,14 @@ struct ChatView: View {
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessage() }
                         )
-                        .fileImporter(isPresented: $isDocumentPickerPresented, allowedContentTypes: [.pdf/*, .plainText, .image*/]) { result in
+                        .fileImporter(
+                            isPresented: $isDocumentPickerPresented,
+                            allowedContentTypes: [.pdf/*, .plainText, .image*/],
+                            allowsMultipleSelection: true
+                        ) { result in
                             switch result {
                             case .success(let urls):
-                                let documentURLs = urls as? [URL] ?? [urls]
-
+                                let documentURLs = urls
                                 let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
                                     do {
                                         let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -504,7 +513,7 @@ struct ChatView: View {
         
         chatViewModel.messages.append(newMessage)
         
-        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { [$0.absoluteString] }
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
         print("Uploaded file URLs: \(uploadedFileUrls ?? [])")
         
         await withTaskGroup(of: Void.self) { group in
@@ -514,11 +523,12 @@ struct ChatView: View {
                     chatId: chatId,
                     message: currentMessageText,
                     userId: userId,
-                    files: uploadedFileUrls ?? []
+                    files: uploadedFileUrls
                 )
                 print("Background task completed")
             }
         }
+        fileUploadViewModel.uploadedFileUrl.removeAll()
         print("Message sending finished")
     }
 

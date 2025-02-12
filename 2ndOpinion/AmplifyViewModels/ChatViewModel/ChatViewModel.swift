@@ -247,8 +247,8 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    owner: nil,
                     createdAt: Temporal.DateTime.now(),
+                    owner: nil,
                     updatedAt: Temporal.DateTime.now()
                 ),
                 ChatMessage(
@@ -258,8 +258,8 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    owner: nil,
                     createdAt: Temporal.DateTime.now(),
+                    owner: nil,
                     updatedAt: Temporal.DateTime.now()
                 ),
                 ChatMessage(
@@ -269,8 +269,8 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    owner: nil,
                     createdAt: Temporal.DateTime.now(),
+                    owner: nil,
                     updatedAt: Temporal.DateTime.now()
                 )
             ]

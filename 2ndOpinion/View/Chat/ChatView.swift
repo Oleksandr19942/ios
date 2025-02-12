@@ -495,43 +495,59 @@ struct ChatView: View {
     }
     
     private func sendMessage() async {
-        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
-            print("No message text or chat selected")
+        guard let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
+            print("No chat selected or user ID is missing")
             return
         }
+
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         messageText = ""
-        
+
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        print("Uploaded file URLs: \(uploadedFileUrls)")
+
+        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+
+        if messageToSend == nil && uploadedFileUrls.isEmpty {
+            print("No message or files to send")
+            return
+        }
+
         let currentDate = Date()
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,
-            content: currentMessageText,
+            content: messageToSend,
             isUser: true,
             updatedAt: Temporal.DateTime(currentDate)
         )
         
         chatViewModel.messages.append(newMessage)
         
-        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        print("Uploaded file URLs: \(uploadedFileUrls ?? [])")
-        
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask(priority: .background) {
-                print("Background task started")
-                await chatViewModel.sendMessage(
-                    chatId: chatId,
-                    message: currentMessageText,
-                    userId: userId,
-                    files: uploadedFileUrls
-                )
-                print("Background task completed")
-            }
+        Task {
+            await chatViewModel.sendMessage(
+                chatId: chatId,
+                message: currentMessageText,
+                userId: userId,
+                files: uploadedFileUrls
+            )
         }
+        
+//        await withTaskGroup(of: Void.self) { group in
+//            group.addTask(priority: .background) {
+//                print("Background task started")
+//                await chatViewModel.sendMessage(
+//                    chatId: chatId,
+//                    message: currentMessageText,
+//                    userId: userId,
+//                    files: uploadedFileUrls
+//                )
+//                print("Background task completed")
+//            }
+//        }
         fileUploadViewModel.uploadedFileUrl.removeAll()
         print("Message sending finished")
     }
-
 
     private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
         if chatViewModel.isLoadingMessages {

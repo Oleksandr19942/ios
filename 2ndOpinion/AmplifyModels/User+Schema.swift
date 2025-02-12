@@ -24,8 +24,9 @@ extension User {
     case medicalConditions
     case medications
     case allergies
-    case owner
     case createdAt
+    case additionalInfo
+    case owner
     case updatedAt
   }
   
@@ -43,6 +44,7 @@ extension User {
     model.syncPluralName = "Users"
     
     model.attributes(
+      .index(fields: ["owner", "createdAt"], name: "usersByOwnerAndCreatedAt"),
       .primaryKey(fields: [user.id])
     )
     
@@ -66,8 +68,9 @@ extension User {
       .field(user.medicalConditions, is: .optional, ofType: .string),
       .field(user.medications, is: .optional, ofType: .string),
       .field(user.allergies, is: .optional, ofType: .string),
+      .field(user.createdAt, is: .optional, ofType: .dateTime),
+      .field(user.additionalInfo, is: .optional, ofType: .string),
       .field(user.owner, is: .optional, ofType: .string),
-      .field(user.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(user.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }
@@ -138,11 +141,14 @@ extension ModelPath where ModelType == User {
   public var allergies: FieldPath<String>   {
       string("allergies") 
     }
-  public var owner: FieldPath<String>   {
-      string("owner") 
-    }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 
+    }
+  public var additionalInfo: FieldPath<String>   {
+      string("additionalInfo") 
+    }
+  public var owner: FieldPath<String>   {
+      string("owner") 
     }
   public var updatedAt: FieldPath<Temporal.DateTime>   {
       datetime("updatedAt") 

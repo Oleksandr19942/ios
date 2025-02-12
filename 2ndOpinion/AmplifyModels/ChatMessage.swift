@@ -9,10 +9,10 @@ public struct ChatMessage: Model {
   public var isUser: Bool?
   public var likeStatus: Int?
   public var isBookmarked: Bool?
-  public var owner: String?
   public var createdAt: Temporal.DateTime?
+  public var files: [String?]?
+  public var owner: String?
   public var updatedAt: Temporal.DateTime?
-  public var files: [String]?
   
   public init(id: String = UUID().uuidString,
       chatId: String,
@@ -20,18 +20,19 @@ public struct ChatMessage: Model {
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
-      owner: String? = nil,
-      files: [String]? = nil) {
+      createdAt: Temporal.DateTime? = nil,
+      files: [String?]? = nil,
+      owner: String? = nil) {
     self.init(id: id,
       chatId: chatId,
       content: content,
       isUser: isUser,
       likeStatus: likeStatus,
       isBookmarked: isBookmarked,
+      createdAt: createdAt,
+      files: files,
       owner: owner,
-      createdAt: nil,
-      updatedAt: nil,
-      files: files)
+      updatedAt: nil)
   }
   internal init(id: String = UUID().uuidString,
       chatId: String,
@@ -39,19 +40,19 @@ public struct ChatMessage: Model {
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
-      owner: String? = nil,
       createdAt: Temporal.DateTime? = nil,
-      updatedAt: Temporal.DateTime? = nil,
-      files: [String]? = nil) {
+      files: [String?]? = nil,
+      owner: String? = nil,
+      updatedAt: Temporal.DateTime? = nil) {
       self.id = id
       self.chatId = chatId
       self.content = content
       self.isUser = isUser
       self.likeStatus = likeStatus
       self.isBookmarked = isBookmarked
-      self.owner = owner
       self.createdAt = createdAt
-      self.updatedAt = updatedAt
       self.files = files
+      self.owner = owner
+      self.updatedAt = updatedAt
   }
 }

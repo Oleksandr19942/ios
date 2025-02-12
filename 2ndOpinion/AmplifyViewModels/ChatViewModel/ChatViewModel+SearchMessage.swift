@@ -63,3 +63,7 @@ extension ChatViewModel {
         }
     }
 }
+
+struct SearchChatMessagesResponse: Codable {
+    let searchChatMessages: [ChatMessage]?
+}

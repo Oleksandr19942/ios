@@ -10,13 +10,13 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    // TODO: Update model,`message` optional (String?)
-    func sendMessage(chatId: String, message: String, userId: String, files: [String]? = nil) async {
+
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil) async {
         isLoadingMessages = true
         errorMessage = nil
 
         let customMutation = """
-        query SendMessage($chatId: String!, $message: String!, $userId: String!, $files: [String]) {
+        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String]) {
           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files) {
             id
             chatId
@@ -31,9 +31,12 @@ extension ChatViewModel {
 
         var variables: [String: Any] = [
             "chatId": chatId,
-            "message": message,
             "userId": userId
         ]
+        
+        if let message = message {
+            variables["message"] = message
+        }
         
         if let files = files {
             variables["files"] = files

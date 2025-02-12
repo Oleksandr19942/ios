@@ -203,9 +203,7 @@
             "additionalInfo": {
               "name": "additionalInfo",
               "isArray": false,
-              "type": {
-                "nonModel": "UserAdditionalInfo"
-              },
+              "type": "String",
               "isRequired": false,
               "attributes": []
             },
@@ -610,27 +608,7 @@
         }
       },
       "enums": {},
-      "nonModels": {
-        "UserAdditionalInfo": {
-          "name": "UserAdditionalInfo",
-          "fields": {
-            "pregnancy": {
-              "name": "pregnancy",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "pregnancyTerm": {
-              "name": "pregnancyTerm",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            }
-          }
-        }
-      },
+      "nonModels": {},
       "queries": {
         "sendMessage": {
           "name": "sendMessage",
@@ -644,7 +622,7 @@
               "name": "message",
               "isArray": false,
               "type": "String",
-              "isRequired": true
+              "isRequired": false
             },
             "chatId": {
               "name": "chatId",

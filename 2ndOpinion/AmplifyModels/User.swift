@@ -2,7 +2,7 @@
 import Amplify
 import Foundation
 
-public struct User: Model, Equatable {
+public struct User: Model {
   public let id: String
   public var displayName: String?
   public var firstName: String?
@@ -22,8 +22,9 @@ public struct User: Model, Equatable {
   public var medicalConditions: String?
   public var medications: String?
   public var allergies: String?
-  public var owner: String?
   public var createdAt: Temporal.DateTime?
+  public var additionalInfo: String?
+  public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
   public init(id: String = UUID().uuidString,
@@ -45,6 +46,8 @@ public struct User: Model, Equatable {
       medicalConditions: String? = nil,
       medications: String? = nil,
       allergies: String? = nil,
+      createdAt: Temporal.DateTime? = nil,
+      additionalInfo: String? = nil,
       owner: String? = nil) {
     self.init(id: id,
       displayName: displayName,
@@ -65,8 +68,9 @@ public struct User: Model, Equatable {
       medicalConditions: medicalConditions,
       medications: medications,
       allergies: allergies,
+      createdAt: createdAt,
+      additionalInfo: additionalInfo,
       owner: owner,
-      createdAt: nil,
       updatedAt: nil)
   }
   internal init(id: String = UUID().uuidString,
@@ -88,8 +92,9 @@ public struct User: Model, Equatable {
       medicalConditions: String? = nil,
       medications: String? = nil,
       allergies: String? = nil,
-      owner: String? = nil,
       createdAt: Temporal.DateTime? = nil,
+      additionalInfo: String? = nil,
+      owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
       self.displayName = displayName
@@ -110,8 +115,9 @@ public struct User: Model, Equatable {
       self.medicalConditions = medicalConditions
       self.medications = medications
       self.allergies = allergies
-      self.owner = owner
       self.createdAt = createdAt
+      self.additionalInfo = additionalInfo
+      self.owner = owner
       self.updatedAt = updatedAt
   }
 }

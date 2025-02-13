@@ -17,48 +17,57 @@ struct MedicalRecordsView: View {
     @State private var isSearching = false
     @State private var isSearchActive = false
     
+    @State private var selectedRecord: MedicalRecord? = nil
+    @State private var isMenuVisible = false
+    
     init(openMedecalRecordsView: Binding<Bool>, records: [MedicalRecord] = MedicalRecordsView.mockRecords) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self._records = State(initialValue: records)
     }
     
     var body: some View {
-        VStack {
-            MedicalRecordsHeaderView(openMedecalRecordsView: $openMedecalRecordsView, action: {
+        ZStack {
+            VStack {
+                MedicalRecordsHeaderView(openMedecalRecordsView: $openMedecalRecordsView, action: {
+                    
+                })
                 
-            })
-            
-            SearchBarView(
-                searchText: $searchText,
-                isSearching: $isSearching,
-                isSearchActive: $isSearchActive,
-                showCancelButton: false,
-                backgroundColor: Color.grey242,
-                placeholderText: "Search test results",
-                cornerRadius: 16
-            )
-            
-            List {
-                ForEach(records
-                    .reduce(into: [String: [MedicalRecord]]()) { result, record in
-                        result[record.date, default: []].append(record)
-                    }
-                    .keys
-                    .sorted(by: >), id: \.self) { date in
-                        Section(header: DateHeaderView(dateText: date)
-                            .listRowInsets(EdgeInsets())
-                        ) {
-                            ForEach(records.filter { $0.date == date }) { record in
-                                MedicalRecordRowView(record: record)
+                SearchBarView(
+                    searchText: $searchText,
+                    isSearching: $isSearching,
+                    isSearchActive: $isSearchActive,
+                    showCancelButton: false,
+                    backgroundColor: Color.grey242,
+                    placeholderText: "Search test results",
+                    cornerRadius: 16
+                )
+                
+                List {
+                    ForEach(records
+                        .reduce(into: [String: [MedicalRecord]]()) { result, record in
+                            result[record.date, default: []].append(record)
+                        }
+                        .keys
+                        .sorted(by: >), id: \.self) { date in
+                            Section(header: DateHeaderView(dateText: date)
+                                .listRowInsets(EdgeInsets())
+                            ) {
+                                ForEach(records.filter { $0.date == date }) { record in
+                                    MedicalRecordRowView(record: record, isMenuVisible: $isMenuVisible, selectedRecord: $selectedRecord)
+                                }
                             }
                         }
-                    }
+                }
+                .listStyle(.plain)
             }
-            .listStyle(.plain)
-            Spacer()
+            .background(Color(.white))
+            .edgesIgnoringSafeArea(.bottom)
+            if isMenuVisible, let record = selectedRecord {
+                CustomMenuView(record: record, isMenuVisible: $isMenuVisible)
+                    .transition(.opacity.combined(with: .scale))
+                    .zIndex(1)
+            }
         }
-        .background(Color(.white))
-        .edgesIgnoringSafeArea(.bottom)
     }
 }
 
@@ -75,22 +84,6 @@ extension MedicalRecordsView {
 
 import SwiftUI
 
-struct DateHeaderView: View {
-    let dateText: String
-    
-    var body: some View {
-        Text(dateText)
-            .font(.system(size: 17, weight: .regular))
-            .foregroundColor(.primary)
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.grey242)
-    }
-}
-
-
-import SwiftUI
-
 struct MedicalRecord: Identifiable {
     let id = UUID()
     let icon: String
@@ -103,6 +96,8 @@ import SwiftUI
 
 struct MedicalRecordRowView: View {
     let record: MedicalRecord
+    @Binding var isMenuVisible: Bool
+    @Binding var selectedRecord: MedicalRecord?
     
     var body: some View {
         HStack {
@@ -124,12 +119,17 @@ struct MedicalRecordRowView: View {
             Spacer()
             
             Button(action: {
-                print("Options tapped for \(record.title)")
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    selectedRecord = record
+                    isMenuVisible.toggle()
+                }
             }) {
                 Image(systemName: "ellipsis")
                     .foregroundColor(.gray)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
             }
-            .frame(width: 40, height: 40)
+            .buttonStyle(PlainButtonStyle())
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
@@ -139,29 +139,60 @@ struct MedicalRecordRowView: View {
     }
 }
 
-import SwiftUI
-
-struct MedicalRecordsHeaderView: View {
-    @Binding var openMedecalRecordsView: Bool
-    var action: (() -> Void)? = nil
+struct CustomMenuView: View {
+    let record: MedicalRecord
+    @Binding var isMenuVisible: Bool
     
     var body: some View {
-        HStack {
-            BackButtonView(dismiss: { openMedecalRecordsView = false })
-            Spacer()
-            Button(action: {
-                action?()
-            }) {
-                Text("Add")
-                    .foregroundColor(Color(hex: "#2B99D2"))
-                    .padding(.trailing)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            CustomMenuButton(
+                title: "Share",
+                icon: "ic_share",
+                action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        isMenuVisible = false
+                    }
+                    print("Share tapped for \(record.title)")
+                },
+                foregroundColor: .primary
+            )
+            
+            Divider()
+            
+            CustomMenuButton(
+                title: "Edit",
+                icon: "edit_documents",
+                action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        isMenuVisible = false
+                    }
+                    print("Edit tapped for \(record.title)")
+                },
+                foregroundColor: .primary
+            )
+            
+            Divider()
+                .frame(height: 5)
+                .background(Color.grey242)
+            
+            CustomMenuButton(
+                title: "Delete",
+                icon: "ic_trash_red",
+                action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        isMenuVisible = false
+                    }
+                    print("Delete tapped for \(record.title)")
+                },
+                foregroundColor: .red
+            )
         }
-        .overlay(
-            Text("Medical Records")
-                .font(.headline)
-                .foregroundColor(.black)
-                .frame(maxWidth: .infinity, alignment: .center)
-        )
+        .frame(width: 200)
+        .padding(.vertical, 8)
+        .background(Color(.systemBackground))
+        .cornerRadius(10)
+        .shadow(radius: 5)
+        .offset(x: 0, y: 40)
     }
 }
+

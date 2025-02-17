@@ -19,10 +19,17 @@ struct DocumentsRowView: View {
                 .frame(width: 16, height: 16)
                 .foregroundColor(Color.blue43)
             
-            Text(fileURL.lastPathComponent)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(maxWidth: 120)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(fileURL.lastPathComponent)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: 120, alignment: .leading)
+                Text(fileSizeString(for: fileURL))
+                    .font(.caption)
+                    .foregroundColor(.gray)
+            }
+            
+            Spacer()
             
             if showButton {
                 Button {
@@ -35,7 +42,8 @@ struct DocumentsRowView: View {
                 }
             }
         }
-        .padding(8)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
         .background(Color.grey242)
         .cornerRadius(10)
     }
@@ -49,5 +57,19 @@ struct DocumentsRowView: View {
             return "doc.fill"
         }
     }
+    
+    private func fileSizeString(for url: URL) -> String {
+        let fileManager = FileManager.default
+        do {
+            let attributes = try fileManager.attributesOfItem(atPath: url.path)
+            if let fileSize = attributes[.size] as? Int64 {
+                return ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
+            }
+        } catch {
+            return "Unknown size"
+        }
+        return "0 KB"
+    }
 }
+
 

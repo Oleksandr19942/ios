@@ -19,6 +19,7 @@ struct ChatView: View {
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var selectedDocumentURLs: [URL] = []
+    @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
     @State private var searchText = ""
     @State private var showMenu: Bool = false
@@ -178,7 +179,19 @@ struct ChatView: View {
                                         VStack(alignment: .trailing) {
                                             ForEach(fileUploadViewModel.uploadedFileUrl, id: \.self) { fileURL in
                                                 if !fileURL.absoluteString.isEmpty, chatViewModel.messages.last?.id == message.id {
-                                                    FileRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
+                                                    DocumentsRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
+                                                }
+                                            }
+                                            if chatViewModel.messages.last?.id == message.id {
+                                                LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 10), count: 3), spacing: 10) {
+                                                    ForEach(selectedImages, id: \.self) { image in
+                                                        Image(uiImage: image)
+                                                            .resizable()
+                                                            .scaledToFill()
+                                                            .frame(width: 100, height: 100)
+                                                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
+                                                    }
                                                 }
                                             }
                                             HighlightedText(
@@ -346,6 +359,7 @@ struct ChatView: View {
                             messageText: $messageText,
                             showOptions: $showOptions,
                             selectedFiles: $selectedDocumentURLs,
+                            selectedImages: $selectedImages,
                             isFocused: $focuseField1,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
@@ -390,15 +404,19 @@ struct ChatView: View {
                         }
                         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
                         .onChange(of: selectedItems) { newItems in
-                            if let selectedItem = newItems.first {
-                                selectedItem.loadTransferable(type: Data.self) { result in
+                            selectedImages.removeAll()
+                            for item in newItems {
+                                item.loadTransferable(type: Data.self) { result in
                                     switch result {
                                     case .success(let data):
-                                        print("Photo data: \(data)")
-                                        guard let photoData = data else {
-                                            print("Error: Photo data is nil")
+                                        guard let photoData = data, let image = UIImage(data: photoData) else {
+                                            print("Error: Failed to convert data to UIImage")
                                             return
                                         }
+                                        DispatchQueue.main.async {
+                                            selectedImages.append(image)
+                                        }
+                                        
                                         if let user = userViewModel.user, let chat = chatViewModel.chat {
                                             let userId = user.id
                                             let chatId = chat.id

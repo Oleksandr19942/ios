@@ -8,44 +8,54 @@
 import SwiftUI
 
 struct DocumentsRowView: View {
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     let fileURL: URL
     let showButton: Bool
     @Binding var selectedFiles: [URL]
     
     var body: some View {
-        HStack {
-            Image(systemName: getFileIcon(for: fileURL))
-                .resizable()
-                .frame(width: 16, height: 16)
-                .foregroundColor(Color.blue43)
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(fileURL.lastPathComponent)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(maxWidth: 120, alignment: .leading)
-                Text(fileSizeString(for: fileURL))
-                    .font(.caption)
-                    .foregroundColor(.gray)
-            }
-            
-            Spacer()
-            
-            if showButton {
-                Button {
-                    withAnimation {
-                        selectedFiles.removeAll { $0 == fileURL }
+        ZStack {
+            HStack {
+                Image(systemName: getFileIcon(for: fileURL))
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundColor(Color.blue43)
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fileURL.lastPathComponent)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: 120, alignment: .leading)
+                    Text(fileSizeString(for: fileURL))
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
+                
+                Spacer()
+                
+                if showButton {
+                    Button {
+                        withAnimation {
+                            selectedFiles.removeAll { $0 == fileURL }
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(Color.grey224)
                     }
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(Color.grey224)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.grey242)
+            .cornerRadius(10)
+            
+            if fileUploadViewModel.isUploading {
+                ZStack {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 }
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.grey242)
-        .cornerRadius(10)
     }
     
     private func getFileIcon(for url: URL) -> String {

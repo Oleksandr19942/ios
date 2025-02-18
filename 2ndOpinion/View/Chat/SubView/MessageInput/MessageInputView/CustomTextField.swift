@@ -24,6 +24,7 @@ struct CustomTextField: View {
                         HStack(spacing: 12) {
                             ForEach(selectedImages, id: \.self) { image in
                                 ImageRowView(image: image, selectedImages: $selectedImages)
+                                    .environmentObject(fileUploadViewModel)
                             }
                         }
                         .padding(.horizontal, 8)

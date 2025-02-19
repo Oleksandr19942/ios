@@ -11,7 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    var user: User
+    var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
@@ -156,15 +156,15 @@ struct SideBarProfile: View {
                 ScrollView {
                     ForEach(userViewModel.associatedAccounts) { user in
                         Button(action: {
-                            Task {
-                                userViewModel.switchAccount(selectedAccount: user)
-                                if let userID = userViewModel.activeAccount?.id {
-                                    try await userViewModel.fetchUserByID(userID)
-                                    await MainActor.run {
-                                        showChatScreen = true
-                                    }
-                                }
-                            }
+//                            Task {
+//                                userViewModel.switchAccount(selectedAccount: user)
+//                                if let userID = userViewModel.activeAccount?.id {
+//                                    try await userViewModel.fetchUserByID(userID)
+//                                    await MainActor.run {
+//                                        showChatScreen = true
+//                                    }
+//                                }
+//                            }
                             chatViewModel.clearChatData()
                         }) {
                             UserProfileItem(user: user)
@@ -209,7 +209,7 @@ struct SideBarProfile: View {
     }
     
     @ViewBuilder
-    func UserProfileItem(user: User) -> some View {
+    func UserProfileItem(user: UserDataModel) -> some View {
         HStack {
             VStack(alignment: .leading) {
                 HStack(spacing: 16) {
@@ -242,6 +242,6 @@ struct SideBarProfile: View {
     }
 }
 
-#Preview {
-    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
-}
+//#Preview {
+//    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
+//}

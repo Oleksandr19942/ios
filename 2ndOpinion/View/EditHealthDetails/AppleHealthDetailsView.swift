@@ -13,7 +13,7 @@ struct AppleHealthDetailsView: View {
     @State private var value = ""
     @State private var description = ""
     
-    var user: User?
+    var user: UserDataModel?
     var type: AppleHealthType
     var onEditFinished: (String) -> Void
     

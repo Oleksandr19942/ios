@@ -39,7 +39,7 @@ struct UserProfile: View {
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
     private let converter = UnitConverter()
-    var user: User
+    var user: UserDataModel
     
     var body: some View {
         NavigationStack {

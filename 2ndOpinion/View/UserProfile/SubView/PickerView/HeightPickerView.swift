@@ -11,7 +11,7 @@ struct HeightPickerView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var height: String
     @Binding var isPickerVisible: Bool
-    var user: User
+    var user: UserDataModel
     var healthKitHeight: Double
     var isHealthDataAuthorized: Bool
     

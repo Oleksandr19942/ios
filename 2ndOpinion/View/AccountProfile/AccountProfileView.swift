@@ -23,7 +23,7 @@ struct AccountProfileView: View {
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var showAlert = true
-    var user: User
+    var user: UserDataModel
     
     var isFormIncomplete: Bool {
         user.birthday == nil ||
@@ -32,7 +32,7 @@ struct AccountProfileView: View {
         user.displayName?.isEmpty == true ||
         user.displayName?.lowercased() == "unknown"
     }
-
+    
     var body: some View {
         
         VStack {
@@ -109,16 +109,16 @@ struct AccountProfileView: View {
                 }
                 
                 if !isBirthdayPickerVisible && isFormIncomplete {
-                      VStack {
-                          Spacer()
-                              .frame(height: 160)
-                          Text("Name, gender and date of birth are required to proceed. Please complete these fields to continue.")
-                              .foregroundColor(Color(hex: "#FF3B2F"))
-                              .font(.footnote)
-                              .padding(.horizontal, 28)
-                              .padding(.top)
-                      }
-                  }
+                    VStack {
+                        Spacer()
+                            .frame(height: 160)
+                        Text("Name, gender and date of birth are required to proceed. Please complete these fields to continue.")
+                            .foregroundColor(Color(hex: "#FF3B2F"))
+                            .font(.footnote)
+                            .padding(.horizontal, 28)
+                            .padding(.top)
+                    }
+                }
             }
             
             Button(action: {

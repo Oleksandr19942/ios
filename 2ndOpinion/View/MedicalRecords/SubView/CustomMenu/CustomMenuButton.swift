@@ -27,3 +27,7 @@ struct CustomMenuButton: View {
         .padding(.leading, 8)
     }
 }
+
+#Preview {
+    CustomMenuButton(title: "Menu", icon: "star.fill", action: {}, foregroundColor: .accentColor)
+}

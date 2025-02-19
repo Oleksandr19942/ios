@@ -19,3 +19,7 @@ struct DateHeaderView: View {
             .background(Color.grey242)
     }
 }
+
+#Preview {
+    DateHeaderView(dateText: "Test")
+}

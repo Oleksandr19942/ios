@@ -188,13 +188,13 @@ class HealthKitManager: ObservableObject {
 
             switch status {
             case .notDetermined:
-                print("\(type) - ❔ notDetermined")
+//                print("\(type) - ❔ notDetermined")
                 deniedPermissions.append("\(type)")
             case .sharingDenied:
-                print("\(type) - ❌ sharingDenied")
+//                print("\(type) - ❌ sharingDenied")
                 deniedPermissions.append("\(type)")
             case .sharingAuthorized:
-                print("\(type) - ✅ sharingAuthorized")
+//                print("\(type) - ✅ sharingAuthorized")
                 hasAtLeastOneAuthorized = true 
             @unknown default:
                 return false
@@ -202,7 +202,7 @@ class HealthKitManager: ObservableObject {
         }
 
         if !deniedPermissions.isEmpty {
-            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
+//            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
         }
 
         return hasAtLeastOneAuthorized

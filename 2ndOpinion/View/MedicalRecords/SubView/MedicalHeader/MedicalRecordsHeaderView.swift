@@ -31,3 +31,7 @@ struct MedicalRecordsHeaderView: View {
         )
     }
 }
+
+#Preview {
+    MedicalRecordsHeaderView( openMedecalRecordsView: .constant(true), action: { })
+}

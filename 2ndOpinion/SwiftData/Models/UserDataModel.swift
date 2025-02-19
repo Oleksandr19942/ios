@@ -138,3 +138,33 @@ final class UserDataModel: Identifiable {
     }
 }
 
+
+extension UserDataModel {
+    func toAmplifyUser() -> User {
+        return User(
+            id: self.id,
+            displayName: self.displayName,
+            firstName: self.firstName,
+            middleName: self.middleName,
+            lastName: self.lastName,
+            email: self.email,
+            ageGroup: self.ageGroup,
+            gender: self.gender,
+            phone: self.phone,
+            avatar: self.avatar,
+            smoking: self.smoking,
+            alcohol: self.alcohol,
+            activity: self.activity,
+            birthday: self.birthday,
+            height: self.height,
+            weight: self.weight,
+            medicalConditions: self.medicalConditions,
+            medications: self.medications,
+            allergies: self.allergies,
+//            createdAt: self.createdAt,
+            additionalInfo: self.additionalInfo,
+            owner: self.owner
+//            updatedAt: self.updatedAt
+        )
+    }
+}

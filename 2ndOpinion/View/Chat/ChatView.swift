@@ -416,7 +416,6 @@ struct ChatView: View {
                                         DispatchQueue.main.async {
                                             selectedImages.append(image)
                                         }
-                                        
                                         if let user = userViewModel.user, let chat = chatViewModel.chat {
                                             let userId = user.id
                                             let chatId = chat.id

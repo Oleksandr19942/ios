@@ -79,6 +79,7 @@ struct ContentView: View {
 
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
-        ContentView().modelContainer(PreviewModelContainer.shared)
+        ContentView()
+            .modelContainer(UserDataModelContainer(inMemory: true).container)
     }
 }

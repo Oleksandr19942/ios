@@ -92,40 +92,6 @@ class UserViewModel: ObservableObject {
         isLoading = false
     }
     
-    //TODO: don't use it as for now
-    func createUser(user: UserModelData) async {
-        let user = User(
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            gender: user.gender
-        )
-        
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            let result = try await Amplify.API.mutate(request: .create(user))
-            switch result {
-            case .success(let user):
-                print("User created successfully: \(user)")
-                self.user = user
-            case .failure(let error):
-                print("Failed to create user: \(error)")
-                self.errorMessage = "Failed to create user: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to create user: \(error)")
-            self.errorMessage = "Failed to create user: \(error)"
-            
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
     func fetchUserByID(_ userID: String) async throws {
         let request = GraphQLRequest<User>.get(User.self, byId: userID)
         

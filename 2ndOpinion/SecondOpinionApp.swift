@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct SecondOpinionApp: App {
@@ -14,6 +15,8 @@ struct SecondOpinionApp: App {
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
+
+    private let modelContainer = UserDataModelContainer()
     
     init() {
         AWSInitializer.shared.configureAmplfy()
@@ -29,6 +32,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environment(networkMonitor)
+                .modelContainer(modelContainer.container)
         }
     }
 }

@@ -8,17 +8,17 @@
 import Foundation
 import SwiftData
 
-struct PreviewModelContainer {
-    static var shared: ModelContainer = {
-        let schema = Schema([
-            UserModelData.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+@MainActor
+final class UserDataModelContainer {
+    let container: ModelContainer
 
+    init(inMemory: Bool = false) {
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let schema = Schema([UserDataModel.self])
+            let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+            self.container = try ModelContainer(for: schema, configurations: [configuration])
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            fatalError("❌ Failed to create UserDataModelContainer: \(error)")
         }
-    }()
+    }
 }

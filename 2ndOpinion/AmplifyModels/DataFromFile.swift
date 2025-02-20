@@ -1,0 +1,44 @@
+// swiftlint:disable all
+import Amplify
+import Foundation
+
+public struct DataFromFile: Model {
+  public let id: String
+  public var name: String?
+  public var structuredInformation: String?
+  public var description: String?
+  public var type: DataFromFileType?
+  public var path: String
+  public var owner: String?
+  public var createdAt: Temporal.DateTime?
+  public var updatedAt: Temporal.DateTime?
+  public var chatId: String
+  public var messageId: String
+  public var isDeleted: Bool?
+  
+  public init(id: String = UUID().uuidString,
+      name: String? = nil,
+      structuredInformation: String? = nil,
+      description: String? = nil,
+      type: DataFromFileType? = nil,
+      path: String,
+      owner: String? = nil,
+      createdAt: Temporal.DateTime? = nil,
+      updatedAt: Temporal.DateTime? = nil,
+      chatId: String,
+      messageId: String,
+      isDeleted: Bool? = nil) {
+      self.id = id
+      self.name = name
+      self.structuredInformation = structuredInformation
+      self.description = description
+      self.type = type
+      self.path = path
+      self.owner = owner
+      self.createdAt = createdAt
+      self.updatedAt = updatedAt
+      self.chatId = chatId
+      self.messageId = messageId
+      self.isDeleted = isDeleted
+  }
+}

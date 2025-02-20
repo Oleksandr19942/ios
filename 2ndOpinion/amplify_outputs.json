@@ -605,9 +605,169 @@
             "primaryKeyFieldName": "id",
             "sortKeyFieldNames": []
           }
+        },
+        "DataFromFile": {
+          "name": "DataFromFile",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "structuredInformation": {
+              "name": "structuredInformation",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "description": {
+              "name": "description",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "type": {
+              "name": "type",
+              "isArray": false,
+              "type": {
+                "enum": "DataFromFileType"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "path": {
+              "name": "path",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "messageId": {
+              "name": "messageId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "isDeleted": {
+              "name": "isDeleted",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            }
+          },
+          "syncable": true,
+          "pluralName": "DataFromFiles",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "fields": [
+                  "id"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "dataFromFilesByPathAndCreatedAt",
+                "queryField": "listDataFromFileByPathAndCreatedAt",
+                "fields": [
+                  "path",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "dataFromFilesByOwnerAndCreatedAt",
+                "queryField": "listDataFromFileByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "allow": "private",
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
         }
       },
-      "enums": {},
+      "enums": {
+        "DataFromFileType": {
+          "name": "DataFromFileType",
+          "values": [
+            "pdf",
+            "png",
+            "jpeg",
+            "jpg"
+          ]
+        }
+      },
       "nonModels": {},
       "queries": {
         "sendMessage": {
@@ -688,6 +848,41 @@
             }
           }
         },
+        "searchFiles": {
+          "name": "searchFiles",
+          "isArray": true,
+          "type": {
+            "model": "DataFromFile"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "pageSize": {
+              "name": "pageSize",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            },
+            "pageNumber": {
+              "name": "pageNumber",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
+        },
         "searchChats": {
           "name": "searchChats",
           "isArray": true,
@@ -708,6 +903,22 @@
               "isArray": false,
               "type": "Int",
               "isRequired": false
+            }
+          }
+        }
+      },
+      "mutations": {
+        "deleteFile": {
+          "name": "deleteFile",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
             }
           }
         }

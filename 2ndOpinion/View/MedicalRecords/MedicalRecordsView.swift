@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct MedicalRecordsView: View {
-    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var fileListViewModel: FileListViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var openMedecalRecordsView: Bool
     
     @State private var records: [MedicalRecord]
@@ -59,6 +60,17 @@ struct MedicalRecordsView: View {
                         }
                 }
                 .listStyle(.plain)
+                
+                if !fileListViewModel.files.isEmpty {
+                    VStack {
+                        Text(fileListViewModel.files.description)
+                            .font(.headline)
+                            .padding(.top)
+                        
+             
+                    }
+                }
+
             }
             .background(Color(.white))
             .edgesIgnoringSafeArea(.bottom)
@@ -66,6 +78,17 @@ struct MedicalRecordsView: View {
                 CustomMenuView(record: record, isMenuVisible: $isMenuVisible)
                     .transition(.opacity.combined(with: .scale))
                     .zIndex(1)
+            }
+        }
+        .onAppear {
+            if let chat = chatViewModel.chat {
+                let chatId = chat.id
+                print("Fetching files for chatId: \(chatId)")
+                Task {
+                    await fileListViewModel.fetchFiles(byChatId: chatId)
+                }
+            } else {
+                print("Chat is missing.")
             }
         }
     }

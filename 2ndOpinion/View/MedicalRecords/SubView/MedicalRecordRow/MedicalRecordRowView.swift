@@ -1,30 +1,57 @@
 //
-//  MedicalRecordRowView.swift
+//  MedicalRecordsView.swift
 //  2ndOpinion
 //
-//  Created by Oleksandr Metelev on 19.02.2025.
+//  Created by MacBook Pro 13 on 11.02.2025.
 //
 
 import SwiftUI
+import Amplify
 
 struct MedicalRecordRowView: View {
-    let record: MedicalRecord
-    @Binding var isMenuVisible: Bool
-    @Binding var selectedRecord: MedicalRecord?
+    let file: DataFromFile
+    @EnvironmentObject var fileListViewModel: FileListViewModel
+    @Binding var isMenuVisible: DataFromFile?
+    let onMenuToggle: (CGPoint) -> Void
+    @State private var buttonFrame: CGRect = .zero
     
     var body: some View {
         HStack {
-            Image(systemName: record.icon)
-                .resizable()
-                .frame(width: 40, height: 40)
-                .cornerRadius(8)
+            AsyncImage(url: URL(string: file.path)) { phase in
+                switch phase {
+                case .empty:
+                    ProgressView()
+                        .frame(width: 40, height: 40)
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 40, height: 40)
+                        .cornerRadius(8)
+                        .clipped()
+                case .failure:
+                    Image(systemName: "photo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .cornerRadius(8)
+                        .foregroundColor(.gray)
+                @unknown default:
+                    Image(systemName: "photo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .cornerRadius(8)
+                        .foregroundColor(.gray)
+                }
+            }
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(record.title)
+                Text(file.modelName)
                     .font(.body)
                     .foregroundColor(.black)
                 
-                Text("\(record.category) • \(record.date)")
+                Text(" \(formattedDate(file.createdAt))")
                     .font(.subheadline)
                     .foregroundColor(.gray)
             }
@@ -32,9 +59,13 @@ struct MedicalRecordRowView: View {
             Spacer()
             
             Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    selectedRecord = record
-                    isMenuVisible.toggle()
+                if let selectedFile = isMenuVisible, selectedFile.id == file.id {
+                    withAnimation {
+                        isMenuVisible = nil
+                    }
+                } else {
+                    let position = CGPoint(x: buttonFrame.minX - 50, y: buttonFrame.maxY - 20)
+                    onMenuToggle(position)
                 }
             }) {
                 Image(systemName: "ellipsis")
@@ -43,26 +74,30 @@ struct MedicalRecordRowView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PlainButtonStyle())
+            .overlay(
+                GeometryReader { geometry in
+                    Color.clear
+                        .onAppear {
+                            buttonFrame = geometry.frame(in: .global)
+                        }
+                        .onChange(of: geometry.frame(in: .global)) { newFrame in
+                            buttonFrame = newFrame
+                        }
+                }
+            )
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
         .onTapGesture {
-            print("Tapped on row for \(record.title)")
+            print("Tapped on row for \(file.name ?? "Unnamed File")")
         }
     }
-}
-
-#Preview {
-    @Previewable @State var isMenuVisible = false
-    @Previewable @State var selectedRecord: MedicalRecord? = nil
-    MedicalRecordRowView(
-        record: MedicalRecord(
-            icon: "sample_icon",
-            title: "Sample Record",
-            category: "Health",
-            date: "17 Sep 2021"
-        ),
-        isMenuVisible: $isMenuVisible,
-        selectedRecord: $selectedRecord
-    )
+    
+    private func formattedDate(_ date: Temporal.DateTime?) -> String {
+        guard let date = date?.foundationDate else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
 }

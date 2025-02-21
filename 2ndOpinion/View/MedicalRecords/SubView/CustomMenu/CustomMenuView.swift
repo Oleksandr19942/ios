@@ -8,8 +8,9 @@
 import SwiftUI
 
 struct CustomMenuView: View {
-    let record: MedicalRecord
     @Binding var isMenuVisible: Bool
+    let file: String?
+    let onDelete: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -20,7 +21,7 @@ struct CustomMenuView: View {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
                     }
-                    print("Share tapped for \(record.title)")
+                    print("Share tapped for \("")")
                 },
                 foregroundColor: .primary
             )
@@ -34,7 +35,7 @@ struct CustomMenuView: View {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
                     }
-                    print("Edit tapped for \(record.title)")
+                    print("Edit tapped for \("")")
                 },
                 foregroundColor: .primary
             )
@@ -50,7 +51,8 @@ struct CustomMenuView: View {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
                     }
-                    print("Delete tapped for \(record.title)")
+                    onDelete()
+                    print("Delete tapped for \(file ?? "")")
                 },
                 foregroundColor: .red
             )
@@ -65,11 +67,5 @@ struct CustomMenuView: View {
 }
 
 #Preview {
-    CustomMenuView(record: MedicalRecord(
-        icon: "sample_icon",
-        title: "Sample Record",
-        category: "Health",
-        date: "17 May 2021"
-    ),
-    isMenuVisible: .constant(true))
+    CustomMenuView(isMenuVisible: .constant(true), file: "", onDelete: {})
 }

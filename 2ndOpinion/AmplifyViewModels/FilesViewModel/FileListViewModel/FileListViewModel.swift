@@ -12,17 +12,18 @@ class FileListViewModel: ObservableObject {
     @Published var files: [DataFromFile] = []
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
-
-    func fetchFiles(byChatId chatId: String, query: String? = nil, pageSize: Int? = nil, pageNumber: Int? = nil) async {
+    
+    func fetchFiles(byChatId chatId: String, query: String? = nil, limit: Int? = nil) async {
         print("Fetching files for chatId: \(chatId)")
+
         await MainActor.run {
             self.isLoading = true
             self.errorMessage = nil
         }
 
         let customQuery = """
-        query SearchFiles($chatId: String!, $query: String, $pageSize: Int, $pageNumber: Int) {
-            searchFiles(chatId: $chatId, query: $query, pageSize: $pageSize, pageNumber: $pageNumber) {
+        query SearchFiles($chatId: String!, $query: String, $limit: Int) {
+            searchFiles(chatId: $chatId, query: $query, limit: $limit) {
                 id
                 name
                 structuredInformation
@@ -41,8 +42,7 @@ class FileListViewModel: ObservableObject {
 
         var variables: [String: Any] = ["chatId": chatId]
         if let query = query { variables["query"] = query }
-        if let pageSize = pageSize { variables["pageSize"] = pageSize }
-        if let pageNumber = pageNumber { variables["pageNumber"] = pageNumber }
+        if let limit = limit { variables["limit"] = limit }
 
         let request = GraphQLRequest<SearchFilesResponse>(
             document: customQuery,
@@ -56,9 +56,19 @@ class FileListViewModel: ObservableObject {
             switch result {
             case .success(let response):
                 await MainActor.run {
-                    self.files = response.searchFiles
+                    print("Files before filtering: \(response.searchFiles.count)")
+                    for file in response.searchFiles {
+                        print("File ID: \(file.id), isDeleted: \(String(describing: file.isDeleted))")
+                    }
+                    
+                    self.files = response.searchFiles.filter { $0.isDeleted != true }
+                    
+                    print("Files after filtering: \(self.files.count)")
+                    for file in self.files {
+                        print("Filtered File ID: \(file.id), isDeleted: \(String(describing: file.isDeleted))")
+                    }
+                    
                     self.isLoading = false
-                    print("Fetched files: \(response.searchFiles.count)")
                 }
             case .failure(let apiError):
                 await MainActor.run {
@@ -69,6 +79,53 @@ class FileListViewModel: ObservableObject {
                     if let underlyingError = apiError.underlyingError {
                         print("Underlying error: \(underlyingError)")
                     }
+                }
+            }
+        } catch {
+            await MainActor.run {
+                self.isLoading = false
+                self.errorMessage = "Unexpected error: \(error.localizedDescription)"
+                print("Unexpected error: \(error)")
+            }
+        }
+    }
+    
+    func deleteFile(fileId: String) async {
+        await MainActor.run {
+            self.isLoading = true
+            self.errorMessage = nil
+        }
+        
+        let mutation = """
+            mutation DeleteFile($id: String!) {
+                deleteFile(id: $id)
+            }
+            """
+        
+        let variables: [String: Any] = ["id": fileId]
+        
+        let request = GraphQLRequest<String>(
+            document: mutation,
+            variables: variables,
+            responseType: String.self
+        )
+        
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            switch result {
+            case .success(let response):
+                await MainActor.run {
+                    if let index = self.files.firstIndex(where: { $0.id == fileId }) {
+                        self.files.remove(at: index)
+                    }
+                    self.isLoading = false
+                    print("Successfully deleted file with id: \(fileId)")
+                }
+            case .failure(let apiError):
+                await MainActor.run {
+                    self.isLoading = false
+                    self.errorMessage = "Failed to delete file: \(apiError.localizedDescription)"
+                    print("Failed to delete file: \(apiError.localizedDescription)")
                 }
             }
         } catch {

@@ -11,19 +11,19 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var openMedecalRecordsView: Bool
-    
-    @State private var records: [MedicalRecord]
+    let file: DataFromFile?
     
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
-    
-    @State private var selectedRecord: MedicalRecord? = nil
     @State private var isMenuVisible = false
+    @State private var selectedFile: DataFromFile?
+    @State private var menuPosition: CGPoint = .zero
+    @State private var menuPositions: [String: CGPoint] = [:]
     
-    init(openMedecalRecordsView: Binding<Bool>, records: [MedicalRecord] = MedicalRecordsView.mockRecords) {
+    init(openMedecalRecordsView: Binding<Bool>, file: DataFromFile? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
-        self._records = State(initialValue: records)
+        self.file = file
     }
     
     var body: some View {
@@ -44,41 +44,49 @@ struct MedicalRecordsView: View {
                 )
                 
                 List {
-                    ForEach(records
-                        .reduce(into: [String: [MedicalRecord]]()) { result, record in
-                            result[record.date, default: []].append(record)
-                        }
-                        .keys
-                        .sorted(by: >), id: \.self) { date in
-                            Section(header: DateHeaderView(dateText: date)
-                                .listRowInsets(EdgeInsets())
-                            ) {
-                                ForEach(records.filter { $0.date == date }) { record in
-                                    MedicalRecordRowView(record: record, isMenuVisible: $isMenuVisible, selectedRecord: $selectedRecord)
-                                }
+                    ForEach(filesByDay, id: \.date) { day in
+                        Section {
+                            ForEach(day.files, id: \.id) { file in
+                                MedicalRecordRowView(
+                                    file: file,
+                                    isMenuVisible: $selectedFile,
+                                    onMenuToggle: { position in
+                                        withAnimation {
+                                            selectedFile = file
+                                            menuPositions[file.id] = position
+                                        }
+                                    }
+                                )
                             }
+                        } header: {
+                            DateHeaderView(dateText: dateHeaderText(for: day.date))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .listRowInsets(EdgeInsets())
                         }
-                }
-                .listStyle(.plain)
-                
-                if !fileListViewModel.files.isEmpty {
-                    VStack {
-                        Text(fileListViewModel.files.description)
-                            .font(.headline)
-                            .padding(.top)
-                        
-             
                     }
                 }
-
+                .listStyle(.plain)
             }
             .background(Color(.white))
             .edgesIgnoringSafeArea(.bottom)
-            if isMenuVisible, let record = selectedRecord {
-                CustomMenuView(record: record, isMenuVisible: $isMenuVisible)
-                    .transition(.opacity.combined(with: .scale))
-                    .zIndex(1)
+            if let file = selectedFile, let position = menuPositions[file.id] {
+                CustomMenuView(
+                    isMenuVisible: Binding(
+                        get: { selectedFile != nil },
+                        set: { if !$0 { selectedFile = nil } }
+                    ),
+                    file: file.id,
+                    onDelete: {
+                        Task {
+                            await fileListViewModel.deleteFile(fileId: file.id)
+                        }
+                    }
+                )
+                .position(x: position.x, y: position.y)
+                .transition(.opacity.combined(with: .scale))
+                .zIndex(1)
             }
+            
         }
         .onAppear {
             if let chat = chatViewModel.chat {
@@ -92,29 +100,30 @@ struct MedicalRecordsView: View {
             }
         }
     }
-}
-
-// MARK: - Mock Data
-extension MedicalRecordsView {
-    static let mockRecords: [MedicalRecord] = [
-        MedicalRecord(icon: "doc.text", title: "X-Ray Scan", category: "Medical Test", date: "Sep 17"),
-        MedicalRecord(icon: "doc.richtext", title: "X-Ray Images", category: "Diagnosis", date: "Sep 16"),
-        MedicalRecord(icon: "waveform", title: "Physician Recording", category: "Medical Test", date: "Oct 11"),
-        MedicalRecord(icon: "tablecells", title: "Diagnosis Probability", category: "Treatment", date: "Oct 11"),
-        MedicalRecord(icon: "text.book.closed", title: "Physical Results", category: "Other", date: "Oct 11")
-    ]
-}
-
-import SwiftUI
-
-struct MedicalRecord: Identifiable {
-    let id = UUID()
-    let icon: String
-    let title: String
-    let category: String
-    let date: String
-}
-
-#Preview {
-    MedicalRecordsView(openMedecalRecordsView: .constant(true), records: MedicalRecordsView.mockRecords)
+    
+    private var filesByDay: [(date: Date, files: [DataFromFile])] {
+        let calendar = Calendar.current
+        
+        let grouped = Dictionary(grouping: fileListViewModel.files) { file -> Date in
+            guard let date = file.createdAt?.foundationDate else { return Date.distantPast }
+            return calendar.startOfDay(for: date)
+        }
+        
+        return grouped.map { (date: $0.key, files: $0.value) }
+            .sorted { $0.date > $1.date }
+    }
+    
+    private func dateHeaderText(for date: Date) -> String {
+        let calendar = Calendar.current
+        let today = Date()
+        
+        if calendar.isDate(date, inSameDayAs: today) {
+            return "Today"
+        }
+        
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
 }

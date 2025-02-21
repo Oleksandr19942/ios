@@ -869,14 +869,8 @@
               "type": "String",
               "isRequired": true
             },
-            "pageSize": {
-              "name": "pageSize",
-              "isArray": false,
-              "type": "Int",
-              "isRequired": false
-            },
-            "pageNumber": {
-              "name": "pageNumber",
+            "limit": {
+              "name": "limit",
               "isArray": false,
               "type": "Int",
               "isRequired": false

@@ -12,6 +12,7 @@ struct HighlightedText: View {
     let searchText: String
     let isUser: Bool
     let isLastMessage: Bool
+    let files: [String]?
     var onAnimationComplete: (() -> Void)?
     
     @State private var animatedText: String = ""
@@ -21,14 +22,22 @@ struct HighlightedText: View {
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
     var body: some View {
-        Group {
-            if isLastMessage && !isUser {
-                Text(animatedText)
-            } else {
-                Text(highlightedText)
+        VStack() {
+            Group {
+                if isLastMessage && !isUser {
+                    Text(animatedText)
+                } else {
+                    Text(highlightedText)
+                }
+            }
+            .padding(.horizontal, 12)
+                                                  .padding(.vertical, 8)
+            .cornerRadius(5)
+            
+            if let files = files, !files.isEmpty {
+                ImageGalleryView(imageUrls: files)
             }
         }
-        .cornerRadius(5)
         .onAppear {
             if isLastMessage && !isUser {
                 if lastAnimatedMessageID != message {
@@ -53,7 +62,6 @@ struct HighlightedText: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.05) {
                 animatedText.append(character)
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                
                 if index == message.count - 1 {
                     completion()
                 }

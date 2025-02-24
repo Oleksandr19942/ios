@@ -173,92 +173,9 @@ struct ChatView: View {
                             .frame(height: 0)
                         VStack {
                             ForEach(chatViewModel.messages, id: \.id) { message in
-                                HStack {
-                                    if let isUser = message.isUser, isUser {
-                                        Spacer()
-                                        VStack(alignment: .trailing) {
-                                            HighlightedText(
-                                                message: message.content ?? "",
-                                                searchText: searchText,
-                                                isUser: true,
-                                                isLastMessage: false,
-                                                isAnimating: .constant(false)
-                                            )
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(Color(hex: "EBF5FF"))
-                                            .cornerRadius(16)
-                                            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                            .contextMenu {
-                                                MessageContextMenuView(
-                                                    message: message,
-                                                    onBookmarkToggle: { updatedMessage in
-                                                        chatViewModel.updateBookmark(for: updatedMessage)
-                                                    },
-                                                    onLikeToggle: { updatedMessage in
-                                                        chatViewModel.updateLike(for: updatedMessage)
-                                                    },
-                                                    onDislikeToggle: { updatedMessage in
-                                                        chatViewModel.updateDislike(for: updatedMessage)
-                                                    },
-                                                    showLikeDislikeButtons: true
-                                                )
-                                            }
-                                            MessageStatusBarView(message: message, showSavedText: true)
-                                            if let files = message.files?.compactMap({ $0 }), !files.isEmpty {
-                                                ImageGalleryView(imageUrls: files)
-                                            }
-                                        }
-                                        .padding(.leading, 60)
-                                        .padding(.top, 8)
-                                    } else {
-                                        HStack(alignment: .top) {
-                                            VStack(alignment: .leading) {
-                                                HighlightedText(
-                                                    message: message.content ?? "",
-                                                    searchText: searchText,
-                                                    isUser: false,
-                                                    isLastMessage: chatViewModel.messages.last?.id == message.id,
-                                                    onAnimationComplete: {
-                                                        chatViewModel.onAnimationComplete?()
-                                                    },
-                                                    isAnimating: $isAnimating
-                                                )
-                                                .padding(.vertical, 8)
-                                                .padding(.horizontal, 12)
-                                                .cornerRadius(16)
-                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                .contextMenu {
-                                                    MessageContextMenuView(
-                                                        message: message,
-                                                        onBookmarkToggle: { updatedMessage in
-                                                            chatViewModel.updateBookmark(for: updatedMessage)
-                                                            
-                                                        },
-                                                        onLikeToggle: { updatedMessage in
-                                                            chatViewModel.updateLike(for: updatedMessage)
-                                                        },
-                                                        onDislikeToggle: { updatedMessage in
-                                                            chatViewModel.updateDislike(for: updatedMessage)
-                                                        },
-                                                        showLikeDislikeButtons: true
-                                                    )
-                                                }
-                                                
-                                                MessageStatusBarView(message: message, showSavedText: true)
-                                            }
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                        }
-                                        .padding(.top, 8)
-                                    }
-                                }
-                                .id(message.id)
+                                messageView(for: message, scrollProxy: scrollViewProxy)
                             }
                         }
-                        .padding(.trailing, 16)
-                        .padding(.leading, 8)
                         .background(
                             GeometryReader { geometry in
                                 Color.clear
@@ -562,6 +479,103 @@ struct ChatView: View {
                 scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
+    }
+    
+    // Extracted message view
+    @ViewBuilder
+    private func messageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+        HStack {
+            if let isUser = message.isUser, isUser {
+                userMessageView(for: message)
+            } else {
+                assistantMessageView(for: message, scrollProxy: scrollProxy)
+            }
+        }
+        .id(message.id)
+    }
+
+    // User message view
+    @ViewBuilder
+    private func userMessageView(for message: ChatMessage) -> some View {
+        Spacer()
+        VStack(alignment: .trailing) {
+            let processedFiles = (message.files ?? []).compactMap { $0 }
+            
+            HighlightedText(
+                message: message.content ?? "",
+                searchText: searchText,
+                isUser: true,
+                isLastMessage: false,
+                files: processedFiles,
+                isAnimating: .constant(false)
+            )
+            .background(processedFiles.isEmpty ? Color(hex: "EBF5FF"):  Color.clear )
+            .cornerRadius(16)
+            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+            .padding(.trailing)
+            .contextMenu {
+                MessageContextMenuView(
+                    message: message,
+                    onBookmarkToggle: { updatedMessage in
+                        chatViewModel.updateBookmark(for: updatedMessage)
+                    },
+                    onLikeToggle: { updatedMessage in
+                        chatViewModel.updateLike(for: updatedMessage)
+                    },
+                    onDislikeToggle: { updatedMessage in
+                        chatViewModel.updateDislike(for: updatedMessage)
+                    },
+                    showLikeDislikeButtons: true
+                )
+            }
+            MessageStatusBarView(message: message, showSavedText: true)
+                .padding(.trailing)
+        }
+
+    }
+
+    // Assistant message view
+    @ViewBuilder
+    private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                HighlightedText(
+                    message: message.content ?? "",
+                    searchText: searchText,
+                    isUser: false,
+                    isLastMessage: chatViewModel.messages.last?.id == message.id, files: [],
+                    onAnimationComplete: {
+                        chatViewModel.onAnimationComplete?()
+                    },
+                    isAnimating: $isAnimating
+                )
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                .padding(.leading, 8)
+        
+                .contextMenu {
+                    MessageContextMenuView(
+                        message: message,
+                        onBookmarkToggle: { updatedMessage in
+                            chatViewModel.updateBookmark(for: updatedMessage)
+                        },
+                        onLikeToggle: { updatedMessage in
+                            chatViewModel.updateLike(for: updatedMessage)
+                        },
+                        onDislikeToggle: { updatedMessage in
+                            chatViewModel.updateDislike(for: updatedMessage)
+                        },
+                        showLikeDislikeButtons: true
+                    )
+                }
+                MessageStatusBarView(message: message, showSavedText: true)
+                    .padding(.leading, 8)
+            }
+        }
+        .padding(.trailing, 40)
+        .padding(.top, 8)
     }
 }
 

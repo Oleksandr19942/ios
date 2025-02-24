@@ -16,37 +16,34 @@ struct NavigationBarView: View {
     let title: String
     
     var body: some View {
-        ZStack {
-            Color.white
-                .ignoresSafeArea(edges: .top)
-            
-            HStack {
-                Button(action: {
-                    focuseFieldKeabord = false
-                    focuseField = false
-                    showMenu.toggle()
-                }) {
-                    Image("menu")
-                        .padding()
-                }
-                Spacer()
-                
-                Button(action: {
-                    isSearching.toggle()
-                    if isSearching {
-                        focuseField = true
-                    } else {
-                        searchText = ""
-                    }
-                }) {
-                    Image("search")
-                        .padding()
-                }
+        HStack {
+            Button(action: {
+                focuseFieldKeabord = false
+                focuseField = false
+                showMenu.toggle()
+            }) {
+                Image("menu")
+                    .padding(.leading)
             }
+            Spacer()
+            
+            Button(action: {
+                isSearching.toggle()
+                if isSearching {
+                    focuseField = true
+                } else {
+                    searchText = ""
+                }
+            }) {
+                Image("search")
+                    .padding(.trailing)
+            }
+        }
+        .overlay(
             Text(title)
                 .font(.headline)
-                .foregroundColor(.black)
-        }
-        .frame(height: 44)
+                .foregroundColor(.black),
+            alignment: .center
+        )
     }
 }

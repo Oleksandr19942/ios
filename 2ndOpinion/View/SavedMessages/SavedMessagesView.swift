@@ -94,7 +94,7 @@ struct SavedMessagesView: View {
                                             Spacer()
                                             VStack(alignment: .trailing) {
                                                 HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
-                                                                isLastMessage: false,
+                                                                isLastMessage: false, files: [],
                                                                 isAnimating: .constant(false))
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 8)
@@ -118,7 +118,7 @@ struct SavedMessagesView: View {
                                             HStack(alignment: .top) {
                                                 VStack(alignment: .leading) {
                                                     HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
-                                                                    isLastMessage: false,
+                                                                    isLastMessage: false, files: [],
                                                                     isAnimating: .constant(false))
                                                     .padding(.vertical, 8)
                                                     .padding(.horizontal, 12)

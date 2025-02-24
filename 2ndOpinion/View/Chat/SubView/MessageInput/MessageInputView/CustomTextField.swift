@@ -58,6 +58,12 @@ struct CustomTextField: View {
             //                    }
             //                }
                 .disabled(isSearchActive)
+                .onChange(of: isFocused.wrappedValue) { isFocused in
+                    if isFocused {
+                        showOptions = false
+                    }
+                }
+
         }
         .background(
             RoundedRectangle(cornerRadius: 16)

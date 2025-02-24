@@ -22,8 +22,8 @@ class FileUploadViewModel: ObservableObject {
             self.uploadProgress = 0.0
             self.uploadSuccess = false
         }
-        
-        let filePath = "users/\(userId)/chats/\(chatId)/files/\(fileName)"
+        let filePath = "public/users/\(userId)/chats/\(chatId)/files/\(fileName)"
+//        let filePath = "users/\(userId)/chats/\(chatId)/files/\(fileName)"
         
         let uploadTask = Amplify.Storage.uploadFile(
             path: .fromString(filePath),

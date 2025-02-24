@@ -17,34 +17,12 @@ struct MedicalRecordRowView: View {
     
     var body: some View {
         HStack {
-            AsyncImage(url: URL(string: file.path)) { phase in
-                switch phase {
-                case .empty:
-                    ProgressView()
-                        .frame(width: 40, height: 40)
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 40, height: 40)
-                        .cornerRadius(8)
-                        .clipped()
-                case .failure:
-                    Image(systemName: "photo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 40, height: 40)
-                        .cornerRadius(8)
-                        .foregroundColor(.gray)
-                @unknown default:
-                    Image(systemName: "photo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 40, height: 40)
-                        .cornerRadius(8)
-                        .foregroundColor(.gray)
-                }
-            }
+            Image(systemName: "photo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 40, height: 40)
+                .cornerRadius(8)
+                .foregroundColor(.gray)
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.modelName)

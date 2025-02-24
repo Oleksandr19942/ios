@@ -177,23 +177,6 @@ struct ChatView: View {
                                     if let isUser = message.isUser, isUser {
                                         Spacer()
                                         VStack(alignment: .trailing) {
-                                            ForEach(fileUploadViewModel.uploadedFileUrl, id: \.self) { fileURL in
-                                                if !fileURL.absoluteString.isEmpty, chatViewModel.messages.last?.id == message.id {
-                                                    DocumentsRowView(fileURL: fileURL, showButton: false, selectedFiles: $selectedDocumentURLs)
-                                                }
-                                            }
-                                            if chatViewModel.messages.last?.id == message.id {
-                                                LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 10), count: 3), spacing: 10) {
-                                                    ForEach(selectedImages, id: \.self) { image in
-                                                        Image(uiImage: image)
-                                                            .resizable()
-                                                            .scaledToFill()
-                                                            .frame(width: 100, height: 100)
-                                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
-                                                    }
-                                                }
-                                            }
                                             HighlightedText(
                                                 message: message.content ?? "",
                                                 searchText: searchText,
@@ -223,6 +206,9 @@ struct ChatView: View {
                                                 )
                                             }
                                             MessageStatusBarView(message: message, showSavedText: true)
+                                            if let files = message.files?.compactMap({ $0 }), !files.isEmpty {
+                                                ImageGalleryView(imageUrls: files)
+                                            }
                                         }
                                         .padding(.leading, 60)
                                         .padding(.top, 8)
@@ -582,3 +568,98 @@ struct ChatView: View {
 #Preview {
     ChatView()
 }
+
+import SwiftUI
+
+struct ImageGalleryView: View {
+    let imageUrls: [String]
+    @State private var selectedImage: String?
+
+    var body: some View {
+        VStack {
+            if imageUrls.count == 1 {
+                S3ImageView(fileUrl: imageUrls[0])
+                    .onTapGesture {
+                        selectedImage = imageUrls[0]
+                    }
+            } else if imageUrls.count > 1 {
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 10), count: 3), spacing: 10) {
+                    ForEach(imageUrls, id: \.self) { url in
+                        S3ImageView(fileUrl: url)
+                            .frame(width: 100, height: 100)
+                            .onTapGesture {
+                                selectedImage = url
+                            }
+                    }
+                }
+            } else {
+                Text("No images available")
+            }
+        }
+        .fullScreenCover(item: $selectedImage) { url in
+            FullScreenImageView(fileUrl: url)
+        }
+    }
+}
+
+import SwiftUI
+
+struct FullScreenImageView: View {
+    let fileUrl: String
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        ZStack {
+            Color.black
+                .edgesIgnoringSafeArea(.all)
+            
+            S3ImageView(fileUrl: fileUrl, isFullScreen: true)
+                .scaledToFit()
+            
+            VStack {
+                HStack {
+                    Button(action: {
+                        dismiss()
+                    }) {
+                        Image(systemName: "chevron.left")
+                            .foregroundColor(.white)
+                            .frame(width: 44, height: 44)
+                    }
+                    Spacer()
+                }
+                Spacer()
+            }
+            .padding()
+        }
+    }
+}
+
+struct S3ImageView: View {
+    @StateObject private var mediaLoaderViewModel: MediaLoaderViewModel
+    private let isFullScreen: Bool
+    
+    init(fileUrl: String, isFullScreen: Bool = false) {
+        _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: fileUrl))
+        self.isFullScreen = isFullScreen
+    }
+    
+    var body: some View {
+        Group {
+            if let image = mediaLoaderViewModel.image {
+                Image(uiImage: image)
+                    .resizable()
+                    .cornerRadius(8)
+                    .frame(maxWidth: isFullScreen ? .infinity : 300,
+                           maxHeight: isFullScreen ? .infinity : 200)
+            } else {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+            }
+        }
+    }
+}
+
+extension String: Identifiable {
+    public var id: String { self }
+}
+

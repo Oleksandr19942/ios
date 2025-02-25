@@ -35,12 +35,17 @@ struct HighlightedText: View {
             .cornerRadius(5)
             
             if let files = files, !files.isEmpty {
+                let imageFiles = files.filter { file in
+                    file.lowercased().hasSuffix(".jpg") || file.lowercased().hasSuffix(".jpeg") || file.lowercased().hasSuffix(".png")
+                }
+                
+                if !imageFiles.isEmpty {
+                    ImageGalleryView(imageUrls: imageFiles)
+                }
                 ForEach(files, id: \.self) { file in
                     if file.lowercased().hasSuffix(".pdf") {
                         DocumentsRowView(fileURL: URL(fileURLWithPath: file), showButton: false, selectedFiles: .constant([]))
                             .frame(width: 200)
-                    } else {
-                        ImageGalleryView(imageUrls: [file])
                     }
                 }
             }

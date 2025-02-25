@@ -96,8 +96,6 @@ struct SavedMessagesView: View {
                                                 HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
                                                                 isLastMessage: false, files: [],
                                                                 isAnimating: .constant(false))
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 8)
                                                 .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
                                                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
@@ -120,8 +118,6 @@ struct SavedMessagesView: View {
                                                     HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
                                                                     isLastMessage: false, files: [],
                                                                     isAnimating: .constant(false))
-                                                    .padding(.vertical, 8)
-                                                    .padding(.horizontal, 12)
                                                     .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                     .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                                                     .cornerRadius(16)
@@ -145,7 +141,8 @@ struct SavedMessagesView: View {
                                     .id(message.id)
                                 }
                             }
-                            .padding(.horizontal, 16)
+                            .padding(.trailing)
+                            .padding(.leading, 8)
                             .background(
                                 GeometryReader { geometry in
                                     Color.clear
@@ -193,22 +190,14 @@ struct SavedMessagesView: View {
                             }
                         }
                         .overlay(
-                            Group {
-                                if !isSearchActive {
-                                    Button(action: {
-                                        withAnimation {
-                                            scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
-                                        }
-                                        showScrollButton = false
-                                    }) {
-                                        Image(.scrollBotton)
-                                            .frame(width: 44, height: 44)
-                                    }
-                                    .padding(.bottom, 40)
-                                    .padding(.trailing, 20)
-                                    .opacity(showScrollButton ? 1 : 0)
-                                }
-                            },
+                            ScrollToBottomButtonView(
+                                scrollAction: {
+                                    scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
+                                    showScrollButton = false
+                                },
+                                showScrollButton: showScrollButton,
+                                isSearchActive: isSearchActive
+                            ),
                             alignment: .bottomTrailing
                         )
                     }

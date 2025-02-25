@@ -230,22 +230,14 @@ struct ChatView: View {
                         handleScroll(newOffset: newValue)
                     }
                     .overlay(
-                        Group {
-                            if !isSearchActive {
-                                Button(action: {
-                                    withAnimation {
-                                        scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
-                                    }
-                                    showScrollButton = false
-                                }) {
-                                    Image(.scrollBotton)
-                                        .frame(width: 44, height: 44)
-                                }
-                                .padding(.bottom, 40)
-                                .padding(.trailing, 20)
-                                .opacity(showScrollButton ? 1 : 0)
-                            }
-                        },
+                        ScrollToBottomButtonView(
+                            scrollAction: {
+                                scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
+                                showScrollButton = false
+                            },
+                            showScrollButton: showScrollButton,
+                            isSearchActive: isSearchActive
+                        ),
                         alignment: .bottomTrailing
                     )
                 }
@@ -261,6 +253,8 @@ struct ChatView: View {
                         MessageInputView(
                             messageText: $messageText,
                             showOptions: $showOptions,
+                            isDocumentPickerPresented: $isDocumentPickerPresented,
+                            showPhotoPicker: $showPhotoPicker,
                             selectedFiles: $selectedDocumentURLs,
                             selectedImages: $selectedImages,
                             isFocused: $focuseField1,
@@ -268,109 +262,8 @@ struct ChatView: View {
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessage() }
                         )
-                        .fileImporter(
-                            isPresented: $isDocumentPickerPresented,
-                            allowedContentTypes: [.pdf/*, .plainText, .image*/],
-                            allowsMultipleSelection: true
-                        ) { result in
-                            switch result {
-                            case .success(let urls):
-                                let documentURLs = urls
-                                let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
-                                    do {
-                                        let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
-                                        if let fileSize = fileAttributes[.size] as? NSNumber {
-                                            let fileSizeInMB = fileSize.intValue / 1024 / 1024
-                                            return fileSizeInMB <= 20 ? url : nil
-                                        }
-                                    } catch {
-                                        print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")
-                                    }
-                                    return nil
-                                }
-                                
-                                selectedDocumentURLs = Array(validFiles)
-                                
-                                if let user = userViewModel.user, let chat = chatViewModel.chat {
-                                    let userId = user.id
-                                    let chatId = chat.id
-                                    
-                                    for documentURL in selectedDocumentURLs {
-                                        let fileName = documentURL.lastPathComponent
-                                        fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
-                                    }
-                                }
-                                
-                            case .failure(let error):
-                                print("Error selecting file: \(error.localizedDescription)")
-                            }
-                        }
-                        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
-                        .onChange(of: selectedItems) { newItems in
-                            selectedImages.removeAll()
-                            for item in newItems {
-                                item.loadTransferable(type: Data.self) { result in
-                                    switch result {
-                                    case .success(let data):
-                                        guard let photoData = data, let image = UIImage(data: photoData) else {
-                                            print("Error: Failed to convert data to UIImage")
-                                            return
-                                        }
-                                        DispatchQueue.main.async {
-                                            selectedImages.append(image)
-                                        }
-                                        if let user = userViewModel.user, let chat = chatViewModel.chat {
-                                            let userId = user.id
-                                            let chatId = chat.id
-                                            let tempDirectory = FileManager.default.temporaryDirectory
-                                            let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
-                                            do {
-                                                try photoData.write(to: tempFileURL)
-                                                fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
-                                            } catch {
-                                                print("Error saving photo data to temporary file: \(error.localizedDescription)")
-                                            }
-                                        }
-                                    case .failure(let error):
-                                        print("Error loading photo: \(error)")
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
-            }
-            
-            if showOptions {
-                HStack {
-                    VStack(spacing: 0) {
-                        Button {
-                            print("Документ обрано")
-                            showOptions = false
-                            isDocumentPickerPresented = true
-                        } label: {
-                            UploadOptionButtonView(icon: "ic_add_documents", title: "Upload a document")
-                        }
-                        
-                        Divider()
-                            .background(Color(.grey242))
-                        
-                        Button {
-                            print("Зображення обрано")
-                            showOptions = false
-                            showPhotoPicker = true
-                        } label: {
-                            UploadOptionButtonView(icon: "ic_add_photo", title: "Share a photo")
-                        }
-                    }
-                    .frame(width: 250)
-                    .cornerRadius(10)
-                    .zIndex(1)
-                    
-                    Spacer()
-                }
-                .padding(.leading, 16)
-                .padding(.bottom, 60)
             }
             
             if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
@@ -500,7 +393,6 @@ struct ChatView: View {
         Spacer()
         VStack(alignment: .trailing) {
             let processedFiles = (message.files ?? []).compactMap { $0 }
-            
             HighlightedText(
                 message: message.content ?? "",
                 searchText: searchText,

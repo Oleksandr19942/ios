@@ -7,17 +7,28 @@
 
 import SwiftUI
 
+import SwiftUI
+import PhotosUI
+
 struct MessageInputView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    
     @Binding var messageText: String
     @Binding var showOptions: Bool
+    @Binding var isDocumentPickerPresented: Bool
+    @Binding var showPhotoPicker: Bool
     @Binding var selectedFiles: [URL]
     @Binding var selectedImages: [UIImage]
+    
     var isFocused: FocusState<Bool>.Binding
     let isSearchActive: Bool
     let isAnimating: Bool
     let sendMessage: () async -> Void
     
+    @State private var selectedItems: [PhotosPickerItem] = []
+
     var body: some View {
         VStack(spacing: 8) {
             HStack {
@@ -55,10 +66,94 @@ struct MessageInputView: View {
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || selectedFiles.isEmpty || selectedImages.isEmpty)
                 }
-                
             }
             .padding(.horizontal, 20)
         }
         .padding(.bottom, 16)
+        .fileImporter(
+            isPresented: $isDocumentPickerPresented,
+            allowedContentTypes: [.pdf/*, .plainText, .image*/],
+            allowsMultipleSelection: true
+        ) { result in
+            handleFileImport(result: result)
+        }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
+        .onChange(of: selectedItems) { newItems in
+            handleImageSelection(newItems: newItems)
+        }
+        .overlay(
+            FileUploadSelectionView(
+                showOptions: $showOptions,
+                isDocumentPickerPresented: $isDocumentPickerPresented,
+                showPhotoPicker: $showPhotoPicker
+            )
+            .padding(.bottom, 80)
+        )
+    }
+    
+    private func handleFileImport(result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            let documentURLs = urls
+            let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
+                do {
+                    let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
+                    if let fileSize = fileAttributes[.size] as? NSNumber {
+                        let fileSizeInMB = fileSize.intValue / 1024 / 1024
+                        return fileSizeInMB <= 20 ? url : nil
+                    }
+                } catch {
+                    print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")
+                }
+                return nil
+            }
+            
+            selectedFiles = Array(validFiles)
+            
+            if let user = userViewModel.user, let chat = chatViewModel.chat {
+                let userId = user.id
+                let chatId = chat.id
+                
+                for documentURL in selectedFiles {
+                    let fileName = documentURL.lastPathComponent
+                    fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
+                }
+            }
+            
+        case .failure(let error):
+            print("Error selecting file: \(error.localizedDescription)")
+        }
+    }
+    
+    private func handleImageSelection(newItems: [PhotosPickerItem]) {
+        selectedImages.removeAll()
+        for item in newItems {
+            item.loadTransferable(type: Data.self) { result in
+                switch result {
+                case .success(let data):
+                    guard let photoData = data, let image = UIImage(data: photoData) else {
+                        print("Error: Failed to convert data to UIImage")
+                        return
+                    }
+                    DispatchQueue.main.async {
+                        selectedImages.append(image)
+                    }
+                    if let user = userViewModel.user, let chat = chatViewModel.chat {
+                        let userId = user.id
+                        let chatId = chat.id
+                        let tempDirectory = FileManager.default.temporaryDirectory
+                        let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+                        do {
+                            try photoData.write(to: tempFileURL)
+                            fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+                        } catch {
+                            print("Error saving photo data to temporary file: \(error.localizedDescription)")
+                        }
+                    }
+                case .failure(let error):
+                    print("Error loading photo: \(error)")
+                }
+            }
+        }
     }
 }

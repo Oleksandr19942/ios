@@ -10,7 +10,7 @@ import SwiftUI
 struct ImageGalleryView: View {
     let imageUrls: [String]
     @State private var selectedImage: String?
-
+    
     var body: some View {
         VStack {
             if imageUrls.count == 1 {
@@ -19,13 +19,17 @@ struct ImageGalleryView: View {
                         selectedImage = imageUrls[0]
                     }
             } else if imageUrls.count > 1 {
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 10), count: 3), spacing: 10) {
-                    ForEach(imageUrls, id: \.self) { url in
-                        S3ImageView(fileUrl: url)
-                            .frame(width: 100, height: 100)
-                            .onTapGesture {
-                                selectedImage = url
+                VStack(alignment: .trailing, spacing: 10) {
+                    ForEach(imageUrls.chunked(into: 3), id: \.self) { chunk in
+                        HStack(spacing: 10) {
+                            ForEach(chunk.reversed(), id: \.self) { url in
+                                S3ImageView(fileUrl: url)
+                                    .frame(width: 100, height: 100)
+                                    .onTapGesture {
+                                        selectedImage = url
+                                    }
                             }
+                        }
                     }
                 }
             } else {
@@ -36,8 +40,4 @@ struct ImageGalleryView: View {
             ImageViewFullScreen(fileUrl: url)
         }
     }
-}
-
-extension String: @retroactive Identifiable {
-    public var id: String { self }
 }

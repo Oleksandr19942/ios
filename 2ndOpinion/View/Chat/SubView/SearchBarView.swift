@@ -80,8 +80,6 @@ struct SearchBarView: View {
         }
         .cornerRadius(cornerRadius)
         .padding(.horizontal)
-        .padding(.top, 8)
-        .transition(.move(edge: .top))
     }
 }
 

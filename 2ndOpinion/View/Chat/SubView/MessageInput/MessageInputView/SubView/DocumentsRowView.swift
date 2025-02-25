@@ -16,10 +16,9 @@ struct DocumentsRowView: View {
     var body: some View {
         ZStack {
             HStack {
-                Image(systemName: getFileIcon(for: fileURL))
+                Image(.icPdf)
                     .resizable()
-                    .frame(width: 16, height: 16)
-                    .foregroundColor(Color.blue43)
+                    .frame(width: 24, height: 24)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fileURL.lastPathComponent)
@@ -30,6 +29,7 @@ struct DocumentsRowView: View {
                         .font(.caption)
                         .foregroundColor(.gray)
                 }
+                .padding(.leading, 8)
                 
                 Spacer()
                 
@@ -55,16 +55,6 @@ struct DocumentsRowView: View {
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 }
             }
-        }
-    }
-    
-    private func getFileIcon(for url: URL) -> String {
-        if url.pathExtension.lowercased() == "pdf" {
-            return "doc.text.fill"
-        } else if ["png", "jpg", "jpeg"].contains(url.pathExtension.lowercased()) {
-            return "photo"
-        } else {
-            return "doc.fill"
         }
     }
     

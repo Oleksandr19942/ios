@@ -12,6 +12,7 @@ struct DocumentsRowView: View {
     let fileURL: URL
     let showButton: Bool
     @Binding var selectedFiles: [URL]
+    @State private var showFullScreen = false
     
     var body: some View {
         ZStack {
@@ -48,13 +49,18 @@ struct DocumentsRowView: View {
             .padding(.vertical, 4)
             .background(Color.grey242)
             .cornerRadius(10)
-            
+            .onTapGesture {
+                showFullScreen.toggle()
+            }
             if fileUploadViewModel.isUploading {
                 ZStack {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 }
             }
+        }
+        .fullScreenCover(isPresented: $showFullScreen) {
+            DocumentViewFullScreen(fileURL: fileURL)
         }
     }
     

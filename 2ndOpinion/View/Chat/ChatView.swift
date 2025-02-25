@@ -554,7 +554,6 @@ struct ChatView: View {
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                 .padding(.leading, 8)
-        
                 .contextMenu {
                     MessageContextMenuView(
                         message: message,
@@ -573,6 +572,7 @@ struct ChatView: View {
                 MessageStatusBarView(message: message, showSavedText: true)
                     .padding(.leading, 8)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.trailing, 40)
         .padding(.top, 8)

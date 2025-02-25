@@ -31,7 +31,7 @@ struct HighlightedText: View {
                 }
             }
             .padding(.horizontal, 12)
-                                                  .padding(.vertical, 8)
+            .padding(.vertical, 8)
             .cornerRadius(5)
             
             if let files = files, !files.isEmpty {

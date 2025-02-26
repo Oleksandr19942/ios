@@ -10,13 +10,18 @@ import SwiftUI
 struct ImageGalleryView: View {
     let imageUrls: [String]
     @State private var selectedImage: String?
+    @Binding var showOptions: Bool
     
     var body: some View {
         VStack {
             if imageUrls.count == 1 {
                 S3ImageView(fileUrl: imageUrls[0])
                     .onTapGesture {
-                        selectedImage = imageUrls[0]
+                        if showOptions {
+                            showOptions = false
+                        } else {
+                            selectedImage = imageUrls[0]
+                        }
                     }
             } else if imageUrls.count > 1 {
                 VStack(alignment: .trailing, spacing: 10) {
@@ -26,7 +31,11 @@ struct ImageGalleryView: View {
                                 S3ImageView(fileUrl: url)
                                     .frame(width: 100, height: 100)
                                     .onTapGesture {
-                                        selectedImage = url
+                                        if showOptions {
+                                            showOptions = false
+                                        } else {
+                                            selectedImage = imageUrls[0]
+                                        }
                                     }
                             }
                         }

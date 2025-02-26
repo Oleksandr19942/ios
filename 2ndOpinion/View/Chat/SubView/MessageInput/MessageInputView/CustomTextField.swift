@@ -36,7 +36,7 @@ struct CustomTextField: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
                             ForEach(selectedFiles, id: \.self) { fileURL in
-                                DocumentsRowView(fileURL: fileURL, showButton: true, selectedFiles: $selectedFiles)
+                                DocumentsRowView(fileURL: fileURL, showButton: true, selectedFiles: $selectedFiles, showOptions: .constant(false))
                             }
                         }
                         .padding(.horizontal, 8)

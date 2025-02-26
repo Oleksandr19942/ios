@@ -12,6 +12,7 @@ struct DocumentsRowView: View {
     let fileURL: URL
     let showButton: Bool
     @Binding var selectedFiles: [URL]
+    @Binding var showOptions: Bool
     @State private var showFullScreen = false
     
     var body: some View {
@@ -50,8 +51,13 @@ struct DocumentsRowView: View {
             .background(Color.grey242)
             .cornerRadius(10)
             .onTapGesture {
-                showFullScreen.toggle()
+                if showOptions {
+                    showOptions = false
+                } else {
+                    showFullScreen.toggle()
+                }
             }
+              
             if fileUploadViewModel.isUploading {
                 ZStack {
                     ProgressView()

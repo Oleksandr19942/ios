@@ -18,6 +18,7 @@ struct HighlightedText: View {
     @State private var animatedText: String = ""
     @State private var hasCalledCompletion = false
     @Binding var isAnimating: Bool
+    @Binding var showOptions: Bool
     
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
@@ -42,11 +43,11 @@ struct HighlightedText: View {
                 }
                 
                 if !imageFiles.isEmpty {
-                    ImageGalleryView(imageUrls: imageFiles)
+                    ImageGalleryView(imageUrls: imageFiles, showOptions: $showOptions)
                 }
                 ForEach(files, id: \.self) { file in
                     if file.lowercased().hasSuffix(".pdf") {
-                        DocumentsRowView(fileURL: URL(fileURLWithPath: file), showButton: false, selectedFiles: .constant([]))
+                        DocumentsRowView(fileURL: URL(fileURLWithPath: file), showButton: false, selectedFiles: .constant([]), showOptions: $showOptions)
                             .frame(width: 200)
                     }
                 }

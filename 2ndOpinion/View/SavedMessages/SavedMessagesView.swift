@@ -91,10 +91,16 @@ struct SavedMessagesView: View {
                                         if let isUser = message.isUser, isUser {
                                             Spacer()
                                             VStack(alignment: .trailing) {
-                                                HighlightedText(message: message.content ?? "", searchText: searchText, isUser: true,
-                                                                isLastMessage: false, files: [],
-                                                                isAnimating: .constant(false))
-                                                .background(Color(hex: "EBF5FF"))
+                                                let processedFiles = (message.files ?? []).compactMap { $0 }
+                                                HighlightedText(
+                                                    message: message.content ?? "",
+                                                    searchText: searchText,
+                                                    isUser: true,
+                                                    isLastMessage: false,
+                                                    files: processedFiles, 
+                                                    isAnimating: .constant(false)
+                                                )
+                                                .background(processedFiles.isEmpty ? Color(hex: "EBF5FF"):  Color.clear )
                                                 .cornerRadius(16)
                                                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))

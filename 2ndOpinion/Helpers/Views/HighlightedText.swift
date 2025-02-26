@@ -22,7 +22,7 @@ struct HighlightedText: View {
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
     var body: some View {
-        VStack {
+        VStack(alignment: .trailing) {
             if let message = message, !message.isEmpty {
                 Group {
                     if isLastMessage && !isUser {

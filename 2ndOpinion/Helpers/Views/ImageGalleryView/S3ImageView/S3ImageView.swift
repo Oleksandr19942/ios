@@ -25,8 +25,7 @@ struct S3ImageView: View {
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
             } else {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                CustomProgressView()
             }
         }
     }

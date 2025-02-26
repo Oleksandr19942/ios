@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HighlightedText: View {
-    let message: String
+    let message: String?
     let searchText: String
     let isUser: Bool
     let isLastMessage: Bool
@@ -22,17 +22,19 @@ struct HighlightedText: View {
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
     var body: some View {
-        VStack() {
-            Group {
-                if isLastMessage && !isUser {
-                    Text(animatedText)
-                } else {
-                    Text(highlightedText)
+        VStack {
+            if let message = message, !message.isEmpty {
+                Group {
+                    if isLastMessage && !isUser {
+                        Text(animatedText)
+                    } else {
+                        Text(highlightedText)
+                    }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .cornerRadius(5)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .cornerRadius(5)
             
             if let files = files, !files.isEmpty {
                 let imageFiles = files.filter { file in
@@ -51,11 +53,11 @@ struct HighlightedText: View {
             }
         }
         .onAppear {
-            if isLastMessage && !isUser {
+            if let message = message, isLastMessage && !isUser {
                 if lastAnimatedMessageID != message {
                     isAnimating = true
                     lastAnimatedMessageID = message
-                    animateText {
+                    animateText(message) {
                         guard !hasCalledCompletion else { return }
                         hasCalledCompletion = true
                         isAnimating = false
@@ -68,13 +70,13 @@ struct HighlightedText: View {
         }
     }
     
-    func animateText(completion: @escaping () -> Void) {
+    func animateText(_ text: String, completion: @escaping () -> Void) {
         animatedText = ""
-        for (index, character) in message.enumerated() {
+        for (index, character) in text.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.05) {
                 animatedText.append(character)
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                if index == message.count - 1 {
+                if index == text.count - 1 {
                     completion()
                 }
             }
@@ -82,6 +84,7 @@ struct HighlightedText: View {
     }
     
     private var highlightedText: AttributedString {
+        guard let message = message else { return AttributedString("") }
         var attributedString = AttributedString(message)
         if let range = attributedString.range(of: searchText, options: .caseInsensitive) {
             attributedString[range].backgroundColor = .yellow

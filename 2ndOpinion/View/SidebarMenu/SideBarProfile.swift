@@ -150,8 +150,7 @@ struct SideBarProfile: View {
                 .font(.title)
             
             if userViewModel.isLoading {
-                ProgressView("Loading accounts...")
-                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                CustomProgressView()
             } else {
                 ScrollView {
                     ForEach(userViewModel.associatedAccounts) { user in

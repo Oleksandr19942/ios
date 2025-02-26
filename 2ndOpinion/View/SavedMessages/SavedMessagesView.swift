@@ -45,7 +45,6 @@ struct SavedMessagesView: View {
                             SearchButton(isSearchActive: $isSearchActive, searchFieldIsFocused: $searchFieldIsFocused)
                         }
                     }
-                    .padding(.top, 8)
                     .overlay(
                         SavedMessagesHeader(isSearchActive: isSearchActive),
                         alignment: .center
@@ -79,8 +78,7 @@ struct SavedMessagesView: View {
             VStack {
                 if chatViewModel.isLoading {
                     Spacer()
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                    CustomProgressView()
                     Spacer()
                 } else if chatViewModel.bookmarkedMessages.isEmpty {
                     EmptyStateView()
@@ -161,8 +159,7 @@ struct SavedMessagesView: View {
                             if chatViewModel.addSavedMessageIsLoading {
                                 HStack {
                                     Spacer()
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                    CustomProgressView()
                                         .padding()
                                 }
                                 .padding(.trailing, 8)

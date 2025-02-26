@@ -21,8 +21,7 @@ struct DocumentViewFullScreen: View {
                     .scaledToFit()
                     .edgesIgnoringSafeArea(.all)
             } else {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: Color.blue43))
+                CustomProgressView()
                     .padding()
             }
             

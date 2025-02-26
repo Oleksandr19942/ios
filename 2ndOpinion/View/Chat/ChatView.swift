@@ -165,8 +165,7 @@ struct ChatView: View {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         if chatViewModel.isLoadingPagination {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                            CustomProgressView()
                                 .padding()
                         }
                         ScrollOffsetView(offset: $scrollOffset)
@@ -193,8 +192,7 @@ struct ChatView: View {
                         )
                         if chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages  {
                             HStack {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                CustomProgressView()
                                     .padding()
                                 Spacer()
                             }
@@ -205,6 +203,7 @@ struct ChatView: View {
                     .defaultScrollAnchor(.bottom)
                     .onTapGesture {
                         self.hideKeyboard()
+                        showOptions = false
                     }
                     .onChange(of: isUserScrollingUp) { isScrollingUp in
                         if isScrollingUp {

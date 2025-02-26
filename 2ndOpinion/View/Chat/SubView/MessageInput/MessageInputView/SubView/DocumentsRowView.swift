@@ -21,17 +21,19 @@ struct DocumentsRowView: View {
                 Image(.icPdf)
                     .resizable()
                     .frame(width: 24, height: 24)
+                    .padding(.leading, 8)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fileURL.lastPathComponent)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .frame(maxWidth: 120, alignment: .leading)
+                        .frame(maxWidth: 140, alignment: .leading)
                     Text(fileSizeString(for: fileURL))
                         .font(.caption)
                         .foregroundColor(.gray)
                 }
-                .padding(.leading, 8)
+                .padding(.leading, 4)
+                .padding(.vertical, 8)
                 
                 Spacer()
                 
@@ -46,10 +48,7 @@ struct DocumentsRowView: View {
                     }
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
             .background(Color.grey242)
-            .cornerRadius(10)
             .onTapGesture {
                 if showOptions {
                     showOptions = false

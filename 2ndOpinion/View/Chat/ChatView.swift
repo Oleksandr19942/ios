@@ -331,6 +331,7 @@ struct ChatView: View {
             chatId: chatId,
             content: messageToSend,
             isUser: true,
+            files: uploadedFileUrls,
             updatedAt: Temporal.DateTime(currentDate)
         )
         

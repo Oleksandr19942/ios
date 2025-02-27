@@ -42,8 +42,13 @@ struct DocumentsRowView: View {
                     Button {
                         withAnimation {
 //                            print("Before removal:", selectedFiles.map { $0.absoluteString })
+                            if let remoteURL = fileUploadViewModel.uploadedFileMapping[fileURL] {
+                                fileUploadViewModel.uploadedFileUrl.removeAll { $0 == remoteURL }
+                                fileUploadViewModel.uploadedFileMapping.removeValue(forKey: fileURL)
+                            }
                             selectedFiles.removeAll { $0 == fileURL }
 //                            print("After removal:", selectedFiles.map { $0.absoluteString })
+//                            print("Uploaded file URLs after removal:", fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString })
                         }
                     } label: {
                         Image(systemName: "xmark.circle.fill")

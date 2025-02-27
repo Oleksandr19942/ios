@@ -14,6 +14,9 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
     @Published var uploadedFileUrl: [URL] = []
+    @Published var uploadedFileMapping: [URL: URL] = [:]
+    
+     var uploadedFileURLs: Set<URL> = []
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
         DispatchQueue.main.async {
@@ -40,12 +43,13 @@ class FileUploadViewModel: ObservableObject {
                 let uploadedFilePath = try await uploadTask.value
                 let url = try await Amplify.Storage.getURL(path: .fromString(uploadedFilePath))
                 
-                // Очищення URL від параметрів підпису
                 if let cleanUrl = url.deletingQueryParameters() {
                     DispatchQueue.main.async {
                         self.uploadSuccess = true
                         self.isUploading = false
                         self.uploadedFileUrl.append(cleanUrl)
+                        self.uploadedFileMapping[fileURL] = cleanUrl
+                        self.uploadedFileURLs.insert(fileURL)
                         print("Upload completed: \(cleanUrl.absoluteString)")
                     }
                 }

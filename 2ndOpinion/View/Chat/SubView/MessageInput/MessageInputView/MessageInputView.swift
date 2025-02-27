@@ -111,13 +111,14 @@ struct MessageInputView: View {
                 return nil
             }
             
-            selectedFiles = Array(validFiles)
+            let newFiles = validFiles.filter { !selectedFiles.contains($0) }
+            selectedFiles.append(contentsOf: newFiles)
             
             if let user = userViewModel.user, let chat = chatViewModel.chat {
                 let userId = user.id
                 let chatId = chat.id
                 
-                for documentURL in selectedFiles {
+                for documentURL in newFiles {
                     let fileName = documentURL.lastPathComponent
                     fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
                 }

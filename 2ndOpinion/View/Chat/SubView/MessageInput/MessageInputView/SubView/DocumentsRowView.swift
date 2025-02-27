@@ -14,7 +14,8 @@ struct DocumentsRowView: View {
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
     @State private var showFullScreen = false
-    
+    @State private var mediaLoaderViewModel: MediaLoaderViewModel?
+
     var body: some View {
         ZStack {
             HStack {
@@ -22,7 +23,7 @@ struct DocumentsRowView: View {
                     .resizable()
                     .frame(width: 24, height: 24)
                     .padding(.leading, 8)
-                
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fileURL.lastPathComponent)
                         .lineLimit(1)
@@ -33,30 +34,35 @@ struct DocumentsRowView: View {
                         .foregroundColor(.gray)
                 }
                 .padding(.leading, 4)
-                .padding(.vertical, 8)
-                
+                .padding(.vertical, 4)
+
                 Spacer()
-                
+
                 if showButton {
                     Button {
                         withAnimation {
+//                            print("Before removal:", selectedFiles.map { $0.absoluteString })
                             selectedFiles.removeAll { $0 == fileURL }
+//                            print("After removal:", selectedFiles.map { $0.absoluteString })
                         }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundColor(Color.grey224)
+                            .padding(.trailing, 8)
                     }
                 }
             }
             .background(Color.grey242)
+            .cornerRadius(10)
             .onTapGesture {
                 if showOptions {
                     showOptions = false
                 } else {
+                    mediaLoaderViewModel = MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
                     showFullScreen.toggle()
                 }
             }
-              
+
             if fileUploadViewModel.isUploading {
                 ZStack {
                     ProgressView()
@@ -65,10 +71,12 @@ struct DocumentsRowView: View {
             }
         }
         .fullScreenCover(isPresented: $showFullScreen) {
-            DocumentViewFullScreen(fileURL: fileURL)
+            if let mediaLoaderViewModel = mediaLoaderViewModel {
+                DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
+            }
         }
     }
-    
+
     private func fileSizeString(for url: URL) -> String {
         let fileManager = FileManager.default
         do {

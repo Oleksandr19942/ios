@@ -79,6 +79,11 @@ struct MessageInputView: View {
         .onChange(of: selectedItems) { newItems in
             handleImageSelection(newItems: newItems)
         }
+        .onChange(of: showPhotoPicker) { newValue in
+            if !newValue {
+                selectedItems.removeAll()
+            }
+        }
         .overlay(
             FileUploadSelectionView(
                 showOptions: $showOptions,

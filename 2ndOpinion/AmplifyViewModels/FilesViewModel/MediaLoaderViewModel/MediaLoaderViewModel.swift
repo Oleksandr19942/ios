@@ -5,13 +5,13 @@
 //  Created by Oleksandr Metelev on 24.02.2025.
 //
 
-
 import SwiftUI
 import Amplify
 
 class MediaLoaderViewModel: ObservableObject {
     @Published var image: UIImage?
-    private let fileKey: String
+    @Published var pdfData: Data?
+    let fileKey: String
     
     init(fileUrl: String) {
         self.fileKey = Self.extractFileKey(from: fileUrl)
@@ -42,6 +42,9 @@ class MediaLoaderViewModel: ObservableObject {
                     }
                 } else if finalKey.lowercased().hasSuffix(".pdf") {
                     let data = try await Amplify.Storage.downloadData(key: finalKey, options: options).value
+                    await MainActor.run {
+                        self.pdfData = data
+                    }
                     print("PDF file downloaded with size: \(data.count) bytes.")
                 }
             } catch {

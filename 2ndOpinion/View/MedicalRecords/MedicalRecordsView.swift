@@ -70,6 +70,15 @@ struct MedicalRecordsView: View {
             .background(Color(.white))
             .edgesIgnoringSafeArea(.bottom)
             if let file = selectedFile, let position = menuPositions[file.id] {
+                Color.black.opacity(0.1)
+                    .edgesIgnoringSafeArea(.all)
+                    .onTapGesture {
+                        withAnimation {
+                            selectedFile = nil
+                        }
+                    }
+                    .zIndex(0)
+                
                 CustomMenuView(
                     isMenuVisible: Binding(
                         get: { selectedFile != nil },

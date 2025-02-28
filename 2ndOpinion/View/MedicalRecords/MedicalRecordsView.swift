@@ -42,6 +42,15 @@ struct MedicalRecordsView: View {
                     placeholderText: "Search test results",
                     cornerRadius: 16
                 )
+                .onChange(of: searchText) { newValue in
+                    Task {
+                        await fileListViewModel.fetchFiles(
+                            byChatId: chatViewModel.chat?.id ?? "",
+                            query: newValue.isEmpty ? nil : newValue,
+                            limit: nil
+                        )
+                    }
+                }
                 
                 List {
                     ForEach(filesByDay, id: \.date) { day in

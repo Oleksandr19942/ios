@@ -20,6 +20,7 @@ struct MedicalRecordsView: View {
     @State private var selectedFile: DataFromFile?
     @State private var menuPosition: CGPoint = .zero
     @State private var menuPositions: [String: CGPoint] = [:]
+    @State private var hasFilesInitially: Bool = false
     
     init(openMedecalRecordsView: Binding<Bool>, file: DataFromFile? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -33,48 +34,61 @@ struct MedicalRecordsView: View {
                     
                 })
                 
-                SearchBarView(
-                    searchText: $searchText,
-                    isSearching: $isSearching,
-                    isSearchActive: $isSearchActive,
-                    showCancelButton: false,
-                    backgroundColor: Color.grey242,
-                    placeholderText: "Search test results",
-                    cornerRadius: 16
-                )
-                .onChange(of: searchText) { newValue in
-                    Task {
-                        await fileListViewModel.fetchFiles(
-                            byChatId: chatViewModel.chat?.id ?? "",
-                            query: newValue.isEmpty ? nil : newValue,
-                            limit: nil
-                        )
-                    }
-                }
-                
-                List {
-                    ForEach(filesByDay, id: \.date) { day in
-                        Section {
-                            ForEach(day.files, id: \.id) { file in
-                                MedicalRecordRowView(
-                                    file: file,
-                                    isMenuVisible: $selectedFile,
-                                    onMenuToggle: { position in
-                                        withAnimation {
-                                            selectedFile = file
-                                            menuPositions[file.id] = position
-                                        }
-                                    }
-                                )
-                            }
-                        } header: {
-                            DateHeaderView(dateText: dateHeaderText(for: day.date))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .listRowInsets(EdgeInsets())
+                if hasFilesInitially {
+                    SearchBarView(
+                        searchText: $searchText,
+                        isSearching: $isSearching,
+                        isSearchActive: $isSearchActive,
+                        showCancelButton: false,
+                        backgroundColor: Color.grey242,
+                        placeholderText: "Search test results",
+                        cornerRadius: 16
+                    )
+                    .onChange(of: searchText) { newValue in
+                        Task {
+                            await fileListViewModel.fetchFiles(
+                                byChatId: chatViewModel.chat?.id ?? "",
+                                query: newValue.isEmpty ? nil : newValue,
+                                limit: nil
+                            )
                         }
                     }
                 }
-                .listStyle(.plain)
+                
+                if filesByDay.isEmpty {
+                    VStack {
+                        Spacer()
+                        Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
+                            .foregroundColor(.gray)
+                            .font(.title2)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(filesByDay, id: \.date) { day in
+                            Section {
+                                ForEach(day.files, id: \.id) { file in
+                                    MedicalRecordRowView(
+                                        file: file,
+                                        isMenuVisible: $selectedFile,
+                                        onMenuToggle: { position in
+                                            withAnimation {
+                                                selectedFile = file
+                                                menuPositions[file.id] = position
+                                            }
+                                        }
+                                    )
+                                }
+                            } header: {
+                                DateHeaderView(dateText: dateHeaderText(for: day.date))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .listRowInsets(EdgeInsets())
+                            }
+                        }
+                    }
+                    .listStyle(.plain)
+                }
             }
             .background(Color(.white))
             .edgesIgnoringSafeArea(.bottom)
@@ -97,6 +111,7 @@ struct MedicalRecordsView: View {
                     onDelete: {
                         Task {
                             await fileListViewModel.deleteFile(fileId: file.id)
+                            hasFilesInitially = !fileListViewModel.files.isEmpty
                         }
                     }
                 )
@@ -112,6 +127,7 @@ struct MedicalRecordsView: View {
                 print("Fetching files for chatId: \(chatId)")
                 Task {
                     await fileListViewModel.fetchFiles(byChatId: chatId)
+                    hasFilesInitially = !fileListViewModel.files.isEmpty
                 }
             } else {
                 print("Chat is missing.")

@@ -24,8 +24,14 @@ struct S3ImageView: View {
                     .cornerRadius(8)
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
+            } else if mediaLoaderViewModel.isLoading {
+                CustomProgressView() 
             } else {
-                CustomProgressView()
+                Image(.icPdf)
+                    .resizable()
+                    .cornerRadius(8)
+                    .frame(maxWidth: isFullScreen ? .infinity : 300,
+                           maxHeight: isFullScreen ? .infinity : 200)
             }
         }
     }

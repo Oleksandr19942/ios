@@ -11,6 +11,7 @@ import Amplify
 class MediaLoaderViewModel: ObservableObject {
     @Published var image: UIImage?
     @Published var pdfData: Data?
+    @Published var isLoading: Bool = false
     let fileKey: String
     
     init(fileUrl: String) {
@@ -30,6 +31,9 @@ class MediaLoaderViewModel: ObservableObject {
 
     func loadFile() {
         Task {
+            await MainActor.run {
+                self.isLoading = true
+            }
             do {
                 let finalKey = fileKey
                 let options = StorageDownloadDataRequest.Options(accessLevel: .guest)
@@ -38,17 +42,22 @@ class MediaLoaderViewModel: ObservableObject {
                     if let uiImage = UIImage(data: data) {
                         await MainActor.run {
                             self.image = uiImage
+                            self.isLoading = false
                         }
                     }
                 } else if finalKey.lowercased().hasSuffix(".pdf") {
                     let data = try await Amplify.Storage.downloadData(key: finalKey, options: options).value
                     await MainActor.run {
                         self.pdfData = data
+                        self.isLoading = false
                     }
                     print("PDF file downloaded with size: \(data.count) bytes.")
                 }
             } catch {
                 print("Failed to load file: \(error)")
+                await MainActor.run {
+                    self.isLoading = false 
+                }
             }
         }
     }

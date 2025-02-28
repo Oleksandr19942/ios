@@ -14,26 +14,33 @@ struct MedicalRecordRowView: View {
     @Binding var isMenuVisible: DataFromFile?
     let onMenuToggle: (CGPoint) -> Void
     @State private var buttonFrame: CGRect = .zero
+    @State private var showFullScreen: Bool = false
+    
+    private var isImage: Bool {
+        let path = file.path.lowercased()
+        return path.hasSuffix(".jpg") || path.hasSuffix(".jpeg") || path.hasSuffix(".png")
+    }
+    
+    private var isPDF: Bool {
+        return file.path.lowercased().hasSuffix(".pdf")
+    }
     
     var body: some View {
         HStack {
-            Image(systemName: "photo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 40, height: 40)
-                .cornerRadius(8)
-                .foregroundColor(.gray)
+            S3ImageView(fileUrl: file.path)
+                .frame(width: 50, height: 50)
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(file.modelName)
-                    .font(.body)
+                Text(file.name ?? "")
+                    .font(.subheadline)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                     .foregroundColor(.black)
                 
-                Text(" \(formattedDate(file.createdAt))")
+                Text("\(formattedDate(file.createdAt))")
                     .font(.subheadline)
                     .foregroundColor(.gray)
             }
-            
             Spacer()
             
             Button(action: {
@@ -42,7 +49,7 @@ struct MedicalRecordRowView: View {
                         isMenuVisible = nil
                     }
                 } else {
-                    let position = CGPoint(x: buttonFrame.minX - 50, y: buttonFrame.maxY - 20)
+                    let position = CGPoint(x: buttonFrame.midX - 75, y: buttonFrame.maxY - 15)
                     onMenuToggle(position)
                 }
             }) {
@@ -67,7 +74,16 @@ struct MedicalRecordRowView: View {
         .padding(.vertical, 8)
         .contentShape(Rectangle())
         .onTapGesture {
-            print("Tapped on row for \(file.name ?? "Unnamed File")")
+            showFullScreen = true
+        }
+        .sheet(isPresented: $showFullScreen) {
+            if isImage {
+                ImageViewFullScreen(fileUrl: file.path)
+            } else if isPDF {
+                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path))
+            } else {
+                Text("Unsupported file type")
+            }
         }
     }
     

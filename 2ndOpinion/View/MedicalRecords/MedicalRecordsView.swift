@@ -83,7 +83,7 @@ struct MedicalRecordsView: View {
                     }
                 )
                 .position(x: position.x, y: position.y)
-                .transition(.opacity.combined(with: .scale))
+                .transition(.opacity)
                 .zIndex(1)
             }
             

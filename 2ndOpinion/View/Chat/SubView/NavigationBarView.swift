@@ -40,9 +40,12 @@ struct NavigationBarView: View {
             }
         }
         .overlay(
-            Text(title)
-                .font(.headline)
-                .foregroundColor(.black),
+            HStack {
+                Text(title)
+                    .font(.headline)
+                    .foregroundColor(.black)
+                Image(.arrowRightGray) 
+            },
             alignment: .center
         )
     }

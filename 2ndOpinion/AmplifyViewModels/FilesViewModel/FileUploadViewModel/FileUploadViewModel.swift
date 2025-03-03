@@ -17,7 +17,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadedFileMapping: [URL: URL] = [:]
     @Published var uploadedFilePaths: [URL: String] = [:]
     
-     var uploadedFileURLs: Set<URL> = []
+    var uploadedFileURLs: Set<URL> = []
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
         DispatchQueue.main.async {
@@ -26,11 +26,53 @@ class FileUploadViewModel: ObservableObject {
             self.uploadProgress = 0.0
             self.uploadSuccess = false
         }
+        
+        var isSecurityScoped = false
+        if fileURL.isFileURL && !fileURL.path.starts(with: FileManager.default.temporaryDirectory.path) {
+            isSecurityScoped = true
+            guard fileURL.startAccessingSecurityScopedResource() else {
+                DispatchQueue.main.async {
+                    self.uploadError = StorageError.accessDenied("Cannot access file", "Check file permissions")
+                    self.isUploading = false
+                    print("Failed to access security-scoped resource: \(fileURL)")
+                }
+                return
+            }
+        }
+        
+        let tempDirectory = FileManager.default.temporaryDirectory
+        let localFileURL: URL
+        if isSecurityScoped {
+            localFileURL = tempDirectory.appendingPathComponent(fileName)
+            do {
+                if FileManager.default.fileExists(atPath: localFileURL.path) {
+                    try FileManager.default.removeItem(at: localFileURL)
+                }
+                try FileManager.default.copyItem(at: fileURL, to: localFileURL)
+                print("File copied to local URL: \(localFileURL)")
+            } catch {
+                DispatchQueue.main.async {
+                    self.uploadError = error
+                    self.isUploading = false
+                    print("Failed to copy file: \(error.localizedDescription)")
+                }
+                if isSecurityScoped {
+                    fileURL.stopAccessingSecurityScopedResource()
+                }
+                return
+            }
+            if isSecurityScoped {
+                fileURL.stopAccessingSecurityScopedResource()
+            }
+        } else {
+            localFileURL = fileURL
+        }
+        
         let filePath = "public/users/\(userId)/chats/\(chatId)/files/\(fileName)"
         
         let uploadTask = Amplify.Storage.uploadFile(
             path: .fromString(filePath),
-            local: fileURL
+            local: localFileURL
         )
         
         Task {
@@ -56,11 +98,18 @@ class FileUploadViewModel: ObservableObject {
                     }
                 }
                 
+                if isSecurityScoped {
+                    try? FileManager.default.removeItem(at: localFileURL)
+                }
+                
             } catch {
                 DispatchQueue.main.async {
                     self.uploadError = error
                     self.isUploading = false
                     print("Upload failed: \(error.localizedDescription)")
+                }
+                if isSecurityScoped {
+                    try? FileManager.default.removeItem(at: localFileURL)
                 }
             }
         }

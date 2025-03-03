@@ -99,15 +99,23 @@ struct MessageInputView: View {
         case .success(let urls):
             let documentURLs = urls
             let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
+                guard url.startAccessingSecurityScopedResource() else {
+                    print("Failed to start accessing security-scoped resource for \(url.lastPathComponent)")
+                    return nil
+                }
+                
                 do {
                     let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
                     if let fileSize = fileAttributes[.size] as? NSNumber {
                         let fileSizeInMB = fileSize.intValue / 1024 / 1024
+                        url.stopAccessingSecurityScopedResource()
                         return fileSizeInMB <= 20 ? url : nil
                     }
                 } catch {
                     print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")
                 }
+                
+                url.stopAccessingSecurityScopedResource()
                 return nil
             }
             

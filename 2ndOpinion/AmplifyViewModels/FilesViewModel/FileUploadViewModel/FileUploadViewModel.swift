@@ -15,6 +15,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadSuccess = false
     @Published var uploadedFileUrl: [URL] = []
     @Published var uploadedFileMapping: [URL: URL] = [:]
+    @Published var uploadedFilePaths: [URL: String] = [:]
     
      var uploadedFileURLs: Set<URL> = []
     
@@ -48,6 +49,7 @@ class FileUploadViewModel: ObservableObject {
                         self.uploadSuccess = true
                         self.isUploading = false
                         self.uploadedFileUrl.append(cleanUrl)
+                        self.uploadedFilePaths[fileURL] = uploadedFilePath
                         self.uploadedFileMapping[fileURL] = cleanUrl
                         self.uploadedFileURLs.insert(fileURL)
                         print("Upload completed: \(cleanUrl.absoluteString)")

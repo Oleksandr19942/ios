@@ -9,6 +9,7 @@ import SwiftUI
 
 struct DocumentsRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var fileListViewModel: FileListViewModel
     let fileURL: URL
     let showButton: Bool
     @Binding var selectedFiles: [URL]
@@ -41,14 +42,19 @@ struct DocumentsRowView: View {
                 if showButton {
                     Button {
                         withAnimation {
-//                            print("Before removal:", selectedFiles.map { $0.absoluteString })
                             if let remoteURL = fileUploadViewModel.uploadedFileMapping[fileURL] {
                                 fileUploadViewModel.uploadedFileUrl.removeAll { $0 == remoteURL }
                                 fileUploadViewModel.uploadedFileMapping.removeValue(forKey: fileURL)
+                                fileUploadViewModel.uploadedFilePaths.removeValue(forKey: fileURL)
                             }
                             selectedFiles.removeAll { $0 == fileURL }
-//                            print("After removal:", selectedFiles.map { $0.absoluteString })
-//                            print("Uploaded file URLs after removal:", fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString })
+
+                            if let path = fileUploadViewModel.uploadedFilePaths[fileURL],
+                               let file = fileListViewModel.files.first(where: { $0.path == path }) {
+                                Task {
+                                    await fileListViewModel.deleteFile(fileId: file.id)
+                                }
+                            }
                         }
                     } label: {
                         Image(systemName: "xmark.circle.fill")

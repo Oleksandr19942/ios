@@ -11,6 +11,7 @@ struct FileUploadSelectionView: View {
     @Binding var showOptions: Bool
     @Binding var isDocumentPickerPresented: Bool
     @Binding var showPhotoPicker: Bool
+    @Binding var showCamera: Bool
 
     var body: some View {
         if showOptions {
@@ -32,6 +33,16 @@ struct FileUploadSelectionView: View {
                     } label: {
                         UploadOptionButtonView(icon: "ic_add_photo", title: "Share a photo")
                     }
+
+                    Divider()
+                        .background(Color(.grey242))
+
+                    Button {
+                        showOptions = false
+                        showCamera = true
+                    } label: {
+                        UploadOptionButtonView(icon: "ic_camera", title: "Take a photo")
+                    }
                 }
                 .frame(width: 250)
                 .cornerRadius(10)
@@ -46,5 +57,5 @@ struct FileUploadSelectionView: View {
 }
 
 #Preview {
-    FileUploadSelectionView(showOptions: .constant(true), isDocumentPickerPresented: .constant(true), showPhotoPicker: .constant(true))
+    FileUploadSelectionView(showOptions: .constant(true), isDocumentPickerPresented: .constant(true), showPhotoPicker: .constant(true), showCamera: .constant(true))
 }

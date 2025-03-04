@@ -26,6 +26,7 @@ struct MessageInputView: View {
     let sendMessage: () async -> Void
     
     @State private var selectedItems: [PhotosPickerItem] = []
+    @State private var showCamera = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -76,6 +77,14 @@ struct MessageInputView: View {
             handleFileImport(result: result)
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
+        .fullScreenCover(isPresented: $showCamera) {
+            ImagePicker(sourceType: .camera) { image in
+                selectedImages.append(image)
+                uploadCameraImage(image)
+            }
+            .ignoresSafeArea(.all)
+            .statusBar(hidden: true)
+        }
         .onChange(of: selectedItems) { newItems in
             handleImageSelection(newItems: newItems)
         }
@@ -88,10 +97,29 @@ struct MessageInputView: View {
             FileUploadSelectionView(
                 showOptions: $showOptions,
                 isDocumentPickerPresented: $isDocumentPickerPresented,
-                showPhotoPicker: $showPhotoPicker
+                showPhotoPicker: $showPhotoPicker,
+                showCamera: $showCamera
             )
-            .padding(.bottom, 80)
+            .padding(.bottom, 120)
         )
+    }
+    
+    private func uploadCameraImage(_ image: UIImage) {
+        if let user = userViewModel.user, let chat = chatViewModel.chat {
+            let userId = user.id
+            let chatId = chat.id
+            let tempDirectory = FileManager.default.temporaryDirectory
+            let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+            
+            if let data = image.jpegData(compressionQuality: 0.8) {
+                do {
+                    try data.write(to: tempFileURL)
+                    fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+                } catch {
+                    print("Error saving camera image to temporary file: \(error.localizedDescription)")
+                }
+            }
+        }
     }
     
     private func handleFileImport(result: Result<[URL], Error>) {

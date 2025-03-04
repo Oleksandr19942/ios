@@ -46,10 +46,27 @@ struct PDFKitView: UIViewRepresentable {
     func makeUIView(context: Context) -> PDFView {
         let pdfView = PDFView()
         pdfView.document = document
-        pdfView.autoScales = true
+        pdfView.autoScales = false
+        
+        pdfView.minScaleFactor = 0.5
+        pdfView.maxScaleFactor = 4.0
+        
+        if let page = document.page(at: 0) {
+            let pageBounds = page.bounds(for: .mediaBox)
+            let screenWidth = UIScreen.main.bounds.width
+            let scaleToFitWidth = screenWidth / pageBounds.width
+            pdfView.scaleFactor = scaleToFitWidth
+        }
+        
+        pdfView.displayMode = .singlePageContinuous
+        pdfView.usePageViewController(false)
+        pdfView.displaysPageBreaks = false
+        pdfView.isUserInteractionEnabled = true
+        
         return pdfView
     }
 
-    func updateUIView(_ uiView: PDFView, context: Context) {}
+    func updateUIView(_ uiView: PDFView, context: Context) {
+        uiView.document = document
+    }
 }
-

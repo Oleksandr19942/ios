@@ -30,15 +30,17 @@ struct MessageInputView: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            Rectangle()
+                .fill(Color.grey242)
+                .frame(height: 1)
+                .edgesIgnoringSafeArea(.horizontal)
+            
             HStack {
                 Button {
-                    withAnimation(.spring()) {
-                        showOptions.toggle()
-                    }
+                    showOptions.toggle()
                 } label: {
                     Image(showOptions ? .icAddFiles : .icAddFile)
                 }
-                .padding(.trailing, 8)
                 
                 CustomTextField(
                     messageText: $messageText,

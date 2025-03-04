@@ -46,9 +46,10 @@ struct ImageRowView: View {
                         selectedImages.removeAll { $0 == image }
                     }
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.white)
-                        .background(Circle().fill(Color.black.opacity(0.6)))
+                    Image(.deleteFiles)
+                        .frame(width: 24, height: 24)
+                        .padding(.trailing, 3)
+                        .padding(.top, 3)
                 }
             }
         }

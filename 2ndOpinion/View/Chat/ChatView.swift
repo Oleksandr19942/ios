@@ -151,9 +151,9 @@ struct ChatView: View {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
             
-            DraggableOverlay(isOpen: $openChatProfileView) {
-                ChatProfileView(openChatProfileView: $openChatProfileView)
-            }
+//            DraggableOverlay(isOpen: $openChatProfileView) {
+//                ChatProfileView(openChatProfileView: $openChatProfileView)
+//            }
         }
         .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openChatProfileView)
     }

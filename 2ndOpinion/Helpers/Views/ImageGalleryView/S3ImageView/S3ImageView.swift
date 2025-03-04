@@ -21,17 +21,31 @@ struct S3ImageView: View {
             if let image = mediaLoaderViewModel.image {
                 Image(uiImage: image)
                     .resizable()
-                    .cornerRadius(8)
+                    .cornerRadius(12)
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
+                    .background {
+                        if isFullScreen == false {
+                            Color(hex: "EBF5FF")
+                                .cornerRadius(12)
+                                .padding(-10)
+                        }
+                    }
             } else if mediaLoaderViewModel.isLoading {
-                CustomProgressView() 
+                CustomProgressView()
             } else {
                 Image(.icPdf)
                     .resizable()
                     .cornerRadius(8)
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
+                    .background {
+                        if isFullScreen == false {
+                            Color(hex: "EBF5FF")
+                                .cornerRadius(12)
+                                .padding(-10)
+                        }
+                    }
             }
         }
     }

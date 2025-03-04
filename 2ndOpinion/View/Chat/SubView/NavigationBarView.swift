@@ -4,7 +4,6 @@
 //
 //  Created by MacBook Pro 13 on 26.10.2024.
 //
-
 import SwiftUI
 
 struct NavigationBarView: View {
@@ -16,37 +15,45 @@ struct NavigationBarView: View {
     let title: String
     
     var body: some View {
-        HStack {
-            Button(action: {
-                focuseFieldKeabord = false
-                focuseField = false
-                showMenu.toggle()
-            }) {
-                Image("menu")
-                    .padding(.leading)
-            }
-            Spacer()
-            
-            Button(action: {
-                isSearching.toggle()
-                if isSearching {
-                    focuseField = true
-                } else {
-                    searchText = ""
-                }
-            }) {
-                Image("search")
-                    .padding(.trailing)
-            }
-        }
-        .overlay(
+        VStack(spacing: 0) {
             HStack {
-                Text(title)
-                    .font(.headline)
-                    .foregroundColor(.black)
-                Image(.arrowRightGray) 
-            },
-            alignment: .center
-        )
+                Button(action: {
+                    focuseFieldKeabord = false
+                    focuseField = false
+                    showMenu.toggle()
+                }) {
+                    Image("menu")
+                        .padding(.leading)
+                        .frame(width: 36, height: 36)
+                }
+                Spacer()
+                
+                Button(action: {
+                    isSearching.toggle()
+                    if isSearching {
+                        focuseField = true
+                    } else {
+                        searchText = ""
+                    }
+                }) {
+                    Image("search")
+                        .padding(.trailing)
+                        .frame(width: 36, height: 36)
+                }
+            }
+            .overlay(
+                HStack {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundColor(.black)
+                },
+                alignment: .center
+            )
+            
+            Rectangle()
+                .fill(Color.grey242)
+                .frame(height: 1)
+                .edgesIgnoringSafeArea(.horizontal)
+        }
     }
 }

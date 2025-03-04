@@ -12,6 +12,7 @@ struct DocumentsRowView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     let fileURL: URL
     let showButton: Bool
+    let colorBackground: Bool
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
     @State private var showFullScreen = false
@@ -22,7 +23,7 @@ struct DocumentsRowView: View {
             HStack {
                 Image(.icPdf)
                     .resizable()
-                    .frame(width: 24, height: 24)
+                    .frame(width: 36, height: 36)
                     .padding(.leading, 8)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -57,14 +58,14 @@ struct DocumentsRowView: View {
                             }
                         }
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(Color.grey224)
+                        Image(.deleteFiles)
+                            .frame(width: 24, height: 24)
                             .padding(.trailing, 8)
                     }
                 }
             }
-            .background(Color.grey242)
-            .cornerRadius(10)
+            .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
+            .cornerRadius(12)
             .onTapGesture {
                 if showOptions {
                     showOptions = false

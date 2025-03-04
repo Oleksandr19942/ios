@@ -19,29 +19,29 @@ struct FileUploadSelectionView: View {
                 VStack(spacing: 0) {
                     Button {
                         showOptions = false
-                        isDocumentPickerPresented = true
-                    } label: {
-                        UploadOptionButtonView(icon: "ic_add_documents", title: "Upload a document")
-                    }
-
-                    Divider()
-                        .background(Color(.grey242))
-
-                    Button {
-                        showOptions = false
                         showPhotoPicker = true
                     } label: {
-                        UploadOptionButtonView(icon: "ic_add_photo", title: "Share a photo")
+                        UploadOptionButtonView(icon: "ic_add_photo", title: "Attach photos")
                     }
-
+                    
                     Divider()
                         .background(Color(.grey242))
-
+                    
                     Button {
                         showOptions = false
                         showCamera = true
                     } label: {
                         UploadOptionButtonView(icon: "ic_camera", title: "Take a photo")
+                    }
+                    
+                    Divider()
+                        .background(Color(.grey242))
+                    
+                    Button {
+                        showOptions = false
+                        isDocumentPickerPresented = true
+                    } label: {
+                        UploadOptionButtonView(icon: "ic_add_documents", title: "Attach files")
                     }
                 }
                 .frame(width: 250)

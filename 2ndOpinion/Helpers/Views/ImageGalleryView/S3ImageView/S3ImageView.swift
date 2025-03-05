@@ -25,7 +25,7 @@ struct S3ImageView: View {
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
                     .background {
-                        if isFullScreen == false {
+                        if !isFullScreen {
                             Color(hex: "EBF5FF")
                                 .cornerRadius(12)
                                 .padding(-10)
@@ -40,7 +40,7 @@ struct S3ImageView: View {
                     .frame(maxWidth: isFullScreen ? .infinity : 300,
                            maxHeight: isFullScreen ? .infinity : 200)
                     .background {
-                        if isFullScreen == false {
+                        if !isFullScreen {
                             Color(hex: "EBF5FF")
                                 .cornerRadius(12)
                                 .padding(-10)

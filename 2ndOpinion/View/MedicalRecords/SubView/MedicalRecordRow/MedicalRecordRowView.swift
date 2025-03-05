@@ -27,7 +27,7 @@ struct MedicalRecordRowView: View {
     
     var body: some View {
         HStack {
-            S3ImageView(fileUrl: file.path)
+            S3ImageView(fileUrl: file.path, isFullScreen: true)
                 .frame(width: 50, height: 50)
             
             VStack(alignment: .leading, spacing: 2) {

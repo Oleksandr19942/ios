@@ -240,7 +240,3 @@ struct SideBarProfile: View {
         .padding(.vertical)
     }
 }
-
-//#Preview {
-//    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
-//}

@@ -29,6 +29,7 @@ struct HighlightedText: View {
                 Group {
                     if isLastMessage && !isUser {
                         Text(animatedText)
+                            .cusromFont(style: TypographyStyle.bodyLRegular) 
                     } else {
                         Text(highlightedText)
                     }

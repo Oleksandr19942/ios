@@ -89,7 +89,7 @@ struct MessageInputView: View {
                     .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || selectedFiles.isEmpty || selectedImages.isEmpty)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 8)
         }
         .padding(.bottom, 16)
         .fileImporter(
@@ -123,7 +123,7 @@ struct MessageInputView: View {
                 showPhotoPicker: $showPhotoPicker,
                 showCamera: $showCamera
             )
-            .padding(.bottom, 120)
+            .padding(.bottom, 130)
         )
     }
     

@@ -401,7 +401,7 @@ struct ChatView: View {
                 files: processedFiles,
                 isAnimating: .constant(false), showOptions: $showOptions
             )
-            .background(processedFiles.isEmpty ? Color(hex: "EBF5FF"):  Color.clear )
+            .background(Color(hex: "EBF5FF"))
             .cornerRadius(16)
             .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))

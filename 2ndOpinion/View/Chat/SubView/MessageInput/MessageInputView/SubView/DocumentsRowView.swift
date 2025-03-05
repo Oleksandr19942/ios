@@ -43,19 +43,7 @@ struct DocumentsRowView: View {
                 if showButton {
                     Button {
                         withAnimation {
-                            if let remoteURL = fileUploadViewModel.uploadedFileMapping[fileURL] {
-                                fileUploadViewModel.uploadedFileUrl.removeAll { $0 == remoteURL }
-                                fileUploadViewModel.uploadedFileMapping.removeValue(forKey: fileURL)
-                                fileUploadViewModel.uploadedFilePaths.removeValue(forKey: fileURL)
-                            }
                             selectedFiles.removeAll { $0 == fileURL }
-
-                            if let path = fileUploadViewModel.uploadedFilePaths[fileURL],
-                               let file = fileListViewModel.files.first(where: { $0.path == path }) {
-                                Task {
-                                    await fileListViewModel.deleteFile(fileId: file.id)
-                                }
-                            }
                         }
                     } label: {
                         Image(.deleteFiles)
@@ -80,6 +68,13 @@ struct DocumentsRowView: View {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 }
+            }
+        }
+        .background {
+            if colorBackground {
+                Color.grey224
+                    .cornerRadius(12)
+                    .padding(-1)
             }
         }
         .fullScreenCover(isPresented: $showFullScreen) {

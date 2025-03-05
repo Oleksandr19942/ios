@@ -23,6 +23,7 @@ struct ImageGalleryView: View {
                     }
                 }
         }
+        .padding(.horizontal, 8)
         .fullScreenCover(item: $selectedImage) { url in
             ImageViewFullScreen(fileUrl: url)
         }

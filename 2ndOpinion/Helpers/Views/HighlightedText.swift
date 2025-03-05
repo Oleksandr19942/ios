@@ -58,8 +58,6 @@ struct HighlightedText: View {
                         }
                     }
                 }
-                .padding(.horizontal, 8)
-                
             }
         }
         .onAppear {
@@ -103,51 +101,50 @@ struct HighlightedText: View {
     }
     
     private enum FileItem: Hashable {
-            case image(String)
-            case pdf(String)
-            
-            func hash(into hasher: inout Hasher) {
-                switch self {
-                case .image(let url), .pdf(let url):
-                    hasher.combine(url)
-                }
-            }
-            
-            static func ==(lhs: FileItem, rhs: FileItem) -> Bool {
-                switch (lhs, rhs) {
-                case (.image(let lhsURL), .image(let rhsURL)),
-                     (.pdf(let lhsURL), .pdf(let rhsURL)):
-                    return lhsURL == rhsURL
-                default:
-                    return false
-                }
+        case image(String)
+        case pdf(String)
+        
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case .image(let url), .pdf(let url):
+                hasher.combine(url)
             }
         }
         
-        // Сортуємо файли за порядком завантаження
-        private var orderedFileItems: [FileItem] {
-            guard let files = files else { return [] }
-            let uploadedOrderStrings = fileUploadViewModel.uploadedOrder.map { $0.absoluteString }
-            
-            return files.map { file -> FileItem in
-                if file.lowercased().hasSuffix(".jpg") ||
-                   file.lowercased().hasSuffix(".jpeg") ||
-                   file.lowercased().hasSuffix(".png") {
-                    return .image(file)
-                } else if file.lowercased().hasSuffix(".pdf") {
-                    return .pdf(file)
-                }
-                return .pdf(file) // За замовчуванням як pdf, якщо тип невідомий
-            }.sorted { item1, item2 in
-                let url1: String = switch item1 {
-                case .image(let url), .pdf(let url): url
-                }
-                let url2: String = switch item2 {
-                case .image(let url), .pdf(let url): url
-                }
-                let index1 = uploadedOrderStrings.firstIndex(of: url1) ?? Int.max
-                let index2 = uploadedOrderStrings.firstIndex(of: url2) ?? Int.max
-                return index1 < index2
+        static func ==(lhs: FileItem, rhs: FileItem) -> Bool {
+            switch (lhs, rhs) {
+            case (.image(let lhsURL), .image(let rhsURL)),
+                (.pdf(let lhsURL), .pdf(let rhsURL)):
+                return lhsURL == rhsURL
+            default:
+                return false
             }
         }
+    }
+    
+    private var orderedFileItems: [FileItem] {
+        guard let files = files else { return [] }
+        let uploadedOrderStrings = fileUploadViewModel.uploadedOrder.map { $0.absoluteString }
+        
+        return files.map { file -> FileItem in
+            if file.lowercased().hasSuffix(".jpg") ||
+                file.lowercased().hasSuffix(".jpeg") ||
+                file.lowercased().hasSuffix(".png") {
+                return .image(file)
+            } else if file.lowercased().hasSuffix(".pdf") {
+                return .pdf(file)
+            }
+            return .pdf(file)
+        }.sorted { item1, item2 in
+            let url1: String = switch item1 {
+            case .image(let url), .pdf(let url): url
+            }
+            let url2: String = switch item2 {
+            case .image(let url), .pdf(let url): url
+            }
+            let index1 = uploadedOrderStrings.firstIndex(of: url1) ?? Int.max
+            let index2 = uploadedOrderStrings.firstIndex(of: url2) ?? Int.max
+            return index1 < index2
+        }
+    }
 }

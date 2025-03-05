@@ -27,7 +27,8 @@ struct MessageInputView: View {
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
-
+    @State private var imageTempFileURLs: [URL] = []
+    
     var body: some View {
         VStack(spacing: 8) {
             Rectangle()
@@ -47,6 +48,7 @@ struct MessageInputView: View {
                     showOptions: $showOptions,
                     selectedFiles: $selectedFiles,
                     selectedImages: $selectedImages,
+                    imageTempFileURLs: $imageTempFileURLs,
                     isFocused: isFocused,
                     isSearchActive: isSearchActive
                 )
@@ -54,10 +56,29 @@ struct MessageInputView: View {
                 if !messageText.isEmpty || !selectedFiles.isEmpty || !selectedImages.isEmpty {
                     Button {
                         Task {
+                            guard let user = userViewModel.user, let chat = chatViewModel.chat else { return }
+                            let userId = user.id
+                            let chatId = chat.id
+                            for fileURL in selectedFiles {
+                                fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
+                            }
+                            for tempFileURL in imageTempFileURLs {
+                                fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+                            }
+                            try await withCheckedThrowingContinuation { continuation in
+                                Task {
+                                    while fileUploadViewModel.isUploading {
+                                        try await Task.sleep(nanoseconds: 100_000_000)
+                                    }
+                                    continuation.resume()
+                                }
+                            }
+                            
                             await sendMessage()
                             withAnimation {
                                 selectedFiles.removeAll()
                                 selectedImages.removeAll()
+                                imageTempFileURLs.removeAll()
                             }
                         }
                     } label: {
@@ -107,19 +128,15 @@ struct MessageInputView: View {
     }
     
     private func uploadCameraImage(_ image: UIImage) {
-        if let user = userViewModel.user, let chat = chatViewModel.chat {
-            let userId = user.id
-            let chatId = chat.id
-            let tempDirectory = FileManager.default.temporaryDirectory
-            let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
-            
-            if let data = image.jpegData(compressionQuality: 0.8) {
-                do {
-                    try data.write(to: tempFileURL)
-                    fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
-                } catch {
-                    print("Error saving camera image to temporary file: \(error.localizedDescription)")
-                }
+        let tempDirectory = FileManager.default.temporaryDirectory
+        let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+        
+        if let data = image.jpegData(compressionQuality: 0.8) {
+            do {
+                try data.write(to: tempFileURL)
+                imageTempFileURLs.append(tempFileURL)
+            } catch {
+                print("Error saving camera image to temporary file: \(error.localizedDescription)")
             }
         }
     }
@@ -152,23 +169,12 @@ struct MessageInputView: View {
             let newFiles = validFiles.filter { !selectedFiles.contains($0) }
             selectedFiles.append(contentsOf: newFiles)
             
-            if let user = userViewModel.user, let chat = chatViewModel.chat {
-                let userId = user.id
-                let chatId = chat.id
-                
-                for documentURL in newFiles {
-                    let fileName = documentURL.lastPathComponent
-                    fileUploadViewModel.uploadFile(fileURL: documentURL, fileName: fileName, userId: userId, chatId: chatId)
-                }
-            }
-            
         case .failure(let error):
             print("Error selecting file: \(error.localizedDescription)")
         }
     }
     
     private func handleImageSelection(newItems: [PhotosPickerItem]) {
-        selectedImages.removeAll()
         for item in newItems {
             item.loadTransferable(type: Data.self) { result in
                 switch result {
@@ -179,15 +185,11 @@ struct MessageInputView: View {
                     }
                     DispatchQueue.main.async {
                         selectedImages.append(image)
-                    }
-                    if let user = userViewModel.user, let chat = chatViewModel.chat {
-                        let userId = user.id
-                        let chatId = chat.id
                         let tempDirectory = FileManager.default.temporaryDirectory
                         let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
                         do {
                             try photoData.write(to: tempFileURL)
-                            fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+                            imageTempFileURLs.append(tempFileURL)
                         } catch {
                             print("Error saving photo data to temporary file: \(error.localizedDescription)")
                         }

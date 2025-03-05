@@ -10,7 +10,9 @@ import SwiftUI
 struct ImageRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     let image: UIImage
+    let tempURL: URL
     @Binding var selectedImages: [UIImage]
+    @Binding var imageTempFileURLs: [URL]
     var showDeleteButton: Bool = true
 
     var body: some View {
@@ -21,7 +23,7 @@ struct ImageRowView: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: 60, height: 60)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                     
                     if fileUploadViewModel.isUploading {
                         ZStack {
@@ -44,6 +46,7 @@ struct ImageRowView: View {
                 Button {
                     withAnimation {
                         selectedImages.removeAll { $0 == image }
+                        imageTempFileURLs.removeAll { $0 == tempURL }
                     }
                 } label: {
                     Image(.deleteFiles)
@@ -52,6 +55,11 @@ struct ImageRowView: View {
                         .padding(.top, 3)
                 }
             }
+        }
+        .background {
+            Color.brown
+                .cornerRadius(12)
+                .padding(-1)
         }
     }
     

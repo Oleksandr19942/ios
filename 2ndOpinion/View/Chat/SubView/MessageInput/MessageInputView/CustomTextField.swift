@@ -13,31 +13,37 @@ struct CustomTextField: View {
     @Binding var showOptions: Bool
     @Binding var selectedFiles: [URL]
     @Binding var selectedImages: [UIImage]
+    @Binding var imageTempFileURLs: [URL]
     var isFocused: FocusState<Bool>.Binding
     let isSearchActive: Bool
     
     @State private var orderedItems: [MediaItem] = []
     
     private enum MediaItem: Hashable {
-        case image(UIImage)
-        case file(URL)
-        
-        func hash(into hasher: inout Hasher) {
-            switch self {
-            case .image(let image): hasher.combine(image)
-            case .file(let url): hasher.combine(url)
+            case image(UIImage, URL) 
+            case file(URL)
+            
+            func hash(into hasher: inout Hasher) {
+                switch self {
+                case .image(let image, let url):
+                    hasher.combine(image)
+                    hasher.combine(url)
+                case .file(let url):
+                    hasher.combine(url)
+                }
+            }
+            
+            static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
+                switch (lhs, rhs) {
+                case (.image(let lhsImage, let lhsURL), .image(let rhsImage, let rhsURL)):
+                    return lhsImage == rhsImage && lhsURL == rhsURL
+                case (.file(let lhsURL), .file(let rhsURL)):
+                    return lhsURL == rhsURL
+                default:
+                    return false
+                }
             }
         }
-        
-        static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
-            switch (lhs, rhs) {
-            case (.image(let lhsImage), .image(let rhsImage)): return lhsImage == rhsImage
-            case (.file(let lhsURL), .file(let rhsURL)): return lhsURL == rhsURL
-            default: return false
-            }
-        }
-    }
-    
     var body: some View {
         VStack {
             if !orderedItems.isEmpty {
@@ -45,9 +51,13 @@ struct CustomTextField: View {
                     HStack(spacing: 12) {
                         ForEach(orderedItems, id: \.self) { item in
                             switch item {
-                            case .image(let image):
-                                ImageRowView(image: image, selectedImages: $selectedImages)
-                                    .environmentObject(fileUploadViewModel)
+                            case .image(let image, let tempURL):
+                                ImageRowView(
+                                    image: image,
+                                    tempURL: tempURL,
+                                    selectedImages: $selectedImages,
+                                    imageTempFileURLs: $imageTempFileURLs
+                                )
                                     .frame(height: 70)
                             case .file(let fileURL):
                                 DocumentsRowView(
@@ -103,14 +113,20 @@ struct CustomTextField: View {
     private func updateOrderedItems(newImages: [UIImage], newFiles: [URL]) {
         orderedItems.removeAll { item in
             switch item {
-            case .image(let img): return !newImages.contains(img)
+            case .image(let img, _): return !newImages.contains(img)
             case .file(let url): return !newFiles.contains(url)
             }
         }
         
-        let existingImages = orderedItems.compactMap { if case .image(let img) = $0 { return img } else { return nil } }
+        let existingImages = orderedItems.compactMap { if case .image(let img, _) = $0 { return img } else { return nil } }
         let newImagesToAdd = newImages.filter { !existingImages.contains($0) }
-        orderedItems.append(contentsOf: newImagesToAdd.map { .image($0) })
+        for image in newImagesToAdd {
+            if let tempURL = imageTempFileURLs.first(where: { url in
+                selectedImages.firstIndex(of: image) == imageTempFileURLs.firstIndex(of: url)
+            }) {
+                orderedItems.append(.image(image, tempURL))
+            }
+        }
         
         let existingFiles = orderedItems.compactMap { if case .file(let url) = $0 { return url } else { return nil } }
         let newFilesToAdd = newFiles.filter { !existingFiles.contains($0) }

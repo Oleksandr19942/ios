@@ -9,20 +9,20 @@ import Foundation
 import Amplify
 
 class FileUploadViewModel: ObservableObject {
-    @Published var isUploading = false
+    @Published var ongoingUploads = 0
     @Published var uploadProgress: Double = 0.0
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
     @Published var uploadedFileUrl: [URL] = []
-    @Published var uploadedFileMapping: [URL: URL] = [:]
-    @Published var uploadedFilePaths: [URL: String] = [:]
-    @Published var uploadedOrder: [URL] = [] 
+    @Published var uploadedOrder: [URL] = []
     
-    var uploadedFileURLs: Set<URL> = []
+    var isUploading: Bool {
+        return ongoingUploads > 0
+    }
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
         DispatchQueue.main.async {
-            self.isUploading = true
+            self.ongoingUploads += 1
             self.uploadError = nil
             self.uploadProgress = 0.0
             self.uploadSuccess = false
@@ -34,7 +34,7 @@ class FileUploadViewModel: ObservableObject {
             guard fileURL.startAccessingSecurityScopedResource() else {
                 DispatchQueue.main.async {
                     self.uploadError = StorageError.accessDenied("Cannot access file", "Check file permissions")
-                    self.isUploading = false
+                    self.ongoingUploads -= 1
                     print("Failed to access security-scoped resource: \(fileURL)")
                 }
                 return
@@ -54,7 +54,7 @@ class FileUploadViewModel: ObservableObject {
             } catch {
                 DispatchQueue.main.async {
                     self.uploadError = error
-                    self.isUploading = false
+                    self.ongoingUploads -= 1
                     print("Failed to copy file: \(error.localizedDescription)")
                 }
                 if isSecurityScoped {
@@ -90,12 +90,9 @@ class FileUploadViewModel: ObservableObject {
                 if let cleanUrl = url.deletingQueryParameters() {
                     DispatchQueue.main.async {
                         self.uploadSuccess = true
-                        self.isUploading = false
                         self.uploadedFileUrl.append(cleanUrl)
-                        self.uploadedFilePaths[fileURL] = uploadedFilePath
-                        self.uploadedFileMapping[fileURL] = cleanUrl
-                        self.uploadedFileURLs.insert(fileURL)
                         self.uploadedOrder.append(cleanUrl)
+                        self.ongoingUploads -= 1
                         print("Upload completed: \(cleanUrl.absoluteString)")
                     }
                 }
@@ -107,7 +104,7 @@ class FileUploadViewModel: ObservableObject {
             } catch {
                 DispatchQueue.main.async {
                     self.uploadError = error
-                    self.isUploading = false
+                    self.ongoingUploads -= 1
                     print("Upload failed: \(error.localizedDescription)")
                 }
                 if isSecurityScoped {

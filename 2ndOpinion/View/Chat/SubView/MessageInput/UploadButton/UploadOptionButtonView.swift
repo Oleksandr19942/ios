@@ -14,7 +14,7 @@ struct UploadOptionButtonView: View {
     var body: some View {
         HStack {
             Text(title)
-                .cusromFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: TypographyStyle.bodyLRegular)
                 .foregroundColor(.black)
                 .padding(.leading)
             

@@ -44,7 +44,7 @@ struct NavigationBarView: View {
             .overlay(
                 HStack {
                     Text(title)
-                        .cusromFont(style: TypographyStyle.buttonL)
+                        .customFont(style: TypographyStyle.buttonL)
                 },
                 alignment: .center
             )

@@ -29,9 +29,10 @@ struct HighlightedText: View {
                 Group {
                     if isLastMessage && !isUser {
                         Text(animatedText)
-                            .cusromFont(style: TypographyStyle.bodyLRegular) 
+                            .customFont(style: TypographyStyle.bodyLRegular)
                     } else {
                         Text(highlightedText)
+                            .customFont(style: TypographyStyle.bodyLRegular) 
                     }
                 }
                 .padding(.horizontal, 12)

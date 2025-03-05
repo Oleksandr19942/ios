@@ -36,7 +36,7 @@ struct MessageInputView: View {
                 .frame(height: 1)
                 .edgesIgnoringSafeArea(.horizontal)
             
-            HStack {
+            HStack(alignment: .bottom) {
                 Button {
                     showOptions.toggle()
                 } label: {

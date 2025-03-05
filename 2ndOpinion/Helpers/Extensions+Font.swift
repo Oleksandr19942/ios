@@ -68,7 +68,7 @@ extension TypographyStyle {
 }
 
 extension View {
-    func cusromFont(style: TypographyStyle) -> some View {
+    func customFont(style: TypographyStyle) -> some View {
         self
             .font(style.font)
             .tracking(style.letterSpacing)

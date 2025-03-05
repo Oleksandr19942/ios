@@ -25,7 +25,6 @@ struct ChatView: View {
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var openChatProfileView = false
     @State private var openMedicalRecordsView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
@@ -73,9 +72,6 @@ struct ChatView: View {
                                                   focuseFieldKeabord: _focuseField1,
                                                   title: "2ND Opinion"
                                 )
-                                .onTapGesture {
-                                    openChatProfileView = true
-                                }
                                 
                                 Spacer()
                             }
@@ -150,12 +146,8 @@ struct ChatView: View {
             DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
-            
-//            DraggableOverlay(isOpen: $openChatProfileView) {
-//                ChatProfileView(openChatProfileView: $openChatProfileView)
-//            }
         }
-        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openChatProfileView)
+        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages)
     }
     
     @ViewBuilder

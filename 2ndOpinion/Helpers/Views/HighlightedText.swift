@@ -23,16 +23,24 @@ struct HighlightedText: View {
     
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
     
+    private var cleanedMessage: String {
+        guard let message = message else { return "" }
+        var cleaned = message.replacingOccurrences(of: "\"", with: "")
+        cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression) // Видаляє **жирний**
+        cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
+        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    
     var body: some View {
         VStack(alignment: .trailing) {
-            if let message = message, !message.isEmpty {
+            if !cleanedMessage.isEmpty {
                 Group {
                     if isLastMessage && !isUser {
                         Text(animatedText)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     } else {
                         Text(highlightedText)
-                            .customFont(style: TypographyStyle.bodyLRegular) 
+                            .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }
                 .padding(.horizontal, 12)
@@ -41,8 +49,7 @@ struct HighlightedText: View {
             }
             
             if !orderedFileItems.isEmpty {
-                
-                VStack(spacing: 12) {
+                VStack() {
                     ForEach(orderedFileItems, id: \.self) { item in
                         switch item {
                         case .image(let url):
@@ -60,21 +67,22 @@ struct HighlightedText: View {
                         }
                     }
                 }
+                .background(Color.white)
             }
         }
         .onAppear {
-            if let message = message, isLastMessage && !isUser {
+            if !cleanedMessage.isEmpty, isLastMessage && !isUser {
                 if lastAnimatedMessageID != message {
                     isAnimating = true
                     lastAnimatedMessageID = message
-                    animateText(message) {
+                    animateText(cleanedMessage) {
                         guard !hasCalledCompletion else { return }
                         hasCalledCompletion = true
                         isAnimating = false
                         onAnimationComplete?()
                     }
                 } else {
-                    animatedText = message
+                    animatedText = cleanedMessage
                 }
             }
         }
@@ -94,9 +102,8 @@ struct HighlightedText: View {
     }
     
     private var highlightedText: AttributedString {
-        guard let message = message else { return AttributedString("") }
-        var attributedString = AttributedString(message)
-        if let range = attributedString.range(of: searchText, options: .caseInsensitive) {
+        var attributedString = AttributedString(cleanedMessage)
+        if !searchText.isEmpty, let range = attributedString.range(of: searchText, options: .caseInsensitive) {
             attributedString[range].backgroundColor = .yellow
         }
         return attributedString

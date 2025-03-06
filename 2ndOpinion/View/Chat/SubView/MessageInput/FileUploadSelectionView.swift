@@ -25,6 +25,7 @@ struct FileUploadSelectionView: View {
                     }
                     
                     Divider()
+                        .frame(height: 1)
                         .background(Color(.grey242))
                     
                     Button {
@@ -35,6 +36,7 @@ struct FileUploadSelectionView: View {
                     }
                     
                     Divider()
+                        .frame(height: 1)
                         .background(Color(.grey242))
                     
                     Button {
@@ -51,7 +53,7 @@ struct FileUploadSelectionView: View {
 
                 Spacer()
             }
-            .padding(.leading, 16)
+            .padding(.leading, 10)
             .padding(.bottom, 60)
         }
     }

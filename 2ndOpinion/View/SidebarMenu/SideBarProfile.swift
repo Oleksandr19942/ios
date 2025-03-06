@@ -11,7 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    var user: User
+    var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
@@ -22,9 +22,8 @@ struct SideBarProfile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             UserProfileMenuItem()
-            
+            MedicalRecordsItem()
             SavedMessagesMenuItem()
-            
             Spacer()
             
             HStack (spacing: 16) {
@@ -102,7 +101,32 @@ struct SideBarProfile: View {
             HStack (spacing: 12) {
                 Image(.icBookmark)
                 
-                Text("Saved Messages")
+                Text("My Notes")
+                    .foregroundColor(Color(hex: "#333333"))
+                
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundColor(.gray)
+            }
+            .padding()
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func MedicalRecordsItem() -> some View {
+        Button (action: {
+            closeMenu(.medicalRecords)
+        }) {
+            HStack (spacing: 12) {
+                Image(.icMdRecords)
+                
+                Text("Medical Records")
                     .foregroundColor(Color(hex: "#333333"))
                 
                 Spacer()
@@ -126,21 +150,20 @@ struct SideBarProfile: View {
                 .font(.title)
             
             if userViewModel.isLoading {
-                ProgressView("Loading accounts...")
-                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                CustomProgressView()
             } else {
                 ScrollView {
                     ForEach(userViewModel.associatedAccounts) { user in
                         Button(action: {
-                            Task {
-                                userViewModel.switchAccount(selectedAccount: user)
-                                if let userID = userViewModel.activeAccount?.id {
-                                    try await userViewModel.fetchUserByID(userID)
-                                    await MainActor.run {
-                                        showChatScreen = true
-                                    }
-                                }
-                            }
+//                            Task {
+//                                userViewModel.switchAccount(selectedAccount: user)
+//                                if let userID = userViewModel.activeAccount?.id {
+//                                    try await userViewModel.fetchUserByID(userID)
+//                                    await MainActor.run {
+//                                        showChatScreen = true
+//                                    }
+//                                }
+//                            }
                             chatViewModel.clearChatData()
                         }) {
                             UserProfileItem(user: user)
@@ -185,7 +208,7 @@ struct SideBarProfile: View {
     }
     
     @ViewBuilder
-    func UserProfileItem(user: User) -> some View {
+    func UserProfileItem(user: UserDataModel) -> some View {
         HStack {
             VStack(alignment: .leading) {
                 HStack(spacing: 16) {
@@ -216,8 +239,4 @@ struct SideBarProfile: View {
         }
         .padding(.vertical)
     }
-}
-
-#Preview {
-    SideBarProfile(user: User(firstName: "Oleksandr", lastName: "Matviishyn"), closeMenu: {_ in })
 }

@@ -11,7 +11,30 @@ struct SearchBarView: View {
     @Binding var searchText: String
     @Binding var isSearching: Bool
     @Binding var isSearchActive: Bool
+    
+    private var showCancelButton: Bool
+    private var backgroundColor: Color
+    private var placeholderText: String
+    private var cornerRadius: CGFloat
 
+    init(
+        searchText: Binding<String>,
+        isSearching: Binding<Bool>,
+        isSearchActive: Binding<Bool>,
+        showCancelButton: Bool = true,
+        backgroundColor: Color = .white,
+        placeholderText: String = "Search",
+        cornerRadius: CGFloat = 0
+    ) {
+        self._searchText = searchText
+        self._isSearching = isSearching
+        self._isSearchActive = isSearchActive
+        self.showCancelButton = showCancelButton
+        self.backgroundColor = backgroundColor
+        self.placeholderText = placeholderText
+        self.cornerRadius = cornerRadius
+    }
+    
     var body: some View {
         VStack {
             HStack {
@@ -20,7 +43,7 @@ struct SearchBarView: View {
                         .foregroundColor(.gray)
                         .padding(.leading, 8)
 
-                    TextField("Search", text: $searchText)
+                    TextField(placeholderText, text: $searchText)
                         .textFieldStyle(PlainTextFieldStyle())
                         .frame(height: 35)
                         .background(Color.clear)
@@ -37,24 +60,27 @@ struct SearchBarView: View {
                     }
                 }
                 .frame(height: 40)
-                .background(Color.clear)
+                .background(backgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(Color("grey242"), lineWidth: 1)
                 )
-                Button(action: {
-                    isSearching = false
-                    isSearchActive = false
-                    searchText = ""
-                }) {
-                    Text("Cancel")
-                        .foregroundColor(Color(hex: "#2B99D2"))
+                
+                if showCancelButton {
+                    Button(action: {
+                        isSearching = false
+                        isSearchActive = false
+                        searchText = ""
+                    }) {
+                        Text("Cancel")
+                            .foregroundColor(Color(hex: "#2B99D2"))
+                    }
                 }
             }
         }
+        .cornerRadius(cornerRadius)
         .padding(.horizontal)
-        .padding(.top, 8)
-        .background(Color.white)
-        .transition(.move(edge: .top))
     }
 }
+
+

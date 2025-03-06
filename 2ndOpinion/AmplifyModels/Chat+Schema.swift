@@ -8,8 +8,8 @@ extension Chat {
     case id
     case topic
     case userId
-    case owner
     case createdAt
+    case owner
     case updatedAt
   }
   
@@ -27,7 +27,8 @@ extension Chat {
     model.syncPluralName = "Chats"
     
     model.attributes(
-      .index(fields: ["userId"], name: "chatsByUserId"),
+      .index(fields: ["userId", "createdAt"], name: "chatsByUserIdAndCreatedAt"),
+      .index(fields: ["owner", "createdAt"], name: "chatsByOwnerAndCreatedAt"),
       .primaryKey(fields: [chat.id])
     )
     
@@ -35,8 +36,8 @@ extension Chat {
       .field(chat.id, is: .required, ofType: .string),
       .field(chat.topic, is: .optional, ofType: .string),
       .field(chat.userId, is: .required, ofType: .string),
+      .field(chat.createdAt, is: .optional, ofType: .dateTime),
       .field(chat.owner, is: .optional, ofType: .string),
-      .field(chat.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
       .field(chat.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }
@@ -59,11 +60,11 @@ extension ModelPath where ModelType == Chat {
   public var userId: FieldPath<String>   {
       string("userId") 
     }
-  public var owner: FieldPath<String>   {
-      string("owner") 
-    }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 
+    }
+  public var owner: FieldPath<String>   {
+      string("owner") 
     }
   public var updatedAt: FieldPath<Temporal.DateTime>   {
       datetime("updatedAt") 

@@ -1,0 +1,97 @@
+//
+//  MedicalRecordsView.swift
+//  2ndOpinion
+//
+//  Created by MacBook Pro 13 on 11.02.2025.
+//
+
+import SwiftUI
+import Amplify
+
+struct MedicalRecordRowView: View {
+    let file: DataFromFile
+    @EnvironmentObject var fileListViewModel: FileListViewModel
+    @Binding var isMenuVisible: DataFromFile?
+    let onMenuToggle: (CGPoint) -> Void
+    @State private var buttonFrame: CGRect = .zero
+    @State private var showFullScreen: Bool = false
+    
+    private var isImage: Bool {
+        let path = file.path.lowercased()
+        return path.hasSuffix(".jpg") || path.hasSuffix(".jpeg") || path.hasSuffix(".png")
+    }
+    
+    private var isPDF: Bool {
+        return file.path.lowercased().hasSuffix(".pdf")
+    }
+    
+    var body: some View {
+        HStack {
+            S3ImageView(fileUrl: file.path, isFullScreen: true)
+                .frame(width: 50, height: 50)
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(file.name ?? "")
+                    .font(.subheadline)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .foregroundColor(.black)
+                
+                Text("\(formattedDate(file.createdAt))")
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+            }
+            Spacer()
+            
+            Button(action: {
+                if let selectedFile = isMenuVisible, selectedFile.id == file.id {
+                    withAnimation {
+                        isMenuVisible = nil
+                    }
+                } else {
+                    let position = CGPoint(x: buttonFrame.midX - 75, y: buttonFrame.maxY - 15)
+                    onMenuToggle(position)
+                }
+            }) {
+                Image(systemName: "ellipsis")
+                    .foregroundColor(.gray)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+            .overlay(
+                GeometryReader { geometry in
+                    Color.clear
+                        .onAppear {
+                            buttonFrame = geometry.frame(in: .global)
+                        }
+                        .onChange(of: geometry.frame(in: .global)) { newFrame in
+                            buttonFrame = newFrame
+                        }
+                }
+            )
+        }
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            showFullScreen = true
+        }
+        .sheet(isPresented: $showFullScreen) {
+            if isImage {
+                ImageViewFullScreen(fileUrl: file.path)
+            } else if isPDF {
+                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path))
+            } else {
+                Text("Unsupported file type")
+            }
+        }
+    }
+    
+    private func formattedDate(_ date: Temporal.DateTime?) -> String {
+        guard let date = date?.foundationDate else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
+}

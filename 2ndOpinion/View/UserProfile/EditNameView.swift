@@ -20,7 +20,7 @@ struct EditNameView: View {
     @State private var lastName = ""
     @State private var showAlert = false
     
-    var user: User?
+    var user: UserDataModel?
     
     var body: some View {
         NavigationView {

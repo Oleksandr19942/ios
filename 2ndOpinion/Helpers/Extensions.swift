@@ -148,3 +148,7 @@ extension Int {
         return String(format: "%02d:%02d", minutes, seconds)
     }
 }
+
+extension String: @retroactive Identifiable {
+    public var id: String { self }
+}

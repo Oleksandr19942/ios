@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct MessageContextMenuView: View {
     var message: ChatMessage
+    var onCopy: () -> Void
     var onBookmarkToggle: (ChatMessage) -> Void
     var onLikeToggle: (ChatMessage) -> Void
     var onDislikeToggle: (ChatMessage) -> Void
@@ -18,16 +19,15 @@ struct MessageContextMenuView: View {
     var body: some View {
         Group {
             Button(action: {
-                UIPasteboard.general.setValue(
-                    message.content ?? "",
-                    forPasteboardType: UTType.plainText.identifier
-                )
+                UIPasteboard.general.string = message.content ?? ""
+                onCopy()
             }) {
                 HStack {
-                    Image("copy")
+                    Image("ic_copy")
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Copy")
+                        .customFont(style: TypographyStyle.bodyLRegular) 
                 }
             }
             
@@ -41,6 +41,7 @@ struct MessageContextMenuView: View {
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Save")
+                        .customFont(style: TypographyStyle.bodyLRegular)
                 }
             }
             if showLikeDislikeButtons {
@@ -53,7 +54,8 @@ struct MessageContextMenuView: View {
                         Image(message.likeStatus == 1 ? "ic_liked" : "ic_like")
                             .resizable()
                             .frame(width: 20, height: 20)
-                        Text("Like")
+                        Text("Good Response")
+                            .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }
                 
@@ -66,12 +68,13 @@ struct MessageContextMenuView: View {
                         Image(message.likeStatus == -1 ? "ic_disliked" : "ic_dislike")
                             .resizable()
                             .frame(width: 20, height: 20)
-                        Text("Dislike")
+                        Text("Bad Response")
+                            .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }
             }
-            
-            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from 2ND Opinion"), message: Text(message.content ?? ""))
+//            
+//            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from 2ND Opinion"), message: Text(message.content ?? ""))
         }
     }
 }

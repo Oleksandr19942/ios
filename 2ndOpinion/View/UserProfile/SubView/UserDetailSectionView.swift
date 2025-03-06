@@ -12,7 +12,7 @@ struct UserDetailSectionView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     var isPremiumUser: Bool
     @Binding var phoneNumber: String
-    var user: User
+    var user: UserDataModel
 
     var body: some View {
         Section {

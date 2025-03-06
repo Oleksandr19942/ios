@@ -4,7 +4,6 @@
 //
 //  Created by MacBook Pro 13 on 26.10.2024.
 //
-
 import SwiftUI
 
 struct NavigationBarView: View {
@@ -16,10 +15,7 @@ struct NavigationBarView: View {
     let title: String
     
     var body: some View {
-        ZStack {
-            Color.white
-                .ignoresSafeArea(edges: .top)
-            
+        VStack(spacing: 0) {
             HStack {
                 Button(action: {
                     focuseFieldKeabord = false
@@ -27,7 +23,8 @@ struct NavigationBarView: View {
                     showMenu.toggle()
                 }) {
                     Image("menu")
-                        .padding()
+                        .padding(.leading)
+                        .frame(width: 36, height: 36)
                 }
                 Spacer()
                 
@@ -40,13 +37,22 @@ struct NavigationBarView: View {
                     }
                 }) {
                     Image("search")
-                        .padding()
+                        .padding(.trailing)
+                        .frame(width: 36, height: 36)
                 }
             }
-            Text(title)
-                .font(.headline)
-                .foregroundColor(.black)
+            .overlay(
+                HStack {
+                    Text(title)
+                        .customFont(style: TypographyStyle.buttonL)
+                },
+                alignment: .center
+            )
+            
+            Rectangle()
+                .fill(Color.grey242)
+                .frame(height: 1)
+                .edgesIgnoringSafeArea(.horizontal)
         }
-        .frame(height: 44)
     }
 }

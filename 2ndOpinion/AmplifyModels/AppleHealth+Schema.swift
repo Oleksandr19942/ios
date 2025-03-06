@@ -10,6 +10,7 @@ extension AppleHealth {
     case isConnected
     case data
     case createdAt
+    case owner
     case updatedAt
   }
   
@@ -27,7 +28,8 @@ extension AppleHealth {
     model.syncPluralName = "AppleHealths"
     
     model.attributes(
-      .index(fields: ["userId"], name: "appleHealthsByUserId"),
+      .index(fields: ["userId", "createdAt"], name: "appleHealthsByUserIdAndCreatedAt"),
+      .index(fields: ["owner", "createdAt"], name: "appleHealthsByOwnerAndCreatedAt"),
       .primaryKey(fields: [appleHealth.id])
     )
     
@@ -36,7 +38,8 @@ extension AppleHealth {
       .field(appleHealth.userId, is: .optional, ofType: .string),
       .field(appleHealth.isConnected, is: .optional, ofType: .bool),
       .field(appleHealth.data, is: .optional, ofType: .string),
-      .field(appleHealth.createdAt, is: .optional, isReadOnly: true, ofType: .dateTime),
+      .field(appleHealth.createdAt, is: .optional, ofType: .dateTime),
+      .field(appleHealth.owner, is: .optional, ofType: .string),
       .field(appleHealth.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }
@@ -64,6 +67,9 @@ extension ModelPath where ModelType == AppleHealth {
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 
+    }
+  public var owner: FieldPath<String>   {
+      string("owner") 
     }
   public var updatedAt: FieldPath<Temporal.DateTime>   {
       datetime("updatedAt") 

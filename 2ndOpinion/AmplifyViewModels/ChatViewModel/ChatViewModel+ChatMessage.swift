@@ -11,26 +11,40 @@ import Amplify
 @MainActor
 extension ChatViewModel {
     
-    func sendMessage(chatId: String, message: String, userId: String) async {
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil) async {
         isLoadingMessages = true
         errorMessage = nil
         
         let customMutation = """
-        query SendMessage($chatId: String!, $message: String!, $userId: String!) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId) {
+        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String]) {
+          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files) {
             id
             chatId
             content
             isUser
             likeStatus
             isBookmarked
+            files
           }
         }
         """
         
+        var variables: [String: Any] = [
+            "chatId": chatId,
+            "userId": userId
+        ]
+        
+        if let message = message {
+            variables["message"] = message
+        }
+        
+        if let files = files {
+            variables["files"] = files
+        }
+        
         let request = GraphQLRequest<SendMessageResponse>(
             document: customMutation,
-            variables: ["chatId": chatId, "message": message, "userId": userId],
+            variables: variables,
             responseType: SendMessageResponse.self
         )
         
@@ -44,7 +58,8 @@ extension ChatViewModel {
                     id: messageData.id ?? "",
                     chatId: messageData.chatId,
                     content: messageData.content,
-                    isUser: messageData.isUser
+                    isUser: messageData.isUser,
+                    files: messageData.files ?? []
                 ))
             case .failure(let apiError):
                 print("Failed to send message: \(apiError)")
@@ -57,14 +72,13 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-        
         isLoadingMessages = false
     }
     
     func fetchMessagesForChat(chatId: String, limit: Int = 50, nextToken: String? = nil) async {
         isLoadingPagination = true
         errorMessage = nil
-
+        
         do {
             let operationName = "listChatMessageByChatIdAndCreatedAt"
             let tokenArgument = nextToken != nil ? ", nextToken: \"\(nextToken!)\"" : ""
@@ -76,6 +90,7 @@ extension ChatViewModel {
                         chatId
                         content
                         isUser
+                        files
                         likeStatus
                         isBookmarked
                         owner
@@ -143,7 +158,7 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
-
+        
         isLoadingPagination = false
     }
     
@@ -210,23 +225,23 @@ extension ChatViewModel {
     
     func fetchSavedMessages() async {
         let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true)
-
+        
         isLoading = true
         errorMessage = nil
-
+        
         do {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let messages):
                 print("Messages fetched successfully: \(messages)")
-
+                
                 let sortedMessages = messages.sorted { (message1, message2) -> Bool in
                     guard let createdAt1 = message1.createdAt, let createdAt2 = message2.createdAt else {
                         return false
                     }
                     return createdAt1 < createdAt2
                 }
-
+                
                 self.bookmarkedMessages = sortedMessages
                 
             case .failure(let error):
@@ -240,11 +255,11 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
-
+        
         isLoading = false
     }
-
-
+    
+    
     
     //TODO: replace chatID for proper id once you want to add a saved message
     func addSavedMessage(message: ChatMessage) async {
@@ -332,6 +347,7 @@ struct SendMessageResponse: Decodable {
         let chatId: String
         let content: String
         let isUser: Bool
+        let files: [String]?
     }
     let sendMessage: SendMessage
 }

@@ -11,7 +11,7 @@ struct UserProfileHeaderView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
-    var user: User
+    var user: UserDataModel
     
     var body: some View {
         VStack {

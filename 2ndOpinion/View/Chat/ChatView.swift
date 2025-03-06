@@ -6,33 +6,44 @@
 //
 
 import SwiftUI
-import SwiftData
+import PhotosUI
 import Amplify
 import UniformTypeIdentifiers
+import FileProvider
 
 struct ChatView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
+    @State private var selectedItems: [PhotosPickerItem] = []
+    @State private var selectedDocumentURLs: [URL] = []
+    @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
     @State private var searchText = ""
     @State private var showMenu: Bool = false
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
-    @State private var openChatProfileView = false
+    @State private var openMedicalRecordsView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var showScrollButton = false
     @State private var isAnimating: Bool = false
     @State private var isUserScrollingUp: Bool = false
     @State private var focuseField = false
+    @State private var showOptions = false
+    @State private var isDocumentPickerPresented = false
+    @State private var showPhotoPicker = false
     @State private var scrollOffset: CGFloat = 0
     @State private var previousScrollOffset: CGFloat = 0
     @State private var scrollOffsetBottom: CGFloat = 0
     @State private var initialOffset: CGFloat = 0
     @State private var dragOffset: CGFloat = 0
     @State private var selectedResultIndex: Int?
+    @State private var isShowingToast = false
+    @State private var toastMessage = ""
+    @State private var toastType: ToastType = .copy
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -64,9 +75,6 @@ struct ChatView: View {
                                                   focuseFieldKeabord: _focuseField1,
                                                   title: "2ND Opinion"
                                 )
-                                .onTapGesture {
-                                    openChatProfileView = true
-                                }
                                 
                                 Spacer()
                             }
@@ -117,6 +125,8 @@ struct ChatView: View {
                             openUserProfile = true
                         case .savedMessages:
                             openSavedMessages = true
+                        case .medicalRecords:
+                            openMedicalRecordsView = true
                         }
                     })
                 }
@@ -132,17 +142,15 @@ struct ChatView: View {
                 }
             }
             
+            DraggableOverlay(isOpen: $openMedicalRecordsView) {
+                MedicalRecordsView(openMedecalRecordsView: $openMedicalRecordsView)
+            }
+            
             DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
-            
-            DraggableOverlay(isOpen: $openChatProfileView) {
-                ChatProvileView(openChatProfileView: $openChatProfileView)
-            }
         }
-        .animation(.easeInOut, value: openUserProfile)
-        .animation(.easeInOut, value: openSavedMessages)
-        .animation(.easeInOut, value: openChatProfileView)
+        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages)
     }
     
     @ViewBuilder
@@ -152,96 +160,16 @@ struct ChatView: View {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
                         if chatViewModel.isLoadingPagination {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                            CustomProgressView()
                                 .padding()
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
                         VStack {
                             ForEach(chatViewModel.messages, id: \.id) { message in
-                                HStack {
-                                    if let isUser = message.isUser, isUser {
-                                        Spacer()
-                                        VStack(alignment: .trailing) {
-                                            HighlightedText(
-                                                message: message.content ?? "",
-                                                searchText: searchText,
-                                                isUser: true,
-                                                isLastMessage: false,
-                                                isAnimating: .constant(false)
-                                            )
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(Color(hex: "EBF5FF"))
-                                            .cornerRadius(16)
-                                            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                            .contextMenu {
-                                                MessageContextMenuView(
-                                                    message: message,
-                                                    onBookmarkToggle: { updatedMessage in
-                                                        chatViewModel.updateBookmark(for: updatedMessage)
-                                                    },
-                                                    onLikeToggle: { updatedMessage in
-                                                        chatViewModel.updateLike(for: updatedMessage)
-                                                    },
-                                                    onDislikeToggle: { updatedMessage in
-                                                        chatViewModel.updateDislike(for: updatedMessage)
-                                                    },
-                                                    showLikeDislikeButtons: true
-                                                )
-                                            }
-                                            MessageStatusBarView(message: message, showSavedText: true)
-                                        }
-                                        .padding(.leading, 60)
-                                        .padding(.top, 8)
-                                    } else {
-                                        HStack(alignment: .top) {
-                                            VStack(alignment: .leading) {
-                                                HighlightedText(
-                                                    message: message.content ?? "",
-                                                    searchText: searchText,
-                                                    isUser: false,
-                                                    isLastMessage: chatViewModel.messages.last?.id == message.id,
-                                                    onAnimationComplete: {
-                                                        chatViewModel.onAnimationComplete?()
-                                                    },
-                                                    isAnimating: $isAnimating
-                                                )
-                                                .padding(.vertical, 8)
-                                                .padding(.horizontal, 12)
-                                                .cornerRadius(16)
-                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                .contextMenu {
-                                                    MessageContextMenuView(
-                                                        message: message,
-                                                        onBookmarkToggle: { updatedMessage in
-                                                            chatViewModel.updateBookmark(for: updatedMessage)
-                                                            
-                                                        },
-                                                        onLikeToggle: { updatedMessage in
-                                                            chatViewModel.updateLike(for: updatedMessage)
-                                                        },
-                                                        onDislikeToggle: { updatedMessage in
-                                                            chatViewModel.updateDislike(for: updatedMessage)
-                                                        },
-                                                        showLikeDislikeButtons: true
-                                                    )
-                                                }
-                                                
-                                                MessageStatusBarView(message: message, showSavedText: true)
-                                            }
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                        }
-                                        .padding(.top, 8)
-                                    }
-                                }
-                                .id(message.id)
+                                messageView(for: message, scrollProxy: scrollViewProxy)
                             }
                         }
-                        .padding(.horizontal, 16)
                         .background(
                             GeometryReader { geometry in
                                 Color.clear
@@ -259,8 +187,7 @@ struct ChatView: View {
                         )
                         if chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages  {
                             HStack {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: Color(hex: "#2B99D2")))
+                                CustomProgressView()
                                     .padding()
                                 Spacer()
                             }
@@ -271,6 +198,7 @@ struct ChatView: View {
                     .defaultScrollAnchor(.bottom)
                     .onTapGesture {
                         self.hideKeyboard()
+                        showOptions = false
                     }
                     .onChange(of: isUserScrollingUp) { isScrollingUp in
                         if isScrollingUp {
@@ -296,22 +224,14 @@ struct ChatView: View {
                         handleScroll(newOffset: newValue)
                     }
                     .overlay(
-                        Group {
-                            if !isSearchActive {
-                                Button(action: {
-                                    withAnimation {
-                                        scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
-                                    }
-                                    showScrollButton = false
-                                }) {
-                                    Image(.scrollBotton)
-                                        .frame(width: 44, height: 44)
-                                }
-                                .padding(.bottom, 40)
-                                .padding(.trailing, 20)
-                                .opacity(showScrollButton ? 1 : 0)
-                            }
-                        },
+                        ScrollToBottomButtonView(
+                            scrollAction: {
+                                scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
+                                showScrollButton = false
+                            },
+                            showScrollButton: showScrollButton,
+                            isSearchActive: isSearchActive
+                        ),
                         alignment: .bottomTrailing
                     )
                 }
@@ -322,42 +242,20 @@ struct ChatView: View {
                         selectedResultIndex: selectedResultIndex
                     )
                     .contentShape(Rectangle())
-                    
+                
                     if !isSearchActive {
-                        HStack {
-                            TextField("Message", text: $messageText, axis: .vertical)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding(.horizontal)
-                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                                .frame(minHeight: 40)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color(.grey242), lineWidth: 1)
-                                )
-                                .lineLimit(1...10)
-                                .focused($focuseField1, equals: true)
-                                .onAppear {
-                                    DispatchQueue.main.asyncAfter(deadline: .now()) {
-                                        self.focuseField = true
-                                    }
-                                }
-                                .disabled(isSearchActive)
-                            
-                            if !messageText.isEmpty {
-                                Button {
-                                    Task {
-                                        await sendMessage()
-                                    }
-                                } label: {
-                                    Image("send")
-                                }
-                                .disabled(isAnimating)
-                                .transition(.opacity)
-                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
-                            }
-                        }
-                        .padding(.bottom, 16)
-                        .padding(.horizontal, 20)
+                        MessageInputView(
+                            messageText: $messageText,
+                            showOptions: $showOptions,
+                            isDocumentPickerPresented: $isDocumentPickerPresented,
+                            showPhotoPicker: $showPhotoPicker,
+                            selectedFiles: $selectedDocumentURLs,
+                            selectedImages: $selectedImages,
+                            isFocused: $focuseField1,
+                            isSearchActive: isSearchActive,
+                            isAnimating: isAnimating,
+                            sendMessage: { await sendMessage() }
+                        )
                     }
                 }
             }
@@ -382,6 +280,16 @@ struct ChatView: View {
                     }
                 )
             }
+            ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
+                .onChange(of: isShowingToast) { newValue in
+                    if newValue {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation {
+                                isShowingToast = false
+                            }
+                        }
+                    }
+                }
         }
     }
     
@@ -404,33 +312,61 @@ struct ChatView: View {
     }
     
     private func sendMessage() async {
-        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
-            print("No message text or chat selected")
+        guard let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
+            print("No chat selected or user ID is missing")
             return
         }
+
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         messageText = ""
-        
+
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        print("Uploaded file URLs: \(uploadedFileUrls)")
+
+        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+
+        if messageToSend == nil && uploadedFileUrls.isEmpty {
+            print("No message or files to send")
+            return
+        }
+
         let currentDate = Date()
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,
-            content: currentMessageText,
+            content: messageToSend,
             isUser: true,
+            files: uploadedFileUrls,
             updatedAt: Temporal.DateTime(currentDate)
         )
         
         chatViewModel.messages.append(newMessage)
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask(priority: .background) {
-                print("Background task started")
-                await chatViewModel.sendMessage(chatId: chatId, message: currentMessageText, userId: userId)
-                print("Background task completed")
-            }
+        
+        Task {
+            await chatViewModel.sendMessage(
+                chatId: chatId,
+                message: currentMessageText,
+                userId: userId,
+                files: uploadedFileUrls
+            )
         }
+        
+//        await withTaskGroup(of: Void.self) { group in
+//            group.addTask(priority: .background) {
+//                print("Background task started")
+//                await chatViewModel.sendMessage(
+//                    chatId: chatId,
+//                    message: currentMessageText,
+//                    userId: userId,
+//                    files: uploadedFileUrls
+//                )
+//                print("Background task completed")
+//            }
+//        }
+        fileUploadViewModel.uploadedFileUrl.removeAll()
         print("Message sending finished")
     }
-    
+
     private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
         if chatViewModel.isLoadingMessages {
             withAnimation {
@@ -441,6 +377,152 @@ struct ChatView: View {
                 scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
+    }
+    
+    // Extracted message view
+    @ViewBuilder
+    private func messageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+        HStack {
+            if let isUser = message.isUser, isUser {
+                userMessageView(for: message)
+            } else {
+                assistantMessageView(for: message, scrollProxy: scrollProxy)
+            }
+        }
+        .id(message.id)
+    }
+
+    // User message view
+    @ViewBuilder
+    private func userMessageView(for message: ChatMessage) -> some View {
+        Spacer()
+        VStack(alignment: .trailing) {
+            let processedFiles = (message.files ?? []).compactMap { $0 }
+            HighlightedText(
+                message: message.content ?? "",
+                searchText: searchText,
+                isUser: true,
+                isLastMessage: false,
+                files: processedFiles,
+                isAnimating: .constant(false), showOptions: $showOptions
+            )
+            .background(Color(hex: "EBF5FF"))
+            .cornerRadius(16)
+            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+            .padding(.trailing)
+            .contextMenu {
+                MessageContextMenuView(
+                    message: message,
+                    onCopy: {
+                        self.toastMessage = "Text copied."
+                        self.toastType = .copy
+                        self.isShowingToast = true
+                    },
+                    onBookmarkToggle: { updatedMessage in
+                        chatViewModel.updateBookmark(for: updatedMessage)
+                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message saved." : "Message unsaved."
+                        self.toastType = .saved
+                        self.isShowingToast = true
+                    },
+                    onLikeToggle: { updatedMessage in
+                        chatViewModel.updateLike(for: updatedMessage)
+                        if updatedMessage.likeStatus == 1 {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedback
+                        } else {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedback
+                        }
+                        self.isShowingToast = true
+                    },
+                    onDislikeToggle: { updatedMessage in
+                        chatViewModel.updateDislike(for: updatedMessage)
+                        if updatedMessage.likeStatus == -1 {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedbackNegative
+                        } else {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedbackNegative
+                        }
+                        self.isShowingToast = true
+                    },
+                    showLikeDislikeButtons: true
+                )
+            }
+            MessageStatusBarView(message: message, showSavedText: true)
+                .padding(.trailing)
+        }
+
+    }
+
+    // Assistant message view
+    @ViewBuilder
+    private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                HighlightedText(
+                    message: message.content ?? "",
+                    searchText: searchText,
+                    isUser: false,
+                    isLastMessage: chatViewModel.messages.last?.id == message.id, files: [],
+                    onAnimationComplete: {
+                        chatViewModel.onAnimationComplete?()
+                    },
+                    isAnimating: $isAnimating, showOptions: .constant(false)
+                )
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                .padding(.leading, 8)
+                .contextMenu {
+                    MessageContextMenuView(
+                        message: message,
+                        onCopy: {
+                            self.toastMessage = "Text copied."
+                            self.toastType = .copy
+                            self.isShowingToast = true
+                        },
+                        onBookmarkToggle: { updatedMessage in
+                            chatViewModel.updateBookmark(for: updatedMessage)
+                            if let isBookmarked = updatedMessage.isBookmarked {
+                                self.toastMessage = isBookmarked ? "Message removed saved." : "Message saved."
+                            }
+                            self.toastType = .saved
+                            self.isShowingToast = true
+                        },
+                        onLikeToggle: { updatedMessage in
+                            chatViewModel.updateLike(for: updatedMessage)
+                            if updatedMessage.likeStatus == 1 {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedback
+                            } else {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedback
+                            }
+                            self.isShowingToast = true
+                        },
+                        onDislikeToggle: { updatedMessage in
+                            chatViewModel.updateDislike(for: updatedMessage)
+                            if updatedMessage.likeStatus == -1 {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedbackNegative
+                            } else {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedbackNegative
+                            }
+                            self.isShowingToast = true
+                        },
+                        showLikeDislikeButtons: true
+                    )
+                }
+                MessageStatusBarView(message: message, showSavedText: true)
+                    .padding(.leading, 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.trailing, 40)
+        .padding(.top, 8)
     }
 }
 

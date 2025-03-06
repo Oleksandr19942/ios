@@ -14,14 +14,20 @@ extension User: Identifiable {
 
 @MainActor
 class UserViewModel: ObservableObject {
-    @Published var user: User?
-    @Published var activeAccount: User?
-    @Published var associatedAccounts: [User] = []
+    @Published var user: UserDataModel?
+    @Published var activeAccount: UserDataModel?
+    @Published var associatedAccounts: [UserDataModel] = []
     @Published var appleHealth: AppleHealth?
     
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var navigateToLoginView = false
+    
+    private let userRepository: UserRepository
+
+     init(userRepository: UserRepository) {
+         self.userRepository = userRepository
+     }
     
     private let activeUserKey = "activeUserID"
     
@@ -65,123 +71,40 @@ class UserViewModel: ObservableObject {
     func profile() async {
         isLoading = true
         errorMessage = nil
-        
         do {
-            let result = try await Amplify.API.query(request: .list(User.self))
-            switch result {
-            case .success(let users):
-                if let user = users.first {
-                    print("User fetched successfully: \(user)")
-                    self.user = user
-                } else {
-                    print("User not found.")
-                    self.errorMessage = "User not found."
-                }
-            case .failure(let error):
-                print("Failed to fetch user: \(error)")
-                self.errorMessage = "Failed to fetch user: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to fetch user: \(error)")
-            self.errorMessage = "Failed to fetch user: \(error)"
+            let users = try await userRepository.fetchUsers()
+            self.user = users.first
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            self.errorMessage = "Failed to fetch user: \(error)"
         }
-        
         isLoading = false
     }
     
-    //TODO: don't use it as for now
-    func createUser(user: UserModelData) async {
-        let user = User(
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            gender: user.gender
-        )
-        
+    func fetchUserByID(_ userID: String) async {
         isLoading = true
         errorMessage = nil
-        
         do {
-            let result = try await Amplify.API.mutate(request: .create(user))
-            switch result {
-            case .success(let user):
-                print("User created successfully: \(user)")
-                self.user = user
-            case .failure(let error):
-                print("Failed to create user: \(error)")
-                self.errorMessage = "Failed to create user: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to create user: \(error)")
-            self.errorMessage = "Failed to create user: \(error)"
-            
+            self.user = try await userRepository.fetchUserByID(userID)
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
-    func fetchUserByID(_ userID: String) async throws {
-        let request = GraphQLRequest<User>.get(User.self, byId: userID)
-        
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let user):
-                if let user = user {
-                    print("User fetched successfully: \(user)")
-                    self.user = user
-                } else {
-                    print("User not found with ID: \(userID)")
-                    self.errorMessage = "User not found."
-                }
-            case .failure(let error):
-                print("Failed to fetch user: \(error)")
-                self.errorMessage = "Failed to fetch user: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to fetch user: \(error)")
             self.errorMessage = "Failed to fetch user: \(error)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
         }
-        
         isLoading = false
     }
     
-    func updateUser(user: User) async {
+    func updateUser(user: UserDataModel) async {
         guard let existingUser = self.user else { return }
-        
         isLoading = true
         errorMessage = nil
         
-        var tempUser = user
-        tempUser.owner = nil
+        var updatedUser = user
+        updatedUser.owner = nil // Remove sensitive data if needed
         
         do {
-            let result = try await Amplify.API.mutate(request: .update(tempUser))
-            switch result {
-            case .success(let updatedUser):
-                print("Successfully updated user: \(updatedUser)")
-                self.user = updatedUser
-            case .failure(let error):
-                print("Failed to update user: \(error)")
-                self.errorMessage = "Failed to update user: \(error)"
-            }
+            let updatedUserData = try await userRepository.updateUser(updatedUser)
+            self.user = updatedUserData
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            self.errorMessage = "Failed to update user: \(error)"
         }
-        
         isLoading = false
     }
     
@@ -190,7 +113,7 @@ class UserViewModel: ObservableObject {
     }
 }
 
-public extension User {
+extension UserDataModel {
     var displayableName: String {
         if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
            displayName == "unknown" {

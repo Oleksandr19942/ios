@@ -1,0 +1,100 @@
+// swiftlint:disable all
+import Amplify
+import Foundation
+
+extension DataFromFile {
+  // MARK: - CodingKeys 
+   public enum CodingKeys: String, ModelKey {
+    case id
+    case name
+    case structuredInformation
+    case description
+    case type
+    case path
+    case owner
+    case createdAt
+    case updatedAt
+    case chatId
+    case messageId
+    case isDeleted
+  }
+  
+  public static let keys = CodingKeys.self
+  //  MARK: - ModelSchema 
+  
+  public static let schema = defineSchema { model in
+    let dataFromFile = DataFromFile.keys
+    
+    model.authRules = [
+      rule(allow: .private, operations: [.create, .update, .delete, .read])
+    ]
+    
+    model.listPluralName = "DataFromFiles"
+    model.syncPluralName = "DataFromFiles"
+    
+    model.attributes(
+      .index(fields: ["id"], name: nil),
+      .index(fields: ["path", "createdAt"], name: "dataFromFilesByPathAndCreatedAt"),
+      .index(fields: ["owner", "createdAt"], name: "dataFromFilesByOwnerAndCreatedAt"),
+      .primaryKey(fields: [dataFromFile.id])
+    )
+    
+    model.fields(
+      .field(dataFromFile.id, is: .required, ofType: .string),
+      .field(dataFromFile.name, is: .optional, ofType: .string),
+      .field(dataFromFile.structuredInformation, is: .optional, ofType: .string),
+      .field(dataFromFile.description, is: .optional, ofType: .string),
+      .field(dataFromFile.type, is: .optional, ofType: .enum(type: DataFromFileType.self)),
+      .field(dataFromFile.path, is: .required, ofType: .string),
+      .field(dataFromFile.owner, is: .optional, ofType: .string),
+      .field(dataFromFile.createdAt, is: .optional, ofType: .dateTime),
+      .field(dataFromFile.updatedAt, is: .optional, ofType: .dateTime),
+      .field(dataFromFile.chatId, is: .required, ofType: .string),
+      .field(dataFromFile.messageId, is: .required, ofType: .string),
+      .field(dataFromFile.isDeleted, is: .optional, ofType: .bool)
+    )
+    }
+    public class Path: ModelPath<DataFromFile> { }
+    
+    public static var rootPath: PropertyContainerPath? { Path() }
+}
+
+extension DataFromFile: ModelIdentifiable {
+  public typealias IdentifierFormat = ModelIdentifierFormat.Default
+  public typealias IdentifierProtocol = DefaultModelIdentifier<Self>
+}
+extension ModelPath where ModelType == DataFromFile {
+  public var id: FieldPath<String>   {
+      string("id") 
+    }
+  public var name: FieldPath<String>   {
+      string("name") 
+    }
+  public var structuredInformation: FieldPath<String>   {
+      string("structuredInformation") 
+    }
+  public var description: FieldPath<String>   {
+      string("description") 
+    }
+  public var path: FieldPath<String>   {
+      string("path") 
+    }
+  public var owner: FieldPath<String>   {
+      string("owner") 
+    }
+  public var createdAt: FieldPath<Temporal.DateTime>   {
+      datetime("createdAt") 
+    }
+  public var updatedAt: FieldPath<Temporal.DateTime>   {
+      datetime("updatedAt") 
+    }
+  public var chatId: FieldPath<String>   {
+      string("chatId") 
+    }
+  public var messageId: FieldPath<String>   {
+      string("messageId") 
+    }
+  public var isDeleted: FieldPath<Bool>   {
+      bool("isDeleted") 
+    }
+}

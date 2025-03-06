@@ -8,6 +8,7 @@
 import Amplify
 import AWSCognitoAuthPlugin
 import AWSAPIPlugin
+import AWSS3StoragePlugin
 import SwiftUI
 
 enum AuthType: String {
@@ -22,6 +23,8 @@ class AWSInitializer {
         do {
             try Amplify.add(plugin: AWSCognitoAuthPlugin())
             try Amplify.add(plugin: AWSAPIPlugin(modelRegistration: AmplifyModels()))
+            let storagePlugin = AWSS3StoragePlugin()
+            try Amplify.add(plugin: storagePlugin)
             try Amplify.configure(with: .amplifyOutputs)
             print("Initialized Amplify")
         } catch {

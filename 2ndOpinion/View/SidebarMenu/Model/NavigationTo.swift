@@ -10,4 +10,5 @@ import SwiftUI
 enum NavigationTo {
     case profile
     case savedMessages
+    case medicalRecords
 }

@@ -11,7 +11,7 @@ struct WeightPickerView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var weight: String
     @Binding var isPickerVisible: Bool
-    var user: User
+    var user: UserDataModel
     var healthKitWeight: Double
     var isHealthDataAuthorized: Bool
     

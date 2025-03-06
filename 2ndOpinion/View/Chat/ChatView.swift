@@ -41,6 +41,9 @@ struct ChatView: View {
     @State private var initialOffset: CGFloat = 0
     @State private var dragOffset: CGFloat = 0
     @State private var selectedResultIndex: Int?
+    @State private var isShowingToast = false
+    @State private var toastMessage = ""
+    @State private var toastType: ToastType = .copy
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -277,6 +280,16 @@ struct ChatView: View {
                     }
                 )
             }
+            ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
+                .onChange(of: isShowingToast) { newValue in
+                    if newValue {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation {
+                                isShowingToast = false
+                            }
+                        }
+                    }
+                }
         }
     }
     
@@ -401,14 +414,38 @@ struct ChatView: View {
             .contextMenu {
                 MessageContextMenuView(
                     message: message,
+                    onCopy: {
+                        self.toastMessage = "Text copied."
+                        self.toastType = .copy
+                        self.isShowingToast = true
+                    },
                     onBookmarkToggle: { updatedMessage in
                         chatViewModel.updateBookmark(for: updatedMessage)
+                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message saved." : "Message unsaved."
+                        self.toastType = .saved
+                        self.isShowingToast = true
                     },
                     onLikeToggle: { updatedMessage in
                         chatViewModel.updateLike(for: updatedMessage)
+                        if updatedMessage.likeStatus == 1 {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedback
+                        } else {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedback
+                        }
+                        self.isShowingToast = true
                     },
                     onDislikeToggle: { updatedMessage in
                         chatViewModel.updateDislike(for: updatedMessage)
+                        if updatedMessage.likeStatus == -1 {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedbackNegative
+                        } else {
+                            self.toastMessage = "Thank you for your feedback!"
+                            self.toastType = .feedbackNegative
+                        }
+                        self.isShowingToast = true
                     },
                     showLikeDislikeButtons: true
                 )
@@ -441,14 +478,40 @@ struct ChatView: View {
                 .contextMenu {
                     MessageContextMenuView(
                         message: message,
+                        onCopy: {
+                            self.toastMessage = "Text copied."
+                            self.toastType = .copy
+                            self.isShowingToast = true
+                        },
                         onBookmarkToggle: { updatedMessage in
                             chatViewModel.updateBookmark(for: updatedMessage)
+                            if let isBookmarked = updatedMessage.isBookmarked {
+                                self.toastMessage = isBookmarked ? "Message removed saved." : "Message saved."
+                            }
+                            self.toastType = .saved
+                            self.isShowingToast = true
                         },
                         onLikeToggle: { updatedMessage in
                             chatViewModel.updateLike(for: updatedMessage)
+                            if updatedMessage.likeStatus == 1 {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedback
+                            } else {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedback
+                            }
+                            self.isShowingToast = true
                         },
                         onDislikeToggle: { updatedMessage in
                             chatViewModel.updateDislike(for: updatedMessage)
+                            if updatedMessage.likeStatus == -1 {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedbackNegative
+                            } else {
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedbackNegative
+                            }
+                            self.isShowingToast = true
                         },
                         showLikeDislikeButtons: true
                     )

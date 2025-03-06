@@ -11,15 +11,18 @@ enum ToastType {
     case copy
     case saved
     case feedback
+    case feedbackNegative
     
     var iconName: String {
         switch self {
         case .copy:
-            return ""
+            return "ic_copy"
         case .saved:
-            return ""
+            return "ic_bookmark"
         case .feedback:
-            return ""
+            return "ic_like"
+        case .feedbackNegative:
+            return "ic_dislike"
         }
     }
     
@@ -30,6 +33,8 @@ enum ToastType {
         case .saved:
             return Color.black.opacity(0.72)
         case .feedback:
+            return Color.black.opacity(0.72)
+        case .feedbackNegative:
             return Color.black.opacity(0.72)
         }
     }
@@ -52,10 +57,12 @@ struct ToastView: View {
             if isShowing {
                 HStack {
                     Image(toast.type.iconName)
+                        .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 20, height: 20)
                         .foregroundColor(.white)
+               
                     Text(toast.message)
                         .foregroundColor(.white)
                     Spacer()
@@ -64,19 +71,17 @@ struct ToastView: View {
                             isShowing = false
                         }
                     }) {
-                        Image(systemName: "xmark")
-                            .foregroundColor(.white)
+                        Image(.deleteFile)
                     }
                 }
                 .padding()
                 .background(toast.type.backgroundColor)
-                .cornerRadius(8)
+                .cornerRadius(12)
                 .padding(.horizontal, 20)
                 .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-        .padding(.top, 20)
     }
 }
 

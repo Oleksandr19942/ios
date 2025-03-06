@@ -14,6 +14,7 @@ struct ImageRowView: View {
     @Binding var selectedImages: [UIImage]
     @Binding var imageTempFileURLs: [URL]
     var showDeleteButton: Bool = true
+    @State private var isFullScreenPresented = false
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -24,6 +25,9 @@ struct ImageRowView: View {
                         .scaledToFill()
                         .frame(width: 60, height: 60)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .onTapGesture {
+                            isFullScreenPresented = true
+                        }
                     
                     if fileUploadViewModel.isUploading {
                         ZStack {
@@ -60,6 +64,9 @@ struct ImageRowView: View {
             Color.brown
                 .cornerRadius(12)
                 .padding(-1)
+        }
+        .sheet(isPresented: $isFullScreenPresented) {
+            ImageViewFullScreen(localURL: tempURL)
         }
     }
     

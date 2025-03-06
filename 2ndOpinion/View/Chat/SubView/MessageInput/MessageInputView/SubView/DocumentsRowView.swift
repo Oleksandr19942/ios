@@ -13,9 +13,11 @@ struct DocumentsRowView: View {
     let fileURL: URL
     let showButton: Bool
     let colorBackground: Bool
+    let isLocal: Bool
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
     @State private var showFullScreen = false
+    @State private var showLocalSheet = false
     @State private var mediaLoaderViewModel: MediaLoaderViewModel?
 
     var body: some View {
@@ -58,8 +60,12 @@ struct DocumentsRowView: View {
                 if showOptions {
                     showOptions = false
                 } else {
-                    mediaLoaderViewModel = MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
-                    showFullScreen.toggle()
+                    mediaLoaderViewModel = isLocal ? MediaLoaderViewModel(localURL: fileURL) : MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
+                    if isLocal {
+                        showLocalSheet = true
+                    } else {
+                        showFullScreen = true
+                    }
                 }
             }
 
@@ -78,6 +84,11 @@ struct DocumentsRowView: View {
             }
         }
         .fullScreenCover(isPresented: $showFullScreen) {
+            if let mediaLoaderViewModel = mediaLoaderViewModel {
+                DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
+            }
+        }
+        .sheet(isPresented: $showLocalSheet) {
             if let mediaLoaderViewModel = mediaLoaderViewModel {
                 DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
             }

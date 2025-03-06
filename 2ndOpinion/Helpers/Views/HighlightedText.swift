@@ -60,6 +60,7 @@ struct HighlightedText: View {
                                 fileURL: URL(string: url) ?? URL(fileURLWithPath: url),
                                 showButton: false,
                                 colorBackground: false,
+                                isLocal: false,
                                 selectedFiles: .constant([]),
                                 showOptions: $showOptions
                             )

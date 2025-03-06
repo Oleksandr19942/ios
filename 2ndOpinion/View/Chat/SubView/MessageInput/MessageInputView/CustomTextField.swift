@@ -64,6 +64,7 @@ struct CustomTextField: View {
                                     fileURL: fileURL,
                                     showButton: true,
                                     colorBackground: true,
+                                    isLocal: true,
                                     selectedFiles: $selectedFiles,
                                     showOptions: .constant(false)
                                 )

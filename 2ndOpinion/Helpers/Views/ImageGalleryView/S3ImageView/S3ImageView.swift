@@ -13,8 +13,14 @@ struct S3ImageView: View {
     @State private var scale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     
-    init(fileUrl: String, isFullScreen: Bool = false) {
-        _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: fileUrl))
+    init(fileUrl: String? = nil, localURL: URL? = nil, isFullScreen: Bool = false) {
+        if let fileUrl = fileUrl {
+            _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: fileUrl))
+        } else if let localURL = localURL, let image = UIImage(contentsOfFile: localURL.path) {
+            _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(localImage: image))
+        } else {
+            _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: "")) 
+        }
         self.isFullScreen = isFullScreen
     }
     

@@ -12,11 +12,22 @@ class MediaLoaderViewModel: ObservableObject {
     @Published var image: UIImage?
     @Published var pdfData: Data?
     @Published var isLoading: Bool = false
-    let fileKey: String
+    let fileKey: String?
     
     init(fileUrl: String) {
         self.fileKey = Self.extractFileKey(from: fileUrl)
         loadFile()
+    }
+    
+    init(localImage: UIImage) {
+        self.fileKey = nil
+        self.image = localImage
+        self.isLoading = false
+    }
+    
+    init(localURL: URL) {
+        self.fileKey = nil
+        loadLocalFile(from: localURL)
     }
     
     private static func extractFileKey(from url: String) -> String {
@@ -30,23 +41,24 @@ class MediaLoaderViewModel: ObservableObject {
     }
 
     func loadFile() {
+        guard let fileKey = fileKey else { return }
+        
         Task {
             await MainActor.run {
                 self.isLoading = true
             }
             do {
-                let finalKey = fileKey
                 let options = StorageDownloadDataRequest.Options(accessLevel: .guest)
-                if finalKey.lowercased().hasSuffix(".jpg") || finalKey.lowercased().hasSuffix(".jpeg") || finalKey.lowercased().hasSuffix(".png") {
-                    let data = try await Amplify.Storage.downloadData(key: finalKey, options: options).value
+                if fileKey.lowercased().hasSuffix(".jpg") || fileKey.lowercased().hasSuffix(".jpeg") || fileKey.lowercased().hasSuffix(".png") {
+                    let data = try await Amplify.Storage.downloadData(key: fileKey, options: options).value
                     if let uiImage = UIImage(data: data) {
                         await MainActor.run {
                             self.image = uiImage
                             self.isLoading = false
                         }
                     }
-                } else if finalKey.lowercased().hasSuffix(".pdf") {
-                    let data = try await Amplify.Storage.downloadData(key: finalKey, options: options).value
+                } else if fileKey.lowercased().hasSuffix(".pdf") {
+                    let data = try await Amplify.Storage.downloadData(key: fileKey, options: options).value
                     await MainActor.run {
                         self.pdfData = data
                         self.isLoading = false
@@ -56,7 +68,39 @@ class MediaLoaderViewModel: ObservableObject {
             } catch {
                 print("Failed to load file: \(error)")
                 await MainActor.run {
-                    self.isLoading = false 
+                    self.isLoading = false
+                }
+            }
+        }
+    }
+    
+    private func loadLocalFile(from url: URL) {
+        Task {
+            await MainActor.run {
+                self.isLoading = true
+            }
+            do {
+                let data = try Data(contentsOf: url)
+                if url.pathExtension.lowercased() == "pdf" {
+                    await MainActor.run {
+                        self.pdfData = data
+                        self.isLoading = false
+                    }
+                } else if let image = UIImage(data: data) {
+                    await MainActor.run {
+                        self.image = image
+                        self.isLoading = false
+                    }
+                    print("Local image loaded.")
+                } else {
+                    await MainActor.run {
+                        self.isLoading = false
+                    }
+                }
+            } catch {
+                print("Failed to load local file: \(error)")
+                await MainActor.run {
+                    self.isLoading = false
                 }
             }
         }

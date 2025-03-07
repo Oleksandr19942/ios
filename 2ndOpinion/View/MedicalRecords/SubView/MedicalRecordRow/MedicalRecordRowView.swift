@@ -9,20 +9,24 @@ import SwiftUI
 import Amplify
 
 struct MedicalRecordRowView: View {
-    let file: DataFromFile
+    let file: FileDataModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
-    @Binding var isMenuVisible: DataFromFile?
+    @Binding var isMenuVisible: FileDataModel?
     let onMenuToggle: (CGPoint) -> Void
     @State private var buttonFrame: CGRect = .zero
     @State private var showFullScreen: Bool = false
     
     private var isImage: Bool {
-        let path = file.path.lowercased()
-        return path.hasSuffix(".jpg") || path.hasSuffix(".jpeg") || path.hasSuffix(".png")
+        guard let path = file.path else { return false }
+        let lowercasedPath = path.lowercased()
+        return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
     }
     
     private var isPDF: Bool {
-        return file.path.lowercased().hasSuffix(".pdf")
+        if let path = file.path?.lowercased() {
+            return path.hasSuffix(".pdf")
+        }
+        return false
     }
     
     var body: some View {
@@ -78,20 +82,20 @@ struct MedicalRecordRowView: View {
         }
         .sheet(isPresented: $showFullScreen) {
             if isImage {
-                ImageViewFullScreen(fileUrl: file.path)
+                ImageViewFullScreen(fileUrl: file.path ?? "")
             } else if isPDF {
-                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path))
+                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
             } else {
                 Text("Unsupported file type")
             }
         }
     }
     
-    private func formattedDate(_ date: Temporal.DateTime?) -> String {
-        guard let date = date?.foundationDate else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.dateStyle = .long
-        return formatter.string(from: date)
-    }
+    private func formattedDate(_ date: Date?) -> String {
+            guard let date = date else { return "" }
+            let formatter = DateFormatter()
+            formatter.locale = Locale.current
+            formatter.dateStyle = .long
+            return formatter.string(from: date)
+        }
 }

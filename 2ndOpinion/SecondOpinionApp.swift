@@ -13,17 +13,30 @@ struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
     @StateObject private var chatViewModel = ChatViewModel()
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
-    @StateObject private var fileListViewModel = FileListViewModel()
+    @StateObject private var fileListViewModel: FileListViewModel
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
 
     private let modelContainer = UserDataModelContainer()
 
     init() {
-        let networkService = UserNetworkManager()
-        let localCache = UserLocalCache(modelContext: modelContainer.container.mainContext)
-        let userRepository = DefaultUserRepository(networkService: networkService, localCache: localCache, modelContext: modelContainer.container.mainContext)
+        let userNetworkService = UserNetworkManager()
+        let userLocalCache = UserLocalCache(modelContext: modelContainer.container.mainContext)
+        let userRepository = DefaultUserRepository(
+            networkService: userNetworkService,
+            localCache: userLocalCache,
+            modelContext: modelContainer.container.mainContext
+        )
         _userViewModel = StateObject(wrappedValue: UserViewModel(userRepository: userRepository))
+
+        let fileNetworkService = FileNetworkManager()
+        let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)
+        let fileRepository = DefaultFileRepository(
+            networkService: fileNetworkService,
+            localCache: fileLocalCache,
+            modelContext: modelContainer.container.mainContext
+        )
+        _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
 
         AWSInitializer.shared.configureAmplfy()
         if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {

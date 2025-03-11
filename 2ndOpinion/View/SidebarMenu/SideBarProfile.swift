@@ -83,7 +83,7 @@ struct SideBarProfile: View {
             closeMenu(.savedMessages)
         }) {
             HStack (spacing: 12) {
-                Image(.icBookmark)
+                Image(.icBookmarkPr)
                 
                 Text("My Notes")
                     .customFont(style: TypographyStyle.bodyLRegular)

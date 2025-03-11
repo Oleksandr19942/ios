@@ -39,7 +39,7 @@ class MediaLoaderViewModel: ObservableObject {
         }
         return url.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
     }
-
+    
     func loadFile() {
         guard let fileKey = fileKey else { return }
         
@@ -78,6 +78,12 @@ class MediaLoaderViewModel: ObservableObject {
         Task {
             await MainActor.run {
                 self.isLoading = true
+            }
+            let shouldStopAccess = url.startAccessingSecurityScopedResource()
+            defer {
+                if shouldStopAccess {
+                    url.stopAccessingSecurityScopedResource()
+                }
             }
             do {
                 let data = try Data(contentsOf: url)

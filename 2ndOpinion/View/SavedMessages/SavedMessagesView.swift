@@ -215,7 +215,7 @@ struct SavedMessagesView: View {
                     SearchResultsFooter(
                         searchText: searchText,
                         searchResults: chatViewModel.searchResults,
-                        selectedResultIndex: selectedResultIndex
+                        selectedResultIndex: $selectedResultIndex
                     )
                     .contentShape(Rectangle())
                     
@@ -253,27 +253,6 @@ struct SavedMessagesView: View {
                 Task {
                     await chatViewModel.fetchSavedMessages()
                 }
-            }
-            
-            if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
-                SearchNavigationView(
-                    selectedResultIndex: $selectedResultIndex,
-                    searchResultsCount: chatViewModel.searchResults.count,
-                    onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
-                        } else {
-                            selectedResultIndex = chatViewModel.searchResults.count - 1
-                        }
-                    },
-                    onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex < chatViewModel.searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
-                        } else {
-                            selectedResultIndex = 0
-                        }
-                    }
-                )
             }
         }
     }

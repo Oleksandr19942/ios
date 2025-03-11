@@ -404,7 +404,8 @@ struct ChatView: View {
                 isUser: true,
                 isLastMessage: false,
                 files: processedFiles,
-                isAnimating: .constant(false), showOptions: $showOptions
+                isAnimating: .constant(false),
+                showOptions: $showOptions
             )
             .background(Color(hex: "EBF5FF"))
             .cornerRadius(16)
@@ -469,7 +470,8 @@ struct ChatView: View {
                     onAnimationComplete: {
                         chatViewModel.onAnimationComplete?()
                     },
-                    isAnimating: $isAnimating, showOptions: .constant(false)
+                    isAnimating: $isAnimating,
+                    showOptions: .constant(false)
                 )
                 .cornerRadius(16)
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))

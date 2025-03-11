@@ -29,6 +29,7 @@ struct MedicalRecordsHeaderView: View {
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
+        .padding(.top, 8)
     }
 }
 

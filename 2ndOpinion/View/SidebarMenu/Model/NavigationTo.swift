@@ -11,4 +11,5 @@ enum NavigationTo {
     case profile
     case savedMessages
     case medicalRecords
+    case sources
 }

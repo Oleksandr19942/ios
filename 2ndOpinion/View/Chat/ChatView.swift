@@ -26,6 +26,7 @@ struct ChatView: View {
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
     @State private var openMedicalRecordsView = false
+    @State private var openSourcesView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var showScrollButton = false
@@ -127,6 +128,8 @@ struct ChatView: View {
                             openSavedMessages = true
                         case .medicalRecords:
                             openMedicalRecordsView = true
+                        case .sources:
+                            openSourcesView = true
                         }
                     })
                 }
@@ -149,8 +152,12 @@ struct ChatView: View {
             DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
+            
+            DraggableOverlay(isOpen: $openSourcesView) {
+                SourcesView(openSourcesView: $openSourcesView)
+            }
         }
-        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages)
+        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)
     }
     
     @ViewBuilder

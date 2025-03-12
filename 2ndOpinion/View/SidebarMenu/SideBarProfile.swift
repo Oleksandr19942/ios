@@ -24,6 +24,7 @@ struct SideBarProfile: View {
             UserProfileMenuItem()
             SavedMessagesMenuItem()
             MedicalRecordsItem()
+            Sources()
             Spacer()
         }
         .padding(.top, 48)
@@ -104,6 +105,24 @@ struct SideBarProfile: View {
                 Image(.icMedical)
                 
                 Text("Medical Records")
+                    .customFont(style: TypographyStyle.bodyLRegular)
+            }
+            .padding(.trailing)
+            .padding(.top)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func Sources() -> some View {
+        Button (action: {
+            closeMenu(.sources)
+        }) {
+            HStack (spacing: 12) {
+                Image(.icSources)
+                
+                Text("Sources")
                     .customFont(style: TypographyStyle.bodyLRegular)
             }
             .padding(.trailing)

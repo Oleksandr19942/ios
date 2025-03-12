@@ -20,7 +20,7 @@ struct SourcesView: View {
                 }
                 .overlay(
                     Text("Sources")
-                        .customFont(style: TypographyStyle.h5Bold),
+                        .customFont(style: TypographyStyle.buttonL),
                     alignment: .center
                 )
                 

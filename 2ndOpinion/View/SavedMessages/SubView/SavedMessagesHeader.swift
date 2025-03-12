@@ -14,8 +14,7 @@ struct SavedMessagesHeader: View {
         Group {
             if !isSearchActive {
                 Text("Saved Messages")
-                    .font(.headline)
-                    .foregroundColor(.black)
+                    .customFont(style: TypographyStyle.buttonL)
                     .allowsHitTesting(false)
             }
         }

@@ -33,6 +33,7 @@ struct UserDetailRowView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .foregroundColor(valueColor)
+                .customFont(style: TypographyStyle.bodyLRegular)
             
             if alwaysShowImage || (isNavigatable && value.isEmpty) {
                 Image(.arrowRightGray)

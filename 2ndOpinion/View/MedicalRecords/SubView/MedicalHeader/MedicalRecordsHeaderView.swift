@@ -25,8 +25,7 @@ struct MedicalRecordsHeaderView: View {
         }
         .overlay(
             Text("Medical Records")
-                .font(.headline)
-                .foregroundColor(.black)
+                .customFont(style: TypographyStyle.buttonL)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
         .padding(.top, 8)

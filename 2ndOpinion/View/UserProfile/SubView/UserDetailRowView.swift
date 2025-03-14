@@ -28,6 +28,7 @@ struct UserDetailRowView: View {
         HStack(spacing: 0) {
             Text(label)
                 .foregroundColor(labelColor)
+                .customFont(style: TypographyStyle.bodyLRegular)
             Spacer()
             Text(value)
                 .lineLimit(1)

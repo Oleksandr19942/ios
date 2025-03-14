@@ -18,6 +18,7 @@ struct SourcesView: View {
                     BackButtonView(dismiss: { openSourcesView = false })
                     Spacer()
                 }
+                .padding(.top, 8)
                 .overlay(
                     Text("Sources")
                         .customFont(style: TypographyStyle.buttonL),

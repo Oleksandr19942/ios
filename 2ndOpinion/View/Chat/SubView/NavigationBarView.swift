@@ -14,6 +14,8 @@ struct NavigationBarView: View {
     @FocusState var focuseFieldKeabord: Bool
     let title: String
     
+    @State private var isPresentingVoiceChat = false
+    
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -40,6 +42,14 @@ struct NavigationBarView: View {
                         .padding(.trailing)
                         .frame(width: 36, height: 36)
                 }
+                
+                Button(action: {
+                    isPresentingVoiceChat = true
+                }) {
+                    Image("call")
+                        .padding(.trailing)
+                        .frame(width: 36, height: 36)
+                }
             }
             .overlay(
                 HStack {
@@ -53,6 +63,9 @@ struct NavigationBarView: View {
                 .fill(Color.grey242)
                 .frame(height: 1)
                 .edgesIgnoringSafeArea(.horizontal)
+        }
+        .fullScreenCover(isPresented: $isPresentingVoiceChat) {
+            VoiceChatView()
         }
     }
 }

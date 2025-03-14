@@ -405,7 +405,7 @@ struct ChatView: View {
                     },
                     onBookmarkToggle: { updatedMessage in
                         chatViewModel.updateBookmark(for: updatedMessage)
-                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message saved." : "Message unsaved."
+                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
                         self.toastType = .saved
                         self.isShowingToast = true
                     },
@@ -470,9 +470,7 @@ struct ChatView: View {
                         },
                         onBookmarkToggle: { updatedMessage in
                             chatViewModel.updateBookmark(for: updatedMessage)
-                            if let isBookmarked = updatedMessage.isBookmarked {
-                                self.toastMessage = isBookmarked ? "Message removed saved." : "Message saved."
-                            }
+                            self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
                             self.toastType = .saved
                             self.isShowingToast = true
                         },

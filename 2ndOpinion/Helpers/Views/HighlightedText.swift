@@ -15,6 +15,7 @@ struct HighlightedText: View {
     let isLastMessage: Bool
     let files: [String]?
     var onAnimationComplete: (() -> Void)?
+    let applyBackground: Bool
     
     @State private var animatedText: String = ""
     @State private var hasCalledCompletion = false
@@ -26,7 +27,7 @@ struct HighlightedText: View {
     private var cleanedMessage: String {
         guard let message = message else { return "" }
         var cleaned = message.replacingOccurrences(of: "\"", with: "")
-        cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression) // Видаляє **жирний**
+        cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression)
         cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
         return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -45,7 +46,8 @@ struct HighlightedText: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .cornerRadius(5)
+                .background(applyBackground ? Color(hex: "EBF5FF") : Color.clear)
+                .cornerRadius(12)
             }
             
             if !orderedFileItems.isEmpty {

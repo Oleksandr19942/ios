@@ -97,7 +97,8 @@ struct SavedMessagesView: View {
                                                     searchText: searchText,
                                                     isUser: true,
                                                     isLastMessage: false,
-                                                    files: processedFiles, 
+                                                    files: processedFiles,
+                                                    applyBackground: false,
                                                     isAnimating: .constant(false),
                                                     showOptions: .constant(false)
                                                 )
@@ -125,6 +126,7 @@ struct SavedMessagesView: View {
                                                         isUser: true,
                                                         isLastMessage: false,
                                                         files: [],
+                                                        applyBackground: false,
                                                         isAnimating: .constant(false),
                                                         showOptions: .constant(false)
                                                     )

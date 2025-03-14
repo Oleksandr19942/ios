@@ -35,7 +35,7 @@ struct LoginView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
             
-            Text("Lorem ipsum dolor sit amet consectetur. Vitae arcu ultrices massa fermentum a risus venenatis.")
+            Text("Smart, convenient, and always ready to guide you toward better health with instant insights and reliable information.")
                 .foregroundColor(Color(hex: "#999999"))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)

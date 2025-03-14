@@ -378,7 +378,7 @@ struct ChatView: View {
         }
         .id(message.id)
     }
-
+    
     // User message view
     @ViewBuilder
     private func userMessageView(for message: ChatMessage) -> some View {
@@ -391,13 +391,9 @@ struct ChatView: View {
                 isUser: true,
                 isLastMessage: false,
                 files: processedFiles,
-                isAnimating: .constant(false),
+                applyBackground: true, isAnimating: .constant(false),
                 showOptions: $showOptions
             )
-            .background(Color(hex: "EBF5FF"))
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
             .padding(.trailing)
             .contextMenu {
                 MessageContextMenuView(
@@ -457,7 +453,7 @@ struct ChatView: View {
                     onAnimationComplete: {
                         chatViewModel.onAnimationComplete?()
                     },
-                    isAnimating: $isAnimating,
+                    applyBackground: false, isAnimating: $isAnimating,
                     showOptions: .constant(false)
                 )
                 .cornerRadius(16)

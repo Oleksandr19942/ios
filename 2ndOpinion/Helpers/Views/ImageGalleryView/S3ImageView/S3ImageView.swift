@@ -77,7 +77,7 @@ struct S3ImageView: View {
                         if !isFullScreen {
                             Color(hex: "EBF5FF")
                                 .cornerRadius(12)
-                                .padding(-10)
+                                .padding(-8)
                         }
                     }
             } else if mediaLoaderViewModel.isLoading {

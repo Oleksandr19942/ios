@@ -36,14 +36,13 @@ struct MedicalRecordRowView: View {
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.name ?? "")
-                    .font(.subheadline)
+                    .customFont(style: TypographyStyle.bodyLRegular)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .foregroundColor(.black)
                 
-                Text("\(formattedDate(file.createdAt))")
-                    .font(.subheadline)
-                    .foregroundColor(.gray)
+                Text("Shared on \(formattedDate(file.createdAt))")
+                    .foregroundColor(Color(hex: "#999999"))
+                    .customFont(style: TypographyStyle.bodyMRegular)
             }
             Spacer()
             

@@ -37,7 +37,7 @@ struct MedicalRecordRowView: View {
                     .scaledToFit()
                     .frame(width: 50, height: 50)
             } else {
-                S3ImageView(fileUrl: file.thumbnail, isFullScreen: true)
+                S3ImageView(fileUrl: file.avatar, isFullScreen: true)
                     .frame(width: 50, height: 50)
             }
             

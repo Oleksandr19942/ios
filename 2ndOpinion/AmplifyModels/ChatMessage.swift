@@ -10,7 +10,7 @@ public struct ChatMessage: Model {
   public var likeStatus: Int?
   public var isBookmarked: Bool?
   public var createdAt: Temporal.DateTime?
-  public var files: [String?]?
+  public var files: [customFilesType?]?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
@@ -21,7 +21,7 @@ public struct ChatMessage: Model {
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
       createdAt: Temporal.DateTime? = nil,
-      files: [String?]? = nil,
+      files: [customFilesType?]? = nil,
       owner: String? = nil) {
     self.init(id: id,
       chatId: chatId,
@@ -41,7 +41,7 @@ public struct ChatMessage: Model {
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
       createdAt: Temporal.DateTime? = nil,
-      files: [String?]? = nil,
+      files: [customFilesType?]? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id

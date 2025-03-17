@@ -22,6 +22,10 @@ final class FileDataModel: Identifiable {
     var fileDescription: String?
     var isDeleted: Bool?
     var chatId: String
+    var structuredInformation: String?
+    var messageId: String?
+    var thumbnail: String?
+    var avatar: String?
 
     init(
         id: String = UUID().uuidString,
@@ -34,7 +38,11 @@ final class FileDataModel: Identifiable {
         owner: String? = nil,
         fileDescription: String? = nil,
         isDeleted: Bool? = nil,
-        chatId: String
+        chatId: String,
+        structuredInformation: String? = nil,
+        messageId: String? = nil,
+        thumbnail: String? = nil,
+        avatar: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -47,6 +55,10 @@ final class FileDataModel: Identifiable {
         self.fileDescription = fileDescription
         self.isDeleted = isDeleted
         self.chatId = chatId
+        self.structuredInformation = structuredInformation
+        self.messageId = messageId
+        self.thumbnail = thumbnail
+        self.avatar = avatar
     }
     
     init(from networkFile: DataFromFile) {
@@ -60,6 +72,11 @@ final class FileDataModel: Identifiable {
         self.owner = networkFile.owner
         self.fileDescription = networkFile.description
         self.isDeleted = networkFile.isDeleted
-        self.chatId = networkFile.chatId 
+        self.chatId = networkFile.chatId
+        self.structuredInformation = networkFile.structuredInformation
+        self.messageId = networkFile.messageId
+        self.thumbnail = networkFile.thumbnail
+        self.avatar = networkFile.avatar  
     }
 }
+

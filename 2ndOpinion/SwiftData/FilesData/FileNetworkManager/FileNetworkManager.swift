@@ -21,6 +21,8 @@ final class FileNetworkManager: FileNetworkService {
                 description
                 type
                 path
+                thumbnail
+                avatar 
                 owner
                 createdAt
                 updatedAt

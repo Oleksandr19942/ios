@@ -316,6 +316,8 @@ struct ChatView: View {
             print("No message or files to send")
             return
         }
+        
+        let filesToSend = uploadedFileUrls.map { customFilesType(link: $0) }
 
         let currentDate = Date()
         let newMessage = ChatMessage(
@@ -323,7 +325,7 @@ struct ChatView: View {
             chatId: chatId,
             content: messageToSend,
             isUser: true,
-            files: uploadedFileUrls,
+            files: filesToSend,
             updatedAt: Temporal.DateTime(currentDate)
         )
         
@@ -384,14 +386,24 @@ struct ChatView: View {
     private func userMessageView(for message: ChatMessage) -> some View {
         Spacer()
         VStack(alignment: .trailing) {
-            let processedFiles = (message.files ?? []).compactMap { $0 }
+            let processedFiles = (message.files ?? []).compactMap { $0 }  
+            let fileUrls = processedFiles.map {
+                if let thumbnail = $0.thumbnail, !thumbnail.isEmpty {
+                    return thumbnail
+                } else if let avatar = $0.link, !avatar.isEmpty {
+                    return avatar
+                } else {
+                    return $0.link ?? ""
+                }
+            }
             HighlightedText(
                 message: message.content ?? "",
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
-                files: processedFiles,
-                applyBackground: true, isAnimating: .constant(false),
+                files: fileUrls,
+                applyBackground: true,
+                isAnimating: .constant(false),
                 showOptions: $showOptions
             )
             .padding(.trailing)

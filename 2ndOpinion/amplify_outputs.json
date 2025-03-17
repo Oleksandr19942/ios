@@ -424,7 +424,9 @@
             "files": {
               "name": "files",
               "isArray": true,
-              "type": "String",
+              "type": {
+                "nonModel": "customFilesType"
+              },
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": true
@@ -612,7 +614,7 @@
             "id": {
               "name": "id",
               "isArray": false,
-              "type": "String",
+              "type": "ID",
               "isRequired": true,
               "attributes": []
             },
@@ -653,6 +655,20 @@
               "isRequired": true,
               "attributes": []
             },
+            "thumbnail": {
+              "name": "thumbnail",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "avatar": {
+              "name": "avatar",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "owner": {
               "name": "owner",
               "isArray": false,
@@ -685,7 +701,7 @@
               "name": "messageId",
               "isArray": false,
               "type": "String",
-              "isRequired": true,
+              "isRequired": false,
               "attributes": []
             },
             "isDeleted": {
@@ -768,7 +784,48 @@
           ]
         }
       },
-      "nonModels": {},
+      "nonModels": {
+        "customFilesType": {
+          "name": "customFilesType",
+          "fields": {
+            "link": {
+              "name": "link",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "thumbnail": {
+              "name": "thumbnail",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "avatar": {
+              "name": "avatar",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "type": {
+              "name": "type",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        }
+      },
       "queries": {
         "sendMessage": {
           "name": "sendMessage",
@@ -915,6 +972,20 @@
               "isRequired": true
             }
           }
+        },
+        "resizeImage": {
+          "name": "resizeImage",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "key": {
+              "name": "key",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
         }
       }
     }
@@ -930,5 +1001,5 @@
       }
     ]
   },
-  "version": "1.1"
+  "version": "1.3"
 }

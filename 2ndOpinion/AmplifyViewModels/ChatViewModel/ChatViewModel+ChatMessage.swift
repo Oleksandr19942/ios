@@ -24,7 +24,14 @@ extension ChatViewModel {
             isUser
             likeStatus
             isBookmarked
-            files
+            createdAt
+            files {
+              link
+              name
+              thumbnail
+              avatar
+              type
+            }
           }
         }
         """
@@ -52,18 +59,39 @@ extension ChatViewModel {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let response):
-                let messageData = response.sendMessage
-                print("Message sent successfully: \(messageData)")
-                self.messages.append(ChatMessage(
-                    id: messageData.id ?? "",
+                guard let messageData = response.sendMessage else {
+                    self.errorMessage = "Server response is null. Check backend logs."
+                    print("Server response is null: \(response)")
+                    return
+                }
+                let chatMessage = ChatMessage(
+                    id: messageData.id ?? UUID().uuidString,
                     chatId: messageData.chatId,
-                    content: messageData.content,
-                    isUser: messageData.isUser,
-                    files: messageData.files ?? []
-                ))
+                    content: messageData.content ?? "",
+                    isUser: messageData.isUser ?? false,
+                    likeStatus: messageData.likeStatus,
+                    isBookmarked: messageData.isBookmarked,
+                    createdAt: messageData.createdAt, files:
+                        messageData.files?.map {
+                            customFilesType(
+                                link: $0.link,
+                                name: $0.name,
+                                thumbnail: $0.thumbnail,
+                                avatar: $0.avatar,
+                                type: $0.type
+                            )
+                        },
+                    owner: messageData.owner,
+                    updatedAt: messageData.updatedAt
+                )
+                
+                DispatchQueue.main.async {
+                    self.messages.append(chatMessage)
+                }
+                print("Message sent successfully: \(chatMessage)")
             case .failure(let apiError):
                 print("Failed to send message: \(apiError)")
-                self.errorMessage = "Failed to send message: \(apiError)"
+                self.errorMessage = "Failed to send message: \(apiError.localizedDescription)"
             }
         } catch let apiError as APIError {
             print("API error while sending message: \(apiError)")
@@ -72,9 +100,10 @@ extension ChatViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
+        
         isLoadingMessages = false
     }
-    
+
     func fetchMessagesForChat(chatId: String, limit: Int = 50, nextToken: String? = nil) async {
         isLoadingPagination = true
         errorMessage = nil
@@ -90,12 +119,18 @@ extension ChatViewModel {
                         chatId
                         content
                         isUser
-                        files
                         likeStatus
                         isBookmarked
                         owner
                         createdAt
                         updatedAt
+                        files { 
+                            link 
+                            name 
+                            thumbnail 
+                            avatar 
+                            type 
+                        } 
                     }
                     nextToken
                 }
@@ -341,13 +376,25 @@ extension ChatViewModel {
 }
 
 struct SendMessageResponse: Decodable {
-    
     struct SendMessage: Decodable {
         let id: String?
         let chatId: String
-        let content: String
-        let isUser: Bool
-        let files: [String]?
+        let content: String?
+        let isUser: Bool?
+        let likeStatus: Int?
+        let isBookmarked: Bool?
+        let createdAt: Temporal.DateTime?
+        let files: [FileObject]?
+        let owner: String?
+        let updatedAt: Temporal.DateTime?
     }
-    let sendMessage: SendMessage
+    let sendMessage: SendMessage?
+}
+
+public struct FileObject: Decodable {
+    let link: String?
+    let name: String?
+    let thumbnail: String?
+    let avatar: String?
+    let type: String?
 }

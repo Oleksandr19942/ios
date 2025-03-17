@@ -31,8 +31,15 @@ struct MedicalRecordRowView: View {
     
     var body: some View {
         HStack {
-            S3ImageView(fileUrl: file.path, isFullScreen: true)
-                .frame(width: 50, height: 50)
+            if isPDF {
+                Image(.icPdf)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 50, height: 50)
+            } else {
+                S3ImageView(fileUrl: file.thumbnail, isFullScreen: true)
+                    .frame(width: 50, height: 50)
+            }
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.name ?? "")

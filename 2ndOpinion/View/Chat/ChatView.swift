@@ -63,6 +63,7 @@ struct ChatView: View {
                 NavigationStack {
                     ZStack {
                         VStack {
+                            VoiceChatHeaderView()
                             if isSearchActive {
                                 SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                     .focused($searchFieldIsFocused)

@@ -8,6 +8,57 @@
 import SwiftUI
 import AVFoundation
 
+struct VoiceChatHeaderView: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                HStack {
+                    Button(action: {
+
+                    }) {
+                        Image(systemName: "phone.down.fill")
+                            .foregroundColor(.red)
+                            .frame(width: 30, height: 30)
+                            .background(Color.white)
+                            .clipShape(Circle())
+                    }
+                    
+                    Spacer()
+                    
+                    Button(action: {
+                        
+                    }) {
+                        Image(systemName: "phone.down.fill")
+                            .foregroundColor(.red)
+                            .frame(width: 30, height: 30)
+                            .background(Color.white)
+                            .clipShape(Circle())
+                    }
+                }
+                .padding()
+
+                
+                VStack(alignment: .center, spacing: 2) {
+                    Text("Voice chat")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.white)
+                    Text("Tap here to return to voice chat")
+                        .font(.system(size: 12))
+                        .foregroundColor(.white.opacity(0.7))
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+        }
+        .background(Color.black.opacity(0.72))
+        .frame(height: 60)
+    }
+}
+
+#Preview {
+    VoiceChatHeaderView()
+}
+
+
 struct VoiceChatView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var audioManager = AudioManager()

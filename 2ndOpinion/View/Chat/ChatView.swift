@@ -44,6 +44,7 @@ struct ChatView: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
+    @State private var showVoiceChatHeader = true
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -63,7 +64,9 @@ struct ChatView: View {
                 NavigationStack {
                     ZStack {
                         VStack {
-                            VoiceChatHeaderView()
+                            if showVoiceChatHeader {
+                                VoiceChatHeaderView(showVoiceChatHeader: $showVoiceChatHeader)
+                            }
                             if isSearchActive {
                                 SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                     .focused($searchFieldIsFocused)
@@ -106,6 +109,9 @@ struct ChatView: View {
                                         print("Chat ID is not available yet.")
                                     }
                                 }
+                        }
+                        .onChange(of: showVoiceChatHeader) { newValue in
+                            print("showVoiceChatHeader змінився на \(newValue)")
                         }
                         .onChange(of: isSearchActive) { newValue in
                             if newValue {

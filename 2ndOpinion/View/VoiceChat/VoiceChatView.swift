@@ -9,15 +9,19 @@ import SwiftUI
 import AVFoundation
 
 struct VoiceChatHeaderView: View {
+    @Binding var showVoiceChatHeader: Bool
+    @State private var isVoiceActive = false
+    @State private var isCallBotActive = false
+    @State private var isVoiceChatPresented = false
+    
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 HStack {
                     Button(action: {
-
+                        isVoiceActive.toggle()
                     }) {
-                        Image(systemName: "phone.down.fill")
-                            .foregroundColor(.red)
+                        Image(isVoiceActive ? .muteVoice : .voice)
                             .frame(width: 30, height: 30)
                             .background(Color.white)
                             .clipShape(Circle())
@@ -26,42 +30,49 @@ struct VoiceChatHeaderView: View {
                     Spacer()
                     
                     Button(action: {
-                        
+                        isCallBotActive.toggle()
+                        showVoiceChatHeader = false
                     }) {
-                        Image(systemName: "phone.down.fill")
-                            .foregroundColor(.red)
+                        Image(isCallBotActive ? .stopCallBot : .callBot)
                             .frame(width: 30, height: 30)
                             .background(Color.white)
                             .clipShape(Circle())
                     }
                 }
                 .padding()
-
                 
                 VStack(alignment: .center, spacing: 2) {
                     Text("Voice chat")
-                        .font(.system(size: 18, weight: .bold))
+                        .customFont(style: TypographyStyle.h5Bold)
                         .foregroundColor(.white)
                     Text("Tap here to return to voice chat")
-                        .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.7))
+                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .foregroundColor(.white)
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
             }
+            .onTapGesture {
+                isVoiceChatPresented = true
+                showVoiceChatHeader = false
+            }
         }
-        .background(Color.black.opacity(0.72))
         .frame(height: 60)
+        .background(Color.black.opacity(0.72))
+        .fullScreenCover(isPresented: $isVoiceChatPresented) {
+            VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
+        }
     }
 }
 
 #Preview {
-    VoiceChatHeaderView()
+    VoiceChatHeaderView(showVoiceChatHeader: .constant(true))
 }
 
 
 struct VoiceChatView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var audioManager = AudioManager()
+    @Binding var showVoiceChatHeader: Bool
     @State private var isMicrophoneActive = false
     @State private var isMuted = false
     @State private var isSpeakerOn = false
@@ -94,15 +105,13 @@ struct VoiceChatView: View {
                 }
                 Spacer()
                 
-                HStack(spacing: 40) {
+                HStack() {
                     Button(action: {
                         isMuted.toggle()
                     }) {
-                        Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill")
-                            .font(.title)
+                        Image(isMuted ? .muteVoice : .voice)
+                            .frame(width: 44, height: 44)
                             .foregroundColor(.white)
-                            .padding()
-                            .background(Circle().fill(Color.gray))
                     }
                     
                     Button(action: {
@@ -110,21 +119,9 @@ struct VoiceChatView: View {
                         audioManager.stopMonitoring()
                         dismiss()
                     }) {
-                        Image(systemName: "phone.down.fill")
-                            .font(.title)
+                        Image(isSpeakerOn ? .stopCallBot : .callBot)
+                            .frame(width: 44, height: 44)
                             .foregroundColor(.white)
-                            .padding()
-                            .background(Circle().fill(Color.red))
-                    }
-                    
-                    Button(action: {
-                        isSpeakerOn.toggle()
-                    }) {
-                        Image(systemName: isSpeakerOn ? "speaker.wave.2.fill" : "speaker.fill")
-                            .font(.title)
-                            .foregroundColor(.white)
-                            .padding()
-                            .background(Circle().fill(Color.gray))
                     }
                 }
                 .padding(.bottom, 50)
@@ -132,8 +129,7 @@ struct VoiceChatView: View {
         }
         .overlay(
             Button(action: {
-                isMicrophoneActive = false
-                audioManager.stopMonitoring()
+                showVoiceChatHeader = true
                 dismiss()
             }) {
                 Image(.icSwapVoice)
@@ -146,10 +142,6 @@ struct VoiceChatView: View {
             isMicrophoneActive = true
             audioManager.startMonitoring()
             print("Microphone monitoring started automatically")
-        }
-        .onDisappear {
-            audioManager.stopMonitoring()
-            print("Microphone monitoring stopped on disappear")
         }
     }
 }
@@ -216,7 +208,7 @@ struct SoundWaveView: View {
     
     var body: some View {
         ZStack {
-            ForEach(0..<3) { i in
+            ForEach(0..<4) { i in
                 Circle()
                     .stroke(Color.blue.opacity(0.5 - Double(i) * 0.15), lineWidth: 2)
                     .frame(width: 120 + CGFloat(i * 20), height: 120 + CGFloat(i * 20))

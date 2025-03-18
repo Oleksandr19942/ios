@@ -17,7 +17,7 @@ struct NavigationBarView: View {
     @State private var isPresentingVoiceChat = false
     
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .center) {
             HStack {
                 Button(action: {
                     focuseFieldKeabord = false
@@ -64,8 +64,9 @@ struct NavigationBarView: View {
                 .frame(height: 1)
                 .edgesIgnoringSafeArea(.horizontal)
         }
+        .frame(height: 60)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
-            VoiceChatView()
+            VoiceChatView(showVoiceChatHeader: .constant(false))
         }
     }
 }

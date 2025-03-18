@@ -23,7 +23,8 @@ struct SideBarProfile: View {
         VStack(alignment: .leading, spacing: 16) {
             UserProfileMenuItem()
             SavedMessagesMenuItem()
-            MedicalRecordsItem()
+            //TODO: temporary hide Medical Records to deploy it to AppStore
+//            MedicalRecordsItem()
             Sources()
             Spacer()
         }

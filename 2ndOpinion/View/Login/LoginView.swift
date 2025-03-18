@@ -30,12 +30,12 @@ struct LoginView: View {
                 .scaleEffect(0.8)
                 .scaledToFit()
             
-            Text("Your Personal Heath AI Assistant")
+            Text("2ND Opinion: Educate Yourself Before Visiting the Doctor")
                 .customFont(style: TypographyStyle.h2Bold)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
             
-            Text("Smart, convenient, and always ready to guide you toward better health with instant insights and reliable information.")
+            Text("AI-powered insights to help you understand your health. ")
                 .foregroundColor(Color(hex: "#999999"))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)

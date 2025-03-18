@@ -1,8 +1,19 @@
 {
   "images" : [
     {
-      "filename" : "appleLogo.png",
-      "idiom" : "universal"
+      "filename" : "color - logo - apple.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "color - logo - apple@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "color - logo - apple@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
     }
   ],
   "info" : {

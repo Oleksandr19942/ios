@@ -20,6 +20,7 @@ func makeUIView(context: Context) -> WKWebView {
         let data = try! Data(contentsOf: url)
         webview.load(data, mimeType: "image/gif", characterEncodingName: "UTF-8", baseURL: url.deletingLastPathComponent())
         webview.scrollView.isScrollEnabled = false
+        webview.isUserInteractionEnabled = false
         return webview
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {

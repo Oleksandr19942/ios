@@ -21,9 +21,7 @@ class FileUploadViewModel: ObservableObject {
     }
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
-        let normalizedFileName = fileName
-            .decomposedStringWithCompatibilityMapping
-            .replacingOccurrences(of: " ", with: "")
+        let normalizedFileName = normalizeFileName(fileName)
         
         DispatchQueue.main.async {
             self.ongoingUploads += 1

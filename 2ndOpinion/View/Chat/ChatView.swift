@@ -317,7 +317,7 @@ struct ChatView: View {
             return
         }
         
-        let filesToSend = uploadedFileUrls.map { customFilesType(link: $0) }
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
 
         let currentDate = Date()
         let newMessage = ChatMessage(
@@ -329,6 +329,8 @@ struct ChatView: View {
             updatedAt: Temporal.DateTime(currentDate)
         )
         
+        print("Sending message: \(newMessage)")
+        
         chatViewModel.messages.append(newMessage)
         
         Task {
@@ -336,7 +338,7 @@ struct ChatView: View {
                 chatId: chatId,
                 message: currentMessageText,
                 userId: userId,
-                files: uploadedFileUrls
+                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls
             )
         }
         
@@ -379,6 +381,8 @@ struct ChatView: View {
             }
         }
         .id(message.id)
+        .padding(.leading, 8)
+        .padding(.trailing, 16)
     }
     
     // User message view
@@ -406,7 +410,6 @@ struct ChatView: View {
                 isAnimating: .constant(false),
                 showOptions: $showOptions
             )
-            .padding(.trailing)
             .contextMenu {
                 MessageContextMenuView(
                     message: message,
@@ -447,7 +450,6 @@ struct ChatView: View {
                 )
             }
             MessageStatusBarView(message: message, showSavedText: true)
-                .padding(.trailing)
         }
 
     }
@@ -468,10 +470,6 @@ struct ChatView: View {
                     applyBackground: false, isAnimating: $isAnimating,
                     showOptions: .constant(false)
                 )
-                .cornerRadius(16)
-                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                .padding(.leading, 8)
                 .contextMenu {
                     MessageContextMenuView(
                         message: message,
@@ -512,7 +510,6 @@ struct ChatView: View {
                     )
                 }
                 MessageStatusBarView(message: message, showSavedText: true)
-                    .padding(.leading, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

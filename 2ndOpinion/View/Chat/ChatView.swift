@@ -44,7 +44,7 @@ struct ChatView: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
-    @State private var showVoiceChatHeader = true
+    @State private var showVoiceChatHeader = false
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -77,7 +77,8 @@ struct ChatView: View {
                                                   showMenu: $showMenu,
                                                   focuseField: $focuseField,
                                                   focuseFieldKeabord: _focuseField1,
-                                                  title: "2ND Opinion"
+                                                  title: "2ND Opinion",
+                                                  showVoiceChatHeader: $showVoiceChatHeader
                                 )
                                 
                                 Spacer()
@@ -109,9 +110,6 @@ struct ChatView: View {
                                         print("Chat ID is not available yet.")
                                     }
                                 }
-                        }
-                        .onChange(of: showVoiceChatHeader) { newValue in
-                            print("showVoiceChatHeader змінився на \(newValue)")
                         }
                         .onChange(of: isSearchActive) { newValue in
                             if newValue {

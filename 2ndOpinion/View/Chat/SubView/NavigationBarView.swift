@@ -13,6 +13,7 @@ struct NavigationBarView: View {
     @Binding var focuseField: Bool
     @FocusState var focuseFieldKeabord: Bool
     let title: String
+    @Binding var showVoiceChatHeader: Bool
     
     @State private var isPresentingVoiceChat = false
     
@@ -66,7 +67,7 @@ struct NavigationBarView: View {
         }
         .frame(height: 60)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
-            VoiceChatView(showVoiceChatHeader: .constant(false))
+            VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
         }
     }
 }

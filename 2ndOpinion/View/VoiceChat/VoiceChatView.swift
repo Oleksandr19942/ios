@@ -53,7 +53,6 @@ struct VoiceChatHeaderView: View {
             }
             .onTapGesture {
                 isVoiceChatPresented = true
-                showVoiceChatHeader = false
             }
         }
         .frame(height: 60)
@@ -76,44 +75,43 @@ struct VoiceChatView: View {
     @State private var isMicrophoneActive = false
     @State private var isMuted = false
     @State private var isSpeakerOn = false
+    @State private var showToast = false
+    @State private var toastTimer: Timer? = nil
     
     var body: some View {
         ZStack {
-            Color.gray.opacity(0.1)
-                .edgesIgnoringSafeArea(.all)
-            
             VStack {
-                Spacer()
                 ZStack {
                     if isMicrophoneActive {
                         SoundWaveView(soundLevel: audioManager.soundLevel)
                     }
-                    Button(action: {
-                        isMicrophoneActive.toggle()
-                        if isMicrophoneActive {
-                            audioManager.startMonitoring()
-                            print("Microphone activated manually")
-                        } else {
-                            audioManager.stopMonitoring()
-                            print("Microphone deactivated manually")
-                        }
-                    }) {
-                        Circle()
-                            .fill(LinearGradient(gradient: Gradient(colors: [Color.blue, Color.blue.opacity(0.5)]), startPoint: .top, endPoint: .bottom))
-                            .frame(width: 120, height: 120)
-                    }
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color(hex: "#1EA3FF"), Color(hex: "#8BD3D1")]),
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(width: 120, height: 120)
                 }
-                Spacer()
-                
-                HStack() {
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+
+                HStack {
                     Button(action: {
                         isMuted.toggle()
+                        if isMuted {
+                            startToastTimer()
+                        } else {
+                            stopToastTimer()
+                            showToast = false
+                        }
                     }) {
                         Image(isMuted ? .muteVoice : .voice)
                             .frame(width: 44, height: 44)
                             .foregroundColor(.white)
                     }
-                    
+
                     Button(action: {
                         isMicrophoneActive = false
                         audioManager.stopMonitoring()
@@ -126,23 +124,48 @@ struct VoiceChatView: View {
                 }
                 .padding(.bottom, 50)
             }
+            
+            if showToast {
+                ToastView(toast: Toast(message: "Microphone is muted", type: .mute), isShowing: $showToast)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 120)
+            }
         }
         .overlay(
             Button(action: {
-                showVoiceChatHeader = true
                 dismiss()
+                showVoiceChatHeader = true
             }) {
                 Image(.icSwapVoice)
                     .frame(width: 40, height: 40)
             }
-            .position(x: 30, y: 20) 
-            , alignment: .topLeading
+                .position(x: 30, y: 20),
+            alignment: .topLeading
         )
+        .onDisappear {
+            stopToastTimer()
+        }
         .onAppear {
             isMicrophoneActive = true
             audioManager.startMonitoring()
             print("Microphone monitoring started automatically")
         }
+    }
+    
+    private func startToastTimer() {
+        stopToastTimer()
+        toastTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { _ in
+            withAnimation {
+                showToast = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    showToast = false
+                }
+            }
+        }
+    }
+    private func stopToastTimer() {
+        toastTimer?.invalidate()
+        toastTimer = nil
     }
 }
 
@@ -198,24 +221,3 @@ class AudioManager: ObservableObject {
     }
 }
 
-struct SoundWaveView: View {
-    let soundLevel: Float
-    
-    private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (soundLevel + 80) / 40))
-        return CGFloat(level)
-    }
-    
-    var body: some View {
-        ZStack {
-            ForEach(0..<4) { i in
-                Circle()
-                    .stroke(Color.blue.opacity(0.5 - Double(i) * 0.15), lineWidth: 2)
-                    .frame(width: 120 + CGFloat(i * 20), height: 120 + CGFloat(i * 20))
-                    .scaleEffect(1.0 + normalizedLevel * 0.5)
-                    .blur(radius: CGFloat(i) * 1 + 1)
-                    .animation(.easeInOut(duration: 0.2), value: soundLevel)
-            }
-        }
-    }
-}

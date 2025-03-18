@@ -17,55 +17,55 @@ struct SyncAppleHealthView: View {
     var isFromProfile: Bool = false
     
     var body: some View {
-        VStack {
+        VStack(alignment: .center) {
             Spacer()
             
             HStack {
                 Image("apple_health_logo")
                     .frame(width: 64, height: 64)
-                    .padding(.leading, 8)
-                Spacer()
             }
             
             Spacer().frame(height: 12)
             
             VStack {
-                Text("Automatically sync\nApple Health.")
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Connect Apple Health")
+                    .customFont(style: TypographyStyle.h2Bold)
+                    .multilineTextAlignment(.center)
                 
-                Spacer().frame(height: 24)
+                Spacer().frame(height: 16)
                 
-                Text("Access to Apple Health would\nimprove the recommendations and\ndiagnosis provided by 2ND Opinion.")
-                    .font(.body)
-                    .foregroundColor(.black)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                
-            }.padding(.leading, 8)
+                Text("Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion.")
+                    .foregroundColor(Color(hex: "#999999"))
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .multilineTextAlignment(.center)
+            }
             
             Spacer().frame(height: 140)
             
             VStack {
                 Button(action: authorizeAppleHealth) {
                     Text("Sync Health Data")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding()
+                        .customFont(style: TypographyStyle.h5Bold)
+                        .frame(maxWidth: .infinity, maxHeight: 44)
                         .background(Color("blue43"))
                         .foregroundColor(.white)
                         .cornerRadius(10)
                 }
                 
-                Spacer().frame(height: 24)
+                Spacer().frame(height: 16)
                 
                 Button(action: {
                     skipAction()
                 }) {
                     Text("Skip for Now")
-                        .font(.headline)
                         .foregroundColor(.black)
+                        .customFont(style: TypographyStyle.h5Bold)
+                        .frame(maxWidth: .infinity, maxHeight: 44)
                 }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color(.grey224), lineWidth: 1)
+                )
             }
             .padding(.horizontal, 8)
             

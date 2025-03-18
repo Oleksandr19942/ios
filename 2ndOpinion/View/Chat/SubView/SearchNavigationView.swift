@@ -14,17 +14,15 @@ struct SearchNavigationView: View {
     let onNext: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        HStack() {
             Button(action: {
                 if searchResultsCount > 0 {
                     onPrevious()
                 }
             }) {
                 Image(.scrollTop)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 40, height: 44)
                     .background(Color.white.opacity(0.8))
-                    .clipShape(Circle())
-                    .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
             }
             .disabled(searchResultsCount == 0)
 
@@ -36,13 +34,12 @@ struct SearchNavigationView: View {
                 Image(.scrollBotton)
                     .frame(width: 44, height: 44)
                     .background(Color.white.opacity(0.8))
-                    .clipShape(Circle())
-                    .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 0)
             }
             .disabled(searchResultsCount == 0)
         }
-        .padding(.trailing, 16)
-        .padding(.bottom, 100)
     }
 }
 
+#Preview {
+    SearchNavigationView(selectedResultIndex: .constant(0), searchResultsCount: 10, onPrevious: {}, onNext: {})
+}

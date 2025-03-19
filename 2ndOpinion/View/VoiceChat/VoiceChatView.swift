@@ -117,10 +117,10 @@ struct VoiceChatView: View {
 }
 
 import AVFoundation
+
 class AudioManager: ObservableObject {
     private var audioRecorder: AVAudioRecorder?
-    private var timer: Timer?
-    
+    private var audioFilePath: URL?
     @Published var soundLevel: Float = -160.0
     
     func startMonitoring() {
@@ -129,20 +129,19 @@ class AudioManager: ObservableObject {
             try audioSession.setCategory(.record, mode: .default)
             try audioSession.setActive(true)
             
-            let url = URL(fileURLWithPath: "/dev/null")
             let settings: [String: Any] = [
-                AVFormatIDKey: kAudioFormatAppleLossless,
-                AVSampleRateKey: 44100.0,
+                AVFormatIDKey: Int(kAudioFormatLinearPCM),
+                AVSampleRateKey: 16000,
                 AVNumberOfChannelsKey: 1,
-                AVEncoderAudioQualityKey: AVAudioQuality.min.rawValue
+                AVLinearPCMBitDepthKey: 16
             ]
             
-            audioRecorder = try AVAudioRecorder(url: url, settings: settings)
+            audioFilePath = FileManager.default.temporaryDirectory.appendingPathComponent("recording.wav")
+            audioRecorder = try AVAudioRecorder(url: audioFilePath!, settings: settings)
             audioRecorder?.isMeteringEnabled = true
             audioRecorder?.record()
-            print("Audio recorder started")
             
-            timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
                 self?.audioRecorder?.updateMeters()
                 let level = self?.audioRecorder?.averagePower(forChannel: 0) ?? -160.0
                 DispatchQueue.main.async {
@@ -150,21 +149,16 @@ class AudioManager: ObservableObject {
                 }
             }
         } catch {
-            print("Error setting up audio session: \(error)")
+            print("Помилка запуску запису аудіо: \(error)")
         }
     }
     
     func stopMonitoring() {
         audioRecorder?.stop()
-        timer?.invalidate()
-        timer = nil
-        soundLevel = -160.0
-        do {
-            try AVAudioSession.sharedInstance().setActive(false)
-            print("Audio session deactivated")
-        } catch {
-            print("Error deactivating audio session: \(error)")
-        }
+        audioRecorder = nil
+    }
+    
+    func getAudioFilePath() -> URL? {
+        return audioFilePath
     }
 }
-

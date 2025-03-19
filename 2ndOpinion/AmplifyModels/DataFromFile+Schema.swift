@@ -11,6 +11,8 @@ extension DataFromFile {
     case description
     case type
     case path
+    case thumbnail
+    case avatar
     case owner
     case createdAt
     case updatedAt
@@ -46,11 +48,13 @@ extension DataFromFile {
       .field(dataFromFile.description, is: .optional, ofType: .string),
       .field(dataFromFile.type, is: .optional, ofType: .enum(type: DataFromFileType.self)),
       .field(dataFromFile.path, is: .required, ofType: .string),
+      .field(dataFromFile.thumbnail, is: .optional, ofType: .string),
+      .field(dataFromFile.avatar, is: .optional, ofType: .string),
       .field(dataFromFile.owner, is: .optional, ofType: .string),
       .field(dataFromFile.createdAt, is: .optional, ofType: .dateTime),
       .field(dataFromFile.updatedAt, is: .optional, ofType: .dateTime),
       .field(dataFromFile.chatId, is: .required, ofType: .string),
-      .field(dataFromFile.messageId, is: .required, ofType: .string),
+      .field(dataFromFile.messageId, is: .optional, ofType: .string),
       .field(dataFromFile.isDeleted, is: .optional, ofType: .bool)
     )
     }
@@ -78,6 +82,12 @@ extension ModelPath where ModelType == DataFromFile {
     }
   public var path: FieldPath<String>   {
       string("path") 
+    }
+  public var thumbnail: FieldPath<String>   {
+      string("thumbnail") 
+    }
+  public var avatar: FieldPath<String>   {
+      string("avatar") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

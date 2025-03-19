@@ -22,23 +22,13 @@ struct SideBarProfile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             UserProfileMenuItem()
-            MedicalRecordsItem()
             SavedMessagesMenuItem()
+            //TODO: temporary hide Medical Records to deploy it to AppStore
+//            MedicalRecordsItem()
+            Sources()
             Spacer()
-            
-            HStack (spacing: 16) {
-                Text("v \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as! String)")
-                    .foregroundColor(.gray)
-                    .font(.caption)
-            }
-            .padding(.bottom, 32)
-            .frame(
-                minWidth: 0,
-                maxWidth: .infinity,
-                alignment: .center
-            )
         }
-        .padding(.top, 64)
+        .padding(.top, 48)
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
@@ -54,13 +44,12 @@ struct SideBarProfile: View {
                         Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
-                            .frame(width: 48, height: 48)
+                            .frame(width: 36, height: 36)
                             .clipShape(Circle())
                         
                         Text(userViewModel.user?.displayableName ?? "")
-                            .font(.headline)
+                            .customFont(style: TypographyStyle.h5Bold)
                             .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
-                            .foregroundColor(Color(hex: "#333333"))
                         
                         Spacer()
                         
@@ -83,12 +72,9 @@ struct SideBarProfile: View {
 //                    }
                 }
             }
-            .padding()
+            .padding(.trailing)
+            .padding(.top)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-            )
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -99,21 +85,14 @@ struct SideBarProfile: View {
             closeMenu(.savedMessages)
         }) {
             HStack (spacing: 12) {
-                Image(.icBookmark)
+                Image(.icBookmarkPr)
                 
                 Text("My Notes")
-                    .foregroundColor(Color(hex: "#333333"))
-                
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                    .customFont(style: TypographyStyle.bodyLRegular)
             }
-            .padding()
+            .padding(.trailing)
+            .padding(.top)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-            )
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -124,21 +103,32 @@ struct SideBarProfile: View {
             closeMenu(.medicalRecords)
         }) {
             HStack (spacing: 12) {
-                Image(.icMdRecords)
+                Image(.icMedical)
                 
                 Text("Medical Records")
-                    .foregroundColor(Color(hex: "#333333"))
-                
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                    .customFont(style: TypographyStyle.bodyLRegular)
             }
-            .padding()
+            .padding(.trailing)
+            .padding(.top)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    @ViewBuilder
+    func Sources() -> some View {
+        Button (action: {
+            closeMenu(.sources)
+        }) {
+            HStack (spacing: 12) {
+                Image(.icSources)
+                
+                Text("Sources")
+                    .customFont(style: TypographyStyle.bodyLRegular)
+            }
+            .padding(.trailing)
+            .padding(.top)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -147,7 +137,7 @@ struct SideBarProfile: View {
     func SwitchProfileActionSheetContent() -> some View {
         VStack {
             Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
-                .font(.title)
+                .customFont(style: TypographyStyle.bodyLRegular)
             
             if userViewModel.isLoading {
                 CustomProgressView()
@@ -183,7 +173,7 @@ struct SideBarProfile: View {
                 showChildProfile = true
             }) {
                 Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child Account" : "Create New Account")
-                    .font(.headline)
+                    .customFont(style: TypographyStyle.bodyLRegular)
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(Color("blue43"))

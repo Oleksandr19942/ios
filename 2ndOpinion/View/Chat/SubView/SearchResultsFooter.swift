@@ -10,36 +10,74 @@ import SwiftUI
 struct SearchResultsFooter: View {
     var searchText: String
     var searchResults: [ChatMessage]
-    var selectedResultIndex: Int?
+    @Binding var selectedResultIndex: Int?
 
     var body: some View {
         if !searchText.isEmpty {
-            HStack {
-                Image(.countSearch)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: 20, maxHeight: 20)
-                    .padding(.trailing, 8)
-                    .padding(.leading, 16)
+            VStack(spacing: 0) {
+                Divider()
+                    .frame(height: 1)
+                    .background(Color(.grey242))
 
-                if searchResults.isEmpty {
-                    Text("No results found")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                } else if let selectedIndex = selectedResultIndex {
-                    Text("\(selectedIndex + 1) of \(searchResults.count)")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                } else {
-                    Text("\(searchResults.count) results found")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
+                HStack {
+                    Image(.countSearch)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 20, maxHeight: 20)
+                        .padding(.trailing, 8)
+                        .padding(.leading, 16)
+
+                    if searchResults.isEmpty {
+                        Text("No results found")
+                            .foregroundColor(Color.black.opacity(0.6))
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                    } else if let selectedIndex = selectedResultIndex {
+                        Text("\(selectedIndex + 1) of \(searchResults.count)")
+                            .foregroundColor(Color.black.opacity(0.6))
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                    } else {
+                        Text("\(searchResults.count) results found")
+                            .foregroundColor(Color.black.opacity(0.6))
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                    }
+
+                    Spacer()
+                    if !searchResults.isEmpty {
+                        SearchNavigationView(
+                            selectedResultIndex: $selectedResultIndex,
+                            searchResultsCount: searchResults.count,
+                            onPrevious: {
+                                if let currentIndex = selectedResultIndex, currentIndex > 0 {
+                                    selectedResultIndex = currentIndex - 1
+                                } else {
+                                    selectedResultIndex = searchResults.count - 1
+                                }
+                            },
+                            onNext: {
+                                if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
+                                    selectedResultIndex = currentIndex + 1
+                                } else {
+                                    selectedResultIndex = 0
+                                }
+                            }
+                        )
+                    }
                 }
-
-                Spacer()
+                .frame(maxWidth: .infinity, maxHeight: 44)
+                .background(.white)
             }
-            .frame(maxWidth: .infinity, maxHeight: 44)
-            .background(Color(hex: "E6E8E5"))
         }
     }
 }
+
+#Preview {
+    SearchResultsFooter(
+        searchText: "Test",
+        searchResults: [
+            ChatMessage(id: "1", chatId: "chat1", content: "Hello"),
+            ChatMessage(id: "2", chatId: "chat1", content: "How are you?")
+        ],
+        selectedResultIndex: .constant(1)
+    )
+}
+

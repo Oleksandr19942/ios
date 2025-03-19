@@ -53,12 +53,18 @@ struct UserProfile: View {
                 }
                 .textCase(nil)
                 
-                UserDetailSectionView(
-                    isPremiumUser: isPremiumUser,
-                    phoneNumber: $phoneNumber,
-                    user: user
+                UserDetailRowView(
+                    label: "Subscription",
+                    value: isPremiumUser ? "Premium" : "Free Plan",
+                    valueColor: isPremiumUser ? .green : .gray
                 )
-                .listSectionSpacing(16)
+                
+//                UserDetailSectionView(
+//                    isPremiumUser: isPremiumUser,
+//                    phoneNumber: $phoneNumber,
+//                    user: user
+//                )
+//                .listSectionSpacing(16)
                 
                 UserDetailRowView(
                     label: "Apple Health",

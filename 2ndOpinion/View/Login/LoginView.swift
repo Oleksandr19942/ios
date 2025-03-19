@@ -20,25 +20,29 @@ struct LoginView: View {
     
     var body: some View {
         VStack {
-            Spacer()
-            
             Image("smallLogo")
-                .frame(width: 56, height: 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: 80, height: 40)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top)
             
             GifImageView("2nd")
                 .frame(width: 328, height: 320)
                 .scaleEffect(0.8)
                 .scaledToFit()
             
-            Text("Your Personal\n Virtual 2ND Opinion")
-                .font(.system(size: 35))
-                .bold()
+            Text("2ND Opinion: Educate Yourself Before Visiting the Doctor")
+                .customFont(style: TypographyStyle.h2Bold)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
             
-            Spacer().frame(height: 100)
+            Text("AI-powered insights to help you understand your health. ")
+                .foregroundColor(Color(hex: "#999999"))
+                .customFont(style: TypographyStyle.bodyLRegular)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top)
             
+            Spacer()
             VStack() {
                 Button(action: {
                     authType = .google
@@ -46,13 +50,11 @@ struct LoginView: View {
                 }) {
                     HStack {
                         Image("googleLogo")
-                            .padding(.leading, 60)
-                            .frame(width: 20, height: 23)
-                        Spacer()
+                            .frame(width: 20, height: 20)
                         Text("Continue with Google")
                             .foregroundColor(.black)
-                            .bold()
-                        Spacer()
+                            .customFont(style: TypographyStyle.h5Bold)
+                            .padding(.leading)
                     }
                     .frame(maxWidth: .infinity, maxHeight: 44)
                     .background(.white)
@@ -69,18 +71,15 @@ struct LoginView: View {
                     showTermsAndConditions = true
                 }) {
                     HStack {
-                        Image("apple_white")
-                            .padding(.leading, 60)
-                            .frame(width: 23, height: 23)
-                        Spacer()
+                        Image("appleLogo")
+                            .frame(width: 20, height: 20)
                         Text("Continue with Apple")
-                            .foregroundColor(.white)
-                            .bold()
-                        Spacer()
+                            .foregroundColor(.black)
+                            .customFont(style: TypographyStyle.h5Bold)
+                            .padding(.leading)
                     }
                     .frame(maxWidth: .infinity, maxHeight: 44)
-                    .background(.black)
-                    .cornerRadius(12)
+                    .background(.white)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
@@ -90,37 +89,37 @@ struct LoginView: View {
             
             Spacer().frame(height: 16)
             
-            HStack {
-                Button(action: {
-                    guard let url = URL(string: Constants.terms) else { return }
-                    UIApplication.shared.open(url)
-                }) {
-                    Text("Terms of Service")
-                        .font(.system(size: 16))
-                        .fontWeight(.regular)
-                        .frame(height: 24)
-                        .underline()
-                        .foregroundColor(.black)
-                }
-                
-                Text("|")
-                    .font(.system(size: 16))
-                    .foregroundColor(.black)
-                    .frame(height: 24)
-                
-                Button(action: {
-                    guard let url = URL(string: Constants.privacy) else { return }
-                    UIApplication.shared.open(url)
-                }) {
-                    Text("Privacy Policy")
-                        .font(.system(size: 16))
-                        .fontWeight(.regular)
-                        .frame(height: 24)
-                        .underline()
-                        .foregroundColor(.black)
-                }
-            }
-            .padding(.bottom, 24)
+//            HStack {
+//                Button(action: {
+//                    guard let url = URL(string: Constants.terms) else { return }
+//                    UIApplication.shared.open(url)
+//                }) {
+//                    Text("Terms of Service")
+//                        .font(.system(size: 16))
+//                        .fontWeight(.regular)
+//                        .frame(height: 24)
+//                        .underline()
+//                        .foregroundColor(.black)
+//                }
+//                
+//                Text("|")
+//                    .font(.system(size: 16))
+//                    .foregroundColor(.black)
+//                    .frame(height: 24)
+//                
+//                Button(action: {
+//                    guard let url = URL(string: Constants.privacy) else { return }
+//                    UIApplication.shared.open(url)
+//                }) {
+//                    Text("Privacy Policy")
+//                        .font(.system(size: 16))
+//                        .fontWeight(.regular)
+//                        .frame(height: 24)
+//                        .underline()
+//                        .foregroundColor(.black)
+//                }
+//            }
+//            .padding(.bottom, 24)
         }
         .fullScreenCover(isPresented: $navigateToAccountInformation, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)

@@ -92,12 +92,22 @@ struct SavedMessagesView: View {
                                             Spacer()
                                             VStack(alignment: .trailing) {
                                                 let processedFiles = (message.files ?? []).compactMap { $0 }
+                                                let fileUrls = processedFiles.map {
+                                                    if let thumbnail = $0.thumbnail, !thumbnail.isEmpty {
+                                                        return thumbnail
+                                                    } else if let avatar = $0.avatar, !avatar.isEmpty {
+                                                        return avatar
+                                                    } else {
+                                                        return $0.link ?? ""
+                                                    }
+                                                }
                                                 HighlightedText(
                                                     message: message.content ?? "",
                                                     searchText: searchText,
                                                     isUser: true,
                                                     isLastMessage: false,
-                                                    files: processedFiles, 
+                                                    files: fileUrls,
+                                                    applyBackground: false,
                                                     isAnimating: .constant(false),
                                                     showOptions: .constant(false)
                                                 )
@@ -124,7 +134,8 @@ struct SavedMessagesView: View {
                                                         searchText: searchText,
                                                         isUser: true,
                                                         isLastMessage: false,
-                                                        files: [],
+                                                        files: nil,
+                                                        applyBackground: false,
                                                         isAnimating: .constant(false),
                                                         showOptions: .constant(false)
                                                     )
@@ -215,7 +226,7 @@ struct SavedMessagesView: View {
                     SearchResultsFooter(
                         searchText: searchText,
                         searchResults: chatViewModel.searchResults,
-                        selectedResultIndex: selectedResultIndex
+                        selectedResultIndex: $selectedResultIndex
                     )
                     .contentShape(Rectangle())
                     
@@ -253,27 +264,6 @@ struct SavedMessagesView: View {
                 Task {
                     await chatViewModel.fetchSavedMessages()
                 }
-            }
-            
-            if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
-                SearchNavigationView(
-                    selectedResultIndex: $selectedResultIndex,
-                    searchResultsCount: chatViewModel.searchResults.count,
-                    onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
-                        } else {
-                            selectedResultIndex = chatViewModel.searchResults.count - 1
-                        }
-                    },
-                    onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex < chatViewModel.searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
-                        } else {
-                            selectedResultIndex = 0
-                        }
-                    }
-                )
             }
         }
     }

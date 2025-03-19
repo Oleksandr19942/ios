@@ -26,6 +26,7 @@ struct ChatView: View {
     @State private var openUserProfile = false
     @State private var openSavedMessages = false
     @State private var openMedicalRecordsView = false
+    @State private var openSourcesView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var showScrollButton = false
@@ -132,6 +133,8 @@ struct ChatView: View {
                             openSavedMessages = true
                         case .medicalRecords:
                             openMedicalRecordsView = true
+                        case .sources:
+                            openSourcesView = true
                         }
                     })
                 }
@@ -154,8 +157,12 @@ struct ChatView: View {
             DraggableOverlay(isOpen: $openSavedMessages) {
                 SavedMessagesView(openSavedMessages: $openSavedMessages)
             }
+            
+            DraggableOverlay(isOpen: $openSourcesView) {
+                SourcesView(openSourcesView: $openSourcesView)
+            }
         }
-        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages)
+        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)
     }
     
     @ViewBuilder
@@ -244,7 +251,7 @@ struct ChatView: View {
                     SearchResultsFooter(
                         searchText: searchText,
                         searchResults: chatViewModel.searchResults,
-                        selectedResultIndex: selectedResultIndex
+                        selectedResultIndex: $selectedResultIndex
                     )
                     .contentShape(Rectangle())
                 
@@ -265,26 +272,6 @@ struct ChatView: View {
                 }
             }
             
-            if !searchText.isEmpty && !chatViewModel.searchResults.isEmpty {
-                SearchNavigationView(
-                    selectedResultIndex: $selectedResultIndex,
-                    searchResultsCount: chatViewModel.searchResults.count,
-                    onPrevious: {
-                        if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                            selectedResultIndex = currentIndex - 1
-                        } else {
-                            selectedResultIndex = chatViewModel.searchResults.count - 1
-                        }
-                    },
-                    onNext: {
-                        if let currentIndex = selectedResultIndex, currentIndex < chatViewModel.searchResults.count - 1 {
-                            selectedResultIndex = currentIndex + 1
-                        } else {
-                            selectedResultIndex = 0
-                        }
-                    }
-                )
-            }
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
                 .onChange(of: isShowingToast) { newValue in
                     if newValue {
@@ -334,6 +321,8 @@ struct ChatView: View {
             print("No message or files to send")
             return
         }
+        
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
 
         let currentDate = Date()
         let newMessage = ChatMessage(
@@ -341,9 +330,11 @@ struct ChatView: View {
             chatId: chatId,
             content: messageToSend,
             isUser: true,
-            files: uploadedFileUrls,
+            files: filesToSend,
             updatedAt: Temporal.DateTime(currentDate)
         )
+        
+        print("Sending message: \(newMessage)")
         
         chatViewModel.messages.append(newMessage)
         
@@ -352,7 +343,7 @@ struct ChatView: View {
                 chatId: chatId,
                 message: currentMessageText,
                 userId: userId,
-                files: uploadedFileUrls
+                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls
             )
         }
         
@@ -395,27 +386,35 @@ struct ChatView: View {
             }
         }
         .id(message.id)
+        .padding(.leading, 8)
+        .padding(.trailing, 16)
     }
-
+    
     // User message view
     @ViewBuilder
     private func userMessageView(for message: ChatMessage) -> some View {
         Spacer()
         VStack(alignment: .trailing) {
-            let processedFiles = (message.files ?? []).compactMap { $0 }
+            let processedFiles = (message.files ?? []).compactMap { $0 }  
+            let fileUrls = processedFiles.map {
+                if let thumbnail = $0.thumbnail, !thumbnail.isEmpty {
+                    return thumbnail
+                } else if let avatar = $0.link, !avatar.isEmpty {
+                    return avatar
+                } else {
+                    return $0.link ?? ""
+                }
+            }
             HighlightedText(
                 message: message.content ?? "",
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
-                files: processedFiles,
-                isAnimating: .constant(false), showOptions: $showOptions
+                files: fileUrls,
+                applyBackground: true,
+                isAnimating: .constant(false),
+                showOptions: $showOptions
             )
-            .background(Color(hex: "EBF5FF"))
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-            .padding(.trailing)
             .contextMenu {
                 MessageContextMenuView(
                     message: message,
@@ -426,7 +425,7 @@ struct ChatView: View {
                     },
                     onBookmarkToggle: { updatedMessage in
                         chatViewModel.updateBookmark(for: updatedMessage)
-                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message saved." : "Message unsaved."
+                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
                         self.toastType = .saved
                         self.isShowingToast = true
                     },
@@ -456,7 +455,6 @@ struct ChatView: View {
                 )
             }
             MessageStatusBarView(message: message, showSavedText: true)
-                .padding(.trailing)
         }
 
     }
@@ -474,12 +472,9 @@ struct ChatView: View {
                     onAnimationComplete: {
                         chatViewModel.onAnimationComplete?()
                     },
-                    isAnimating: $isAnimating, showOptions: .constant(false)
+                    applyBackground: false, isAnimating: $isAnimating,
+                    showOptions: .constant(false)
                 )
-                .cornerRadius(16)
-                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                .padding(.leading, 8)
                 .contextMenu {
                     MessageContextMenuView(
                         message: message,
@@ -490,9 +485,7 @@ struct ChatView: View {
                         },
                         onBookmarkToggle: { updatedMessage in
                             chatViewModel.updateBookmark(for: updatedMessage)
-                            if let isBookmarked = updatedMessage.isBookmarked {
-                                self.toastMessage = isBookmarked ? "Message removed saved." : "Message saved."
-                            }
+                            self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
                             self.toastType = .saved
                             self.isShowingToast = true
                         },
@@ -522,7 +515,6 @@ struct ChatView: View {
                     )
                 }
                 MessageStatusBarView(message: message, showSavedText: true)
-                    .padding(.leading, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

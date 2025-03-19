@@ -1,0 +1,13 @@
+//
+//  FileRepository.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 07.03.2025.
+//
+
+import Foundation
+
+protocol FileRepository {
+    func fetchFiles(byChatId: String, query: String?, limit: Int?) async throws -> [FileDataModel]
+    func deleteFile(fileId: String) async throws
+}

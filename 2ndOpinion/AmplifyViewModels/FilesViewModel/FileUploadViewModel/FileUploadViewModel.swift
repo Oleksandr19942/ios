@@ -21,6 +21,8 @@ class FileUploadViewModel: ObservableObject {
     }
     
     func uploadFile(fileURL: URL, fileName: String, userId: String, chatId: String) {
+        let normalizedFileName = normalizeFileName(fileName)
+        
         DispatchQueue.main.async {
             self.ongoingUploads += 1
             self.uploadError = nil
@@ -44,7 +46,7 @@ class FileUploadViewModel: ObservableObject {
         let tempDirectory = FileManager.default.temporaryDirectory
         let localFileURL: URL
         if isSecurityScoped {
-            localFileURL = tempDirectory.appendingPathComponent(fileName)
+            localFileURL = tempDirectory.appendingPathComponent(normalizedFileName)
             do {
                 if FileManager.default.fileExists(atPath: localFileURL.path) {
                     try FileManager.default.removeItem(at: localFileURL)
@@ -69,7 +71,7 @@ class FileUploadViewModel: ObservableObject {
             localFileURL = fileURL
         }
         
-        let filePath = "public/users/\(userId)/chats/\(chatId)/files/\(fileName)"
+        let filePath = "public/users/\(userId)/chats/\(chatId)/files/\(normalizedFileName)"
         
         let uploadTask = Amplify.Storage.uploadFile(
             path: .fromString(filePath),

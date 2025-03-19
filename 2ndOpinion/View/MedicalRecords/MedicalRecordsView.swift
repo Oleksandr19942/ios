@@ -11,18 +11,18 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var openMedecalRecordsView: Bool
-    let file: DataFromFile?
+    let file: FileDataModel?
     
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
     @State private var isMenuVisible = false
-    @State private var selectedFile: DataFromFile?
+    @State private var selectedFile: FileDataModel?
     @State private var menuPosition: CGPoint = .zero
     @State private var menuPositions: [String: CGPoint] = [:]
     @State private var hasFilesInitially: Bool = false
     
-    init(openMedecalRecordsView: Binding<Bool>, file: DataFromFile? = nil) {
+    init(openMedecalRecordsView: Binding<Bool>, file: FileDataModel? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self.file = file
     }
@@ -135,11 +135,11 @@ struct MedicalRecordsView: View {
         }
     }
     
-    private var filesByDay: [(date: Date, files: [DataFromFile])] {
+    private var filesByDay: [(date: Date, files: [FileDataModel])] {
         let calendar = Calendar.current
         
         let grouped = Dictionary(grouping: fileListViewModel.files) { file -> Date in
-            guard let date = file.createdAt?.foundationDate else { return Date.distantPast }
+            guard let date = file.createdAt else { return Date.distantPast }
             return calendar.startOfDay(for: date)
         }
         

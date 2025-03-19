@@ -9,11 +9,13 @@ public struct DataFromFile: Model {
   public var description: String?
   public var type: DataFromFileType?
   public var path: String
+  public var thumbnail: String?
+  public var avatar: String?
   public var owner: String?
   public var createdAt: Temporal.DateTime?
   public var updatedAt: Temporal.DateTime?
   public var chatId: String
-  public var messageId: String
+  public var messageId: String?
   public var isDeleted: Bool?
   
   public init(id: String = UUID().uuidString,
@@ -22,11 +24,13 @@ public struct DataFromFile: Model {
       description: String? = nil,
       type: DataFromFileType? = nil,
       path: String,
+      thumbnail: String? = nil,
+      avatar: String? = nil,
       owner: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       updatedAt: Temporal.DateTime? = nil,
       chatId: String,
-      messageId: String,
+      messageId: String? = nil,
       isDeleted: Bool? = nil) {
       self.id = id
       self.name = name
@@ -34,6 +38,8 @@ public struct DataFromFile: Model {
       self.description = description
       self.type = type
       self.path = path
+      self.thumbnail = thumbnail
+      self.avatar = avatar
       self.owner = owner
       self.createdAt = createdAt
       self.updatedAt = updatedAt

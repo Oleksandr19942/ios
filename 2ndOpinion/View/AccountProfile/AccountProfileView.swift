@@ -38,14 +38,14 @@ struct AccountProfileView: View {
         VStack {
             Spacer().frame(height: 52)
             
-            Text("Account\n Information")
-                .font(.system(size: 34, weight: .bold))
+            Text("Account Information")
+                .customFont(style: TypographyStyle.h1Bold)
                 .multilineTextAlignment(.center)
             
             Spacer().frame(height: 16)
             
-            Text("Please verify that your personal\n information is accurate")
-                .font(.system(size: 18, weight: .regular))
+            Text("Please verify your personal information.")
+                .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
             
             ZStack(alignment: .topLeading) {
@@ -53,6 +53,7 @@ struct AccountProfileView: View {
                     Section {
                         HStack {
                             Text("Name")
+                                .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                             Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "Please specify" : (userViewModel.user?.displayName ?? ""))
                                 .foregroundColor(.gray)
@@ -64,6 +65,7 @@ struct AccountProfileView: View {
                         }
                         HStack {
                             Text("Gender")
+                                .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                             Text(userViewModel.user?.gender ?? "Please specify")
                                 .foregroundColor(.gray)
@@ -113,6 +115,7 @@ struct AccountProfileView: View {
                         Spacer()
                             .frame(height: 160)
                         Text("Name, gender and date of birth are required to proceed. Please complete these fields to continue.")
+                            .customFont(style: TypographyStyle.bodySRegular)
                             .foregroundColor(Color(hex: "#FF3B2F"))
                             .font(.footnote)
                             .padding(.horizontal, 28)

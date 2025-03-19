@@ -44,7 +44,7 @@ extension ChatMessage {
       .field(chatMessage.likeStatus, is: .optional, ofType: .int),
       .field(chatMessage.isBookmarked, is: .optional, ofType: .bool),
       .field(chatMessage.createdAt, is: .optional, ofType: .dateTime),
-      .field(chatMessage.files, is: .optional, ofType: .embeddedCollection(of: String.self)),
+      .field(chatMessage.files, is: .optional, ofType: .embeddedCollection(of: customFilesType.self)),
       .field(chatMessage.owner, is: .optional, ofType: .string),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -79,9 +79,6 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 
-    }
-  public var files: FieldPath<String>   {
-      string("files") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

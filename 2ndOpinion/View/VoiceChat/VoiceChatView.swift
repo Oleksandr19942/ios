@@ -8,66 +8,6 @@
 import SwiftUI
 import AVFoundation
 
-struct VoiceChatHeaderView: View {
-    @Binding var showVoiceChatHeader: Bool
-    @State private var isVoiceActive = false
-    @State private var isCallBotActive = false
-    @State private var isVoiceChatPresented = false
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                HStack {
-                    Button(action: {
-                        isVoiceActive.toggle()
-                    }) {
-                        Image(isVoiceActive ? .muteVoice : .voice)
-                            .frame(width: 30, height: 30)
-                            .background(Color.white)
-                            .clipShape(Circle())
-                    }
-                    
-                    Spacer()
-                    
-                    Button(action: {
-                        isCallBotActive.toggle()
-                        showVoiceChatHeader = false
-                    }) {
-                        Image(isCallBotActive ? .stopCallBot : .callBot)
-                            .frame(width: 30, height: 30)
-                            .background(Color.white)
-                            .clipShape(Circle())
-                    }
-                }
-                .padding()
-                
-                VStack(alignment: .center, spacing: 2) {
-                    Text("Voice chat")
-                        .customFont(style: TypographyStyle.h5Bold)
-                        .foregroundColor(.white)
-                    Text("Tap here to return to voice chat")
-                        .customFont(style: TypographyStyle.bodyLRegular)
-                        .foregroundColor(.white)
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-            }
-            .onTapGesture {
-                isVoiceChatPresented = true
-            }
-        }
-        .frame(height: 60)
-        .background(Color.black.opacity(0.72))
-        .fullScreenCover(isPresented: $isVoiceChatPresented) {
-            VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
-        }
-    }
-}
-
-#Preview {
-    VoiceChatHeaderView(showVoiceChatHeader: .constant(true))
-}
-
-
 struct VoiceChatView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var audioManager = AudioManager()
@@ -81,18 +21,29 @@ struct VoiceChatView: View {
     var body: some View {
         ZStack {
             VStack {
+                HStack {
+                    Button(action: {
+                        dismiss()
+                        showVoiceChatHeader = true
+                    }) {
+                        Image(.icSwapVoice)
+                            .frame(width: 40, height: 40)
+                            .padding(.leading)
+                    }
+                    Spacer()
+                }
+                .overlay(
+                    Text("Voice Chat")
+                        .customFont(style: TypographyStyle.buttonL)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                )
                 ZStack {
                     if isMicrophoneActive {
                         SoundWaveView(soundLevel: audioManager.soundLevel)
                     }
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [Color(hex: "#1EA3FF"), Color(hex: "#8BD3D1")]),
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                    Image(.circle)
+                        .resizable()
+                        .scaledToFit()
                         .frame(width: 120, height: 120)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -108,8 +59,10 @@ struct VoiceChatView: View {
                         }
                     }) {
                         Image(isMuted ? .muteVoice : .voice)
+                            .resizable()
+                            .scaledToFit()
                             .frame(width: 44, height: 44)
-                            .foregroundColor(.white)
+                           
                     }
 
                     Button(action: {
@@ -118,8 +71,9 @@ struct VoiceChatView: View {
                         dismiss()
                     }) {
                         Image(isSpeakerOn ? .stopCallBot : .callBot)
+                            .resizable()
+                            .scaledToFit()
                             .frame(width: 44, height: 44)
-                            .foregroundColor(.white)
                     }
                 }
                 .padding(.bottom, 50)
@@ -131,17 +85,6 @@ struct VoiceChatView: View {
                     .padding(.bottom, 120)
             }
         }
-        .overlay(
-            Button(action: {
-                dismiss()
-                showVoiceChatHeader = true
-            }) {
-                Image(.icSwapVoice)
-                    .frame(width: 40, height: 40)
-            }
-                .position(x: 30, y: 20),
-            alignment: .topLeading
-        )
         .onDisappear {
             stopToastTimer()
         }
@@ -167,6 +110,10 @@ struct VoiceChatView: View {
         toastTimer?.invalidate()
         toastTimer = nil
     }
+}
+
+#Preview {
+    VoiceChatView(showVoiceChatHeader: .constant(true))
 }
 
 import AVFoundation

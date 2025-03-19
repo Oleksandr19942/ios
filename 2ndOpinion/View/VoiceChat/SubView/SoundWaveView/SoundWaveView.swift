@@ -19,10 +19,11 @@ struct SoundWaveView: View {
         ZStack {
             ForEach(0..<4) { i in
                 let strokeColor = getStrokeColor(for: i)
+                let size = getCircleSize(for: i)
 
                 Circle()
-                    .stroke(strokeColor, lineWidth: 12)
-                    .frame(width: 120 + CGFloat(i * 20), height: 120 + CGFloat(i * 20))
+                    .stroke(strokeColor, lineWidth: 30)
+                    .frame(width: size, height: size)
                     .scaleEffect(1.0 + normalizedLevel * 0.5)
                     .blur(radius: CGFloat(i) * 1 + 1)
                     .animation(.easeInOut(duration: 0.2), value: soundLevel)
@@ -30,6 +31,20 @@ struct SoundWaveView: View {
         }
     }
 
+    private func getCircleSize(for index: Int) -> CGFloat {
+        switch index {
+        case 0:
+            return 120
+        case 1:
+            return 184
+        case 2:
+            return 200
+        case 3:
+            return 220
+        default:
+            return 184
+        }
+    }
 
     private func getStrokeColor(for index: Int) -> AnyShapeStyle {
         let baseColor = LinearGradient(
@@ -56,4 +71,8 @@ struct SoundWaveView: View {
 
         return AnyShapeStyle(baseColor.opacity(opacity))
     }
+}
+
+#Preview {
+    SoundWaveView(soundLevel: 50)
 }

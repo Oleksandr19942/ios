@@ -27,7 +27,7 @@ class VoiceChatViewModel: ObservableObject {
         speechSynthesizer.delegate = delegate
         delegate.onSpeechFinished = { [weak self] in
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 500_000_000)
+                try? await Task.sleep(nanoseconds: 500_000_000) 
                 self?.startRecording()
                 self?.currentSpeakingText = ""
             }
@@ -97,9 +97,10 @@ class VoiceChatViewModel: ObservableObject {
             print("Помилка налаштування аудіосесії: \(error)")
         }
         
-        isSpeaking = true
-        currentSpeakingText = text
-        
+        DispatchQueue.main.async { [weak self] in
+            self?.isSpeaking = true
+            self?.currentSpeakingText = text
+        }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = 0.5

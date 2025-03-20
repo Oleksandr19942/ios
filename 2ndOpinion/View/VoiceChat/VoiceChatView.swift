@@ -6,159 +6,10 @@
 //
 
 import SwiftUI
-import AVFoundation
-import WhisperKit
-
-class VoiceChatManager: ObservableObject {
-    @Published var isMicrophoneActive = false
-    @Published var isSpeakerOn = false
-    @Published var hasProcessedRecording = false
-    @Published var transcribedText = ""
-    @Published var aiResponse = ""
-    @Published var isSpeaking = false
-     let audioManager = AudioManager()
-    private let speechSynthesizer = AVSpeechSynthesizer()
-    private var whisperKit: WhisperKit?
-
-    init() {
-        let delegate = SpeechSynthesizerDelegate.shared
-        speechSynthesizer.delegate = delegate
-        delegate.onSpeechFinished = { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                self?.startRecording()
-            }
-        }
-        Task {
-            do {
-                whisperKit = try await WhisperKit()
-                print("WhisperKit успішно ініціалізовано")
-            } catch {
-                print("Помилка ініціалізації WhisperKit: \(error)")
-            }
-        }
-    }
-
-    func startRecording() {
-        isMicrophoneActive = true
-        isSpeakerOn = true
-        hasProcessedRecording = false
-        audioManager.startMonitoring()
-        audioManager.onRecordingFinished = { [weak self] in
-            self?.stopAndProcessRecording()
-        }
-        print("Початок запису")
-    }
-
-    func stopAndProcessRecording() {
-        guard !hasProcessedRecording else { return }
-        hasProcessedRecording = true
-        isMicrophoneActive = false
-        isSpeakerOn = false
-        audioManager.stopMonitoring()
-        print("Зупинка запису")
-        transcribeAndRespond()
-    }
-    
-    func endConversation() {
-        DispatchQueue.main.async { [weak self] in
-            self?.isMicrophoneActive = false
-            self?.isSpeakerOn = false
-            self?.isSpeaking = false
-        }
-        audioManager.stopMonitoring()
-        speechSynthesizer.stopSpeaking(at: .immediate)
-        print("Діалог завершено")
-    }
-
-    func speakText(_ text: String) {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playback, mode: .default)
-            try audioSession.setActive(true)
-            print("Починаємо відтворення: \(text)")
-        } catch {
-            print("Помилка налаштування аудіосесії: \(error)")
-        }
-        
-        isSpeaking = true
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = 0.5
-        utterance.pitchMultiplier = 1.0
-        utterance.volume = 1.0
-        speechSynthesizer.speak(utterance)
-    }
-
-    private func transcribeAndRespond() {
-        Task {
-            do {
-                if let audioPath = audioManager.getAudioFilePath() {
-                    let fileExists = FileManager.default.fileExists(atPath: audioPath.path)
-                    let fileSize = try? FileManager.default.attributesOfItem(atPath: audioPath.path)[.size] as? Int
-                    print("Файл існує: \(fileExists), розмір: \(fileSize ?? 0) байт")
-                    
-                    if let whisperKit = whisperKit {
-                        let transcription = try await whisperKit.transcribe(audioPath: audioPath.path)?.text
-                        transcribedText = transcription ?? "Не вдалося транскрибувати"
-                        print("Транскрибований текст: \(transcribedText)")
-                        if !transcribedText.isEmpty && transcribedText != "Не вдалося транскрибувати" && transcribedText.count > 5 {
-                            await getAIResponse(for: transcribedText)
-                        } else {
-                            print("Текст порожній або короткий")
-                            speakText("I didn't hear anything meaningful. Please try again.")
-                        }
-                    } else {
-                        print("WhisperKit ще не ініціалізовано")
-                        transcribedText = "Помилка: WhisperKit не готовий"
-                        speakText("Sorry, I'm not ready yet. Please try again.")
-                    }
-                }
-            } catch {
-                print("Помилка транскрибування: \(error)")
-                transcribedText = "Помилка транскрибування"
-                speakText("Error processing your voice. Please try again.")
-            }
-        }
-    }
-
-    private func getAIResponse(for input: String) async {
-        let apiKey = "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"
-        let url = URL(string: "https://api.openai.com/v1/chat/completions")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        
-        let body: [String: Any] = [
-            "model": "gpt-3.5-turbo",
-            "messages": [["role": "user", "content": input]],
-            "max_tokens": 100
-        ]
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        
-        do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let choices = json["choices"] as? [[String: Any]],
-               let message = choices.first?["message"] as? [String: Any],
-               let text = message["content"] as? String {
-                aiResponse = text
-                print("Відповідь AI: \(text)")
-                speakText(text)
-            } else {
-                print("Помилка парсингу відповіді")
-                speakText("Sorry, I couldn't process the response. Please try again.")
-            }
-        } catch {
-            print("Помилка запиту до API: \(error)")
-            speakText("Error connecting to the AI. Please try again.")
-        }
-    }
-}
 
 struct VoiceChatView: View {
+    @EnvironmentObject var voiceChatViewModel: VoiceChatViewModel
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var manager = VoiceChatManager()
     @Binding var showVoiceChatHeader: Bool
     @State private var isMuted = false
     @State private var showToast = false
@@ -184,8 +35,8 @@ struct VoiceChatView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                 )
                 ZStack {
-                    if manager.isMicrophoneActive {
-                        SoundWaveView(soundLevel: manager.audioManager.soundLevel)
+                    if voiceChatViewModel.isMicrophoneActive {
+                        SoundWaveView(soundLevel: voiceChatViewModel.audioManager.soundLevel)
                     }
                     Image(.circle)
                         .resizable()
@@ -211,11 +62,11 @@ struct VoiceChatView: View {
                     }
 
                     Button(action: {
-                        manager.endConversation()
+                        voiceChatViewModel.endConversation()
                         dismiss()
                         showVoiceChatHeader = false
                     }) {
-                        Image(manager.isMicrophoneActive ? .stopCallBot : .callBot)
+                        Image(voiceChatViewModel.isMicrophoneActive ? .callBot : .stopCallBot)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 44, height: 44)
@@ -231,11 +82,7 @@ struct VoiceChatView: View {
             }
         }
         .onAppear {
-            manager.startRecording()
-        }
-        .onDisappear {
-            stopToastTimer()
-            manager.audioManager.stopMonitoring()
+            voiceChatViewModel.startRecording()
         }
     }
 
@@ -257,25 +104,6 @@ struct VoiceChatView: View {
     }
 }
 
-class SpeechSynthesizerDelegate: NSObject, AVSpeechSynthesizerDelegate {
-    static let shared = SpeechSynthesizerDelegate()
-    var onSpeechFinished: (() -> Void)?
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-        print("Почалося відтворення")
-    }
-    
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        print("Відтворення завершено")
-        onSpeechFinished?()
-    }
-    
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        print("Відтворення скасовано")
-        onSpeechFinished?()
-    }
-}
-
 #Preview {
     VoiceChatView(showVoiceChatHeader: .constant(true))
 }
@@ -284,11 +112,11 @@ import AVFoundation
 
 class AudioManager: ObservableObject {
     private var audioRecorder: AVAudioRecorder?
-    private var audioFilePath: URL?
     @Published var soundLevel: Float = -160.0
+    @Published var isRecording = false
+    private var audioFilePath: URL?
     private var silenceTimer: Timer?
     private var monitoringTimer: Timer?
-    var isRecording = false
     var onRecordingFinished: (() -> Void)?
 
     func startMonitoring() {
@@ -305,13 +133,13 @@ class AudioManager: ObservableObject {
                 isRecording = false
                 return
             case .undetermined:
-                audioSession.requestRecordPermission { granted in
+                audioSession.requestRecordPermission { [weak self] granted in
                     if granted {
                         DispatchQueue.main.async {
-                            self.startMonitoring()
+                            self?.startMonitoring()
                         }
                     } else {
-                        self.isRecording = false
+                        self?.isRecording = false
                     }
                 }
                 return
@@ -320,7 +148,7 @@ class AudioManager: ObservableObject {
                 return
             }
             
-            try audioSession.setCategory(.playAndRecord, mode: .default)
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
             try audioSession.setActive(true)
             
             let settings: [String: Any] = [
@@ -339,11 +167,10 @@ class AudioManager: ObservableObject {
             audioRecorder = try AVAudioRecorder(url: audioFilePath!, settings: settings)
             audioRecorder?.isMeteringEnabled = true
             audioRecorder?.record()
-            
             print("Шлях до аудіофайлу: \(audioFilePath!.path)")
             
             monitoringTimer?.invalidate()
-            monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
+            monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
                 guard let self = self else { return }
                 self.audioRecorder?.updateMeters()
                 let level = self.audioRecorder?.averagePower(forChannel: 0) ?? -160.0
@@ -368,7 +195,8 @@ class AudioManager: ObservableObject {
         silenceTimer = nil
         monitoringTimer = nil
         audioRecorder = nil
-        if let path = audioFilePath {
+        
+        if let path = audioFilePath, FileManager.default.fileExists(atPath: path.path) {
             print("Зупинено запис, файл збережено за шляхом: \(path.path)")
         }
     }
@@ -392,6 +220,14 @@ class AudioManager: ObservableObject {
         } else {
             silenceTimer?.invalidate()
             silenceTimer = nil
+        }
+    }
+    
+    deinit {
+        stopMonitoring()
+        if let path = audioFilePath, FileManager.default.fileExists(atPath: path.path) {
+            try? FileManager.default.removeItem(at: path)
+            print("Тимчасовий файл видалено при знищенні AudioManager")
         }
     }
 }

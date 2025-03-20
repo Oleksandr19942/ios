@@ -13,6 +13,7 @@ struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
     @StateObject private var chatViewModel = ChatViewModel()
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
+    @StateObject private var voiceChatViewModel = VoiceChatViewModel()
     @StateObject private var fileListViewModel: FileListViewModel
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
@@ -51,6 +52,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
+                .environmentObject(voiceChatViewModel)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
         }

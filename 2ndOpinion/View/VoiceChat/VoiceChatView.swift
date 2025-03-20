@@ -12,6 +12,7 @@ struct VoiceChatView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var showVoiceChatHeader: Bool
     @State private var isMuted = false
+    @State private var isCallEnded = false
     @State private var showToast = false
     @State private var toastTimer: Timer?
 
@@ -62,11 +63,12 @@ struct VoiceChatView: View {
                     }
 
                     Button(action: {
+                        isMuted.toggle()
                         voiceChatViewModel.endConversation()
                         dismiss()
                         showVoiceChatHeader = false
                     }) {
-                        Image(voiceChatViewModel.isMicrophoneActive ? .callBot : .stopCallBot)
+                        Image(isCallEnded ? .stopCallBot : .callBot)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 44, height: 44)

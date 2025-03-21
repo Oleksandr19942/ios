@@ -16,10 +16,14 @@ class VoiceChatViewModel: ObservableObject {
     @Published var transcribedText = ""
     @Published var aiResponse = ""
     @Published var isSpeaking = false
-    @Published var isLoading = false
+    @Published var isLoading = false {
+        didSet {
+            audioManager.setLoading(isLoading) 
+        }
+    }
     @Published var currentSpeakingText = ""
     @Published var currentUserSpeech = ""
-    let audioManager = AudioManager()
+    var audioManager = AudioManager()
     private var audioPlayer: AVAudioPlayer?
     private var whisperKit: WhisperKit?
     private let speechDelegate = SpeechPlayerDelegate()
@@ -65,6 +69,7 @@ class VoiceChatViewModel: ObservableObject {
         hasProcessedRecording = true
         isMicrophoneActive = false
         isSpeakerOn = false
+        isLoading = true
         audioManager.stopMonitoring()
         print("Зупинка запису")
         transcribeAndRespond()
@@ -114,6 +119,7 @@ class VoiceChatViewModel: ObservableObject {
             isSpeaking = true
             currentSpeakingText = text
             audioPlayer?.play()
+            audioManager.monitorPlayback(audioPlayer!)
             print("Починаємо відтворення: \(text)")
         } catch {
             print("Помилка синтезу або відтворення: \(error)")

@@ -36,8 +36,8 @@ struct VoiceChatView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                 )
                 ZStack {
-                    if voiceChatViewModel.isMicrophoneActive {
-                        SoundWaveView(soundLevel: voiceChatViewModel.audioManager.soundLevel)
+                    if voiceChatViewModel.isMicrophoneActive || voiceChatViewModel.isSpeaking || voiceChatViewModel.isLoading {
+                        SoundWaveView(audioManager: voiceChatViewModel.audioManager)
                     }
                     Image(.circle)
                         .resizable()
@@ -112,14 +112,18 @@ struct VoiceChatView: View {
 
 import AVFoundation
 
+import AVFoundation
+
 class AudioManager: ObservableObject {
     private var audioRecorder: AVAudioRecorder?
+    private var audioPlayer: AVAudioPlayer?
     @Published var soundLevel: Float = -160.0
     @Published var isRecording = false
     private var audioFilePath: URL?
     private var silenceTimer: Timer?
     private var monitoringTimer: Timer?
     var onRecordingFinished: (() -> Void)?
+    private var isLoading: Bool = false // Додаємо для відстеження стану завантаження
 
     func startMonitoring() {
         guard !isRecording else { return }
@@ -171,16 +175,7 @@ class AudioManager: ObservableObject {
             audioRecorder?.record()
             print("Шлях до аудіофайлу: \(audioFilePath!.path)")
             
-            monitoringTimer?.invalidate()
-            monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-                guard let self = self else { return }
-                self.audioRecorder?.updateMeters()
-                let level = self.audioRecorder?.averagePower(forChannel: 0) ?? -160.0
-                DispatchQueue.main.async {
-                    self.soundLevel = level
-                    self.checkForSilence(level: level)
-                }
-            }
+            startLevelMonitoring()
         } catch {
             print("Помилка запуску запису аудіо: \(error)")
             isRecording = false
@@ -192,14 +187,16 @@ class AudioManager: ObservableObject {
         isRecording = false
         
         audioRecorder?.stop()
-        silenceTimer?.invalidate()
-        monitoringTimer?.invalidate()
-        silenceTimer = nil
-        monitoringTimer = nil
         audioRecorder = nil
+        silenceTimer?.invalidate()
+        silenceTimer = nil
         
         if let path = audioFilePath, FileManager.default.fileExists(atPath: path.path) {
             print("Зупинено запис, файл збережено за шляхом: \(path.path)")
+        }
+        // Не зупиняємо моніторинг повністю, якщо isLoading активний
+        if !isLoading {
+            stopLevelMonitoring()
         }
     }
     
@@ -225,8 +222,69 @@ class AudioManager: ObservableObject {
         }
     }
     
+    func monitorPlayback(_ player: AVAudioPlayer) {
+        audioPlayer = player
+        audioPlayer?.isMeteringEnabled = true
+        startLevelMonitoring()
+    }
+    
+    func setLoading(_ loading: Bool) {
+        isLoading = loading
+        if loading && !isRecording && (audioPlayer == nil || !audioPlayer!.isPlaying) {
+            startLevelMonitoring()
+        } else if !loading {
+            stopLevelMonitoringIfIdle()
+        }
+    }
+    
+    private func startLevelMonitoring() {
+        monitoringTimer?.invalidate()
+        monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            if self.isRecording, let recorder = self.audioRecorder {
+                recorder.updateMeters()
+                let level = recorder.averagePower(forChannel: 0)
+                DispatchQueue.main.async {
+                    self.soundLevel = level
+                    self.checkForSilence(level: level)
+                }
+            } else if let player = self.audioPlayer, player.isPlaying {
+                player.updateMeters()
+                let level = player.averagePower(forChannel: 0)
+                DispatchQueue.main.async {
+                    self.soundLevel = level
+                }
+            } else if self.isLoading {
+                DispatchQueue.main.async {
+                    self.soundLevel = -50.0 + Float(sin(Date().timeIntervalSince1970 * 2)) * 10.0
+                }
+            } else {
+                DispatchQueue.main.async {
+                    self.soundLevel = -160.0
+                }
+            }
+        }
+    }
+    
+    private func stopLevelMonitoring() {
+        silenceTimer?.invalidate()
+        monitoringTimer?.invalidate()
+        silenceTimer = nil
+        monitoringTimer = nil
+        DispatchQueue.main.async {
+            self.soundLevel = -160.0
+        }
+    }
+    
+    private func stopLevelMonitoringIfIdle() {
+        if !isRecording && (audioPlayer == nil || !audioPlayer!.isPlaying) && !isLoading {
+            stopLevelMonitoring()
+        }
+    }
+    
     deinit {
         stopMonitoring()
+        stopLevelMonitoring()
         if let path = audioFilePath, FileManager.default.fileExists(atPath: path.path) {
             try? FileManager.default.removeItem(at: path)
             print("Тимчасовий файл видалено при знищенні AudioManager")

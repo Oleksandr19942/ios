@@ -8,10 +8,10 @@
 import SwiftUI
 
 struct SoundWaveView: View {
-    let soundLevel: Float
+    @ObservedObject var audioManager: AudioManager
 
     private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (soundLevel + 80) / 40))
+        let level = max(0, min(1, (audioManager.soundLevel + 80) / 40))
         return CGFloat(level)
     }
 
@@ -26,23 +26,18 @@ struct SoundWaveView: View {
                     .frame(width: size, height: size)
                     .scaleEffect(1.0 + normalizedLevel * 0.5)
                     .blur(radius: CGFloat(i) * 1 + 1)
-                    .animation(.easeInOut(duration: 0.2), value: soundLevel)
+                    .animation(.easeInOut(duration: 0.2), value: audioManager.soundLevel)
             }
         }
     }
 
     private func getCircleSize(for index: Int) -> CGFloat {
         switch index {
-        case 0:
-            return 120
-        case 1:
-            return 184
-        case 2:
-            return 200
-        case 3:
-            return 220
-        default:
-            return 184
+        case 0: return 120
+        case 1: return 184
+        case 2: return 200
+        case 3: return 220
+        default: return 184
         }
     }
 
@@ -56,23 +51,19 @@ struct SoundWaveView: View {
             startPoint: .top,
             endPoint: .bottom
         )
-
+        
         let opacity: Double
         switch index {
-        case 0:
-            opacity = 1.0
-        case 1:
-            opacity = 0.6
-        case 2:
-            opacity = 0.4
-        default:
-            opacity = 0.2
+        case 0: opacity = 1.0
+        case 1: opacity = 0.6
+        case 2: opacity = 0.4
+        default: opacity = 0.2
         }
-
+        
         return AnyShapeStyle(baseColor.opacity(opacity))
     }
 }
 
 #Preview {
-    SoundWaveView(soundLevel: 50)
+    SoundWaveView(audioManager: AudioManager())
 }

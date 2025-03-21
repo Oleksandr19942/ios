@@ -8,6 +8,7 @@
 import AVFoundation
 import WhisperKit
 
+@MainActor
 class VoiceChatViewModel: ObservableObject {
     @Published var isMicrophoneActive = false
     @Published var isSpeakerOn = false
@@ -19,15 +20,14 @@ class VoiceChatViewModel: ObservableObject {
     @Published var currentSpeakingText = ""
     @Published var currentUserSpeech = ""
     let audioManager = AudioManager()
-    private let speechSynthesizer = AVSpeechSynthesizer()
+    private var audioPlayer: AVAudioPlayer?
     private var whisperKit: WhisperKit?
-
+    private let speechDelegate = SpeechPlayerDelegate()
+    
     init() {
-        let delegate = SpeechSynthesizerDelegate.shared
-        speechSynthesizer.delegate = delegate
-        delegate.onSpeechFinished = { [weak self] in
+        speechDelegate.onSpeechFinished = { [weak self] in
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 500_000_000) 
+                try? await Task.sleep(nanoseconds: 500_000_000)
                 self?.startRecording()
                 self?.currentSpeakingText = ""
             }
@@ -45,18 +45,21 @@ class VoiceChatViewModel: ObservableObject {
     
     private func setupAudioManager() {
         audioManager.onRecordingFinished = { [weak self] in
-            self?.stopAndProcessRecording()
+            Task { @MainActor in
+                self?.stopAndProcessRecording()
+            }
         }
     }
-
+    
     func startRecording() {
         isMicrophoneActive = true
         isSpeakerOn = true
         hasProcessedRecording = false
+        currentUserSpeech = ""
         audioManager.startMonitoring()
         print("Початок запису")
     }
-
+    
     func stopAndProcessRecording() {
         guard !hasProcessedRecording else { return }
         hasProcessedRecording = true
@@ -68,20 +71,18 @@ class VoiceChatViewModel: ObservableObject {
     }
     
     func endConversation() {
-        DispatchQueue.main.async { [weak self] in
-            self?.isMicrophoneActive = false
-            self?.isSpeakerOn = false
-            self?.isSpeaking = false
-            self?.isLoading = false
-            self?.currentSpeakingText = ""
-            self?.currentUserSpeech = ""
-        }
+        isMicrophoneActive = false
+        isSpeakerOn = false
+        isSpeaking = false
+        isLoading = false
+        currentSpeakingText = ""
+        currentUserSpeech = ""
         audioManager.stopMonitoring()
-        speechSynthesizer.stopSpeaking(at: .immediate)
+        audioPlayer?.stop()
         print("Діалог завершено")
     }
-
-    func speakText(_ text: String) {
+    
+    func speakText(_ text: String) async {
         do {
             let audioSession = AVAudioSession.sharedInstance()
             if audioSession.category != .playAndRecord {
@@ -92,71 +93,77 @@ class VoiceChatViewModel: ObservableObject {
                 try audioSession.setActive(true)
                 print("Аудіосесія вже налаштована на playAndRecord, активовано")
             }
+            let apiKey = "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"
+            let url = URL(string: "https://api.openai.com/v1/audio/speech")!
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+            
+            let body: [String: Any] = [
+                "model": "tts-1",
+                "input": text,
+                "voice": "alloy"
+            ]
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            
+            let (data, _) = try await URLSession.shared.data(for: request)
+            
+            audioPlayer = try AVAudioPlayer(data: data)
+            audioPlayer?.delegate = speechDelegate
+            isSpeaking = true
+            currentSpeakingText = text
+            audioPlayer?.play()
             print("Починаємо відтворення: \(text)")
         } catch {
-            print("Помилка налаштування аудіосесії: \(error)")
+            print("Помилка синтезу або відтворення: \(error)")
+            isSpeaking = false
+            currentSpeakingText = ""
         }
-        
-        DispatchQueue.main.async { [weak self] in
-            self?.isSpeaking = true
-            self?.currentSpeakingText = text
-        }
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = 0.5
-        utterance.pitchMultiplier = 1.0
-        utterance.volume = 1.0
-        speechSynthesizer.speak(utterance)
     }
-
+    
     private func transcribeAndRespond() {
         Task {
             do {
                 guard let audioPath = audioManager.getAudioFilePath(), FileManager.default.fileExists(atPath: audioPath.path) else {
                     print("Аудіофайл не знайдено")
-                    speakText("No audio recorded. Please try again.")
+                    await speakText("No audio recorded. Please try again.")
+                    currentUserSpeech = ""
                     return
                 }
                 
                 guard let whisperKit = whisperKit else {
                     print("WhisperKit ще не ініціалізовано")
                     transcribedText = "Помилка: WhisperKit не готовий"
-                    speakText("Sorry, I'm not ready yet. Please try again.")
+                    await speakText("Sorry, I'm not ready yet. Please try again.")
+                    currentUserSpeech = ""
                     return
                 }
                 
+                currentUserSpeech = "Processing..."
                 let transcription = try await whisperKit.transcribe(audioPath: audioPath.path)?.text ?? "Не вдалося транскрибувати"
-                DispatchQueue.main.async { [weak self] in
-                    self?.transcribedText = transcription
-                    self?.currentUserSpeech = transcription
-                }
+                transcribedText = transcription
+                currentUserSpeech = transcription
                 print("Транскрибований текст: \(transcription)")
                 
                 if transcription.count > 5 && transcription != "Не вдалося транскрибувати" {
-                    DispatchQueue.main.async { [weak self] in
-                        self?.isLoading = true
-                    }
+                    isLoading = true
                     await getAIResponse(for: transcription)
-                    DispatchQueue.main.async { [weak self] in
-                        self?.isLoading = false
-                    }
+                    isLoading = false
                 } else {
-                    speakText("I didn't hear anything meaningful. Please try again.")
-                    DispatchQueue.main.async { [weak self] in
-                        self?.currentUserSpeech = ""
-                    }
+                    print("Текст порожній або короткий")
+                    await speakText("I didn't hear anything meaningful. Please try again.")
+                    currentUserSpeech = ""
                 }
             } catch {
                 print("Помилка транскрибування: \(error)")
                 transcribedText = "Помилка транскрибування"
-                speakText("Error processing your voice. Please try again.")
-                DispatchQueue.main.async { [weak self] in
-                    self?.currentUserSpeech = ""
-                }
+                await speakText("Error processing your voice. Please try again.")
+                currentUserSpeech = ""
             }
         }
     }
-
+    
     private func getAIResponse(for input: String) async {
         let apiKey = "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"
         let url = URL(string: "https://api.openai.com/v1/chat/completions")!
@@ -178,22 +185,22 @@ class VoiceChatViewModel: ObservableObject {
                let choices = json["choices"] as? [[String: Any]],
                let message = choices.first?["message"] as? [String: Any],
                let text = message["content"] as? String {
-                DispatchQueue.main.async { [weak self] in
-                    self?.aiResponse = text
-                }
+                aiResponse = text
                 print("Відповідь AI: \(text)")
-                speakText(text)
+                await speakText(text)
             } else {
                 print("Помилка парсингу відповіді")
-                speakText("Sorry, I couldn't process the response. Please try again.")
+                await speakText("Sorry, I couldn't process the response. Please try again.")
             }
         } catch {
             print("Помилка запиту до API: \(error)")
-            speakText("Error connecting to the AI. Please try again.")
+            await speakText("Error connecting to the AI. Please try again.")
         }
     }
     
     deinit {
-        endConversation()
+        Task { @MainActor in
+            self.endConversation()
+        }
     }
 }

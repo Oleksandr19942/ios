@@ -11,7 +11,7 @@ struct SoundWaveView: View {
     @ObservedObject var audioManager: AudioManager
 
     private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (audioManager.soundLevel + 80) / 40))
+        let level = max(0, min(1, (audioManager.soundLevel + 80) / 80))
         return CGFloat(level)
     }
 
@@ -33,10 +33,10 @@ struct SoundWaveView: View {
 
     private func getCircleSize(for index: Int) -> CGFloat {
         switch index {
-        case 0: return 120
-        case 1: return 184
-        case 2: return 200
-        case 3: return 220
+        case 0: return 135
+        case 1: return 200
+        case 2: return 220
+        case 3: return 240
         default: return 184
         }
     }

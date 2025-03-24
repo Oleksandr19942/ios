@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct VoiceChatHeaderView: View {
+    @EnvironmentObject var voiceChatViewModel: VoiceChatViewModel
     @Binding var showVoiceChatHeader: Bool
     @State private var isVoiceActive = false
     @State private var isCallBotActive = false
@@ -30,6 +31,7 @@ struct VoiceChatHeaderView: View {
                     
                     Button(action: {
                         isCallBotActive.toggle()
+                        voiceChatViewModel.endConversation()
                         showVoiceChatHeader = false
                     }) {
                         Image(isCallBotActive ? .stopCallBot : .callBot)

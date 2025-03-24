@@ -39,9 +39,9 @@ class VoiceChatViewModel: ObservableObject {
         Task {
             do {
                 whisperKit = try await WhisperKit()
-                print("WhisperKit успішно ініціалізовано")
+                print("WhisperKit successfully initialized")
             } catch {
-                print("Помилка ініціалізації WhisperKit: \(error)")
+                print("WhisperKit initialization error: \(error)")
             }
         }
         setupAudioManager()
@@ -61,7 +61,6 @@ class VoiceChatViewModel: ObservableObject {
         hasProcessedRecording = false
         currentUserSpeech = ""
         audioManager.startMonitoring()
-        print("Початок запису")
     }
     
     func stopAndProcessRecording() {
@@ -71,7 +70,6 @@ class VoiceChatViewModel: ObservableObject {
         isSpeakerOn = false
         isLoading = true
         audioManager.stopMonitoring()
-        print("Зупинка запису")
         transcribeAndRespond()
     }
     
@@ -84,7 +82,7 @@ class VoiceChatViewModel: ObservableObject {
         currentUserSpeech = ""
         audioManager.stopMonitoring()
         audioPlayer?.stop()
-        print("Діалог завершено")
+        print("conversation ended")
     }
     
     func speakText(_ text: String) async {
@@ -93,10 +91,10 @@ class VoiceChatViewModel: ObservableObject {
             if audioSession.category != .playAndRecord {
                 try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
                 try audioSession.setActive(true)
-                print("Аудіосесія налаштована на playAndRecord з defaultToSpeaker")
+                print("Audio session set to playAndRecord with defaultToSpeaker")
             } else {
                 try audioSession.setActive(true)
-                print("Аудіосесія вже налаштована на playAndRecord, активовано")
+                print("The audio session is already set to playAndRecord, activated")
             }
             let apiKey = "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"
             let url = URL(string: "https://api.openai.com/v1/audio/speech")!
@@ -120,9 +118,9 @@ class VoiceChatViewModel: ObservableObject {
             currentSpeakingText = text
             audioPlayer?.play()
             audioManager.monitorPlayback(audioPlayer!)
-            print("Починаємо відтворення: \(text)")
+            print("Let's start playing: \(text)")
         } catch {
-            print("Помилка синтезу або відтворення: \(error)")
+            print("Synthesis or playback error: \(error)")
             isSpeaking = false
             currentSpeakingText = ""
         }
@@ -132,25 +130,24 @@ class VoiceChatViewModel: ObservableObject {
         Task {
             do {
                 guard let audioPath = audioManager.getAudioFilePath(), FileManager.default.fileExists(atPath: audioPath.path) else {
-                    print("Аудіофайл не знайдено")
+                    print("Audio file not found")
                     await speakText("No audio recorded. Please try again.")
                     currentUserSpeech = ""
                     return
                 }
                 
                 guard let whisperKit = whisperKit else {
-                    print("WhisperKit ще не ініціалізовано")
-                    transcribedText = "Помилка: WhisperKit не готовий"
+                    print("WhisperKit has not yet been initialized.")
                     await speakText("Sorry, I'm not ready yet. Please try again.")
                     currentUserSpeech = ""
                     return
                 }
                 
                 currentUserSpeech = "Processing..."
-                let transcription = try await whisperKit.transcribe(audioPath: audioPath.path)?.text ?? "Не вдалося транскрибувати"
+                let transcription = try await whisperKit.transcribe(audioPath: audioPath.path)?.text ?? "Failed to transcribe"
                 transcribedText = transcription
                 currentUserSpeech = transcription
-                print("Транскрибований текст: \(transcription)")
+                print("Transcribed text: \(transcription)")
                 
                 if transcription.count > 5 && transcription != "Не вдалося транскрибувати" {
                     isLoading = true
@@ -162,8 +159,8 @@ class VoiceChatViewModel: ObservableObject {
                     currentUserSpeech = ""
                 }
             } catch {
-                print("Помилка транскрибування: \(error)")
-                transcribedText = "Помилка транскрибування"
+                print("Transcription error: \(error)")
+                transcribedText = "Transcription error"
                 await speakText("Error processing your voice. Please try again.")
                 currentUserSpeech = ""
             }
@@ -195,11 +192,11 @@ class VoiceChatViewModel: ObservableObject {
                 print("Відповідь AI: \(text)")
                 await speakText(text)
             } else {
-                print("Помилка парсингу відповіді")
+                print("Response parsing error")
                 await speakText("Sorry, I couldn't process the response. Please try again.")
             }
         } catch {
-            print("Помилка запиту до API: \(error)")
+            print("API request error: \(error)")
             await speakText("Error connecting to the AI. Please try again.")
         }
     }

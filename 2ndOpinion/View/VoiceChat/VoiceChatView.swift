@@ -109,3 +109,4 @@ struct VoiceChatView: View {
 #Preview {
     VoiceChatView(showVoiceChatHeader: .constant(true))
 }
+

@@ -24,7 +24,7 @@ struct SideBarProfile: View {
             UserProfileMenuItem()
             SavedMessagesMenuItem()
             //TODO: temporary hide Medical Records to deploy it to AppStore
-//            MedicalRecordsItem()
+            MedicalRecordsItem()
             Sources()
             Spacer()
         }

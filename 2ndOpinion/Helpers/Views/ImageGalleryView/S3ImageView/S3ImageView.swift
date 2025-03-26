@@ -82,19 +82,6 @@ struct S3ImageView: View {
                     }
             } else if mediaLoaderViewModel.isLoading {
                 CustomProgressView()
-            } else {
-                Image(.icPdf)
-                    .resizable()
-                    .cornerRadius(8)
-                    .frame(maxWidth: isFullScreen ? .infinity : 300,
-                           maxHeight: isFullScreen ? .infinity : 200)
-                    .background {
-                        if !isFullScreen {
-                            Color(hex: "EBF5FF")
-                                .cornerRadius(12)
-                                .padding(-1)
-                        }
-                    }
             }
         }
     }

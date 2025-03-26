@@ -23,23 +23,14 @@ struct MedicalRecordRowView: View {
     }
     
     private var isPDF: Bool {
-        if let path = file.path?.lowercased() {
-            return path.hasSuffix(".pdf")
-        }
-        return false
+        guard let path = file.path else { return false }
+        return path.lowercased().hasSuffix(".pdf")
     }
     
     var body: some View {
         HStack {
-            if isPDF {
-                Image(.icPdf)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 50, height: 50)
-            } else {
-                S3ImageView(fileUrl: file.avatar?.isEmpty == false ? file.avatar : file.path, isFullScreen: true)
-                    .frame(width: 50, height: 50)
-            }
+            S3ImageView(fileUrl: file.avatar?.isEmpty == false ? file.avatar : file.path, isFullScreen: true)
+                .frame(width: 50, height: 50)
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.name ?? "")
@@ -87,21 +78,19 @@ struct MedicalRecordRowView: View {
             showFullScreen = true
         }
         .sheet(isPresented: $showFullScreen) {
-            if isImage {
-                ImageViewFullScreen(fileUrl: file.path ?? "")
-            } else if isPDF {
+            if isPDF {
                 DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
             } else {
-                Text("Unsupported file type")
+                ImageViewFullScreen(fileUrl: file.path ?? "")
             }
         }
     }
     
     private func formattedDate(_ date: Date?) -> String {
-            guard let date = date else { return "" }
-            let formatter = DateFormatter()
-            formatter.locale = Locale.current
-            formatter.dateStyle = .long
-            return formatter.string(from: date)
-        }
+        guard let date = date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
 }

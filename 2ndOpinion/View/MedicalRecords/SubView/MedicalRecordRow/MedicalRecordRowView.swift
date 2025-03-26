@@ -10,7 +10,6 @@ import Amplify
 
 struct MedicalRecordRowView: View {
     let file: FileDataModel
-    @EnvironmentObject var fileListViewModel: FileListViewModel
     @Binding var isMenuVisible: FileDataModel?
     let onMenuToggle: (CGPoint) -> Void
     @State private var buttonFrame: CGRect = .zero

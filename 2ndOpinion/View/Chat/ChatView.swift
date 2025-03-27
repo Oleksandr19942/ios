@@ -390,26 +390,19 @@ struct ChatView: View {
     private func userMessageView(for message: ChatMessage) -> some View {
         Spacer()
         VStack(alignment: .trailing) {
-            let processedFiles = (message.files ?? []).compactMap { $0 }  
-            let fileUrls = processedFiles.map {
-                if let thumbnail = $0.thumbnail, !thumbnail.isEmpty {
-                    return thumbnail
-                } else if let avatar = $0.link, !avatar.isEmpty {
-                    return avatar
-                } else {
-                    return $0.link ?? ""
-                }
-            }
             HighlightedText(
                 message: message.content ?? "",
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
-                files: fileUrls,
+                files: message.files,
                 applyBackground: true,
                 isAnimating: .constant(false),
                 showOptions: $showOptions
             )
+            .cornerRadius(16)
+            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
             .contextMenu {
                 MessageContextMenuView(
                     message: message,
@@ -470,6 +463,9 @@ struct ChatView: View {
                     applyBackground: false, isAnimating: $isAnimating,
                     showOptions: .constant(false)
                 )
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
                 .contextMenu {
                     MessageContextMenuView(
                         message: message,

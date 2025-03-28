@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct SoundWaveView: View {
-    @ObservedObject var audioManager: AudioManager
+    @ObservedObject var voiceChatViewModel: VoiceChatViewModel
 
     private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (audioManager.soundLevel + 80) / 80))
+        let level = max(0, min(1, (voiceChatViewModel.soundLevel + 160) / 80))
+//        print("Normalized level: \(level)")
         return CGFloat(level)
     }
 
@@ -24,9 +25,12 @@ struct SoundWaveView: View {
                 Circle()
                     .stroke(strokeColor, lineWidth: 30)
                     .frame(width: size, height: size)
-                    .scaleEffect(1.0 + normalizedLevel * 0.5)
+                    .scaleEffect(1.0 + normalizedLevel * 0.5) 
                     .blur(radius: CGFloat(i) * 1 + 1)
-                    .animation(.easeInOut(duration: 0.2), value: audioManager.soundLevel)
+                    .animation(
+                        voiceChatViewModel.isLoading ? .easeInOut(duration: 0.5).repeatForever(autoreverses: true) : .easeInOut(duration: 0.2),
+                        value: voiceChatViewModel.soundLevel
+                    )
             }
         }
     }
@@ -65,5 +69,5 @@ struct SoundWaveView: View {
 }
 
 #Preview {
-    SoundWaveView(audioManager: AudioManager())
+    SoundWaveView(voiceChatViewModel: VoiceChatViewModel())
 }

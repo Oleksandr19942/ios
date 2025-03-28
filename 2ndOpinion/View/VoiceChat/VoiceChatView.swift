@@ -36,7 +36,7 @@ struct VoiceChatView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                 )
                 ZStack {
-//                        SoundWaveView(audioManager: voiceChatViewModel.)
+                    SoundWaveView(voiceChatViewModel: voiceChatViewModel)
                     Image(.circle)
                         .resizable()
                         .scaledToFit()

@@ -18,6 +18,7 @@ class VoiceChatViewModel: ObservableObject {
     @Published var isSpeaking = false
     @Published var isResponseActive = false
     @Published var isLoading = false
+    @Published var soundLevel: Float = -160.0
     
     @Published var currentSpeakingText = ""
     @Published var currentUserSpeech = ""
@@ -33,7 +34,7 @@ class VoiceChatViewModel: ObservableObject {
     private var isWebSocketConnected = false
     private var silenceTimer: Timer?
     private var monitoringTimer: Timer?
-    private var soundLevel: Float = -160.0
+    private var isTerminated = false
     
     init() {
         speechDelegate.onSpeechFinished = { [weak self] in
@@ -90,6 +91,7 @@ class VoiceChatViewModel: ObservableObject {
             sendWebSocketMessage(createItemEvent)
             print("Надіслано conversation.item.create з ID: \(itemId)")
             
+            isLoading = true
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             sendResponseCreate()
             print("Надіслано response.create з запитом на аудіо та текст")
@@ -128,6 +130,10 @@ class VoiceChatViewModel: ObservableObject {
     }
     
     private func sendWebSocketMessage(_ message: [String: Any]) {
+        guard !isTerminated else {
+            print("WebSocket message not sent: conversation terminated")
+            return
+        }
         guard let task = webSocketTask, task.state == .running else {
             print("WebSocket не підключений, повідомлення не надіслано: \(message["type"] ?? "невідомо")")
             reconnectWebSocket()
@@ -172,6 +178,10 @@ class VoiceChatViewModel: ObservableObject {
     }
     
     private func reconnectWebSocket() {
+        guard !isTerminated else {
+            print("WebSocket not reconnected: conversation fully terminated")
+            return
+        }
         print("Перепідключення WebSocket...")
         webSocketTask?.cancel(with: .goingAway, reason: nil)
         isWebSocketConnected = false
@@ -183,20 +193,24 @@ class VoiceChatViewModel: ObservableObject {
     
     private func listenForMessages() {
         webSocketTask?.receive { [weak self] result in
+            guard let self = self, !self.isTerminated else {
+                print("Stopped listening: conversation terminated")
+                return
+            }
             switch result {
             case .success(let message):
                 switch message {
                 case .string(let text):
-                    self?.handleServerEvent(text)
+                    self.handleServerEvent(text)
                 case .data(let data):
                     print("Received binary data: \(data)")
                 @unknown default:
                     break
                 }
-                self?.listenForMessages()
+                self.listenForMessages()
             case .failure(let error):
                 print("WebSocket receive error: \(error)")
-                self?.reconnectWebSocket()
+                self.reconnectWebSocket()
             }
         }
     }
@@ -216,7 +230,6 @@ class VoiceChatViewModel: ObservableObject {
             print("Сесію оновлено")
             isWebSocketConnected = true
         case "conversation.item.created":
-            print("Елемент розмови створено: \(event)")
             if let item = event["item"] as? [String: Any],
                let content = item["content"] as? [[String: Any]],
                let firstContent = content.first,
@@ -226,24 +239,23 @@ class VoiceChatViewModel: ObservableObject {
                 }
             }
         case "response.created":
-            print("Відповідь створена")
             DispatchQueue.main.async { [weak self] in
                 self?.isResponseActive = true
             }
         case "response.audio.delta":
             if let delta = event["delta"] as? String, let audioData = Data(base64Encoded: delta) {
-                print("Аудіо дельта: \(audioData.count) байтів")
                 audioBuffer.append(audioData)
             }
         case "response.audio_transcript.delta":
             if let delta = event["delta"] as? String {
-                print("Транскрипт відповіді: \(delta)")
                 DispatchQueue.main.async { [weak self] in
                     self?.aiResponse += delta
                 }
             }
         case "response.done":
-            print("Відповідь завершена, відтворюємо аудіо")
+            DispatchQueue.main.async {
+                self.isLoading = false
+            }
             playBufferedAudio()
             audioBuffer = Data()
             DispatchQueue.main.async { [weak self] in
@@ -254,10 +266,12 @@ class VoiceChatViewModel: ObservableObject {
                 print("Помилка від сервера: \(message)")
                 DispatchQueue.main.async { [weak self] in
                     self?.aiResponse = "Сталася помилка: \(message)"
+                    self?.isLoading = false
                 }
             }
         default:
-            print("Необроблений тип події: \(type)")
+            print("")
+            //            Необроблений тип події: \(type)
         }
     }
     
@@ -267,26 +281,37 @@ class VoiceChatViewModel: ObservableObject {
             return
         }
         print("Audio buffer size: \(audioBuffer.count) bytes")
-        
         DispatchQueue.main.async {
             self.isMicrophoneActive = false
         }
         stopMonitoring()
+        
         
         do {
             let sampleRate = 24000
             let channels = 1
             let bitsPerSample = 16
             let wavData = createWAVData(fromPCM: audioBuffer, sampleRate: sampleRate, channels: channels, bitsPerSample: bitsPerSample)
+            print("WAV data created: \(wavData.count) bytes")
             
             audioPlayer = try AVAudioPlayer(data: wavData)
             audioPlayer?.delegate = speechDelegate
+            audioPlayer?.isMeteringEnabled = true
             audioPlayer?.prepareToPlay()
             DispatchQueue.main.async { [weak self] in
                 self?.isSpeaking = true
+                print("Preparing playback, isMeteringEnabled: \(self?.audioPlayer?.isMeteringEnabled ?? false)")
             }
-            audioPlayer?.play()
-            print("Playing audio with \(wavData.count) bytes")
+            let didPlay = audioPlayer?.play() ?? false
+            if didPlay {
+                print("Playback started successfully with \(wavData.count) bytes")
+                startPlaybackMonitoring()
+            } else {
+                print("Failed to start playback")
+                DispatchQueue.main.async { [weak self] in
+                    self?.isSpeaking = false
+                }
+            }
         } catch {
             print("Error playing audio: \(error)")
             DispatchQueue.main.async { [weak self] in
@@ -301,7 +326,7 @@ class VoiceChatViewModel: ObservableObject {
         let byteRate = sampleRate * channels * (bitsPerSample / 8)
         let blockAlign = channels * (bitsPerSample / 8)
         let totalSize = dataSize + 44
-    
+        
         wavData.append("RIFF".data(using: .ascii)!)
         wavData.append(withUnsafeBytes(of: UInt32(totalSize - 8)) { Data($0) })
         wavData.append("WAVE".data(using: .ascii)!)
@@ -364,14 +389,13 @@ class VoiceChatViewModel: ObservableObject {
             audioEngine = AVAudioEngine()
             let inputNode = audioEngine!.inputNode
             let hardwareFormat = inputNode.outputFormat(forBus: 0)
-            print("Hardware sample rate: \(hardwareFormat.sampleRate)")
+            print("Hardware sample rate: \(hardwareFormat.sampleRate), channel count: \(hardwareFormat.channelCount)")
             
             let recordingFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: hardwareFormat.sampleRate, channels: 1, interleaved: false)!
             
             inputNode.installTap(onBus: 0, bufferSize: 4800, format: recordingFormat) { [weak self] (buffer, time) in
                 guard let self = self else { return }
                 let data = self.audioBufferToData(buffer)
-                print("Audio chunk received: \(data.count) bytes, first 10 bytes: \(data.prefix(10).map { String(format: "%02x", $0) }.joined(separator: " "))")
                 self.sendAudioChunk(data)
             }
             
@@ -405,20 +429,26 @@ class VoiceChatViewModel: ObservableObject {
         if let int16ChannelData = buffer.int16ChannelData {
             for i in 0..<channelCount {
                 let channelData = int16ChannelData[i]
+                var maxSample: Int = 0
                 for j in 0..<frameLength {
                     var sample = channelData[j]
                     data.append(&sample, length: MemoryLayout<Int16>.size)
-                    // Обчислюємо рівень звуку
-                    self.soundLevel = max(self.soundLevel, Float(abs(Int(sample))) / 32768.0 * 160.0 - 160.0)
+                    maxSample = max(maxSample, abs(Int(sample)))
+                }
+                let sampleLevel = Float(maxSample) / 32768.0 * 160.0 - 160.0
+                DispatchQueue.main.async { [weak self] in
+                    self?.soundLevel = sampleLevel
+                    print("Recording sound level: \(self?.soundLevel ?? -160.0), maxSample: \(maxSample)")
                 }
             }
+        } else {
+            print("int16ChannelData is nil")
         }
         return data as Data
     }
     
     private func sendAudioChunk(_ chunk: Data) {
         inputAudioChunks.append(chunk)
-        print("Додано чанк до локального буфера: \(chunk.count) байтів, загальний розмір: \(inputAudioChunks.reduce(0) { $0 + $1.count }) байтів")
     }
     
     private func sendResponseCreate() {
@@ -436,9 +466,41 @@ class VoiceChatViewModel: ObservableObject {
     private func startLevelMonitoring() {
         monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-            self.checkForSilence(level: self.soundLevel)
-            self.soundLevel = -160.0 // Скидаємо рівень після перевірки
+            DispatchQueue.main.async {
+                if self.isMicrophoneActive {
+                    self.checkForSilence(level: self.soundLevel)
+                } else if self.isLoading {
+                    self.soundLevel = -50.0 + Float(sin(Date().timeIntervalSince1970 * 2)) * 10.0
+                    print("Loading sound level: \(self.soundLevel)")
+                } else if !self.isSpeaking {
+                    self.soundLevel = -160.0
+                    print("Reset sound level: \(self.soundLevel)")
+                }
+            }
         }
+    }
+    
+    private func startPlaybackMonitoring() {
+        monitoringTimer?.invalidate()
+        monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+            guard let self = self, let player = self.audioPlayer else {
+                print("No audio player available in playback monitoring")
+                return
+            }
+            DispatchQueue.main.async {
+                if player.isPlaying {
+                    player.updateMeters()
+                    let level = player.averagePower(forChannel: 0)
+                    self.soundLevel = level
+                    print("Playback sound level: \(self.soundLevel), isPlaying: \(player.isPlaying), avgPower: \(level)")
+                } else {
+                    self.soundLevel = -160.0
+                    print("Playback stopped, sound level reset: \(self.soundLevel)")
+                }
+            }
+        }
+        RunLoop.main.add(monitoringTimer!, forMode: .common)
+        print("Playback monitoring timer started")
     }
     
     private func checkForSilence(level: Float) {
@@ -491,14 +553,14 @@ class VoiceChatViewModel: ObservableObject {
             self?.isLoading = false
             self?.currentSpeakingText = ""
             self?.currentUserSpeech = ""
+            self?.isTerminated = true
         }
         stopMonitoring()
         audioPlayer?.stop()
+        audioPlayer = nil
         webSocketTask?.cancel(with: .goingAway, reason: nil)
+        webSocketTask = nil
+        webSocketSession = nil
         print("Conversation ended")
-    }
-    
-    deinit {
-        Task { @MainActor in self.endConversation() }
     }
 }

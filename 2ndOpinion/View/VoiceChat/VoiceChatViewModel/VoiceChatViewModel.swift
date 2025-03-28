@@ -17,21 +17,23 @@ class VoiceChatViewModel: ObservableObject {
     @Published var aiResponse = ""
     @Published var isSpeaking = false
     @Published var isResponseActive = false
-    @Published var isLoading = false {
-        didSet { audioManager.setLoading(isLoading) }
-    }
+    @Published var isLoading = false
+    
     @Published var currentSpeakingText = ""
     @Published var currentUserSpeech = ""
     
-    var audioManager = AudioManager()
     private var audioPlayer: AVAudioPlayer?
+    private var audioEngine: AVAudioEngine?
     private var webSocketTask: URLSessionWebSocketTask?
     private var webSocketSession: URLSession?
     private let apiKey = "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"
     private let speechDelegate = SpeechPlayerDelegate()
-    private var sessionId: String?
     private var audioBuffer = Data()
-    
+    private var inputAudioChunks: [Data] = []
+    private var isWebSocketConnected = false
+    private var silenceTimer: Timer?
+    private var monitoringTimer: Timer?
+    private var soundLevel: Float = -160.0
     
     init() {
         speechDelegate.onSpeechFinished = { [weak self] in
@@ -40,11 +42,6 @@ class VoiceChatViewModel: ObservableObject {
                 self?.isSpeaking = false
                 self?.currentSpeakingText = ""
                 self?.startRecording()
-            }
-        }
-        audioManager.onRecordingFinished = { [weak self] in
-            Task { @MainActor in
-                self?.stopAndProcessRecording()
             }
         }
         startSession()
@@ -59,82 +56,49 @@ class VoiceChatViewModel: ObservableObject {
         hasProcessedRecording = true
         isMicrophoneActive = false
         isSpeakerOn = false
-        audioManager.stopMonitoring()
+        stopMonitoring()
         
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 500_000_000) 
-            sendInputAudioBufferCommit()
-            print("Надіслано input_audio_buffer.commit")
+            try? await waitForWebSocketConnection()
+            
+            let combinedAudio = inputAudioChunks.reduce(Data()) { $0 + $1 }
+            print("Об’єднано аудіо: \(combinedAudio.count) байтів")
+            
+            let audioSession = AVAudioSession.sharedInstance()
+            let inputSampleRate = audioSession.sampleRate
+            let targetSampleRate = 24000.0
+            let finalAudio = inputSampleRate != targetSampleRate ? convertAudio(combinedAudio, fromSampleRate: inputSampleRate, toSampleRate: targetSampleRate) : combinedAudio
+            
+            let base64Audio = finalAudio.base64EncodedString()
+            print("Закодовано в base64: \(base64Audio.count) символів")
+            
+            let itemId = "user-audio-\(Int.random(in: 1000...9999))"
+            let createItemEvent: [String: Any] = [
+                "type": "conversation.item.create",
+                "item": [
+                    "id": itemId,
+                    "type": "message",
+                    "role": "user",
+                    "content": [
+                        [
+                            "type": "input_audio",
+                            "audio": base64Audio
+                        ]
+                    ]
+                ]
+            ]
+            sendWebSocketMessage(createItemEvent)
+            print("Надіслано conversation.item.create з ID: \(itemId)")
+            
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
             sendResponseCreate()
             print("Надіслано response.create з запитом на аудіо та текст")
         }
     }
     
     private func startSession() {
-        guard let url = URL(string: "https://api.openai.com/v1/realtime/sessions") else {
-            print("Invalid URL for session creation")
-            return
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.addValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let body: [String: Any] = [
-            "model": "gpt-4o-mini-realtime-preview",
-            "modalities": ["audio", "text"],
-            "instructions": "You are a friendly assistant."
-        ]
-        
-        do {
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        } catch {
-            print("Failed to serialize request body: \(error)")
-            return
-        }
-        
-        let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
-            if let error = error {
-                print("Failed to start session with error: \(error.localizedDescription)")
-                return
-            }
-            
-            guard let httpResponse = response as? HTTPURLResponse else {
-                print("Invalid response received")
-                return
-            }
-            print("HTTP Status Code: \(httpResponse.statusCode)")
-            
-            guard let data = data else {
-                print("No data received from session request")
-                return
-            }
-            
-            if let responseString = String(data: data, encoding: .utf8) {
-                print("Raw session response: \(responseString)")
-            } else {
-                print("Failed to decode response data")
-            }
-            
-            if let jsonResponse = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let sessionId = jsonResponse["id"] as? String {
-                print("Session ID received: \(sessionId)")
-                DispatchQueue.main.async {
-                    self?.sessionId = sessionId
-                    self?.connectWebSocket(sessionId: sessionId)
-                }
-            } else {
-                print("Failed to parse session ID from response")
-            }
-        }
-        task.resume()
-    }
-    
-    private func connectWebSocket(sessionId: String) {
-        let urlString = "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview"
-        guard let url = URL(string: urlString) else {
-            print("Невірна URL-адреса WebSocket: \(urlString)")
+        guard let url = URL(string: "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview") else {
+            print("Invalid URL for WebSocket")
             return
         }
         
@@ -142,62 +106,79 @@ class VoiceChatViewModel: ObservableObject {
         request.addValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.addValue("realtime=v1", forHTTPHeaderField: "OpenAI-Beta")
         
-        if let task = webSocketTask, task.state == .running || task.state == .suspended {
-            task.cancel(with: .goingAway, reason: nil)
-        }
-        
         webSocketSession = URLSession(configuration: .default)
         webSocketTask = webSocketSession?.webSocketTask(with: request)
         webSocketTask?.resume()
-        print("Ініційовано підключення WebSocket для сесії: \(sessionId)")
-        print("Стан WebSocket: \(webSocketTask?.state.rawValue ?? -1)")
-
-//        sendSessionUpdate()
+        print("Ініційовано підключення WebSocket")
+        isWebSocketConnected = false
         listenForMessages()
-    }
-
-    private func sendWebSocketMessage(_ message: [String: Any]) {
-        guard let task = webSocketTask, task.state == .running else {
-            print("WebSocket не підключений, повідомлення не надіслано")
-            reconnectWebSocket()
-            return
-        }
-        
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: message),
-              let jsonString = String(data: jsonData, encoding: .utf8) else { return }
-        
-        let messageTask = URLSessionWebSocketTask.Message.string(jsonString)
-        task.send(messageTask) { [weak self] error in
-            if let error = error {
-                print("Помилка надсилання WebSocket: \(error)")
-                self?.reconnectWebSocket()
-            }
-        }
-    }
-    
-    private func reconnectWebSocket() {
-        print("Перепідключення WebSocket...")
-        if let task = webSocketTask, task.state == .running {
-            task.cancel(with: .goingAway, reason: nil)
-        }
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            if let sessionId = sessionId, webSocketTask?.state != .running {
-                connectWebSocket(sessionId: sessionId)
-            }
-        }
+        sendSessionUpdate()
     }
     
     private func sendSessionUpdate() {
         let sessionUpdate: [String: Any] = [
             "type": "session.update",
             "session": [
-                "voice": "alloy",
-                "instructions": "You are a helpful assistant.",
-                "modalities": ["text", "audio"]
+                "modalities": ["text", "audio"],
+                "instructions": "You are a helpful assistant. Listen to the user's audio input, transcribe it, and provide a relevant response based on what they say."
             ]
         ]
         sendWebSocketMessage(sessionUpdate)
+        print("Надіслано session.update")
+    }
+    
+    private func sendWebSocketMessage(_ message: [String: Any]) {
+        guard let task = webSocketTask, task.state == .running else {
+            print("WebSocket не підключений, повідомлення не надіслано: \(message["type"] ?? "невідомо")")
+            reconnectWebSocket()
+            return
+        }
+        
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: message),
+              let jsonString = String(data: jsonData, encoding: .utf8) else {
+            print("Не вдалося серіалізувати повідомлення")
+            return
+        }
+        
+        let messageTask = URLSessionWebSocketTask.Message.string(jsonString)
+        task.send(messageTask) { [weak self] error in
+            if let error = error {
+                print("Помилка надсилання WebSocket: \(error)")
+                self?.reconnectWebSocket()
+            } else {
+                print("Повідомлення успішно надіслано: \(message["type"] ?? "невідомо")")
+            }
+        }
+    }
+    
+    private func waitForWebSocketConnection() async throws {
+        guard let task = webSocketTask else {
+            reconnectWebSocket()
+            return
+        }
+        if task.state != .running {
+            print("Чекаємо підключення WebSocket...")
+            for _ in 0..<10 {
+                try await Task.sleep(nanoseconds: 500_000_000)
+                if task.state == .running {
+                    isWebSocketConnected = true
+                    print("WebSocket підключено")
+                    return
+                }
+            }
+            print("Не вдалося підключити WebSocket вчасно")
+            reconnectWebSocket()
+        }
+    }
+    
+    private func reconnectWebSocket() {
+        print("Перепідключення WebSocket...")
+        webSocketTask?.cancel(with: .goingAway, reason: nil)
+        isWebSocketConnected = false
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            startSession()
+        }
     }
     
     private func listenForMessages() {
@@ -229,63 +210,56 @@ class VoiceChatViewModel: ObservableObject {
         }
         switch type {
         case "session.created":
-            if let sessionData = event["session"] as? [String: Any], let id = sessionData["id"] as? String {
-                print("Сесію створено з ID: \(id)")
-                self.sessionId = id
-            }
+            print("Сесію створено")
+            isWebSocketConnected = true
         case "session.updated":
             print("Сесію оновлено")
-        case "input_audio_buffer.speech_started":
-            print("Мова почалася")
-        case "input_audio_buffer.speech_stopped":
-            print("Мова зупинилася")
-        case "input_audio_buffer.committed":
-            print("Аудіобуфер зафіксовано")
+            isWebSocketConnected = true
         case "conversation.item.created":
-            if let item = event["item"] as? [String: Any], let content = item["content"] as? [[String: Any]] {
-                print("Створено елемент розмови: \(content)")
+            print("Елемент розмови створено: \(event)")
+            if let item = event["item"] as? [String: Any],
+               let content = item["content"] as? [[String: Any]],
+               let firstContent = content.first,
+               let transcript = firstContent["transcript"] as? String {
+                DispatchQueue.main.async { [weak self] in
+                    self?.transcribedText = transcript == "<null>" ? "Транскрипція не вдалася" : transcript
+                }
             }
         case "response.created":
             print("Відповідь створена")
-            isResponseActive = true
-        case "response.text.delta":
-            isMicrophoneActive = false
-            if let text = event["text"] as? String {
-                print("Текстова дельта: \(text)")
-                self.aiResponse += text
-                self.currentSpeakingText += text
+            DispatchQueue.main.async { [weak self] in
+                self?.isResponseActive = true
             }
         case "response.audio.delta":
-            isMicrophoneActive = false
             if let delta = event["delta"] as? String, let audioData = Data(base64Encoded: delta) {
                 print("Аудіо дельта: \(audioData.count) байтів")
                 audioBuffer.append(audioData)
-                print("Поточний розмір audioBuffer: \(audioBuffer.count) байтів")
+            }
+        case "response.audio_transcript.delta":
+            if let delta = event["delta"] as? String {
+                print("Транскрипт відповіді: \(delta)")
+                DispatchQueue.main.async { [weak self] in
+                    self?.aiResponse += delta
+                }
             }
         case "response.done":
             print("Відповідь завершена, відтворюємо аудіо")
             playBufferedAudio()
             audioBuffer = Data()
-            isResponseActive = false
+            DispatchQueue.main.async { [weak self] in
+                self?.isResponseActive = false
+            }
         case "error":
             if let errorData = event["error"] as? [String: Any], let message = errorData["message"] as? String {
                 print("Помилка від сервера: \(message)")
-                DispatchQueue.main.async {
-                    self.aiResponse = "Сталася помилка: \(message)"
-                }
-            }
-        case "response.audio_transcript.delta":
-            if let delta = event["delta"] as? String {
-                print("Транскрипт аудіо: \(delta)")
-                DispatchQueue.main.async {
-                    self.transcribedText += delta
+                DispatchQueue.main.async { [weak self] in
+                    self?.aiResponse = "Сталася помилка: \(message)"
                 }
             }
         default:
             print("Необроблений тип події: \(type)")
         }
     }
-    
     
     private func playBufferedAudio() {
         guard !audioBuffer.isEmpty else {
@@ -294,8 +268,10 @@ class VoiceChatViewModel: ObservableObject {
         }
         print("Audio buffer size: \(audioBuffer.count) bytes")
         
-        isMicrophoneActive = false
-        audioManager.stopMonitoring()
+        DispatchQueue.main.async {
+            self.isMicrophoneActive = false
+        }
+        stopMonitoring()
         
         do {
             let sampleRate = 24000
@@ -306,21 +282,21 @@ class VoiceChatViewModel: ObservableObject {
             audioPlayer = try AVAudioPlayer(data: wavData)
             audioPlayer?.delegate = speechDelegate
             audioPlayer?.prepareToPlay()
-            isSpeaking = true
+            DispatchQueue.main.async { [weak self] in
+                self?.isSpeaking = true
+            }
             audioPlayer?.play()
-            
-            audioManager.monitorPlayback(audioPlayer!)
             print("Playing audio with \(wavData.count) bytes")
         } catch {
             print("Error playing audio: \(error)")
-            isSpeaking = false
+            DispatchQueue.main.async { [weak self] in
+                self?.isSpeaking = false
+            }
         }
     }
     
-    
     private func createWAVData(fromPCM pcmData: Data, sampleRate: Int, channels: Int, bitsPerSample: Int) -> Data {
         var wavData = Data()
-        
         let dataSize = pcmData.count
         let byteRate = sampleRate * channels * (bitsPerSample / 8)
         let blockAlign = channels * (bitsPerSample / 8)
@@ -346,27 +322,103 @@ class VoiceChatViewModel: ObservableObject {
     
     func startRecording() {
         print("Starting recording...")
-        isMicrophoneActive = true
-        isSpeakerOn = true
-        hasProcessedRecording = false
-        currentUserSpeech = ""
-        audioManager.startMonitoring()
-        audioManager.onAudioChunk = { [weak self] chunk in
-            print("Audio chunk received: \(chunk.count) bytes")
-            self?.sendAudioChunk(chunk)
+        DispatchQueue.main.async { [weak self] in
+            self?.isMicrophoneActive = true
+            self?.isSpeakerOn = true
+            self?.hasProcessedRecording = false
+            self?.currentUserSpeech = ""
+        }
+        inputAudioChunks.removeAll()
+        startMonitoring()
+    }
+    
+    private func startMonitoring() {
+        let audioSession = AVAudioSession.sharedInstance()
+        do {
+            switch audioSession.recordPermission {
+            case .granted:
+                print("Microphone permission received")
+            case .denied:
+                print("Microphone permission denied")
+                return
+            case .undetermined:
+                audioSession.requestRecordPermission { [weak self] granted in
+                    if granted {
+                        DispatchQueue.main.async {
+                            self?.startRecording()
+                        }
+                    }
+                }
+                return
+            @unknown default:
+                return
+            }
+            
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try audioSession.setPreferredSampleRate(24000)
+            try audioSession.setActive(true)
+            
+            let actualSampleRate = audioSession.sampleRate
+            print("Actual sample rate after setting: \(actualSampleRate)")
+            
+            audioEngine = AVAudioEngine()
+            let inputNode = audioEngine!.inputNode
+            let hardwareFormat = inputNode.outputFormat(forBus: 0)
+            print("Hardware sample rate: \(hardwareFormat.sampleRate)")
+            
+            let recordingFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: hardwareFormat.sampleRate, channels: 1, interleaved: false)!
+            
+            inputNode.installTap(onBus: 0, bufferSize: 4800, format: recordingFormat) { [weak self] (buffer, time) in
+                guard let self = self else { return }
+                let data = self.audioBufferToData(buffer)
+                print("Audio chunk received: \(data.count) bytes, first 10 bytes: \(data.prefix(10).map { String(format: "%02x", $0) }.joined(separator: " "))")
+                self.sendAudioChunk(data)
+            }
+            
+            audioEngine!.prepare()
+            try audioEngine!.start()
+            startLevelMonitoring()
+            print("Audio monitoring started")
+        } catch {
+            print("Помилка запуску запису аудіо: \(error)")
+            DispatchQueue.main.async { [weak self] in
+                self?.isMicrophoneActive = false
+            }
         }
     }
     
-    private func sendAudioChunk(_ chunk: Data) {
-        let base64Chunk = chunk.base64EncodedString()
-        print("Sending audio chunk: \(base64Chunk.prefix(20))... (size: \(chunk.count) bytes)")
-        let event: [String: Any] = ["type": "input_audio_buffer.append", "audio": base64Chunk]
-        sendWebSocketMessage(event)
+    private func stopMonitoring() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        audioEngine = nil
+        silenceTimer?.invalidate()
+        silenceTimer = nil
+        monitoringTimer?.invalidate()
+        monitoringTimer = nil
     }
     
-    private func sendInputAudioBufferCommit() {
-        let event: [String: Any] = ["type": "input_audio_buffer.commit"]
-        sendWebSocketMessage(event)
+    private func audioBufferToData(_ buffer: AVAudioPCMBuffer) -> Data {
+        let channelCount = Int(buffer.format.channelCount)
+        let frameLength = Int(buffer.frameLength)
+        let data = NSMutableData()
+        
+        if let int16ChannelData = buffer.int16ChannelData {
+            for i in 0..<channelCount {
+                let channelData = int16ChannelData[i]
+                for j in 0..<frameLength {
+                    var sample = channelData[j]
+                    data.append(&sample, length: MemoryLayout<Int16>.size)
+                    // Обчислюємо рівень звуку
+                    self.soundLevel = max(self.soundLevel, Float(abs(Int(sample))) / 32768.0 * 160.0 - 160.0)
+                }
+            }
+        }
+        return data as Data
+    }
+    
+    private func sendAudioChunk(_ chunk: Data) {
+        inputAudioChunks.append(chunk)
+        print("Додано чанк до локального буфера: \(chunk.count) байтів, загальний розмір: \(inputAudioChunks.reduce(0) { $0 + $1.count }) байтів")
     }
     
     private func sendResponseCreate() {
@@ -374,27 +426,79 @@ class VoiceChatViewModel: ObservableObject {
             "type": "response.create",
             "response": [
                 "modalities": ["audio", "text"],
-                "instructions": "Respond with a helpful audio message."
+                "instructions": "Respond with a helpful audio message based on the user's input."
             ]
         ]
         sendWebSocketMessage(event)
         print("Надіслано response.create з запитом на аудіо та текст")
     }
     
+    private func startLevelMonitoring() {
+        monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            self.checkForSilence(level: self.soundLevel)
+            self.soundLevel = -160.0 // Скидаємо рівень після перевірки
+        }
+    }
+    
+    private func checkForSilence(level: Float) {
+        let silenceThreshold: Float = -30.0
+        let silenceDuration: TimeInterval = 2.0
+        
+        if level < silenceThreshold {
+            if silenceTimer == nil {
+                silenceTimer = Timer.scheduledTimer(withTimeInterval: silenceDuration, repeats: false) { [weak self] _ in
+                    guard let self = self else { return }
+                    self.stopAndProcessRecording()
+                }
+            }
+        } else {
+            silenceTimer?.invalidate()
+            silenceTimer = nil
+        }
+    }
+    
+    private func convertAudio(_ audioData: Data, fromSampleRate: Double, toSampleRate: Double) -> Data {
+        let sampleCount = audioData.count / MemoryLayout<Int16>.size
+        let newSampleCount = Int(Double(sampleCount) * toSampleRate / fromSampleRate)
+        var newData = Data(capacity: newSampleCount * MemoryLayout<Int16>.size)
+        
+        audioData.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) in
+            let samples = buffer.bindMemory(to: Int16.self)
+            for i in 0..<newSampleCount {
+                let oldIndex = Double(i) * fromSampleRate / toSampleRate
+                let lowerIndex = Int(oldIndex)
+                let fraction = oldIndex - Double(lowerIndex)
+                
+                if lowerIndex + 1 < sampleCount {
+                    let lowerSample = Double(samples[lowerIndex])
+                    let upperSample = Double(samples[lowerIndex + 1])
+                    let interpolatedSample = Int16(lowerSample + (upperSample - lowerSample) * fraction)
+                    newData.append(contentsOf: withUnsafeBytes(of: interpolatedSample) { Array($0) })
+                } else if lowerIndex < sampleCount {
+                    newData.append(contentsOf: withUnsafeBytes(of: samples[lowerIndex]) { Array($0) })
+                }
+            }
+        }
+        return newData
+    }
+    
     func endConversation() {
-        isMicrophoneActive = false
-        isSpeakerOn = false
-        isSpeaking = false
-        isLoading = false
-        currentSpeakingText = ""
-        currentUserSpeech = ""
-        audioManager.stopMonitoring()
+        DispatchQueue.main.async { [weak self] in
+            self?.isMicrophoneActive = false
+            self?.isSpeakerOn = false
+            self?.isSpeaking = false
+            self?.isLoading = false
+            self?.currentSpeakingText = ""
+            self?.currentUserSpeech = ""
+        }
+        stopMonitoring()
         audioPlayer?.stop()
         webSocketTask?.cancel(with: .goingAway, reason: nil)
         print("Conversation ended")
     }
     
-//    deinit {
-//        Task { @MainActor in self.endConversation() }
-//    }
+    deinit {
+        Task { @MainActor in self.endConversation() }
+    }
 }

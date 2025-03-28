@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct VoiceChatView: View {
-    @EnvironmentObject var voiceChatViewModel: VoiceChatViewModel
+    @StateObject var voiceChatViewModel = VoiceChatViewModel()
     @Environment(\.dismiss) private var dismiss
     @Binding var showVoiceChatHeader: Bool
     @State private var isMuted = false

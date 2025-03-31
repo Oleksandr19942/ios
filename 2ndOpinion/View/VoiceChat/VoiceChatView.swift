@@ -47,6 +47,7 @@ struct VoiceChatView: View {
                 HStack {
                     Button(action: {
                         isMuted.toggle()
+                        voiceChatViewModel.muteOrUnmuteMicrophone()
                         if isMuted {
                             startToastTimer()
                         } else {

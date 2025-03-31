@@ -10,7 +10,7 @@ import AVFoundation
 
 @MainActor
 class VoiceChatViewModel: ObservableObject {
-    @Published var isMicrophoneActive = false
+    @Published var isMicrophoneActive = true 
     @Published var isSpeakerOn = false
     @Published var hasProcessedRecording = false
     @Published var transcribedText = ""
@@ -42,7 +42,9 @@ class VoiceChatViewModel: ObservableObject {
                 self.currentSpeakingText = ""
                 self.audioRecorder.stopRecording()
                 self.hasProcessedRecording = false
-                self.startRecording()
+                if self.isMicrophoneActive {
+                    self.startRecording()
+                }
             }
         }
         setupWebSocketListeners()
@@ -50,8 +52,12 @@ class VoiceChatViewModel: ObservableObject {
     }
     
     func startRecording() {
+        guard isMicrophoneActive else {
+            print("Запис не запущено: мікрофон вимкнено")
+            return
+        }
+        
         print("Starting recording...")
-        isMicrophoneActive = true
         isSpeakerOn = true
         hasProcessedRecording = false
         currentUserSpeech = ""
@@ -81,7 +87,6 @@ class VoiceChatViewModel: ObservableObject {
         }
         
         hasProcessedRecording = true
-        isMicrophoneActive = false
         isSpeakerOn = false
         audioRecorder.stopRecording()
         
@@ -182,6 +187,18 @@ class VoiceChatViewModel: ObservableObject {
         ]
         webSocketManager.sendMessage(event)
         print("Надіслано response.create")
+    }
+    
+    func muteOrUnmuteMicrophone() {
+        if isMicrophoneActive {
+            audioRecorder.stopRecording()
+            isMicrophoneActive = false
+            print("Мікрофон вимкнено")
+        } else {
+            isMicrophoneActive = true
+            startRecording()
+            print("Мікрофон увімкнено")
+        }
     }
     
     func endConversation() {

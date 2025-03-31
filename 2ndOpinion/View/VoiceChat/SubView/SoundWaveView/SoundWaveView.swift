@@ -9,28 +9,33 @@ import SwiftUI
 
 struct SoundWaveView: View {
     @ObservedObject var voiceChatViewModel: VoiceChatViewModel
-
+    
     private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (voiceChatViewModel.soundLevel + 160) / 80))
-//        print("Normalized level: \(level)")
+        let level = max(0, min(1, (voiceChatViewModel.soundLevel + 150) / 140))
         return CGFloat(level)
     }
-
+    
     var body: some View {
         ZStack {
-            ForEach(0..<4) { i in
-                let strokeColor = getStrokeColor(for: i)
-                let size = getCircleSize(for: i)
-
-                Circle()
-                    .stroke(strokeColor, lineWidth: 30)
-                    .frame(width: size, height: size)
-                    .scaleEffect(1.0 + normalizedLevel * 0.5) 
-                    .blur(radius: CGFloat(i) * 1 + 1)
-                    .animation(
-                        voiceChatViewModel.isLoading ? .easeInOut(duration: 0.5).repeatForever(autoreverses: true) : .easeInOut(duration: 0.2),
-                        value: voiceChatViewModel.soundLevel
-                    )
+            if voiceChatViewModel.isMicrophoneActive {
+                ForEach(0..<4) { i in
+                    let strokeColor = getStrokeColor(for: i)
+                    let size = getCircleSize(for: i)
+                    
+                    Circle()
+                        .stroke(strokeColor, lineWidth: 30)
+                        .frame(width: size, height: size)
+                        .scaleEffect(
+                            voiceChatViewModel.isLoading ? 1.2 : (1.0 + normalizedLevel * 0.5)
+                        )
+                        .blur(radius: CGFloat(i) * 1 + 1)
+                        .animation(
+                            voiceChatViewModel.isLoading
+                            ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true)
+                            : .easeInOut(duration: 0.2),
+                            value: voiceChatViewModel.isLoading
+                        )
+                }
             }
         }
     }
@@ -55,7 +60,7 @@ struct SoundWaveView: View {
             startPoint: .top,
             endPoint: .bottom
         )
-        
+
         let opacity: Double
         switch index {
         case 0: opacity = 1.0
@@ -63,7 +68,7 @@ struct SoundWaveView: View {
         case 2: opacity = 0.4
         default: opacity = 0.2
         }
-        
+
         return AnyShapeStyle(baseColor.opacity(opacity))
     }
 }

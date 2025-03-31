@@ -91,27 +91,17 @@ struct SavedMessagesView: View {
                                         if let isUser = message.isUser, isUser {
                                             Spacer()
                                             VStack(alignment: .trailing) {
-                                                let processedFiles = (message.files ?? []).compactMap { $0 }
-                                                let fileUrls = processedFiles.map {
-                                                    if let thumbnail = $0.thumbnail, !thumbnail.isEmpty {
-                                                        return thumbnail
-                                                    } else if let avatar = $0.avatar, !avatar.isEmpty {
-                                                        return avatar
-                                                    } else {
-                                                        return $0.link ?? ""
-                                                    }
-                                                }
                                                 HighlightedText(
                                                     message: message.content ?? "",
                                                     searchText: searchText,
                                                     isUser: true,
                                                     isLastMessage: false,
-                                                    files: fileUrls,
+                                                    files: message.files,
                                                     applyBackground: false,
                                                     isAnimating: .constant(false),
                                                     showOptions: .constant(false)
                                                 )
-                                                .background(processedFiles.isEmpty ? Color(hex: "EBF5FF"):  Color.clear )
+                                                .background(Color(hex: "EBF5FF"))
                                                 .cornerRadius(16)
                                                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
@@ -139,9 +129,9 @@ struct SavedMessagesView: View {
                                                         isAnimating: .constant(false),
                                                         showOptions: .constant(false)
                                                     )
+                                                    .cornerRadius(16)
                                                     .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                                                     .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                    .cornerRadius(16)
                                                     .contextMenu {
                                                         SavedMessagesContextMenu(
                                                             message: message,

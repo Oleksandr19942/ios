@@ -12,10 +12,12 @@ class MediaLoaderViewModel: ObservableObject {
     @Published var image: UIImage?
     @Published var pdfData: Data?
     @Published var isLoading: Bool = false
+    @Published var fileSize: Int?
     let fileKey: String?
     
     init(fileUrl: String) {
         self.fileKey = Self.extractFileKey(from: fileUrl)
+        self.fileSize = nil
         loadFile()
     }
     
@@ -23,10 +25,12 @@ class MediaLoaderViewModel: ObservableObject {
         self.fileKey = nil
         self.image = localImage
         self.isLoading = false
+        self.fileSize = nil
     }
     
     init(localURL: URL) {
         self.fileKey = nil
+        self.fileSize = nil
         loadLocalFile(from: localURL)
     }
     
@@ -54,6 +58,7 @@ class MediaLoaderViewModel: ObservableObject {
                     if let uiImage = UIImage(data: data) {
                         await MainActor.run {
                             self.image = uiImage
+                            self.fileSize = data.count
                             self.isLoading = false
                         }
                     }
@@ -61,6 +66,7 @@ class MediaLoaderViewModel: ObservableObject {
                     let data = try await Amplify.Storage.downloadData(key: fileKey, options: options).value
                     await MainActor.run {
                         self.pdfData = data
+                        self.fileSize = data.count
                         self.isLoading = false
                     }
                     print("PDF file downloaded with size: \(data.count) bytes.")

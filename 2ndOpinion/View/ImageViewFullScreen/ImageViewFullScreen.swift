@@ -7,11 +7,9 @@
 
 import SwiftUI
 
-import SwiftUI
-
 struct ImageViewFullScreen: View {
-    let fileUrl: String? // Remote S3 URL
-    let localURL: URL?   // Local file URL
+    let fileUrl: String? 
+    let localURL: URL?
     @Environment(\.dismiss) private var dismiss
     
     init(fileUrl: String? = nil, localURL: URL? = nil) {

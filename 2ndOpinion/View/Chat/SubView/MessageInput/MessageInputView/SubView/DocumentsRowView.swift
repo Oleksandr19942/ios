@@ -10,30 +10,69 @@ import SwiftUI
 struct DocumentsRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
-    let fileURL: URL
+    let file: customFilesType?
+    let fileURL: URL?
     let showButton: Bool
     let colorBackground: Bool
     let isLocal: Bool
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
+    
     @State private var showFullScreen = false
     @State private var showLocalSheet = false
     @State private var mediaLoaderViewModel: MediaLoaderViewModel?
+    @State private var fileSize: Int?
+
+    init(file: customFilesType,
+         showButton: Bool,
+         colorBackground: Bool,
+         isLocal: Bool,
+         selectedFiles: Binding<[URL]>,
+         showOptions: Binding<Bool>) {
+        self.file = file
+        self.fileURL = nil
+        self.showButton = showButton
+        self.colorBackground = colorBackground
+        self.isLocal = isLocal
+        self._selectedFiles = selectedFiles
+        self._showOptions = showOptions
+    }
+    
+    init(fileURL: URL,
+         showButton: Bool,
+         colorBackground: Bool,
+         isLocal: Bool,
+         selectedFiles: Binding<[URL]>,
+         showOptions: Binding<Bool>) {
+        self.file = nil
+        self.fileURL = fileURL
+        self.showButton = showButton
+        self.colorBackground = colorBackground
+        self.isLocal = isLocal
+        self._selectedFiles = selectedFiles
+        self._showOptions = showOptions
+    }
 
     var body: some View {
         ZStack {
             HStack {
-                Image(.icPdf)
-                    .resizable()
-                    .frame(width: 36, height: 36)
-                    .padding(.leading, 8)
+                if let file = file, let avatarURL = file.avatar {
+                    S3ImageView(fileUrl: avatarURL, isFullScreen: true)
+                        .frame(width: 36, height: 36)
+                        .padding(.leading, 8)
+                } else {
+                    Image(.icPdf)
+                        .resizable()
+                        .frame(width: 36, height: 36)
+                        .padding(.leading, 8)
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(fileURL.lastPathComponent)
+                    Text(file?.name ?? fileURL?.lastPathComponent ?? "Unknown")
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .frame(maxWidth: 140, alignment: .leading)
-                    Text(fileSizeString(for: fileURL))
+                    Text(fileSizeString())
                         .font(.caption)
                         .foregroundColor(.gray)
                 }
@@ -45,7 +84,11 @@ struct DocumentsRowView: View {
                 if showButton {
                     Button {
                         withAnimation {
-                            selectedFiles.removeAll { $0 == fileURL }
+                            if let file = file, let fileLink = file.link, let url = URL(string: fileLink) {
+                                selectedFiles.removeAll { $0 == url }
+                            } else if let fileURL = fileURL {
+                                selectedFiles.removeAll { $0 == fileURL }
+                            }
                         }
                     } label: {
                         Image(.deleteFiles)
@@ -57,15 +100,28 @@ struct DocumentsRowView: View {
             .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
             .cornerRadius(12)
             .onTapGesture {
-                if showOptions {
-                    showOptions = false
+                if $showOptions.wrappedValue {
+                    $showOptions.wrappedValue = false
                 } else {
-                    mediaLoaderViewModel = isLocal ? MediaLoaderViewModel(localURL: fileURL) : MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
-                    if isLocal {
-                        showLocalSheet = true
-                    } else {
-                        showFullScreen = true
+                    let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
+                    if let url = url {
+                        mediaLoaderViewModel = isLocal ?
+                            MediaLoaderViewModel(localURL: url) :
+                            MediaLoaderViewModel(fileUrl: url.absoluteString)
+                        if isLocal {
+                            showLocalSheet = true
+                        } else {
+                            showFullScreen = true
+                        }
                     }
+                }
+            }
+            .onAppear {
+                let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
+                if let url = url, mediaLoaderViewModel == nil {
+                    mediaLoaderViewModel = isLocal ?
+                        MediaLoaderViewModel(localURL: url) :
+                        MediaLoaderViewModel(fileUrl: url.absoluteString)
                 }
             }
 
@@ -93,20 +149,29 @@ struct DocumentsRowView: View {
                 DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
             }
         }
+        .onChange(of: mediaLoaderViewModel?.fileSize) { newSize in
+            fileSize = newSize
+        }
     }
 
-    private func fileSizeString(for url: URL) -> String {
-        let fileManager = FileManager.default
-        do {
-            let attributes = try fileManager.attributesOfItem(atPath: url.path)
-            if let fileSize = attributes[.size] as? Int64 {
-                return ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
+    private func fileSizeString() -> String {
+        if let sizeInBytes = fileSize {
+            let sizeInKB = Double(sizeInBytes) / 1024.0
+            return String(format: "%.0f KB", sizeInKB)
+        } else if let fileURL = fileURL, isLocal {
+            let fileManager = FileManager.default
+            do {
+                let attributes = try fileManager.attributesOfItem(atPath: fileURL.path)
+                if let sizeInBytes = attributes[.size] as? Int64 {
+                    let sizeInKB = Double(sizeInBytes) / 1024.0
+                    return String(format: "%.0f KB", sizeInKB)
+                }
+            } catch {
+                return "Unknown size"
             }
-        } catch {
-            return "Unknown size"
+            return "0 KB"
         }
-        return "0 KB"
+        return "Unknown size"
     }
 }
-
 

@@ -13,7 +13,7 @@ struct HighlightedText: View {
     let searchText: String
     let isUser: Bool
     let isLastMessage: Bool
-    let files: [String]?
+    let files: [customFilesType?]?
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     
@@ -51,15 +51,15 @@ struct HighlightedText: View {
             }
             
             if !orderedFileItems.isEmpty {
-                VStack() {
+                VStack {
                     ForEach(orderedFileItems, id: \.self) { item in
                         switch item {
                         case .image(let url):
                             ImageGalleryView(imageUrls: [url], showOptions: $showOptions)
                                 .frame(width: 200, height: 200)
-                        case .pdf(let url):
+                        case .pdf(let file):
                             DocumentsRowView(
-                                fileURL: URL(string: url) ?? URL(fileURLWithPath: url),
+                                file: file,
                                 showButton: false,
                                 colorBackground: false,
                                 isLocal: false,
@@ -114,45 +114,57 @@ struct HighlightedText: View {
     
     private enum FileItem: Hashable {
         case image(String)
-        case pdf(String)
-        
+        case pdf(customFilesType)
+
         func hash(into hasher: inout Hasher) {
             switch self {
-            case .image(let url), .pdf(let url):
+            case .image(let url):
+                hasher.combine("image")
                 hasher.combine(url)
+            case .pdf(let file):
+                hasher.combine("pdf")
+                hasher.combine(file.link)
+                hasher.combine(file.avatar)
             }
         }
-        
+
         static func ==(lhs: FileItem, rhs: FileItem) -> Bool {
             switch (lhs, rhs) {
-            case (.image(let lhsURL), .image(let rhsURL)),
-                (.pdf(let lhsURL), .pdf(let rhsURL)):
+            case (.image(let lhsURL), .image(let rhsURL)):
                 return lhsURL == rhsURL
+            case (.pdf(let lhsFile), .pdf(let rhsFile)):
+                return lhsFile.link == rhsFile.link && lhsFile.avatar == rhsFile.avatar
             default:
                 return false
             }
         }
     }
-    
+
     private var orderedFileItems: [FileItem] {
         guard let files = files else { return [] }
+        let nonNilFiles = files.compactMap { $0 }
         let uploadedOrderStrings = fileUploadViewModel.uploadedOrder.map { $0.absoluteString }
-        
-        return files.map { file -> FileItem in
-            if file.lowercased().hasSuffix(".jpg") ||
-                file.lowercased().hasSuffix(".jpeg") ||
-                file.lowercased().hasSuffix(".png") {
-                return .image(file)
-            } else if file.lowercased().hasSuffix(".pdf") {
-                return .pdf(file)
+
+        return nonNilFiles.map { file -> FileItem in
+            let isImage = file.type?.lowercased().hasPrefix("image") == true ||
+                          file.link?.lowercased().hasSuffix(".jpg") == true ||
+                          file.link?.lowercased().hasSuffix(".jpeg") == true ||
+                          file.link?.lowercased().hasSuffix(".png") == true
+
+            if isImage {
+                let url = file.thumbnail ?? file.link ?? ""
+                return .image(url)
+            } else {
+                return .pdf(file) 
             }
-            return .pdf(file)
         }.sorted { item1, item2 in
             let url1: String = switch item1 {
-            case .image(let url), .pdf(let url): url
+            case .image(let url): url
+            case .pdf(let file): file.avatar ?? file.link ?? ""
             }
             let url2: String = switch item2 {
-            case .image(let url), .pdf(let url): url
+            case .image(let url): url
+            case .pdf(let file): file.avatar ?? file.link ?? ""
             }
             let index1 = uploadedOrderStrings.firstIndex(of: url1) ?? Int.max
             let index2 = uploadedOrderStrings.firstIndex(of: url2) ?? Int.max

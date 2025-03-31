@@ -48,7 +48,7 @@ class VoiceChatViewModel: ObservableObject {
             }
         }
         setupWebSocketListeners()
-        startRecording()
+//        startRecording()
     }
     
     func startRecording() {

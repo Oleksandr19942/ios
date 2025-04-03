@@ -18,7 +18,7 @@ class VoiceChatViewModel: ObservableObject {
     @Published var isSpeaking = false
     @Published var isResponseActive = false
     @Published var isLoading = false
-    @Published var soundLevel: Float = -160.0
+    @Published var soundLevel: Float = -60.0
     @Published var currentSpeakingText = ""
     @Published var currentUserSpeech = ""
     
@@ -42,13 +42,13 @@ class VoiceChatViewModel: ObservableObject {
                 self.currentSpeakingText = ""
                 self.audioRecorder.stopRecording()
                 self.hasProcessedRecording = false
+                self.soundLevel = -60.0
                 if self.isMicrophoneActive {
                     self.startRecording()
                 }
             }
         }
         setupWebSocketListeners()
-//        startRecording()
     }
     
     func startRecording() {
@@ -70,6 +70,7 @@ class VoiceChatViewModel: ObservableObject {
             onLevelUpdate: { [weak self] level in
                 DispatchQueue.main.async {
                     self?.soundLevel = level
+//                    print("Received level: \(level)")
                     self?.audioRecorder.checkForSilence(level: level) {
                         self?.stopAndProcessRecording()
                     }
@@ -157,7 +158,9 @@ class VoiceChatViewModel: ObservableObject {
                     self.isSpeaking = true
                     self.audioPlayer.playAudio(self.audioBuffer, sampleRate: 24000) { level in
                         DispatchQueue.main.async {
-                            self.soundLevel = level
+                            if self.isSpeaking { 
+                                self.soundLevel = level
+                            }
                         }
                     }
                     self.audioBuffer = Data()
@@ -202,7 +205,6 @@ class VoiceChatViewModel: ObservableObject {
     }
     
     func endConversation() {
-        isMicrophoneActive = false
         isSpeakerOn = false
         isSpeaking = false
         isLoading = false

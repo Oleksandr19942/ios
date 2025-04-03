@@ -11,10 +11,10 @@ struct SoundWaveView: View {
     @ObservedObject var voiceChatViewModel: VoiceChatViewModel
     
     private var normalizedLevel: CGFloat {
-        let level = max(0, min(1, (voiceChatViewModel.soundLevel + 150) / 140))
+        let level = max(0, min(1, (voiceChatViewModel.soundLevel + 60) / 60))
+//        print("soundLevel: \(voiceChatViewModel.soundLevel), normalizedLevel: \(level)")
         return CGFloat(level)
     }
-    
     var body: some View {
         ZStack {
             if voiceChatViewModel.isMicrophoneActive {

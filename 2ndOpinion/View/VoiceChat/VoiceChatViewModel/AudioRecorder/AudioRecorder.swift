@@ -10,7 +10,7 @@ import AVFoundation
 class AudioRecorder {
     private var audioEngine: AVAudioEngine?
     private var silenceTimer: Timer?
-    private var monitoringTimer: Timer?
+    private var currentLevel: Float = -60.0
     
     func startRecording(onAudioChunk: @escaping (Data) -> Void, onLevelUpdate: @escaping (Float) -> Void) {
         let audioSession = AVAudioSession.sharedInstance()
@@ -42,14 +42,18 @@ class AudioRecorder {
             let inputNode = audioEngine!.inputNode
             let recordingFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: inputNode.outputFormat(forBus: 0).sampleRate, channels: 1, interleaved: false)!
             
-            inputNode.installTap(onBus: 0, bufferSize: 4800, format: recordingFormat) { buffer, _ in
-                let data = self.audioBufferToData(buffer, onLevelUpdate: onLevelUpdate)
+            inputNode.installTap(onBus: 0, bufferSize: 4800, format: recordingFormat) { [weak self] buffer, _ in
+                guard let self = self else { return }
+                let data = self.audioBufferToData(buffer)
+                self.updateLevel(from: buffer)
                 onAudioChunk(data)
+                DispatchQueue.main.async {
+                    onLevelUpdate(self.currentLevel)
+                }
             }
             
             audioEngine!.prepare()
             try audioEngine!.start()
-            startLevelMonitoring(onLevelUpdate: onLevelUpdate)
             print("Audio recording started")
         } catch {
             print("Помилка запуску запису аудіо: \(error)")
@@ -62,12 +66,10 @@ class AudioRecorder {
         audioEngine = nil
         silenceTimer?.invalidate()
         silenceTimer = nil
-        monitoringTimer?.invalidate()
-        monitoringTimer = nil
         print("Audio recording stopped")
     }
     
-    private func audioBufferToData(_ buffer: AVAudioPCMBuffer, onLevelUpdate: @escaping (Float) -> Void) -> Data {
+    private func audioBufferToData(_ buffer: AVAudioPCMBuffer) -> Data {
         let channelCount = Int(buffer.format.channelCount)
         let frameLength = Int(buffer.frameLength)
         let data = NSMutableData()
@@ -75,29 +77,35 @@ class AudioRecorder {
         if let int16ChannelData = buffer.int16ChannelData {
             for i in 0..<channelCount {
                 let channelData = int16ChannelData[i]
-                var maxSample: Int = 0
                 for j in 0..<frameLength {
                     var sample = channelData[j]
                     data.append(&sample, length: MemoryLayout<Int16>.size)
-                    maxSample = max(maxSample, abs(Int(sample)))
-                }
-                let sampleLevel = Float(maxSample) / 32768.0 * 160.0 - 160.0
-                DispatchQueue.main.async {
-                    onLevelUpdate(sampleLevel)
                 }
             }
         }
         return data as Data
     }
     
-    private func startLevelMonitoring(onLevelUpdate: @escaping (Float) -> Void) {
-        monitoringTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            guard let self = self else { return }
+    private func updateLevel(from buffer: AVAudioPCMBuffer) {
+        guard let channelData = buffer.int16ChannelData else {
+            currentLevel = -60.0
+            return
         }
+        let frameLength = Int(buffer.frameLength)
+        
+        var sum: Float = 0.0
+        for i in 0..<frameLength {
+            let sample = Float(channelData[0][i]) / 32768.0
+            sum += sample * sample
+        }
+        let rms = sqrt(sum / Float(frameLength))
+        let rawLevel = 20 * log10(rms + 0.00001)
+        currentLevel = max(-60.0, min(0.0, rawLevel))
+//        print("Level updated: \(currentLevel)") 
     }
     
     func checkForSilence(level: Float, onSilence: @escaping () -> Void) {
-        let silenceThreshold: Float = -30.0
+        let silenceThreshold: Float = -50.0
         let silenceDuration: TimeInterval = 2.0
         
         if level < silenceThreshold {

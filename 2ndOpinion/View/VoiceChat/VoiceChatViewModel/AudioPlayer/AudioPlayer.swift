@@ -74,7 +74,7 @@ class AudioPlayer {
                     let level = player.averagePower(forChannel: 0)
                     onLevelUpdate(level)
                 } else {
-                    onLevelUpdate(-160.0)
+                    onLevelUpdate(-60.0)
                 }
             }
         }

@@ -17,25 +17,30 @@ class AudioPlayer {
     }
     
     func playAudio(_ pcmData: Data, sampleRate: Int, onLevelUpdate: @escaping (Float) -> Void) {
+//        print("AudioPlayer: Отримано запит на відтворення, розмір pcmData: \(pcmData.count) байтів")
         guard !pcmData.isEmpty else {
-            print("No audio data to play")
+//            print("AudioPlayer: Немає аудіо даних для відтворення")
             return
         }
         
         do {
             let wavData = createWAVData(fromPCM: pcmData, sampleRate: sampleRate, channels: 1, bitsPerSample: 16)
+//            print("AudioPlayer: WAV дані створено, розмір: \(wavData.count) байтів")
+//            print("AudioPlayer: Перші 44 байти WAV (заголовок): \(wavData.prefix(44).map { String(format: "%02x", $0) }.joined())")
+            
             audioPlayer = try AVAudioPlayer(data: wavData)
             audioPlayer?.delegate = delegate
             audioPlayer?.isMeteringEnabled = true
             audioPlayer?.prepareToPlay()
             let didPlay = audioPlayer?.play() ?? false
             if didPlay {
+//                print("AudioPlayer: Відтворення успішно запущено")
                 startPlaybackMonitoring(onLevelUpdate: onLevelUpdate)
             } else {
-                print("Failed to start playback")
+                print("AudioPlayer: Не вдалося запустити відтворення")
             }
         } catch {
-            print("Error playing audio: \(error)")
+            print("AudioPlayer: Помилка відтворення аудіо: \(error)")
         }
     }
     
@@ -61,6 +66,7 @@ class AudioPlayer {
         wavData.append(withUnsafeBytes(of: UInt32(dataSize)) { Data($0) })
         wavData.append(pcmData)
         
+//        print("AudioPlayer: WAV заголовок створено, додано \(dataSize) байтів PCM даних")
         return wavData
     }
     
@@ -75,15 +81,18 @@ class AudioPlayer {
                     onLevelUpdate(level)
                 } else {
                     onLevelUpdate(-60.0)
+//                    print("AudioPlayer: Відтворення завершено або зупинено")
                 }
             }
         }
         RunLoop.main.add(monitoringTimer!, forMode: .common)
+//        print("AudioPlayer: Моніторинг відтворення запущено")
     }
     
     func stop() {
         audioPlayer?.stop()
         monitoringTimer?.invalidate()
         monitoringTimer = nil
+//        print("AudioPlayer: Відтворення зупинено")
     }
 }

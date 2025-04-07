@@ -8,13 +8,15 @@
 import SwiftUI
 
 struct ImageViewFullScreen: View {
-    let fileUrl: String? 
+    let fileUrl: String?
     let localURL: URL?
+    let cachedImage: UIImage?
     @Environment(\.dismiss) private var dismiss
     
-    init(fileUrl: String? = nil, localURL: URL? = nil) {
+    init(fileUrl: String? = nil, localURL: URL? = nil, cachedImage: UIImage? = nil) {
         self.fileUrl = fileUrl
         self.localURL = localURL
+        self.cachedImage = cachedImage
     }
     
     var body: some View {
@@ -22,8 +24,14 @@ struct ImageViewFullScreen: View {
             Color.black
                 .edgesIgnoringSafeArea(.all)
             
-            S3ImageView(fileUrl: fileUrl, localURL: localURL, isFullScreen: true)
-                .scaledToFit()
+            if let cachedImage = cachedImage {
+                Image(uiImage: cachedImage)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                S3ImageView(fileUrl: fileUrl, localURL: localURL, isFullScreen: true)
+                    .scaledToFit()
+            }
             
             VStack {
                 HStack {

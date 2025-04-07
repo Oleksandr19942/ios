@@ -9,6 +9,7 @@ import SwiftUI
 import Amplify
 
 struct MedicalRecordRowView: View {
+    @Environment(\.imageCacheManager) private var cacheManager
     let file: FileDataModel
     @Binding var isMenuVisible: FileDataModel?
     let onMenuToggle: (CGPoint) -> Void
@@ -28,8 +29,22 @@ struct MedicalRecordRowView: View {
     
     var body: some View {
         HStack {
-            S3ImageView(fileUrl: file.avatar?.isEmpty == false ? file.avatar : file.path, isFullScreen: true)
-                .frame(width: 50, height: 50)
+            if let avatar = file.avatar.flatMap({ cacheManager.getImage(for: $0) }) {
+                Image(uiImage: avatar)
+                    .resizable()
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(12)
+            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
+                Image(uiImage: pathImage)
+                    .resizable()
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(12)
+            } else {
+                Image(.icPdf)
+                    .resizable()
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(12)
+            }
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.name ?? "")
@@ -80,7 +95,28 @@ struct MedicalRecordRowView: View {
             if isPDF {
                 DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
             } else {
-                ImageViewFullScreen(fileUrl: file.path ?? "")
+                ImageViewFullScreen(
+                    fileUrl: file.path,
+                    cachedImage: cacheManager.getImage(for: file.path ?? "")
+                )
+            }
+        }
+        .task(id: file.id) {
+            do {
+                if isPDF {
+                    if let avatar = try await file.loadAvatarImage(cacheManager: cacheManager) {
+                        print("Завантажено лише avatar для PDF: \(file.id)")
+                    }
+                } else if isImage {
+                    async let avatar = file.loadAvatarImage(cacheManager: cacheManager)
+                    async let path = file.loadPathImage(cacheManager: cacheManager)
+                    async let thumbnail = file.loadThumbnailImage(cacheManager: cacheManager)
+                    _ = try await (avatar, path, thumbnail)
+                } else {
+                    print("Path не є ні PDF, ні зображенням для \(file.id)")
+                }
+            } catch {
+                print("Помилка завантаження зображень: \(error.localizedDescription)")
             }
         }
     }

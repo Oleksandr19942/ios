@@ -34,8 +34,8 @@ struct MedicalRecordRowView: View {
                     .resizable()
                     .frame(width: 50, height: 50)
                     .cornerRadius(12)
-            } else if isImage, let path = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
-                Image(uiImage: path)
+            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
+                Image(uiImage: pathImage)
                     .resizable()
                     .frame(width: 50, height: 50)
                     .cornerRadius(12)
@@ -95,7 +95,10 @@ struct MedicalRecordRowView: View {
             if isPDF {
                 DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
             } else {
-                ImageViewFullScreen(fileUrl: file.path ?? "")
+                ImageViewFullScreen(
+                    fileUrl: file.path,
+                    cachedImage: cacheManager.getImage(for: file.path ?? "")
+                )
             }
         }
         .task(id: file.id) {

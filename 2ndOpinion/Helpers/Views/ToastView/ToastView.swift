@@ -31,15 +31,7 @@ enum ToastType {
     
     var backgroundColor: Color {
         switch self {
-        case .copy:
-            return Color.black.opacity(0.72)
-        case .saved:
-            return Color.black.opacity(0.72)
-        case .feedback:
-            return Color.black.opacity(0.72)
-        case .feedbackNegative:
-            return Color.black.opacity(0.72)
-        case .mute:
+        case .copy, .saved, .feedback, .feedbackNegative, .mute:
             return Color.black.opacity(0.72)
         }
     }
@@ -51,7 +43,6 @@ struct Toast: Identifiable {
     var type: ToastType
     var isShowing: Bool = false
 }
-
 
 struct ToastView: View {
     let toast: Toast

@@ -4,6 +4,7 @@
 //
 //  Created by MacBook Pro 13 on 26.10.2024.
 //
+
 import SwiftUI
 
 struct NavigationBarView: View {
@@ -13,6 +14,7 @@ struct NavigationBarView: View {
     @Binding var focuseField: Bool
     @FocusState var focuseFieldKeabord: Bool
     let title: String
+    let showButtonSaveChat: Bool
     
     var body: some View {
         VStack(spacing: 0) {
@@ -22,9 +24,20 @@ struct NavigationBarView: View {
                     focuseField = false
                     showMenu.toggle()
                 }) {
-                    Image("menu")
+                    if showButtonSaveChat {
+                        HStack {
+                            Image(systemName: "chevron.left")
+                                .foregroundColor(Color(hex: "#2B99D2"))
+                            Text("Back")
+                                .foregroundColor(Color(hex: "#2B99D2"))
+                        }
                         .padding(.leading)
-                        .frame(width: 36, height: 36)
+                        .frame(height: 36)
+                    } else {
+                        Image("menu")
+                            .padding(.leading)
+                            .frame(width: 36, height: 36)
+                    }
                 }
                 Spacer()
                 

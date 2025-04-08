@@ -31,26 +31,20 @@ struct SavedMessagesView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 VStack {
-                    HStack {
-                        if !isSearchActive {
-                            BackButtonView(dismiss: { openSavedMessages = false })
-                        }
-                        Spacer()
-                        if isSearchActive {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                                .focused($searchFieldIsFocused)
-                        }
-                        Spacer()
-                        if !isSearchActive {
-                            SearchButton(isSearchActive: $isSearchActive, searchFieldIsFocused: $searchFieldIsFocused)
-                        }
+                    if isSearchActive {
+                        SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                            .focused($searchFieldIsFocused)
+                    } else {
+                        NavigationBarView(isSearching: $isSearchActive,
+                                          searchText: $searchText,
+                                          showMenu: $openSavedMessages,
+                                          focuseField: .constant(false),
+                                          title: "Saved Messages",
+                                          showButtonSaveChat: true
+                        )
                     }
-                    .overlay(
-                        SavedMessagesHeader(isSearchActive: isSearchActive),
-                        alignment: .center
-                    )
                 }
-                
+            
                 ChatInterface(isSearchActive: isSearchActive)
                     .onAppear {
                         if chatViewModel.savedMessagesChat == nil {
@@ -221,32 +215,19 @@ struct SavedMessagesView: View {
                     .contentShape(Rectangle())
                     
                     if !isSearchActive {
-                        HStack {
-                            TextField("Message", text: $messageText, axis: .vertical)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding(.horizontal)
-                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                                .frame(minHeight: 40)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color(.grey242), lineWidth: 1)
-                                )
-                                .lineLimit(1...10)
-                                .focused($searchFieldIsFocused, equals: true)
-                                .disabled(isSearchActive)
-                            
-                            if !messageText.isEmpty {
-                                Button {
-                                    saveMessage()
-                                } label: {
-                                    Image("send")
-                                }
-                                .transition(.opacity)
-                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
-                            }
-                        }
-                        .padding(.bottom, 16)
-                        .padding(.horizontal, 20)
+                        MessageInputView(
+                            messageText: $messageText,
+                            showOptions: .constant(false),
+                            isFilePickerPresented: .constant(false),
+                            showPhotoPicker: .constant(false),
+                            selectedFiles: .constant([]),
+                            selectedImages: .constant([]),
+                            isFocused: $searchFieldIsFocused,
+                            isSearchActive: isSearchActive,
+                            isAnimating: false,
+                            sendMessage: { saveMessage() },
+                            showOptionsFileButton: false
+                        )
                     }
                 }
             }

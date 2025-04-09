@@ -24,6 +24,11 @@ struct ChatInterface: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
+    var messages: [ChatMessage]
+    var isSavedMessages: Bool
+    var sendMessageAction: () async -> Void
+    var showFileOptions: Bool
+    
     @State private var showScrollButton = false
     @State private var scrollOffset: CGFloat = 0
     @State private var previousScrollOffset: CGFloat = 0
@@ -37,14 +42,14 @@ struct ChatInterface: View {
             VStack {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
-                        if chatViewModel.isLoadingPagination {
+                        if !isSavedMessages && chatViewModel.isLoadingPagination {
                             CustomProgressView()
                                 .padding()
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
                         VStack {
-                            ForEach(chatViewModel.messages, id: \.id) { message in
+                            ForEach(messages, id: \.id) { message in
                                 messageView(for: message, scrollProxy: scrollViewProxy)
                             }
                         }
@@ -53,15 +58,11 @@ struct ChatInterface: View {
                                 Color.clear
                                     .onChange(of: geometry.frame(in: .global).maxY) { maxY in
                                         let screenHeight = UIScreen.main.bounds.height
-                                        if maxY <= screenHeight {
-                                            showScrollButton = false
-                                        } else {
-                                            showScrollButton = true
-                                        }
+                                        showScrollButton = maxY > screenHeight
                                     }
                             }
                         )
-                        if chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages {
+                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
                             HStack {
                                 CustomProgressView()
                                     .padding()
@@ -77,14 +78,18 @@ struct ChatInterface: View {
                         showOptions = false
                     }
                     .onChange(of: chatViewModel.isLoadingMessages) {
-                        scrollToIndicator(scrollViewProxy)
+                        if !isSavedMessages {
+                            scrollToIndicator(scrollViewProxy)
+                        }
                     }
                     .onChange(of: scrollOffset) { newValue in
-                        handleScroll(newOffset: newValue)
+                        if !isSavedMessages {
+                            handleScroll(newOffset: newValue)
+                        }
                     }
                     .onChange(of: selectedResultIndex) { index in
-                        guard let index = index, !chatViewModel.messages.isEmpty else { return }
-                        let result = chatViewModel.messages[index]
+                        guard let index = index, !messages.isEmpty else { return }
+                        let result = messages[index]
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             withAnimation {
                                 scrollViewProxy.scrollTo(result.id, anchor: .top)
@@ -94,7 +99,7 @@ struct ChatInterface: View {
                     .overlay(
                         ScrollToBottomButtonView(
                             scrollAction: {
-                                scrollViewProxy.scrollTo(chatViewModel.messages.last?.id, anchor: .bottom)
+                                scrollViewProxy.scrollTo(messages.last?.id, anchor: .bottom)
                                 showScrollButton = false
                             },
                             showScrollButton: showScrollButton,
@@ -122,8 +127,8 @@ struct ChatInterface: View {
                             isFocused: $focuseField1,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
-                            sendMessage: { await sendMessage() },
-                            showOptionsFileButton: true
+                            sendMessage: { await sendMessageAction() },
+                            showOptionsFileButton: showFileOptions
                         )
                     }
                 }
@@ -142,6 +147,7 @@ struct ChatInterface: View {
         }
     }
     
+    // MARK: - Message View
     @ViewBuilder
     private func messageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
         HStack {
@@ -156,6 +162,7 @@ struct ChatInterface: View {
         .padding(.trailing, 16)
     }
     
+    // MARK: - User Message View
     @ViewBuilder
     private func userMessageView(for message: ChatMessage) -> some View {
         Spacer()
@@ -166,67 +173,23 @@ struct ChatInterface: View {
                 isUser: true,
                 isLastMessage: false,
                 files: message.files,
-                applyBackground: true,
-                isAnimating: .constant(false),
+                applyBackground: isSavedMessages ? false : true,
+                isAnimating: $isAnimating,
                 showOptions: $showOptions
             )
+            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
             .cornerRadius(16)
             .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
             .contextMenu {
-                MessageContextMenuView(
-                    message: message,
-                    onCopy: {
-                        self.toastMessage = "Text copied."
-                        self.toastType = .copy
-                        self.isShowingToast = true
-                    },
-                    onBookmarkToggle: { updatedMessage in
-                        chatViewModel.updateBookmark(for: updatedMessage)
-                        self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
-                        self.toastType = .saved
-                        self.isShowingToast = true
-                    },
-                    onLikeToggle: { updatedMessage in
-                        chatViewModel.updateLike(for: updatedMessage)
-                        self.toastMessage = "Thank you for your feedback!"
-                        self.toastType = .feedback
-                        self.isShowingToast = true
-                    },
-                    onDislikeToggle: { updatedMessage in
-                        chatViewModel.updateDislike(for: updatedMessage)
-                        self.toastMessage = "Thank you for your feedback!"
-                        self.toastType = .feedbackNegative
-                        self.isShowingToast = true
-                    },
-                    showLikeDislikeButtons: true
-                )
-            }
-            MessageStatusBarView(message: message, showSavedText: true)
-        }
-    }
-    
-    @ViewBuilder
-    private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading) {
-                HighlightedText(
-                    message: message.content ?? "",
-                    searchText: searchText,
-                    isUser: false,
-                    isLastMessage: chatViewModel.messages.last?.id == message.id,
-                    files: [],
-                    onAnimationComplete: {
-                        chatViewModel.onAnimationComplete?()
-                    },
-                    applyBackground: false,
-                    isAnimating: $isAnimating,
-                    showOptions: .constant(false)
-                )
-                .cornerRadius(16)
-                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                .contextMenu {
+                if isSavedMessages {
+                    SavedMessagesContextMenu(
+                        message: message,
+                        onBookmarkToggle: { updatedMessage in
+                            chatViewModel.updateBookmarkSave(for: updatedMessage)
+                        }
+                    )
+                } else {
                     MessageContextMenuView(
                         message: message,
                         onCopy: {
@@ -255,7 +218,75 @@ struct ChatInterface: View {
                         showLikeDislikeButtons: true
                     )
                 }
-                MessageStatusBarView(message: message, showSavedText: true)
+            }
+            MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
+        }
+        .padding(.leading, isSavedMessages ? 60 : 0)
+        .padding(.top, 8)
+    }
+    
+    // MARK: - Assistant Message View
+    @ViewBuilder
+    private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                HighlightedText(
+                    message: message.content ?? "",
+                    searchText: searchText,
+                    isUser: false,
+                    isLastMessage: messages.last?.id == message.id,
+                    files: [],
+                    onAnimationComplete: {
+                        if !isSavedMessages {
+                            chatViewModel.onAnimationComplete?()
+                        }
+                    },
+                    applyBackground: false,
+                    isAnimating: $isAnimating,
+                    showOptions: $showOptions
+                )
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                .contextMenu {
+                    if isSavedMessages {
+                        SavedMessagesContextMenu(
+                            message: message,
+                            onBookmarkToggle: { updatedMessage in
+                                chatViewModel.updateBookmarkSave(for: updatedMessage)
+                            }
+                        )
+                    } else {
+                        MessageContextMenuView(
+                            message: message,
+                            onCopy: {
+                                self.toastMessage = "Text copied."
+                                self.toastType = .copy
+                                self.isShowingToast = true
+                            },
+                            onBookmarkToggle: { updatedMessage in
+                                chatViewModel.updateBookmark(for: updatedMessage)
+                                self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
+                                self.toastType = .saved
+                                self.isShowingToast = true
+                            },
+                            onLikeToggle: { updatedMessage in
+                                chatViewModel.updateLike(for: updatedMessage)
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedback
+                                self.isShowingToast = true
+                            },
+                            onDislikeToggle: { updatedMessage in
+                                chatViewModel.updateDislike(for: updatedMessage)
+                                self.toastMessage = "Thank you for your feedback!"
+                                self.toastType = .feedbackNegative
+                                self.isShowingToast = true
+                            },
+                            showLikeDislikeButtons: true
+                        )
+                    }
+                }
+                MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -263,6 +294,7 @@ struct ChatInterface: View {
         .padding(.top, 8)
     }
     
+    // MARK: - Helper Functions
     private func handleScroll(newOffset: CGFloat) {
         if newOffset < 10 && previousScrollOffset > newOffset {
             triggerPaginationIfNeeded()
@@ -281,71 +313,19 @@ struct ChatInterface: View {
         }
     }
     
-    private func sendMessage() async {
-        guard let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
-            print("No chat selected or user ID is missing")
-            return
-        }
-        
-        let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        messageText = ""
-        
-        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
-        
-        if messageToSend == nil && uploadedFileUrls.isEmpty {
-            print("No message or files to send")
-            return
-        }
-        
-        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
-        
-        let currentDate = Date()
-        let newMessage = ChatMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            content: messageToSend,
-            isUser: true,
-            files: filesToSend,
-            updatedAt: Temporal.DateTime(currentDate)
-        )
-        
-        chatViewModel.messages.append(newMessage)
-        
-        Task {
-            await chatViewModel.sendMessage(
-                chatId: chatId,
-                message: currentMessageText,
-                userId: userId,
-                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls
-            )
-        }
-        
-        //        await withTaskGroup(of: Void.self) { group in
-        //            group.addTask(priority: .background) {
-        //                print("Background task started")
-        //                await chatViewModel.sendMessage(
-        //                    chatId: chatId,
-        //                    message: currentMessageText,
-        //                    userId: userId,
-        //                    files: uploadedFileUrls
-        //                )
-        //                print("Background task completed")
-        //            }
-        //        }
-        
-        fileUploadViewModel.uploadedFileUrl.removeAll()
-    }
-    
     private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
         if chatViewModel.isLoadingMessages {
             withAnimation {
                 scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
             }
-        } else if let lastMessage = chatViewModel.messages.last {
+        } else if let lastMessage = messages.last {
             withAnimation {
                 scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
+    }
+    
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }

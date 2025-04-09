@@ -12,12 +12,10 @@ import UniformTypeIdentifiers
 import FileProvider
 
 struct ChatView: View {
-    @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     
-    @State private var selectedItems: [PhotosPickerItem] = []
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
@@ -29,22 +27,11 @@ struct ChatView: View {
     @State private var openSourcesView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
-    @State private var showScrollButton = false
     @State private var isAnimating: Bool = false
-    @State private var isUserScrollingUp: Bool = false
     @State private var focuseField = false
     @State private var showOptions = false
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
-    @State private var scrollOffset: CGFloat = 0
-    @State private var previousScrollOffset: CGFloat = 0
-    @State private var scrollOffsetBottom: CGFloat = 0
-    @State private var initialOffset: CGFloat = 0
-    @State private var dragOffset: CGFloat = 0
-    @State private var selectedResultIndex: Int?
-    @State private var isShowingToast = false
-    @State private var toastMessage = ""
-    @State private var toastType: ToastType = .copy
     
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
@@ -90,8 +77,13 @@ struct ChatView: View {
                                 showPhotoPicker: $showPhotoPicker,
                                 selectedDocumentURLs: $selectedDocumentURLs,
                                 selectedImages: $selectedImages,
-                                //                                focuseField1: $focuseField1,
-                                isAnimating: $isAnimating
+                                isAnimating: $isAnimating,
+                                messages: chatViewModel.messages,
+                                isSavedMessages: false,
+                                sendMessageAction: {
+                                    await sendMessage()
+                                },
+                                showFileOptions: true
                             )
                             .onAppear {
                                 Task {
@@ -171,6 +163,64 @@ struct ChatView: View {
             }
         }
         .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)
+    }
+    
+    private func sendMessage() async {
+        guard let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
+            print("No chat selected or user ID is missing")
+            return
+        }
+        
+        let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        DispatchQueue.main.async {
+            messageText = ""
+        }
+        
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+        
+        if messageToSend == nil && uploadedFileUrls.isEmpty {
+            print("No message or files to send")
+            return
+        }
+        
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
+        
+        let currentDate = Date()
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            content: messageToSend,
+            isUser: true,
+            files: filesToSend,
+            updatedAt: Temporal.DateTime(currentDate)
+        )
+        
+        chatViewModel.messages.append(newMessage)
+        
+        Task {
+            await chatViewModel.sendMessage(
+                chatId: chatId,
+                message: currentMessageText,
+                userId: userId,
+                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls
+            )
+        }
+        
+        //        await withTaskGroup(of: Void.self) { group in
+        //            group.addTask(priority: .background) {
+        //                print("Background task started")
+        //                await chatViewModel.sendMessage(
+        //                    chatId: chatId,
+        //                    message: currentMessageText,
+        //                    userId: userId,
+        //                    files: uploadedFileUrls
+        //                )
+        //                print("Background task completed")
+        //            }
+        //        }
+        
+        fileUploadViewModel.uploadedFileUrl.removeAll()
     }
 }
 

@@ -52,7 +52,7 @@ struct NavigationBarView: View {
                 HStack() {
                     Text(title)
                         .customFont(style: TypographyStyle.buttonL)
-                        .padding(.leading, 36)
+                        .padding(.leading, isSearchNextToTitle ? 36 : 0)
                     if isSearchNextToTitle {
                         searchButton
                     }
@@ -95,6 +95,7 @@ struct NavigationBarView: View {
                     .frame(width: 36, height: 36)
             } else {
                 Image(.search)
+                    .padding(.trailing)
                     .frame(width: 36, height: 36)
             }
         }

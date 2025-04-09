@@ -32,7 +32,8 @@ struct ChatView: View {
     @State private var showOptions = false
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
-    
+    @State private var showVoiceChatHeader = false
+
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
     
@@ -51,6 +52,9 @@ struct ChatView: View {
                 NavigationStack {
                     ZStack {
                         VStack {
+                            if showVoiceChatHeader {
+                                VoiceChatHeaderView(showVoiceChatHeader: $showVoiceChatHeader)
+                            }
                             if isSearchActive {
                                 SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                     .focused($searchFieldIsFocused)
@@ -63,6 +67,7 @@ struct ChatView: View {
                                                   focuseFieldKeabord: _focuseField1,
                                                   title: "2ND Opinion",
                                                   showButtonSaveChat: false
+                                                  showVoiceChatHeader: $showVoiceChatHeader
                                 )
                                 
                                 Spacer()

@@ -12,6 +12,7 @@ enum ToastType {
     case saved
     case feedback
     case feedbackNegative
+    case mute
     
     var iconName: String {
         switch self {
@@ -23,18 +24,14 @@ enum ToastType {
             return "ic_like"
         case .feedbackNegative:
             return "ic_dislike"
+        case .mute:
+            return "mute_voice"
         }
     }
     
     var backgroundColor: Color {
         switch self {
-        case .copy:
-            return Color.black.opacity(0.72)
-        case .saved:
-            return Color.black.opacity(0.72)
-        case .feedback:
-            return Color.black.opacity(0.72)
-        case .feedbackNegative:
+        case .copy, .saved, .feedback, .feedbackNegative, .mute:
             return Color.black.opacity(0.72)
         }
     }
@@ -47,7 +44,6 @@ struct Toast: Identifiable {
     var isShowing: Bool = false
 }
 
-
 struct ToastView: View {
     let toast: Toast
     @Binding var isShowing: Bool
@@ -56,14 +52,17 @@ struct ToastView: View {
         VStack {
             if isShowing {
                 HStack {
-                    Image(toast.type.iconName)
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .foregroundColor(.white)
+                    if toast.type != .mute {
+                        Image(toast.type.iconName)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                            .foregroundColor(.white)
+                    }
                
                     Text(toast.message)
+                        .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(.white)
                     Spacer()
                     Button(action: {
@@ -81,7 +80,7 @@ struct ToastView: View {
                 .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toast.type == .mute ? .bottom : .topTrailing)
     }
 }
 

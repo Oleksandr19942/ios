@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E67F4142D8ACBCD00F56E9A /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0E67F4132D8ACBCD00F56E9A /* WhisperKit */; };
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
 		8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
@@ -36,6 +37,7 @@
 			files = (
 				8F6815402C9239D200B66F05 /* AWSAPIPlugin in Frameworks */,
 				8F68154C2C9239D200B66F05 /* Amplify in Frameworks */,
+				0E67F4142D8ACBCD00F56E9A /* WhisperKit in Frameworks */,
 				8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
 				8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
 				8F68154A2C9239D200B66F05 /* AWSS3StoragePlugin in Frameworks */,
@@ -113,6 +115,7 @@
 				8F6815472C9239D200B66F05 /* AWSPluginsCore */,
 				8F6815492C9239D200B66F05 /* AWSS3StoragePlugin */,
 				8F68154B2C9239D200B66F05 /* Amplify */,
+				0E67F4132D8ACBCD00F56E9A /* WhisperKit */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
@@ -144,6 +147,7 @@
 			mainGroup = 8FBA864C2C0B5C39009A1D0B;
 			packageReferences = (
 				8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */,
+				0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
@@ -339,6 +343,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -381,6 +386,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -427,6 +433,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/WhisperKit";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 		8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
@@ -438,6 +452,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0E67F4132D8ACBCD00F56E9A /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
 		8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AWSCognitoAuthPlugin;

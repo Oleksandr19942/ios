@@ -14,6 +14,7 @@ struct SecondOpinionApp: App {
     @StateObject private var chatViewModel = ChatViewModel()
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var fileListViewModel: FileListViewModel
+    @StateObject private var voiceChatViewModel: VoiceChatViewModel 
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
 
@@ -37,6 +38,8 @@ struct SecondOpinionApp: App {
             modelContext: modelContainer.container.mainContext
         )
         _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
+        
+        _voiceChatViewModel = StateObject(wrappedValue: VoiceChatViewModel())
 
         AWSInitializer.shared.configureAmplfy()
         if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {
@@ -51,6 +54,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
+                .environmentObject(voiceChatViewModel) // Add this
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
         }

@@ -64,10 +64,12 @@ struct ChatView: View {
                                                   searchText: $searchText,
                                                   showMenu: $showMenu,
                                                   focuseField: $focuseField,
+                                                  showVoiceChatHeader: $showVoiceChatHeader,
                                                   focuseFieldKeabord: _focuseField1,
                                                   title: "2ND Opinion",
                                                   showButtonSaveChat: false,
-                                                  showVoiceChatHeader: $showVoiceChatHeader
+                                                  showCallButton: true,
+                                                  isSearchNextToTitle: true
                                 )
                                 
                                 Spacer()

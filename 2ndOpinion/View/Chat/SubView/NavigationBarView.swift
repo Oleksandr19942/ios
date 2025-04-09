@@ -12,10 +12,14 @@ struct NavigationBarView: View {
     @Binding var searchText: String
     @Binding var showMenu: Bool
     @Binding var focuseField: Bool
+    @Binding var showVoiceChatHeader: Bool
     @FocusState var focuseFieldKeabord: Bool
+    
     let title: String
     let showButtonSaveChat: Bool
-    @Binding var showVoiceChatHeader: Bool
+    let showCallButton: Bool
+    let isSearchNextToTitle: Bool
+    
     @State private var isPresentingVoiceChat = false
     
     var body: some View {
@@ -27,14 +31,7 @@ struct NavigationBarView: View {
                     showMenu.toggle()
                 }) {
                     if showButtonSaveChat {
-                        HStack {
-                            Image(systemName: "chevron.left")
-                                .foregroundColor(Color(hex: "#2B99D2"))
-                            Text("Back")
-                                .foregroundColor(Color(hex: "#2B99D2"))
-                        }
-                        .padding(.leading)
-                        .frame(height: 36)
+                        backButton
                     } else {
                         Image("menu")
                             .padding(.leading)
@@ -43,31 +40,22 @@ struct NavigationBarView: View {
                 }
                 Spacer()
                 
-                Button(action: {
-                    isSearching.toggle()
-                    if isSearching {
-                        focuseField = true
-                    } else {
-                        searchText = ""
-                    }
-                }) {
-                    Image("search")
-                        .padding(.trailing)
-                        .frame(width: 36, height: 36)
+                if !isSearchNextToTitle {
+                    searchButton
                 }
                 
-                Button(action: {
-                    isPresentingVoiceChat = true
-                }) {
-                    Image("call")
-                        .padding(.trailing)
-                        .frame(width: 36, height: 36)
+                if showCallButton {
+                    callButton
                 }
             }
             .overlay(
-                HStack {
+                HStack() {
                     Text(title)
                         .customFont(style: TypographyStyle.buttonL)
+                        .padding(.leading, 36)
+                    if isSearchNextToTitle {
+                        searchButton
+                    }
                 },
                 alignment: .center
             )
@@ -80,6 +68,45 @@ struct NavigationBarView: View {
         .frame(height: 60)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
             VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
+        }
+    }
+    
+    private var backButton: some View {
+        HStack {
+            Image(systemName: "chevron.left")
+                .foregroundColor(Color(hex: "#2B99D2"))
+            Text("Back")
+                .foregroundColor(Color(hex: "#2B99D2"))
+        }
+        .padding(.leading)
+        .frame(height: 36)
+    }
+    
+    private var searchButton: some View {
+        Button(action: {
+            isSearching.toggle()
+            focuseField = isSearching
+            if !isSearching {
+                searchText = ""
+            }
+        }) {
+            if isSearchNextToTitle {
+                Image(.arrowRightGray)
+                    .frame(width: 36, height: 36)
+            } else {
+                Image(.search)
+                    .frame(width: 36, height: 36)
+            }
+        }
+    }
+    
+    private var callButton: some View {
+        Button(action: {
+            isPresentingVoiceChat = true
+        }) {
+            Image("call")
+                .padding(.trailing)
+                .frame(width: 36, height: 36)
         }
     }
 }

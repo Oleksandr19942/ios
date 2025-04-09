@@ -66,7 +66,7 @@ struct ChatView: View {
                                                   focuseField: $focuseField,
                                                   focuseFieldKeabord: _focuseField1,
                                                   title: "2ND Opinion",
-                                                  showButtonSaveChat: false
+                                                  showButtonSaveChat: false,
                                                   showVoiceChatHeader: $showVoiceChatHeader
                                 )
                                 

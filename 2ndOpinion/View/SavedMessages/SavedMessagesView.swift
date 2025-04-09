@@ -35,7 +35,8 @@ struct SavedMessagesView: View {
                                           showMenu: $openSavedMessages,
                                           focuseField: .constant(false),
                                           title: "Saved Messages",
-                                          showButtonSaveChat: true
+                                          showButtonSaveChat: true,
+                                          showVoiceChatHeader: .constant(false)
                         )
                     }
                 }

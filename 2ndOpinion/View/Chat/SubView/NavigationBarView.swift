@@ -49,12 +49,22 @@ struct NavigationBarView: View {
                 }
             }
             .overlay(
-                HStack() {
+                HStack {
                     Text(title)
                         .customFont(style: TypographyStyle.buttonL)
                         .padding(.leading, isSearchNextToTitle ? 36 : 0)
                     if isSearchNextToTitle {
                         searchButton
+                    }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isSearchNextToTitle {
+                        isSearching.toggle()
+                        focuseField = isSearching
+                        if !isSearching {
+                            searchText = ""
+                        }
                     }
                 },
                 alignment: .center
@@ -82,6 +92,7 @@ struct NavigationBarView: View {
         .frame(height: 36)
     }
     
+    @ViewBuilder
     private var searchButton: some View {
         Button(action: {
             isSearching.toggle()
@@ -92,6 +103,7 @@ struct NavigationBarView: View {
         }) {
             if isSearchNextToTitle {
                 Image(.arrowRightGray)
+                    .padding(.leading, -20)
                     .frame(width: 36, height: 36)
             } else {
                 Image(.search)

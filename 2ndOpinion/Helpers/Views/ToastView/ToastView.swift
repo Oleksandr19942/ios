@@ -13,8 +13,9 @@ enum ToastType {
     case feedback
     case feedbackNegative
     case mute
+    case remove
     
-    var iconName: String {
+    var iconName: String? {
         switch self {
         case .copy:
             return "ic_copy"
@@ -25,13 +26,15 @@ enum ToastType {
         case .feedbackNegative:
             return "ic_dislike"
         case .mute:
-            return "mute_voice"
+            return nil
+        case .remove:
+            return nil
         }
     }
     
     var backgroundColor: Color {
         switch self {
-        case .copy, .saved, .feedback, .feedbackNegative, .mute:
+        case .copy, .saved, .feedback, .feedbackNegative, .mute, .remove:
             return Color.black.opacity(0.72)
         }
     }
@@ -52,19 +55,21 @@ struct ToastView: View {
         VStack {
             if isShowing {
                 HStack {
-                    if toast.type != .mute {
-                        Image(toast.type.iconName)
+                    if let iconName = toast.type.iconName {
+                        Image(iconName)
                             .renderingMode(.template)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 20, height: 20)
                             .foregroundColor(.white)
                     }
-               
+                    
                     Text(toast.message)
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(.white)
+                    
                     Spacer()
+                    
                     Button(action: {
                         withAnimation {
                             isShowing = false
@@ -85,5 +90,5 @@ struct ToastView: View {
 }
 
 #Preview {
-    ToastView(toast: .init(message: "Hello World", type: .copy), isShowing: .constant(true))
+    ToastView(toast: .init(message: "Save message removed", type: .remove), isShowing: .constant(true))
 }

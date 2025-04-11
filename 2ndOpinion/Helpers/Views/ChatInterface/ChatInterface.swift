@@ -185,8 +185,16 @@ struct ChatInterface: View {
                 if isSavedMessages {
                     SavedMessagesContextMenu(
                         message: message,
+                        onCopy: {
+                            toastMessage = "Text copied."
+                            toastType = .copy
+                            isShowingToast = true
+                        },
                         onBookmarkToggle: { updatedMessage in
                             chatViewModel.updateBookmarkSave(for: updatedMessage)
+                            self.toastMessage = "Remove from massage"
+                            self.toastType = .remove
+                            self.isShowingToast = true
                         }
                     )
                 } else {
@@ -252,8 +260,16 @@ struct ChatInterface: View {
                     if isSavedMessages {
                         SavedMessagesContextMenu(
                             message: message,
+                            onCopy: {
+                                toastMessage = "Text copied."
+                                toastType = .copy
+                                isShowingToast = true
+                            },
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                self.toastMessage = "Remove from massage"
+                                self.toastType = .remove
+                                self.isShowingToast = true
                             }
                         )
                     } else {

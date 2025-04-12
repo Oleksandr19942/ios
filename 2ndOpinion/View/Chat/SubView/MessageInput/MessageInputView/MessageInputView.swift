@@ -15,7 +15,7 @@ struct MessageInputView: View {
     
     @Binding var messageText: String
     @Binding var showOptions: Bool
-    @Binding var isDocumentPickerPresented: Bool
+    @Binding var isFilePickerPresented: Bool
     @Binding var showPhotoPicker: Bool
     @Binding var selectedFiles: [URL]
     @Binding var selectedImages: [UIImage]
@@ -24,6 +24,7 @@ struct MessageInputView: View {
     let isSearchActive: Bool
     let isAnimating: Bool
     let sendMessage: () async -> Void
+    let showOptionsFileButton: Bool
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -37,10 +38,12 @@ struct MessageInputView: View {
                 .edgesIgnoringSafeArea(.horizontal)
             
             HStack(alignment: .bottom) {
-                Button {
-                    showOptions.toggle()
-                } label: {
-                    Image(showOptions ? .icAddFiles : .icAddFile)
+                if showOptionsFileButton {
+                    Button {
+                        showOptions.toggle()
+                    } label: {
+                        Image(showOptions ? .icAddFiles : .icAddFile)
+                    }
                 }
                 
                 CustomTextField(
@@ -89,11 +92,11 @@ struct MessageInputView: View {
                     .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || selectedFiles.isEmpty || selectedImages.isEmpty)
                 }
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, showOptionsFileButton ? 8 : 16)
         }
         .padding(.bottom, 16)
         .fileImporter(
-            isPresented: $isDocumentPickerPresented,
+            isPresented: $isFilePickerPresented,
             allowedContentTypes: [.pdf/*, .plainText, .image*/],
             allowsMultipleSelection: true
         ) { result in
@@ -119,7 +122,7 @@ struct MessageInputView: View {
         .overlay(
             FileUploadSelectionView(
                 showOptions: $showOptions,
-                isDocumentPickerPresented: $isDocumentPickerPresented,
+                isDocumentPickerPresented: $isFilePickerPresented,
                 showPhotoPicker: $showPhotoPicker,
                 showCamera: $showCamera
             )

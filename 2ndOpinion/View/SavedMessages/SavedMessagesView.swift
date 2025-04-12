@@ -19,11 +19,6 @@ struct SavedMessagesView: View {
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
-    @State private var showScrollButton = false
-    @State private var isUserScrollingUp: Bool = false
-    @State private var initialOffset: CGFloat = 0
-    @State private var scrollOffset: CGFloat = 0
-    @State private var selectedResultIndex: Int?
     
     @FocusState private var searchFieldIsFocused: Bool
     
@@ -31,228 +26,57 @@ struct SavedMessagesView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 VStack {
-                    HStack {
-                        if !isSearchActive {
-                            BackButtonView(dismiss: { openSavedMessages = false })
-                        }
-                        Spacer()
-                        if isSearchActive {
-                            SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                                .focused($searchFieldIsFocused)
-                        }
-                        Spacer()
-                        if !isSearchActive {
-                            SearchButton(isSearchActive: $isSearchActive, searchFieldIsFocused: $searchFieldIsFocused)
-                        }
-                    }
-                    .overlay(
-                        SavedMessagesHeader(isSearchActive: isSearchActive),
-                        alignment: .center
-                    )
-                }
-                
-                ChatInterface(isSearchActive: isSearchActive)
-                    .onAppear {
-                        if chatViewModel.savedMessagesChat == nil {
-                            Task {
-                                await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
-                            }
-                        }
-                    }
-                    .onChange(of: searchText) { newValue in
-                        if let chatId = chatViewModel.chat?.id {
-                            Task {
-                                await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
-                            }
-                        } else {
-                            print("Chat ID is not available yet.")
-                        }
-                    }
-            }
-        }
-    }
-    
-    @ViewBuilder
-    func ChatInterface(isSearchActive: Bool) -> some View {
-        ZStack(alignment: .bottomTrailing) {
-            VStack {
-                if chatViewModel.isLoading {
-                    Spacer()
-                    CustomProgressView()
-                    Spacer()
-                } else if chatViewModel.bookmarkedMessages.isEmpty {
-                    EmptyStateView()
-                } else {
-                    ScrollViewReader { scrollViewProxy in
-                        ScrollView {
-                            VStack {
-                                ForEach(chatViewModel.bookmarkedMessages, id: \.id) { message in
-                                    HStack {
-                                        if let isUser = message.isUser, isUser {
-                                            Spacer()
-                                            VStack(alignment: .trailing) {
-                                                HighlightedText(
-                                                    message: message.content ?? "",
-                                                    searchText: searchText,
-                                                    isUser: true,
-                                                    isLastMessage: false,
-                                                    files: message.files,
-                                                    applyBackground: false,
-                                                    isAnimating: .constant(false),
-                                                    showOptions: .constant(false)
-                                                )
-                                                .background(Color(hex: "EBF5FF"))
-                                                .cornerRadius(16)
-                                                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                .contextMenu {
-                                                    SavedMessagesContextMenu(
-                                                        message: message,
-                                                        onBookmarkToggle: { updatedMessage in
-                                                            chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                                        }
-                                                    )
-                                                }
-                                                MessageStatusBarView(message: message, showSavedText: false)
-                                            }
-                                            .padding(.leading, 60)
-                                            .padding(.top, 8)
-                                        } else {
-                                            HStack(alignment: .top) {
-                                                VStack(alignment: .leading) {
-                                                    HighlightedText(message: message.content ?? "",
-                                                        searchText: searchText,
-                                                        isUser: true,
-                                                        isLastMessage: false,
-                                                        files: nil,
-                                                        applyBackground: false,
-                                                        isAnimating: .constant(false),
-                                                        showOptions: .constant(false)
-                                                    )
-                                                    .cornerRadius(16)
-                                                    .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                                                    .contextMenu {
-                                                        SavedMessagesContextMenu(
-                                                            message: message,
-                                                            onBookmarkToggle: { updatedMessage in
-                                                                chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                                            }
-                                                        )
-                                                    }
-                                                    
-                                                    
-                                                    MessageStatusBarView(message: message, showSavedText: false)
-                                                }
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                            }
-                                            .padding(.top, 8)
-                                        }
-                                    }
-                                    .id(message.id)
-                                }
-                            }
-                            .padding(.trailing)
-                            .padding(.leading, 8)
-                            .background(
-                                GeometryReader { geometry in
-                                    Color.clear
-                                        .onChange(of: geometry.frame(in: .global).maxY) { maxY in
-                                            let contentHeight = geometry.size.height
-                                            let screenHeight = UIScreen.main.bounds.height
-                                            
-                                            if maxY <= screenHeight {
-                                                showScrollButton = false
-                                            } else {
-                                                showScrollButton = true
-                                            }
-                                        }
-                                }
-                            )
-                            if chatViewModel.addSavedMessageIsLoading {
-                                HStack {
-                                    Spacer()
-                                    CustomProgressView()
-                                        .padding()
-                                }
-                                .padding(.trailing, 8)
-                            }
-                        }
-                        .defaultScrollAnchor(.bottom)
-                        .onTapGesture {
-                            self.hideKeyboard()
-                        }
-                        .onChange(of: isUserScrollingUp) { isScrollingUp in
-                            if isScrollingUp {
-                                showScrollButton = true
-                            } else if scrollOffset >= initialOffset {
-                                showScrollButton = false
-                            }
-                        }
-                        .onChange(of: selectedResultIndex) { index in
-                            guard let index = index, !chatViewModel.messages.isEmpty else { return }
-                            
-                            let result = chatViewModel.messages[index]
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                withAnimation {
-                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
-                                }
-                            }
-                        }
-                        .overlay(
-                            ScrollToBottomButtonView(
-                                scrollAction: {
-                                    scrollViewProxy.scrollTo(chatViewModel.bookmarkedMessages.last?.id, anchor: .bottom)
-                                    showScrollButton = false
-                                },
-                                showScrollButton: showScrollButton,
-                                isSearchActive: isSearchActive
-                            ),
-                            alignment: .bottomTrailing
+                    if isSearchActive {
+                        SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                            .focused($searchFieldIsFocused)
+                    } else {
+                        NavigationBarView(isSearching: $isSearchActive,
+                                          searchText: $searchText,
+                                          showMenu: $openSavedMessages,
+                                          focuseField: .constant(false),
+                                          showVoiceChatHeader: .constant(false),
+                                          title: "Saved Messages",
+                                          showButtonSaveChat: true,
+                                          showCallButton: false,
+                                          isSearchNextToTitle: false
                         )
                     }
                 }
-                VStack(spacing: 0) {
-                    SearchResultsFooter(
-                        searchText: searchText,
-                        searchResults: chatViewModel.searchResults,
-                        selectedResultIndex: $selectedResultIndex
-                    )
-                    .contentShape(Rectangle())
-                    
-                    if !isSearchActive {
-                        HStack {
-                            TextField("Message", text: $messageText, axis: .vertical)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding(.horizontal)
-                                .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                                .frame(minHeight: 40)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color(.grey242), lineWidth: 1)
-                                )
-                                .lineLimit(1...10)
-                                .focused($searchFieldIsFocused, equals: true)
-                                .disabled(isSearchActive)
-                            
-                            if !messageText.isEmpty {
-                                Button {
-                                    saveMessage()
-                                } label: {
-                                    Image("send")
-                                }
-                                .transition(.opacity)
-                                .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty)
-                            }
+                
+                ChatInterface(
+                    chatViewModel: chatViewModel,
+                    searchText: $searchText,
+                    isSearchActive: isSearchActive,
+                    messageText: $messageText,
+                    showOptions: .constant(false),
+                    isFilePickerPresented: .constant(false),
+                    showPhotoPicker: .constant(false),
+                    selectedDocumentURLs: .constant([]),
+                    selectedImages: .constant([]),
+                    isAnimating: .constant(false),
+                    messages: chatViewModel.bookmarkedMessages,
+                    isSavedMessages: true,
+                    sendMessageAction: {
+                        saveMessage()
+                    },
+                    showFileOptions: false
+                )
+                .onAppear {
+                    Task {
+                        if chatViewModel.savedMessagesChat == nil {
+                            await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
                         }
-                        .padding(.bottom, 16)
-                        .padding(.horizontal, 20)
+                        await chatViewModel.fetchSavedMessages()
                     }
                 }
-            }
-            .onAppear {
-                Task {
-                    await chatViewModel.fetchSavedMessages()
+                .onChange(of: searchText) { newValue in
+                    if let chatId = chatViewModel.chat?.id {
+                        Task {
+                            await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
+                        }
+                    } else {
+                        print("Chat ID is not available yet.")
+                    }
                 }
             }
         }

@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct SavedMessagesContextMenu: View {
     var message: ChatMessage
+    var onCopy: () -> Void
     var onBookmarkToggle: (ChatMessage) -> Void
     
     var body: some View {
@@ -19,6 +20,7 @@ struct SavedMessagesContextMenu: View {
                     message.content ?? "",
                     forPasteboardType: UTType.plainText.identifier
                 )
+                onCopy()
             }) {
                 HStack {
                     Image("copy")

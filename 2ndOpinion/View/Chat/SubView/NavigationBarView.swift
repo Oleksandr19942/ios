@@ -4,6 +4,7 @@
 //
 //  Created by MacBook Pro 13 on 26.10.2024.
 //
+
 import SwiftUI
 
 struct NavigationBarView: View {
@@ -11,9 +12,13 @@ struct NavigationBarView: View {
     @Binding var searchText: String
     @Binding var showMenu: Bool
     @Binding var focuseField: Bool
-    @FocusState var focuseFieldKeabord: Bool
-    let title: String
     @Binding var showVoiceChatHeader: Bool
+    @FocusState var focuseFieldKeabord: Bool
+    
+    let title: String
+    let showButtonSaveChat: Bool
+    let showCallButton: Bool
+    let isSearchNextToTitle: Bool
     
     @State private var isPresentingVoiceChat = false
     
@@ -25,37 +30,42 @@ struct NavigationBarView: View {
                     focuseField = false
                     showMenu.toggle()
                 }) {
-                    Image("menu")
-                        .padding(.leading)
-                        .frame(width: 36, height: 36)
+                    if showButtonSaveChat {
+                        backButton
+                    } else {
+                        Image("menu")
+                            .padding(.leading)
+                            .frame(width: 36, height: 36)
+                    }
                 }
                 Spacer()
                 
-                Button(action: {
-                    isSearching.toggle()
-                    if isSearching {
-                        focuseField = true
-                    } else {
-                        searchText = ""
-                    }
-                }) {
-                    Image("search")
-                        .padding(.trailing)
-                        .frame(width: 36, height: 36)
+                if !isSearchNextToTitle {
+                    searchButton
                 }
                 
-                Button(action: {
-                    isPresentingVoiceChat = true
-                }) {
-                    Image("call")
-                        .padding(.trailing)
-                        .frame(width: 36, height: 36)
+                if showCallButton {
+                    callButton
                 }
             }
             .overlay(
                 HStack {
                     Text(title)
                         .customFont(style: TypographyStyle.buttonL)
+                        .padding(.leading, isSearchNextToTitle ? 36 : 0)
+                    if isSearchNextToTitle {
+                        searchButton
+                    }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isSearchNextToTitle {
+                        isSearching.toggle()
+                        focuseField = isSearching
+                        if !isSearching {
+                            searchText = ""
+                        }
+                    }
                 },
                 alignment: .center
             )
@@ -68,6 +78,48 @@ struct NavigationBarView: View {
         .frame(height: 60)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
             VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
+        }
+    }
+    
+    private var backButton: some View {
+        HStack {
+            Image(systemName: "chevron.left")
+                .foregroundColor(Color(hex: "#2B99D2"))
+            Text("Back")
+                .foregroundColor(Color(hex: "#2B99D2"))
+        }
+        .padding(.leading)
+        .frame(height: 36)
+    }
+    
+    @ViewBuilder
+    private var searchButton: some View {
+        Button(action: {
+            isSearching.toggle()
+            focuseField = isSearching
+            if !isSearching {
+                searchText = ""
+            }
+        }) {
+            if isSearchNextToTitle {
+                Image(.arrowRightGray)
+                    .padding(.leading, -20)
+                    .frame(width: 36, height: 36)
+            } else {
+                Image(.search)
+                    .padding(.trailing)
+                    .frame(width: 36, height: 36)
+            }
+        }
+    }
+    
+    private var callButton: some View {
+        Button(action: {
+            isPresentingVoiceChat = true
+        }) {
+            Image("call")
+                .padding(.trailing)
+                .frame(width: 36, height: 36)
         }
     }
 }

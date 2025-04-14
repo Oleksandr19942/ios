@@ -20,10 +20,7 @@ struct ChatInterface: View {
     @Binding var selectedImages: [UIImage]
     @FocusState private var focuseField1: Bool
     @Binding var isAnimating: Bool
-    
-    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
-    @EnvironmentObject var userViewModel: UserViewModel
-    
+
     var messages: [ChatMessage]
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void

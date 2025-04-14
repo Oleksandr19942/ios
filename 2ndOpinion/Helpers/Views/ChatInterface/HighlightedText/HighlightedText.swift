@@ -16,6 +16,7 @@ struct HighlightedText: View {
     let files: [customFilesType?]?
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
+    let isSavedMessages: Bool
     
     @State private var animatedText: String = ""
     @State private var hasCalledCompletion = false
@@ -36,7 +37,7 @@ struct HighlightedText: View {
         VStack(alignment: .trailing) {
             if !cleanedMessage.isEmpty {
                 Group {
-                    if isLastMessage && !isUser {
+                    if isLastMessage && !isUser && !isSavedMessages {
                         Text(animatedText)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     } else {
@@ -74,9 +75,8 @@ struct HighlightedText: View {
             }
         }
         .onAppear {
-            if !cleanedMessage.isEmpty, isLastMessage && !isUser {
+            if !cleanedMessage.isEmpty, isLastMessage && !isUser && !isSavedMessages {
                 if lastAnimatedMessageID != message {
-                    isAnimating = true
                     lastAnimatedMessageID = message
                     animateText(cleanedMessage) {
                         guard !hasCalledCompletion else { return }
@@ -87,6 +87,8 @@ struct HighlightedText: View {
                 } else {
                     animatedText = cleanedMessage
                 }
+            } else {
+                animatedText = cleanedMessage
             }
         }
     }

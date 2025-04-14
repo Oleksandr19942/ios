@@ -187,16 +187,28 @@ struct MessageInputView: View {
                         return
                     }
                     DispatchQueue.main.async {
-                        selectedImages.append(image)
-                        let tempDirectory = FileManager.default.temporaryDirectory
-                        let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
-                        do {
-                            try photoData.write(to: tempFileURL)
-                            imageTempFileURLs.append(tempFileURL)
-                        } catch {
-                            print("Error saving photo data to temporary file: \(error.localizedDescription)")
+                        let alreadyExists = imageTempFileURLs.contains { existingURL in
+                            if let existingData = try? Data(contentsOf: existingURL) {
+                                return existingData == photoData
+                            }
+                            return false
+                        }
+                        
+                        if !alreadyExists {
+                            selectedImages.append(image)
+                            let tempDirectory = FileManager.default.temporaryDirectory
+                            let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+                            do {
+                                try photoData.write(to: tempFileURL)
+                                imageTempFileURLs.append(tempFileURL)
+                            } catch {
+                                print("Error saving photo data to temporary file: \(error.localizedDescription)")
+                            }
+                        } else {
+                            print("🔁 Фото вже додано — пропускаємо дублікат")
                         }
                     }
+                    
                 case .failure(let error):
                     print("Error loading photo: \(error)")
                 }

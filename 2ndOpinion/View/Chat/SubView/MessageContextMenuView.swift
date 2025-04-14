@@ -14,7 +14,7 @@ struct MessageContextMenuView: View {
     var onBookmarkToggle: (ChatMessage) -> Void
     var onLikeToggle: (ChatMessage) -> Void
     var onDislikeToggle: (ChatMessage) -> Void
-    var onSource: () -> Void
+    var onSource: (() -> Void)?
     var showLikeDislikeButtons: Bool
     
     var body: some View {
@@ -74,15 +74,17 @@ struct MessageContextMenuView: View {
                     }
                 }
                 
-                Button(action: {
-                    onSource()
-                }) {
-                    HStack {
-                        Image("ic_copy")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                        Text("Source")
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                if let onSource = onSource {
+                    Button(action: {
+                        onSource()
+                    }) {
+                        HStack {
+                            Image("ic_copy")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                            Text("Source")
+                                .customFont(style: TypographyStyle.bodyLRegular)
+                        }
                     }
                 }
             }

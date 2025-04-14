@@ -9,23 +9,51 @@ import SwiftUI
 
 struct SearchPopupView: View {
     let results: [SearchResult]
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(results) { result in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(result.title)
-                        .font(.headline)
-                    Text(result.snippet)
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                    Link("Open", destination: URL(string: result.link)!)
-                        .font(.caption)
-                        .foregroundColor(.blue)
+        NavigationView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(results) { result in
+                    NavigationLink(destination: WebViewScreen(url: URL(string: result.link)!)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(result.title)
+                                .font(.headline)
+                                .foregroundColor(.primary)
+                            Text(result.snippet)
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    Divider()
                 }
-                Divider()
+            }
+            .padding()
+            .frame(maxHeight: .infinity, alignment: .topLeading)
+            .navigationBarTitle("Sources", displayMode: .inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
+                        dismiss()
+                    }) {
+                        Text("Done")
+                            .foregroundColor(Color(hex: "#2B99D2"))
+                    }
+                }
             }
         }
-        .padding()
+    }
+}
+
+struct WebViewScreen: View {
+    let url: URL
+    @Environment(\.dismiss) var dismiss
+    
+    var body: some View {
+        VStack {
+            WebView(url: url)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }

@@ -181,7 +181,7 @@ struct ChatInterface: View {
                 isLastMessage: false,
                 files: message.files,
                 applyBackground: isSavedMessages ? false : true,
-                isAnimating: $isAnimating,
+                isSavedMessages: isSavedMessages, isAnimating: $isAnimating,
                 showOptions: $showOptions
             )
             .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
@@ -230,9 +230,7 @@ struct ChatInterface: View {
                             self.toastType = .feedbackNegative
                             self.isShowingToast = true
                         },
-                        onSource:  {
-                            
-                        },
+                        onSource: nil,
                         showLikeDislikeButtons: true
                     )
                 }
@@ -260,7 +258,7 @@ struct ChatInterface: View {
                         }
                     },
                     applyBackground: false,
-                    isAnimating: $isAnimating,
+                    isSavedMessages: isSavedMessages, isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
                 .cornerRadius(16)

@@ -9,6 +9,9 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
+    @StateObject private var sourceVviewModel = SearchViewModel()
+    @State private var showPopup = false
+    
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -145,7 +148,11 @@ struct ChatInterface: View {
                     }
                 }
         }
+        .sheet(isPresented: $showPopup) {
+            SearchPopupView(results: sourceVviewModel.results)
+        }
     }
+    
     
     // MARK: - Message View
     @ViewBuilder
@@ -223,6 +230,9 @@ struct ChatInterface: View {
                             self.toastType = .feedbackNegative
                             self.isShowingToast = true
                         },
+                        onSource:  {
+                            
+                        },
                         showLikeDislikeButtons: true
                     )
                 }
@@ -297,6 +307,12 @@ struct ChatInterface: View {
                                 self.toastMessage = "Thank you for your feedback!"
                                 self.toastType = .feedbackNegative
                                 self.isShowingToast = true
+                            },
+                            onSource: {
+                                Task {
+                                    await sourceVviewModel.search(query: message.content ?? "")
+                                    showPopup = true
+                                }
                             },
                             showLikeDislikeButtons: true
                         )

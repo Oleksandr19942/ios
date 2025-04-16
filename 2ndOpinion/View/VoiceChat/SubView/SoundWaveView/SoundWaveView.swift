@@ -31,8 +31,8 @@ struct SoundWaveView: View {
                         .blur(radius: CGFloat(i) * 1 + 1)
                         .animation(
                             voiceChatViewModel.isLoading
-                            ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true)
-                            : .easeInOut(duration: 0.2),
+                            ? .interpolatingSpring(stiffness: 50, damping: 8).repeatForever(autoreverses: true)
+                            : .interpolatingSpring(stiffness: 70, damping: 10),
                             value: voiceChatViewModel.isLoading
                         )
                 }

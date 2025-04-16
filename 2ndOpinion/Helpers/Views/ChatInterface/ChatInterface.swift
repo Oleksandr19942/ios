@@ -9,6 +9,9 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
+    @StateObject private var sourceVviewModel = SearchViewModel()
+    @State private var showPopup = false
+    
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -142,7 +145,11 @@ struct ChatInterface: View {
                     }
                 }
         }
+        .sheet(isPresented: $showPopup) {
+            SearchPopupView(results: sourceVviewModel.results)
+        }
     }
+    
     
     // MARK: - Message View
     @ViewBuilder
@@ -171,7 +178,7 @@ struct ChatInterface: View {
                 isLastMessage: false,
                 files: message.files,
                 applyBackground: isSavedMessages ? false : true,
-                isAnimating: $isAnimating,
+                isSavedMessages: isSavedMessages, isAnimating: $isAnimating,
                 showOptions: $showOptions
             )
             .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
@@ -220,6 +227,7 @@ struct ChatInterface: View {
                             self.toastType = .feedbackNegative
                             self.isShowingToast = true
                         },
+                        onSource: nil,
                         showLikeDislikeButtons: true
                     )
                 }
@@ -247,7 +255,7 @@ struct ChatInterface: View {
                         }
                     },
                     applyBackground: false,
-                    isAnimating: $isAnimating,
+                    isSavedMessages: isSavedMessages, isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
                 .cornerRadius(16)
@@ -294,6 +302,12 @@ struct ChatInterface: View {
                                 self.toastMessage = "Thank you for your feedback!"
                                 self.toastType = .feedbackNegative
                                 self.isShowingToast = true
+                            },
+                            onSource: {
+                                Task {
+                                    await sourceVviewModel.search(query: message.content ?? "")
+                                    showPopup = true
+                                }
                             },
                             showLikeDislikeButtons: true
                         )

@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 extension Font {
     // Headlines
     static let h1Semi = Font.system(size: 32, weight: .semibold, design: .default)

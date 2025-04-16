@@ -20,30 +20,31 @@ struct CustomTextField: View {
     @State private var orderedItems: [MediaItem] = []
     
     private enum MediaItem: Hashable {
-            case image(UIImage, URL) 
-            case file(URL)
-            
-            func hash(into hasher: inout Hasher) {
-                switch self {
-                case .image(let image, let url):
-                    hasher.combine(image)
-                    hasher.combine(url)
-                case .file(let url):
-                    hasher.combine(url)
-                }
-            }
-            
-            static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
-                switch (lhs, rhs) {
-                case (.image(let lhsImage, let lhsURL), .image(let rhsImage, let rhsURL)):
-                    return lhsImage == rhsImage && lhsURL == rhsURL
-                case (.file(let lhsURL), .file(let rhsURL)):
-                    return lhsURL == rhsURL
-                default:
-                    return false
-                }
+        case image(UIImage, URL)
+        case file(URL)
+        
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case .image(let image, let url):
+                hasher.combine(image)
+                hasher.combine(url)
+            case .file(let url):
+                hasher.combine(url)
             }
         }
+        
+        static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
+            switch (lhs, rhs) {
+            case (.image(let lhsImage, let lhsURL), .image(let rhsImage, let rhsURL)):
+                return lhsImage == rhsImage && lhsURL == rhsURL
+            case (.file(let lhsURL), .file(let rhsURL)):
+                return lhsURL == rhsURL
+            default:
+                return false
+            }
+        }
+    }
+    
     var body: some View {
         VStack {
             if !orderedItems.isEmpty {

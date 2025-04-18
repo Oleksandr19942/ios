@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 struct Constants {
     static let site = "https://www.2ndopinions.ai"
     static let terms = "\(site)/terms"

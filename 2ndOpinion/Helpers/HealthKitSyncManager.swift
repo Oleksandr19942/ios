@@ -10,7 +10,6 @@ import SwiftUI
 class HealthKitSyncManager {
     static let shared = HealthKitSyncManager()
     @EnvironmentObject var userViewModel: UserViewModel
-    
     private init() {}
     
     func updateAllFromHealthKit(

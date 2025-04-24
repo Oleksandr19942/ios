@@ -69,7 +69,7 @@ class MediaLoaderViewModel: ObservableObject {
                         self.fileSize = data.count
                         self.isLoading = false
                     }
-                    print("PDF file downloaded with size: \(data.count) bytes.")
+//                    print("PDF file downloaded with size: \(data.count) bytes.")
                 }
             } catch {
                 print("Failed to load file: \(error)")

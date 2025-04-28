@@ -176,7 +176,7 @@ extension ChatViewModel {
                 }
                 
                 if let nextToken = self.nextToken {
-                    print("Next token for pagination: \(nextToken)")
+//                    print("Next token for pagination: \(nextToken)")
                 } else {
                     print("No more pages to fetch.")
                 }

@@ -36,7 +36,10 @@ struct ChatInterface: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
-    
+    @State private var isRefreshing = false
+    @State private var isDraggingDown = false
+    @State private var isLastMessageVisible = false
+
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
@@ -51,6 +54,17 @@ struct ChatInterface: View {
                         VStack {
                             ForEach(messages, id: \.id) { message in
                                 messageView(for: message, scrollProxy: scrollViewProxy)
+                                    .background(
+                                        GeometryReader { geometry in
+                                            Color.clear
+                                                .onChange(of: geometry.frame(in: .global).minY) { minY in
+                                                    if message.id == messages.last?.id && !isSavedMessages {
+                                                        let screenHeight = UIScreen.main.bounds.height
+                                                        isLastMessageVisible = minY < screenHeight && minY > -100
+                                                    }
+                                                }
+                                        }
+                                    )
                             }
                         }
                         .background(
@@ -62,6 +76,11 @@ struct ChatInterface: View {
                                     }
                             }
                         )
+                        if !isSavedMessages && isRefreshing {
+                            CustomProgressView()
+                                .padding()
+                                .id("refreshIndicator")
+                        }
                         if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
                             HStack {
                                 CustomProgressView()
@@ -87,6 +106,25 @@ struct ChatInterface: View {
                             handleScroll(newOffset: newValue)
                         }
                     }
+                    .onChange(of: isDraggingDown) { newValue in
+                        if newValue && isLastMessageVisible && !isRefreshing && !isSavedMessages {
+                            isRefreshing = true
+                            Task {
+                                if let chatId = chatViewModel.chat?.id {
+                                    let previousMessageCount = messages.count
+                                    await chatViewModel.fetchMessagesForChat(chatId: chatId)
+                                    print("Fetch completed, messages count: \(messages.count)")
+                                    if messages.count == previousMessageCount {
+                                        print("No new messages added, disabling further pull-to-refresh")
+                                    }
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                    print("Scheduling isRefreshing reset")
+                                    isRefreshing = false
+                                }
+                            }
+                        }
+                    }
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index, !messages.isEmpty else { return }
                         let result = messages[index]
@@ -96,6 +134,17 @@ struct ChatInterface: View {
                             }
                         }
                     }
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                if value.translation.height < -10 && !isSavedMessages {
+                                    isDraggingDown = true
+                                }
+                            }
+                            .onEnded { _ in
+                                isDraggingDown = false
+                            }
+                    )
                     .overlay(
                         ScrollToBottomButtonView(
                             scrollAction: {
@@ -149,7 +198,6 @@ struct ChatInterface: View {
             SearchPopupView(results: sourceVviewModel.results)
         }
     }
-    
     
     // MARK: - Message View
     @ViewBuilder

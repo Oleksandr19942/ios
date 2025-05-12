@@ -105,7 +105,7 @@ struct ChatInterface: View {
                             showScrollButton: showScrollButton,
                             isSearchActive: isSearchActive
                         ),
-                        alignment: .bottomTrailing
+                        alignment: .bottom
                     )
                 }
                 VStack(spacing: 0) {

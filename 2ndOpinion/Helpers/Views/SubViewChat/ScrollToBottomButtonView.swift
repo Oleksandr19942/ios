@@ -20,11 +20,12 @@ struct ScrollToBottomButtonView: View {
                         scrollAction()
                     }
                 }) {
-                    Image(.scrollBotton)
-                        .frame(width: 44, height: 44)
+                    Image(.scroollBottomChat)
+                        .resizable()
+                        .frame(width: 36, height: 36)
                 }
-                .padding(.bottom, 40)
-                .padding(.trailing, 20)
+                .padding(.bottom, 20)
+                .frame(maxWidth: .infinity)
                 .opacity(showScrollButton ? 1 : 0)
             }
         }

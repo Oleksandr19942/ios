@@ -158,16 +158,25 @@ struct ChatView: View {
                 }
             }
             
-            DraggableOverlay(isOpen: $openMedicalRecordsView) {
-                MedicalRecordsView(openMedecalRecordsView: $openMedicalRecordsView)
+            DraggableOverlay(isOpen: $openMedicalRecordsView, openSideBar: { showMenu = true }) {
+                MedicalRecordsView(
+                    openMedecalRecordsView: $openMedicalRecordsView,
+                    openSideBar: { showMenu = true } 
+                )
             }
             
-            DraggableOverlay(isOpen: $openSavedMessages) {
-                SavedMessagesView(openSavedMessages: $openSavedMessages)
+            DraggableOverlay(isOpen: $openSavedMessages, openSideBar: { showMenu = true }) {
+                SavedMessagesView(
+                    openSavedMessages: $openSavedMessages,
+                    openSideBar: { showMenu = true }
+                )
             }
             
-            DraggableOverlay(isOpen: $openSourcesView) {
-                SourcesView(openSourcesView: $openSourcesView)
+            DraggableOverlay(isOpen: $openSourcesView, openSideBar: { showMenu = true }) {
+                SourcesView(
+                    openSourcesView: $openSourcesView,
+                    openSideBar: { showMenu = true } 
+                )
             }
         }
         .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)

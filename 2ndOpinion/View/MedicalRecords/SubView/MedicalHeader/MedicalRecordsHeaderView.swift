@@ -10,10 +10,14 @@ import SwiftUI
 struct MedicalRecordsHeaderView: View {
     @Binding var openMedecalRecordsView: Bool
     var action: (() -> Void)? = nil
+    var openSideBar: (() -> Void)?
     
     var body: some View {
         HStack {
-            BackButtonView(dismiss: { openMedecalRecordsView = false })
+            BackButtonView(
+                dismiss: { openMedecalRecordsView = false },
+                openSideBar: openSideBar 
+            )
             Spacer()
             Button(action: {
                 action?()

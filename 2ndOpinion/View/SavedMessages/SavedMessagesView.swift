@@ -14,6 +14,7 @@ struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var openSavedMessages: Bool
+    var openSideBar: (() -> Void)?
     
     @State private var messageText: String = ""
     @State private var searchText = ""
@@ -38,7 +39,10 @@ struct SavedMessagesView: View {
                                           title: "My Notes",
                                           showButtonSaveChat: true,
                                           showCallButton: false,
-                                          isSearchNextToTitle: false
+                                          isSearchNextToTitle: false,
+                                          openSideBar: {
+                                                  openSideBar?()
+                                          }
                         )
                     }
                 }

@@ -11,6 +11,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var openMedecalRecordsView: Bool
+    var openSideBar: (() -> Void)?
     let file: FileDataModel?
     
     @State private var searchText = ""
@@ -22,9 +23,10 @@ struct MedicalRecordsView: View {
     @State private var menuPositions: [String: CGPoint] = [:]
     @State private var hasFilesInitially: Bool = false
     
-    init(openMedecalRecordsView: Binding<Bool>, file: FileDataModel? = nil) {
+    init(openMedecalRecordsView: Binding<Bool>, file: FileDataModel? = nil, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self.file = file
+        self.openSideBar = openSideBar
     }
     
     var body: some View {
@@ -32,7 +34,7 @@ struct MedicalRecordsView: View {
             VStack {
                 MedicalRecordsHeaderView(openMedecalRecordsView: $openMedecalRecordsView, action: {
                     
-                })
+                }, openSideBar: openSideBar)
                 
                 if hasFilesInitially {
                     SearchBarView(

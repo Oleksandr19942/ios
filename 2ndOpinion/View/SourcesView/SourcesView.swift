@@ -9,13 +9,17 @@ import SwiftUI
 
 struct SourcesView: View {
     @Binding var openSourcesView: Bool
+    var openSideBar: (() -> Void)?
     @StateObject private var viewModel = WebsiteViewModel()
     
     var body: some View {
         NavigationView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    BackButtonView(dismiss: { openSourcesView = false })
+                    BackButtonView(
+                        dismiss: { openSourcesView = false },
+                        openSideBar: openSideBar 
+                    )
                     Spacer()
                 }
                 .padding(.top, 8)

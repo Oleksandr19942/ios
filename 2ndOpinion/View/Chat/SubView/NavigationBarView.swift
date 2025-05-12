@@ -28,6 +28,7 @@ struct NavigationBarView: View {
                 Button(action: {
                     focuseFieldKeabord = false
                     focuseField = false
+                    hideKeyboard()
                     showMenu.toggle()
                 }) {
                     if showButtonSaveChat {

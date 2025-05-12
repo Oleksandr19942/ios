@@ -45,6 +45,7 @@ struct ChatView: View {
                 sideMenuWidth: 320,
                 cornerRadius: 0,
                 onSwipeLeft: {
+                    hideKeyboard()
                     focuseField1 = false
                 },
                 showMenu: $showMenu

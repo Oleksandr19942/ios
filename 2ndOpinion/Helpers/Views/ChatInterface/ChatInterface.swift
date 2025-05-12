@@ -211,7 +211,7 @@ struct ChatInterface: View {
                         },
                         onBookmarkToggle: { updatedMessage in
                             chatViewModel.updateBookmark(for: updatedMessage)
-                            self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
+                            self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
                             self.toastType = .saved
                             self.isShowingToast = true
                         },
@@ -287,7 +287,7 @@ struct ChatInterface: View {
                             },
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmark(for: updatedMessage)
-                                self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message unsaved." : "Message saved."
+                                self.toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
                                 self.toastType = .saved
                                 self.isShowingToast = true
                             },

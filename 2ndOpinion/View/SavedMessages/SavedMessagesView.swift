@@ -30,6 +30,11 @@ struct SavedMessagesView: View {
                     if isSearchActive {
                         SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                             .focused($searchFieldIsFocused)
+                            .onAppear {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    searchFieldIsFocused = true
+                                }
+                            }
                     } else {
                         NavigationBarView(isSearching: $isSearchActive,
                                           searchText: $searchText,

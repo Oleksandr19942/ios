@@ -59,6 +59,11 @@ struct ChatView: View {
                             if isSearchActive {
                                 SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                     .focused($searchFieldIsFocused)
+                                    .onAppear {
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                            searchFieldIsFocused = true
+                                        }
+                                    }
                                 Spacer()
                             } else {
                                 NavigationBarView(isSearching: $isSearchActive,

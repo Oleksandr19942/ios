@@ -19,13 +19,13 @@ struct MedicalRecordsHeaderView: View {
                 openSideBar: openSideBar 
             )
             Spacer()
-            Button(action: {
-                action?()
-            }) {
-                Text("Add")
-                    .foregroundColor(Color(hex: "#2B99D2"))
-                    .padding(.trailing)
-            }
+//            Button(action: {
+//                action?()
+//            }) {
+//                Text("Add")
+//                    .foregroundColor(Color(hex: "#2B99D2"))
+//                    .padding(.trailing)
+//            }
         }
         .overlay(
             Text("Medical Records")

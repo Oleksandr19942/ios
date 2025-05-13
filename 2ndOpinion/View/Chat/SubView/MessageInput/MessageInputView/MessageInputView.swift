@@ -157,9 +157,10 @@ struct MessageInputView: View {
                 do {
                     let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
                     if let fileSize = fileAttributes[.size] as? NSNumber {
-                        let fileSizeInMB = fileSize.intValue / 1024 / 1024
+                        let fileSizeInBytes = fileSize.intValue
+                        let fileSizeInMB = fileSizeInBytes / 1024 / 1024
                         url.stopAccessingSecurityScopedResource()
-                        return fileSizeInMB <= 20 ? url : nil
+                        return fileSizeInBytes >= 4096 && fileSizeInMB <= 20 ? url : nil
                     }
                 } catch {
                     print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")

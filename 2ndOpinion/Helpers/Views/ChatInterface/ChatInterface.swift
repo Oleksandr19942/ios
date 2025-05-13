@@ -128,7 +128,13 @@ struct ChatInterface: View {
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessageAction() },
-                            showOptionsFileButton: showFileOptions
+                            showOptionsFileButton: showFileOptions,    showToast: { message, type in
+                                toastMessage = message
+                                toastType = type
+                                withAnimation {
+                                    isShowingToast = true
+                                }
+                            }
                         )
                     }
                 }

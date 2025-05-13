@@ -25,6 +25,7 @@ struct MessageInputView: View {
     let isAnimating: Bool
     let sendMessage: () async -> Void
     let showOptionsFileButton: Bool
+    let showToast: (String, ToastType) -> Void
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -141,7 +142,7 @@ struct MessageInputView: View {
     
     private func uploadCameraImage(_ image: UIImage) {
         if totalFiles >= maxFiles {
-            print("Максимальна кількість файлів досягнута")
+            showToast("Maximum number of files — \(maxFiles)", .maxFiles)
             return
         }
         
@@ -163,7 +164,7 @@ struct MessageInputView: View {
         case .success(let urls):
             let remainingSlots = maxFiles - totalFiles
             if remainingSlots <= 0 {
-                print("Максимальна кількість файлів досягнута")
+                showToast("Maximum number of files — \(maxFiles)", .maxFiles)
                 return
             }
             
@@ -200,7 +201,7 @@ struct MessageInputView: View {
     private func handleImageSelection(newItems: [PhotosPickerItem]) {
         let remainingSlots = maxFiles - totalFiles
         if remainingSlots <= 0 {
-            print("Максимальна кількість файлів досягнута")
+            showToast("Maximum number of files — \(maxFiles)", .maxFiles)
             return
         }
         

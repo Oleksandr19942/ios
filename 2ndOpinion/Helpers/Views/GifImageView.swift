@@ -8,13 +8,14 @@
 import SwiftUI
 import WebKit
 
-
 struct GifImageView: UIViewRepresentable {
     private let name: String
+    
     init(_ name: String) {
         self.name = name
     }
-func makeUIView(context: Context) -> WKWebView {
+    
+    func makeUIView(context: Context) -> WKWebView {
         let webview = WKWebView()
         let url = Bundle.main.url(forResource: name, withExtension: "gif")!
         let data = try! Data(contentsOf: url)
@@ -23,6 +24,7 @@ func makeUIView(context: Context) -> WKWebView {
         webview.isUserInteractionEnabled = false
         return webview
     }
+    
     func updateUIView(_ uiView: WKWebView, context: Context) {
         uiView.reload()
     }

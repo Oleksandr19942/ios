@@ -30,6 +30,11 @@ struct MessageInputView: View {
     @State private var showCamera = false
     @State private var imageTempFileURLs: [URL] = []
     
+    private let maxFiles = 5
+    private var totalFiles: Int {
+        selectedFiles.count + selectedImages.count
+    }
+    
     var body: some View {
         VStack(spacing: 8) {
             Rectangle()
@@ -56,7 +61,7 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive
                 )
                 
-                if !messageText.isEmpty || !selectedFiles.isEmpty || !selectedImages.isEmpty {
+                if !messageText.isEmpty || totalFiles > 0 {
                     Button {
                         Task {
                             guard let user = userViewModel.user, let chat = chatViewModel.chat else { return }
@@ -89,7 +94,7 @@ struct MessageInputView: View {
                     }
                     .disabled(isAnimating || fileUploadViewModel.isUploading)
                     .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || selectedFiles.isEmpty || selectedImages.isEmpty)
+                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || totalFiles == 0)
                 }
             }
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)
@@ -105,8 +110,12 @@ struct MessageInputView: View {
         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedItems, matching: .images, photoLibrary: .shared())
         .fullScreenCover(isPresented: $showCamera) {
             ImagePicker(sourceType: .camera) { image in
-                selectedImages.append(image)
-                uploadCameraImage(image)
+                if totalFiles < maxFiles {
+                    selectedImages.append(image)
+                    uploadCameraImage(image)
+                } else {
+                    print("Максимальна кількість файлів досягнута")
+                }
             }
             .ignoresSafeArea(.all)
             .statusBar(hidden: true)
@@ -131,6 +140,11 @@ struct MessageInputView: View {
     }
     
     private func uploadCameraImage(_ image: UIImage) {
+        if totalFiles >= maxFiles {
+            print("Максимальна кількість файлів досягнута")
+            return
+        }
+        
         let tempDirectory = FileManager.default.temporaryDirectory
         let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
         
@@ -147,8 +161,13 @@ struct MessageInputView: View {
     private func handleFileImport(result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
-            let documentURLs = urls
-            let validFiles = documentURLs.prefix(5).compactMap { url -> URL? in
+            let remainingSlots = maxFiles - totalFiles
+            if remainingSlots <= 0 {
+                print("Максимальна кількість файлів досягнута")
+                return
+            }
+            
+            let documentURLs = urls.prefix(remainingSlots).compactMap { url -> URL? in
                 guard url.startAccessingSecurityScopedResource() else {
                     print("Failed to start accessing security-scoped resource for \(url.lastPathComponent)")
                     return nil
@@ -170,7 +189,7 @@ struct MessageInputView: View {
                 return nil
             }
             
-            let newFiles = validFiles.filter { !selectedFiles.contains($0) }
+            let newFiles = documentURLs.filter { !selectedFiles.contains($0) }
             selectedFiles.append(contentsOf: newFiles)
             
         case .failure(let error):
@@ -179,7 +198,15 @@ struct MessageInputView: View {
     }
     
     private func handleImageSelection(newItems: [PhotosPickerItem]) {
-        for item in newItems {
+        let remainingSlots = maxFiles - totalFiles
+        if remainingSlots <= 0 {
+            print("Максимальна кількість файлів досягнута")
+            return
+        }
+        
+        let itemsToAdd = newItems.prefix(remainingSlots)
+        
+        for item in itemsToAdd {
             item.loadTransferable(type: Data.self) { result in
                 switch result {
                 case .success(let data):
@@ -195,7 +222,7 @@ struct MessageInputView: View {
                             return false
                         }
                         
-                        if !alreadyExists {
+                        if !alreadyExists && totalFiles < maxFiles {
                             selectedImages.append(image)
                             let tempDirectory = FileManager.default.temporaryDirectory
                             let tempFileURL = tempDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
@@ -206,7 +233,7 @@ struct MessageInputView: View {
                                 print("Error saving photo data to temporary file: \(error.localizedDescription)")
                             }
                         } else {
-                            print("🔁 Фото вже додано — пропускаємо дублікат")
+                            print("Фото вже додано або ліміт досягнуто")
                         }
                     }
                     

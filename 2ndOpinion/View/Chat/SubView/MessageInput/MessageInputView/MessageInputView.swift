@@ -167,6 +167,9 @@ struct MessageInputView: View {
                 showToast("Maximum number of files — \(maxFiles)", .maxFiles)
                 return
             }
+            if urls.count > remainingSlots {
+                showToast("Only \(remainingSlots) of \(urls.count) files were added", .maxFiles)
+            }
             
             let documentURLs = urls.prefix(remainingSlots).compactMap { url -> URL? in
                 guard url.startAccessingSecurityScopedResource() else {
@@ -203,6 +206,10 @@ struct MessageInputView: View {
         if remainingSlots <= 0 {
             showToast("Maximum number of files — \(maxFiles)", .maxFiles)
             return
+        }
+        
+        if newItems.count > remainingSlots {
+            showToast("Only \(remainingSlots) of \(newItems.count) images were added", .maxFiles)
         }
         
         let itemsToAdd = newItems.prefix(remainingSlots)

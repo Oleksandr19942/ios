@@ -22,11 +22,11 @@ struct SwitchProfileActionSheetContentView: View {
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
     
-    
     var body: some View {
         VStack {
             Text("Accounts Center")
                 .customFont(style: TypographyStyle.bodyLMedium)
+                .padding(.bottom, 8)
             
             ScrollView {
                 ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
@@ -46,10 +46,8 @@ struct SwitchProfileActionSheetContentView: View {
                             CustomProgressView()
                         } else {
                             UserProfileItemView(user: user, userViewModel: userViewModel)
-                                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
                         }
                     }
-                    .buttonStyle(.plain)
                     if index < userViewModel.associatedAccounts.count - 1 {
                         Divider()
                         

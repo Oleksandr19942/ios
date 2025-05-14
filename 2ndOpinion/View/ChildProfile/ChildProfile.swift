@@ -44,11 +44,12 @@ struct ChildProfile: View {
             }
             if !isKeyboardVisible {
             Image(.childProfile)
-                .frame(width: 300, height: 200)
-                .padding(.top, 24)
+                .frame(width: 300, height: 150)
+                .padding(.top, 8)
             
             Text(Constants.childAgeLimit)
-                .font(.system(size: 16, weight: .regular))
+                .customFont(style: TypographyStyle.bodyMRegular)
+                .foregroundColor(.grey153)
                 .lineLimit(3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -59,8 +60,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if firstName.isEmpty {
                                 Text("Child’s First Name")
-                                    .foregroundColor(.black)
-                                    .fontWeight(.light)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $firstName)
                                 .foregroundColor(.black)
@@ -70,8 +70,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if lastName.isEmpty {
                                 Text("Child’s Last Name")
-                                    .foregroundColor(.black)
-                                    .fontWeight(.light)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $lastName)
                                 .foregroundColor(.black)
@@ -88,8 +87,10 @@ struct ChildProfile: View {
                     }
                     HStack {
                         Text("Gender")
+                            .customFont(style: TypographyStyle.bodyLRegular)
                         Spacer()
                         Text(gender.isEmpty ? "" : gender)
+                            .customFont(style: TypographyStyle.bodyLRegular)
                             .foregroundColor(.gray)
                     }
                     .contentShape(Rectangle())
@@ -135,7 +136,7 @@ struct ChildProfile: View {
                     }
                 }
             }) {
-                Text("Continue")
+                Text("Save")
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)

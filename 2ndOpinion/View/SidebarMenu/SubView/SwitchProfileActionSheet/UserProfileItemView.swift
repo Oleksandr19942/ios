@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct UserProfileItemView: View {
-    let user: UserDataModel
+    let user: User
     @ObservedObject var userViewModel: UserViewModel
     
     var body: some View {

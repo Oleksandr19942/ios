@@ -26,3 +26,7 @@ struct SourcesSideBarView: View {
         .buttonStyle(PlainButtonStyle())
     }
 }
+
+#Preview {
+    SourcesSideBarView(closeMenu: { _ in })
+}

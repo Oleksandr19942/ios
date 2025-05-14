@@ -26,3 +26,7 @@ struct MedicalRecordsItemView: View {
         .buttonStyle(PlainButtonStyle())
     }
 }
+
+#Preview {
+    MedicalRecordsItemView(closeMenu: { _ in })
+}

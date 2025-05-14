@@ -13,10 +13,20 @@ struct SwitchProfileActionSheetContentView: View {
     @State private var showChildProfile = false
     @State private var showChatScreen = false
     
+    var dynamicHeight: CGFloat {
+        let itemHeight: CGFloat = 60
+        let addChildHeight: CGFloat = 40
+        let headerHeight: CGFloat = 50
+        let padding: CGFloat = 40
+        let count = userViewModel.associatedAccounts.count
+        return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
+    }
+    
+    
     var body: some View {
         VStack {
-            Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child" : "Switch Account")
-                .customFont(style: TypographyStyle.bodyLRegular)
+            Text("Accounts Center")
+                .customFont(style: TypographyStyle.bodyLMedium)
             
             if userViewModel.isLoading {
                 CustomProgressView()
@@ -24,41 +34,48 @@ struct SwitchProfileActionSheetContentView: View {
                 ScrollView {
                     ForEach(userViewModel.associatedAccounts) { user in
                         Button(action: {
-                            //                            Task {
-                            //                                userViewModel.switchAccount(selectedAccount: user)
-                            //                                if let userID = userViewModel.activeAccount?.id {
-                            //                                    try await userViewModel.fetchUserByID(userID)
-                            //                                    await MainActor.run {
-                            //                                        showChatScreen = true
-                            //                                    }
-                            //                                }
-                            //                            }
+                            Task {
+                                userViewModel.switchAccount(selectedAccount: user)
+                                if let userID = userViewModel.activeAccount?.id {
+                                    try await userViewModel.fetchUserByID(userID)
+                                    await MainActor.run {
+                                        showChatScreen = true
+                                    }
+                                }
+                            }
                             chatViewModel.clearChatData()
                         }) {
                             UserProfileItemView(user: user, userViewModel: userViewModel)
                                 .padding()
                                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                                )
+                            
                         }
                         .padding(.vertical, 4)
                     }
-                }
-            }
-            Spacer()
-            Button(action: {
-                showChildProfile = true
-            }) {
-                Text(userViewModel.associatedAccounts.count <= 1 ? "Add Child Account" : "Create New Account")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .frame(maxWidth: .infinity)
+                    //                    Divider()
+                    
+                    Button(action: {
+                        showChildProfile = true
+                    }) {
+                        HStack(spacing: 8) {
+                            Image(.addChild)
+                                .resizable()
+                                .frame(width: 36, height: 36)
+                            
+                            Text("Add Child Account")
+                                .foregroundColor(Color.black)
+                                .customFont(style: TypographyStyle.bodyLRegular)
+                            Spacer()
+                        }
+                    }
                     .padding()
-                    .background(Color("blue43"))
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+                )
             }
+            
         }
         .onAppear {
             Task {
@@ -66,7 +83,7 @@ struct SwitchProfileActionSheetContentView: View {
             }
         }
         .padding()
-        .presentationDetents([.medium])
+        .presentationDetents([.height(dynamicHeight)])
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showChildProfile) {
             ChildProfile()

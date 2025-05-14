@@ -26,3 +26,7 @@ struct SavedMessagesMenuItemView: View {
         .buttonStyle(PlainButtonStyle())
     }
 }
+
+#Preview {
+    SavedMessagesMenuItemView(closeMenu: { _ in })
+}

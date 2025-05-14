@@ -16,7 +16,7 @@ extension User: Identifiable {
 class UserViewModel: ObservableObject {
     @Published var user: UserDataModel?
     @Published var activeAccount: UserDataModel?
-    @Published var associatedAccounts: [UserDataModel] = []
+    @Published var associatedAccounts: [User] = []
     @Published var appleHealth: AppleHealth?
     
     @Published var isLoading = false

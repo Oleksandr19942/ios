@@ -19,13 +19,12 @@ struct UserProfileItemView: View {
                     Image(uiImage: avatarImage)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
-                        .frame(width: 48, height: 48)
+                        .frame(width: 36, height: 36)
                         .clipShape(Circle())
                     let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
                     Text(displayName)
-                        .font(.headline)
-                        .lineLimit(1)
-                        .foregroundColor(Color(hex: "#333333"))
+                        .foregroundColor(Color.black)
+                        .customFont(style: TypographyStyle.bodyLRegular)
                     
                     Spacer()
                     
@@ -36,6 +35,7 @@ struct UserProfileItemView: View {
                 }
             }
         }
-        .padding(.vertical)
+        .padding(.top, 8)
+        .padding(.horizontal, 16)
     }
 }

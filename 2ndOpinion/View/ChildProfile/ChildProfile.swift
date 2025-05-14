@@ -122,22 +122,16 @@ struct ChildProfile: View {
                         await chatViewModel.createChat(for: createdUserID)
                         if let newChat = chatViewModel.chat, newChat.userId == createdUserID {
                             userViewModel.switchAccount(selectedAccount: newAccount)
-                            
-                            Task {
-                                if let userID = userViewModel.activeAccount?.id {
-                                    try await userViewModel.fetchUserByID(userID)
-                                    await MainActor.run {
-                                        showChatScreen = true
-                                    }
-                                }
-                            }
-                            chatViewModel.clearChatData()
+                            await userViewModel.fetchUserByID(createdUserID)
                             await MainActor.run {
                                 showChatScreen = true
+                                chatViewModel.clearChatData()
                             }
                         } else {
-                            print("Failed to associate chat with the new user")
+                            print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")
                         }
+                    } else {
+                        print("Failed to add associated account")
                     }
                 }
             }) {

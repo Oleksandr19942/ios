@@ -28,54 +28,55 @@ struct SwitchProfileActionSheetContentView: View {
             Text("Accounts Center")
                 .customFont(style: TypographyStyle.bodyLMedium)
             
-            if userViewModel.isLoading {
-                CustomProgressView()
-            } else {
-                ScrollView {
-                    ForEach(userViewModel.associatedAccounts) { user in
-                        Button(action: {
-                            Task {
-                                userViewModel.switchAccount(selectedAccount: user)
-                                if let userID = userViewModel.activeAccount?.id {
-                                    try await userViewModel.fetchUserByID(userID)
-                                    await MainActor.run {
-                                        showChatScreen = true
-                                    }
+            ScrollView {
+                ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
+                    Button(action: {
+                        Task {
+                            userViewModel.switchAccount(selectedAccount: user)
+                            if let userID = userViewModel.activeAccount?.id {
+                                try await userViewModel.fetchUserByID(userID)
+                                await MainActor.run {
+                                    showChatScreen = true
                                 }
                             }
-                            chatViewModel.clearChatData()
-                        }) {
-                            UserProfileItemView(user: user, userViewModel: userViewModel)
-                                .padding()
-                                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                            
                         }
-                        .padding(.vertical, 4)
-                    }
-                    //                    Divider()
-                    
-                    Button(action: {
-                        showChildProfile = true
+                        chatViewModel.clearChatData()
                     }) {
-                        HStack(spacing: 8) {
-                            Image(.addChild)
-                                .resizable()
-                                .frame(width: 36, height: 36)
-                            
-                            Text("Add Child Account")
-                                .foregroundColor(Color.black)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
+                        if userViewModel.isLoading {
+                            CustomProgressView()
+                        } else {
+                            UserProfileItemView(user: user, userViewModel: userViewModel)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
                         }
                     }
-                    .padding()
+                    .buttonStyle(.plain)
+                    if index < userViewModel.associatedAccounts.count - 1 {
+                        Divider()
+                        
+                    }
                 }
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
-                )
+                Divider()
+                Button(action: {
+                    showChildProfile = true
+                }) {
+                    HStack(spacing: 8) {
+                        Image(.addChild)
+                            .resizable()
+                            .frame(width: 36, height: 36)
+                        
+                        Text("Add Child Account")
+                            .foregroundColor(Color.black)
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                        Spacer()
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
             }
-            
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(hex: "#F2F2F2"), lineWidth: 1)
+            )
         }
         .onAppear {
             Task {

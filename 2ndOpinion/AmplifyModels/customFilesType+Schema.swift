@@ -5,6 +5,7 @@ import Foundation
 extension customFilesType {
   // MARK: - CodingKeys 
    public enum CodingKeys: String, ModelKey {
+    case fileId
     case link
     case name
     case thumbnail
@@ -22,6 +23,7 @@ extension customFilesType {
     model.syncPluralName = "customFilesTypes"
     
     model.fields(
+      .field(customFilesType.fileId, is: .optional, ofType: .string),
       .field(customFilesType.link, is: .optional, ofType: .string),
       .field(customFilesType.name, is: .optional, ofType: .string),
       .field(customFilesType.thumbnail, is: .optional, ofType: .string),

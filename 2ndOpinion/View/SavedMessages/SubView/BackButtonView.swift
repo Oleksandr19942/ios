@@ -9,9 +9,13 @@ import SwiftUI
 
 struct BackButtonView: View {
     var dismiss: () -> Void
-
+    var openSideBar: (() -> Void)?
+    
     var body: some View {
-        Button(action: { dismiss() }) {
+        Button(action: {
+            dismiss()
+            openSideBar?()
+        }) {
             HStack {
                 Image(systemName: "chevron.left")
                     .foregroundColor(Color(hex: "#2B99D2"))

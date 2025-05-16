@@ -19,6 +19,7 @@ struct NavigationBarView: View {
     let showButtonSaveChat: Bool
     let showCallButton: Bool
     let isSearchNextToTitle: Bool
+    var openSideBar: (() -> Void)?
     
     @State private var isPresentingVoiceChat = false
     
@@ -28,6 +29,8 @@ struct NavigationBarView: View {
                 Button(action: {
                     focuseFieldKeabord = false
                     focuseField = false
+                    hideKeyboard()
+                    openSideBar?()
                     showMenu.toggle()
                 }) {
                     if showButtonSaveChat {

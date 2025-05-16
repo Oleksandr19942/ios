@@ -41,7 +41,7 @@ struct MessageContextMenuView: View {
                     Image("ic_bookmark")
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Save")
+                    Text(message.isBookmarked ?? false ? "Remove" : "Save")
                         .customFont(style: TypographyStyle.bodyLRegular)
                 }
             }

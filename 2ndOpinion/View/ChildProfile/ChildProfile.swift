@@ -44,11 +44,12 @@ struct ChildProfile: View {
             }
             if !isKeyboardVisible {
             Image(.childProfile)
-                .frame(width: 300, height: 200)
-                .padding(.top, 24)
+                .frame(width: 300, height: 150)
+                .padding(.top, 8)
             
             Text(Constants.childAgeLimit)
-                .font(.system(size: 16, weight: .regular))
+                .customFont(style: TypographyStyle.bodyMRegular)
+                .foregroundColor(.grey153)
                 .lineLimit(3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -59,8 +60,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if firstName.isEmpty {
                                 Text("Child’s First Name")
-                                    .foregroundColor(.black)
-                                    .fontWeight(.light)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $firstName)
                                 .foregroundColor(.black)
@@ -70,8 +70,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if lastName.isEmpty {
                                 Text("Child’s Last Name")
-                                    .foregroundColor(.black)
-                                    .fontWeight(.light)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $lastName)
                                 .foregroundColor(.black)
@@ -88,8 +87,10 @@ struct ChildProfile: View {
                     }
                     HStack {
                         Text("Gender")
+                            .customFont(style: TypographyStyle.bodyLRegular)
                         Spacer()
                         Text(gender.isEmpty ? "" : gender)
+                            .customFont(style: TypographyStyle.bodyLRegular)
                             .foregroundColor(.gray)
                     }
                     .contentShape(Rectangle())
@@ -122,26 +123,20 @@ struct ChildProfile: View {
                         await chatViewModel.createChat(for: createdUserID)
                         if let newChat = chatViewModel.chat, newChat.userId == createdUserID {
                             userViewModel.switchAccount(selectedAccount: newAccount)
-                            
-                            Task {
-                                if let userID = userViewModel.activeAccount?.id {
-                                    try await userViewModel.fetchUserByID(userID)
-                                    await MainActor.run {
-                                        showChatScreen = true
-                                    }
-                                }
-                            }
-                            chatViewModel.clearChatData()
+                            await userViewModel.fetchUserByID(createdUserID)
                             await MainActor.run {
                                 showChatScreen = true
+                                chatViewModel.clearChatData()
                             }
                         } else {
-                            print("Failed to associate chat with the new user")
+                            print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")
                         }
+                    } else {
+                        print("Failed to add associated account")
                     }
                 }
             }) {
-                Text("Continue")
+                Text("Save")
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)

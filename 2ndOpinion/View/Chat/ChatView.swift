@@ -45,6 +45,7 @@ struct ChatView: View {
                 sideMenuWidth: 320,
                 cornerRadius: 0,
                 onSwipeLeft: {
+                    hideKeyboard()
                     focuseField1 = false
                 },
                 showMenu: $showMenu
@@ -58,6 +59,11 @@ struct ChatView: View {
                             if isSearchActive {
                                 SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
                                     .focused($searchFieldIsFocused)
+                                    .onAppear {
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                            searchFieldIsFocused = true
+                                        }
+                                    }
                                 Spacer()
                             } else {
                                 NavigationBarView(isSearching: $isSearchActive,
@@ -157,16 +163,25 @@ struct ChatView: View {
                 }
             }
             
-            DraggableOverlay(isOpen: $openMedicalRecordsView) {
-                MedicalRecordsView(openMedecalRecordsView: $openMedicalRecordsView)
+            DraggableOverlay(isOpen: $openMedicalRecordsView, openSideBar: { showMenu = true }) {
+                MedicalRecordsView(
+                    openMedecalRecordsView: $openMedicalRecordsView,
+                    openSideBar: { showMenu = true } 
+                )
             }
             
-            DraggableOverlay(isOpen: $openSavedMessages) {
-                SavedMessagesView(openSavedMessages: $openSavedMessages)
+            DraggableOverlay(isOpen: $openSavedMessages, openSideBar: { showMenu = true }) {
+                SavedMessagesView(
+                    openSavedMessages: $openSavedMessages,
+                    openSideBar: { showMenu = true }
+                )
             }
             
-            DraggableOverlay(isOpen: $openSourcesView) {
-                SourcesView(openSourcesView: $openSourcesView)
+            DraggableOverlay(isOpen: $openSourcesView, openSideBar: { showMenu = true }) {
+                SourcesView(
+                    openSourcesView: $openSourcesView,
+                    openSideBar: { showMenu = true } 
+                )
             }
         }
         .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)

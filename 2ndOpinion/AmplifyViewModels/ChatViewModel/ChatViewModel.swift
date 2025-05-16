@@ -193,8 +193,10 @@ class ChatViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        var tempMessage = message
-        tempMessage.owner = nil
+        let tempMessage = message
+        
+//        var tempMessage = message
+//        tempMessage.owner = nil
         
         let _: [String: Any] = [
             "likeStatus": message.likeStatus ?? NSNull()

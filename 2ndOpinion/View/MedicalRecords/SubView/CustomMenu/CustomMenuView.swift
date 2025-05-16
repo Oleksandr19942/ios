@@ -27,23 +27,23 @@ struct CustomMenuView: View {
                 foregroundColor: .primary
             )
             
-            Divider()
+//            Divider()
+//            
+//            CustomMenuButton(
+//                title: "Edit",
+//                icon: "edit_documents",
+//                action: {
+//                    withAnimation(.easeInOut(duration: 0.3)) {
+//                        isMenuVisible = false
+//                    }
+//                    print("Edit tapped for \(file ?? "")")
+//                },
+//                foregroundColor: .primary
+//            )
             
-            CustomMenuButton(
-                title: "Edit",
-                icon: "edit_documents",
-                action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isMenuVisible = false
-                    }
-                    print("Edit tapped for \(file ?? "")")
-                },
-                foregroundColor: .primary
-            )
-            
-            Divider()
+            Rectangle()
+                .fill(Color.grey242)
                 .frame(height: 5)
-                .background(Color.grey242)
             
             CustomMenuButton(
                 title: "Delete",
@@ -63,7 +63,8 @@ struct CustomMenuView: View {
         .background(Color(.systemBackground))
         .cornerRadius(10)
         .shadow(radius: 5)
-        .offset(x: 0, y: 40)
+//        .offset(x: 0, y: 40)
+        .offset(x: 0, y: 20)
     }
     
     private func shareLink() {

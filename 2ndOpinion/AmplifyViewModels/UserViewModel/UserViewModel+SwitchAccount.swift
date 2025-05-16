@@ -19,8 +19,8 @@ extension UserViewModel {
             switch result {
             case .success(let user):
                 print("User created successfully: \(user)")
-//                self.associatedAccounts.append(user)
-//                self.activeAccount = user
+                self.associatedAccounts.append(user)
+                self.activeAccount = user
                 return true
             case .failure(let error):
                 print("Failed to create user: \(error)")
@@ -53,7 +53,7 @@ extension UserViewModel {
                 } else {
                     print("Accounts fetched successfully: \(users)")
                     self.associatedAccounts.removeAll()
-//                    self.associatedAccounts.append(contentsOf: users)
+                    self.associatedAccounts.append(contentsOf: users)
                 }
             case .failure(let error):
                 print("Failed to fetch accounts: \(error)")
@@ -71,7 +71,7 @@ extension UserViewModel {
     }
     
     func switchAccount(selectedAccount: User) {
-//        self.activeAccount = selectedAccount
+        self.activeAccount = selectedAccount
         self.errorMessage = nil
         isLoading = true
         
@@ -81,7 +81,7 @@ extension UserViewModel {
                 switch result {
                 case .success(let user):
                     if let user = user {
-//                        self.activeAccount = user
+                        self.activeAccount = user
                         saveActiveAccountToStorage(userID: user.id)
                         print("Data updated successfully for user: \(user)")
                     } else {

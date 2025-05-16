@@ -14,7 +14,6 @@ struct LoginView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var isHealthDataAuthorized = false
     
-    @State private var showTermsAndConditions = false
     @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
     
@@ -46,7 +45,7 @@ struct LoginView: View {
             VStack() {
                 Button(action: {
                     authType = .google
-                    showTermsAndConditions = true
+                    continueWith(authType)
                 }) {
                     HStack {
                         Image("googleLogo")
@@ -68,7 +67,7 @@ struct LoginView: View {
                 
                 Button(action: {
                     authType = .apple
-                    showTermsAndConditions = true
+                    continueWith(authType)
                 }) {
                     HStack {
                         Image("appleLogo")
@@ -135,12 +134,6 @@ struct LoginView: View {
             )
         }) {
             SyncAppleHealthView()
-        }
-        .sheet(isPresented: $showTermsAndConditions) {
-            TermsConditionView { isAccepted in
-                guard isAccepted else { return }
-                continueWith(authType)
-            }
         }
         .padding(.horizontal, 24)
     }

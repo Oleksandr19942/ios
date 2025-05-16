@@ -14,6 +14,7 @@ enum ToastType {
     case feedbackNegative
     case mute
     case remove
+    case maxFiles
     
     var iconName: String? {
         switch self {
@@ -29,12 +30,14 @@ enum ToastType {
             return nil
         case .remove:
             return nil
+        case .maxFiles:
+            return "ic_share"
         }
     }
     
     var backgroundColor: Color {
         switch self {
-        case .copy, .saved, .feedback, .feedbackNegative, .mute, .remove:
+        case .copy, .saved, .feedback, .feedbackNegative, .mute, .remove, .maxFiles:
             return Color.black.opacity(0.72)
         }
     }

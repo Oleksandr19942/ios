@@ -1,0 +1,42 @@
+//
+//  UserProfileItemView.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 13.05.2025.
+//
+
+import SwiftUI
+
+struct UserProfileItemView: View {
+    let user: User
+    @ObservedObject var userViewModel: UserViewModel
+    
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                HStack(spacing: 16) {
+                    let avatarImage = user.avatar?.toImage() ?? .avatarNotSet
+                    Image(uiImage: avatarImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 36, height: 36)
+                        .clipShape(Circle())
+                    let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
+                    Text(displayName)
+                        .foregroundColor(Color.black)
+                        .customFont(style: TypographyStyle.bodyLRegular)
+                    
+                    Spacer()
+                    
+                    if user.id == userViewModel.activeAccount?.id ||
+                        user.id == UserDefaults.standard.string(forKey: "activeUserID") {
+                        Image(systemName: "checkmark")
+                            .foregroundColor(.blue)
+                    }
+                }
+            }
+        }
+        .padding(.top, 8)
+        .padding(.horizontal, 16)
+    }
+}

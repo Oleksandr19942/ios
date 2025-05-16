@@ -9,10 +9,11 @@ import SwiftUI
 
 struct DraggableOverlay<Content: View>: View {
     @Binding var isOpen: Bool
+    var openSideBar: (() -> Void)?
     @State private var dragOffset: CGFloat = 0
-
+    
     @ViewBuilder var content: () -> Content
-
+    
     var body: some View {
         if isOpen {
             content()
@@ -28,6 +29,7 @@ struct DraggableOverlay<Content: View>: View {
                         .onEnded { value in
                             if value.translation.width > 100 {
                                 isOpen = false
+                                openSideBar?() 
                             }
                             withAnimation {
                                 dragOffset = 0

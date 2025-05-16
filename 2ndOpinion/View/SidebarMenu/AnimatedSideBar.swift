@@ -131,5 +131,42 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
 }
 
 #Preview {
-    ChatView()
+    struct PreviewWrapper: View {
+        @State private var showMenu = true
+
+        var body: some View {
+            AnimatedSideBar(
+                rotatesWhenExpands: true,
+                disableInteraction: true,
+                sideMenuWidth: 250,
+                cornerRadius: 25,
+                onSwipeLeft: {
+                    print("Swiped")
+                },
+                showMenu: $showMenu,
+                content: { _ in
+                    ZStack {
+                        Color.white
+                        Text("Main Content")
+                            .font(.largeTitle)
+                            .foregroundColor(.black)
+                    }
+                },
+                menuView: { _ in
+                    VStack {
+                        Text("Menu Item 1")
+                        Text("Menu Item 2")
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                },
+                background: {
+                    Color.clear
+                }
+            )
+        }
+    }
+
+    return PreviewWrapper()
 }

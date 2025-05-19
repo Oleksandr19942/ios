@@ -63,7 +63,8 @@ struct SavedMessagesView: View {
                     selectedDocumentURLs: .constant([]),
                     selectedImages: .constant([]),
                     isAnimating: .constant(false),
-                    messages: chatViewModel.bookmarkedMessages,
+                    messages: [],
+                    savedItems: chatViewModel.savedItems,
                     isSavedMessages: true,
                     sendMessageAction: {
                         saveMessage()
@@ -107,6 +108,7 @@ struct SavedMessagesView: View {
         
         Task {
             await chatViewModel.addSavedMessage(message: newNote)
+            await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
         }
         messageText = ""
     }

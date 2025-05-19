@@ -185,6 +185,7 @@ class ChatViewModel: ObservableObject {
                 ChatMessage(
                     id: UUID().uuidString,
                     chatId: chat?.id ?? UUID().uuidString,
+                    userId: chat?.userId ?? UUID().uuidString,
                     content: "Hello \(userName), welcome to 2ND Opinion! I’m here to guide you in making informed decisions about your health.",
                     isUser: false,
                     likeStatus: nil,
@@ -196,6 +197,7 @@ class ChatViewModel: ObservableObject {
                 ChatMessage(
                     id: UUID().uuidString,
                     chatId: chat?.id ?? UUID().uuidString,
+                    userId: chat?.userId ?? UUID().uuidString,
                     content: "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.",
                     isUser: false,
                     likeStatus: nil,
@@ -207,6 +209,7 @@ class ChatViewModel: ObservableObject {
                 ChatMessage(
                     id: UUID().uuidString,
                     chatId: chat?.id ?? UUID().uuidString,
+                    userId: chat?.userId ?? UUID().uuidString,
                     content: "To get started, simply type your questions as you would when chatting with a friend.",
                     isUser: false,
                     likeStatus: nil,

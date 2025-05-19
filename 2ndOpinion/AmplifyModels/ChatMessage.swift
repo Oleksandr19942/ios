@@ -5,6 +5,7 @@ import Foundation
 public struct ChatMessage: Model {
   public let id: String
   public var chatId: String
+  public var userId: String
   public var content: String?
   public var isUser: Bool?
   public var likeStatus: Int?
@@ -16,6 +17,7 @@ public struct ChatMessage: Model {
   
   public init(id: String = UUID().uuidString,
       chatId: String,
+      userId: String,
       content: String? = nil,
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
@@ -25,6 +27,7 @@ public struct ChatMessage: Model {
       owner: String? = nil) {
     self.init(id: id,
       chatId: chatId,
+      userId: userId,
       content: content,
       isUser: isUser,
       likeStatus: likeStatus,
@@ -36,6 +39,7 @@ public struct ChatMessage: Model {
   }
   internal init(id: String = UUID().uuidString,
       chatId: String,
+      userId: String,
       content: String? = nil,
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
@@ -46,6 +50,7 @@ public struct ChatMessage: Model {
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
       self.chatId = chatId
+      self.userId = userId
       self.content = content
       self.isUser = isUser
       self.likeStatus = likeStatus

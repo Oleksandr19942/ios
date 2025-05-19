@@ -7,6 +7,7 @@ extension ChatMessage {
    public enum CodingKeys: String, ModelKey {
     case id
     case chatId
+    case userId
     case content
     case isUser
     case likeStatus
@@ -32,6 +33,7 @@ extension ChatMessage {
     
     model.attributes(
       .index(fields: ["chatId", "createdAt"], name: "chatMessagesByChatIdAndCreatedAt"),
+      .index(fields: ["userId", "createdAt"], name: "chatMessagesByUserIdAndCreatedAt"),
       .index(fields: ["owner", "createdAt"], name: "chatMessagesByOwnerAndCreatedAt"),
       .primaryKey(fields: [chatMessage.id])
     )
@@ -39,6 +41,7 @@ extension ChatMessage {
     model.fields(
       .field(chatMessage.id, is: .required, ofType: .string),
       .field(chatMessage.chatId, is: .required, ofType: .string),
+      .field(chatMessage.userId, is: .required, ofType: .string),
       .field(chatMessage.content, is: .optional, ofType: .string),
       .field(chatMessage.isUser, is: .optional, ofType: .bool),
       .field(chatMessage.likeStatus, is: .optional, ofType: .int),
@@ -64,6 +67,9 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var chatId: FieldPath<String>   {
       string("chatId") 
+    }
+  public var userId: FieldPath<String>   {
+      string("userId") 
     }
   public var content: FieldPath<String>   {
       string("content") 

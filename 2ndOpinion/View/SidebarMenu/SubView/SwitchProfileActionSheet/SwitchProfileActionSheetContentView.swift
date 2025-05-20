@@ -28,48 +28,57 @@ struct SwitchProfileActionSheetContentView: View {
                 .customFont(style: TypographyStyle.bodyLMedium)
                 .padding(.bottom, 8)
             
-            ScrollView {
-                ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
-                    Button(action: {
-                        Task {
-                            userViewModel.switchAccount(selectedAccount: user)
-                            if let userID = userViewModel.activeAccount?.id {
-                                try await userViewModel.fetchUserByID(userID)
-                                await MainActor.run {
-                                    showChatScreen = true
-                                }
-                            }
-                        }
-                        chatViewModel.clearChatData()
-                    }) {
-                        if userViewModel.isLoading {
-                            CustomProgressView()
-                        } else {
-                            UserProfileItemView(user: user, userViewModel: userViewModel)
-                        }
-                    }
-                    if index < userViewModel.associatedAccounts.count - 1 {
-                        Divider()
-                        
-                    }
-                }
-                Divider()
-                Button(action: {
-                    showChildProfile = true
-                }) {
-                    HStack(spacing: 8) {
-                        Image(.addChild)
-                            .resizable()
-                            .frame(width: 36, height: 36)
-                        
-                        Text("Add Child Account")
-                            .foregroundColor(Color.black)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+            ZStack {
+                if userViewModel.isLoading {
+                    VStack {
+                        Spacer()
+                        CustomProgressView()
                         Spacer()
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
+                            Button(action: {
+                                Task {
+                                    userViewModel.switchAccount(selectedAccount: user)
+                                    if let userID = userViewModel.activeAccount?.id {
+                                        try await userViewModel.fetchUserByID(userID)
+                                        await MainActor.run {
+                                            showChatScreen = true
+                                        }
+                                    }
+                                }
+                                chatViewModel.clearChatData()
+                            }) {
+                                UserProfileItemView(user: user, userViewModel: userViewModel)
+                            }
+
+                            if index < userViewModel.associatedAccounts.count - 1 {
+                                Divider()
+                            }
+                        }
+
+                        Divider()
+
+                        Button(action: {
+                            showChildProfile = true
+                        }) {
+                            HStack(spacing: 8) {
+                                Image(.addChild)
+                                    .resizable()
+                                    .frame(width: 36, height: 36)
+
+                                Text("Add Child Account")
+                                    .foregroundColor(Color.black)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 4)
+                    }
                 }
-                .padding(.horizontal)
-                .padding(.top, 8)
             }
             .overlay(
                 RoundedRectangle(cornerRadius: 16)

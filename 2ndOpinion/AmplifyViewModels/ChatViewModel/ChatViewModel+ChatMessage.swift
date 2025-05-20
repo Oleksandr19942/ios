@@ -67,8 +67,6 @@ extension ChatViewModel {
                 let chatMessage = ChatMessage(
                     id: messageData.id ?? UUID().uuidString,
                     chatId: messageData.chatId,
-                    userId: "",
-//                    userId: messageData.userId,
                     content: messageData.content ?? "",
                     isUser: messageData.isUser ?? false,
                     likeStatus: messageData.likeStatus,

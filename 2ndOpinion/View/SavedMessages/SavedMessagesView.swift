@@ -109,8 +109,10 @@ struct SavedMessagesView: View {
         Task {
             await chatViewModel.addSavedMessage(message: newNote)
             await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
+            await MainActor.run {
+                messageText = ""
+            }
         }
-        messageText = ""
     }
 }
 

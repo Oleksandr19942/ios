@@ -83,4 +83,22 @@ struct SearchBarView: View {
     }
 }
 
+#Preview {
+    SearchBarPreviewContainer()
+}
 
+private struct SearchBarPreviewContainer: View {
+    @State private var searchText = "TEST"
+
+    var body: some View {
+        SearchBarView(
+            searchText: $searchText,
+            isSearching: .constant(true),
+            isSearchActive: .constant(true),
+            showCancelButton: true,
+            backgroundColor: .clear,
+            placeholderText: "Test",
+            cornerRadius: 10
+        )
+    }
+}

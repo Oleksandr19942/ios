@@ -30,3 +30,7 @@ struct UploadOptionButtonView: View {
         .background(Color(.white))
     }
 }
+
+#Preview {
+    UploadOptionButtonView(icon: "ic_copy", title: "TEST")
+}

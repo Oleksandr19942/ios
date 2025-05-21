@@ -38,3 +38,25 @@ struct SideBarProfile: View {
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
 }
+
+#Preview {
+    @MainActor
+    func makePreview() -> some View {
+        let mockRepository = MockUserRepository()
+        let userViewModel = UserViewModel(userRepository: mockRepository)
+        let chatViewModel = ChatViewModel()
+
+        let mockUser = UserDataModel(id: "123", displayName: "Test User", gender: "Female", birthday: "1990-01-01")
+
+        let closeMenuStub: (NavigationTo) -> Void = { _ in }
+
+        return SideBarProfile(
+            user: mockUser,
+            closeMenu: closeMenuStub
+        )
+        .environmentObject(userViewModel)
+        .environmentObject(chatViewModel)
+    }
+
+    return makePreview()
+}

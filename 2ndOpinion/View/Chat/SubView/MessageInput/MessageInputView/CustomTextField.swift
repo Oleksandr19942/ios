@@ -86,11 +86,6 @@ struct CustomTextField: View {
                 .focused(isFocused, equals: true)
                 .background(Color.grey242)
                 .cornerRadius(12)
-            //                .onAppear {
-            //                    DispatchQueue.main.asyncAfter(deadline: .now()) {
-            //                        self.focuseField = true
-            //                    }
-            //                }
                 .disabled(isSearchActive)
                 .onChange(of: isFocused.wrappedValue) { isFocused in
                     if isFocused {
@@ -101,13 +96,23 @@ struct CustomTextField: View {
         }
         .background(Color.grey242)
         .cornerRadius(12)
-        .onChange(of: selectedImages) { newImages in
-            updateOrderedItems(newImages: newImages, newFiles: selectedFiles)
+        .onChange(of: selectedImages) { _ in
+            persistSelection()
+            updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
         }
-        .onChange(of: selectedFiles) { newFiles in
-            updateOrderedItems(newImages: selectedImages, newFiles: newFiles)
+        .onChange(of: selectedFiles) { _ in
+            persistSelection()
+            updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
+        }
+        .onChange(of: messageText) { newValue in
+            persistSelection()
         }
         .onAppear {
+            let persisted = PersistedSelectedMediaManager.shared.load()
+            selectedFiles = persisted.selectedFiles
+            imageTempFileURLs = persisted.imageTempURLs
+            selectedImages = persisted.images
+            messageText = persisted.messageText
             updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
         }
     }
@@ -133,5 +138,13 @@ struct CustomTextField: View {
         let existingFiles = orderedItems.compactMap { if case .file(let url) = $0 { return url } else { return nil } }
         let newFilesToAdd = newFiles.filter { !existingFiles.contains($0) }
         orderedItems.append(contentsOf: newFilesToAdd.map { .file($0) })
+    }
+    
+    private func persistSelection() {
+        PersistedSelectedMediaManager.shared.save(
+            selectedFiles: selectedFiles,
+            imageTempURLs: imageTempFileURLs,
+            messageText: messageText
+        )
     }
 }

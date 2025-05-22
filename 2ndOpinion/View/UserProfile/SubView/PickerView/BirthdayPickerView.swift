@@ -67,7 +67,7 @@ struct BirthdayPickerView: View {
                             birthday = dateFormatter.string(from: newValue)
                         }
                     ),
-                    in: oneHundredTwentyYearsAgo...sixteenYearsAgo,
+                    in: dateRange,
                     displayedComponents: [.date]
                 )
                 .datePickerStyle(GraphicalDatePickerStyle())
@@ -75,6 +75,14 @@ struct BirthdayPickerView: View {
                 .labelsHidden()
                 .ignoresSafeArea(.keyboard, edges: .bottom)
             }
+        }
+    }
+    
+    private var dateRange: ClosedRange<Date> {
+        if isSpecialCase {
+            return sixteenYearsAgo...Date()
+        } else {
+            return oneHundredTwentyYearsAgo...sixteenYearsAgo
         }
     }
     
@@ -96,8 +104,8 @@ struct BirthdayPickerView: View {
         }
         
         if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
-               return healthKitDate
-           }
+             return healthKitDate
+        }
         
         return sixteenYearsAgo
     }
@@ -126,8 +134,8 @@ struct BirthdayPickerView: View {
         }
         
         if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
-               return dateFormatter.string(from: healthKitDate)
-           }
+            return dateFormatter.string(from: healthKitDate)
+        }
         
         return "Please specify"
     }

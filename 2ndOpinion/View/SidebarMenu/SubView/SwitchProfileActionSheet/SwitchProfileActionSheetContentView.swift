@@ -26,7 +26,7 @@ struct SwitchProfileActionSheetContentView: View {
         VStack {
             Text("Accounts Center")
                 .customFont(style: TypographyStyle.bodyLMedium)
-                .padding(.bottom, 8)
+                .padding(.vertical, 8)
             
             ZStack {
                 if userViewModel.isLoading {
@@ -38,12 +38,12 @@ struct SwitchProfileActionSheetContentView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView {
-                        ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
+                        ForEach(userViewModel.associatedAccounts, id: \.id) { user in
                             Button(action: {
                                 Task {
                                     userViewModel.switchAccount(selectedAccount: user)
                                     if let userID = userViewModel.activeAccount?.id {
-                                        try await userViewModel.fetchUserByID(userID)
+                                        await userViewModel.fetchUserByID(userID)
                                         await MainActor.run {
                                             showChatScreen = true
                                         }
@@ -54,7 +54,7 @@ struct SwitchProfileActionSheetContentView: View {
                                 UserProfileItemView(user: user, userViewModel: userViewModel)
                             }
 
-                            if index < userViewModel.associatedAccounts.count - 1 {
+                            if user.id != userViewModel.associatedAccounts.last?.id {
                                 Divider()
                             }
                         }
@@ -64,7 +64,7 @@ struct SwitchProfileActionSheetContentView: View {
                         Button(action: {
                             showChildProfile = true
                         }) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: 16) {
                                 Image(.addChild)
                                     .resizable()
                                     .frame(width: 36, height: 36)
@@ -75,8 +75,8 @@ struct SwitchProfileActionSheetContentView: View {
                                 Spacer()
                             }
                         }
+                        .frame(height: 40)
                         .padding(.horizontal)
-                        .padding(.top, 4)
                     }
                 }
             }

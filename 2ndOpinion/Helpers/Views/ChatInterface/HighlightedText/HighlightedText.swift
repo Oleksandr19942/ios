@@ -152,13 +152,15 @@ struct HighlightedText: View {
                           file.link?.lowercased().hasSuffix(".jpg") == true ||
                           file.link?.lowercased().hasSuffix(".jpeg") == true ||
                           file.link?.lowercased().hasSuffix(".png") == true
+            let url = file.link ?? file.thumbnail ?? ""
+            return isImage ? .image(url) : .pdf(file)
 
-            if isImage {
-                let url = file.thumbnail ?? file.link ?? ""
-                return .image(url)
-            } else {
-                return .pdf(file) 
-            }
+//            if isImage {
+//                let url = file.thumbnail ?? file.link ?? ""
+//                return .image(url)
+//            } else {
+//                return .pdf(file) 
+//            }
         }.sorted { item1, item2 in
             let url1: String = switch item1 {
             case .image(let url): url

@@ -55,9 +55,9 @@ struct HighlightedText: View {
                 VStack {
                     ForEach(orderedFileItems, id: \.self) { item in
                         switch item {
-                        case .image(let url):
-                            ImageGalleryView(imageUrls: [url], showOptions: $showOptions)
-                                .frame(width: 200, height: 200)
+                        case .image(let file, let url):
+                            ImageGalleryView(imageUrls: [url], file: file, showOptions: $showOptions)
+                                .frame(width: 270)
                         case .pdf(let file):
                             DocumentsRowView(
                                 file: file,
@@ -67,7 +67,7 @@ struct HighlightedText: View {
                                 selectedFiles: .constant([]),
                                 showOptions: $showOptions
                             )
-                            .frame(width: 200)
+                            .frame(width: 270)
                         }
                     }
                 }
@@ -115,24 +115,25 @@ struct HighlightedText: View {
     }
     
     private enum FileItem: Hashable {
-        case image(String)
-        case pdf(customFilesType)
-
+        case image(file: customFilesType, url: String)
+        case pdf(file: customFilesType)
+        
         func hash(into hasher: inout Hasher) {
             switch self {
-            case .image(let url):
+            case .image(let file, let url):
                 hasher.combine("image")
                 hasher.combine(url)
+                hasher.combine(file.link)
             case .pdf(let file):
                 hasher.combine("pdf")
                 hasher.combine(file.link)
                 hasher.combine(file.avatar)
             }
         }
-
+        
         static func ==(lhs: FileItem, rhs: FileItem) -> Bool {
             switch (lhs, rhs) {
-            case (.image(let lhsURL), .image(let rhsURL)):
+            case (.image(_, let lhsURL), .image(_, let rhsURL)):
                 return lhsURL == rhsURL
             case (.pdf(let lhsFile), .pdf(let rhsFile)):
                 return lhsFile.link == rhsFile.link && lhsFile.avatar == rhsFile.avatar
@@ -153,7 +154,7 @@ struct HighlightedText: View {
                           file.link?.lowercased().hasSuffix(".jpeg") == true ||
                           file.link?.lowercased().hasSuffix(".png") == true
             let url = file.link ?? file.thumbnail ?? ""
-            return isImage ? .image(url) : .pdf(file)
+            return isImage ? .image(file: file, url: url) : .pdf(file: file)
 
 //            if isImage {
 //                let url = file.thumbnail ?? file.link ?? ""
@@ -163,11 +164,11 @@ struct HighlightedText: View {
 //            }
         }.sorted { item1, item2 in
             let url1: String = switch item1 {
-            case .image(let url): url
+            case .image(_, let url): url
             case .pdf(let file): file.avatar ?? file.link ?? ""
             }
             let url2: String = switch item2 {
-            case .image(let url): url
+            case .image(_, let url): url
             case .pdf(let file): file.avatar ?? file.link ?? ""
             }
             let index1 = uploadedOrderStrings.firstIndex(of: url1) ?? Int.max

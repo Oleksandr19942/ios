@@ -153,7 +153,7 @@ struct HighlightedText: View {
                           file.link?.lowercased().hasSuffix(".jpg") == true ||
                           file.link?.lowercased().hasSuffix(".jpeg") == true ||
                           file.link?.lowercased().hasSuffix(".png") == true
-            let url = file.avatar ?? file.link ?? ""
+            let url = file.link ?? file.thumbnail ?? ""
             return isImage ? .image(file: file, url: url) : .pdf(file: file)
 
 //            if isImage {

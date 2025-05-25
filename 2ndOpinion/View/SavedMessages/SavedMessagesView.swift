@@ -63,7 +63,8 @@ struct SavedMessagesView: View {
                     selectedDocumentURLs: .constant([]),
                     selectedImages: .constant([]),
                     isAnimating: .constant(false),
-                    messages: chatViewModel.bookmarkedMessages,
+                    messages: [],
+                    savedItems: chatViewModel.savedItems,
                     isSavedMessages: true,
                     sendMessageAction: {
                         saveMessage()
@@ -72,10 +73,7 @@ struct SavedMessagesView: View {
                 )
                 .onAppear {
                     Task {
-                        if chatViewModel.savedMessagesChat == nil {
-                            await chatViewModel.getSavedMessagesChatOrCreate(userID: userViewModel.user?.id ?? "")
-                        }
-                        await chatViewModel.fetchSavedMessages()
+                        await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
                     }
                 }
                 .onChange(of: searchText) { newValue in
@@ -92,7 +90,7 @@ struct SavedMessagesView: View {
     }
     
     private func saveMessage() {
-        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let chatId = chatViewModel.savedMessagesChat?.id else {
+        guard !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             print("No message text or chat selected")
             return
         }
@@ -100,20 +98,21 @@ struct SavedMessagesView: View {
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let currentDate = Date()
         
-        let newMessage = ChatMessage(
+        let newNote = Note(
             id: UUID().uuidString,
-            chatId: chatId,
+            userId: userViewModel.user?.id ?? "", 
             content: currentMessageText,
-            isUser: true,
-            likeStatus: nil,
-            isBookmarked: true,
+            createdAt: Temporal.DateTime(currentDate),
             updatedAt: Temporal.DateTime(currentDate)
         )
         
         Task {
-            await chatViewModel.addSavedMessage(message: newMessage)
+            await chatViewModel.addSavedMessage(message: newNote)
+            await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
+            await MainActor.run {
+                messageText = ""
+            }
         }
-        messageText = ""
     }
 }
 

@@ -117,6 +117,7 @@ extension ChatViewModel {
                     items {
                         id
                         chatId
+                        userId
                         content
                         isUser
                         likeStatus
@@ -197,107 +198,58 @@ extension ChatViewModel {
         isLoadingPagination = false
     }
     
-    func createSavedMessagesChat(userId: String) async {
-        isLoading = true
-        errorMessage = nil
-        
-        let chat = Chat(topic: "Saved Messages", userId: userId)
-        
-        do {
-            let result = try await Amplify.API.query(request: .create(chat))
-            switch result {
-            case .success(let savedMessagesChat):
-                print("Chat created successfully: \(savedMessagesChat)")
-                self.savedMessagesChat = savedMessagesChat
-            case .failure(let error):
-                print("Failed to create chat: \(error)")
-                self.errorMessage = "Failed to create message: \(error)"
-            }
-        } catch let error as APIError {
-            print("Failed to create chat for saved messages: \(error)")
-            self.errorMessage = "Failed to create message: \(error)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+    @MainActor
+    func fetchSavedMessages(userID: String) async {
+        guard !userID.isEmpty else {
+            return
         }
-        
-        
-        isLoading = false
-    }
-    
-    func getSavedMessagesChatOrCreate(userID: String) async {
-        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic == "Saved Messages")
-        
         isLoading = true
         errorMessage = nil
+    
+        let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true && ChatMessage.keys.userId == userID )
+        let notesRequest = GraphQLRequest<Note>.list(Note.self, where: Note.keys.userId == userID)
         
         do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let chatData):
-                if !chatData.isEmpty {
-                    print("Chat data fetched successfully for userID: \(userID)")
-                    self.savedMessagesChat = chatData.first
-                } else {
-                    print("No Chat data found for userID: \(userID)")
-                    self.errorMessage = "No Chat data found."
-                    await self.createSavedMessagesChat(userId: userID)
+            async let bookmarkedMessagesResult = Amplify.API.query(request: bookmarkedMessagesRequest)
+            async let notesResult = Amplify.API.query(request: notesRequest)
+            
+            let (bookmarkedMessages, notes) = await (
+                try bookmarkedMessagesResult.get(),
+                try notesResult.get()
+            )
+
+            let mappedMessages: [SavedItem] = bookmarkedMessages.compactMap { message in
+                guard let createdAt = message.createdAt else {
+                    return nil
                 }
-            case .failure(let error):
-                print("Failed to fetch Chat data: \(error)")
-                self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
+                return .message(message)
             }
-        } catch let error as APIError {
-            print("Failed to fetch Chat data: \(error)")
-            self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
-    func fetchSavedMessages() async {
-        let request = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true)
-        
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let messages):
-                print("Messages fetched successfully: \(messages)")
-                
-                let sortedMessages = messages.sorted { (message1, message2) -> Bool in
-                    guard let createdAt1 = message1.createdAt, let createdAt2 = message2.createdAt else {
-                        return false
-                    }
-                    return createdAt1 < createdAt2
+            
+            let mappedNotes: [SavedItem] = notes.compactMap { note in
+                guard let createdAt = note.createdAt else {
+                    return nil
                 }
-                
-                self.bookmarkedMessages = sortedMessages
-                
-            case .failure(let error):
-                print("Failed to fetch messages: \(error)")
-                self.errorMessage = "Failed to fetch messages: \(error)"
+                return .note(note)
             }
+            self.savedItems = (mappedMessages + mappedNotes)
+                .sorted { $0.timestamp < $1.timestamp }
+            
+            self.bookmarkedMessages = Array(bookmarkedMessages)
+            print("Final saved items count: \(self.savedItems.count)")
+            print("Final bookmarked messages count: \(self.bookmarkedMessages.count)")
+            
         } catch let error as APIError {
-            print("Failed to fetch messages: \(error)")
-            self.errorMessage = "Failed to fetch messages: \(error)"
+            print("Failed to fetch data: \(error)")
+            self.errorMessage = "Failed to fetch data: \(error)"
         } catch {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
-        
         isLoading = false
     }
-    
-    
     
     //TODO: replace chatID for proper id once you want to add a saved message
-    func addSavedMessage(message: ChatMessage) async {
+    func addSavedMessage(message: Note) async {
         addSavedMessageIsLoading = true
         errorMessage = nil
         
@@ -306,7 +258,7 @@ extension ChatViewModel {
             switch result {
             case .success(let savedMessage):
                 DispatchQueue.main.async {
-                    self.bookmarkedMessages.append(savedMessage)
+                    self.savedMessagesNote.append(savedMessage)
                 }
                 print("Message created successfully: \(savedMessage)")
             case .failure(let error):
@@ -373,28 +325,35 @@ extension ChatViewModel {
         
         isLoading = false
     }
-}
-
-struct SendMessageResponse: Decodable {
-    struct SendMessage: Decodable {
-        let id: String?
-        let chatId: String
-        let content: String?
-        let isUser: Bool?
-        let likeStatus: Int?
-        let isBookmarked: Bool?
-        let createdAt: Temporal.DateTime?
-        let files: [FileObject]?
-        let owner: String?
-        let updatedAt: Temporal.DateTime?
+    
+    func removeNote(_ note: Note) async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let result = try await Amplify.API.mutate(request: .delete(note))
+            switch result {
+            case .success(let deletedNote):
+                print("Note deleted successfully: \(deletedNote)")
+                savedItems.removeAll { item in
+                    if case .note(let n) = item, n.id == note.id {
+                        return true
+                    }
+                    return false
+                }
+            case .failure(let error):
+                print("Failed to delete note: \(error)")
+                self.errorMessage = "Не вдалося видалити нотатку: \(error)"
+            }
+        } catch let error as APIError {
+            print("Failed to delete note: \(error)")
+            self.errorMessage = "Не вдалося видалити нотатку: \(error)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "Сталася неочікувана помилка."
+        }
+        
+        isLoading = false
     }
-    let sendMessage: SendMessage?
-}
 
-public struct FileObject: Decodable {
-    let link: String?
-    let name: String?
-    let thumbnail: String?
-    let avatar: String?
-    let type: String?
 }

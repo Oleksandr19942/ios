@@ -105,7 +105,7 @@ struct MedicalRecordRowView: View {
             do {
                 if isPDF {
                     if let avatar = try await file.loadAvatarImage(cacheManager: cacheManager) {
-                        print("Завантажено лише avatar для PDF: \(file.id)")
+//                        print("Завантажено лише avatar для PDF: \(file.id)")
                     }
                 } else if isImage {
                     async let avatar = file.loadAvatarImage(cacheManager: cacheManager)

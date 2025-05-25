@@ -44,9 +44,6 @@ extension ChatViewModel {
                     self.searchResults = response.searchChatMessages ?? []
                 }
                 print("Search found \(self.searchResults.count) messages in chat.")
-                for message in self.searchResults {
-                    print("Message ID: \(message.id), Content: \(message.content)")
-                }
             case .failure(let apiError):
                 DispatchQueue.main.async {
                     self.errorMessage = "Error: \(apiError.localizedDescription)"

@@ -58,12 +58,12 @@ struct DocumentsRowView: View {
             HStack {
                 if let file = file, let avatarURL = file.avatar {
                     S3ImageView(fileUrl: avatarURL, isFullScreen: true)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 40, height: 40)
                         .padding(.leading, 8)
                 } else {
                     Image(.icPdf)
                         .resizable()
-                        .frame(width: 36, height: 36)
+                        .frame(width: 40, height: 40)
                         .padding(.leading, 8)
                 }
 
@@ -71,9 +71,10 @@ struct DocumentsRowView: View {
                     Text(file?.name ?? fileURL?.lastPathComponent ?? "Unknown")
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .customFont(style: TypographyStyle.bodyMRegular)
                         .frame(maxWidth: 140, alignment: .leading)
                     Text(fileSizeString())
-                        .font(.caption)
+                        .customFont(style: TypographyStyle.bodySMedium)
                         .foregroundColor(.gray)
                 }
                 .padding(.leading, 4)
@@ -97,6 +98,7 @@ struct DocumentsRowView: View {
                     }
                 }
             }
+            .frame(height: 60) 
             .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
             .cornerRadius(12)
             .onTapGesture {

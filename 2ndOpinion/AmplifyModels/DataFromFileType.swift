@@ -7,4 +7,6 @@ public enum DataFromFileType: String, EnumPersistable {
   case png
   case jpeg
   case jpg
+  case txt
+  case docx
 }

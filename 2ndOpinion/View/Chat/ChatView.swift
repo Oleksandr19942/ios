@@ -91,7 +91,7 @@ struct ChatView: View {
                                 selectedDocumentURLs: $selectedDocumentURLs,
                                 selectedImages: $selectedImages,
                                 isAnimating: $isAnimating,
-                                messages: chatViewModel.messages,
+                                messages: chatViewModel.messages, savedItems: [],
                                 isSavedMessages: false,
                                 sendMessageAction: {
                                     await sendMessage()
@@ -212,6 +212,7 @@ struct ChatView: View {
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,
+            userId: "",
             content: messageToSend,
             isUser: true,
             files: filesToSend,

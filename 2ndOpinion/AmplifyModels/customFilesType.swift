@@ -3,9 +3,10 @@ import Amplify
 import Foundation
 
 public struct customFilesType: Embeddable {
-  var link: String? // origin
+  var fileId: String?
+  var link: String?
   var name: String?
-  var thumbnail: String? // 500/500
-  var avatar: String? // 100/100
+  var thumbnail: String?
+  var avatar: String?
   var type: String?
 }

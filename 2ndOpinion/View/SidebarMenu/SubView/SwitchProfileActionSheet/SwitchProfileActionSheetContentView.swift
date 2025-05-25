@@ -26,50 +26,59 @@ struct SwitchProfileActionSheetContentView: View {
         VStack {
             Text("Accounts Center")
                 .customFont(style: TypographyStyle.bodyLMedium)
-                .padding(.bottom, 8)
+                .padding(.vertical, 8)
             
-            ScrollView {
-                ForEach(Array(userViewModel.associatedAccounts.enumerated()), id: \.element.id) { index, user in
-                    Button(action: {
-                        Task {
-                            userViewModel.switchAccount(selectedAccount: user)
-                            if let userID = userViewModel.activeAccount?.id {
-                                try await userViewModel.fetchUserByID(userID)
-                                await MainActor.run {
-                                    showChatScreen = true
-                                }
-                            }
-                        }
-                        chatViewModel.clearChatData()
-                    }) {
-                        if userViewModel.isLoading {
-                            CustomProgressView()
-                        } else {
-                            UserProfileItemView(user: user, userViewModel: userViewModel)
-                        }
-                    }
-                    if index < userViewModel.associatedAccounts.count - 1 {
-                        Divider()
-                        
-                    }
-                }
-                Divider()
-                Button(action: {
-                    showChildProfile = true
-                }) {
-                    HStack(spacing: 8) {
-                        Image(.addChild)
-                            .resizable()
-                            .frame(width: 36, height: 36)
-                        
-                        Text("Add Child Account")
-                            .foregroundColor(Color.black)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+            ZStack {
+                if userViewModel.isLoading {
+                    VStack {
+                        Spacer()
+                        CustomProgressView()
                         Spacer()
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        ForEach(userViewModel.associatedAccounts, id: \.id) { user in
+                            Button(action: {
+                                Task {
+                                    userViewModel.switchAccount(selectedAccount: user)
+                                    if let userID = userViewModel.activeAccount?.id {
+                                        await userViewModel.fetchUserByID(userID)
+                                        await MainActor.run {
+                                            showChatScreen = true
+                                        }
+                                    }
+                                }
+                                chatViewModel.clearChatData()
+                            }) {
+                                UserProfileItemView(user: user, userViewModel: userViewModel)
+                            }
+
+                            if user.id != userViewModel.associatedAccounts.last?.id {
+                                Divider()
+                            }
+                        }
+
+                        Divider()
+
+                        Button(action: {
+                            showChildProfile = true
+                        }) {
+                            HStack(spacing: 16) {
+                                Image(.addChild)
+                                    .resizable()
+                                    .frame(width: 36, height: 36)
+
+                                Text("Add Child Account")
+                                    .foregroundColor(Color.black)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                            }
+                        }
+                        .frame(height: 40)
+                        .padding(.horizontal)
+                    }
                 }
-                .padding(.horizontal)
-                .padding(.top, 8)
             }
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
@@ -92,3 +101,25 @@ struct SwitchProfileActionSheetContentView: View {
         }
     }
 }
+
+#Preview {
+    @MainActor func makePreview() -> some View {
+        let mockRepository = MockUserRepository()
+        let userViewModel = UserViewModel(userRepository: mockRepository)
+        let chatViewModel = ChatViewModel()
+
+        userViewModel.associatedAccounts = [
+            User(id: "1", displayName: "Alice Test"),
+            User(id: "2", displayName: "Bob Test")
+        ]
+        userViewModel.isLoading = false
+
+        return SwitchProfileActionSheetContentView()
+            .environmentObject(userViewModel)
+            .environmentObject(chatViewModel)
+    }
+
+    return makePreview()
+}
+
+

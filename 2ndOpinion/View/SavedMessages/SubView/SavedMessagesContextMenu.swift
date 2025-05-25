@@ -8,22 +8,34 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct SavedMessagesContextMenu: View {
-    var message: ChatMessage
-    var onCopy: () -> Void
-    var onBookmarkToggle: (ChatMessage) -> Void
+protocol ContextMenuItem {
+    var contentText: String { get }
+}
+
+extension Note: ContextMenuItem {
+    var contentText: String { content ?? "" }
+}
+
+extension ChatMessage: ContextMenuItem {
+    var contentText: String { content ?? "" }
+}
+
+struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
+    let item: Item
+    let onCopy: () -> Void
+    let onRemove: (Item) -> Void
     
     var body: some View {
         Group {
             Button(action: {
                 UIPasteboard.general.setValue(
-                    message.content ?? "",
+                    item.contentText,
                     forPasteboardType: UTType.plainText.identifier
                 )
                 onCopy()
             }) {
                 HStack {
-                    Image("copy")
+                    Image(.icCopy)
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Copy")
@@ -32,11 +44,11 @@ struct SavedMessagesContextMenu: View {
             
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
-                    onBookmarkToggle(message)
+                    onRemove(item)
                 }
             }) {
                 HStack {
-                    Image("ic_bookmark")
+                    Image(.icBookmark)
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Remove")

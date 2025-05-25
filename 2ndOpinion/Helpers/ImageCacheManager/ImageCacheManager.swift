@@ -23,7 +23,6 @@ struct ImageCacheManager {
         let fileName = key.md5()
         let fileURL = cacheDirectory.appendingPathComponent(fileName)
         let exists = fileManager.fileExists(atPath: fileURL.path)
-        print("Перевірка кешу для \(key): \(exists ? "знайдено в кеші" : "не знайдено в кеші")")
         return exists
     }
     
@@ -32,7 +31,6 @@ struct ImageCacheManager {
         let fileName = key.md5()
         let fileURL = cacheDirectory.appendingPathComponent(fileName)
         if let data = try? Data(contentsOf: fileURL) {
-//            print("Взято з кешу: \(key)")
             return UIImage(data: data)
         }
         print("Не вдалося взяти з кешу: \(key)")
@@ -44,7 +42,6 @@ struct ImageCacheManager {
         let fileURL = cacheDirectory.appendingPathComponent(fileName)
         if let data = image.pngData() {
             try? data.write(to: fileURL)
-//            print("Збережено в кеш: \(key)")
         }
     }
     

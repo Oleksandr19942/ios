@@ -30,8 +30,9 @@ struct UserProfileItemView: View {
                     
                     if user.id == userViewModel.activeAccount?.id ||
                         user.id == UserDefaults.standard.string(forKey: "activeUserID") {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(.blue)
+                        Image(.checkmarkSwitchAcc)
+                            .resizable()
+                            .frame(width: 20, height: 20)
                     }
                 }
             }

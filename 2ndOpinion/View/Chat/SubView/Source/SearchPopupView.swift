@@ -45,15 +45,3 @@ struct SearchPopupView: View {
         }
     }
 }
-
-struct WebViewScreen: View {
-    let url: URL
-    @Environment(\.dismiss) var dismiss
-    
-    var body: some View {
-        VStack {
-            WebView(url: url)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-}

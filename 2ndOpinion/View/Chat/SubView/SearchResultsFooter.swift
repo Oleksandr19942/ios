@@ -74,8 +74,8 @@ struct SearchResultsFooter: View {
     SearchResultsFooter(
         searchText: "Test",
         searchResults: [
-            ChatMessage(id: "1", chatId: "chat1", content: "Hello"),
-            ChatMessage(id: "2", chatId: "chat1", content: "How are you?")
+            ChatMessage(id: "1", chatId: "chat1", userId: "", content: "Hello"),
+            ChatMessage(id: "2", chatId: "chat1", userId: "", content: "How are you?")
         ],
         selectedResultIndex: .constant(1)
     )

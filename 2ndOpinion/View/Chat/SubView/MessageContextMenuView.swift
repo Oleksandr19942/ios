@@ -79,7 +79,7 @@ struct MessageContextMenuView: View {
                         onSource()
                     }) {
                         HStack {
-                            Image("ic_copy")
+                            Image(.icSourcesContext)
                                 .resizable()
                                 .frame(width: 20, height: 20)
                             Text("Source")

@@ -81,3 +81,7 @@ struct LinksButtonView: View {
         return baseWidth + additionalWidth
     }
 }
+
+#Preview {
+    LinksButtonView(links: ["", "", ""])
+}

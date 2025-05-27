@@ -23,6 +23,7 @@ struct HighlightedText: View {
     @State private var animatedIndex: Int = 0
     @State private var hasCalledCompletion = false
     @State private var showLinkSheet: Bool = false
+    @State private var showLinksButton: Bool = false
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
 
@@ -77,7 +78,7 @@ struct HighlightedText: View {
                 .background(Color.white)
             }
             
-            if let links = links {
+            if let links = links, showLinksButton {
                 LinksButtonView(links: links)
             }
         }
@@ -91,10 +92,12 @@ struct HighlightedText: View {
                     animateCharacters()
                 } else {
                     animatedIndex = attributedCharacters.count
+                    showLinksButton = true
                 }
             } else {
                 prepareAttributedCharacters()
                 animatedIndex = attributedCharacters.count
+                showLinksButton = true
             }
         }
     }
@@ -166,6 +169,7 @@ struct HighlightedText: View {
                     guard !hasCalledCompletion else { return }
                     hasCalledCompletion = true
                     isAnimating = false
+                    showLinksButton = true
                     onAnimationComplete?()
                 }
             }

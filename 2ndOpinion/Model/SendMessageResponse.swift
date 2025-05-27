@@ -18,6 +18,7 @@ struct SendMessageResponse: Decodable {
         let isBookmarked: Bool?
         let createdAt: Temporal.DateTime?
         let files: [FileObject]?
+        let links: [String?]?
         let owner: String?
         let updatedAt: Temporal.DateTime?
     }

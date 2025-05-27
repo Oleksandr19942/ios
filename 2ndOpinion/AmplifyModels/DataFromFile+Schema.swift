@@ -19,6 +19,7 @@ extension DataFromFile {
     case chatId
     case messageId
     case isDeleted
+    case stage
   }
   
   public static let keys = CodingKeys.self
@@ -55,7 +56,8 @@ extension DataFromFile {
       .field(dataFromFile.updatedAt, is: .optional, ofType: .dateTime),
       .field(dataFromFile.chatId, is: .required, ofType: .string),
       .field(dataFromFile.messageId, is: .optional, ofType: .string),
-      .field(dataFromFile.isDeleted, is: .optional, ofType: .bool)
+      .field(dataFromFile.isDeleted, is: .optional, ofType: .bool),
+      .field(dataFromFile.stage, is: .optional, ofType: .string)
     )
     }
     public class Path: ModelPath<DataFromFile> { }
@@ -106,5 +108,8 @@ extension ModelPath where ModelType == DataFromFile {
     }
   public var isDeleted: FieldPath<Bool>   {
       bool("isDeleted") 
+    }
+  public var stage: FieldPath<String>   {
+      string("stage") 
     }
 }

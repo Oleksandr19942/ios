@@ -9,7 +9,6 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
-    @StateObject private var sourceVviewModel = SearchViewModel()
     @State private var showPopup = false
     
     @ObservedObject var chatViewModel: ChatViewModel
@@ -219,9 +218,6 @@ struct ChatInterface: View {
                     }
                 }
         }
-        .sheet(isPresented: $showPopup) {
-            SearchPopupView(results: sourceVviewModel.results)
-        }
     }
     
     // MARK: - Message View
@@ -269,6 +265,7 @@ struct ChatInterface: View {
                 isUser: true,
                 isLastMessage: false,
                 files: message.files,
+                links: [],
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 isAnimating: $isAnimating,
@@ -320,7 +317,6 @@ struct ChatInterface: View {
                             toastType = .feedbackNegative
                             isShowingToast = true
                         },
-                        onSource: nil,
                         showLikeDislikeButtons: true
                     )
                 }
@@ -342,6 +338,7 @@ struct ChatInterface: View {
                 isUser: true,
                 isLastMessage: false,
                 files: [],
+                links: [],
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 isAnimating: $isAnimating,
@@ -385,6 +382,7 @@ struct ChatInterface: View {
                     isUser: false,
                     isLastMessage: messages.last?.id == message.id,
                     files: [],
+                    links: message.links,
                     onAnimationComplete: {
                         if !isSavedMessages {
                             chatViewModel.onAnimationComplete?()
@@ -439,12 +437,6 @@ struct ChatInterface: View {
                                 toastMessage = "Thank you for your feedback!"
                                 toastType = .feedbackNegative
                                 isShowingToast = true
-                            },
-                            onSource: {
-                                Task {
-                                    await sourceVviewModel.search(query: message.content ?? "")
-                                    showPopup = true
-                                }
                             },
                             showLikeDislikeButtons: true
                         )

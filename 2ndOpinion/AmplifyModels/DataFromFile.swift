@@ -17,6 +17,7 @@ public struct DataFromFile: Model {
   public var chatId: String
   public var messageId: String?
   public var isDeleted: Bool?
+  public var stage: String?
   
   public init(id: String = UUID().uuidString,
       name: String? = nil,
@@ -31,7 +32,8 @@ public struct DataFromFile: Model {
       updatedAt: Temporal.DateTime? = nil,
       chatId: String,
       messageId: String? = nil,
-      isDeleted: Bool? = nil) {
+      isDeleted: Bool? = nil,
+      stage: String? = nil) {
       self.id = id
       self.name = name
       self.structuredInformation = structuredInformation
@@ -46,5 +48,6 @@ public struct DataFromFile: Model {
       self.chatId = chatId
       self.messageId = messageId
       self.isDeleted = isDeleted
+      self.stage = stage
   }
 }

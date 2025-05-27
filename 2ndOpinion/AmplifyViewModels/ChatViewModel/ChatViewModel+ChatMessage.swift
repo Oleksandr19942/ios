@@ -132,6 +132,7 @@ extension ChatViewModel {
                             avatar 
                             type 
                         } 
+                       links 
                     }
                     nextToken
                 }

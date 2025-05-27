@@ -14,6 +14,7 @@ extension ChatMessage {
     case isBookmarked
     case createdAt
     case files
+    case links
     case owner
     case updatedAt
   }
@@ -41,13 +42,14 @@ extension ChatMessage {
     model.fields(
       .field(chatMessage.id, is: .required, ofType: .string),
       .field(chatMessage.chatId, is: .required, ofType: .string),
-      .field(chatMessage.userId, is: .required, ofType: .string),
+      .field(chatMessage.userId, is: .optional, ofType: .string),
       .field(chatMessage.content, is: .optional, ofType: .string),
       .field(chatMessage.isUser, is: .optional, ofType: .bool),
       .field(chatMessage.likeStatus, is: .optional, ofType: .int),
       .field(chatMessage.isBookmarked, is: .optional, ofType: .bool),
       .field(chatMessage.createdAt, is: .optional, ofType: .dateTime),
       .field(chatMessage.files, is: .optional, ofType: .embeddedCollection(of: customFilesType.self)),
+      .field(chatMessage.links, is: .optional, ofType: .embeddedCollection(of: String.self)),
       .field(chatMessage.owner, is: .optional, ofType: .string),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -85,6 +87,9 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 
+    }
+  public var links: FieldPath<String>   {
+      string("links") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

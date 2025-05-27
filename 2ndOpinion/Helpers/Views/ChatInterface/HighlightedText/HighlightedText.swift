@@ -14,17 +14,21 @@ struct HighlightedText: View {
     let isUser: Bool
     let isLastMessage: Bool
     let files: [customFilesType?]?
+    let links: [String?]?
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
-    
-    @State private var animatedText: String = ""
+
+    @State private var attributedCharacters: [AttributedString] = []
+    @State private var animatedIndex: Int = 0
     @State private var hasCalledCompletion = false
+    @State private var showLinkSheet: Bool = false
+    @State private var showLinksButton: Bool = false
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
-    
+
     @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
-    
+
     private var cleanedMessage: String {
         guard let message = message else { return "" }
         var cleaned = message.replacingOccurrences(of: "\"", with: "")
@@ -32,16 +36,16 @@ struct HighlightedText: View {
         cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
         return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
     }
-    
+
     var body: some View {
-        VStack(alignment: .trailing) {
+        VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
                 Group {
                     if isLastMessage && !isUser && !isSavedMessages {
-                        Text(animatedText)
+                        Text(currentAnimatedAttributedString)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     } else {
-                        Text(highlightedText)
+                        Text(fullHighlightedText)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }
@@ -50,7 +54,7 @@ struct HighlightedText: View {
                 .background(applyBackground ? Color(hex: "EBF5FF") : Color.clear)
                 .cornerRadius(12)
             }
-            
+
             if !orderedFileItems.isEmpty {
                 VStack {
                     ForEach(orderedFileItems, id: \.self) { item in
@@ -73,45 +77,103 @@ struct HighlightedText: View {
                 }
                 .background(Color.white)
             }
+            
+            if let links = links, showLinksButton {
+                LinksButtonView(links: links)
+            }
         }
         .onAppear {
-            if !cleanedMessage.isEmpty, isLastMessage && !isUser && !isSavedMessages {
+            if !cleanedMessage.isEmpty,
+               isLastMessage && !isUser && !isSavedMessages {
+
                 if lastAnimatedMessageID != message {
                     lastAnimatedMessageID = message
-                    animateText(cleanedMessage) {
-                        guard !hasCalledCompletion else { return }
-                        hasCalledCompletion = true
-                        isAnimating = false
-                        onAnimationComplete?()
-                    }
+                    prepareAttributedCharacters()
+                    animateCharacters()
                 } else {
-                    animatedText = cleanedMessage
+                    animatedIndex = attributedCharacters.count
+                    showLinksButton = true
                 }
             } else {
-                animatedText = cleanedMessage
+                prepareAttributedCharacters()
+                animatedIndex = attributedCharacters.count
+                showLinksButton = true
             }
         }
     }
-    
-    func animateText(_ text: String, completion: @escaping () -> Void) {
-        animatedText = ""
-        for (index, character) in text.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.05) {
-                animatedText.append(character)
+
+    private var currentAnimatedAttributedString: AttributedString {
+        guard animatedIndex <= attributedCharacters.count else { return AttributedString() }
+        return attributedCharacters.prefix(animatedIndex).reduce(AttributedString(), +)
+    }
+
+    private var fullHighlightedText: AttributedString {
+        var full = attributedCharacters.reduce(AttributedString(), +)
+        if !searchText.isEmpty,
+           let range = full.range(of: searchText, options: .caseInsensitive) {
+            full[range].backgroundColor = .yellow
+        }
+        return full
+    }
+
+    private func prepareAttributedCharacters() {
+        attributedCharacters = []
+
+        let regex = try! NSRegularExpression(pattern: "\\[(.*?)\\]\\((.*?)\\)")
+        let nsString = cleanedMessage as NSString
+        var lastRangeEnd = 0
+
+        let matches = regex.matches(in: cleanedMessage, range: NSRange(location: 0, length: nsString.length))
+
+        for match in matches {
+            let rangeBefore = NSRange(location: lastRangeEnd, length: match.range.location - lastRangeEnd)
+            if rangeBefore.length > 0 {
+                let beforeText = nsString.substring(with: rangeBefore)
+                attributedCharacters += beforeText.map { AttributedString(String($0)) }
+            }
+
+            let label = nsString.substring(with: match.range(at: 1))
+            let urlString = nsString.substring(with: match.range(at: 2))
+
+            if let url = URL(string: urlString) {
+                for char in label {
+                    var attributedChar = AttributedString(String(char))
+                    attributedChar.link = url
+                    attributedChar.foregroundColor = .blue
+                    attributedChar.underlineStyle = .single
+                    attributedCharacters.append(attributedChar)
+                }
+            } else {
+                let fallback = "[\(label)](\(urlString))"
+                attributedCharacters += fallback.map { AttributedString(String($0)) }
+            }
+
+            lastRangeEnd = match.range.location + match.range.length
+        }
+
+        let remainingRange = NSRange(location: lastRangeEnd, length: nsString.length - lastRangeEnd)
+        if remainingRange.length > 0 {
+            let remainingText = nsString.substring(with: remainingRange)
+            attributedCharacters += remainingText.map { AttributedString(String($0)) }
+        }
+    }
+
+    private func animateCharacters() {
+        animatedIndex = 0
+        isAnimating = true
+        for i in 0..<attributedCharacters.count {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.05) {
+                animatedIndex = i + 1
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                if index == text.count - 1 {
-                    completion()
+                if i == attributedCharacters.count - 1 {
+                    guard !hasCalledCompletion else { return }
+                    hasCalledCompletion = true
+                    isAnimating = false
+                    showLinksButton = true
+                    onAnimationComplete?()
                 }
             }
         }
-    }
-    
-    private var highlightedText: AttributedString {
-        var attributedString = AttributedString(cleanedMessage)
-        if !searchText.isEmpty, let range = attributedString.range(of: searchText, options: .caseInsensitive) {
-            attributedString[range].backgroundColor = .yellow
-        }
-        return attributedString
     }
     
     private enum FileItem: Hashable {

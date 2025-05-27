@@ -391,7 +391,7 @@
               "name": "userId",
               "isArray": false,
               "type": "ID",
-              "isRequired": true,
+              "isRequired": false,
               "attributes": []
             },
             "content": {
@@ -435,6 +435,14 @@
               "type": {
                 "nonModel": "customFilesType"
               },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "links": {
+              "name": "links",
+              "isArray": true,
+              "type": "String",
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": true
@@ -829,6 +837,13 @@
               "name": "isDeleted",
               "isArray": false,
               "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
+            "stage": {
+              "name": "stage",
+              "isArray": false,
+              "type": "String",
               "isRequired": false,
               "attributes": []
             }

@@ -32,6 +32,7 @@ extension ChatViewModel {
               avatar
               type
             }
+            links
           }
         }
         """
@@ -67,11 +68,12 @@ extension ChatViewModel {
                 let chatMessage = ChatMessage(
                     id: messageData.id ?? UUID().uuidString,
                     chatId: messageData.chatId,
-                    content: messageData.content ?? "",
+                    content: messageData.content,
                     isUser: messageData.isUser ?? false,
                     likeStatus: messageData.likeStatus,
                     isBookmarked: messageData.isBookmarked,
-                    createdAt: messageData.createdAt, files:
+                    createdAt: messageData.createdAt,
+                    files:
                         messageData.files?.map {
                             customFilesType(
                                 link: $0.link,
@@ -81,6 +83,7 @@ extension ChatViewModel {
                                 type: $0.type
                             )
                         },
+                    links: messageData.links,
                     owner: messageData.owner,
                     updatedAt: messageData.updatedAt
                 )
@@ -132,6 +135,7 @@ extension ChatViewModel {
                             avatar 
                             type 
                         } 
+                       links 
                     }
                     nextToken
                 }

@@ -63,7 +63,8 @@ struct DocumentsRowView: View {
                 } else {
                     Image(.icPdf)
                         .resizable()
-                        .frame(width: 40, height: 40)
+                        .scaledToFit()
+                        .frame(width: isLocal  == false ? 40 : 30, height: isLocal  == false ? 40 : 30)
                         .padding(.leading, 8)
                 }
 
@@ -73,9 +74,20 @@ struct DocumentsRowView: View {
                         .truncationMode(.middle)
                         .customFont(style: TypographyStyle.bodyMRegular)
                         .frame(maxWidth: 140, alignment: .leading)
-                    Text(fileSizeString())
-                        .customFont(style: TypographyStyle.bodySMedium)
-                        .foregroundColor(.gray)
+                    HStack() {
+                        Text(file?.type ?? "")
+                            .customFont(style: TypographyStyle.bodySMedium)
+                            .foregroundColor(.gray)
+                        
+//                        Text("•")
+//                            .customFont(style: TypographyStyle.bodySMedium)
+//                            .foregroundColor(.gray)
+//                            .padding(.horizontal, 2)
+//
+//                        Text("")
+//                            .customFont(style: TypographyStyle.bodySMedium)
+//                            .foregroundColor(.gray)
+                    }
                 }
                 .padding(.leading, 4)
                 .padding(.vertical, 4)
@@ -98,7 +110,7 @@ struct DocumentsRowView: View {
                     }
                 }
             }
-            .frame(height: 60) 
+            .frame(height: isLocal == false ? 60 : 40)
             .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
             .cornerRadius(12)
             .onTapGesture {

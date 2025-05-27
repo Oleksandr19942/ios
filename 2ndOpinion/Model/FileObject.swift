@@ -5,7 +5,7 @@
 //  Created by Oleksandr Metelev on 19.05.2025.
 //
 
-import SwiftUI
+import Foundation
 
 public struct FileObject: Decodable {
     let link: String?

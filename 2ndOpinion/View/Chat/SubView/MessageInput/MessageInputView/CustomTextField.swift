@@ -69,7 +69,7 @@ struct CustomTextField: View {
                                     selectedFiles: $selectedFiles,
                                     showOptions: .constant(false)
                                 )
-                                .frame(height: 50)
+                                .padding(.top, 4)
                             }
                         }
                     }

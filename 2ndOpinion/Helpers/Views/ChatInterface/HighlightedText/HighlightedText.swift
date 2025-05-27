@@ -38,7 +38,7 @@ struct HighlightedText: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
                 Group {
                     if isLastMessage && !isUser && !isSavedMessages {

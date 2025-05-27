@@ -54,8 +54,8 @@ class LinkListViewModel: ObservableObject {
 
             guard let data = data, let html = String(data: data, encoding: .utf8) else { return }
 
-            let title = self.extractHTMLTagContent("title", from: html) ?? "No Title"
-            let description = self.extractMetaContent(named: "description", from: html) ?? "No Description"
+            let title = self.extractHTMLTagContent("title", from: html) ?? "We couldn't load the title"
+            let description = self.extractMetaContent(named: "description", from: html) ?? "We couldn't load the description"
             let imageUrl = self.extractMetaContent(named: "og:image", from: html)
 
             DispatchQueue.main.async {

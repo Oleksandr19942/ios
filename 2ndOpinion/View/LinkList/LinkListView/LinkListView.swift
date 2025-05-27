@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct LinkListView: View {
+    @StateObject private var linkListViewModel = LinkListViewModel()
     let links: [String]
-    @StateObject private var viewModel = LinkListViewModel()
     
     var body: some View {
         NavigationView {
             ScrollView {
-                ForEach(viewModel.linkMetadata.indices, id: \.self) { index in
-                    let metadata = viewModel.linkMetadata[index]
+                ForEach(linkListViewModel.linkMetadata.indices, id: \.self) { index in
+                    let metadata = linkListViewModel.linkMetadata[index]
                     if let url = URL(string: metadata.url) {
                         NavigationLink(destination: WebView(url: url)) {
                             VStack(alignment: .leading, spacing: 8) {
@@ -56,7 +56,7 @@ struct LinkListView: View {
                         }
                     }
                     
-                    if index < viewModel.linkMetadata.count - 1 {
+                    if index < linkListViewModel.linkMetadata.count - 1 {
                         Divider()
                             .frame(height: 1)
                             .background(Color(hex: "#F2F2F2"))
@@ -67,7 +67,7 @@ struct LinkListView: View {
             .navigationTitle("Sources")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
-                viewModel.setLinks(links)
+                linkListViewModel.setLinks(links)
             }
         }
     }

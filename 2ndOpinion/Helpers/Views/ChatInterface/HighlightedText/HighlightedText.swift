@@ -165,19 +165,19 @@ struct HighlightedText: View {
         
         var currentIndex = 0
         let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { timer in
-            if currentIndex < attributedCharacters.count {
-                animatedIndex = currentIndex + 1
+            if currentIndex < self.attributedCharacters.count {
+                self.animatedIndex = currentIndex + 1
                 if currentIndex % 5 == 0 {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
                 currentIndex += 1
             } else {
                 timer.invalidate()
-                if !hasCalledCompletion {
-                    hasCalledCompletion = true
-                    isAnimating = false
-                    showLinksButton = true
-                    onAnimationComplete?()
+                if !self.hasCalledCompletion {
+                    self.hasCalledCompletion = true
+                    self.isAnimating = false
+                    self.showLinksButton = true
+                    self.onAnimationComplete?()
                 }
             }
         }

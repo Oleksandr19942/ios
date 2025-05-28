@@ -11,6 +11,7 @@ struct LinksButtonView: View {
     @StateObject private var linkListViewModel = LinkListViewModel() 
     let links: [String?]
     @State private var showLinkSheet: Bool = false
+    private let overlapSpacing: CGFloat = -12
 
     var body: some View {
         if !links.isEmpty, !links.compactMap({ $0 }).isEmpty {
@@ -22,7 +23,7 @@ struct LinksButtonView: View {
                         .foregroundColor(Color.black.opacity(0.6))
                         .customFont(style: TypographyStyle.bodyLRegular)
                     
-                    HStack(spacing: -12) {
+                    HStack(spacing: overlapSpacing) {
                         ForEach(linkListViewModel.linkMetadata.indices, id: \.self) { index in
                             if let imageUrl = linkListViewModel.linkMetadata[index].imageUrl,
                                let imageUrlObj = URL(string: imageUrl) {

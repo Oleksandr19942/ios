@@ -47,10 +47,10 @@ struct MedicalRecordsView: View {
                     isSearchActive: $isSearchActive,
                     showCancelButton: false,
                     backgroundColor: Color.grey242,
-                    placeholderText: "Search test results",
+                    placeholderText: "Search",
                     cornerRadius: 16
                 )
-                .padding(.top, 8)
+                .padding(.top)
                 .onChange(of: searchText) { newValue in
                     Task {
                         await fileListViewModel.fetchFiles(

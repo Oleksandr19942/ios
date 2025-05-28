@@ -33,9 +33,13 @@ struct MedicalRecordsView: View {
         ZStack {
             Color(hex: "#F6F6F6").ignoresSafeArea()
             VStack {
-                MedicalRecordsHeaderView(openMedecalRecordsView: $openMedecalRecordsView, action: {
-                    
-                }, openSideBar: openSideBar)
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: $openMedecalRecordsView,
+                    action: {},
+                    openSideBar: openSideBar,
+                    title: "Medical Records",
+                    rightImage: Image(.addMedicalRecordBlue)
+                )
                 
                 SearchBarView(
                     searchText: $searchText,

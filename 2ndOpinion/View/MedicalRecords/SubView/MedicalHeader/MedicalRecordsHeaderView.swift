@@ -12,6 +12,9 @@ struct MedicalRecordsHeaderView: View {
     var action: (() -> Void)? = nil
     var openSideBar: (() -> Void)?
     
+    var title: String
+    var rightImage: Image
+    
     var body: some View {
         HStack {
             BackButtonView(
@@ -23,12 +26,12 @@ struct MedicalRecordsHeaderView: View {
             Button(action: {
                 action?()
             }) {
-                Image(.addMedicalRecordBlue)
+                rightImage
                     .padding(.trailing)
             }
         }
         .overlay(
-            Text("Medical Records")
+            Text(title)
                 .customFont(style: TypographyStyle.buttonL)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
@@ -37,5 +40,5 @@ struct MedicalRecordsHeaderView: View {
 }
 
 #Preview {
-    MedicalRecordsHeaderView( openMedecalRecordsView: .constant(true), action: { })
+    MedicalRecordsHeaderView(openMedecalRecordsView: .constant(true), action: { }, title: "TEST", rightImage: Image("ic_menu"))
 }

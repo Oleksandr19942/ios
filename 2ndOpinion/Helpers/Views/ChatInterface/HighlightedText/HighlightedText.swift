@@ -83,19 +83,18 @@ struct HighlightedText: View {
             }
         }
         .onAppear {
+            prepareAttributedCharacters()
             if !cleanedMessage.isEmpty,
                isLastMessage && !isUser && !isSavedMessages {
-
                 if lastAnimatedMessageID != message {
                     lastAnimatedMessageID = message
-                    prepareAttributedCharacters()
+                    animatedIndex = 0
                     animateCharacters()
                 } else {
                     animatedIndex = attributedCharacters.count
                     showLinksButton = true
                 }
             } else {
-                prepareAttributedCharacters()
                 animatedIndex = attributedCharacters.count
                 showLinksButton = true
             }
@@ -161,19 +160,28 @@ struct HighlightedText: View {
     private func animateCharacters() {
         animatedIndex = 0
         isAnimating = true
-        for i in 0..<attributedCharacters.count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.05) {
-                animatedIndex = i + 1
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                if i == attributedCharacters.count - 1 {
-                    guard !hasCalledCompletion else { return }
-                    hasCalledCompletion = true
-                    isAnimating = false
-                    showLinksButton = true
-                    onAnimationComplete?()
+        hasCalledCompletion = false
+        showLinksButton = false
+        
+        var currentIndex = 0
+        let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { timer in
+            if currentIndex < self.attributedCharacters.count {
+                self.animatedIndex = currentIndex + 1
+                if currentIndex % 5 == 0 {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+                currentIndex += 1
+            } else {
+                timer.invalidate()
+                if !self.hasCalledCompletion {
+                    self.hasCalledCompletion = true
+                    self.isAnimating = false
+                    self.showLinksButton = true
+                    self.onAnimationComplete?()
                 }
             }
         }
+        RunLoop.current.add(timer, forMode: .common)
     }
     
     private enum FileItem: Hashable {

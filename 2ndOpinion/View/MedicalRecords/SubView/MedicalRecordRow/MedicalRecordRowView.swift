@@ -54,6 +54,7 @@ struct MedicalRecordRowView: View {
                     .foregroundColor(Color(hex: "#999999"))
                     .customFont(style: TypographyStyle.bodyMRegular)
             }
+            Spacer()
         }
         .frame(height: 74)
 //        .overlay(

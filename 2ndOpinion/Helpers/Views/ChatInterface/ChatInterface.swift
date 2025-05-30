@@ -51,7 +51,7 @@ struct ChatInterface: View {
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
-                        VStack {
+                        LazyVStack {
                             if isSavedMessages {
                                 ForEach(savedItems, id: \.id) { item in
                                     messageView(for: item, scrollProxy: scrollViewProxy)
@@ -121,32 +121,14 @@ struct ChatInterface: View {
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
-                          guard let index = index, !messages.isEmpty else { return }
-                          let result = messages[index]
-                          DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                              withAnimation {
-                                  scrollViewProxy.scrollTo(result.id, anchor: .top)
-                              }
-                          }
-                      }
-//                    .onChange(of: selectedResultIndex) { index in
-//                        guard let index = index else { return }
-//                        if isSavedMessages, !savedItems.isEmpty {
-//                            let result = savedItems[index]
-//                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-//                                withAnimation {
-//                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
-//                                }
-//                            }
-//                        } else if !messages.isEmpty {
-//                            let result = messages[index]
-//                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-//                                withAnimation {
-//                                    scrollViewProxy.scrollTo(result.id, anchor: .top)
-//                                }
-//                            }
-//                        }
-//                    }
+                        guard let index = index, !messages.isEmpty else { return }
+                        let result = messages[index]
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            withAnimation {
+                                scrollViewProxy.scrollTo(result.id, anchor: .top)
+                            }
+                        }
+                    }
                     .simultaneousGesture(
                         DragGesture()
                             .onChanged { value in

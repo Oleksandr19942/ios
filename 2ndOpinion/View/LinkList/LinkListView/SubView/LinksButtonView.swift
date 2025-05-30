@@ -8,24 +8,26 @@
 import SwiftUI
 
 struct LinksButtonView: View {
-    @StateObject private var linkListViewModel = LinkListViewModel() 
+    @EnvironmentObject private var linkListViewModel: LinkListViewModel
     let links: [String?]
+    let messageId: String
     @State private var showLinkSheet: Bool = false
     private let overlapSpacing: CGFloat = -12
 
     var body: some View {
-        if !links.isEmpty, !links.compactMap({ $0 }).isEmpty {
+        let validLinks = Array(Set(links.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }))
+        if !validLinks.isEmpty {
             Button(action: {
                 showLinkSheet = true
             }) {
                 HStack(alignment: .center, spacing: 8) {
-                    Text("\(links.compactMap({ $0 }).count) source\(links.compactMap({ $0 }).count > 1 ? "s" : "")")
+                    Text("\(validLinks.count) source\(validLinks.count > 1 ? "s" : "")")
                         .foregroundColor(Color.black.opacity(0.6))
                         .customFont(style: TypographyStyle.bodyLRegular)
                     
                     HStack(spacing: overlapSpacing) {
-                        ForEach(linkListViewModel.linkMetadata.indices, id: \.self) { index in
-                            if let imageUrl = linkListViewModel.linkMetadata[index].imageUrl,
+                        ForEach(linkListViewModel.linksByMessage[messageId]?.indices ?? 0..<0, id: \.self) { index in
+                            if let imageUrl = linkListViewModel.linksByMessage[messageId]?[index].imageUrl,
                                let imageUrlObj = URL(string: imageUrl) {
                                 AsyncImage(url: imageUrlObj) { image in
                                     image
@@ -46,7 +48,7 @@ struct LinksButtonView: View {
                 .frame(height: 36)
                 .padding(.horizontal, 8)
                 .onAppear {
-                    linkListViewModel.setLinks(links.compactMap { $0 })
+                    linkListViewModel.setLinks(validLinks, for: messageId)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
@@ -54,7 +56,7 @@ struct LinksButtonView: View {
                 )
             }
             .sheet(isPresented: $showLinkSheet) {
-                LinkListView(links: links.compactMap { $0 })
+                LinkListView(links: validLinks, messageId: messageId)
                     .presentationDetents([.fraction(0.5), .large])
                     .presentationDragIndicator(.visible)
             }
@@ -64,5 +66,5 @@ struct LinksButtonView: View {
 }
 
 #Preview {
-    LinksButtonView(links: ["", "", ""])
+    LinksButtonView(links: ["", "", ""], messageId: "")
 }

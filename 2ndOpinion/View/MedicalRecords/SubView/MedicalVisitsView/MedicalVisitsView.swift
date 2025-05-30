@@ -13,6 +13,7 @@ struct MedicalVisitsView: View {
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
+    @State private var showFilter = false
     
     private let tabs = ["All", "Media", "Files", "Audio"]
     @State private var selectedIndex = 0
@@ -20,44 +21,67 @@ struct MedicalVisitsView: View {
     
     
     var body: some View {
-        VStack {
-            MedicalRecordsHeaderView(
-                openMedecalRecordsView: .constant(false),
-                action: {},
-                openSideBar: nil,
-                title: "Medical Visits",
-                rightImage: Image(.addNewVisits)
-            )
-            SearchBarView(
-                searchText: $searchText,
-                isSearching: $isSearching,
-                isSearchActive: $isSearchActive,
-                showCancelButton: false,
-                backgroundColor: Color.grey242,
-                placeholderText: "Search",
-                cornerRadius: 16
-            )
-            .padding(.top)
-            .onChange(of: searchText) { newValue in
-                Task {
-                    await fileListViewModel.fetchFiles(
-                        byChatId: chatViewModel.chat?.id ?? "",
-                        query: newValue.isEmpty ? nil : newValue,
-                        limit: nil
-                    )
+        ZStack(alignment: .topTrailing) {
+            VStack {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: .constant(false),
+                    dismissAction: {
+                    },
+                    actionAddNewRecords: {},
+                    actionFilteRecords: {
+                        withAnimation {
+                            showFilter.toggle()
+                        }
+                    },
+                    openSideBar: nil,
+                    title: "Medical Visits"
+                )
+                SearchBarView(
+                    searchText: $searchText,
+                    isSearching: $isSearching,
+                    isSearchActive: $isSearchActive,
+                    showCancelButton: false,
+                    backgroundColor: Color.grey242,
+                    placeholderText: "Search",
+                    cornerRadius: 16
+                )
+                .padding(.top)
+                .onChange(of: searchText) { newValue in
+                    Task {
+                        await fileListViewModel.fetchFiles(
+                            byChatId: chatViewModel.chat?.id ?? "",
+                            query: newValue.isEmpty ? nil : newValue,
+                            limit: nil
+                        )
+                    }
                 }
-            }
-            TabSelectorView(tabs: tabs, selectedIndex: $selectedIndex)
-            TabView(selection: $selectedIndex) {
-                ForEach(0..<tabs.count, id: \.self) { index in
-                    tabView(for: index)
-                        .tag(index)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                TabSelectorView(tabs: tabs, selectedIndex: $selectedIndex)
+                TabView(selection: $selectedIndex) {
+                    ForEach(0..<tabs.count, id: \.self) { index in
+                        tabView(for: index)
+                            .tag(index)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                Spacer()
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            Spacer()
+            if showFilter {
+                MedicalRecordFilterView()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .padding(.trailing, 16)
+                    .padding(.top, 38)
+                    .zIndex(1)
+            }
         }
+        .onTapGesture {
+            if showFilter {
+                withAnimation {
+                    showFilter = false
+                }
+            }
+        }
+        .navigationBarBackButtonHidden(true)
     }
     
     @ViewBuilder
@@ -85,32 +109,5 @@ struct AudioView: View { var body: some View { Color.white.overlay(Text("Audio")
 
 #Preview {
     MedicalVisitsView()
-}
-
-
-struct TabSelectorView: View {
-    let tabs: [String]
-    @Binding var selectedIndex: Int
-
-    var body: some View {
-        HStack(spacing: 20) {
-            ForEach(0..<tabs.count, id: \.self) { index in
-                VStack {
-                    Text(tabs[index])
-                        .foregroundColor(selectedIndex == index ? .black : .gray)
-                        .onTapGesture {
-                            withAnimation {
-                                selectedIndex = index
-                            }
-                        }
-                    Rectangle()
-                        .fill(selectedIndex == index ? Color.blue : Color.clear)
-                        .frame(height: 2)
-                        .animation(.easeInOut, value: selectedIndex)
-                }
-            }
-        }
-        .padding()
-    }
 }
 

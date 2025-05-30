@@ -63,8 +63,6 @@ struct CustomMenuView: View {
         .background(Color(.systemBackground))
         .cornerRadius(10)
         .shadow(radius: 5)
-//        .offset(x: 0, y: 40)
-        .offset(x: 0, y: 20)
     }
     
     private func shareLink() {

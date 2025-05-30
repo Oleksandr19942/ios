@@ -107,7 +107,7 @@ extension ChatViewModel {
         isLoadingMessages = false
     }
 
-    func fetchMessagesForChat(chatId: String, limit: Int = 50, nextToken: String? = nil) async {
+    func fetchMessagesForChat(chatId: String, limit: Int = 30, nextToken: String? = nil) async {
         isLoadingPagination = true
         errorMessage = nil
         

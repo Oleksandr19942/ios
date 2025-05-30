@@ -55,12 +55,12 @@ struct MedicalRecordFilterView: View {
     private var divider: some View {
         Divider()
             .frame(height: 1)
-            .background(Color.gray.opacity(0.4))
+            .background(Color.grey)
     }
 
     private var divider8: some View {
         Rectangle()
-            .fill(Color.gray.opacity(0.2))
+            .fill(Color.grey)
             .frame(height: 8)
     }
 }

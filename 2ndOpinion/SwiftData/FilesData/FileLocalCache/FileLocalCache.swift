@@ -16,7 +16,6 @@ actor FileLocalCache {
     }
 
     func fetchFiles(byChatId chatId: String, query: String? = nil, limit: Int? = nil) async throws -> [FileDataModel] {
-        print("Fetching files for chatId: \(chatId)")
         var predicate: Predicate<FileDataModel> = #Predicate { $0.chatId == chatId }
         
         if let query = query, !query.isEmpty {

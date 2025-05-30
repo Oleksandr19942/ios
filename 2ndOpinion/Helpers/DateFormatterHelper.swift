@@ -1,0 +1,27 @@
+//
+//  DateFormatterHelper.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 29.05.2025.
+//
+
+import Foundation
+
+enum DateFormatterHelper {
+    static func formattedDate(_ date: Date?) -> String {
+        guard let date = date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
+    
+    static func formattedDateLong(_ date: Date?) -> String {
+        guard let date = date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .long
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+}

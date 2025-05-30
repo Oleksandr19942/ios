@@ -10,7 +10,6 @@ import Amplify
 
 final class FileNetworkManager: FileNetworkService {
     func fetchFiles(byChatId chatId: String, query: String? = nil, limit: Int? = nil) async throws -> [DataFromFile] {
-        print("🔍 Fetching files for chatId: \(chatId)")
         
         let customQuery = """
         query SearchFiles($chatId: String!, $query: String, $limit: Int) {

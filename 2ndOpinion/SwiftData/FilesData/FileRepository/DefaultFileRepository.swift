@@ -43,6 +43,17 @@ final class DefaultFileRepository: FileRepository {
         let networkFiles = try await networkService.fetchFiles(byChatId: chatId, query: query, limit: limit)
         let fileDataModels = networkFiles.map { FileDataModel(from: $0) }
         
+        let deletePredicate = #Predicate<FileDataModel> { $0.chatId == chatId }
+        let deleteDescriptor = FetchDescriptor<FileDataModel>(predicate: deletePredicate)
+        do {
+            let oldFiles = try modelContext.fetch(deleteDescriptor)
+            for file in oldFiles {
+                modelContext.delete(file)
+            }
+        } catch {
+            print("⚠️ Failed to delete old cache before saving: \(error.localizedDescription)")
+        }
+
         for file in fileDataModels {
             modelContext.insert(file)
         }
@@ -52,7 +63,7 @@ final class DefaultFileRepository: FileRepository {
         } catch {
             print("⚠️ Failed to save to SwiftData: \(error.localizedDescription)")
         }
-        
+
         print("✅ Fetched and cached \(fileDataModels.count) files from network for chatId: \(chatId)")
         return fileDataModels
     }

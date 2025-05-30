@@ -9,24 +9,37 @@ import SwiftUI
 
 struct MedicalRecordsHeaderView: View {
     @Binding var openMedecalRecordsView: Bool
-    var action: (() -> Void)? = nil
+    var dismissAction: (() -> Void)? = nil
+    var actionAddNewRecords: (() -> Void)? = nil
+    var actionFilteRecords: (() -> Void)? = nil
     var openSideBar: (() -> Void)?
-    
     var title: String
-    var rightImage: Image
     
     var body: some View {
         HStack {
             BackButtonView(
-                dismiss: { openMedecalRecordsView = false },
+                dismiss: {
+                    if let dismissAction = dismissAction {
+                        dismissAction()
+                    } else {
+                        openMedecalRecordsView = false
+                    }
+                },
                 openSideBar: openSideBar,
                 showText: false
             )
             Spacer()
             Button(action: {
-                action?()
+                actionAddNewRecords?()
             }) {
-                rightImage
+                Image(.filterMedicalRecord)
+                    .padding(.trailing)
+            }
+            
+            Button(action: {
+                actionFilteRecords?()
+            }) {
+                Image(.addMedicalRecordBlue)
                     .padding(.trailing)
             }
         }
@@ -40,5 +53,5 @@ struct MedicalRecordsHeaderView: View {
 }
 
 #Preview {
-    MedicalRecordsHeaderView(openMedecalRecordsView: .constant(true), action: { }, title: "TEST", rightImage: Image("ic_menu"))
+    MedicalRecordsHeaderView(openMedecalRecordsView: .constant(true), actionAddNewRecords: { }, actionFilteRecords: { } ,title: "TEST")
 }

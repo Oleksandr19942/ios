@@ -261,7 +261,7 @@ struct ChatInterface: View {
         VStack(alignment: .trailing) {
             HighlightedText(
                 message: message.content ?? "",
-                searchText: searchText,
+                messageId: "", searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
                 files: message.files,
@@ -333,7 +333,7 @@ struct ChatInterface: View {
         Spacer()
         VStack(alignment: .trailing) {
             HighlightedText(
-                message: note.content ?? "",
+                message: note.content ?? "",messageId: "",
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
@@ -377,7 +377,7 @@ struct ChatInterface: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading) {
                 HighlightedText(
-                    message: message.content ?? "",
+                    message: message.content ?? "",messageId: message.id,
                     searchText: searchText,
                     isUser: false,
                     isLastMessage: messages.last?.id == message.id,

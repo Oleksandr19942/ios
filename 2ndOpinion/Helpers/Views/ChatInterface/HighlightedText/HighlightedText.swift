@@ -10,6 +10,7 @@ import SwiftUI
 struct HighlightedText: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     let message: String?
+    let messageId: String
     let searchText: String
     let isUser: Bool
     let isLastMessage: Bool
@@ -79,7 +80,7 @@ struct HighlightedText: View {
             }
             
             if let links = links, showLinksButton {
-                LinksButtonView(links: links)
+                LinksButtonView(links: links, messageId: messageId)
             }
         }
         .onAppear {
@@ -116,45 +117,7 @@ struct HighlightedText: View {
     }
 
     private func prepareAttributedCharacters() {
-        attributedCharacters = []
-
-        let regex = try! NSRegularExpression(pattern: "\\[(.*?)\\]\\((.*?)\\)")
-        let nsString = cleanedMessage as NSString
-        var lastRangeEnd = 0
-
-        let matches = regex.matches(in: cleanedMessage, range: NSRange(location: 0, length: nsString.length))
-
-        for match in matches {
-            let rangeBefore = NSRange(location: lastRangeEnd, length: match.range.location - lastRangeEnd)
-            if rangeBefore.length > 0 {
-                let beforeText = nsString.substring(with: rangeBefore)
-                attributedCharacters += beforeText.map { AttributedString(String($0)) }
-            }
-
-            let label = nsString.substring(with: match.range(at: 1))
-            let urlString = nsString.substring(with: match.range(at: 2))
-
-            if let url = URL(string: urlString) {
-                for char in label {
-                    var attributedChar = AttributedString(String(char))
-                    attributedChar.link = url
-                    attributedChar.foregroundColor = .blue
-                    attributedChar.underlineStyle = .single
-                    attributedCharacters.append(attributedChar)
-                }
-            } else {
-                let fallback = "[\(label)](\(urlString))"
-                attributedCharacters += fallback.map { AttributedString(String($0)) }
-            }
-
-            lastRangeEnd = match.range.location + match.range.length
-        }
-
-        let remainingRange = NSRange(location: lastRangeEnd, length: nsString.length - lastRangeEnd)
-        if remainingRange.length > 0 {
-            let remainingText = nsString.substring(with: remainingRange)
-            attributedCharacters += remainingText.map { AttributedString(String($0)) }
-        }
+        attributedCharacters = AttributedTextHelper.parseMarkdownLinks(from: cleanedMessage)
     }
 
     private func animateCharacters() {

@@ -9,26 +9,42 @@ import SwiftUI
 
 struct MedicalRecordsHeaderView: View {
     @Binding var openMedecalRecordsView: Bool
-    var action: (() -> Void)? = nil
+    var dismissAction: (() -> Void)? = nil
+    var actionAddNewRecords: (() -> Void)? = nil
+    var actionFilteRecords: (() -> Void)? = nil
     var openSideBar: (() -> Void)?
+    var title: String
     
     var body: some View {
         HStack {
             BackButtonView(
-                dismiss: { openMedecalRecordsView = false },
-                openSideBar: openSideBar 
+                dismiss: {
+                    if let dismissAction = dismissAction {
+                        dismissAction()
+                    } else {
+                        openMedecalRecordsView = false
+                    }
+                },
+                openSideBar: openSideBar,
+                showText: false
             )
             Spacer()
-//            Button(action: {
-//                action?()
-//            }) {
-//                Text("Add")
-//                    .foregroundColor(Color(hex: "#2B99D2"))
-//                    .padding(.trailing)
-//            }
+            Button(action: {
+                actionAddNewRecords?()
+            }) {
+                Image(.filterMedicalRecord)
+                    .padding(.trailing)
+            }
+            
+            Button(action: {
+                actionFilteRecords?()
+            }) {
+                Image(.addMedicalRecordBlue)
+                    .padding(.trailing)
+            }
         }
         .overlay(
-            Text("Medical Records")
+            Text(title)
                 .customFont(style: TypographyStyle.buttonL)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
@@ -37,5 +53,5 @@ struct MedicalRecordsHeaderView: View {
 }
 
 #Preview {
-    MedicalRecordsHeaderView( openMedecalRecordsView: .constant(true), action: { })
+    MedicalRecordsHeaderView(openMedecalRecordsView: .constant(true), actionAddNewRecords: { }, actionFilteRecords: { } ,title: "TEST")
 }

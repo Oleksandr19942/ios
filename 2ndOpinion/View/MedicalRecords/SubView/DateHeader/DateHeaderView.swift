@@ -11,12 +11,17 @@ struct DateHeaderView: View {
     let dateText: String
     
     var body: some View {
-        Text(dateText)
-            .font(.system(size: 17, weight: .regular))
-            .foregroundColor(.primary)
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.grey242)
+        HStack(alignment: .center) {
+            Text(dateText)
+                .customFont(style: TypographyStyle.h3Semi)
+                .foregroundStyle(Color.black)
+            
+            Rectangle()
+                .fill(Color.grey224)
+                .frame(height: 1)
+                .padding(.leading, 8)
+        }
+        .padding(.horizontal)
     }
 }
 

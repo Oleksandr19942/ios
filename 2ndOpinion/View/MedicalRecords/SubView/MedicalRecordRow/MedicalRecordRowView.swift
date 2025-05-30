@@ -1,5 +1,5 @@
 //
-//  MedicalRecordsView.swift
+//  MedicalRecordRowView.swift
 //  2ndOpinion
 //
 //  Created by MacBook Pro 13 on 11.02.2025.
@@ -11,8 +11,6 @@ import Amplify
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
     let file: FileDataModel
-    @Binding var isMenuVisible: FileDataModel?
-    let onMenuToggle: (CGPoint) -> Void
     @State private var buttonFrame: CGRect = .zero
     @State private var showFullScreen: Bool = false
     
@@ -32,62 +30,39 @@ struct MedicalRecordRowView: View {
             if let avatar = file.avatar.flatMap({ cacheManager.getImage(for: $0) }) {
                 Image(uiImage: avatar)
                     .resizable()
-                    .frame(width: 50, height: 50)
-                    .cornerRadius(12)
+                    .frame(width: 48, height: 48)
+                    .cornerRadius(8)
             } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
                 Image(uiImage: pathImage)
                     .resizable()
-                    .frame(width: 50, height: 50)
-                    .cornerRadius(12)
+                    .frame(width: 48, height: 48)
+                    .cornerRadius(8)
             } else {
                 Image(.icPdf)
                     .resizable()
-                    .frame(width: 50, height: 50)
-                    .cornerRadius(12)
+                    .frame(width: 48, height: 48)
+                    .cornerRadius(8)
             }
             
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(file.name ?? "")
                     .customFont(style: TypographyStyle.bodyLRegular)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 
-                Text("Shared on \(formattedDate(file.createdAt))")
+                Text("Shared on \(DateFormatterHelper.formattedDateLong(file.createdAt))")
                     .foregroundColor(Color(hex: "#999999"))
                     .customFont(style: TypographyStyle.bodyMRegular)
             }
             Spacer()
-            
-            Button(action: {
-                if let selectedFile = isMenuVisible, selectedFile.id == file.id {
-                    withAnimation {
-                        isMenuVisible = nil
-                    }
-                } else {
-                    let position = CGPoint(x: buttonFrame.midX - 75, y: buttonFrame.maxY - 15)
-                    onMenuToggle(position)
-                }
-            }) {
-                Image(systemName: "ellipsis")
-                    .foregroundColor(.gray)
-                    .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PlainButtonStyle())
-            .overlay(
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear {
-                            buttonFrame = geometry.frame(in: .global)
-                        }
-                        .onChange(of: geometry.frame(in: .global)) { newFrame in
-                            buttonFrame = newFrame
-                        }
-                }
-            )
         }
-        .padding(.vertical, 8)
+        .frame(height: 74)
+//        .overlay(
+//            RoundedRectangle(cornerRadius: 8)
+//                .stroke(Color.grey224, lineWidth: 1)
+//        )
         .contentShape(Rectangle())
+        .padding(.horizontal)
         .onTapGesture {
             showFullScreen = true
         }
@@ -119,13 +94,5 @@ struct MedicalRecordRowView: View {
                 print("Помилка завантаження зображень: \(error.localizedDescription)")
             }
         }
-    }
-    
-    private func formattedDate(_ date: Date?) -> String {
-        guard let date = date else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.dateStyle = .long
-        return formatter.string(from: date)
     }
 }

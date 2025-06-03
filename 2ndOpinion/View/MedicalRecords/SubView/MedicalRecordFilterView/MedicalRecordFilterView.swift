@@ -7,88 +7,93 @@
 
 import SwiftUI
 
+enum AttachmentType: String, CaseIterable, Identifiable {
+    case media = "Media"
+    case files = "Files"
+    case audioRecords = "Audio records"
+    case noAttachments = "No attachments"
+    
+    var id: String { self.rawValue }
+}
+
+enum SortOption: String, CaseIterable {
+    case recordDate = "Record date"
+    case recordTitle = "Record title"
+}
+
+
 struct MedicalRecordFilterView: View {
     @Binding var isPresented: Bool
     @State private var sortBy: SortOption? = nil
     
-    enum SortOption: String, CaseIterable {
-        case recordDate = "Record date"
-        case recordTitle = "Record title"
-    }
+    @State private var selectedAttachments: Set<AttachmentType> = []
+    @State private var notesFilter: Bool? = nil
     
     var body: some View {
-        VStack() {
-            Text("Sort & Filter")
-                .customFont(style: TypographyStyle.h5Bold)
-                .padding(.top)
-            
+        NavigationStack {
             VStack() {
-                Text("Sort by")
-                    .customFont(style: TypographyStyle.bodyLMedium)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 12)
+                Text("Sort & Filter")
+                    .customFont(style: TypographyStyle.h5Bold)
+                    .padding(.top)
                 
-                ForEach(SortOption.allCases, id: \.self) { option in
-                    Button {
-                        if sortBy == option {
-                            sortBy = nil
-                        } else {
-                            sortBy = option
-                        }
-                    } label: {
-                        HStack {
-                            Text(option.rawValue)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: sortBy == option ? "largecircle.fill.circle" : "circle")
-                                .foregroundColor(sortBy == option ? .blue43 : .gray)
-                        }
-                        .frame(height: 44)
-                    }
+                VStack() {
+                    Text("Sort by")
+                        .customFont(style: TypographyStyle.bodyLMedium)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 12)
                     
-                    if option == SortOption.allCases.last {
-                        Divider()
-                            .background(Color(.grey242))
+                    ForEach(SortOption.allCases, id: \.self) { option in
+                        Button {
+                            if sortBy == option {
+                                sortBy = nil
+                            } else {
+                                sortBy = option
+                            }
+                        } label: {
+                            HStack {
+                                Text(option.rawValue)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                Image(systemName: sortBy == option ? "largecircle.fill.circle" : "circle")
+                                    .foregroundColor(sortBy == option ? .blue43 : .gray)
+                            }
+                            .frame(height: 44)
+                        }
+                        
+                        if option == SortOption.allCases.last {
+                            Divider()
+                                .background(Color(.grey242))
+                        }
                     }
                 }
-            }
-            
-            VStack() {
-                NavigationLink(destination: Text("Attachments Filter")) {
-                    rowLabel("Attachments")
-                }
-                Divider()
-                    .background(Color(.grey242))
                 
-                NavigationLink(destination: Text("Notes Filter")) {
-                    rowLabel("Notes")
+                VStack() {
+                    NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
+                        rowLabel("Attachments")
+                    }
+                    Divider()
+                    
+                    NavigationLink(destination: NotesFilterView(withNotes: $notesFilter)) {
+                        rowLabel("Notes")
+                    }
+                    Divider()
+                        .background(Color(.grey242))
+                    
+                    NavigationLink(destination: Text("Select Date")) {
+                        rowLabel("Select Date")
+                    }
                 }
-                Divider()
-                    .background(Color(.grey242))
                 
-                NavigationLink(destination: Text("Select Date")) {
-                    rowLabel("Select Date")
+                Spacer()
+                ApplyButton(isEnabled: sortBy != nil) {
+                    isPresented = false
                 }
             }
-            Spacer()
-            Button(action: {
-                isPresented = false
-            }) {
-                Text("Apply")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .foregroundColor(sortBy != nil ? .white : .gray)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(sortBy != nil ? Color.blue43 : Color.grey224)
-                    .cornerRadius(8)
-            }
-            .padding(.bottom, 8)
-            .disabled(sortBy == nil)
+            .padding(.horizontal)
+            .background(Color(.systemBackground))
+            .cornerRadius(20)
         }
-        .padding(.horizontal)
-        .background(Color(.systemBackground))
-        .cornerRadius(20)
     }
     
     private func rowLabel(_ text: String) -> some View {
@@ -101,6 +106,7 @@ struct MedicalRecordFilterView: View {
                 .foregroundColor(.gray)
         }
         .frame(height: 44)
+        .contentShape(Rectangle())
     }
 }
 

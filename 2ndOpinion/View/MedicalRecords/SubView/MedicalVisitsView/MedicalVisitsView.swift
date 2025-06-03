@@ -66,13 +66,6 @@ struct MedicalVisitsView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 Spacer()
             }
-            if showFilter {
-                MedicalRecordFilterView()
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .padding(.trailing, 16)
-                    .padding(.top, 38)
-                    .zIndex(1)
-            }
         }
         .onTapGesture {
             if showFilter {

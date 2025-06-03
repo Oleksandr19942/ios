@@ -57,10 +57,6 @@ struct MedicalRecordRowView: View {
             Spacer()
         }
         .frame(height: 74)
-//        .overlay(
-//            RoundedRectangle(cornerRadius: 8)
-//                .stroke(Color.grey224, lineWidth: 1)
-//        )
         .contentShape(Rectangle())
         .padding(.horizontal)
         .onTapGesture {

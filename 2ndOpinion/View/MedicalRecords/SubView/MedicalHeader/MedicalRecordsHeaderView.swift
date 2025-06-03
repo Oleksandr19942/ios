@@ -30,14 +30,14 @@ struct MedicalRecordsHeaderView: View {
             )
             Spacer()
             Button(action: {
-                actionAddNewRecords?()
+                actionFilteRecords?()
             }) {
                 Image(.filterMedicalRecord)
                     .padding(.trailing)
             }
             
             Button(action: {
-                actionFilteRecords?()
+                actionAddNewRecords?()
             }) {
                 Image(.addMedicalRecordBlue)
                     .padding(.trailing)

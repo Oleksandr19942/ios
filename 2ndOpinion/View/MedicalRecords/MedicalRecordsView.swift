@@ -17,6 +17,7 @@ struct MedicalRecordsView: View {
     @State private var isSearching = false
     @State private var isSearchActive = false
     @State private var isMenuVisible = false
+    @State private var showSortFilter = false
     @State private var selectedFile: FileDataModel?
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
@@ -29,7 +30,7 @@ struct MedicalRecordsView: View {
             MedicalRecordsHeaderView(
                 openMedecalRecordsView: $openMedecalRecordsView,
                 actionAddNewRecords: {},
-                actionFilteRecords: {},
+                actionFilteRecords: { showSortFilter = true },
                 openSideBar: openSideBar,
                 title: "Medical Records"
             )
@@ -108,6 +109,11 @@ struct MedicalRecordsView: View {
                     await fileListViewModel.fetchFiles(byChatId: chatId)
                 }
             }
+        }
+        .sheet(isPresented: $showSortFilter) {
+            MedicalRecordFilterView(isPresented: $showSortFilter)
+                .presentationDetents([.fraction(0.65)])
+                .presentationDragIndicator(.visible)
         }
     }
     

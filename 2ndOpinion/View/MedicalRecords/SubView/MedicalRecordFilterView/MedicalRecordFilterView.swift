@@ -80,7 +80,7 @@ struct MedicalRecordFilterView: View {
                     Divider()
                         .background(Color(.grey242))
                     
-                    NavigationLink(destination: Text("Select Date")) {
+                    NavigationLink(destination: CalendarFilterView(isPresented: $isPresented)) {
                         rowLabel("Select Date")
                     }
                 }

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0E67F4142D8ACBCD00F56E9A /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0E67F4132D8ACBCD00F56E9A /* WhisperKit */; };
+		0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */; };
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
 		8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
@@ -41,6 +42,7 @@
 				8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
 				8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
 				8F68154A2C9239D200B66F05 /* AWSS3StoragePlugin in Frameworks */,
+				0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */,
 				8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */,
 				8F6815462C9239D200B66F05 /* AWSDataStorePlugin in Frameworks */,
 				8F6815482C9239D200B66F05 /* AWSPluginsCore in Frameworks */,
@@ -116,6 +118,7 @@
 				8F6815492C9239D200B66F05 /* AWSS3StoragePlugin */,
 				8F68154B2C9239D200B66F05 /* Amplify */,
 				0E67F4132D8ACBCD00F56E9A /* WhisperKit */,
+				0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
@@ -148,6 +151,7 @@
 			packageReferences = (
 				8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */,
 				0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */,
+				0EC3EB7D2DEF320F009E3D28 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
@@ -441,6 +445,14 @@
 				kind = branch;
 			};
 		};
+		0EC3EB7D2DEF320F009E3D28 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/VasylynaS/CalendarDatePicker.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 		8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
@@ -456,6 +468,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */;
 			productName = WhisperKit;
+		};
+		0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0EC3EB7D2DEF320F009E3D28 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */;
+			productName = CalendarDatePicker;
 		};
 		8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */ = {
 			isa = XCSwiftPackageProductDependency;

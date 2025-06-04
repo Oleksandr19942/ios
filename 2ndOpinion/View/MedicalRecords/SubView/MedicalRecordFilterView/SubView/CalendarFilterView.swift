@@ -11,16 +11,15 @@ import CalendarDatePicker
 struct CalendarFilterView: View {
     @Environment(\.presentationMode) var presentationMode
     @Binding var isPresented: Bool
-    
-    @State private var startDate: Date? = nil
-    @State private var endDate: Date? = nil
-    
+    @Binding var startDate: Date?
+    @Binding var endDate: Date?
+
     var isPeriodSelected: Bool {
-          if let start = startDate, let end = endDate {
-              return start <= end
-          }
-          return false
-      }
+        if let start = startDate, let end = endDate {
+            return start <= end
+        }
+        return false
+    }
 
     var body: some View {
         VStack {
@@ -31,8 +30,9 @@ struct CalendarFilterView: View {
                 endDate: $endDate
             )
             .padding()
+
             ApplyButton(isEnabled: isPeriodSelected) {
-                isPresented = false
+                presentationMode.wrappedValue.dismiss()
             }
         }
         .padding(.horizontal)
@@ -56,5 +56,5 @@ struct CalendarFilterView: View {
 }
 
 #Preview {
-    CalendarFilterView(isPresented: .constant(true))
+    CalendarFilterView(isPresented: .constant(true), startDate: .constant(Date()), endDate: .constant(Date()))
 }

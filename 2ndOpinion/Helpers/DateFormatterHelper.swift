@@ -24,4 +24,13 @@ enum DateFormatterHelper {
         formatter.timeStyle = .short
         return formatter.string(from: date)
     }
+    
+    static func formattedDateDayNumber(_ date: Date?) -> String {
+        guard let date = date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateFormat = "EEE, d"
+        return formatter.string(from: date)
+    }
+
 }

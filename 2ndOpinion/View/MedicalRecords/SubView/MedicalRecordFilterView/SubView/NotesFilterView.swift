@@ -61,6 +61,12 @@ struct NotesFilterView: View {
                         .foregroundColor(.blue43)
                 }
             }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Reset") {
+                    withNotes = nil
+                }
+                .foregroundColor(.blue43)
+            }
         }
     }
 }

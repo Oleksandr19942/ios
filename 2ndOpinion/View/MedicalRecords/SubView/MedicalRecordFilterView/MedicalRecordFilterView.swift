@@ -7,27 +7,14 @@
 
 import SwiftUI
 
-enum AttachmentType: String, CaseIterable, Identifiable {
-    case media = "Media"
-    case files = "Files"
-    case audioRecords = "Audio records"
-    case noAttachments = "No attachments"
-    
-    var id: String { self.rawValue }
-}
-
-enum SortOption: String, CaseIterable {
-    case recordDate = "Record date"
-    case recordTitle = "Record title"
-}
-
-
 struct MedicalRecordFilterView: View {
     @Binding var isPresented: Bool
     @State private var sortBy: SortOption? = nil
     
     @State private var selectedAttachments: Set<AttachmentType> = []
     @State private var notesFilter: Bool? = nil
+    @State private var startDate: Date? = nil
+    @State private var endDate: Date? = nil
     
     var body: some View {
         NavigationStack {
@@ -68,25 +55,31 @@ struct MedicalRecordFilterView: View {
                     }
                 }
                 
-                VStack() {
+                VStack {
                     NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
-                        rowLabel("Attachments")
+                        FilterRowLabel(text: "Attachments", value: selectedAttachmentsText)
                     }
                     Divider()
                     
                     NavigationLink(destination: NotesFilterView(withNotes: $notesFilter)) {
-                        rowLabel("Notes")
+                        FilterRowLabel(text: "Notes", value: notesFilterText)
                     }
                     Divider()
                         .background(Color(.grey242))
                     
-                    NavigationLink(destination: CalendarFilterView(isPresented: $isPresented)) {
-                        rowLabel("Select Date")
+                    NavigationLink(
+                        destination: CalendarFilterView(
+                            isPresented: $isPresented,
+                            startDate: $startDate,
+                            endDate: $endDate
+                        )
+                    ) {
+                        FilterRowLabel(text: "Select Date", value: Date.formattedRange(start: startDate, end: endDate))
                     }
                 }
                 
                 Spacer()
-                ApplyButton(isEnabled: sortBy != nil) {
+                ApplyButton(isEnabled: hasActiveFilters) {
                     isPresented = false
                 }
             }
@@ -96,17 +89,24 @@ struct MedicalRecordFilterView: View {
         }
     }
     
-    private func rowLabel(_ text: String) -> some View {
-        HStack {
-            Text(text)
-                .customFont(style: TypographyStyle.bodyLMedium)
-                .foregroundColor(.primary)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .foregroundColor(.gray)
+    private var selectedAttachmentsText: String? {
+        let count = selectedAttachments.count
+        return count > 0 ? "\(count)" : nil
+    }
+
+    private var notesFilterText: String? {
+        if notesFilter != nil {
+            return "1"
         }
-        .frame(height: 44)
-        .contentShape(Rectangle())
+        return nil
+    }
+    
+    private var hasActiveFilters: Bool {
+        return sortBy != nil ||
+               !selectedAttachments.isEmpty ||
+               notesFilter != nil ||
+               startDate != nil ||
+               endDate != nil
     }
 }
 

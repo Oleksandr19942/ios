@@ -50,9 +50,28 @@ struct MedicalRecordRowView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                 
-                Text("Shared on \(DateFormatterHelper.formattedDateLong(file.createdAt))")
-                    .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                HStack(spacing: 4) {
+                    Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt))")
+                        .foregroundColor(Color(hex: "#999999"))
+                        .customFont(style: TypographyStyle.bodyMRegular)
+                    
+                    Text("•")
+                        .foregroundColor(Color(hex: "#999999"))
+                    
+                    Image(.attachFiles)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                    
+                    Text("1")
+                        .foregroundColor(Color(hex: "#999999"))
+                        .customFont(style: TypographyStyle.bodyMRegular)
+                    
+                    Spacer()
+                    
+                    Image(.icFilesMedicals)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                }
             }
             Spacer()
         }

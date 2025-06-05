@@ -8,8 +8,6 @@
 import SwiftUI
 
 struct MedicalRecordsView: View {
-    @EnvironmentObject var fileListViewModel: FileListViewModel
-    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @Binding var openMedecalRecordsView: Bool
@@ -21,8 +19,8 @@ struct MedicalRecordsView: View {
     @State private var isMenuVisible = false
     @State private var showSortFilter = false
     @State private var selectedFile: FileDataModel?
-    @State private var errorMessage: String?
-    @State private var hasCreatedSampleData = false
+    @State private var showSearchBar = false
+    @State private var scrollOffset: CGFloat = 0
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -39,24 +37,28 @@ struct MedicalRecordsView: View {
                 title: "Medical Records"
             )
             
-            SearchBarView(
-                searchText: $searchText,
-                isSearching: $isSearching,
-                isSearchActive: $isSearchActive,
-                showCancelButton: false,
-                backgroundColor: Color.grey,
-                placeholderText: "Search",
-                cornerRadius: 16
-            )
-            .padding(.top)
-            .onChange(of: searchText) { newValue in
-                Task {
-                    if let user = userViewModel.user {
-                        await medicalRecordsViewModel.searchMedicalRecords(
-                            userId: user.id,
-                            query: newValue.isEmpty ? nil : newValue,
-                            limit: nil
-                        )
+            if showSearchBar || isSearchActive {
+                SearchBarView(
+                    searchText: $searchText,
+                    isSearching: $isSearching,
+                    isSearchActive: $isSearchActive,
+                    showCancelButton: false,
+                    backgroundColor: Color.grey,
+                    placeholderText: "Search",
+                    cornerRadius: 16
+                )
+                .padding(.top)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(1)
+                .onChange(of: searchText) { newValue in
+                    Task {
+                        if let user = userViewModel.user {
+                            await medicalRecordsViewModel.searchMedicalRecords(
+                                userId: user.id,
+                                query: newValue.isEmpty ? nil : newValue,
+                                limit: nil
+                            )
+                        }
                     }
                 }
             }
@@ -71,40 +73,48 @@ struct MedicalRecordsView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    ForEach(filesByDay, id: \.date) { day in
-                        Section {
-                            ForEach(day.files, id: \.id) { file in
-                                MedicalRecordRowView(file: file)
-                                    .contextMenu {
-                                        CustomMenuView(
-                                            isMenuVisible: Binding(
-                                                get: { selectedFile != nil },
-                                                set: { if !$0 { selectedFile = nil } }
-                                            ),
-                                            file: file.id,
-                                            onDelete: {
-                                                Task {
-                                                    await fileListViewModel.deleteFile(fileId: file.id)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        ScrollOffsetTracker(
+                            scrollOffset: $scrollOffset,
+                            showSearchBar: $showSearchBar,
+                            isSearchActive: $isSearchActive
+                        )
+                        
+                        ForEach(filesByDay, id: \.date) { day in
+                            Section {
+                                ForEach(day.files, id: \.id) { file in
+                                    MedicalRecordRowView(file: file)
+                                        .contextMenu {
+                                            CustomMenuView(
+                                                isMenuVisible: Binding(
+                                                    get: { selectedFile != nil },
+                                                    set: { if !$0 { selectedFile = nil } }
+                                                ),
+                                                file: file.id,
+                                                onDelete: {
+                                                    
                                                 }
-                                            }
+                                            )
+                                        }
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                                         )
-                                    }
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .stroke(Color.grey224, lineWidth: 1)
-                                    )
-                                    .padding(.horizontal)
+                                        .padding(.horizontal)
+                                }
+                            } header: {
+                                DateHeaderView(dateText: DateFormatterHelper.formattedDate(day.date))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                        } header: {
-                            DateHeaderView(dateText: DateFormatterHelper.formattedDate(day.date))
-                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
+                    .coordinateSpace(name: "scroll")
                 }
             }
         }
         .background(Color.white)
+        .animation(.easeInOut(duration: 0.3), value: showSearchBar)
         .onAppear {
             Task {
                 if let user = userViewModel.user {
@@ -129,4 +139,3 @@ struct MedicalRecordsView: View {
             .sorted { $0.date > $1.date }
     }
 }
-

@@ -82,14 +82,7 @@ struct MedicalRecordRowView: View {
             showFullScreen = true
         }
         .sheet(isPresented: $showFullScreen) {
-            if isPDF {
-                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.attachments?.first??.link ?? ""))
-            } else {
-                ImageViewFullScreen(
-                    fileUrl: file.attachments?.first??.link,
-                    cachedImage: cacheManager.getImage(for: file.attachments?.first??.link ?? "")
-                )
-            }
+            
         }
     }
 }

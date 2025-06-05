@@ -10,6 +10,8 @@ import SwiftUI
 struct MedicalRecordsView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @Binding var openMedecalRecordsView: Bool
     var openSideBar: (() -> Void)?
     
@@ -19,6 +21,8 @@ struct MedicalRecordsView: View {
     @State private var isMenuVisible = false
     @State private var showSortFilter = false
     @State private var selectedFile: FileDataModel?
+    @State private var errorMessage: String?
+    @State private var hasCreatedSampleData = false
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -26,7 +30,7 @@ struct MedicalRecordsView: View {
     }
     
     var body: some View {
-        VStack() {
+        VStack {
             MedicalRecordsHeaderView(
                 openMedecalRecordsView: $openMedecalRecordsView,
                 actionAddNewRecords: {},
@@ -47,11 +51,13 @@ struct MedicalRecordsView: View {
             .padding(.top)
             .onChange(of: searchText) { newValue in
                 Task {
-                    await fileListViewModel.fetchFiles(
-                        byChatId: chatViewModel.chat?.id ?? "",
-                        query: newValue.isEmpty ? nil : newValue,
-                        limit: nil
-                    )
+                    if let user = userViewModel.user {
+                        await medicalRecordsViewModel.searchMedicalRecords(
+                            userId: user.id,
+                            query: newValue.isEmpty ? nil : newValue,
+                            limit: nil
+                        )
+                    }
                 }
             }
             
@@ -69,44 +75,40 @@ struct MedicalRecordsView: View {
                     ForEach(filesByDay, id: \.date) { day in
                         Section {
                             ForEach(day.files, id: \.id) { file in
-                                MedicalRecordRowView(
-                                    file: file
-                                )
-                                .contextMenu {
-                                    CustomMenuView(
-                                        isMenuVisible: Binding(
-                                            get: { selectedFile != nil },
-                                            set: { if !$0 { selectedFile = nil } }
-                                        ),
-                                        file: file.id,
-                                        onDelete: {
-                                            Task {
-                                                await fileListViewModel.deleteFile(fileId: file.id)
+                                MedicalRecordRowView(file: file)
+                                    .contextMenu {
+                                        CustomMenuView(
+                                            isMenuVisible: Binding(
+                                                get: { selectedFile != nil },
+                                                set: { if !$0 { selectedFile = nil } }
+                                            ),
+                                            file: file.id,
+                                            onDelete: {
+                                                Task {
+                                                    await fileListViewModel.deleteFile(fileId: file.id)
+                                                }
                                             }
-                                        }
+                                        )
+                                    }
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(Color.grey224, lineWidth: 1)
                                     )
-                                }
+                                    .padding(.horizontal)
                             }
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color.grey224, lineWidth: 1)
-                            )
-                            .padding(.horizontal)
                         } header: {
                             DateHeaderView(dateText: DateFormatterHelper.formattedDate(day.date))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .listRowInsets(EdgeInsets())
                         }
                     }
                 }
             }
         }
-        .background(Color(.white))
+        .background(Color.white)
         .onAppear {
-            if let chat = chatViewModel.chat {
-                let chatId = chat.id
-                Task {
-                    await fileListViewModel.fetchFiles(byChatId: chatId)
+            Task {
+                if let user = userViewModel.user {
+                    await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
                 }
             }
         }
@@ -117,15 +119,14 @@ struct MedicalRecordsView: View {
         }
     }
     
-    private var filesByDay: [(date: Date, files: [FileDataModel])] {
+    var filesByDay: [(date: Date, files: [MedicalRecord])] {
         let calendar = Calendar.current
-        
-        let grouped = Dictionary(grouping: fileListViewModel.files) { file -> Date in
-            guard let date = file.createdAt else { return Date.distantPast }
+        let grouped = Dictionary(grouping: medicalRecordsViewModel.searchResults) { record -> Date in
+            guard let date = record.createdAt?.foundationDate else { return Date.distantPast }
             return calendar.startOfDay(for: date)
         }
-        
         return grouped.map { (date: $0.key, files: $0.value) }
             .sorted { $0.date > $1.date }
     }
 }
+

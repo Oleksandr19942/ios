@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MedicalRecordFilterView: View {
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
     @Binding var isPresented: Bool
     @State private var sortBy: SortOption? = nil
     
@@ -80,7 +82,19 @@ struct MedicalRecordFilterView: View {
                 
                 Spacer()
                 ApplyButton(isEnabled: hasActiveFilters) {
-                    isPresented = false
+                    Task {
+                        if let user = userViewModel.user {
+                            await medicalRecordsViewModel.searchMedicalRecords(
+                                userId: user.id,
+                                query: nil,
+                                from: startDate,
+                                to: endDate,
+                                limit: nil
+                                
+                            )
+                            isPresented = false
+                        }
+                    }
                 }
             }
             .padding(.horizontal)

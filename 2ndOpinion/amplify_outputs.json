@@ -529,6 +529,132 @@
             "sortKeyFieldNames": []
           }
         },
+        "MedicalRecord": {
+          "name": "MedicalRecord",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false,
+              "attributes": []
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "reason": {
+              "name": "reason",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "notes": {
+              "name": "notes",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "attachments": {
+              "name": "attachments",
+              "isArray": true,
+              "type": {
+                "nonModel": "customFilesType"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            }
+          },
+          "syncable": true,
+          "pluralName": "MedicalRecords",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "medicalRecordsByTitleAndCreatedAt",
+                "queryField": "listMedicalRecordByTitleAndCreatedAt",
+                "fields": [
+                  "title",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "medicalRecordsByOwnerAndCreatedAt",
+                "queryField": "listMedicalRecordByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
+        },
         "Note": {
           "name": "Note",
           "fields": {
@@ -833,6 +959,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "medicalRecordId": {
+              "name": "medicalRecordId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "isDeleted": {
               "name": "isDeleted",
               "isArray": false,
@@ -842,6 +975,13 @@
             },
             "stage": {
               "name": "stage",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "informationType": {
+              "name": "informationType",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -920,6 +1060,15 @@
             "txt",
             "docx"
           ]
+        },
+        "CustomFilesTypeKind": {
+          "name": "CustomFilesTypeKind",
+          "values": [
+            "media",
+            "audio",
+            "document",
+            "other"
+          ]
         }
       },
       "nonModels": {
@@ -963,6 +1112,36 @@
             },
             "type": {
               "name": "type",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "kind": {
+              "name": "kind",
+              "isArray": false,
+              "type": {
+                "enum": "CustomFilesTypeKind"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "informationType": {
+              "name": "informationType",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "structuredInformation": {
+              "name": "structuredInformation",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "description": {
+              "name": "description",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -1075,6 +1254,47 @@
               "name": "limit",
               "isArray": false,
               "type": "Int",
+              "isRequired": false
+            }
+          }
+        },
+        "searchMedicalRecords": {
+          "name": "searchMedicalRecords",
+          "isArray": true,
+          "type": {
+            "model": "MedicalRecord"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "limit": {
+              "name": "limit",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            },
+            "from": {
+              "name": "from",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false
+            },
+            "to": {
+              "name": "to",
+              "isArray": false,
+              "type": "AWSDateTime",
               "isRequired": false
             }
           }

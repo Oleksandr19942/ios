@@ -1,0 +1,115 @@
+//
+//  FileListViewModel.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 04.06.2025.
+//
+
+import Foundation
+import Amplify
+
+@MainActor
+final class MedicalRecordsViewModel: ObservableObject {
+    @Published var searchResults: [MedicalRecord] = []
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+
+    func searchMedicalRecords(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        let document = """
+        query SearchMedicalRecords(
+            $userId: String!,
+            $query: String,
+            $limit: Int,
+            $from: AWSDateTime,
+            $to: AWSDateTime
+        ) {
+            searchMedicalRecords(
+                userId: $userId,
+                query: $query,
+                limit: $limit,
+                from: $from,
+                to: $to
+            ) {
+                id
+                userId
+                title
+                reason
+                notes
+                createdAt
+                owner
+                attachments {
+                 fileId
+                 link
+                 name
+                 thumbnail
+                 avatar
+                 type
+                 kind
+                 informationType
+                 structuredInformation
+                 description
+               }
+            }
+        }
+        """
+
+        var variables: [String: Any] = ["userId": userId]
+        if let query = query {
+            variables["query"] = query
+        }
+        if let limit = limit {
+            variables["limit"] = limit
+        }
+        if let from = from {
+            let formatter = ISO8601DateFormatter()
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.formatOptions = [.withInternetDateTime]
+            variables["from"] = formatter.string(from: from)
+        }
+        if let to = to {
+            let formatter = ISO8601DateFormatter()
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.formatOptions = [.withInternetDateTime]
+            variables["to"] = formatter.string(from: to)
+        }
+
+        print("GraphQL Query Variables: \(variables)")
+
+        let request = GraphQLRequest<SearchMedicalRecordsResponse>(
+            document: document,
+            variables: variables,
+            responseType: SearchMedicalRecordsResponse.self
+        )
+
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let response):
+                DispatchQueue.main.async {
+                    self.searchResults = response.searchMedicalRecords ?? []
+                    print("Success: Fetched \(self.searchResults.count) records")
+                }
+            case .failure(let error):
+                print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
+                if let underlyingError = error.underlyingError {
+                    print("Underlying Error: \(underlyingError)")
+                }
+                DispatchQueue.main.async {
+                    self.errorMessage = error.errorDescription
+                    self.searchResults = []
+                }
+            }
+        } catch {
+            print("Unexpected Error: \(error.localizedDescription), details: \(error)")
+            DispatchQueue.main.async {
+                self.errorMessage = error.localizedDescription
+                self.searchResults = []
+            }
+        }
+    }
+}
+

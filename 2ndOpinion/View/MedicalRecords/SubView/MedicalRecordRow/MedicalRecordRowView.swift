@@ -10,33 +10,34 @@ import Amplify
 
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
-    let file: FileDataModel
+    let file: MedicalRecord
     @State private var buttonFrame: CGRect = .zero
     @State private var showFullScreen: Bool = false
     
     private var isImage: Bool {
-        guard let path = file.path else { return false }
-        let lowercasedPath = path.lowercased()
-        return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
-    }
-    
-    private var isPDF: Bool {
-        guard let path = file.path else { return false }
-        return path.lowercased().hasSuffix(".pdf")
-    }
+        guard let path = file.attachments?.first??.link else { return false }
+            let lowercasedPath = path.lowercased()
+            return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
+        }
+        
+        private var isPDF: Bool {
+            guard let path = file.attachments?.first??.link else { return false }
+            return path.lowercased().hasSuffix(".pdf")
+        }
     
     var body: some View {
         HStack {
-            if let avatar = file.avatar.flatMap({ cacheManager.getImage(for: $0) }) {
-                Image(uiImage: avatar)
+            if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
+                Image(uiImage: avatarImage)
                     .resizable()
                     .frame(width: 48, height: 48)
                     .cornerRadius(8)
-            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
-                Image(uiImage: pathImage)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
+                //            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
+                //                Image(uiImage: pathImage)
+                //                    .resizable()
+                //                    .frame(width: 48, height: 48)
+                //                    .cornerRadius(8)
+                //            }
             } else {
                 Image(.icPdf)
                     .resizable()
@@ -45,16 +46,15 @@ struct MedicalRecordRowView: View {
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(file.name ?? "")
+                Text(file.title ?? "")
                     .customFont(style: TypographyStyle.bodyLRegular)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 
                 HStack(spacing: 4) {
-                    Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt))")
+                    Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt?.foundationDate))")
                         .foregroundColor(Color(hex: "#999999"))
                         .customFont(style: TypographyStyle.bodyMRegular)
-                    
                     Text("•")
                         .foregroundColor(Color(hex: "#999999"))
                     
@@ -83,30 +83,12 @@ struct MedicalRecordRowView: View {
         }
         .sheet(isPresented: $showFullScreen) {
             if isPDF {
-                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
+                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.attachments?.first??.link ?? ""))
             } else {
                 ImageViewFullScreen(
-                    fileUrl: file.path,
-                    cachedImage: cacheManager.getImage(for: file.path ?? "")
+                    fileUrl: file.attachments?.first??.link,
+                    cachedImage: cacheManager.getImage(for: file.attachments?.first??.link ?? "")
                 )
-            }
-        }
-        .task(id: file.id) {
-            do {
-                if isPDF {
-                    if let avatar = try await file.loadAvatarImage(cacheManager: cacheManager) {
-//                        print("Завантажено лише avatar для PDF: \(file.id)")
-                    }
-                } else if isImage {
-                    async let avatar = file.loadAvatarImage(cacheManager: cacheManager)
-                    async let path = file.loadPathImage(cacheManager: cacheManager)
-                    async let thumbnail = file.loadThumbnailImage(cacheManager: cacheManager)
-                    _ = try await (avatar, path, thumbnail)
-                } else {
-                    print("Path не є ні PDF, ні зображенням для \(file.id)")
-                }
-            } catch {
-                print("Помилка завантаження зображень: \(error.localizedDescription)")
             }
         }
     }

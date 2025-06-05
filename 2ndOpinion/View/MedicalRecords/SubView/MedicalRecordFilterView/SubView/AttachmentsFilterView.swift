@@ -61,11 +61,13 @@ struct AttachmentsFilterView: View {
                 }
             }
 
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Reset") {
-                    selectedTypes.removeAll()
+            if !selectedTypes.isEmpty {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Reset") {
+                        selectedTypes.removeAll()
+                    }
+                    .foregroundColor(.blue43)
                 }
-                .foregroundColor(.blue43)
             }
         }
     }

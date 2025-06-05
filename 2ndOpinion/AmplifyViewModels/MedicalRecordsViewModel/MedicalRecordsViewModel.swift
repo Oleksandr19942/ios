@@ -1,5 +1,5 @@
 //
-//  FileListViewModel.swift
+//  MedicalRecordsViewModel.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 04.06.2025.

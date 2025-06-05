@@ -39,7 +39,7 @@ struct SearchBarView: View {
         VStack {
             HStack {
                 HStack {
-                    Image(systemName: "magnifyingglass")
+                    Image(.searchOutline)
                         .foregroundColor(.gray)
                         .padding(.leading, 8)
 

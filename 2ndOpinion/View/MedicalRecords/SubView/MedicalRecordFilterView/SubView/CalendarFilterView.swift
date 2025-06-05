@@ -14,6 +14,8 @@ struct CalendarFilterView: View {
     @Binding var startDate: Date?
     @Binding var endDate: Date?
 
+    @State private var calendarID = UUID()
+
     var isPeriodSelected: Bool {
         if let start = startDate, let end = endDate {
             return start <= end
@@ -29,6 +31,7 @@ struct CalendarFilterView: View {
                 startDate: $startDate,
                 endDate: $endDate
             )
+            .id(calendarID)
             .padding()
 
             ApplyButton(isEnabled: isPeriodSelected) {
@@ -49,6 +52,17 @@ struct CalendarFilterView: View {
                         .scaledToFit()
                         .frame(width: 16, height: 16)
                         .foregroundColor(.blue43)
+                }
+            }
+
+            if isPeriodSelected {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Reset") {
+                        startDate = nil
+                        endDate = nil
+                        calendarID = UUID()
+                    }
+                    .foregroundColor(.blue43)
                 }
             }
         }

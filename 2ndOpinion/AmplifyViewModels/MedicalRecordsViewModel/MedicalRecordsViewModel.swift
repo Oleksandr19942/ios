@@ -111,5 +111,64 @@ final class MedicalRecordsViewModel: ObservableObject {
             }
         }
     }
+    
+    func fetchMedicalRecordsSorted(
+        userId: String,
+        from: Date? = nil,
+        to: Date? = nil,
+        sortBy: SortOption?
+    ) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        do {
+            let result = try await Amplify.API.query(request: .list(MedicalRecord.self))
+
+            switch result {
+            case .success(let response):
+                let records = response.elements.filter { record in
+                    guard let recordUserId = record.userId,
+                          recordUserId == userId,
+                          let createdAt = record.createdAt else { return false }
+
+                    let matchesFrom = from.map { createdAt >= Temporal.DateTime($0) } ?? true
+                    let matchesTo = to.map { createdAt <= Temporal.DateTime($0) } ?? true
+
+                    return matchesFrom && matchesTo
+                }
+
+                let sorted = records.sorted { lhs, rhs in
+                    switch sortBy {
+                    case .recordDate:
+                        return lhs.createdAt ?? .now() > rhs.createdAt ?? .now()
+                    case .recordTitle:
+                        return (lhs.title ?? "").lowercased() < (rhs.title ?? "").lowercased()
+                    case .none:
+                        return true
+                    }
+                }
+
+                DispatchQueue.main.async {
+                    self.searchResults = sorted
+                    print("🔃 Fetched and sorted \(sorted.count) records")
+                }
+
+            case .failure(let error):
+                print("❌ GraphQL Error: \(error.errorDescription)")
+                DispatchQueue.main.async {
+                    self.errorMessage = error.errorDescription
+                    self.searchResults = []
+                }
+            }
+
+        } catch {
+            print("❌ Unexpected Error: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                self.errorMessage = error.localizedDescription
+                self.searchResults = []
+            }
+        }
+    }
 }
 

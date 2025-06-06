@@ -83,17 +83,23 @@ struct MedicalRecordFilterView: View {
                 Spacer()
                 ApplyButton(isEnabled: hasActiveFilters) {
                     Task {
-                        if let user = userViewModel.user {
+                        guard let user = userViewModel.user else { return }
+                    
+                        if sortBy != nil {
+                            await medicalRecordsViewModel.fetchMedicalRecordsSorted(
+                                userId: user.id,
+                                sortBy: sortBy
+                            )
+                        } else {
                             await medicalRecordsViewModel.searchMedicalRecords(
                                 userId: user.id,
                                 query: nil,
                                 from: startDate,
                                 to: endDate,
                                 limit: nil
-                                
                             )
-                            isPresented = false
                         }
+                        isPresented = false
                     }
                 }
             }

@@ -63,7 +63,7 @@ struct MedicalRecordsView: View {
                 }
             }
             
-            if filesByDay.isEmpty {
+            if filesByYear.isEmpty {
                 VStack {
                     Spacer()
                     Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
@@ -81,9 +81,9 @@ struct MedicalRecordsView: View {
                             isSearchActive: $isSearchActive
                         )
                         
-                        ForEach(filesByDay, id: \.date) { day in
+                        ForEach(filesByYear, id: \.year) { yearGroup in
                             Section {
-                                ForEach(day.files, id: \.id) { file in
+                                ForEach(yearGroup.files, id: \.id) { file in
                                     MedicalRecordRowView(file: file)
                                         .contextMenu {
                                             CustomMenuView(
@@ -93,7 +93,7 @@ struct MedicalRecordsView: View {
                                                 ),
                                                 file: file.id,
                                                 onDelete: {
-                                                    
+                                   
                                                 }
                                             )
                                         }
@@ -104,7 +104,7 @@ struct MedicalRecordsView: View {
                                         .padding(.horizontal)
                                 }
                             } header: {
-                                DateHeaderView(dateText: DateFormatterHelper.formattedDate(day.date))
+                                DateHeaderView(dateText: "\(yearGroup.year)")
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
@@ -129,13 +129,13 @@ struct MedicalRecordsView: View {
         }
     }
     
-    var filesByDay: [(date: Date, files: [MedicalRecord])] {
+    var filesByYear: [(year: Int, files: [MedicalRecord])] {
         let calendar = Calendar.current
-        let grouped = Dictionary(grouping: medicalRecordsViewModel.searchResults) { record -> Date in
-            guard let date = record.createdAt?.foundationDate else { return Date.distantPast }
-            return calendar.startOfDay(for: date)
+        let grouped = Dictionary(grouping: medicalRecordsViewModel.searchResults) { record -> Int in
+            guard let date = record.createdAt?.foundationDate else { return 0 }
+            return calendar.component(.year, from: date)
         }
-        return grouped.map { (date: $0.key, files: $0.value) }
-            .sorted { $0.date > $1.date }
+        return grouped.map { (year: $0.key, files: $0.value) }
+            .sorted { $0.year > $1.year }
     }
 }

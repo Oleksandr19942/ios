@@ -84,6 +84,16 @@ struct MedicalRecordFilterView: View {
                 ApplyButton(isEnabled: hasActiveFilters) {
                     Task {
                         guard let user = userViewModel.user else { return }
+                        
+                        let isAttachment: Bool? = {
+                            if selectedAttachments.contains(.noAttachments) {
+                                return false
+                            } else if !selectedAttachments.isEmpty {
+                                return true
+                            } else {
+                                return nil
+                            }
+                        }()
                     
                         if sortBy != nil {
                             await medicalRecordsViewModel.fetchMedicalRecordsSorted(
@@ -96,7 +106,9 @@ struct MedicalRecordFilterView: View {
                                 query: nil,
                                 from: startDate,
                                 to: endDate,
-                                limit: nil
+                                limit: nil,
+                                isNotes: notesFilter,
+                                isAttachment: isAttachment
                             )
                         }
                         isPresented = false

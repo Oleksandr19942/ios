@@ -1296,6 +1296,18 @@
               "isArray": false,
               "type": "AWSDateTime",
               "isRequired": false
+            },
+            "isNotes": {
+              "name": "isNotes",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false
+            },
+            "isAttachment": {
+              "name": "isAttachment",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false
             }
           }
         },

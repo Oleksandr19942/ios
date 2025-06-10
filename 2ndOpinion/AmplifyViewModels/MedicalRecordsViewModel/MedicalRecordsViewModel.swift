@@ -14,49 +14,53 @@ final class MedicalRecordsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    func searchMedicalRecords(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil) async {
+    func searchMedicalRecords(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil, isNotes: Bool? = nil, isAttachment: Bool? = nil ) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
-
+        
         let document = """
-        query SearchMedicalRecords(
-            $userId: String!,
-            $query: String,
-            $limit: Int,
-            $from: AWSDateTime,
-            $to: AWSDateTime
-        ) {
-            searchMedicalRecords(
-                userId: $userId,
-                query: $query,
-                limit: $limit,
-                from: $from,
-                to: $to
+            query SearchMedicalRecords(
+                $userId: String!,
+                $query: String,
+                $limit: Int,
+                $from: AWSDateTime,
+                $to: AWSDateTime,
+                $isNotes: Boolean,
+                $isAttachment: Boolean
             ) {
-                id
-                userId
-                title
-                reason
-                notes
-                createdAt
-                owner
-                attachments {
-                 fileId
-                 link
-                 name
-                 thumbnail
-                 avatar
-                 type
-                 kind
-                 informationType
-                 structuredInformation
-                 description
-               }
+                searchMedicalRecords(
+                    userId: $userId,
+                    query: $query,
+                    limit: $limit,
+                    from: $from,
+                    to: $to,
+                    isNotes: $isNotes,
+                    isAttachment: $isAttachment
+                ) {
+                    id
+                    userId
+                    title
+                    reason
+                    notes
+                    createdAt
+                    owner
+                    attachments {
+                        fileId
+                        link
+                        name
+                        thumbnail
+                        avatar
+                        type
+                        kind
+                        informationType
+                        structuredInformation
+                        description
+                    }
+                }
             }
-        }
-        """
-
+            """
+        
         var variables: [String: Any] = ["userId": userId]
         if let query = query {
             variables["query"] = query
@@ -76,9 +80,15 @@ final class MedicalRecordsViewModel: ObservableObject {
             formatter.formatOptions = [.withInternetDateTime]
             variables["to"] = formatter.string(from: to)
         }
-
+        if let isNotes = isNotes {
+            variables["isNotes"] = isNotes
+        }
+        if let isAttachment = isAttachment {
+            variables["isAttachment"] = isAttachment
+        }
+        
         print("GraphQL Query Variables: \(variables)")
-
+        
         let request = GraphQLRequest<SearchMedicalRecordsResponse>(
             document: document,
             variables: variables,

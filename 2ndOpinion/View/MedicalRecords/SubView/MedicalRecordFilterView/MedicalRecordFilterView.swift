@@ -11,7 +11,7 @@ struct MedicalRecordFilterView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var isPresented: Bool
-    @State private var sortBy: SortOption? = nil
+    @Binding var sortBy: SortOption?
     
     @State private var selectedAttachments: Set<AttachmentType> = []
     @State private var notesFilter: Bool? = nil
@@ -131,5 +131,8 @@ struct MedicalRecordFilterView: View {
 }
 
 #Preview {
-    MedicalRecordFilterView(isPresented: .constant(true))
+    MedicalRecordFilterView(
+        isPresented: .constant(true),
+        sortBy: .constant(SortOption.recordDate)
+    )
 }

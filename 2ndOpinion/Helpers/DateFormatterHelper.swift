@@ -23,7 +23,7 @@ enum DateFormatterHelper {
         formatter.dateFormat = "yyyy"
         return formatter.string(from: date)
     }
-
+    
     static func formattedDateLong(_ date: Date?) -> String {
         guard let date = date else { return "" }
         let formatter = DateFormatter()
@@ -40,5 +40,18 @@ enum DateFormatterHelper {
         formatter.dateFormat = "EEE, d"
         return formatter.string(from: date)
     }
-
+    
+    static var dayFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateFormat = "d"
+        return formatter
+    }
+    
+    static var monthFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateFormat = "MMM"
+        return formatter
+    }
 }

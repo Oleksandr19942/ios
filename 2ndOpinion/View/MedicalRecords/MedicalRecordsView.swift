@@ -21,6 +21,8 @@ struct MedicalRecordsView: View {
     @State private var selectedFile: FileDataModel?
     @State private var showSearchBar = false
     @State private var scrollOffset: CGFloat = 0
+    @State private var isShowingNewRecordView = false
+    @State private var sortBy: SortOption? = nil
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -28,104 +30,107 @@ struct MedicalRecordsView: View {
     }
     
     var body: some View {
-        VStack {
-            MedicalRecordsHeaderView(
-                openMedecalRecordsView: $openMedecalRecordsView,
-                actionAddNewRecords: {},
-                actionFilteRecords: { showSortFilter = true },
-                openSideBar: openSideBar,
-                title: "Medical Records"
-            )
-            
-            if showSearchBar || isSearchActive {
-                SearchBarView(
-                    searchText: $searchText,
-                    isSearching: $isSearching,
-                    isSearchActive: $isSearchActive,
-                    showCancelButton: false,
-                    backgroundColor: Color.grey,
-                    placeholderText: "Search",
-                    cornerRadius: 16
+        NavigationStack {
+            VStack {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: $openMedecalRecordsView,
+                    actionAddNewRecords: { isShowingNewRecordView = true },
+                    actionFilteRecords: { showSortFilter = true },
+                    openSideBar: openSideBar,
+                    title: "Medical Records"
                 )
-                .padding(.top)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .zIndex(1)
-                .onChange(of: searchText) { newValue in
-                    Task {
-                        if let user = userViewModel.user {
-                            await medicalRecordsViewModel.searchMedicalRecords(
-                                userId: user.id,
-                                query: newValue.isEmpty ? nil : newValue,
-                                limit: nil
-                            )
-                        }
-                    }
-                }
-            }
-            
-            if filesByYear.isEmpty {
-                VStack {
-                    Spacer()
-                    Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
-                        .foregroundColor(.gray)
-                        .font(.title2)
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        ScrollOffsetTracker(
-                            scrollOffset: $scrollOffset,
-                            showSearchBar: $showSearchBar,
-                            isSearchActive: $isSearchActive
-                        )
-                        
-                        ForEach(filesByYear, id: \.year) { yearGroup in
-                            Section {
-                                ForEach(yearGroup.files, id: \.id) { file in
-                                    MedicalRecordRowView(file: file)
-                                        .contextMenu {
-                                            CustomMenuView(
-                                                isMenuVisible: Binding(
-                                                    get: { selectedFile != nil },
-                                                    set: { if !$0 { selectedFile = nil } }
-                                                ),
-                                                file: file.id,
-                                                onDelete: {
-                                   
-                                                }
-                                            )
-                                        }
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                                        )
-                                        .padding(.horizontal)
-                                }
-                            } header: {
-                                DateHeaderView(dateText: "\(yearGroup.year)")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                
+                if showSearchBar || isSearchActive {
+                    SearchBarView(
+                        searchText: $searchText,
+                        isSearching: $isSearching,
+                        isSearchActive: $isSearchActive,
+                        showCancelButton: false,
+                        backgroundColor: Color.grey,
+                        placeholderText: "Search",
+                        cornerRadius: 16
+                    )
+                    .padding(.top)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(1)
+                    .onChange(of: searchText) { newValue in
+                        Task {
+                            if let user = userViewModel.user {
+                                await medicalRecordsViewModel.searchMedicalRecords(
+                                    userId: user.id,
+                                    query: newValue.isEmpty ? nil : newValue,
+                                    limit: nil
+                                )
                             }
                         }
                     }
-                    .coordinateSpace(name: "scroll")
+                }
+                
+                if filesByYear.isEmpty {
+                    VStack {
+                        Spacer()
+                        Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
+                            .foregroundColor(.gray)
+                            .font(.title2)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            ScrollOffsetTracker(
+                                scrollOffset: $scrollOffset,
+                                showSearchBar: $showSearchBar,
+                                isSearchActive: $isSearchActive
+                            )
+                            
+                            ForEach(filesByYear, id: \.year) { yearGroup in
+                                Section {
+                                    ForEach(yearGroup.files, id: \.id) { file in
+                                        MedicalRecordRowView(file: file, sortBy: sortBy)
+                                            .contextMenu {
+                                                CustomMenuView(
+                                                    isMenuVisible: Binding(
+                                                        get: { selectedFile != nil },
+                                                        set: { if !$0 { selectedFile = nil } }
+                                                    ),
+                                                    file: file.id,
+                                                    onDelete: {
+                                                        
+                                                    }
+                                                )
+                                            }
+                                    }
+                                } header: {
+                                    DateHeaderView(dateText: "\(yearGroup.year)")
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                        }
+                        .coordinateSpace(name: "scroll")
+                    }
+                }
+                NavigationLink(
+                    destination: NewMedicalRecordView(),
+                    isActive: $isShowingNewRecordView,
+                    label: { EmptyView() }
+                )
+                .hidden()
+            }
+            .background(Color.white)
+            .animation(.easeInOut(duration: 0.3), value: showSearchBar)
+            .onAppear {
+                Task {
+                    if let user = userViewModel.user {
+                        await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                    }
                 }
             }
-        }
-        .background(Color.white)
-        .animation(.easeInOut(duration: 0.3), value: showSearchBar)
-        .onAppear {
-            Task {
-                if let user = userViewModel.user {
-                    await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                }
+            .sheet(isPresented: $showSortFilter) {
+                MedicalRecordFilterView(isPresented: $showSortFilter, sortBy: $sortBy)
+                    .presentationDetents([.fraction(0.65)])
+                    .presentationDragIndicator(.visible)
             }
-        }
-        .sheet(isPresented: $showSortFilter) {
-            MedicalRecordFilterView(isPresented: $showSortFilter)
-                .presentationDetents([.fraction(0.65)])
-                .presentationDragIndicator(.visible)
         }
     }
     

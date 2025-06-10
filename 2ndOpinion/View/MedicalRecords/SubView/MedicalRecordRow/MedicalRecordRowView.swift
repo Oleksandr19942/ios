@@ -11,69 +11,48 @@ import Amplify
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
     let file: MedicalRecord
+    let sortBy: SortOption?
     @State private var buttonFrame: CGRect = .zero
     @State private var showFullScreen: Bool = false
     
     private var isImage: Bool {
         guard let path = file.attachments?.first??.link else { return false }
-            let lowercasedPath = path.lowercased()
-            return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
-        }
-        
-        private var isPDF: Bool {
-            guard let path = file.attachments?.first??.link else { return false }
-            return path.lowercased().hasSuffix(".pdf")
-        }
+        let lowercasedPath = path.lowercased()
+        return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
+    }
+    
+    private var isPDF: Bool {
+        guard let path = file.attachments?.first??.link else { return false }
+        return path.lowercased().hasSuffix(".pdf")
+    }
     
     var body: some View {
         HStack {
-            if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
-                Image(uiImage: avatarImage)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
-                //            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
-                //                Image(uiImage: pathImage)
-                //                    .resizable()
-                //                    .frame(width: 48, height: 48)
-                //                    .cornerRadius(8)
-                //            }
-            } else {
-                Image(.icPdf)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
+            if let sortBy = sortBy {
+                SortLabelView(file: file, sortBy: sortBy)
             }
             
-            VStack(alignment: .leading, spacing: 4) {
-                Text(file.title ?? "")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                
-                HStack(spacing: 4) {
-                    Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt?.foundationDate))")
-                        .foregroundColor(Color(hex: "#999999"))
-                        .customFont(style: TypographyStyle.bodyMRegular)
-                    Text("•")
-                        .foregroundColor(Color(hex: "#999999"))
-                    
-                    Image(.attachFiles)
+            HStack {
+                if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
+                    Image(uiImage: avatarImage)
                         .resizable()
-                        .frame(width: 16, height: 16)
-                    
-                    Text("1")
-                        .foregroundColor(Color(hex: "#999999"))
-                        .customFont(style: TypographyStyle.bodyMRegular)
-                    
-                    Spacer()
-                    
-                    Image(.icFilesMedicals)
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(8)
+                } else {
+                    Image(.icPdf)
                         .resizable()
-                        .frame(width: 16, height: 16)
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(8)
                 }
+                
+                MedicalRecordInfoView(file: file)
             }
-            Spacer()
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+            )
         }
         .frame(height: 74)
         .contentShape(Rectangle())
@@ -81,8 +60,8 @@ struct MedicalRecordRowView: View {
         .onTapGesture {
             showFullScreen = true
         }
-        .sheet(isPresented: $showFullScreen) {
-            
-        }
+//        .sheet(isPresented: $showFullScreen) {
+//            
+//        }
     }
 }

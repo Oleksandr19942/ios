@@ -42,6 +42,7 @@ final class MedicalRecordsViewModel: ObservableObject {
                     userId
                     title
                     reason
+                    specialty
                     notes
                     createdAt
                     owner

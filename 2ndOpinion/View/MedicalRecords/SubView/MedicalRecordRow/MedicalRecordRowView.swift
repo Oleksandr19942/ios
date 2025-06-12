@@ -27,41 +27,48 @@ struct MedicalRecordRowView: View {
     }
     
     var body: some View {
-        HStack {
-            if let sortBy = sortBy {
-                SortLabelView(file: file, sortBy: sortBy)
-            }
-            
+        NavigationLink(destination: MedicalRecordDetailView(file: file)) {
             HStack {
-                if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
-                    Image(uiImage: avatarImage)
-                        .resizable()
-                        .frame(width: 48, height: 48)
-                        .cornerRadius(8)
-                } else {
-                    Image(.icPdf)
-                        .resizable()
-                        .frame(width: 48, height: 48)
-                        .cornerRadius(8)
+                if let sortBy = sortBy {
+                    SortLabelView(file: file, sortBy: sortBy)
                 }
                 
-                MedicalRecordInfoView(file: file)
+                HStack {
+                    //                if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
+                    //                    Image(uiImage: avatarImage)
+                    //                        .resizable()
+                    //                        .frame(width: 48, height: 48)
+                    //                        .cornerRadius(8)
+                    //                } else {
+                    ZStack {
+                        if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                                .frame(width: 48, height: 48)
+                                .rotationEffect(.degrees(25))
+                                .zIndex(0)
+                        }
+                        
+                        Image(.icPdf)
+                            .resizable()
+                            .frame(width: 48, height: 48)
+                            .cornerRadius(8)
+                            .zIndex(1)
+                    }
+                    //                }
+                    
+                    MedicalRecordInfoView(file: file)
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                )
             }
+            .frame(height: 74)
+            .contentShape(Rectangle())
             .padding(.horizontal)
-            .padding(.vertical, 12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-            )
         }
-        .frame(height: 74)
-        .contentShape(Rectangle())
-        .padding(.horizontal)
-        .onTapGesture {
-            showFullScreen = true
-        }
-//        .sheet(isPresented: $showFullScreen) {
-//            
-//        }
     }
 }

@@ -15,8 +15,40 @@ struct CustomMenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             CustomMenuButton(
+                title: "Explore with AI",
+                icon: "contextMenuChat",
+                action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        isMenuVisible = false
+                    }
+                    print("Explore tapped for \(file ?? "")")
+                },
+                foregroundColor: .primary
+            )
+            
+            Rectangle()
+                .fill(Color(.grey242))
+                .frame(height: 1)
+            
+            CustomMenuButton(
+                title: "Edit",
+                icon: "contextMenuEdit",
+                action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        isMenuVisible = false
+                    }
+                    print("Edit tapped for \(file ?? "")")
+                },
+                foregroundColor: .primary
+            )
+            
+            Rectangle()
+                .fill(Color(.grey242))
+                .frame(height: 1)
+            
+            CustomMenuButton(
                 title: "Share",
-                icon: "ic_share",
+                icon: "contextMenuShare",
                 action: {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
@@ -27,27 +59,13 @@ struct CustomMenuView: View {
                 foregroundColor: .primary
             )
             
-//            Divider()
-//            
-//            CustomMenuButton(
-//                title: "Edit",
-//                icon: "edit_documents",
-//                action: {
-//                    withAnimation(.easeInOut(duration: 0.3)) {
-//                        isMenuVisible = false
-//                    }
-//                    print("Edit tapped for \(file ?? "")")
-//                },
-//                foregroundColor: .primary
-//            )
-            
             Rectangle()
-                .fill(Color.grey242)
-                .frame(height: 5)
+                .fill(Color(.grey242))
+                .frame(height: 1)
             
             CustomMenuButton(
                 title: "Delete",
-                icon: "ic_trash_red",
+                icon: "contextMenuDelete",
                 action: {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
@@ -58,7 +76,7 @@ struct CustomMenuView: View {
                 foregroundColor: .red
             )
         }
-        .frame(width: 200)
+        .frame(width: 250)
         .padding(.vertical, 8)
         .background(Color(.systemBackground))
         .cornerRadius(10)

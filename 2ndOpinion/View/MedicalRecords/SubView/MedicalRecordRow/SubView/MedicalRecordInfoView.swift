@@ -14,6 +14,7 @@ struct MedicalRecordInfoView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(file.title ?? "")
                 .customFont(style: TypographyStyle.bodyLRegular)
+                .foregroundColor(Color.black)
                 .lineLimit(1)
                 .truncationMode(.tail)
             
@@ -35,7 +36,7 @@ struct MedicalRecordInfoView: View {
                 
                 Spacer()
                 
-                if file.notes != nil {
+                if let notes = file.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Image(.icFilesMedicals)
                         .resizable()
                         .frame(width: 16, height: 16)

@@ -7,6 +7,7 @@ public struct MedicalRecord: Model {
   public var userId: String?
   public var title: String?
   public var reason: String?
+  public var specialty: String?
   public var notes: String?
   public var attachments: [customFilesType?]?
   public var createdAt: Temporal.DateTime?
@@ -17,6 +18,7 @@ public struct MedicalRecord: Model {
       userId: String? = nil,
       title: String? = nil,
       reason: String? = nil,
+      specialty: String? = nil,
       notes: String? = nil,
       attachments: [customFilesType?]? = nil,
       createdAt: Temporal.DateTime? = nil,
@@ -25,6 +27,7 @@ public struct MedicalRecord: Model {
       userId: userId,
       title: title,
       reason: reason,
+      specialty: specialty,
       notes: notes,
       attachments: attachments,
       createdAt: createdAt,
@@ -35,6 +38,7 @@ public struct MedicalRecord: Model {
       userId: String? = nil,
       title: String? = nil,
       reason: String? = nil,
+      specialty: String? = nil,
       notes: String? = nil,
       attachments: [customFilesType?]? = nil,
       createdAt: Temporal.DateTime? = nil,
@@ -44,6 +48,7 @@ public struct MedicalRecord: Model {
       self.userId = userId
       self.title = title
       self.reason = reason
+      self.specialty = specialty
       self.notes = notes
       self.attachments = attachments
       self.createdAt = createdAt

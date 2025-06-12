@@ -9,6 +9,7 @@ extension MedicalRecord {
     case userId
     case title
     case reason
+    case specialty
     case notes
     case attachments
     case createdAt
@@ -40,6 +41,7 @@ extension MedicalRecord {
       .field(medicalRecord.userId, is: .optional, ofType: .string),
       .field(medicalRecord.title, is: .optional, ofType: .string),
       .field(medicalRecord.reason, is: .optional, ofType: .string),
+      .field(medicalRecord.specialty, is: .optional, ofType: .string),
       .field(medicalRecord.notes, is: .optional, ofType: .string),
       .field(medicalRecord.attachments, is: .optional, ofType: .embeddedCollection(of: customFilesType.self)),
       .field(medicalRecord.createdAt, is: .optional, ofType: .dateTime),
@@ -68,6 +70,9 @@ extension ModelPath where ModelType == MedicalRecord {
     }
   public var reason: FieldPath<String>   {
       string("reason") 
+    }
+  public var specialty: FieldPath<String>   {
+      string("specialty") 
     }
   public var notes: FieldPath<String>   {
       string("notes") 

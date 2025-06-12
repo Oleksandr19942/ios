@@ -11,6 +11,7 @@ struct CustomMenuView: View {
     @Binding var isMenuVisible: Bool
     let file: String?
     let onDelete: () -> Void
+    let onEdit: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -37,6 +38,7 @@ struct CustomMenuView: View {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         isMenuVisible = false
                     }
+                    onEdit() 
                     print("Edit tapped for \(file ?? "")")
                 },
                 foregroundColor: .primary
@@ -104,6 +106,6 @@ struct CustomMenuView: View {
     CustomMenuView(
         isMenuVisible: .constant(true),
         file: "7a342596-e21c-4026-b35c-d3b44844a53f",
-        onDelete: {}
+        onDelete: {}, onEdit: {}
     )
 }

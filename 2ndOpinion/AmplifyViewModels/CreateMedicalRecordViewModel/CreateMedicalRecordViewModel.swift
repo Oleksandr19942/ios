@@ -10,6 +10,7 @@ import Amplify
 
 @MainActor
 class CreateMedicalRecordViewModel: ObservableObject {
+    @Published var id: String? = nil
     @Published var title: String = ""
     @Published var specialty: String = ""
     @Published var reason: String = ""
@@ -64,6 +65,45 @@ class CreateMedicalRecordViewModel: ObservableObject {
 
         isSaving = false
     }
+    
+    func updateRecord(completion: @escaping (Bool) -> Void) async {
+         guard let id = id else {
+             completion(false)
+             return
+         }
+
+         isSaving = true
+         errorMessage = nil
+
+         let updatedRecord = MedicalRecord(
+             id: id,
+             title: title,
+             reason: reason,
+             specialty: specialty,
+             notes: notes,
+             attachments: [],
+             createdAt: Temporal.DateTime(selectedDate)
+         )
+
+         do {
+             let result = try await Amplify.API.mutate(request: .update(updatedRecord))
+
+             switch result {
+             case .success(let updated):
+                 print("✅ Updated MedicalRecord: \(updated)")
+                 completion(true)
+             case .failure(let error):
+                 print("❌ Update failed: \(error)")
+                 errorMessage = error.errorDescription
+                 completion(false)
+             }
+         } catch {
+             print("❌ Unexpected error: \(error)")
+             errorMessage = error.localizedDescription
+             completion(false)
+         }
+         isSaving = false
+     }
 
     func addAttachments(to recordId: String, files: [String]) async -> Bool {
         let mutation = """
@@ -157,15 +197,26 @@ class CreateMedicalRecordViewModel: ObservableObject {
     }
     
     func reset() {
+        id = nil
         title = ""
-        specialty = ""
         reason = ""
+        specialty = ""
         notes = ""
         selectedDate = Date()
+        isSaving = false
         errorMessage = nil
     }
 }
 
-struct DeleteFileResponse: Decodable {
-    let deleteFile: String
+extension CreateMedicalRecordViewModel {
+    func load(from record: MedicalRecord) {
+        self.id = record.id
+        self.title = record.title ?? ""
+        self.specialty = record.specialty ?? ""
+        self.reason = record.reason ?? ""
+        self.notes = record.notes ?? ""
+        self.selectedDate = record.createdAt?.foundationDate ?? Date()
+//        self.attachments = record.attachments?.compactMap { $0.link } ?? []
+
+    }
 }

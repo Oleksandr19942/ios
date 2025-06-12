@@ -31,11 +31,20 @@ struct NewMedicalRecordView: View {
                 saveAction: {
                     Task {
                         if let user = userViewModel.user {
-                            await createMedicalRecordViewModel.createRecord(for: user.id, attachments: testAttachments) { success in
-                                if success {
-                                    createMedicalRecordViewModel.reset()
-                                    testAttachments.removeAll()
-                                    presentationMode.wrappedValue.dismiss()
+                            if let _ = createMedicalRecordViewModel.id {
+                                await createMedicalRecordViewModel.updateRecord { success in
+                                    if success {
+                                        createMedicalRecordViewModel.reset()
+                                        presentationMode.wrappedValue.dismiss()
+                                    }
+                                }
+                            } else {
+                                await createMedicalRecordViewModel.createRecord(for: user.id, attachments: testAttachments) { success in
+                                    if success {
+                                        createMedicalRecordViewModel.reset()
+                                        testAttachments.removeAll()
+                                        presentationMode.wrappedValue.dismiss()
+                                    }
                                 }
                             }
                         }
@@ -211,4 +220,3 @@ struct NewMedicalRecordView: View {
 #Preview {
     NewMedicalRecordView()
 }
-

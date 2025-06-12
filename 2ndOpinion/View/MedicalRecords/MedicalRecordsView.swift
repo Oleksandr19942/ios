@@ -24,6 +24,8 @@ struct MedicalRecordsView: View {
     @State private var scrollOffset: CGFloat = 0
     @State private var isShowingNewRecordView = false
     @State private var sortBy: SortOption? = nil
+    @State private var selectedRecord: MedicalRecord? = nil
+    @State private var isEditingRecord = false
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -102,6 +104,12 @@ struct MedicalRecordsView: View {
                                                             Task {
                                                                 //                                                            await createMedicalRecordViewModel.deleteAttachments(id: file.id)
                                                             }
+                                                     
+                                                        },
+                                                        onEdit: {
+                                                            createMedicalRecordViewModel.load(from: file)
+                                                            selectedRecord = file
+                                                            isEditingRecord = true
                                                         }
                                                     )
                                                 }
@@ -118,6 +126,13 @@ struct MedicalRecordsView: View {
                     NavigationLink(
                         destination: NewMedicalRecordView(),
                         isActive: $isShowingNewRecordView,
+                        label: { EmptyView() }
+                    )
+                    .hidden()
+                    
+                    NavigationLink(
+                        destination: NewMedicalRecordView(),
+                        isActive: $isEditingRecord,
                         label: { EmptyView() }
                     )
                     .hidden()

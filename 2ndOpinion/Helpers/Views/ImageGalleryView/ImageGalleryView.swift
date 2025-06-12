@@ -27,6 +27,7 @@ struct ImageGalleryView: View {
                     .customFont(style: TypographyStyle.bodySMedium)
                     .foregroundColor(.gray)
             }
+            Spacer()
         }
         .onTapGesture {
             if showOptions {

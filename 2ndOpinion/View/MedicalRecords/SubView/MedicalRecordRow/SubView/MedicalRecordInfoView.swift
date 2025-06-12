@@ -1,0 +1,46 @@
+//
+//  MedicalRecordInfoView.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 10.06.2025.
+//
+
+import SwiftUI
+
+struct MedicalRecordInfoView: View {
+    let file: MedicalRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(file.title ?? "")
+                .customFont(style: TypographyStyle.bodyLRegular)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            
+            HStack(spacing: 4) {
+                Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt?.foundationDate))")
+                    .foregroundColor(Color(hex: "#999999"))
+                    .customFont(style: TypographyStyle.bodyMRegular)
+                
+                Text("•")
+                    .foregroundColor(Color(hex: "#999999"))
+                
+                Image(.attachFiles)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                
+                Text("\(file.attachments?.compactMap { $0 }.count ?? 0)")
+                    .foregroundColor(Color(hex: "#999999"))
+                    .customFont(style: TypographyStyle.bodyMRegular)
+                
+                Spacer()
+                
+                if file.notes != nil {
+                    Image(.icFilesMedicals)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                }
+            }
+        }
+    }
+}

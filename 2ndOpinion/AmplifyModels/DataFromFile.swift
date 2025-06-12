@@ -16,8 +16,10 @@ public struct DataFromFile: Model {
   public var updatedAt: Temporal.DateTime?
   public var chatId: String
   public var messageId: String?
+  public var medicalRecordId: String?
   public var isDeleted: Bool?
   public var stage: String?
+  public var informationType: String?
   
   public init(id: String = UUID().uuidString,
       name: String? = nil,
@@ -32,8 +34,10 @@ public struct DataFromFile: Model {
       updatedAt: Temporal.DateTime? = nil,
       chatId: String,
       messageId: String? = nil,
+      medicalRecordId: String? = nil,
       isDeleted: Bool? = nil,
-      stage: String? = nil) {
+      stage: String? = nil,
+      informationType: String? = nil) {
       self.id = id
       self.name = name
       self.structuredInformation = structuredInformation
@@ -47,7 +51,9 @@ public struct DataFromFile: Model {
       self.updatedAt = updatedAt
       self.chatId = chatId
       self.messageId = messageId
+      self.medicalRecordId = medicalRecordId
       self.isDeleted = isDeleted
       self.stage = stage
+      self.informationType = informationType
   }
 }

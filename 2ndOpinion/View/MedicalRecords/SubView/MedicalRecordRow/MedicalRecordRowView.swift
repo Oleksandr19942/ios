@@ -10,89 +10,58 @@ import Amplify
 
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
-    let file: FileDataModel
+    let file: MedicalRecord
+    let sortBy: SortOption?
     @State private var buttonFrame: CGRect = .zero
     @State private var showFullScreen: Bool = false
     
     private var isImage: Bool {
-        guard let path = file.path else { return false }
+        guard let path = file.attachments?.first??.link else { return false }
         let lowercasedPath = path.lowercased()
         return lowercasedPath.hasSuffix(".jpg") || lowercasedPath.hasSuffix(".jpeg") || lowercasedPath.hasSuffix(".png")
     }
     
     private var isPDF: Bool {
-        guard let path = file.path else { return false }
+        guard let path = file.attachments?.first??.link else { return false }
         return path.lowercased().hasSuffix(".pdf")
     }
     
     var body: some View {
         HStack {
-            if let avatar = file.avatar.flatMap({ cacheManager.getImage(for: $0) }) {
-                Image(uiImage: avatar)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
-            } else if isImage, let pathImage = file.path.flatMap({ cacheManager.getImage(for: $0) }) {
-                Image(uiImage: pathImage)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
-            } else {
-                Image(.icPdf)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(8)
+            if let sortBy = sortBy {
+                SortLabelView(file: file, sortBy: sortBy)
             }
             
-            VStack(alignment: .leading, spacing: 4) {
-                Text(file.name ?? "")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            HStack {
+                if let avatarUrl = file.attachments?.first??.avatar, let avatarImage = cacheManager.getImage(for: avatarUrl) {
+                    Image(uiImage: avatarImage)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(8)
+                } else {
+                    Image(.icPdf)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(8)
+                }
                 
-                Text("Shared on \(DateFormatterHelper.formattedDateLong(file.createdAt))")
-                    .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                MedicalRecordInfoView(file: file)
             }
-            Spacer()
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+            )
         }
         .frame(height: 74)
-//        .overlay(
-//            RoundedRectangle(cornerRadius: 8)
-//                .stroke(Color.grey224, lineWidth: 1)
-//        )
         .contentShape(Rectangle())
         .padding(.horizontal)
         .onTapGesture {
             showFullScreen = true
         }
-        .sheet(isPresented: $showFullScreen) {
-            if isPDF {
-                DocumentViewFullScreen(mediaLoaderViewModel: MediaLoaderViewModel(fileUrl: file.path ?? ""))
-            } else {
-                ImageViewFullScreen(
-                    fileUrl: file.path,
-                    cachedImage: cacheManager.getImage(for: file.path ?? "")
-                )
-            }
-        }
-        .task(id: file.id) {
-            do {
-                if isPDF {
-                    if let avatar = try await file.loadAvatarImage(cacheManager: cacheManager) {
-//                        print("Завантажено лише avatar для PDF: \(file.id)")
-                    }
-                } else if isImage {
-                    async let avatar = file.loadAvatarImage(cacheManager: cacheManager)
-                    async let path = file.loadPathImage(cacheManager: cacheManager)
-                    async let thumbnail = file.loadThumbnailImage(cacheManager: cacheManager)
-                    _ = try await (avatar, path, thumbnail)
-                } else {
-                    print("Path не є ні PDF, ні зображенням для \(file.id)")
-                }
-            } catch {
-                print("Помилка завантаження зображень: \(error.localizedDescription)")
-            }
-        }
+//        .sheet(isPresented: $showFullScreen) {
+//            
+//        }
     }
 }

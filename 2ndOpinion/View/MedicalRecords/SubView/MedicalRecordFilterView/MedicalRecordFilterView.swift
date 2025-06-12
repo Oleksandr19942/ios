@@ -8,63 +8,143 @@
 import SwiftUI
 
 struct MedicalRecordFilterView: View {
-    @State private var selectedSection: MedicalRecordSection? = nil
-
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
+    @Binding var isPresented: Bool
+    @Binding var sortBy: SortOption?
+    
+    @State private var selectedAttachments: Set<AttachmentType> = []
+    @State private var notesFilter: Bool? = nil
+    @State private var startDate: Date? = nil
+    @State private var endDate: Date? = nil
+    
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(MedicalRecordSection.allCases) { section in
-                if section.hasTopSpacer {
-                    divider8
+        NavigationStack {
+            VStack() {
+                Text("Sort & Filter")
+                    .customFont(style: TypographyStyle.h5Bold)
+                    .padding(.top)
+                
+                VStack() {
+                    Text("Sort by")
+                        .customFont(style: TypographyStyle.bodyLMedium)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 12)
+                    
+                    ForEach(SortOption.allCases, id: \.self) { option in
+                        Button {
+                            if sortBy == option {
+                                sortBy = nil
+                            } else {
+                                sortBy = option
+                            }
+                        } label: {
+                            HStack {
+                                Text(option.rawValue)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                Image(systemName: sortBy == option ? "largecircle.fill.circle" : "circle")
+                                    .foregroundColor(sortBy == option ? .blue43 : .gray)
+                            }
+                            .frame(height: 44)
+                        }
+                        
+                        if option == SortOption.allCases.last {
+                            Divider()
+                                .background(Color(.grey242))
+                        }
+                    }
                 }
-
-                FormRow(
-                    title: section.title,
-                    isSelected: selectedSection == section,
-                    alwaysShowsIcon: section.alwaysShowsIcon,
-                    iconName: section.iconName
-                ) {
-                    selectedSection = selectedSection == section ? nil : section
-                    sectionActions[section]?()
+                
+                VStack {
+                    NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
+                        FilterRowLabel(text: "Attachments", value: selectedAttachmentsText)
+                    }
+                    Divider()
+                    
+                    NavigationLink(destination: NotesFilterView(withNotes: $notesFilter)) {
+                        FilterRowLabel(text: "Notes", value: notesFilterText)
+                    }
+                    Divider()
+                        .background(Color(.grey242))
+                    
+                    NavigationLink(
+                        destination: CalendarFilterView(
+                            isPresented: $isPresented,
+                            startDate: $startDate,
+                            endDate: $endDate
+                        )
+                    ) {
+                        FilterRowLabel(text: "Select Date", value: Date.formattedRange(start: startDate, end: endDate))
+                    }
                 }
-
-
-                if section.hasDivider {
-                    divider
+                
+                Spacer()
+                ApplyButton(isEnabled: hasActiveFilters) {
+                    Task {
+                        guard let user = userViewModel.user else { return }
+                        
+                        let isAttachment: Bool? = {
+                            if selectedAttachments.contains(.noAttachments) {
+                                return false
+                            } else if !selectedAttachments.isEmpty {
+                                return true
+                            } else {
+                                return nil
+                            }
+                        }()
+                    
+                        if sortBy != nil {
+                            await medicalRecordsViewModel.fetchMedicalRecordsSorted(
+                                userId: user.id,
+                                sortBy: sortBy
+                            )
+                        } else {
+                            await medicalRecordsViewModel.searchMedicalRecords(
+                                userId: user.id,
+                                query: nil,
+                                from: startDate,
+                                to: endDate,
+                                limit: nil,
+                                isNotes: notesFilter,
+                                isAttachment: isAttachment
+                            )
+                        }
+                        isPresented = false
+                    }
                 }
             }
+            .padding(.horizontal)
+            .background(Color(.systemBackground))
+            .cornerRadius(20)
         }
-        .frame(width: 250, height: 280)
-        .background(Color(.systemBackground))
-        .cornerRadius(8)
-        .shadow(radius: 3)
-        .padding(.vertical, 12)
+    }
+    
+    private var selectedAttachmentsText: String? {
+        let count = selectedAttachments.count
+        return count > 0 ? "\(count)" : nil
     }
 
-    // MARK: - Actions
-    var sectionActions: [MedicalRecordSection: () -> Void] {
-        [
-            .newMedicalRecord: { print("🧾 Tapped newMedicalRecord") },
-            .recordDate: { print("📅 Tapped recordDate") },
-            .uploadDate: { print("⏫ Tapped uploadDate") },
-            .title: { print("✏️ Tapped title") },
-            .format: { print("📂 Tapped format") },
-            .showCalendar: { print("🗓️ Tapped showCalendar") }
-        ]
+    private var notesFilterText: String? {
+        if notesFilter != nil {
+            return "1"
+        }
+        return nil
     }
-
-    private var divider: some View {
-        Divider()
-            .frame(height: 1)
-            .background(Color.grey)
-    }
-
-    private var divider8: some View {
-        Rectangle()
-            .fill(Color.grey)
-            .frame(height: 8)
+    
+    private var hasActiveFilters: Bool {
+        return sortBy != nil ||
+               !selectedAttachments.isEmpty ||
+               notesFilter != nil ||
+               startDate != nil ||
+               endDate != nil
     }
 }
 
 #Preview {
-    MedicalRecordFilterView()
+    MedicalRecordFilterView(
+        isPresented: .constant(true),
+        sortBy: .constant(SortOption.recordDate)
+    )
 }

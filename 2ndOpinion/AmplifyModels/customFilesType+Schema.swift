@@ -11,6 +11,10 @@ extension customFilesType {
     case thumbnail
     case avatar
     case type
+    case kind
+    case informationType
+    case structuredInformation
+    case description
   }
   
   public static let keys = CodingKeys.self
@@ -28,7 +32,11 @@ extension customFilesType {
       .field(customFilesType.name, is: .optional, ofType: .string),
       .field(customFilesType.thumbnail, is: .optional, ofType: .string),
       .field(customFilesType.avatar, is: .optional, ofType: .string),
-      .field(customFilesType.type, is: .optional, ofType: .string)
+      .field(customFilesType.type, is: .optional, ofType: .string),
+      .field(customFilesType.kind, is: .optional, ofType: .enum(type: CustomFilesTypeKind.self)),
+      .field(customFilesType.informationType, is: .optional, ofType: .string),
+      .field(customFilesType.structuredInformation, is: .optional, ofType: .string),
+      .field(customFilesType.description, is: .optional, ofType: .string)
     )
     }
 }

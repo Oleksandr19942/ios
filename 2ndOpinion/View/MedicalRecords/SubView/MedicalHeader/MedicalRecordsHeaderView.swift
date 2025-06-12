@@ -13,6 +13,8 @@ struct MedicalRecordsHeaderView: View {
     var actionAddNewRecords: (() -> Void)? = nil
     var actionFilteRecords: (() -> Void)? = nil
     var openSideBar: (() -> Void)?
+    var saveAction: (() -> Void)? = nil
+    var showSaveButton: Bool = false
     var title: String
     
     var body: some View {
@@ -28,19 +30,30 @@ struct MedicalRecordsHeaderView: View {
                 openSideBar: openSideBar,
                 showText: false
             )
-            Spacer()
-            Button(action: {
-                actionAddNewRecords?()
-            }) {
-                Image(.filterMedicalRecord)
-                    .padding(.trailing)
-            }
             
-            Button(action: {
-                actionFilteRecords?()
-            }) {
-                Image(.addMedicalRecordBlue)
-                    .padding(.trailing)
+            Spacer()
+            
+            if showSaveButton {
+                Button("Save") {
+                    saveAction?()
+                }
+                .foregroundColor(.blue43)
+                .customFont(style: TypographyStyle.buttonL)
+                .padding(.trailing)
+            } else {
+                Button(action: {
+                    actionFilteRecords?()
+                }) {
+                    Image(.filterMedicalRecord)
+                        .padding(.trailing)
+                }
+                
+                Button(action: {
+                    actionAddNewRecords?()
+                }) {
+                    Image(.addMedicalRecordBlue)
+                        .padding(.trailing)
+                }
             }
         }
         .overlay(

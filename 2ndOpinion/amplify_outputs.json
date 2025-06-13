@@ -1395,6 +1395,22 @@
             }
           }
         },
+        "removeAllAttachmentsFromMedicalRecord": {
+          "name": "removeAllAttachmentsFromMedicalRecord",
+          "isArray": false,
+          "type": {
+            "model": "MedicalRecord"
+          },
+          "isRequired": false,
+          "arguments": {
+            "medicalRecordId": {
+              "name": "medicalRecordId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
         "deleteFile": {
           "name": "deleteFile",
           "isArray": false,

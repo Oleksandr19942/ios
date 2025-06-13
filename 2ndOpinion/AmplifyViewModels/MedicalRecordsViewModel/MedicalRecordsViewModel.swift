@@ -11,8 +11,23 @@ import Amplify
 @MainActor
 final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchResults: [MedicalRecord] = []
+    @Published var localRecords: [MedicalRecord] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    
+    var allRecords: [MedicalRecord] {
+        let existingIDs = Set(searchResults.map { $0.id })
+        let filteredLocal = localRecords.filter { !existingIDs.contains($0.id) }
+        return filteredLocal + searchResults
+    }
+    
+    func upsertRecord(_ record: MedicalRecord) {
+        if let index = localRecords.firstIndex(where: { $0.id == record.id }) {
+            localRecords[index] = record
+        } else if !searchResults.contains(where: { $0.id == record.id }) {
+            searchResults.insert(record, at: 0)
+        }
+    }
 
     func searchMedicalRecords(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil, isNotes: Bool? = nil, isAttachment: Bool? = nil ) async {
         isLoading = true
@@ -101,9 +116,19 @@ final class MedicalRecordsViewModel: ObservableObject {
             switch result {
             case .success(let response):
                 DispatchQueue.main.async {
-                    self.searchResults = response.searchMedicalRecords ?? []
-                    print("Success: Fetched \(self.searchResults.count) records")
-                }
+                          let fetched = response.searchMedicalRecords ?? []
+                          let localIDs = Set(self.localRecords.map { $0.id })
+
+                          // Фільтруємо записи, які не були змінені локально
+                          self.searchResults = fetched.filter { !localIDs.contains($0.id) }
+
+                          // Додаємо або оновлюємо всі отримані записи
+                          for record in fetched {
+                              self.upsertRecord(record)
+                          }
+
+                          print("✅ Synced: \(self.searchResults.count) server records + \(self.localRecords.count) local")
+                      }
             case .failure(let error):
                 print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
                 if let underlyingError = error.underlyingError {
@@ -180,6 +205,97 @@ final class MedicalRecordsViewModel: ObservableObject {
                 self.searchResults = []
             }
         }
+    }
+    
+    func removeAllAttachments(from medicalRecordId: String) async -> Bool {
+        let document = """
+        mutation RemoveAllAttachments($medicalRecordId: String!) {
+          removeAllAttachmentsFromMedicalRecord(medicalRecordId: $medicalRecordId) {
+            id          
+            title
+            reason
+            specialty
+            notes
+            attachments {
+              fileId
+              link
+              name
+              thumbnail
+              avatar
+              type
+              kind
+              informationType
+              structuredInformation
+              description
+            }
+            createdAt
+            owner
+            updatedAt
+          }
+        }
+        """
+
+        let variables: [String: Any] = [
+            "medicalRecordId": medicalRecordId
+        ]
+
+        let request = GraphQLRequest<JSONValue>(
+            document: document,
+            variables: variables,
+            responseType: JSONValue.self
+        )
+
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            switch result {
+            case .success(let jsonResponse):
+                if let data = try? jsonResponse.value(at: "removeAllAttachmentsFromMedicalRecord") as? JSONValue,
+                   let id = try? data.value(at: "id") as? String {
+                    print("✅ All attachments removed from record \(id)")
+                    return true
+                } else {
+                    print("⚠️ removeAllAttachmentsFromMedicalRecord returned no id or data")
+                    return false
+                }
+            case .failure(let error):
+                print("❌ GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
+                return false
+            }
+        } catch {
+            print("❌ Unexpected Error: \(error.localizedDescription)")
+            return false
+        }
+    }
+    
+    func removeMedicalRecord(by id: String) async {
+        isLoading = true
+        errorMessage = nil
+
+        let recordToDelete = MedicalRecord(id: id)
+
+        do {
+            let result = try await Amplify.API.mutate(request: .delete(recordToDelete))
+            
+            switch result {
+            case .success(let deletedRecord):
+                print("🗑️ MedicalRecord deleted successfully: \(deletedRecord)")
+                searchResults.removeAll { $0.id == deletedRecord.id }
+                
+            case .failure(let error):
+                print("❌ Failed to delete MedicalRecord: \(error)")
+                self.errorMessage = "Не вдалося видалити запис: \(error)"
+            }
+            
+        } catch let error as APIError {
+            print("❌ APIError during delete: \(error)")
+            self.errorMessage = "Не вдалося видалити запис: \(error)"
+            
+        } catch {
+            print("❌ Unexpected error: \(error)")
+            self.errorMessage = "Сталася неочікувана помилка."
+        }
+
+        isLoading = false
     }
 }
 

@@ -102,9 +102,12 @@ struct MedicalRecordsView: View {
                                                         file: file.id,
                                                         onDelete: {
                                                             Task {
-                                                                //                                                            await createMedicalRecordViewModel.deleteAttachments(id: file.id)
+                                                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
+                                                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                                                if let user = userViewModel.user {
+                                                                    await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                                                                }
                                                             }
-                                                     
                                                         },
                                                         onEdit: {
                                                             createMedicalRecordViewModel.load(from: file)
@@ -172,7 +175,7 @@ struct MedicalRecordsView: View {
     
     var filesByYear: [(year: Int, files: [MedicalRecord])] {
         let calendar = Calendar.current
-        let grouped = Dictionary(grouping: medicalRecordsViewModel.searchResults) { record -> Int in
+        let grouped = Dictionary(grouping: medicalRecordsViewModel.allRecords) { record -> Int in
             guard let date = record.createdAt?.foundationDate else { return 0 }
             return calendar.component(.year, from: date)
         }

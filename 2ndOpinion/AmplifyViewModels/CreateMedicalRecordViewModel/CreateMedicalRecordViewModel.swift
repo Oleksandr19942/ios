@@ -19,7 +19,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var isSaving: Bool = false
     @Published var errorMessage: String?
 
-    func createRecord(for userId: String, attachments: [String], completion: @escaping (Bool) -> Void) async {
+    func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel, completion: @escaping (Bool) -> Void) async {
         isSaving = true
         errorMessage = nil
         
@@ -43,7 +43,9 @@ class CreateMedicalRecordViewModel: ObservableObject {
             switch result {
             case .success(let created):
                 print("✅ Created MedicalRecord: \(created)")
-
+                await MainActor.run {
+                    medicalRecordsViewModel.localRecords.insert(created, at: 0)
+                }
                 let id = created.id
                 if !id.isEmpty && !attachments.isEmpty {
                     let success = await self.addAttachments(to: id, files: attachments)

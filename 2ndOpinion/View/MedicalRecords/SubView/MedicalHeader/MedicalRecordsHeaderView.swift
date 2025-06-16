@@ -43,14 +43,14 @@ struct MedicalRecordsHeaderView: View {
                 .padding(.trailing)
             } else {
                 Button(action: {
-//                    if isFilterEnabled {
+                    if isFilterEnabled {
                         actionFilteRecords?()
-//                    }
+                    }
                 }) {
                     Image(.filterMedicalRecord)
                         .padding(.trailing)
                 }
-//                .disabled(!isFilterEnabled)
+                .disabled(!isFilterEnabled)
                 
                 Button(action: {
                     actionAddNewRecords?()

@@ -17,8 +17,8 @@ struct MedicalRecordRowView: View {
     private var attachmentImageUrl: String? {
         if let attachments = file.attachments?.compactMap({ $0 }) {
             for attachment in attachments {
-                if let thumb = attachment.thumbnail, !thumb.isEmpty {
-                    return thumb
+                if let avatar = attachment.avatar, !avatar.isEmpty {
+                    return avatar
                 }
             }
             for attachment in attachments {

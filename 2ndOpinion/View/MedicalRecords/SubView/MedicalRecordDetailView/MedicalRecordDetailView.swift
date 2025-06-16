@@ -11,6 +11,8 @@ import Amplify
 struct MedicalRecordDetailView: View {
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
+    
+    @State private var selectedImageUrl: String?
 
     var body: some View {
         ScrollView {
@@ -77,12 +79,15 @@ struct MedicalRecordDetailView: View {
                         ForEach(attachments.indices, id: \.self) { index in
                             let attachment = attachments[index]
                             let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.link ?? "") ? attachment.link : nil)
-                            
+
                             if let imageUrl = previewUrl {
                                 S3ImageView(fileUrl: imageUrl, isFullScreen: false)
                                     .frame(width: 171, height: 171)
                                     .cornerRadius(8)
                                     .clipped()
+                                    .onTapGesture {
+                                        selectedImageUrl = imageUrl
+                                    }
                             }
                         }
                     }
@@ -91,6 +96,9 @@ struct MedicalRecordDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
+            .fullScreenCover(item: $selectedImageUrl) { url in
+                ImageViewFullScreen(fileUrl: url)
+            }
         }
         .navigationTitle("Record Details")
         .navigationBarTitleDisplayMode(.inline)

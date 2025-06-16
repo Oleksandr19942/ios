@@ -68,11 +68,25 @@ struct MedicalRecordDetailView: View {
                     Text("Attachments")
                         .customFont(style: TypographyStyle.bodyLMedium)
                     
-                    ForEach(attachments.indices, id: \.self) { index in
-                        Text(attachments[index].link ?? "No link")
-                            .foregroundColor(.blue)
-                            .underline()
+                    let columns = [
+                        GridItem(.fixed(171), spacing: 16),
+                        GridItem(.fixed(171), spacing: 16)
+                    ]
+                    
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        ForEach(attachments.indices, id: \.self) { index in
+                            let attachment = attachments[index]
+                            let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.link ?? "") ? attachment.link : nil)
+                            
+                            if let imageUrl = previewUrl {
+                                S3ImageView(fileUrl: imageUrl, isFullScreen: false)
+                                    .frame(width: 171, height: 171)
+                                    .cornerRadius(8)
+                                    .clipped()
+                            }
+                        }
                     }
+                    .padding(.vertical, 8)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,6 +108,11 @@ struct MedicalRecordDetailView: View {
                 }
             }
         }
+    }
+    
+    func isImageUrl(_ url: String) -> Bool {
+        let lower = url.lowercased()
+        return lower.hasSuffix(".jpg") || lower.hasSuffix(".jpeg") || lower.hasSuffix(".png")
     }
 }
 

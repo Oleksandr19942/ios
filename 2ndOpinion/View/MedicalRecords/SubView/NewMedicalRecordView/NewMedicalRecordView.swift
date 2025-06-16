@@ -11,6 +11,8 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @Environment(\.presentationMode) var presentationMode
     
     @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
@@ -29,7 +31,6 @@ struct NewMedicalRecordView: View {
     @State private var imageHashes: Set<Int> = []
     @State private var documentPaths: Set<String> = []
     
-    
     var body: some View {
         ZStack {
             VStack(alignment: .leading, spacing: 8) {
@@ -41,20 +42,21 @@ struct NewMedicalRecordView: View {
                     saveAction: {
                         Task {
                             if let user = userViewModel.user {
+                                let urls = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
+                                allfiles = urls
+                                
+                                let success: Bool
                                 if let _ = createMedicalRecordViewModel.id {
-                                    await createMedicalRecordViewModel.updateRecord { success in
-                                        if success {
-                                            createMedicalRecordViewModel.reset()
-                                            presentationMode.wrappedValue.dismiss()
-                                        }
-                                    }
+                                    success = await createMedicalRecordViewModel.updateRecord(with: allfiles)
                                 } else {
-                                    await createMedicalRecordViewModel.createRecord(for: user.id, attachments: allfiles, in: medicalRecordsViewModel) { success in
-                                        if success {
-                                            createMedicalRecordViewModel.reset()
-                                            tempAttachments.removeAll()
-                                            presentationMode.wrappedValue.dismiss()
-                                        }
+                                    success = await createMedicalRecordViewModel.createRecord(for: user.id, attachments: allfiles, in: medicalRecordsViewModel)
+                                }
+                                
+                                if success {
+                                    createMedicalRecordViewModel.reset()
+                                    tempAttachments.removeAll()
+                                    await MainActor.run {
+                                        presentationMode.wrappedValue.dismiss()
                                     }
                                 }
                             }
@@ -252,6 +254,15 @@ struct NewMedicalRecordView: View {
                 }
                 .navigationBarBackButtonHidden(true)
             }
+            
+            if createMedicalRecordViewModel.isSaving {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                    .blur(radius: 5)
+                CustomProgressView()
+                    .foregroundColor(.white)
+                    .scaleEffect(1.5)
+            }
         }
         .fullScreenCover(isPresented: $isEditingField) {
             EditFieldMedicalRecordsView(
@@ -363,6 +374,37 @@ struct NewMedicalRecordView: View {
         case "Reason": createMedicalRecordViewModel.reason = value
         default: break
         }
+    }
+    
+    func uploadAllAttachments(userId: String, chatId: String) async -> [String] {
+        var uploadedUrls: [String] = []
+        
+        for attachment in tempAttachments {
+            switch attachment {
+            case .image(_, let url), .document(let url):
+                let fileName = url.lastPathComponent
+                
+                await withCheckedContinuation { continuation in
+                    fileUploadViewModel.uploadedFileUrl = []
+                    fileUploadViewModel.uploadFile(fileURL: url, fileName: fileName, userId: userId, chatId: chatId)
+                    
+                    Task {
+                        while fileUploadViewModel.isUploading {
+                            try? await Task.sleep(nanoseconds: 100_000_000)
+                        }
+                        if let uploadedUrl = fileUploadViewModel.uploadedFileUrl.last?.absoluteString {
+                            uploadedUrls.append(uploadedUrl)
+                            print("✅ Uploaded \(fileName): \(uploadedUrl)")
+                        } else {
+                            print("❌ Failed to get uploaded URL for: \(fileName)")
+                        }
+                        continuation.resume()
+                    }
+                }
+            }
+        }
+        
+        return uploadedUrls
     }
 }
 

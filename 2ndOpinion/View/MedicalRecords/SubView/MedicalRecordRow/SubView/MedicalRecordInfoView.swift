@@ -30,7 +30,7 @@ struct MedicalRecordInfoView: View {
                     .resizable()
                     .frame(width: 16, height: 16)
                 
-                Text("\(file.attachments?.compactMap { $0 }.count ?? 0)")
+                Text("\(Set(file.attachments?.compactMap { $0?.link ?? $0?.fileId } ?? []).count)")
                     .foregroundColor(Color(hex: "#999999"))
                     .customFont(style: TypographyStyle.bodyMRegular)
                 

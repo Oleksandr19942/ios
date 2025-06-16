@@ -19,14 +19,15 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var isSaving: Bool = false
     @Published var errorMessage: String?
 
-    func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel, completion: @escaping (Bool) -> Void) async {
+    @MainActor
+    func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
         isSaving = true
         errorMessage = nil
         
         let fileObjects = attachments.map { fileId in
             customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
         }
-
+        
         let newRecord = MedicalRecord(
             userId: userId,
             title: title,
@@ -36,76 +37,85 @@ class CreateMedicalRecordViewModel: ObservableObject {
             attachments: fileObjects,
             createdAt: Temporal.DateTime(selectedDate)
         )
-
+        
         do {
             let result = try await Amplify.API.mutate(request: .create(newRecord))
-
+            
             switch result {
             case .success(let created):
                 print("✅ Created MedicalRecord: \(created)")
-                await MainActor.run {
-                    medicalRecordsViewModel.localRecords.insert(created, at: 0)
+                medicalRecordsViewModel.localRecords.insert(created, at: 0)
+                
+                if !created.id.isEmpty && !attachments.isEmpty {
+                    let success = await self.addAttachments(to: created.id, files: attachments)
+                    isSaving = false
+                    return success
                 }
-                let id = created.id
-                if !id.isEmpty && !attachments.isEmpty {
-                    let success = await self.addAttachments(to: id, files: attachments)
-                    completion(success)
-                } else {
-                    completion(true)
-                }
-
+                isSaving = false
+                return true
+                
             case .failure(let error):
                 print("❌ Create failed: \(error)")
                 errorMessage = error.errorDescription
-                completion(false)
+                isSaving = false
+                return false
             }
         } catch {
             print("❌ Unexpected error: \(error)")
             errorMessage = error.localizedDescription
-            completion(false)
+            isSaving = false
+            return false
         }
-
-        isSaving = false
     }
     
-    func updateRecord(completion: @escaping (Bool) -> Void) async {
-         guard let id = id else {
-             completion(false)
-             return
-         }
+    @MainActor
+    func updateRecord(with attachments: [String]) async -> Bool {
+        guard let id = id else {
+            return false
+        }
 
-         isSaving = true
-         errorMessage = nil
+        isSaving = true
+        errorMessage = nil
 
-         let updatedRecord = MedicalRecord(
-             id: id,
-             title: title,
-             reason: reason,
-             specialty: specialty,
-             notes: notes,
-             attachments: [],
-             createdAt: Temporal.DateTime(selectedDate)
-         )
+        let updatedRecord = MedicalRecord(
+            id: id,
+            title: title,
+            reason: reason,
+            specialty: specialty,
+            notes: notes,
+            attachments: [],
+            createdAt: Temporal.DateTime(selectedDate)
+        )
 
-         do {
-             let result = try await Amplify.API.mutate(request: .update(updatedRecord))
+        do {
+            let result = try await Amplify.API.mutate(request: .update(updatedRecord))
 
-             switch result {
-             case .success(let updated):
-                 print("✅ Updated MedicalRecord: \(updated)")
-                 completion(true)
-             case .failure(let error):
-                 print("❌ Update failed: \(error)")
-                 errorMessage = error.errorDescription
-                 completion(false)
-             }
-         } catch {
-             print("❌ Unexpected error: \(error)")
-             errorMessage = error.localizedDescription
-             completion(false)
-         }
-         isSaving = false
-     }
+            switch result {
+            case .success(let updated):
+                print("✅ Updated MedicalRecord: \(updated)")
+
+                if !attachments.isEmpty {
+                    let success = await addAttachments(to: id, files: attachments)
+                    isSaving = false
+                    return success
+                } else {
+                    isSaving = false
+                    return true
+                }
+
+            case .failure(let error):
+                print("❌ Update failed: \(error)")
+                errorMessage = error.errorDescription
+                isSaving = false
+                return false
+            }
+        } catch {
+            print("❌ Unexpected error: \(error)")
+            errorMessage = error.localizedDescription
+            isSaving = false
+            return false
+        }
+    }
 
     func addAttachments(to recordId: String, files: [String]) async -> Bool {
         let mutation = """

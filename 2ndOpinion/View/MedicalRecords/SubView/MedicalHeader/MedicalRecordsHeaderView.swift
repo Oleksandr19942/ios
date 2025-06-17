@@ -16,6 +16,7 @@ struct MedicalRecordsHeaderView: View {
     var saveAction: (() -> Void)? = nil
     var showSaveButton: Bool = false
     var title: String
+    var isFilterEnabled: Bool = true
     
     var body: some View {
         HStack {
@@ -42,11 +43,14 @@ struct MedicalRecordsHeaderView: View {
                 .padding(.trailing)
             } else {
                 Button(action: {
-                    actionFilteRecords?()
+                    if isFilterEnabled {
+                        actionFilteRecords?()
+                    }
                 }) {
                     Image(.filterMedicalRecord)
                         .padding(.trailing)
                 }
+                .disabled(!isFilterEnabled)
                 
                 Button(action: {
                     actionAddNewRecords?()

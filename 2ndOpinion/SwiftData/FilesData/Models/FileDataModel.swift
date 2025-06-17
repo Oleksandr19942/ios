@@ -72,7 +72,7 @@ final class FileDataModel: Identifiable {
         self.owner = networkFile.owner
         self.fileDescription = networkFile.description
         self.isDeleted = networkFile.isDeleted
-        self.chatId = networkFile.chatId
+        self.chatId = networkFile.chatId ?? ""
         self.structuredInformation = networkFile.structuredInformation
         self.messageId = networkFile.messageId
         self.thumbnail = networkFile.thumbnail

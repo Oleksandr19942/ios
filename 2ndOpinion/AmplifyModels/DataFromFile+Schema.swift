@@ -56,7 +56,7 @@ extension DataFromFile {
       .field(dataFromFile.owner, is: .optional, ofType: .string),
       .field(dataFromFile.createdAt, is: .optional, ofType: .dateTime),
       .field(dataFromFile.updatedAt, is: .optional, ofType: .dateTime),
-      .field(dataFromFile.chatId, is: .required, ofType: .string),
+      .field(dataFromFile.chatId, is: .optional, ofType: .string),
       .field(dataFromFile.messageId, is: .optional, ofType: .string),
       .field(dataFromFile.medicalRecordId, is: .optional, ofType: .string),
       .field(dataFromFile.isDeleted, is: .optional, ofType: .bool),

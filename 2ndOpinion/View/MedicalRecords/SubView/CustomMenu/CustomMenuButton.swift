@@ -17,6 +17,7 @@ struct CustomMenuButton: View {
         Button(action: action) {
             HStack {
                 Text(title)
+                    .customFont(style: TypographyStyle.bodyLRegular)
                 Spacer()
                 Image(icon)
                     .frame(width: 16, height: 16)

@@ -14,7 +14,7 @@ public struct DataFromFile: Model {
   public var owner: String?
   public var createdAt: Temporal.DateTime?
   public var updatedAt: Temporal.DateTime?
-  public var chatId: String
+  public var chatId: String?
   public var messageId: String?
   public var medicalRecordId: String?
   public var isDeleted: Bool?
@@ -32,7 +32,7 @@ public struct DataFromFile: Model {
       owner: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       updatedAt: Temporal.DateTime? = nil,
-      chatId: String,
+      chatId: String? = nil,
       messageId: String? = nil,
       medicalRecordId: String? = nil,
       isDeleted: Bool? = nil,

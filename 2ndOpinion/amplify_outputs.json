@@ -560,6 +560,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "specialty": {
+              "name": "specialty",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "notes": {
               "name": "notes",
               "isArray": false,
@@ -949,7 +956,7 @@
               "name": "chatId",
               "isArray": false,
               "type": "String",
-              "isRequired": true,
+              "isRequired": false,
               "attributes": []
             },
             "messageId": {
@@ -1365,6 +1372,45 @@
         }
       },
       "mutations": {
+        "addAttachmentsToMedicalRecord": {
+          "name": "addAttachmentsToMedicalRecord",
+          "isArray": false,
+          "type": {
+            "model": "MedicalRecord"
+          },
+          "isRequired": false,
+          "arguments": {
+            "medicalRecordId": {
+              "name": "medicalRecordId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            }
+          }
+        },
+        "removeAllAttachmentsFromMedicalRecord": {
+          "name": "removeAllAttachmentsFromMedicalRecord",
+          "isArray": false,
+          "type": {
+            "model": "MedicalRecord"
+          },
+          "isRequired": false,
+          "arguments": {
+            "medicalRecordId": {
+              "name": "medicalRecordId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
         "deleteFile": {
           "name": "deleteFile",
           "isArray": false,

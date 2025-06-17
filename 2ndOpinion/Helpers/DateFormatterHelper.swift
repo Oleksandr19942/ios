@@ -16,6 +16,14 @@ enum DateFormatterHelper {
         return formatter.string(from: date)
     }
     
+    static func formattedDateMedium(_ date: Date?) -> String {
+        guard let date = date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .medium
+        return formatter.string(from: date)
+    }
+    
     static func formattedDateYear(_ date: Date?) -> String {
         guard let date = date else { return "" }
         let formatter = DateFormatter()

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MedicalRecordsView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @Binding var openMedecalRecordsView: Bool
@@ -19,13 +20,15 @@ struct MedicalRecordsView: View {
     @State private var isSearchActive = false
     @State private var isMenuVisible = false
     @State private var showSortFilter = false
-    @State private var selectedFile: FileDataModel?
     @State private var showSearchBar = false
     @State private var scrollOffset: CGFloat = 0
     @State private var isShowingNewRecordView = false
     @State private var sortBy: SortOption? = nil
     @State private var selectedRecord: MedicalRecord? = nil
     @State private var isEditingRecord = false
+    @State private var selectedFile: String?
+    @State private var selectedMedicalRecordId: String?
+    @State private var isSendingMessage = false
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -100,6 +103,11 @@ struct MedicalRecordsView: View {
                                                             set: { if !$0 { selectedFile = nil } }
                                                         ),
                                                         file: file.id,
+                                                        onExploreAI: {
+                                                            Task {
+                                                                 await handleExploreAI(fileId: file.id)
+                                                             }
+                                                        },
                                                         onDelete: {
                                                             Task {
                                                                 await medicalRecordsViewModel.removeAllAttachments(from: file.id)
@@ -163,7 +171,7 @@ struct MedicalRecordsView: View {
                         .presentationDetents([.fraction(0.65)])
                         .presentationDragIndicator(.visible)
                 }
-                if medicalRecordsViewModel.isLoading {
+                if medicalRecordsViewModel.isLoading || isSendingMessage {
                     CustomProgressView()
                         .scaleEffect(1.5)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -182,4 +190,39 @@ struct MedicalRecordsView: View {
         return grouped.map { (year: $0.key, files: $0.value) }
             .sorted { $0.year > $1.year }
     }
+    
+    @MainActor
+    func handleExploreAI(fileId: String) async {
+        selectedMedicalRecordId = fileId
+        isSendingMessage = true
+
+        guard let user = userViewModel.user,
+              let chatId = chatViewModel.chat?.id else {
+            isSendingMessage = false
+            return
+        }
+
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            userId: user.id,
+            content: "Tell me more about my medical record",
+            medicalRecords: [fileId],
+            isUser: true
+        )
+
+        chatViewModel.messages.append(newMessage)
+
+        await chatViewModel.sendMessage(
+            chatId: chatId,
+            message: "Tell me more about my medical record",
+            userId: user.id,
+            files: nil,
+            medicalRecords: [fileId]
+        )
+
+        isSendingMessage = false
+        openMedecalRecordsView = false
+    }
+
 }

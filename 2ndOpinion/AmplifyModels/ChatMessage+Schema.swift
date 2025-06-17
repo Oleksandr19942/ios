@@ -9,6 +9,7 @@ extension ChatMessage {
     case chatId
     case userId
     case content
+    case medicalRecords
     case isUser
     case likeStatus
     case isBookmarked
@@ -44,6 +45,7 @@ extension ChatMessage {
       .field(chatMessage.chatId, is: .required, ofType: .string),
       .field(chatMessage.userId, is: .optional, ofType: .string),
       .field(chatMessage.content, is: .optional, ofType: .string),
+      .field(chatMessage.medicalRecords, is: .optional, ofType: .embeddedCollection(of: String.self)),
       .field(chatMessage.isUser, is: .optional, ofType: .bool),
       .field(chatMessage.likeStatus, is: .optional, ofType: .int),
       .field(chatMessage.isBookmarked, is: .optional, ofType: .bool),
@@ -75,6 +77,9 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var content: FieldPath<String>   {
       string("content") 
+    }
+  public var medicalRecords: FieldPath<String>   {
+      string("medicalRecords") 
     }
   public var isUser: FieldPath<Bool>   {
       bool("isUser") 

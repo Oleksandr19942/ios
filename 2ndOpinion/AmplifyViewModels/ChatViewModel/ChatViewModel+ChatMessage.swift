@@ -11,13 +11,13 @@ import Amplify
 @MainActor
 extension ChatViewModel {
     
-    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil) async {
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil ) async {
         isLoadingMessages = true
         errorMessage = nil
         
         let customMutation = """
-        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String]) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files) {
+        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
+          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
             id
             chatId
             content
@@ -32,6 +32,7 @@ extension ChatViewModel {
               avatar
               type
             }
+            medicalRecords
             links
           }
         }
@@ -48,6 +49,10 @@ extension ChatViewModel {
         
         if let files = files {
             variables["files"] = files
+        }
+        
+        if let medicalRecords = medicalRecords {
+            variables["medicalRecords"] = medicalRecords
         }
         
         let request = GraphQLRequest<SendMessageResponse>(
@@ -69,6 +74,7 @@ extension ChatViewModel {
                     id: messageData.id ?? UUID().uuidString,
                     chatId: messageData.chatId,
                     content: messageData.content,
+                    medicalRecords: messageData.medicalRecords,
                     isUser: messageData.isUser ?? false,
                     likeStatus: messageData.likeStatus,
                     isBookmarked: messageData.isBookmarked,

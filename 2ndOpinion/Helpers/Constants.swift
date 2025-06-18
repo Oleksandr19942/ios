@@ -23,4 +23,14 @@ struct Constants {
 
             Please note that Doctor AI is NOT a substitute for a visit to a human doctor. It is intended solely for obtaining a second medical opinion from an AI system. The insights provided are for informational purposes only and do not constitute a diagnosis.
             """
+    static let specialties = [
+        "Allergy & Immunology", "Anesthesiology", "Cardiology (Internal Medicine)", "Dermatology",
+        "Emergency Medicine", "Endocrinology (Internal Medicine)", "Family Medicine",
+        "Gastroenterology (Internal Medicine)", "General Surgery", "Hematology (Internal Medicine)",
+        "Infectious Diseases (Internal Medicine)", "Medical Genetics", "Nephrology (Internal Medicine)",
+        "Neurology", "Nuclear Medicine", "Obstetrics and Gynecology", "Oncology (Internal Medicine)",
+        "Ophthalmology", "Otolaryngology (ENT)", "Pathology", "Pediatrics",
+        "Physical Medicine and Rehabilitation", "Preventive Medicine", "Psychiatry",
+        "Pulmonology (Internal Medicine)", "Stomatology", "Radiology", "Urology", "Other"
+    ]
 }

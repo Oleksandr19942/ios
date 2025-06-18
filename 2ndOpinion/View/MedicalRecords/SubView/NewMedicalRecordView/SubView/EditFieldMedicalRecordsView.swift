@@ -20,15 +20,33 @@ struct EditFieldMedicalRecordsView: View {
 
     var body: some View {
         NavigationView {
-            Form {
-                Section {
-                    TextField(placeholder, text: $text)
+            VStack {
+                TextField(placeholder, text: $text)
+                    .foregroundColor(.gray)
+                    .onChange(of: text) { _ in
+                        text = text.limit(64)
+                    }
+                    .padding(.horizontal)
+                    .frame(height: 48)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.grey242, lineWidth: 1)
+                    )
+                if title == "Record title" {
+                    Text("Use a short, clear name that reflects the medical case or purpose of this record.")
+                        .customFont(style: TypographyStyle.bodyMRegular)
                         .foregroundColor(.gray)
-                        .onChange(of: text) { _ in
-                            text = text.limit(64)
-                        }
+                        .padding(.top, 4)
+               
+                } else if title == "Reason" {
+                    Text("Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.")
+                        .customFont(style: TypographyStyle.bodyMRegular)
+                        .foregroundColor(.gray)
+                        .padding(.top, 4)
                 }
+                Spacer()
             }
+            .padding(.horizontal)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -39,7 +57,7 @@ struct EditFieldMedicalRecordsView: View {
                     }
                     .foregroundColor(Color.blue43)
                 }
-
+                
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         presentationMode.wrappedValue.dismiss()
@@ -52,4 +70,8 @@ struct EditFieldMedicalRecordsView: View {
             text = initialValue == "Not Set" ? "" : initialValue
         }
     }
+}
+
+#Preview {
+    EditFieldMedicalRecordsView(title: "Reason", placeholder: "test", initialValue: "Reason", onSave: {_ in })
 }

@@ -26,6 +26,7 @@ struct MedicalRecordsView: View {
     @State private var sortBy: SortOption? = nil
     @State private var selectedRecord: MedicalRecord? = nil
     @State private var isEditingRecord = false
+    @State private var showToast = false
     @State private var selectedFile: String?
     @State private var selectedMedicalRecordId: String?
     
@@ -161,6 +162,12 @@ struct MedicalRecordsView: View {
                         Task {
                             if let user = userViewModel.user {
                                 await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                                showToast = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                                    withAnimation {
+                                        showToast = false
+                                    }
+                                }
                             }
                         }
                     }
@@ -175,6 +182,9 @@ struct MedicalRecordsView: View {
                         .scaleEffect(1.5)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .ignoresSafeArea()
+                }
+                if showToast {
+                    ToastView(toast: Toast(message: "New record added successfully.", type: .addNewRecords), isShowing: $showToast)
                 }
             }
         }

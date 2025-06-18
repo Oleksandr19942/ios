@@ -17,7 +17,7 @@ struct NewMedicalRecordView: View {
     
     @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
     @FocusState private var isFocused: Bool
-    @State private var fieldToEdit: String = ""
+    @State private var fieldToEdit: String? = nil
     @State private var isEditingField = false
     @State private var showDatePicker = false
     @State private var allfiles: [String] = []
@@ -27,6 +27,7 @@ struct NewMedicalRecordView: View {
     @State private var isDocumentPickerPresented = false
     @State private var showPhotoPicker = false
     @State private var showCamera = false
+    @State private var isEditingSpecialty = false
     @State private var isSecondButtonVisible = false
     @State private var imageHashes: Set<Int> = []
     @State private var documentPaths: Set<String> = []
@@ -117,8 +118,7 @@ struct NewMedicalRecordView: View {
                                 value: createMedicalRecordViewModel.specialty.isEmpty ? "Not Set" : createMedicalRecordViewModel.specialty,
                                 isNavigatable: true,
                                 onRowTap: {
-                                    fieldToEdit = "Specialty"
-                                    isEditingField = true
+                                    isEditingSpecialty = true
                                 },
                                 shouldTruncate: true
                             )
@@ -264,13 +264,21 @@ struct NewMedicalRecordView: View {
                     .scaleEffect(1.5)
             }
         }
-        .fullScreenCover(isPresented: $isEditingField) {
+        .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(
-                title: "Edit \(fieldToEdit)",
-                placeholder: "Enter \(fieldToEdit.lowercased())",
-                initialValue: valueFor(field: fieldToEdit),
+                title: field == "Title" ? "Record title" : "Reason",
+                placeholder: field == "Title" ? "e.g. 'Eye Exam'" : "e.g. 'Stomach Pain'",
+                initialValue: valueFor(field: field),
                 onSave: { newText in
-                    setValue(for: fieldToEdit, value: newText)
+                    setValue(for: field, value: newText)
+                }
+            )
+        }
+        .fullScreenCover(isPresented: $isEditingSpecialty) {
+            SpecialtySelectionView(
+                initialSpecialty: createMedicalRecordViewModel.specialty,
+                onSave: { newSpecialty in
+                    createMedicalRecordViewModel.specialty = newSpecialty
                 }
             )
         }

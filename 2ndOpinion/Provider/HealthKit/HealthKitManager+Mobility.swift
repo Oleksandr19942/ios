@@ -9,7 +9,6 @@ import Foundation
 import HealthKit
 
 extension HealthKitManager {
-    
     func readBloodAlcoholContent() {
         let bloodAlcoholContentType = HKObjectType.quantityType(forIdentifier: .bloodAlcoholContent)!
         fetchHealthData(for: bloodAlcoholContentType) { (samples, error) in
@@ -52,5 +51,4 @@ extension HealthKitManager {
             }
         }
     }
-
 }

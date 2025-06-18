@@ -401,6 +401,14 @@
               "isRequired": false,
               "attributes": []
             },
+            "medicalRecords": {
+              "name": "medicalRecords",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
             "isUser": {
               "name": "isUser",
               "isArray": false,
@@ -1186,6 +1194,13 @@
             },
             "files": {
               "name": "files",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "medicalRecords": {
+              "name": "medicalRecords",
               "isArray": true,
               "type": "String",
               "isRequired": false,

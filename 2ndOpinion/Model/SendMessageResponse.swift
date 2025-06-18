@@ -2,7 +2,7 @@
 //  SendMessageResponse.swift
 //  2ndOpinion
 //
-//  Created by Oleksandr Metelev on 19.05.2025.
+//  Created by Oleksandr Metelev on 17.06.2025.
 //
 
 import SwiftUI
@@ -13,6 +13,7 @@ struct SendMessageResponse: Decodable {
         let id: String?
         let chatId: String
         let content: String?
+        let medicalRecords: [String?]?
         let isUser: Bool?
         let likeStatus: Int?
         let isBookmarked: Bool?

@@ -56,7 +56,6 @@ enum ActivityLevelTypes: String {
     }
 }
 
-
 class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
     private let healthStore = HKHealthStore()
@@ -168,7 +167,6 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.numberOfAlcoholicBeverages),
         HKQuantityType(.activeEnergyBurned),
     ]
-
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
 //        guard isHealthKitActive else {
@@ -207,7 +205,6 @@ class HealthKitManager: ObservableObject {
 
         return hasAtLeastOneAuthorized
     }
-
     
     private func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
         switch biologicalSex {
@@ -317,68 +314,6 @@ class HealthKitManager: ObservableObject {
                             }
                         }
                     }
-
-                    let conditionType = HKObjectType.clinicalType(forIdentifier: .conditionRecord)!
-                    self.fetchClinicalRecords(for: conditionType) { (samples, error) in
-                        if let error = error {
-                            print("Error fetching condition records: \(error.localizedDescription)")
-                            return
-                        }
-
-                        guard let samples = samples else {
-                            print("No condition records found")
-                            return
-                        }
-
-                        let conditionSamples = samples.map { sample -> (startDate: Date, condition: String) in
-                            let fhirResource = sample.fhirResource
-                            let condition = fhirResource?.description ?? "Unknown condition"
-                            return (startDate: sample.startDate, condition: condition)
-                        }
-
-                        DispatchQueue.main.async {
-                            self.medicalConditions = conditionSamples
-                            print("HALO1 \(conditionSamples)")
-                        }
-                    }
-
-                    let medicationType = HKObjectType.clinicalType(forIdentifier: .medicationRecord)!
-                    self.fetchClinicalRecords(for: medicationType) { (samples, error) in
-                        guard let samples = samples as? [HKClinicalRecord], error == nil else {
-                            print(error!)
-                            return
-                        }
-                        
-                        let medicationSamples = samples.map { sample -> (startDate: Date, medication: String) in
-                            let fhirResource = sample.fhirResource
-                            let medication = fhirResource?.description ?? "Unknown medication"
-                            return (startDate: sample.startDate, medication: medication)
-                        }
-                        
-                        DispatchQueue.main.async {
-                            self.medications = medicationSamples
-                            print("HALO2 \(medicationSamples)")
-                        }
-                    }
-                    let allergyType = HKObjectType.clinicalType(forIdentifier: .allergyRecord)!
-                    self.fetchClinicalRecords(for: allergyType) { (samples, error) in
-                        guard let samples = samples as? [HKClinicalRecord], error == nil else {
-                            print(error!)
-                            return
-                        }
-                        
-                        let allergySamples = samples.map { sample -> (startDate: Date, allergy: String) in
-                            let fhirResource = sample.fhirResource
-                            let allergy = fhirResource?.description ?? "Unknown allergy"
-                            return (startDate: sample.startDate, allergy: allergy)
-                        }
-                        
-                        DispatchQueue.main.async {
-                            self.allergies = allergySamples
-                            print("HALO3 \(allergySamples)")
-                        }
-                    }
-
                 } catch(let error) {
                     debugPrint(error)
                 }
@@ -406,24 +341,6 @@ class HealthKitManager: ObservableObject {
         healthStore.execute(query)
     }
     
-    func fetchClinicalRecords(for sampleType: HKSampleType, completion: @escaping ([HKClinicalRecord]?, Error?) -> Void) {
-        let predicate = HKQuery.predicateForSamples(withStart: nil, end: nil, options: [])
-        let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
-
-        let query = HKSampleQuery(sampleType: sampleType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sortDescriptor]) { (_, samples, error) in
-            if let error = error {
-                completion(nil, error)
-                return
-            }
-            guard let samples = samples as? [HKClinicalRecord] else {
-                completion(nil, nil)
-                return
-            }
-            completion(samples, nil)
-        }
-        healthStore.execute(query)
-    }
-
     func readStepCountYesterday() {
         guard let stepCountType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
             return

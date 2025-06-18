@@ -25,6 +25,8 @@ class ChatViewModel: ObservableObject {
     @Published var addSavedMessageIsLoading = false
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
+    @Published var isSendingMessage = false
+    @Published var openMedicalRecordsView = false
     
     var onAnimationComplete: (() -> Void)?
     

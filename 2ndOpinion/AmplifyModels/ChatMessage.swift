@@ -7,6 +7,7 @@ public struct ChatMessage: Model {
   public var chatId: String
   public var userId: String?
   public var content: String?
+  public var medicalRecords: [String?]?
   public var isUser: Bool?
   public var likeStatus: Int?
   public var isBookmarked: Bool?
@@ -20,6 +21,7 @@ public struct ChatMessage: Model {
       chatId: String,
       userId: String? = nil,
       content: String? = nil,
+      medicalRecords: [String?]? = nil,
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
@@ -31,6 +33,7 @@ public struct ChatMessage: Model {
       chatId: chatId,
       userId: userId,
       content: content,
+      medicalRecords: medicalRecords,
       isUser: isUser,
       likeStatus: likeStatus,
       isBookmarked: isBookmarked,
@@ -44,6 +47,7 @@ public struct ChatMessage: Model {
       chatId: String,
       userId: String? = nil,
       content: String? = nil,
+      medicalRecords: [String?]? = nil,
       isUser: Bool? = nil,
       likeStatus: Int? = nil,
       isBookmarked: Bool? = nil,
@@ -56,6 +60,7 @@ public struct ChatMessage: Model {
       self.chatId = chatId
       self.userId = userId
       self.content = content
+      self.medicalRecords = medicalRecords
       self.isUser = isUser
       self.likeStatus = likeStatus
       self.isBookmarked = isBookmarked

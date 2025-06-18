@@ -28,7 +28,6 @@ struct MedicalRecordsView: View {
     @State private var isEditingRecord = false
     @State private var selectedFile: String?
     @State private var selectedMedicalRecordId: String?
-    @State private var isSendingMessage = false
     
     init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
         self._openMedecalRecordsView = openMedecalRecordsView
@@ -171,7 +170,7 @@ struct MedicalRecordsView: View {
                         .presentationDetents([.fraction(0.65)])
                         .presentationDragIndicator(.visible)
                 }
-                if medicalRecordsViewModel.isLoading || isSendingMessage {
+                if medicalRecordsViewModel.isLoading {
                     CustomProgressView()
                         .scaleEffect(1.5)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -194,11 +193,10 @@ struct MedicalRecordsView: View {
     @MainActor
     func handleExploreAI(fileId: String) async {
         selectedMedicalRecordId = fileId
-        isSendingMessage = true
+        openMedecalRecordsView = false
 
         guard let user = userViewModel.user,
               let chatId = chatViewModel.chat?.id else {
-            isSendingMessage = false
             return
         }
 
@@ -220,9 +218,6 @@ struct MedicalRecordsView: View {
             files: nil,
             medicalRecords: [fileId]
         )
-
-        isSendingMessage = false
-        openMedecalRecordsView = false
     }
 
 }

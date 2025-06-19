@@ -38,11 +38,14 @@ struct NewMedicalRecordView: View {
                 MedicalRecordsHeaderView(
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
+                        createMedicalRecordViewModel.reset()
+                        tempAttachments.removeAll()
                         presentationMode.wrappedValue.dismiss()
                     },
                     saveAction: {
                         Task {
                             if let user = userViewModel.user {
+                                presentationMode.wrappedValue.dismiss()
                                 let urls = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
                                 allfiles = urls
                                 
@@ -56,9 +59,6 @@ struct NewMedicalRecordView: View {
                                 if success {
                                     createMedicalRecordViewModel.reset()
                                     tempAttachments.removeAll()
-                                    await MainActor.run {
-                                        presentationMode.wrappedValue.dismiss()
-                                    }
                                 }
                             }
                         }

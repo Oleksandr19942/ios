@@ -21,6 +21,20 @@ struct EditFieldMedicalRecordsView: View {
     var body: some View {
         NavigationView {
             VStack {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: .constant(false),
+                    dismissAction: {
+                        presentationMode.wrappedValue.dismiss()
+                    },
+                    saveAction: {
+                        onSave(text)
+                        presentationMode.wrappedValue.dismiss()
+                    },
+                    showSaveButton: true,
+                    isSaveDisabled: text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    title: title,
+                    useCancelTextButton: true
+                )
                 TextField(placeholder, text: $text)
                     .foregroundColor(.gray)
                     .onChange(of: text) { _ in
@@ -47,24 +61,6 @@ struct EditFieldMedicalRecordsView: View {
                 Spacer()
             }
             .padding(.horizontal)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        onSave(text)
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                    .foregroundColor(Color.blue43)
-                }
-                
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                    .foregroundColor(Color.blue43)
-                }
-            }
         }
         .onAppear {
             text = initialValue == "Not Set" ? "" : initialValue

@@ -71,15 +71,13 @@ struct MedicalRecordRowView: View {
                     MedicalRecordInfoView(file: file)
                 }
                 .padding(.horizontal)
-                .padding(.vertical, 12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                )
+                .padding(.vertical, 13)
             }
             .frame(height: 74)
-            .contentShape(Rectangle())
-            .padding(.horizontal)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+            )
         }
     }
 }

@@ -17,6 +17,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var notes: String = ""
     @Published var selectedDate: Date = Date()
     @Published var isSaving: Bool = false
+    @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
 
     @MainActor
@@ -48,9 +49,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 
                 if !created.id.isEmpty && !attachments.isEmpty {
                     let success = await self.addAttachments(to: created.id, files: attachments)
+                    if success {
+                        didCreateRecord = true
+                    }
                     isSaving = false
                     return success
                 }
+                didCreateRecord = true
                 isSaving = false
                 return true
                 

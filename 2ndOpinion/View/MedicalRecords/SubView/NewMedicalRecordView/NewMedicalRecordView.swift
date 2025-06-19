@@ -38,11 +38,14 @@ struct NewMedicalRecordView: View {
                 MedicalRecordsHeaderView(
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
+                        createMedicalRecordViewModel.reset()
+                        tempAttachments.removeAll()
                         presentationMode.wrappedValue.dismiss()
                     },
                     saveAction: {
                         Task {
                             if let user = userViewModel.user {
+                                presentationMode.wrappedValue.dismiss()
                                 let urls = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
                                 allfiles = urls
                                 
@@ -56,14 +59,12 @@ struct NewMedicalRecordView: View {
                                 if success {
                                     createMedicalRecordViewModel.reset()
                                     tempAttachments.removeAll()
-                                    await MainActor.run {
-                                        presentationMode.wrappedValue.dismiss()
-                                    }
                                 }
                             }
                         }
                     },
                     showSaveButton: true,
+                    isSaveDisabled: createMedicalRecordViewModel.title.isEmpty, 
                     title: "New Record"
                 )
                 ScrollView {
@@ -81,6 +82,10 @@ struct NewMedicalRecordView: View {
                                 onRowTap: {
                                     fieldToEdit = "Title"
                                     isEditingField = true
+                                    withAnimation {
+                                        showDatePicker = false
+                                        showOptions = false
+                                    }
                                 },
                                 shouldTruncate: true
                             )
@@ -96,6 +101,8 @@ struct NewMedicalRecordView: View {
                                 onRowTap: {
                                     withAnimation {
                                         showDatePicker.toggle()
+                                        isFocused = false
+                                        showOptions = false
                                     }
                                 },
                                 shouldTruncate: true
@@ -119,6 +126,10 @@ struct NewMedicalRecordView: View {
                                 isNavigatable: true,
                                 onRowTap: {
                                     isEditingSpecialty = true
+                                    withAnimation {
+                                        showDatePicker = false
+                                        showOptions = false
+                                    }
                                 },
                                 shouldTruncate: true
                             )
@@ -134,6 +145,10 @@ struct NewMedicalRecordView: View {
                                 onRowTap: {
                                     fieldToEdit = "Reason"
                                     isEditingField = true
+                                    withAnimation {
+                                        showDatePicker = false
+                                        showOptions = false
+                                    }
                                 },
                                 shouldTruncate: true
                             )
@@ -178,10 +193,11 @@ struct NewMedicalRecordView: View {
                             subtitle: "Add related files to support the record (optional)."
                         )
                         
-                        if !isSecondButtonVisible {
+                        if tempAttachments.isEmpty {
                             Button(action: {
                                 withAnimation {
-                                    isSecondButtonVisible = true
+                                    showOptions.toggle()
+                                    showDatePicker = false
                                 }
                             }) {
                                 Image(.addAttachment)
@@ -192,6 +208,18 @@ struct NewMedicalRecordView: View {
                                     .padding(.horizontal)
                                     .padding(.top, 8)
                             }
+                            
+                            if showOptions {
+                                FileUploadSelectionView(
+                                    showOptions: $showOptions,
+                                    isDocumentPickerPresented: $isDocumentPickerPresented,
+                                    showPhotoPicker: $showPhotoPicker,
+                                    showCamera: $showCamera
+                                )
+                                .offset(x: 0, y: -290)
+                                .zIndex(1)
+                            }
+                            
                         } else {
                             ZStack(alignment: .topLeading) {
                                 HStack(spacing: 8) {
@@ -247,9 +275,14 @@ struct NewMedicalRecordView: View {
                                 }
                             }
                         }
-                        
-                        
                         Spacer()
+                    }
+                    .background(Color.clear)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        isFocused = false
+                        withAnimation { showDatePicker = false }
+                        withAnimation { showOptions = false }
                     }
                 }
                 .navigationBarBackButtonHidden(true)

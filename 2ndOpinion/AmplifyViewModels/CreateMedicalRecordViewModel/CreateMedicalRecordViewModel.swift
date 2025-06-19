@@ -15,8 +15,10 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var specialty: String = ""
     @Published var reason: String = ""
     @Published var notes: String = ""
+    @Published var attachments: [String] = []
     @Published var selectedDate: Date = Date()
     @Published var isSaving: Bool = false
+    @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
 
     @MainActor
@@ -48,9 +50,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 
                 if !created.id.isEmpty && !attachments.isEmpty {
                     let success = await self.addAttachments(to: created.id, files: attachments)
+                    if success {
+                        didCreateRecord = true
+                    }
                     isSaving = false
                     return success
                 }
+                didCreateRecord = true
                 isSaving = false
                 return true
                 
@@ -77,13 +83,17 @@ class CreateMedicalRecordViewModel: ObservableObject {
         isSaving = true
         errorMessage = nil
 
+        let fileObjects = attachments.map { fileId in
+            customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
+        }
+        
         let updatedRecord = MedicalRecord(
             id: id,
             title: title,
             reason: reason,
             specialty: specialty,
             notes: notes,
-            attachments: [],
+            attachments: fileObjects, 
             createdAt: Temporal.DateTime(selectedDate)
         )
 
@@ -228,7 +238,7 @@ extension CreateMedicalRecordViewModel {
         self.reason = record.reason ?? ""
         self.notes = record.notes ?? ""
         self.selectedDate = record.createdAt?.foundationDate ?? Date()
-//        self.attachments = record.attachments?.compactMap { $0.link } ?? []
+        self.attachments = record.attachments?.compactMap { $0?.fileId } ?? []
 
     }
 }

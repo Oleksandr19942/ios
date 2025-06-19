@@ -23,14 +23,14 @@ struct SortLabelView: View {
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(Color(hex: "#999999"))
                 }
-                .frame(width: 40)
+                .padding(.leading)
             }
         case .recordTitle:
             if let firstLetter = file.title?.first?.uppercased() {
                 Text(firstLetter)
                     .customFont(style: TypographyStyle.bodyLRegular)
                     .foregroundColor(Color(hex: "#999999"))
-                    .frame(width: 40)
+                    .padding(.leading)
             }
         }
     }

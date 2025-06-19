@@ -124,6 +124,7 @@ struct MedicalRecordsView: View {
                                                         }
                                                     )
                                                 }
+                                                .padding(.horizontal)
                                         }
                                     } header: {
                                         DateHeaderView(dateText: "\(yearGroup.year)")
@@ -157,8 +158,8 @@ struct MedicalRecordsView: View {
                         }
                     }
                 }
-                .onChange(of: isShowingNewRecordView) { newValue in
-                    if newValue == false {
+                .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
+                    if newValue {
                         Task {
                             if let user = userViewModel.user {
                                 await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
@@ -168,6 +169,7 @@ struct MedicalRecordsView: View {
                                         showToast = false
                                     }
                                 }
+                                createMedicalRecordViewModel.didCreateRecord = false
                             }
                         }
                     }

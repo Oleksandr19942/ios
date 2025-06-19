@@ -30,6 +30,19 @@ struct SpecialtySelectionView: View {
     var body: some View {
         NavigationView {
             VStack {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: .constant(false),
+                    dismissAction: {
+                        presentationMode.wrappedValue.dismiss()
+                    },
+                    saveAction: {
+                        onSave(selected)
+                        presentationMode.wrappedValue.dismiss()
+                    },
+                    showSaveButton: true,
+                    isSaveDisabled: selected.isEmpty,
+                    title: "Specialty"
+                )
                 SearchBarView(
                     searchText: $searchText,
                     isSearching: $isSearching,
@@ -39,6 +52,7 @@ struct SpecialtySelectionView: View {
                     placeholderText: "Search",
                     cornerRadius: 16
                 )
+                .padding(.top, 8)
                 
                 List(filteredSpecialties, id: \.self) { specialty in
                     HStack {
@@ -55,24 +69,6 @@ struct SpecialtySelectionView: View {
                     }
                 }
                 .listStyle(.plain)
-                .navigationTitle("Specialty")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
-                            onSave(selected)
-                            presentationMode.wrappedValue.dismiss()
-                        }
-                        .disabled(selected.isEmpty)
-                        .foregroundColor(Color.blue)
-                    }
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") {
-                            presentationMode.wrappedValue.dismiss()
-                        }
-                        .foregroundColor(Color.blue)
-                    }
-                }
             }
         }
         .onAppear {

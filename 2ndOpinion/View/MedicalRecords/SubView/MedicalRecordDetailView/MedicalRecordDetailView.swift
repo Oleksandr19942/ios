@@ -13,13 +13,13 @@ struct MedicalRecordDetailView: View {
     let file: MedicalRecord
     
     @State private var selectedImageUrl: String?
-
+    
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(file.title ?? "No title")
                     .customFont(style: TypographyStyle.h3Semi)
-
+                
                 if let createdAt = file.createdAt?.foundationDate {
                     HStack(spacing: 8) {
                         Text("Data of record")
@@ -31,42 +31,42 @@ struct MedicalRecordDetailView: View {
                 }
                 
                 if let specialty = file.specialty, !specialty.isEmpty {
-                      HStack(spacing: 8) {
-                          Text("Specialty")
-                              .customFont(style: TypographyStyle.bodyLRegular)
-                              .foregroundColor(.gray)
-                          Text(specialty)
-                              .customFont(style: TypographyStyle.bodyLRegular)
-                      }
-                  }
-
-                Rectangle()
-                    .fill(Color(.grey242))
-                    .frame(height: 1)
-
+                    HStack(spacing: 8) {
+                        Text("Specialty")
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .foregroundColor(.gray)
+                        Text(specialty)
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                    }
+                }
+                
                 if let reason = file.reason, !reason.isEmpty {
+                    Rectangle()
+                        .fill(Color(.grey242))
+                        .frame(height: 1)
+                    
                     Text("Reason")
                         .customFont(style: TypographyStyle.bodyLMedium)
                     Text(reason)
                         .customFont(style: TypographyStyle.bodyLRegular)
                 }
                 
-                Rectangle()
-                    .fill(Color(.grey242))
-                    .frame(height: 1)
-
                 if let notes = file.notes, !notes.isEmpty {
+                    Rectangle()
+                        .fill(Color(.grey242))
+                        .frame(height: 1)
+                    
                     Text("Notes")
                         .customFont(style: TypographyStyle.bodyLMedium)
                     Text(notes)
                         .customFont(style: TypographyStyle.bodyLRegular)
                 }
                 
-                Rectangle()
-                    .fill(Color(.grey242))
-                    .frame(height: 1)
-
                 if let attachments = file.attachments?.compactMap({ $0 }), !attachments.isEmpty {
+                    Rectangle()
+                        .fill(Color(.grey242))
+                        .frame(height: 1)
+                    
                     Text("Attachments")
                         .customFont(style: TypographyStyle.bodyLMedium)
                     
@@ -79,7 +79,7 @@ struct MedicalRecordDetailView: View {
                         ForEach(attachments.indices, id: \.self) { index in
                             let attachment = attachments[index]
                             let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.link ?? "") ? attachment.link : nil)
-
+                            
                             if let imageUrl = previewUrl {
                                 S3ImageView(fileUrl: imageUrl, isFullScreen: false)
                                     .frame(width: 171, height: 171)

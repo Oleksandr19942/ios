@@ -15,22 +15,37 @@ struct MedicalRecordsHeaderView: View {
     var openSideBar: (() -> Void)?
     var saveAction: (() -> Void)? = nil
     var showSaveButton: Bool = false
+    var isSaveDisabled: Bool = false
     var title: String
     var isFilterEnabled: Bool = true
+    var useCancelTextButton: Bool = false
     
     var body: some View {
         HStack {
-            BackButtonView(
-                dismiss: {
+            if useCancelTextButton {
+                Button("Cancel") {
                     if let dismissAction = dismissAction {
                         dismissAction()
                     } else {
                         openMedecalRecordsView = false
                     }
-                },
-                openSideBar: openSideBar,
-                showText: false
-            )
+                }
+                .foregroundColor(.blue43)
+                .customFont(style: TypographyStyle.buttonL)
+                .padding(.leading)
+            } else {
+                BackButtonView(
+                    dismiss: {
+                        if let dismissAction = dismissAction {
+                            dismissAction()
+                        } else {
+                            openMedecalRecordsView = false
+                        }
+                    },
+                    openSideBar: openSideBar,
+                    showText: false
+                )
+            }
             
             Spacer()
             
@@ -38,6 +53,8 @@ struct MedicalRecordsHeaderView: View {
                 Button("Save") {
                     saveAction?()
                 }
+                .foregroundColor(isSaveDisabled ? .gray : .blue43)
+                .disabled(isSaveDisabled)
                 .foregroundColor(.blue43)
                 .customFont(style: TypographyStyle.buttonL)
                 .padding(.trailing)

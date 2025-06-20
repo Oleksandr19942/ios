@@ -17,6 +17,7 @@ struct MedicalRecordFilterView: View {
     @State private var notesFilter: Bool? = nil
     @State private var startDate: Date? = nil
     @State private var endDate: Date? = nil
+    @State private var selectedSpecialty: String = ""
     
     var body: some View {
         NavigationStack {
@@ -58,6 +59,21 @@ struct MedicalRecordFilterView: View {
                 }
                 
                 VStack {
+                    NavigationLink(
+                        destination: SpecialtySelectionView(
+                            initialSpecialty: selectedSpecialty,
+                            onSave: { selected in
+                                self.selectedSpecialty = selected
+                            },
+                            showSearch: false,
+                            showApplyButton: true
+                        )
+                        .padding(.top)
+                    ) {
+                        FilterRowLabel(text: "Specialty", value: selectedSpecialtyText)
+                    }
+                    Divider()
+                    
                     NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
                         FilterRowLabel(text: "Attachments", value: selectedAttachmentsText)
                     }
@@ -94,7 +110,16 @@ struct MedicalRecordFilterView: View {
                                 return nil
                             }
                         }()
-                    
+                        
+                        medicalRecordsViewModel.activeFilters = .init(
+                            sortBy: sortBy,
+                            hasNotes: notesFilter,
+                            hasAttachment: isAttachment,
+                            startDate: startDate,
+                            endDate: endDate,
+                            specialty: selectedSpecialty
+                        )
+                        
                         if sortBy != nil {
                             await medicalRecordsViewModel.fetchMedicalRecordsSorted(
                                 userId: user.id,
@@ -103,7 +128,7 @@ struct MedicalRecordFilterView: View {
                         } else {
                             await medicalRecordsViewModel.searchMedicalRecords(
                                 userId: user.id,
-                                query: nil,
+                                query: selectedSpecialty.isEmpty ? nil : selectedSpecialty,
                                 from: startDate,
                                 to: endDate,
                                 limit: nil,
@@ -125,7 +150,7 @@ struct MedicalRecordFilterView: View {
         let count = selectedAttachments.count
         return count > 0 ? "\(count)" : nil
     }
-
+    
     private var notesFilterText: String? {
         if notesFilter != nil {
             return "1"
@@ -135,10 +160,15 @@ struct MedicalRecordFilterView: View {
     
     private var hasActiveFilters: Bool {
         return sortBy != nil ||
-               !selectedAttachments.isEmpty ||
-               notesFilter != nil ||
-               startDate != nil ||
-               endDate != nil
+        !selectedAttachments.isEmpty ||
+        notesFilter != nil ||
+        startDate != nil ||
+        endDate != nil ||
+        !selectedSpecialty.isEmpty
+    }
+    
+    private var selectedSpecialtyText: String? {
+        return selectedSpecialty.isEmpty ? nil : selectedSpecialty
     }
 }
 

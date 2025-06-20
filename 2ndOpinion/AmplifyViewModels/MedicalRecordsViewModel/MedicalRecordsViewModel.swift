@@ -12,6 +12,7 @@ import Amplify
 final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchResults: [MedicalRecord] = []
     @Published var localRecords: [MedicalRecord] = []
+    @Published var activeFilters = ActiveFilters()
     @Published var isLoading = false
     @Published var errorMessage: String?
     
@@ -116,19 +117,14 @@ final class MedicalRecordsViewModel: ObservableObject {
             switch result {
             case .success(let response):
                 DispatchQueue.main.async {
-                          let fetched = response.searchMedicalRecords ?? []
-                          let localIDs = Set(self.localRecords.map { $0.id })
-
-                          // Фільтруємо записи, які не були змінені локально
-                          self.searchResults = fetched.filter { !localIDs.contains($0.id) }
-
-                          // Додаємо або оновлюємо всі отримані записи
-                          for record in fetched {
-                              self.upsertRecord(record)
-                          }
-
-                          print("✅ Synced: \(self.searchResults.count) server records + \(self.localRecords.count) local")
-                      }
+                    let fetched = response.searchMedicalRecords ?? []
+                    let localIDs = Set(self.localRecords.map { $0.id })
+                    self.searchResults = fetched.filter { !localIDs.contains($0.id) }
+                    for record in fetched {
+                        self.upsertRecord(record)
+                    }
+                    print("✅ Synced: \(self.searchResults.count) server records + \(self.localRecords.count) local")
+                }
             case .failure(let error):
                 print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
                 if let underlyingError = error.underlyingError {
@@ -280,6 +276,7 @@ final class MedicalRecordsViewModel: ObservableObject {
             case .success(let deletedRecord):
                 print("🗑️ MedicalRecord deleted successfully: \(deletedRecord)")
                 searchResults.removeAll { $0.id == deletedRecord.id }
+                localRecords.removeAll { $0.id == deletedRecord.id }
                 
             case .failure(let error):
                 print("❌ Failed to delete MedicalRecord: \(error)")

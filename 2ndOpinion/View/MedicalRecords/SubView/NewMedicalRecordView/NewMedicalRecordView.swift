@@ -179,6 +179,7 @@ struct NewMedicalRecordView: View {
                             .foregroundColor(notesText == "e.g., Mentioned possible food sensitivity" ? .gray : .black)
                             .focused($isFocused)
                             .onChange(of: isFocused) { focused in
+                                showOptions = false
                                 if focused && notesText == "e.g., Mentioned possible food sensitivity" {
                                     notesText = ""
                                 } else if !focused && notesText.isEmpty {

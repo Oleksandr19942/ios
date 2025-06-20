@@ -45,7 +45,8 @@ struct MedicalRecordsView: View {
                         actionFilteRecords: { showSortFilter = true },
                         openSideBar: openSideBar,
                         title: "Medical Records",
-                        isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty
+                        isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty,
+                        activeFiltersCount: medicalRecordsViewModel.activeFilters.count
                     )
                     
                     if showSearchBar || isSearchActive {
@@ -95,36 +96,38 @@ struct MedicalRecordsView: View {
                                 ForEach(filesByYear, id: \.year) { yearGroup in
                                     Section {
                                         ForEach(yearGroup.files, id: \.id) { file in
-                                            MedicalRecordRowView(file: file, sortBy: sortBy)
-                                                .contextMenu {
-                                                    CustomMenuView(
-                                                        isMenuVisible: Binding(
-                                                            get: { selectedFile != nil },
-                                                            set: { if !$0 { selectedFile = nil } }
-                                                        ),
-                                                        file: file.id,
-                                                        onExploreAI: {
-                                                            Task {
-                                                                 await handleExploreAI(fileId: file.id)
-                                                             }
-                                                        },
-                                                        onDelete: {
-                                                            Task {
-                                                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
-                                                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
-                                                                if let user = userViewModel.user {
-                                                                    await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                                                                }
-                                                            }
-                                                        },
-                                                        onEdit: {
-                                                            createMedicalRecordViewModel.load(from: file)
-                                                            selectedRecord = file
-                                                            isEditingRecord = true
-                                                        }
-                                                    )
+                                            HStack {
+                                                if let sortBy = sortBy {
+                                                    SortLabelView(file: file, sortBy: sortBy)
                                                 }
-                                                .padding(.horizontal)
+                                                MedicalRecordRowView(file: file)
+                                                    .contextMenu {
+                                                        CustomMenuView(
+                                                            isMenuVisible: Binding(
+                                                                get: { selectedFile != nil },
+                                                                set: { if !$0 { selectedFile = nil } }
+                                                            ),
+                                                            file: file.id,
+                                                            onExploreAI: {
+                                                                Task {
+                                                                    await handleExploreAI(fileId: file.id)
+                                                                }
+                                                            },
+                                                            onDelete: {
+                                                                Task {
+                                                                    await medicalRecordsViewModel.removeAllAttachments(from: file.id)
+                                                                    await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                                                }
+                                                            },
+                                                            onEdit: {
+                                                                createMedicalRecordViewModel.load(from: file)
+                                                                selectedRecord = file
+                                                                isEditingRecord = true
+                                                            }
+                                                        )
+                                                    }
+                                                    .padding(.horizontal)
+                                            }
                                         }
                                     } header: {
                                         DateHeaderView(dateText: "\(yearGroup.year)")
@@ -189,6 +192,9 @@ struct MedicalRecordsView: View {
                     ToastView(toast: Toast(message: "New record added successfully.", type: .addNewRecords), isShowing: $showToast)
                 }
             }
+        }
+        .onDisappear {
+            medicalRecordsViewModel.activeFilters = .init()
         }
     }
     

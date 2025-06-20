@@ -11,12 +11,14 @@ struct SpecialtySelectionView: View {
     @Environment(\.presentationMode) var presentationMode
     var initialSpecialty: String
     var onSave: (String) -> Void
-    
+    var showSearch: Bool = true
+    var showApplyButton: Bool = false
+
     @State private var selected: String = ""
     @State private var searchText: String = ""
     @State private var isSearching: Bool = false
     @State private var isSearchActive: Bool = false
-    
+
     private var filteredSpecialties: [String] {
         if searchText.isEmpty {
             return Constants.specialties
@@ -26,7 +28,7 @@ struct SpecialtySelectionView: View {
             }
         }
     }
-    
+
     var body: some View {
         NavigationView {
             VStack {
@@ -39,21 +41,25 @@ struct SpecialtySelectionView: View {
                         onSave(selected)
                         presentationMode.wrappedValue.dismiss()
                     },
-                    showSaveButton: true,
+                    showSaveButton: !showApplyButton,
                     isSaveDisabled: selected.isEmpty,
-                    title: "Specialty"
+                    title: "Specialty",
+                    showActions: !showApplyButton
                 )
-                SearchBarView(
-                    searchText: $searchText,
-                    isSearching: $isSearching,
-                    isSearchActive: $isSearchActive,
-                    showCancelButton: false,
-                    backgroundColor: Color.grey,
-                    placeholderText: "Search",
-                    cornerRadius: 16
-                )
-                .padding(.top, 8)
                 
+                if showSearch {
+                    SearchBarView(
+                        searchText: $searchText,
+                        isSearching: $isSearching,
+                        isSearchActive: $isSearchActive,
+                        showCancelButton: false,
+                        backgroundColor: Color.grey,
+                        placeholderText: "Search",
+                        cornerRadius: 16
+                    )
+                    .padding(.top, 8)
+                }
+
                 List(filteredSpecialties, id: \.self) { specialty in
                     HStack {
                         Text(specialty)
@@ -69,8 +75,18 @@ struct SpecialtySelectionView: View {
                     }
                 }
                 .listStyle(.plain)
+                .padding(.top, showSearch ? 8 : 8)
+                
+                if showApplyButton {
+                    ApplyButton(isEnabled: !selected.isEmpty) {
+                        onSave(selected)
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                    .padding(.horizontal)
+                }
             }
         }
+        .navigationBarHidden(true)
         .onAppear {
             selected = initialSpecialty
         }

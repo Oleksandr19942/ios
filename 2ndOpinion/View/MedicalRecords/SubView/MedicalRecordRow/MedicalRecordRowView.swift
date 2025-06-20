@@ -11,7 +11,6 @@ import Amplify
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
     let file: MedicalRecord
-    let sortBy: SortOption?
     @State private var showFullScreen = false
     
     private var attachmentImageUrl: String? {
@@ -36,14 +35,9 @@ struct MedicalRecordRowView: View {
         return lower.hasSuffix(".jpg") || lower.hasSuffix(".jpeg") || lower.hasSuffix(".png")
     }
     
-    
     var body: some View {
         NavigationLink(destination: MedicalRecordDetailView(file: file)) {
             HStack {
-                if let sortBy = sortBy {
-                    SortLabelView(file: file, sortBy: sortBy)
-                }
-                
                 HStack {
                     ZStack {
                         if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {

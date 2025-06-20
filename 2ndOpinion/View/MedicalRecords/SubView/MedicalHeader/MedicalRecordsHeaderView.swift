@@ -19,6 +19,8 @@ struct MedicalRecordsHeaderView: View {
     var title: String
     var isFilterEnabled: Bool = true
     var useCancelTextButton: Bool = false
+    var showActions: Bool = true
+    var activeFiltersCount: Int = 0
     
     var body: some View {
         HStack {
@@ -49,31 +51,46 @@ struct MedicalRecordsHeaderView: View {
             
             Spacer()
             
-            if showSaveButton {
-                Button("Save") {
-                    saveAction?()
-                }
-                .foregroundColor(isSaveDisabled ? .gray : .blue43)
-                .disabled(isSaveDisabled)
-                .foregroundColor(.blue43)
-                .customFont(style: TypographyStyle.buttonL)
-                .padding(.trailing)
-            } else {
-                Button(action: {
-                    if isFilterEnabled {
-                        actionFilteRecords?()
+            if showActions {
+                if showSaveButton {
+                    Button("Save") {
+                        saveAction?()
                     }
-                }) {
-                    Image(.filterMedicalRecord)
-                        .padding(.trailing)
-                }
-                .disabled(!isFilterEnabled)
-                
-                Button(action: {
-                    actionAddNewRecords?()
-                }) {
-                    Image(.addMedicalRecordBlue)
-                        .padding(.trailing)
+                    .foregroundColor(isSaveDisabled ? .gray : .blue43)
+                    .disabled(isSaveDisabled)
+                    .customFont(style: TypographyStyle.buttonL)
+                    .padding(.trailing)
+                } else {
+                    Button(action: {
+                        if isFilterEnabled {
+                            actionFilteRecords?()
+                        }
+                    }) {
+                        Image(.filterMedicalRecord)
+                            .padding(.trailing)
+                            .overlay(
+                                Group {
+                                    if activeFiltersCount > 0 {
+                                        Text("\(activeFiltersCount)")
+                                            .customFont(style: TypographyStyle.bodyMRegular)
+                                            .foregroundColor(.white)
+                                            .padding(5)
+                                            .background(Color.blue43)
+                                            .clipShape(Circle())
+                                            .offset(x: -10, y: -12)
+                                    }
+                                },
+                                alignment: .topTrailing
+                            )
+                    }
+                    .disabled(!isFilterEnabled)
+                    
+                    Button(action: {
+                        actionAddNewRecords?()
+                    }) {
+                        Image(.addMedicalRecordBlue)
+                            .padding(.trailing)
+                    }
                 }
             }
         }

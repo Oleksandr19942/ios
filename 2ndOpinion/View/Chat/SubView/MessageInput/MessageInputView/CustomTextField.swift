@@ -57,7 +57,8 @@ struct CustomTextField: View {
                                     image: image,
                                     tempURL: tempURL,
                                     selectedImages: $selectedImages,
-                                    imageTempFileURLs: $imageTempFileURLs
+                                    imageTempFileURLs: $imageTempFileURLs,
+                                    tempAttachments: .constant([])
                                 )
                                     .frame(height: 70)
                             case .file(let fileURL):

@@ -30,6 +30,7 @@ struct MessageInputView: View {
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
     @State private var imageTempFileURLs: [URL] = []
+    @State private var showMedicalRecordsSheet = false
     
     private let maxFiles = 5
     private var totalFiles: Int {
@@ -134,10 +135,19 @@ struct MessageInputView: View {
                 showOptions: $showOptions,
                 isDocumentPickerPresented: $isFilePickerPresented,
                 showPhotoPicker: $showPhotoPicker,
-                showCamera: $showCamera
+                showCamera: $showCamera,
+                showAttachMedicalRecord: .constant(true),
+                showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
-            .padding(.bottom, 130)
+            .padding(.bottom, 170)
         )
+        .sheet(isPresented: $showMedicalRecordsSheet) {
+            MedicalRecordsView(
+                openMedecalRecordsView: $showMedicalRecordsSheet,
+                isSelectionMode: .constant(true),
+                isOpenedFromSheet: true
+            )
+        }
     }
     
     private func uploadCameraImage(_ image: UIImage) {

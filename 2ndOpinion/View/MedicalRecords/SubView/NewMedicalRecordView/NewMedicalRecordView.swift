@@ -74,120 +74,26 @@ struct NewMedicalRecordView: View {
                             subtitle: "Provide details to get smarter insights and keep your records organized."
                         )
                         
-                        VStack(spacing: 16) {
-                            UserDetailRowView(
-                                label: "Title",
-                                value: createMedicalRecordViewModel.title.isEmpty ? "Not Set" : createMedicalRecordViewModel.title,
-                                isNavigatable: true,
-                                onRowTap: {
-                                    fieldToEdit = "Title"
-                                    isEditingField = true
-                                    withAnimation {
-                                        showDatePicker = false
-                                        showOptions = false
-                                    }
-                                },
-                                shouldTruncate: true
-                            )
-                            
-                            Divider()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.grey224)
-                            
-                            UserDetailRowView(
-                                label: "Date of Record",
-                                value: DateFormatterHelper.formattedDateMedium(createMedicalRecordViewModel.selectedDate),
-                                isNavigatable: true,
-                                onRowTap: {
-                                    withAnimation {
-                                        showDatePicker.toggle()
-                                        isFocused = false
-                                        showOptions = false
-                                    }
-                                },
-                                shouldTruncate: true
-                            )
-                            
-                            if showDatePicker {
-                                DatePicker("", selection: $createMedicalRecordViewModel.selectedDate, displayedComponents: .date)
-                                    .datePickerStyle(.graphical)
-                                    .onChange(of: createMedicalRecordViewModel.selectedDate) { _ in
-                                        withAnimation { showDatePicker = false }
-                                    }
-                            }
-                            
-                            Divider()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.grey224)
-                            
-                            UserDetailRowView(
-                                label: "Specialty",
-                                value: createMedicalRecordViewModel.specialty.isEmpty ? "Not Set" : createMedicalRecordViewModel.specialty,
-                                isNavigatable: true,
-                                onRowTap: {
-                                    isEditingSpecialty = true
-                                    withAnimation {
-                                        showDatePicker = false
-                                        showOptions = false
-                                    }
-                                },
-                                shouldTruncate: true
-                            )
-                            
-                            Divider()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.grey224)
-                            
-                            UserDetailRowView(
-                                label: "Reason",
-                                value: createMedicalRecordViewModel.reason.isEmpty ? "Not Set" : createMedicalRecordViewModel.reason,
-                                isNavigatable: true,
-                                onRowTap: {
-                                    fieldToEdit = "Reason"
-                                    isEditingField = true
-                                    withAnimation {
-                                        showDatePicker = false
-                                        showOptions = false
-                                    }
-                                },
-                                shouldTruncate: true
-                            )
-                        }
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.grey224, lineWidth: 1)
-                                .background(Color.white.cornerRadius(12))
+                        MedicalRecordDetailsSectionView(
+                            viewModel: createMedicalRecordViewModel,
+                            showDatePicker: $showDatePicker,
+                            isFocused: $isFocused,
+                            showOptions: $showOptions,
+                            fieldToEdit: $fieldToEdit,
+                            isEditingField: $isEditingField,
+                            isEditingSpecialty: $isEditingSpecialty
                         )
-                        .padding(.horizontal)
-                        .padding(.top, 8)
                         
                         InfoHeaderView(
                             title: "Notes",
                             subtitle: "Add any extra details (optional)"
                         )
                         
-                        TextEditor(text: $createMedicalRecordViewModel.notes)
-                            .frame(height: 96)
-                            .padding(12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.grey224, lineWidth: 1)
-                                    .background(Color.white.cornerRadius(12))
-                            )
-                            .customFont(style: TypographyStyle.bodyMRegular)
-                            .foregroundColor(notesText == "e.g., Mentioned possible food sensitivity" ? .gray : .black)
-                            .focused($isFocused)
-                            .onChange(of: isFocused) { focused in
-                                showOptions = false
-                                if focused && notesText == "e.g., Mentioned possible food sensitivity" {
-                                    notesText = ""
-                                } else if !focused && notesText.isEmpty {
-                                    notesText = "e.g., Mentioned possible food sensitivity"
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.top, 8)
+                        NotesTextEditorView(
+                            notesText: $createMedicalRecordViewModel.notes,
+                            isFocused: $isFocused,
+                            showOptions: $showOptions
+                        )
                         
                         InfoHeaderView(
                             title: "Attachments",
@@ -215,7 +121,9 @@ struct NewMedicalRecordView: View {
                                     showOptions: $showOptions,
                                     isDocumentPickerPresented: $isDocumentPickerPresented,
                                     showPhotoPicker: $showPhotoPicker,
-                                    showCamera: $showCamera
+                                    showCamera: $showCamera,
+                                    showAttachMedicalRecord: .constant(false),
+                                    showMedicalRecordsSheet: .constant(false)
                                 )
                                 .offset(x: 0, y: -290)
                                 .zIndex(1)
@@ -243,7 +151,8 @@ struct NewMedicalRecordView: View {
                                                         image: image,
                                                         tempURL: url,
                                                         selectedImages: .constant([]),
-                                                        imageTempFileURLs: .constant([])
+                                                        imageTempFileURLs: .constant([]),
+                                                        tempAttachments: $tempAttachments
                                                     )
                                                 case .document(let url):
                                                     DocumentsRowView(
@@ -269,7 +178,9 @@ struct NewMedicalRecordView: View {
                                         showOptions: $showOptions,
                                         isDocumentPickerPresented: $isDocumentPickerPresented,
                                         showPhotoPicker: $showPhotoPicker,
-                                        showCamera: $showCamera
+                                        showCamera: $showCamera,
+                                        showAttachMedicalRecord: .constant(false),
+                                        showMedicalRecordsSheet: .constant(false)
                                     )
                                     .offset(x: 0, y: -120)
                                     .zIndex(1)

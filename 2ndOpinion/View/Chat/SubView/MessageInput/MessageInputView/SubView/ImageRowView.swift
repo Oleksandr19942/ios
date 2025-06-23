@@ -13,6 +13,7 @@ struct ImageRowView: View {
     let tempURL: URL
     @Binding var selectedImages: [UIImage]
     @Binding var imageTempFileURLs: [URL]
+    @Binding var tempAttachments: [TempAttachment]
     var showDeleteButton: Bool = true
     @State private var isFullScreenPresented = false
 
@@ -51,6 +52,14 @@ struct ImageRowView: View {
                     withAnimation {
                         selectedImages.removeAll { $0 == image }
                         imageTempFileURLs.removeAll { $0 == tempURL }
+                        if let index = tempAttachments.firstIndex(where: { attachment in
+                            if case let .image(_, url) = attachment {
+                                return url == tempURL
+                            }
+                            return false
+                        }) {
+                            tempAttachments.remove(at: index)
+                        }
                     }
                 } label: {
                     Image(.deleteFiles)

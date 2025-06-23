@@ -21,6 +21,7 @@ struct MedicalRecordsHeaderView: View {
     var useCancelTextButton: Bool = false
     var showActions: Bool = true
     var activeFiltersCount: Int = 0
+    var saveButtonTitle: String = "Save"
     
     var body: some View {
         HStack {
@@ -53,7 +54,7 @@ struct MedicalRecordsHeaderView: View {
             
             if showActions {
                 if showSaveButton {
-                    Button("Save") {
+                    Button(saveButtonTitle) {
                         saveAction?()
                     }
                     .foregroundColor(isSaveDisabled ? .gray : .blue43)

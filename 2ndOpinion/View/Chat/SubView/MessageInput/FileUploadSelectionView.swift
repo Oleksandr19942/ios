@@ -12,6 +12,8 @@ struct FileUploadSelectionView: View {
     @Binding var isDocumentPickerPresented: Bool
     @Binding var showPhotoPicker: Bool
     @Binding var showCamera: Bool
+    @Binding var showAttachMedicalRecord: Bool
+    @Binding var showMedicalRecordsSheet: Bool
 
     var body: some View {
         if showOptions {
@@ -45,6 +47,19 @@ struct FileUploadSelectionView: View {
                     } label: {
                         UploadOptionButtonView(icon: "ic_add_documents", title: "Attach files")
                     }
+                    
+                    if showAttachMedicalRecord {
+                        Divider()
+                            .frame(height: 1)
+                            .background(Color(.grey242))
+                        
+                        Button {
+                            showOptions = false
+                            showMedicalRecordsSheet = true
+                        } label: {
+                            UploadOptionButtonView(icon: "ic_add_medical_record", title: "Attach medical record")
+                        }
+                    }
                 }
                 .frame(width: 250)
                 .cornerRadius(10)
@@ -60,5 +75,5 @@ struct FileUploadSelectionView: View {
 }
 
 #Preview {
-    FileUploadSelectionView(showOptions: .constant(true), isDocumentPickerPresented: .constant(true), showPhotoPicker: .constant(true), showCamera: .constant(true))
+    FileUploadSelectionView(showOptions: .constant(true), isDocumentPickerPresented: .constant(true), showPhotoPicker: .constant(true), showCamera: .constant(true), showAttachMedicalRecord: .constant(true), showMedicalRecordsSheet: .constant(true))
 }

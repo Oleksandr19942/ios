@@ -13,7 +13,9 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @Binding var openMedecalRecordsView: Bool
+    @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
+    let isOpenedFromSheet: Bool
     
     @State private var searchText = ""
     @State private var isSearching = false
@@ -29,9 +31,17 @@ struct MedicalRecordsView: View {
     @State private var showToast = false
     @State private var selectedFile: String?
     @State private var selectedMedicalRecordId: String?
+    @State private var selectedMedicalRecordIds: [String] = []
     
-    init(openMedecalRecordsView: Binding<Bool>, openSideBar: (() -> Void)? = nil) {
+    init(
+        openMedecalRecordsView: Binding<Bool>,
+        isSelectionMode: Binding<Bool>? = nil,
+        isOpenedFromSheet: Bool = false,
+        openSideBar: (() -> Void)? = nil
+    ) {
         self._openMedecalRecordsView = openMedecalRecordsView
+        self._isSelectionMode = isSelectionMode ?? .constant(false)
+        self.isOpenedFromSheet = isOpenedFromSheet
         self.openSideBar = openSideBar
     }
     
@@ -39,15 +49,39 @@ struct MedicalRecordsView: View {
         NavigationStack {
             ZStack {
                 VStack {
-                    MedicalRecordsHeaderView(
-                        openMedecalRecordsView: $openMedecalRecordsView,
-                        actionAddNewRecords: { isShowingNewRecordView = true },
-                        actionFilteRecords: { showSortFilter = true },
-                        openSideBar: openSideBar,
-                        title: "Medical Records",
-                        isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty,
-                        activeFiltersCount: medicalRecordsViewModel.activeFilters.count
-                    )
+                    if isOpenedFromSheet {
+                        MedicalRecordsHeaderView(
+                            openMedecalRecordsView: $openMedecalRecordsView,
+                            dismissAction: {
+                                openMedecalRecordsView = false
+                            },
+                            saveAction: {
+                                let selectedRecords = medicalRecordsViewModel.allRecords.filter {
+                                    selectedMedicalRecordIds.contains($0.id)
+                                }
+                                Task {
+                                    await handleExploreAI(fileIds: selectedMedicalRecordIds)
+                                }
+                            },
+                            showSaveButton: true,
+                            isSaveDisabled: false,
+                            title: "Medical Records",
+                            useCancelTextButton: true,
+                            showActions: true,
+                            saveButtonTitle: "Done"
+                        )
+                        .padding(.top, 16)
+                    } else {
+                        MedicalRecordsHeaderView(
+                            openMedecalRecordsView: $openMedecalRecordsView,
+                            actionAddNewRecords: { isShowingNewRecordView = true },
+                            actionFilteRecords: { showSortFilter = true },
+                            openSideBar: openSideBar,
+                            title: "Medical Records",
+                            isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty,
+                            activeFiltersCount: medicalRecordsViewModel.activeFilters.count
+                        )
+                    }
                     
                     if showSearchBar || isSearchActive {
                         SearchBarView(
@@ -76,14 +110,7 @@ struct MedicalRecordsView: View {
                     }
                     
                     if filesByYear.isEmpty {
-                        VStack {
-                            Spacer()
-                            Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
-                                .customFont(style: TypographyStyle.h3Semi)
-                                .foregroundColor(.gray)
-                            Spacer()
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        EmptyStateMedicalRecordsView(searchText: searchText)
                     } else {
                         ScrollViewReader { proxy in
                             ScrollView {
@@ -97,6 +124,18 @@ struct MedicalRecordsView: View {
                                     Section {
                                         ForEach(yearGroup.files, id: \.id) { file in
                                             HStack {
+                                                if isSelectionMode {
+                                                    Button(action: {
+                                                        toggleSelection(for: file.id)
+                                                    }) {
+                                                        Image(systemName: selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
+                                                            .resizable()
+                                                            .frame(width: 20, height: 20)
+                                                            .foregroundColor(selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
+                                                    }
+                                                    .padding(.leading)
+                                                }
+                                                
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
                                                 }
@@ -110,7 +149,7 @@ struct MedicalRecordsView: View {
                                                             file: file.id,
                                                             onExploreAI: {
                                                                 Task {
-                                                                    await handleExploreAI(fileId: file.id)
+                                                                    await handleExploreAI(fileIds: [file.id])
                                                                 }
                                                             },
                                                             onDelete: {
@@ -198,6 +237,14 @@ struct MedicalRecordsView: View {
         }
     }
     
+    private func toggleSelection(for id: String) {
+        if let index = selectedMedicalRecordIds.firstIndex(of: id) {
+            selectedMedicalRecordIds.remove(at: index)
+        } else {
+            selectedMedicalRecordIds.append(id)
+        }
+    }
+    
     var filesByYear: [(year: Int, files: [MedicalRecord])] {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: medicalRecordsViewModel.allRecords) { record -> Int in
@@ -209,33 +256,34 @@ struct MedicalRecordsView: View {
     }
     
     @MainActor
-    func handleExploreAI(fileId: String) async {
-        selectedMedicalRecordId = fileId
-        openMedecalRecordsView = false
-
+    func handleExploreAI(fileIds: [String]) async {
         guard let user = userViewModel.user,
               let chatId = chatViewModel.chat?.id else {
             return
         }
 
-        let newMessage = ChatMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            userId: user.id,
-            content: "Tell me more about my medical record",
-            medicalRecords: [fileId],
-            isUser: true
-        )
+        for fileId in fileIds {
+            selectedMedicalRecordId = fileId
+            openMedecalRecordsView = false
 
-        chatViewModel.messages.append(newMessage)
+            let newMessage = ChatMessage(
+                id: UUID().uuidString,
+                chatId: chatId,
+                userId: user.id,
+                content: "Tell me more about my medical record",
+                medicalRecords: [fileId],
+                isUser: true
+            )
 
-        await chatViewModel.sendMessage(
-            chatId: chatId,
-            message: "Tell me more about my medical record",
-            userId: user.id,
-            files: nil,
-            medicalRecords: [fileId]
-        )
+            chatViewModel.messages.append(newMessage)
+
+            await chatViewModel.sendMessage(
+                chatId: chatId,
+                message: "Tell me more about my medical record",
+                userId: user.id,
+                files: nil,
+                medicalRecords: [fileId]
+            )
+        }
     }
-
 }

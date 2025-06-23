@@ -59,6 +59,7 @@ struct MedicalRecordsView: View {
                                 let selectedRecords = medicalRecordsViewModel.allRecords.filter {
                                     selectedMedicalRecordIds.contains($0.id)
                                 }
+//                                print("✅ Обрані записи:", selectedRecords.map { $0.title ?? "" })
                                 Task {
                                     await handleExploreAI(fileIds: selectedMedicalRecordIds)
                                 }
@@ -262,28 +263,26 @@ struct MedicalRecordsView: View {
             return
         }
 
-        for fileId in fileIds {
-            selectedMedicalRecordId = fileId
-            openMedecalRecordsView = false
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            userId: user.id,
+            content: "Tell me more about my medical records",
+            medicalRecords: fileIds,
+            isUser: true
+        )
 
-            let newMessage = ChatMessage(
-                id: UUID().uuidString,
-                chatId: chatId,
-                userId: user.id,
-                content: "Tell me more about my medical record",
-                medicalRecords: [fileId],
-                isUser: true
-            )
+        chatViewModel.messages.append(newMessage)
+        openMedecalRecordsView = false
+        selectedMedicalRecordId = nil
+        selectedMedicalRecordIds.removeAll()
 
-            chatViewModel.messages.append(newMessage)
-
-            await chatViewModel.sendMessage(
-                chatId: chatId,
-                message: "Tell me more about my medical record",
-                userId: user.id,
-                files: nil,
-                medicalRecords: [fileId]
-            )
-        }
+        await chatViewModel.sendMessage(
+            chatId: chatId,
+            message: "Tell me more about my medical records",
+            userId: user.id,
+            files: nil,
+            medicalRecords: fileIds
+        )
     }
 }

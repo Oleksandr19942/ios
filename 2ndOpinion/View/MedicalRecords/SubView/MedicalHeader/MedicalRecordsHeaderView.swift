@@ -22,6 +22,7 @@ struct MedicalRecordsHeaderView: View {
     var showActions: Bool = true
     var activeFiltersCount: Int = 0
     var saveButtonTitle: String = "Save"
+    var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     
     var body: some View {
         HStack {
@@ -89,7 +90,7 @@ struct MedicalRecordsHeaderView: View {
                     Button(action: {
                         actionAddNewRecords?()
                     }) {
-                        Image(.addMedicalRecordBlue)
+                        addNewRecordImage
                             .padding(.trailing)
                     }
                 }

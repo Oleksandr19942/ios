@@ -11,7 +11,12 @@ import Amplify
 struct MedicalRecordRowView: View {
     @Environment(\.imageCacheManager) private var cacheManager
     let file: MedicalRecord
+    var customBackground: Color? = nil
+    var showBorder: Bool = true
+    var customHeight: CGFloat? = 74
+    var useSheet: Bool = false
     @State private var showFullScreen = false
+    @State private var showSheet = false
     
     private var attachmentImageUrl: String? {
         if let attachments = file.attachments?.compactMap({ $0 }) {
@@ -36,42 +41,66 @@ struct MedicalRecordRowView: View {
     }
     
     var body: some View {
-        NavigationLink(destination: MedicalRecordDetailView(file: file)) {
-            HStack {
-                HStack {
-                    ZStack {
-                        if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.gray.opacity(0.5), lineWidth: 1)
-                                .frame(width: 48, height: 48)
-                                .rotationEffect(.degrees(25))
-                                .zIndex(0)
-                        }
-                        
-                        if let imageUrl = attachmentImageUrl {
-                            S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-                                .frame(width: 48, height: 48)
-                                .cornerRadius(8)
-                                .clipped()
-                                .zIndex(1)
-                        } else {
-                            Image(.icDocw)
-                                .resizable()
-                                .frame(width: 48, height: 48)
-                                .zIndex(1)
-                        }
+        Group {
+            if useSheet {
+                rowContent()
+                    .onTapGesture {
+                        showSheet = true
                     }
-                    
-                    MedicalRecordInfoView(file: file)
+                    .sheet(isPresented: $showSheet) {
+                        MedicalRecordDetailView(file: file)
+                            .presentationDragIndicator(.visible)
+                    }
+            } else {
+                NavigationLink(destination: MedicalRecordDetailView(file: file)) {
+                    rowContent()
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 13)
             }
-            .frame(height: 74)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-            )
         }
+    }
+    
+    @ViewBuilder
+    private func rowContent() -> some View {
+        HStack {
+            ZStack {
+                if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                        .frame(width: 48, height: 48)
+                        .rotationEffect(.degrees(25))
+                        .zIndex(0)
+                }
+                
+                if let imageUrl = attachmentImageUrl {
+                    S3ImageView(fileUrl: imageUrl, isFullScreen: false)
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(8)
+                        .clipped()
+                        .zIndex(1)
+                } else {
+                    Image(.icDocw)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                        .zIndex(1)
+                }
+            }
+            
+            MedicalRecordInfoView(file: file)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 13)
+        .frame(height: customHeight)
+        .background(customBackground ?? Color.white)
+        .cornerRadius(12)
+        .overlay(
+            Group {
+                if showBorder {
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                } else {
+                    EmptyView()
+                }
+            }
+        )
     }
 }

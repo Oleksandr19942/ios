@@ -230,6 +230,7 @@ struct MedicalRecordsView: View {
                 }
                 if showToast {
                     ToastView(toast: Toast(message: "New record added successfully.", type: .addNewRecords), isShowing: $showToast)
+                        .padding(.top, 70)
                 }
             }
         }
@@ -267,7 +268,7 @@ struct MedicalRecordsView: View {
             id: UUID().uuidString,
             chatId: chatId,
             userId: user.id,
-            content: "Tell me more about my medical records",
+            content: nil,
             medicalRecords: fileIds,
             isUser: true
         )
@@ -279,7 +280,7 @@ struct MedicalRecordsView: View {
 
         await chatViewModel.sendMessage(
             chatId: chatId,
-            message: "Tell me more about my medical records",
+            message: nil,
             userId: user.id,
             files: nil,
             medicalRecords: fileIds

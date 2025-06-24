@@ -25,6 +25,7 @@ struct NotesFilterView: View {
                     }
                 }
                 .foregroundColor(.primary)
+                .listRowSeparator(.hidden)
 
                 Button {
                     withNotes = (withNotes == false) ? nil : false
@@ -37,9 +38,10 @@ struct NotesFilterView: View {
                     }
                 }
                 .foregroundColor(.primary)
+                .listRowSeparator(.hidden)
             }
             .listStyle(PlainListStyle())
-            .padding(.top)
+            .padding(.top, 8)
 
             ApplyButton(isEnabled: withNotes != nil) {
                 presentationMode.wrappedValue.dismiss()

@@ -73,6 +73,7 @@ struct SpecialtySelectionView: View {
                     .onTapGesture {
                         selected = specialty
                     }
+                    .listRowSeparator(showSearch ? .visible : .hidden)
                 }
                 .listStyle(.plain)
                 .padding(.top, showSearch ? 8 : 8)

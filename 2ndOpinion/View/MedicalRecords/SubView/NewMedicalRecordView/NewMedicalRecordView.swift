@@ -125,7 +125,7 @@ struct NewMedicalRecordView: View {
                                     showAttachMedicalRecord: .constant(false),
                                     showMedicalRecordsSheet: .constant(false)
                                 )
-                                .offset(x: 0, y: -290)
+                                .offset(x: 60, y: -190)
                                 .zIndex(1)
                             }
                             

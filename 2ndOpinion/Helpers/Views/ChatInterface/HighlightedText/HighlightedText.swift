@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HighlightedText: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     let message: String?
     let messageId: String
     let searchText: String
@@ -16,6 +17,7 @@ struct HighlightedText: View {
     let isLastMessage: Bool
     let files: [customFilesType?]?
     let links: [String?]?
+    let medicalRecords: [String?]?
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
@@ -54,6 +56,16 @@ struct HighlightedText: View {
                 .padding(.vertical, 8)
                 .background(applyBackground ? Color(hex: "EBF5FF") : Color.clear)
                 .cornerRadius(12)
+            }
+            
+            if let medicalRecords = medicalRecords, !medicalRecords.isEmpty {
+                ForEach(medicalRecords, id: \.self) { recordId in
+                    if let record = medicalRecordsViewModel.allRecords.first(where: { $0.id == recordId }) {
+                        MedicalRecordRowView(file: record, customBackground: Color(hex: "EBF5FF"), showBorder: false, customHeight: 64, useSheet: true)
+                            .frame(width: 270)
+                            .padding(.vertical, 4)
+                    }
+                }
             }
 
             if !orderedFileItems.isEmpty {

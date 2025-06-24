@@ -9,118 +9,119 @@ import SwiftUI
 import Amplify
 
 struct MedicalRecordDetailView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
     
     @State private var selectedImageUrl: String?
+    @State private var isCustomMenuVisible = false
     
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(file.title ?? "No title")
-                    .customFont(style: TypographyStyle.h3Semi)
-                
-                if let createdAt = file.createdAt?.foundationDate {
-                    HStack(spacing: 8) {
-                        Text("Data of record")
-                            .customFont(style: TypographyStyle.bodyLRegular)
-                            .foregroundColor(.gray)
-                        Text(DateFormatterHelper.formattedDateLong(createdAt))
-                            .customFont(style: TypographyStyle.bodyLRegular)
+        ZStack(alignment: .topTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    MedicalRecordDetailsView(file: file, selectedImageUrl: $selectedImageUrl)
+                        .padding(.top)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .fullScreenCover(item: $selectedImageUrl) { url in
+                    ImageViewFullScreen(fileUrl: url)
+                }
+            }
+            .navigationTitle("Record Details")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        presentationMode.wrappedValue.dismiss()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 16, height: 16)
+                            .foregroundColor(.blue43)
                     }
                 }
                 
-                if let specialty = file.specialty, !specialty.isEmpty {
-                    HStack(spacing: 8) {
-                        Text("Specialty")
-                            .customFont(style: TypographyStyle.bodyLRegular)
-                            .foregroundColor(.gray)
-                        Text(specialty)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        withAnimation {
+                            isCustomMenuVisible.toggle()
+                        }
+                    } label: {
+                        Image(.addNewVisits)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
                     }
                 }
-                
-                if let reason = file.reason, !reason.isEmpty {
-                    Rectangle()
-                        .fill(Color(.grey242))
-                        .frame(height: 1)
-                    
-                    Text("Reason")
-                        .customFont(style: TypographyStyle.bodyLMedium)
-                    Text(reason)
-                        .customFont(style: TypographyStyle.bodyLRegular)
-                }
-                
-                if let notes = file.notes, !notes.isEmpty {
-                    Rectangle()
-                        .fill(Color(.grey242))
-                        .frame(height: 1)
-                    
-                    Text("Notes")
-                        .customFont(style: TypographyStyle.bodyLMedium)
-                    Text(notes)
-                        .customFont(style: TypographyStyle.bodyLRegular)
-                }
-                
-                if let attachments = file.attachments?.compactMap({ $0 }), !attachments.isEmpty {
-                    Rectangle()
-                        .fill(Color(.grey242))
-                        .frame(height: 1)
-                    
-                    Text("Attachments")
-                        .customFont(style: TypographyStyle.bodyLMedium)
-                    
-                    let columns = [
-                        GridItem(.fixed(171), spacing: 16),
-                        GridItem(.fixed(171), spacing: 16)
-                    ]
-                    
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(attachments.indices, id: \.self) { index in
-                            let attachment = attachments[index]
-                            let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.link ?? "") ? attachment.link : nil)
-                            
-                            if let imageUrl = previewUrl {
-                                S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-                                    .frame(width: 171, height: 171)
-                                    .cornerRadius(8)
-                                    .clipped()
-                                    .onTapGesture {
-                                        selectedImageUrl = imageUrl
-                                    }
-                            }
+            }
+            if isCustomMenuVisible {
+                Color.black.opacity(0.001)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation {
+                            isCustomMenuVisible = false
                         }
                     }
-                    .padding(.vertical, 8)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .fullScreenCover(item: $selectedImageUrl) { url in
-                ImageViewFullScreen(fileUrl: url)
-            }
-        }
-        .navigationTitle("Record Details")
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button {
-                    presentationMode.wrappedValue.dismiss()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 16, height: 16)
-                        .foregroundColor(.blue43)
+                VStack {
+                    CustomMenuView(
+                        isMenuVisible: $isCustomMenuVisible,
+                        file: file.id,
+                        onExploreAI: {
+                            Task {
+                                await handleExploreAI(fileIds: [file.id])
+                            }
+                        },
+                        onDelete: {
+                            Task {
+                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
+                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                presentationMode.wrappedValue.dismiss()
+                            }
+                        },
+                        onEdit: {
+                            createMedicalRecordViewModel.load(from: file)
+                            isCustomMenuVisible = false
+                        }
+                    )
+                    .padding(.trailing, 16)
+                    Spacer()
                 }
             }
         }
     }
     
-    func isImageUrl(_ url: String) -> Bool {
-        let lower = url.lowercased()
-        return lower.hasSuffix(".jpg") || lower.hasSuffix(".jpeg") || lower.hasSuffix(".png")
+    @MainActor
+    func handleExploreAI(fileIds: [String]) async {
+        guard let user = userViewModel.user,
+              let chatId = chatViewModel.chat?.id else {
+            return
+        }
+        
+        let newMessage = ChatMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            userId: user.id,
+            content: nil,
+            medicalRecords: fileIds,
+            isUser: true
+        )
+        
+        chatViewModel.messages.append(newMessage)
+        
+        await chatViewModel.sendMessage(
+            chatId: chatId,
+            message: nil,
+            userId: user.id,
+            files: nil,
+            medicalRecords: fileIds
+        )
     }
 }
 

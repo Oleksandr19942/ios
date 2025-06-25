@@ -16,6 +16,7 @@ struct SecondOpinionApp: App {
     @StateObject private var linkListViewModel = LinkListViewModel()
     @StateObject private var medicalRecordsViewModel = MedicalRecordsViewModel()
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
+    @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var voiceChatViewModel: VoiceChatViewModel
     @State private var networkMonitor = NetworkMonitor()
@@ -61,6 +62,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(linkListViewModel)
                 .environmentObject(medicalRecordsViewModel)
                 .environmentObject(createMedicalRecordViewModel)
+                .environmentObject(attachmentViewModel)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
         }

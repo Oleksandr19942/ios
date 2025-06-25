@@ -13,6 +13,8 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+
     @Environment(\.presentationMode) var presentationMode
     
     @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
@@ -21,7 +23,6 @@ struct NewMedicalRecordView: View {
     @State private var isEditingField = false
     @State private var showDatePicker = false
     @State private var allfiles: [String] = []
-    @State private var tempAttachments: [TempAttachment] = []
     
     @State private var showOptions = false
     @State private var isDocumentPickerPresented = false
@@ -29,8 +30,6 @@ struct NewMedicalRecordView: View {
     @State private var showCamera = false
     @State private var isEditingSpecialty = false
     @State private var isSecondButtonVisible = false
-    @State private var imageHashes: Set<Int> = []
-    @State private var documentPaths: Set<String> = []
     
     var body: some View {
         ZStack {
@@ -39,7 +38,7 @@ struct NewMedicalRecordView: View {
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
                         createMedicalRecordViewModel.reset()
-                        tempAttachments.removeAll()
+                        attachmentViewModel.tempAttachments.removeAll()
                         presentationMode.wrappedValue.dismiss()
                     },
                     saveAction: {
@@ -58,7 +57,7 @@ struct NewMedicalRecordView: View {
                                 
                                 if success {
                                     createMedicalRecordViewModel.reset()
-                                    tempAttachments.removeAll()
+                                    attachmentViewModel.tempAttachments.removeAll()
                                 }
                             }
                         }
@@ -100,7 +99,7 @@ struct NewMedicalRecordView: View {
                             subtitle: "Add related files to support the record (optional)."
                         )
                         
-                        if tempAttachments.isEmpty {
+                        if attachmentViewModel.tempAttachments.isEmpty {
                             Button(action: {
                                 withAnimation {
                                     showOptions.toggle()
@@ -144,7 +143,7 @@ struct NewMedicalRecordView: View {
                                     
                                     ScrollView(.horizontal, showsIndicators: false) {
                                         HStack(spacing: 8) {
-                                            ForEach(tempAttachments) { attachment in
+                                            ForEach(attachmentViewModel.tempAttachments) { attachment in
                                                 switch attachment {
                                                 case .image(let image, let url):
                                                     ImageRowView(
@@ -152,7 +151,7 @@ struct NewMedicalRecordView: View {
                                                         tempURL: url,
                                                         selectedImages: .constant([]),
                                                         imageTempFileURLs: .constant([]),
-                                                        tempAttachments: $tempAttachments
+                                                        tempAttachments: $attachmentViewModel.tempAttachments
                                                     )
                                                 case .document(let url):
                                                     DocumentsRowView(
@@ -161,7 +160,8 @@ struct NewMedicalRecordView: View {
                                                         colorBackground: true,
                                                         isLocal: true,
                                                         selectedFiles: .constant([]),
-                                                        showOptions: .constant(false)
+                                                        showOptions: .constant(false),
+                                                        tempAttachments: $attachmentViewModel.tempAttachments
                                                     )
                                                     .padding(.vertical, 2)
                                                 }
@@ -230,82 +230,19 @@ struct NewMedicalRecordView: View {
         .sheet(isPresented: $showPhotoPicker) {
             MultiImagePicker { images in
                 for image in images {
-                    if let data = image.jpegData(compressionQuality: 0.8) {
-                        let hash = data.hashValue
-                        guard !imageHashes.contains(hash) else {
-                            print("⚠️ Image already added, skipping.")
-                            continue
-                        }
-                        
-                        let tempDir = FileManager.default.temporaryDirectory
-                        let fileName = UUID().uuidString + ".jpg"
-                        let fileURL = tempDir.appendingPathComponent(fileName)
-                        
-                        do {
-                            try data.write(to: fileURL)
-                            tempAttachments.append(.image(image, fileURL))
-                            imageHashes.insert(hash)
-                            print("✅ Added new image")
-                        } catch {
-                            print("❌ Error saving image: \(error)")
-                        }
-                    }
+                    attachmentViewModel.addImage(image)
                 }
             }
         }
         .sheet(isPresented: $showCamera) {
             ImagePicker(sourceType: .camera) { image in
-                if let data = image.jpegData(compressionQuality: 0.8) {
-                    let tempDir = FileManager.default.temporaryDirectory
-                    let fileName = UUID().uuidString + ".jpg"
-                    let fileURL = tempDir.appendingPathComponent(fileName)
-                    
-                    do {
-                        try data.write(to: fileURL)
-                        let newAttachment = TempAttachment.image(image, fileURL)
-                        if !tempAttachments.contains(newAttachment) {
-                            tempAttachments.append(newAttachment)
-                            print("📷 Added camera image: \(fileName)")
-                        }
-                    } catch {
-                        print("❌ Error saving camera image data: \(error)")
-                    }
-                }
+                attachmentViewModel.addImage(image)
             }
         }
         .sheet(isPresented: $isDocumentPickerPresented) {
             DocumentPicker { urls in
                 for url in urls {
-                    guard url.startAccessingSecurityScopedResource() else {
-                        print("⚠️ Failed to access document: \(url.lastPathComponent)")
-                        continue
-                    }
-                    
-                    defer {
-                        url.stopAccessingSecurityScopedResource()
-                    }
-                    
-                    let fileManager = FileManager.default
-                    let tempDir = fileManager.temporaryDirectory
-                    let destinationURL = tempDir.appendingPathComponent(url.lastPathComponent)
-                    
-                    guard !documentPaths.contains(destinationURL.path) else {
-                        print("⚠️ Document already added, skipping: \(url.lastPathComponent)")
-                        continue
-                    }
-                    
-                    do {
-                        if fileManager.fileExists(atPath: destinationURL.path) {
-                            try fileManager.removeItem(at: destinationURL)
-                        }
-                        try fileManager.copyItem(at: url, to: destinationURL)
-                        
-                        tempAttachments.append(.document(destinationURL))
-                        documentPaths.insert(destinationURL.path)
-                        print("📎 Copied and added document: \(destinationURL.lastPathComponent)")
-                    } catch {
-                        print("❌ Failed to copy document locally: \(error.localizedDescription)")
-                    }
+                    attachmentViewModel.addDocument(from: url)
                 }
             }
         }
@@ -332,7 +269,7 @@ struct NewMedicalRecordView: View {
     func uploadAllAttachments(userId: String, chatId: String) async -> [String] {
         var uploadedUrls: [String] = []
         
-        for attachment in tempAttachments {
+        for attachment in attachmentViewModel.tempAttachments {
             switch attachment {
             case .image(_, let url), .document(let url):
                 let fileName = url.lastPathComponent

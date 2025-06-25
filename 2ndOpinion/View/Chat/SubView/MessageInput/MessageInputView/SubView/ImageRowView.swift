@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ImageRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     let image: UIImage
     let tempURL: URL
     @Binding var selectedImages: [UIImage]
@@ -52,13 +53,14 @@ struct ImageRowView: View {
                     withAnimation {
                         selectedImages.removeAll { $0 == image }
                         imageTempFileURLs.removeAll { $0 == tempURL }
-                        if let index = tempAttachments.firstIndex(where: { attachment in
+                        if let index = attachmentViewModel.tempAttachments.firstIndex(where: { attachment in
                             if case let .image(_, url) = attachment {
                                 return url == tempURL
                             }
                             return false
                         }) {
-                            tempAttachments.remove(at: index)
+                            attachmentViewModel.tempAttachments.remove(at: index)
+                            attachmentViewModel.refreshHashesAndPaths()
                         }
                     }
                 } label: {

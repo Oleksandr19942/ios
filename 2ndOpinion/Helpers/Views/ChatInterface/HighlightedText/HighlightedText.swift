@@ -82,7 +82,8 @@ struct HighlightedText: View {
                                 colorBackground: false,
                                 isLocal: false,
                                 selectedFiles: .constant([]),
-                                showOptions: $showOptions
+                                showOptions: $showOptions,
+                                tempAttachments:  .constant([])
                             )
                             .frame(width: 270)
                         }

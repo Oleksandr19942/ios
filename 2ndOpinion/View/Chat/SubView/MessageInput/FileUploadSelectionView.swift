@@ -14,11 +14,23 @@ struct FileUploadSelectionView: View {
     @Binding var showCamera: Bool
     @Binding var showAttachMedicalRecord: Bool
     @Binding var showMedicalRecordsSheet: Bool
-
+    
     var body: some View {
         if showOptions {
             HStack {
                 VStack(spacing: 0) {
+                    if showAttachMedicalRecord {
+                        Button {
+                            showOptions = false
+                            showMedicalRecordsSheet = true
+                        } label: {
+                            UploadOptionButtonView(icon: "ic_add_medical_record", title: "Attach medical record")
+                        }
+                        Divider()
+                            .frame(height: 1)
+                            .background(Color(.grey242))
+                    }
+                    
                     Button {
                         showOptions = false
                         showPhotoPicker = true
@@ -47,25 +59,12 @@ struct FileUploadSelectionView: View {
                     } label: {
                         UploadOptionButtonView(icon: "ic_add_documents", title: "Attach files")
                     }
-                    
-                    if showAttachMedicalRecord {
-                        Divider()
-                            .frame(height: 1)
-                            .background(Color(.grey242))
-                        
-                        Button {
-                            showOptions = false
-                            showMedicalRecordsSheet = true
-                        } label: {
-                            UploadOptionButtonView(icon: "ic_add_medical_record", title: "Attach medical record")
-                        }
-                    }
                 }
                 .frame(width: 250)
                 .cornerRadius(10)
                 .zIndex(1)
                 .shadow(color: Color.black.opacity(0.2), radius: 32, x: 0, y: 0)
-
+                
                 Spacer()
             }
             .padding(.leading, 10)

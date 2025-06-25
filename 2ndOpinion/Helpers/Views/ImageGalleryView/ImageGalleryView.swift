@@ -14,20 +14,19 @@ struct ImageGalleryView: View {
     @State private var selectedImage: String?
     
     var body: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .top) {
             S3ImageView(fileUrl: imageUrls[0])
-                .frame(width: 40, height: 40)
             
-            VStack(alignment: .leading) {
-                Text(file.name ?? "")
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .customFont(style: TypographyStyle.bodyMRegular)
-                Text(file.type ?? "")
-                    .customFont(style: TypographyStyle.bodySMedium)
-                    .foregroundColor(.gray)
-            }
-            Spacer()
+//            VStack(alignment: .leading) {
+//                Text(file.name ?? "")
+//                    .lineLimit(1)
+//                    .truncationMode(.tail)
+//                    .customFont(style: TypographyStyle.bodyMRegular)
+//                Text(file.type ?? "")
+//                    .customFont(style: TypographyStyle.bodySMedium)
+//                    .foregroundColor(.gray)
+//            }
+//            Spacer()
         }
         .onTapGesture {
             if showOptions {
@@ -37,13 +36,16 @@ struct ImageGalleryView: View {
             }
         }
         .padding(.all, 8)
-        .frame(height: 60)
         .background {
             Color(hex: "EBF5FF")
                 .cornerRadius(12)
         }
-        .fullScreenCover(item: $selectedImage) { url in
+        .sheet(item: $selectedImage) { url in
             ImageViewFullScreen(fileUrl: url)
+                .presentationDragIndicator(.visible)
         }
+//        .fullScreenCover(item: $selectedImage) { url in
+//            ImageViewFullScreen(fileUrl: url)
+//        }
     }
 }

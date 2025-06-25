@@ -7,9 +7,21 @@
 
 import SwiftUI
 
+enum ActiveSheet: Identifiable {
+    case fullScreen, local
+
+    var id: Int {
+        switch self {
+        case .fullScreen: return 1
+        case .local: return 2
+        }
+    }
+}
+
 struct DocumentsRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     let file: customFilesType?
     let fileURL: URL?
     let showButton: Bool
@@ -17,18 +29,21 @@ struct DocumentsRowView: View {
     let isLocal: Bool
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
+    @Binding var tempAttachments: [TempAttachment]
     
     @State private var showFullScreen = false
     @State private var showLocalSheet = false
     @State private var mediaLoaderViewModel: MediaLoaderViewModel?
     @State private var fileSize: Int?
+    @State private var activeSheet: ActiveSheet?
 
     init(file: customFilesType,
          showButton: Bool,
          colorBackground: Bool,
          isLocal: Bool,
          selectedFiles: Binding<[URL]>,
-         showOptions: Binding<Bool>) {
+         showOptions: Binding<Bool>,
+         tempAttachments: Binding<[TempAttachment]>) {
         self.file = file
         self.fileURL = nil
         self.showButton = showButton
@@ -36,6 +51,7 @@ struct DocumentsRowView: View {
         self.isLocal = isLocal
         self._selectedFiles = selectedFiles
         self._showOptions = showOptions
+        self._tempAttachments = tempAttachments
     }
     
     init(fileURL: URL,
@@ -43,7 +59,8 @@ struct DocumentsRowView: View {
          colorBackground: Bool,
          isLocal: Bool,
          selectedFiles: Binding<[URL]>,
-         showOptions: Binding<Bool>) {
+         showOptions: Binding<Bool>,
+         tempAttachments: Binding<[TempAttachment]>) {
         self.file = nil
         self.fileURL = fileURL
         self.showButton = showButton
@@ -51,8 +68,9 @@ struct DocumentsRowView: View {
         self.isLocal = isLocal
         self._selectedFiles = selectedFiles
         self._showOptions = showOptions
+        self._tempAttachments = tempAttachments
     }
-
+    
     var body: some View {
         ZStack {
             HStack {
@@ -69,7 +87,7 @@ struct DocumentsRowView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(file?.name ?? fileURL?.lastPathComponent ?? "Unknown")
+                    Text(file?.name ?? fileURL?.lastPathComponent ?? "")
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .customFont(style: TypographyStyle.bodyMRegular)
@@ -101,6 +119,7 @@ struct DocumentsRowView: View {
                                 selectedFiles.removeAll { $0 == url }
                             } else if let fileURL = fileURL {
                                 selectedFiles.removeAll { $0 == fileURL }
+                                attachmentViewModel.remove(.document(fileURL))
                             }
                         }
                     } label: {
@@ -122,11 +141,7 @@ struct DocumentsRowView: View {
                         mediaLoaderViewModel = isLocal ?
                             MediaLoaderViewModel(localURL: url) :
                             MediaLoaderViewModel(fileUrl: url.absoluteString)
-                        if isLocal {
-                            showLocalSheet = true
-                        } else {
-                            showFullScreen = true
-                        }
+                        activeSheet = isLocal ? .local : .fullScreen
                     }
                 }
             }
@@ -153,14 +168,11 @@ struct DocumentsRowView: View {
                     .padding(-1)
             }
         }
-        .fullScreenCover(isPresented: $showFullScreen) {
+        .sheet(item: $activeSheet) { _ in
             if let mediaLoaderViewModel = mediaLoaderViewModel {
                 DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
-            }
-        }
-        .sheet(isPresented: $showLocalSheet) {
-            if let mediaLoaderViewModel = mediaLoaderViewModel {
-                DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
             }
         }
         .onChange(of: mediaLoaderViewModel?.fileSize) { newSize in

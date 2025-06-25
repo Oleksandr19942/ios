@@ -248,6 +248,7 @@ struct ChatInterface: View {
                 isLastMessage: false,
                 files: message.files,
                 links: [],
+                medicalRecords: message.medicalRecords,
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 isAnimating: $isAnimating,
@@ -321,6 +322,7 @@ struct ChatInterface: View {
                 isLastMessage: false,
                 files: [],
                 links: [],
+                medicalRecords: [],
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 isAnimating: $isAnimating,
@@ -365,6 +367,7 @@ struct ChatInterface: View {
                     isLastMessage: messages.last?.id == message.id,
                     files: [],
                     links: message.links,
+                    medicalRecords: [],
                     onAnimationComplete: {
                         if !isSavedMessages {
                             chatViewModel.onAnimationComplete?()

@@ -36,9 +36,10 @@ struct AttachmentsFilterView: View {
                     }
                     .foregroundColor(.primary)
                 }
+                .listRowSeparator(.hidden)
             }
             .listStyle(PlainListStyle())
-            .padding(.top)
+            .padding(.top, 8)
 
             ApplyButton(isEnabled: !selectedTypes.isEmpty) {
                 presentationMode.wrappedValue.dismiss()

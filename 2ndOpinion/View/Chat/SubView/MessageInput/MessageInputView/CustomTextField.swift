@@ -68,7 +68,8 @@ struct CustomTextField: View {
                                     colorBackground: true,
                                     isLocal: true,
                                     selectedFiles: $selectedFiles,
-                                    showOptions: .constant(false)
+                                    showOptions: .constant(false),
+                                    tempAttachments:  .constant([])
                                 )
                                 .padding(.top, 4)
                             }

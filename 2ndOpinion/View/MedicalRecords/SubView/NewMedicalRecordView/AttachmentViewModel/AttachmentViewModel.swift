@@ -1,0 +1,92 @@
+//
+//  AttachmentViewModel.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 25.06.2025.
+//
+
+import SwiftUI
+
+@MainActor
+class AttachmentViewModel: ObservableObject {
+    @Published var tempAttachments: [TempAttachment] = []
+
+    private(set) var imageHashes: Set<Int> = []
+    private(set) var documentPaths: Set<String> = []
+
+    func addImage(_ image: UIImage) {
+        guard let data = image.jpegData(compressionQuality: 0.8) else { return }
+        let hash = data.hashValue
+        guard !imageHashes.contains(hash) else {
+            print("⚠️ Image already added, skipping.")
+            return
+        }
+
+        let tempDir = FileManager.default.temporaryDirectory
+        let fileName = UUID().uuidString + ".jpg"
+        let fileURL = tempDir.appendingPathComponent(fileName)
+
+        do {
+            try data.write(to: fileURL)
+            tempAttachments.append(.image(image, fileURL))
+            imageHashes.insert(hash)
+            print("✅ Added new image")
+        } catch {
+            print("❌ Error saving image: \(error)")
+        }
+    }
+
+    func addDocument(from url: URL) {
+        guard url.startAccessingSecurityScopedResource() else {
+            print("⚠️ Cannot access: \(url.lastPathComponent)")
+            return
+        }
+        defer { url.stopAccessingSecurityScopedResource() }
+
+        let tempDir = FileManager.default.temporaryDirectory
+        let destinationURL = tempDir.appendingPathComponent(url.lastPathComponent)
+
+        guard !documentPaths.contains(destinationURL.path) else {
+            print("⚠️ Document already added, skipping: \(url.lastPathComponent)")
+            return
+        }
+
+        do {
+            if FileManager.default.fileExists(atPath: destinationURL.path) {
+                try FileManager.default.removeItem(at: destinationURL)
+            }
+            try FileManager.default.copyItem(at: url, to: destinationURL)
+            tempAttachments.append(.document(destinationURL))
+            documentPaths.insert(destinationURL.path)
+            print("📎 Added document: \(url.lastPathComponent)")
+        } catch {
+            print("❌ Failed to copy: \(error)")
+        }
+    }
+
+    func remove(_ attachment: TempAttachment) {
+        tempAttachments.removeAll { $0 == attachment }
+        refreshHashesAndPaths()
+    }
+
+    func refreshHashesAndPaths() {
+        imageHashes = Set(
+            tempAttachments.compactMap {
+                if case .image(let image, _) = $0,
+                   let data = image.jpegData(compressionQuality: 0.8) {
+                    return data.hashValue
+                }
+                return nil
+            }
+        )
+
+        documentPaths = Set(
+            tempAttachments.compactMap {
+                if case .document(let url) = $0 {
+                    return url.path
+                }
+                return nil
+            }
+        )
+    }
+}

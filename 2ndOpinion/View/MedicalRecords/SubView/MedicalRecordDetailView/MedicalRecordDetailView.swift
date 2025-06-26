@@ -13,11 +13,15 @@ struct MedicalRecordDetailView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
+    @Binding var openMedecalRecordsView: Bool
     
     @State private var selectedImageUrl: String?
     @State private var isCustomMenuVisible = false
+    @State private var selectedRecord: MedicalRecord? = nil
+    @State private var isEditingRecord = false
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -74,6 +78,8 @@ struct MedicalRecordDetailView: View {
                         isMenuVisible: $isCustomMenuVisible,
                         file: file.id,
                         onExploreAI: {
+                            presentationMode.wrappedValue.dismiss()
+                            openMedecalRecordsView = false
                             Task {
                                 await handleExploreAI(fileIds: [file.id])
                             }
@@ -87,13 +93,21 @@ struct MedicalRecordDetailView: View {
                         },
                         onEdit: {
                             createMedicalRecordViewModel.load(from: file)
-                            isCustomMenuVisible = false
+                            attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
+                            selectedRecord = file
+                            isEditingRecord = true
                         }
                     )
                     .padding(.trailing, 16)
                     Spacer()
                 }
             }
+            NavigationLink(
+                destination: NewMedicalRecordView(),
+                isActive: $isEditingRecord,
+                label: { EmptyView() }
+            )
+            .hidden()
         }
     }
     
@@ -119,14 +133,13 @@ struct MedicalRecordDetailView: View {
             chatId: chatId,
             message: nil,
             userId: user.id,
-            files: nil,
             medicalRecords: fileIds
         )
     }
 }
 
 #Preview {
-    MedicalRecordDetailView(file: mockMedicalRecord)
+    MedicalRecordDetailView(file: mockMedicalRecord, openMedecalRecordsView: .constant(false))
 }
 
 private var mockMedicalRecord: MedicalRecord {

@@ -89,4 +89,23 @@ class AttachmentViewModel: ObservableObject {
             }
         )
     }
+    
+    func mapFromCustomFiles(_ files: [customFilesType]) {
+        tempAttachments.removeAll()
+        imageHashes.removeAll()
+        documentPaths.removeAll()
+        
+        for file in files {
+            guard let link = file.link, let url = URL(string: link) else { continue }
+
+            if let type = file.type?.lowercased(), type.contains("image") {
+                let placeholderImage = UIImage(systemName: "photo") ?? UIImage()
+                tempAttachments.append(.image(placeholderImage, url))
+            } else {
+                tempAttachments.append(.document(url))
+            }
+        }
+
+        refreshHashesAndPaths()
+    }
 }

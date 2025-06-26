@@ -128,6 +128,7 @@ extension ChatViewModel {
                         chatId
                         userId
                         content
+                        medicalRecords 
                         isUser
                         likeStatus
                         isBookmarked

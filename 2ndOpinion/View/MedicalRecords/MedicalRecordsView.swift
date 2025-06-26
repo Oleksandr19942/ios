@@ -12,6 +12,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
@@ -140,7 +141,7 @@ struct MedicalRecordsView: View {
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
                                                 }
-                                                MedicalRecordRowView(file: file)
+                                                MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView)
                                                     .contextMenu {
                                                         CustomMenuView(
                                                             isMenuVisible: Binding(
@@ -161,6 +162,7 @@ struct MedicalRecordsView: View {
                                                             },
                                                             onEdit: {
                                                                 createMedicalRecordViewModel.load(from: file)
+                                                                attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
                                                                 selectedRecord = file
                                                                 isEditingRecord = true
                                                             }

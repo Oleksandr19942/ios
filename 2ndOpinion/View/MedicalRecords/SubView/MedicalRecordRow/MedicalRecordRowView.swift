@@ -15,6 +15,7 @@ struct MedicalRecordRowView: View {
     var showBorder: Bool = true
     var customHeight: CGFloat? = 74
     var useSheet: Bool = false
+    @Binding var openMedecalRecordsView: Bool
     @State private var showFullScreen = false
     @State private var showSheet = false
     
@@ -48,11 +49,11 @@ struct MedicalRecordRowView: View {
                         showSheet = true
                     }
                     .sheet(isPresented: $showSheet) {
-                        MedicalRecordDetailView(file: file)
+                        MedicalRecordDetailView(file: file, openMedecalRecordsView: .constant(false))
                             .presentationDragIndicator(.visible)
                     }
             } else {
-                NavigationLink(destination: MedicalRecordDetailView(file: file)) {
+                NavigationLink(destination: MedicalRecordDetailView(file: file, openMedecalRecordsView: $openMedecalRecordsView)) {
                     rowContent()
                 }
             }

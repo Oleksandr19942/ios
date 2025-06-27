@@ -80,7 +80,6 @@ struct MedicalRecordsView: View {
                             actionFilteRecords: { showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
-                            isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty,
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count
                         )
                     }

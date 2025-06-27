@@ -71,7 +71,11 @@ struct SpecialtySelectionView: View {
                     }
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        selected = specialty
+                        if selected == specialty {
+                            selected = "" 
+                        } else {
+                            selected = specialty
+                        }
                     }
                     .listRowSeparator(showSearch ? .visible : .hidden)
                 }

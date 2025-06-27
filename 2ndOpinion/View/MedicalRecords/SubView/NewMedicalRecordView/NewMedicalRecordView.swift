@@ -63,7 +63,7 @@ struct NewMedicalRecordView: View {
                         }
                     },
                     showSaveButton: true,
-                    isSaveDisabled: createMedicalRecordViewModel.title.isEmpty, 
+                    isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
                     title: "New Record"
                 )
                 ScrollView {
@@ -74,7 +74,6 @@ struct NewMedicalRecordView: View {
                         )
                         
                         MedicalRecordDetailsSectionView(
-                            viewModel: createMedicalRecordViewModel,
                             showDatePicker: $showDatePicker,
                             isFocused: $isFocused,
                             showOptions: $showOptions,
@@ -234,10 +233,11 @@ struct NewMedicalRecordView: View {
                 }
             }
         }
-        .sheet(isPresented: $showCamera) {
+        .fullScreenCover(isPresented: $showCamera) {
             ImagePicker(sourceType: .camera) { image in
                 attachmentViewModel.addImage(image)
             }
+            .ignoresSafeArea()
         }
         .sheet(isPresented: $isDocumentPickerPresented) {
             DocumentPicker { urls in

@@ -10,17 +10,30 @@ import SwiftUI
 
 struct EditFieldMedicalRecordsView: View {
     @Environment(\.presentationMode) var presentationMode
-
+    
     var title: String
     var placeholder: String
     var initialValue: String
     var onSave: (String) -> Void
-
+    
     @State private var text: String = ""
-
+    @FocusState private var isTextFieldFocused: Bool
+    
+    private var isReason: Bool {
+        title == "Reason"
+    }
+    
+    private var isValid: Bool {
+        if isReason {
+            return text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10
+        } else {
+            return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+    
     var body: some View {
         NavigationView {
-            VStack {
+            VStack(alignment: .leading) {
                 MedicalRecordsHeaderView(
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
@@ -31,11 +44,14 @@ struct EditFieldMedicalRecordsView: View {
                         presentationMode.wrappedValue.dismiss()
                     },
                     showSaveButton: true,
-                    isSaveDisabled: text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    isSaveDisabled: !isValid,
                     title: title
                 )
+                
                 TextField(placeholder, text: $text)
-                    .foregroundColor(.gray)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .foregroundColor(.black)
+                    .tint(.black)
                     .onChange(of: text) { _ in
                         text = text.limit(64)
                     }
@@ -47,6 +63,7 @@ struct EditFieldMedicalRecordsView: View {
                     )
                     .padding(.horizontal)
                     .padding(.top)
+                    .focused($isTextFieldFocused)
                 
                 if title == "Record title" {
                     Text("Use a short, clear name that reflects the medical case or purpose of this record.")
@@ -54,7 +71,7 @@ struct EditFieldMedicalRecordsView: View {
                         .foregroundColor(.gray)
                         .padding(.top, 4)
                         .padding(.horizontal)
-               
+                    
                 } else if title == "Reason" {
                     Text("Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.")
                         .customFont(style: TypographyStyle.bodyMRegular)
@@ -62,15 +79,33 @@ struct EditFieldMedicalRecordsView: View {
                         .padding(.top, 4)
                         .padding(.horizontal)
                 }
+                
+                if isReason && !isValid && !text.isEmpty {
+                    Text("Reason must be at least 10 characters.")
+                        .font(.caption)
+                        .foregroundColor(.red)
+                        .padding(.top, 4)
+                        .padding(.horizontal)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                
                 Spacer()
             }
         }
         .onAppear {
             text = initialValue == "Not Set" ? "" : initialValue
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                isTextFieldFocused = true
+            }
         }
     }
 }
 
 #Preview {
-    EditFieldMedicalRecordsView(title: "Reason", placeholder: "test", initialValue: "Reason", onSave: {_ in })
+    EditFieldMedicalRecordsView(
+        title: "Reason",
+        placeholder: "e.g. 'Stomach Pain'",
+        initialValue: "Pa",
+        onSave: { _ in }
+    )
 }

@@ -71,11 +71,7 @@ struct ImageRowView: View {
                 }
             }
         }
-        .background {
-            Color.brown
-                .cornerRadius(12)
-                .padding(-1)
-        }
+        .cornerRadius(12)
         .sheet(isPresented: $isFullScreenPresented) {
             ImageViewFullScreen(localURL: tempURL)
         }

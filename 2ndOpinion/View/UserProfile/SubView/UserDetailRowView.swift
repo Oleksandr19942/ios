@@ -38,6 +38,7 @@ struct UserDetailRowView: View {
             
             if alwaysShowImage || (isNavigatable && value.isEmpty) {
                 Image(.arrowRightGray)
+                    .padding(.leading, 4)
             }
         }
         .background(rowBackgroundColor)

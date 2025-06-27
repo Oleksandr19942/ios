@@ -17,11 +17,11 @@ struct ScrollOffsetTracker: View {
             Color.clear
                 .onChange(of: geometry.frame(in: .named("scroll")).minY) { newValue in
                     scrollOffset = newValue
-                    if scrollOffset >= 0 && !showSearchBar && !isSearchActive {
+                    if scrollOffset >= 5 && !showSearchBar && !isSearchActive {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             showSearchBar = true
                         }
-                    } else if scrollOffset < 0 && showSearchBar && !isSearchActive {
+                    } else if scrollOffset < -5 && showSearchBar && !isSearchActive {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             showSearchBar = false
                         }

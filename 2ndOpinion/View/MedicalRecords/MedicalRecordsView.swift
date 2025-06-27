@@ -95,7 +95,10 @@ struct MedicalRecordsView: View {
                             cornerRadius: 16
                         )
                         .padding(.top)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .top).combined(with: .opacity),
+                            removal: .move(edge: .top).combined(with: .opacity)
+                        ))
                         .zIndex(1)
                         .onChange(of: searchText) { newValue in
                             Task {

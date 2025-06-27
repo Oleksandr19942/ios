@@ -19,7 +19,7 @@ struct InfoHeaderView: View {
             if let subtitle = subtitle {
                 Text(subtitle)
                     .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: TypographyStyle.bodyMRegularLH)
             }
         }
         .padding(.top)

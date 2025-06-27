@@ -25,11 +25,17 @@ struct MedicalRecordDetailsSectionView: View {
                 alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    fieldToEdit = "Title"
-                    isEditingField = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        fieldToEdit = "Title"
+                        isEditingField = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
@@ -43,10 +49,16 @@ struct MedicalRecordDetailsSectionView: View {
                 alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    withAnimation {
-                        showDatePicker.toggle()
-                        isFocused = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        withAnimation {
+                            showDatePicker.toggle()
+                            isFocused = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
@@ -65,10 +77,16 @@ struct MedicalRecordDetailsSectionView: View {
                 alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    isEditingSpecialty = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        isEditingSpecialty = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
@@ -82,11 +100,17 @@ struct MedicalRecordDetailsSectionView: View {
                 alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    fieldToEdit = "Reason"
-                    isEditingField = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        fieldToEdit = "Reason"
+                        isEditingField = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true

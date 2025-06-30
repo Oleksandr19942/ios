@@ -13,7 +13,7 @@ struct LoginView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var isHealthDataAuthorized = false
-    
+    @State private var navigateToChat = false
     @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
     
@@ -120,6 +120,9 @@ struct LoginView: View {
 //            }
 //            .padding(.bottom, 24)
         }
+        .fullScreenCover(isPresented: $navigateToChat) {
+            ChatView()
+        }
         .fullScreenCover(isPresented: $navigateToAccountInformation, onDismiss: {
             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
             HealthKitSyncManager.shared.updateAllFromHealthKit(
@@ -142,28 +145,38 @@ struct LoginView: View {
         switch authType {
         case .google:
             AuthManager().signInWith(.google) { user in
-                if let user = user {
+                if let _ = user {
                     Task {
                         await userViewModel.profile()
-                        navigateToAccountInformation = true
+
+                        if let loadedUser = userViewModel.user, loadedUser.isProfileComplete {
+                            navigateToAccountInformation = false
+                            navigateToChat = true
+                        } else {
+                            navigateToAccountInformation = true
+                        }
                     }
-         
                     print("Login with Google")
                 } else {
-                    // Handle the case where the user is nil, possibly due to a sign-in failure
                     print("Failed to sign in with Google, user is nil")
                 }
             }
+
         case .apple:
             AuthManager().signInWith(.apple) { user in
-                if let user = user {
+                if let _ = user {
                     Task {
                         await userViewModel.profile()
-                        navigateToAccountInformation = true
+
+                        if let loadedUser = userViewModel.user, loadedUser.isProfileComplete {
+                            navigateToAccountInformation = false
+                            navigateToChat = true
+                        } else {
+                            navigateToAccountInformation = true
+                        }
                     }
                     print("Login with Apple")
                 } else {
-                    // Handle the case where the user is nil, possibly due to a sign-in failure
                     print("Failed to sign in with Apple, user is nil")
                 }
             }

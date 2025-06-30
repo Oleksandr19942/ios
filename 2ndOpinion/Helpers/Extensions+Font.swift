@@ -57,6 +57,7 @@ extension TypographyStyle {
     static let bodyLRegular = TypographyStyle(font: .bodyLRegular, fontSize: 16, lineHeight: 22, letterSpacing: 0)
     static let bodyLMedium = TypographyStyle(font: .bodyLMedium, fontSize: 16, lineHeight: 22, letterSpacing: 0)
     static let bodyMRegular = TypographyStyle(font: .bodyMRegular, fontSize: 14, lineHeight: 20, letterSpacing: 0)
+    static let bodyMRegularLH = TypographyStyle(font: .bodyMRegular, fontSize: 14, lineHeight: 16, letterSpacing: 0)
     static let bodyMMedium = TypographyStyle(font: .bodyMMedium, fontSize: 14, lineHeight: 20, letterSpacing: 0)
     static let bodySRegular = TypographyStyle(font: .bodySRegular, fontSize: 12, lineHeight: 16, letterSpacing: 0)
     static let bodySMedium = TypographyStyle(font: .bodySMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0)

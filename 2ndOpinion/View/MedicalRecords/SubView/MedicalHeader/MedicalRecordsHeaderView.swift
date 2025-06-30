@@ -17,11 +17,10 @@ struct MedicalRecordsHeaderView: View {
     var showSaveButton: Bool = false
     var isSaveDisabled: Bool = false
     var title: String
-    var isFilterEnabled: Bool = true
     var useCancelTextButton: Bool = false
     var showActions: Bool = true
     var activeFiltersCount: Int = 0
-    var saveButtonTitle: String = "Save"
+    var saveButtonTitle: String = "Done"
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     
     var body: some View {
@@ -64,9 +63,7 @@ struct MedicalRecordsHeaderView: View {
                     .padding(.trailing)
                 } else {
                     Button(action: {
-                        if isFilterEnabled {
-                            actionFilteRecords?()
-                        }
+                        actionFilteRecords?()
                     }) {
                         Image(.filterMedicalRecord)
                             .padding(.trailing)
@@ -85,7 +82,6 @@ struct MedicalRecordsHeaderView: View {
                                 alignment: .topTrailing
                             )
                     }
-                    .disabled(!isFilterEnabled)
                     
                     Button(action: {
                         actionAddNewRecords?()

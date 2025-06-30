@@ -30,6 +30,7 @@ struct NewMedicalRecordView: View {
     @State private var showCamera = false
     @State private var isEditingSpecialty = false
     @State private var isSecondButtonVisible = false
+    @State private var shouldIgnoreTap = false
     
     var body: some View {
         ZStack {
@@ -63,7 +64,7 @@ struct NewMedicalRecordView: View {
                         }
                     },
                     showSaveButton: true,
-                    isSaveDisabled: createMedicalRecordViewModel.title.isEmpty, 
+                    isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
                     title: "New Record"
                 )
                 ScrollView {
@@ -74,7 +75,6 @@ struct NewMedicalRecordView: View {
                         )
                         
                         MedicalRecordDetailsSectionView(
-                            viewModel: createMedicalRecordViewModel,
                             showDatePicker: $showDatePicker,
                             isFocused: $isFocused,
                             showOptions: $showOptions,
@@ -104,6 +104,7 @@ struct NewMedicalRecordView: View {
                                 withAnimation {
                                     showOptions.toggle()
                                     showDatePicker = false
+                                    isFocused = false
                                 }
                             }) {
                                 Image(.addAttachment)
@@ -192,12 +193,18 @@ struct NewMedicalRecordView: View {
                     .background(Color.clear)
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        isFocused = false
-                        withAnimation { showDatePicker = false }
-                        withAnimation { showOptions = false }
+                        if shouldIgnoreTap { return }
+                        
+                        if showOptions {
+                            withAnimation { showOptions = false }
+                        }
+                        if isFocused {
+                            isFocused = false
+                        }
                     }
                 }
                 .navigationBarBackButtonHidden(true)
+                .disabled(shouldIgnoreTap)
             }
             
             if createMedicalRecordViewModel.isSaving {
@@ -234,10 +241,11 @@ struct NewMedicalRecordView: View {
                 }
             }
         }
-        .sheet(isPresented: $showCamera) {
+        .fullScreenCover(isPresented: $showCamera) {
             ImagePicker(sourceType: .camera) { image in
                 attachmentViewModel.addImage(image)
             }
+            .ignoresSafeArea()
         }
         .sheet(isPresented: $isDocumentPickerPresented) {
             DocumentPicker { urls in

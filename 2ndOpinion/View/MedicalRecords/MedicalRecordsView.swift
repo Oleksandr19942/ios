@@ -12,6 +12,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
@@ -79,7 +80,6 @@ struct MedicalRecordsView: View {
                             actionFilteRecords: { showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
-                            isFilterEnabled: !medicalRecordsViewModel.searchResults.isEmpty,
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count
                         )
                     }
@@ -95,7 +95,10 @@ struct MedicalRecordsView: View {
                             cornerRadius: 16
                         )
                         .padding(.top)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .top).combined(with: .opacity),
+                            removal: .move(edge: .top).combined(with: .opacity)
+                        ))
                         .zIndex(1)
                         .onChange(of: searchText) { newValue in
                             Task {
@@ -140,7 +143,7 @@ struct MedicalRecordsView: View {
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
                                                 }
-                                                MedicalRecordRowView(file: file)
+                                                MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView)
                                                     .contextMenu {
                                                         CustomMenuView(
                                                             isMenuVisible: Binding(
@@ -161,6 +164,7 @@ struct MedicalRecordsView: View {
                                                             },
                                                             onEdit: {
                                                                 createMedicalRecordViewModel.load(from: file)
+                                                                attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
                                                                 selectedRecord = file
                                                                 isEditingRecord = true
                                                             }

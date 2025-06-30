@@ -18,13 +18,13 @@ struct NotesTextEditorView: View {
     var body: some View {
         TextEditor(text: $notesText)
             .frame(height: 96)
-            .padding(12)
+            .padding(4)
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.grey224, lineWidth: 1)
                     .background(Color.white.cornerRadius(12))
             )
-            .customFont(style: TypographyStyle.bodyMRegular)
+            .customFont(style: TypographyStyle.bodyLRegular)
             .foregroundColor(notesText == placeholder ? .gray : .black)
             .focused($isFocused)
             .onAppear {

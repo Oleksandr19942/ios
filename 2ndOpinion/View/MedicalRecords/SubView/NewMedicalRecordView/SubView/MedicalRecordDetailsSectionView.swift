@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MedicalRecordDetailsSectionView: View {
-    @ObservedObject var viewModel: CreateMedicalRecordViewModel
+    @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
 
     @Binding var showDatePicker: Bool
     @FocusState.Binding var isFocused: Bool
@@ -21,14 +21,21 @@ struct MedicalRecordDetailsSectionView: View {
         VStack(spacing: 16) {
             UserDetailRowView(
                 label: "Title",
-                value: viewModel.title.isEmpty ? "Not Set" : viewModel.title,
+                value: createMedicalRecordViewModel.title.isEmpty ? "Not Set" : createMedicalRecordViewModel.title,
+                alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    fieldToEdit = "Title"
-                    isEditingField = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        fieldToEdit = "Title"
+                        isEditingField = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
@@ -38,37 +45,48 @@ struct MedicalRecordDetailsSectionView: View {
 
             UserDetailRowView(
                 label: "Date of Record",
-                value: DateFormatterHelper.formattedDateMedium(viewModel.selectedDate),
+                value: DateFormatterHelper.formattedDateMedium(createMedicalRecordViewModel.selectedDate),
+                alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    withAnimation {
-                        showDatePicker.toggle()
-                        isFocused = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        withAnimation {
+                            showDatePicker.toggle()
+                            isFocused = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
             )
 
             if showDatePicker {
-                DatePicker("", selection: $viewModel.selectedDate, displayedComponents: .date)
+                DatePicker("", selection: $createMedicalRecordViewModel.selectedDate, displayedComponents: .date)
                     .datePickerStyle(.graphical)
-                    .onChange(of: viewModel.selectedDate) { _ in
-                        withAnimation { showDatePicker = false }
-                    }
             }
 
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
 
             UserDetailRowView(
                 label: "Specialty",
-                value: viewModel.specialty.isEmpty ? "Not Set" : viewModel.specialty,
+                value: createMedicalRecordViewModel.specialty.isEmpty ? "Not Set" : createMedicalRecordViewModel.specialty,
+                alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    isEditingSpecialty = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        isEditingSpecialty = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true
@@ -78,14 +96,21 @@ struct MedicalRecordDetailsSectionView: View {
 
             UserDetailRowView(
                 label: "Reason",
-                value: viewModel.reason.isEmpty ? "Not Set" : viewModel.reason,
+                value: createMedicalRecordViewModel.reason.isEmpty ? "Not Set" : createMedicalRecordViewModel.reason,
+                alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
-                    fieldToEdit = "Reason"
-                    isEditingField = true
-                    withAnimation {
-                        showDatePicker = false
-                        showOptions = false
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                    } else {
+                        fieldToEdit = "Reason"
+                        isEditingField = true
+                        withAnimation {
+                            showDatePicker = false
+                            showOptions = false
+                        }
                     }
                 },
                 shouldTruncate: true

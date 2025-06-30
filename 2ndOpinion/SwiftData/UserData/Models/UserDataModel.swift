@@ -140,6 +140,11 @@ final class UserDataModel: Identifiable {
 
 
 extension UserDataModel {
+    var isProfileComplete: Bool {
+         !(displayName?.isEmpty ?? true) &&
+         !(birthday?.isEmpty ?? true) &&
+         !(gender?.isEmpty ?? true)
+     }
     func toAmplifyUser() -> User {
         return User(
             id: self.id,

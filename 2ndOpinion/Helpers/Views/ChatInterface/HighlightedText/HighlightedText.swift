@@ -61,7 +61,7 @@ struct HighlightedText: View {
             if let medicalRecords = medicalRecords, !medicalRecords.isEmpty {
                 ForEach(medicalRecords, id: \.self) { recordId in
                     if let record = medicalRecordsViewModel.allRecords.first(where: { $0.id == recordId }) {
-                        MedicalRecordRowView(file: record, customBackground: Color(hex: "EBF5FF"), showBorder: false, customHeight: 64, useSheet: true)
+                        MedicalRecordRowView(file: record, customBackground: Color(hex: "EBF5FF"), showBorder: false, customHeight: 64, useSheet: true, openMedecalRecordsView: .constant(false))
                             .frame(width: 270)
                             .padding(.vertical, 4)
                     }

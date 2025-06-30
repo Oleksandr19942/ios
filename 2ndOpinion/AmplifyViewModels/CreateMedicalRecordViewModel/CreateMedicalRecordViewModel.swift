@@ -20,6 +20,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var isSaving: Bool = false
     @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
+    
+    var isRecordValid: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !specialty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
 
     @MainActor
     func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {

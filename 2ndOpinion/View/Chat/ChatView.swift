@@ -15,6 +15,7 @@ struct ChatView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []

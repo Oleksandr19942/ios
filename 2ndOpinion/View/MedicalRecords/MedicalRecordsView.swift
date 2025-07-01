@@ -55,15 +55,15 @@ struct MedicalRecordsView: View {
                             openMedecalRecordsView: $openMedecalRecordsView,
                             dismissAction: {
                                 openMedecalRecordsView = false
+                                selectedMedicalRecordIds.removeAll()
+                                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                             },
                             saveAction: {
                                 let selectedRecords = medicalRecordsViewModel.allRecords.filter {
                                     selectedMedicalRecordIds.contains($0.id)
                                 }
-//                                print("✅ Обрані записи:", selectedRecords.map { $0.title ?? "" })
-                                Task {
-                                    await handleExploreAI(fileIds: selectedMedicalRecordIds)
-                                }
+                                openMedecalRecordsView = false
+                                selectedMedicalRecordIds.removeAll()
                             },
                             showSaveButton: true,
                             isSaveDisabled: false,
@@ -130,15 +130,16 @@ struct MedicalRecordsView: View {
                                             HStack {
                                                 if isSelectionMode {
                                                     Button(action: {
-                                                        toggleSelection(for: file.id)
+                                                        medicalRecordsViewModel.toggleSelection(for: file.id)
                                                     }) {
-                                                        Image(systemName: selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
+                                                        Image(systemName: medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
                                                             .resizable()
                                                             .frame(width: 20, height: 20)
-                                                            .foregroundColor(selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
+                                                            .foregroundColor(medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
                                                     }
                                                     .padding(.leading)
                                                 }
+
                                                 
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)

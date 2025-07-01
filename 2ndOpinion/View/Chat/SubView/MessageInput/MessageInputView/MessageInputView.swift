@@ -12,6 +12,7 @@ struct MessageInputView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     
     @Binding var messageText: String
     @Binding var showOptions: Bool
@@ -63,7 +64,7 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive
                 )
                 
-                if !messageText.isEmpty || totalFiles > 0 {
+                if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
                     Button {
                         Task {
                             guard let user = userViewModel.user, let chat = chatViewModel.chat else { return }
@@ -89,6 +90,7 @@ struct MessageInputView: View {
                                 selectedFiles.removeAll()
                                 selectedImages.removeAll()
                                 imageTempFileURLs.removeAll()
+                                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll() 
                             }
                         }
                     } label: {

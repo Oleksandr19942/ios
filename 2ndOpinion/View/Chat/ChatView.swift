@@ -201,8 +201,9 @@ struct ChatView: View {
         
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+        let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
         
-        if messageToSend == nil && uploadedFileUrls.isEmpty {
+        if messageToSend == nil && uploadedFileUrls.isEmpty && medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
             print("No message or files to send")
             return
         }
@@ -215,6 +216,7 @@ struct ChatView: View {
             chatId: chatId,
             userId: "",
             content: messageToSend,
+            medicalRecords: selectedMedicalIds,
             isUser: true,
             files: filesToSend,
             updatedAt: Temporal.DateTime(currentDate)
@@ -227,7 +229,8 @@ struct ChatView: View {
                 chatId: chatId,
                 message: currentMessageText,
                 userId: userId,
-                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls
+                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls,
+                medicalRecords: selectedMedicalIds
             )
         }
         

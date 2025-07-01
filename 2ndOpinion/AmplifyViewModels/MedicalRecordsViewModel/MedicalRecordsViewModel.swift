@@ -12,6 +12,7 @@ import Amplify
 final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchResults: [MedicalRecord] = []
     @Published var localRecords: [MedicalRecord] = []
+    @Published var selectedMedicalRecordIds: [String] = []
     @Published var activeFilters = ActiveFilters()
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -27,6 +28,14 @@ final class MedicalRecordsViewModel: ObservableObject {
             localRecords[index] = record
         } else if !searchResults.contains(where: { $0.id == record.id }) {
             searchResults.insert(record, at: 0)
+        }
+    }
+    
+    func toggleSelection(for recordId: String) {
+        if selectedMedicalRecordIds.contains(recordId) {
+            selectedMedicalRecordIds.removeAll { $0 == recordId }
+        } else {
+            selectedMedicalRecordIds.append(recordId)
         }
     }
 

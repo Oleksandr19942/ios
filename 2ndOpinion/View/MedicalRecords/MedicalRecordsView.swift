@@ -31,8 +31,6 @@ struct MedicalRecordsView: View {
     @State private var isEditingRecord = false
     @State private var showToast = false
     @State private var selectedFile: String?
-    @State private var selectedMedicalRecordId: String?
-    @State private var selectedMedicalRecordIds: [String] = []
     
     init(
         openMedecalRecordsView: Binding<Bool>,
@@ -55,15 +53,10 @@ struct MedicalRecordsView: View {
                             openMedecalRecordsView: $openMedecalRecordsView,
                             dismissAction: {
                                 openMedecalRecordsView = false
-                                selectedMedicalRecordIds.removeAll()
                                 medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                             },
                             saveAction: {
-                                let selectedRecords = medicalRecordsViewModel.allRecords.filter {
-                                    selectedMedicalRecordIds.contains($0.id)
-                                }
                                 openMedecalRecordsView = false
-                                selectedMedicalRecordIds.removeAll()
                             },
                             showSaveButton: true,
                             isSaveDisabled: false,
@@ -244,14 +237,6 @@ struct MedicalRecordsView: View {
         }
     }
     
-    private func toggleSelection(for id: String) {
-        if let index = selectedMedicalRecordIds.firstIndex(of: id) {
-            selectedMedicalRecordIds.remove(at: index)
-        } else {
-            selectedMedicalRecordIds.append(id)
-        }
-    }
-    
     var filesByYear: [(year: Int, files: [MedicalRecord])] {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: medicalRecordsViewModel.allRecords) { record -> Int in
@@ -280,8 +265,7 @@ struct MedicalRecordsView: View {
 
         chatViewModel.messages.append(newMessage)
         openMedecalRecordsView = false
-        selectedMedicalRecordId = nil
-        selectedMedicalRecordIds.removeAll()
+        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
 
         await chatViewModel.sendMessage(
             chatId: chatId,

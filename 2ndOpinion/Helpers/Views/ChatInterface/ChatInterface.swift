@@ -10,7 +10,7 @@ import Amplify
 
 struct ChatInterface: View {
     @State private var showPopup = false
-    
+    @StateObject private var summeryViewModel = SummeryViewModel()
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -300,7 +300,23 @@ struct ChatInterface: View {
                             toastType = .feedbackNegative
                             isShowingToast = true
                         },
-                        showLikeDislikeButtons: true
+                        showLikeDislikeButtons: true,
+                        onSummaryTap: {
+                            Task {
+                                do {
+                                    if let chatId = chatViewModel.chat?.id {
+                                        if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+                                            print("Summary text:", summary.summary ?? "Порожній summary")
+                                        } else {
+                                            print("Summary not found.")
+                                        }
+                                    }
+                                } catch {
+                                    print("Failed to fetch summary:", error.localizedDescription)
+                                }
+                            }
+
+                        }
                     )
                 }
             }
@@ -423,7 +439,23 @@ struct ChatInterface: View {
                                 toastType = .feedbackNegative
                                 isShowingToast = true
                             },
-                            showLikeDislikeButtons: true
+                            showLikeDislikeButtons: true,
+                            onSummaryTap: {
+                                Task {
+                                    do {
+                                        if let chatId = chatViewModel.chat?.id {
+                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+                                                print("Summary text:", summary.summary ?? "Порожній summary")
+                                            } else {
+                                                print("Summary not found.")
+                                            }
+                                        }
+                                    } catch {
+                                        print("Failed to fetch summary:", error.localizedDescription)
+                                    }
+                                }
+
+                            }
                         )
                     }
                 }

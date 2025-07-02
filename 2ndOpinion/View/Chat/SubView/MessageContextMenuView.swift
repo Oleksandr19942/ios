@@ -15,6 +15,7 @@ struct MessageContextMenuView: View {
     var onLikeToggle: (ChatMessage) -> Void
     var onDislikeToggle: (ChatMessage) -> Void
     var showLikeDislikeButtons: Bool
+    var onSummaryTap: () -> Void
     
     var body: some View {
         Group {
@@ -73,7 +74,22 @@ struct MessageContextMenuView: View {
                     }
                 }
             }
-//            
+            
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    onSummaryTap()
+                }
+            }) {
+                HStack {
+                    Image(.searchOutline)
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Summary")
+                        .customFont(style: TypographyStyle.bodyLRegular)
+                }
+            }
+            
+//
 //            ShareLink(item: URL(string: "https://www.2ndopinions.ai")!, subject: Text("Check this from 2ND Opinion"), message: Text(message.content ?? ""))
         }
     }

@@ -24,6 +24,9 @@ extension User {
     case medicalConditions
     case medications
     case allergies
+    case subscriptionType
+    case isSubscribed
+    case expirationDate
     case createdAt
     case additionalInfo
     case owner
@@ -68,6 +71,9 @@ extension User {
       .field(user.medicalConditions, is: .optional, ofType: .string),
       .field(user.medications, is: .optional, ofType: .string),
       .field(user.allergies, is: .optional, ofType: .string),
+      .field(user.subscriptionType, is: .optional, ofType: .string),
+      .field(user.isSubscribed, is: .optional, ofType: .bool),
+      .field(user.expirationDate, is: .optional, ofType: .int),
       .field(user.createdAt, is: .optional, ofType: .dateTime),
       .field(user.additionalInfo, is: .optional, ofType: .string),
       .field(user.owner, is: .optional, ofType: .string),
@@ -140,6 +146,15 @@ extension ModelPath where ModelType == User {
     }
   public var allergies: FieldPath<String>   {
       string("allergies") 
+    }
+  public var subscriptionType: FieldPath<String>   {
+      string("subscriptionType") 
+    }
+  public var isSubscribed: FieldPath<Bool>   {
+      bool("isSubscribed") 
+    }
+  public var expirationDate: FieldPath<Int>   {
+      int("expirationDate") 
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

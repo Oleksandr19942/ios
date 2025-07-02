@@ -16,6 +16,7 @@ struct MedicalRecordRowView: View {
     var customHeight: CGFloat? = 74
     var useSheet: Bool = false
     @Binding var openMedecalRecordsView: Bool
+    var onDelete: (() -> Void)? = nil
     @State private var showFullScreen = false
     @State private var showSheet = false
     
@@ -62,46 +63,55 @@ struct MedicalRecordRowView: View {
     
     @ViewBuilder
     private func rowContent() -> some View {
-        HStack {
-            ZStack {
-                if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.gray.opacity(0.5), lineWidth: 1)
-                        .frame(width: 48, height: 48)
-                        .rotationEffect(.degrees(25))
-                        .zIndex(0)
+        ZStack(alignment: .topTrailing) {
+            HStack {
+                ZStack {
+                    if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray.opacity(0.5), lineWidth: 1)
+                            .frame(width: 48, height: 48)
+                            .rotationEffect(.degrees(25))
+                            .zIndex(0)
+                    }
+                    
+                    if let imageUrl = attachmentImageUrl {
+                        S3ImageView(fileUrl: imageUrl, isFullScreen: false)
+                            .frame(width: 48, height: 48)
+                            .cornerRadius(8)
+                            .clipped()
+                            .zIndex(1)
+                    } else {
+                        Image(.icDocw)
+                            .resizable()
+                            .frame(width: 48, height: 48)
+                            .zIndex(1)
+                    }
                 }
                 
-                if let imageUrl = attachmentImageUrl {
-                    S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-                        .frame(width: 48, height: 48)
-                        .cornerRadius(8)
-                        .clipped()
-                        .zIndex(1)
-                } else {
-                    Image(.icDocw)
-                        .resizable()
-                        .frame(width: 48, height: 48)
-                        .zIndex(1)
-                }
+                MedicalRecordInfoView(file: file)
             }
+            .padding(.horizontal)
+            .padding(.vertical, 13)
+            .frame(height: customHeight)
+            .background(customBackground ?? Color.white)
+            .cornerRadius(12)
+            .overlay(
+                Group {
+                    if showBorder {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    }
+                }
+            )
             
-            MedicalRecordInfoView(file: file)
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 13)
-        .frame(height: customHeight)
-        .background(customBackground ?? Color.white)
-        .cornerRadius(12)
-        .overlay(
-            Group {
-                if showBorder {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                } else {
-                    EmptyView()
+            if let onDelete = onDelete {
+                Button(action: onDelete) {
+                    Image(.deleteFiles)
+                        .resizable()
+                        .frame(width: 24, height: 24)
                 }
+                .offset(x: -8, y: 4)
             }
-        )
+        }
     }
 }

@@ -22,7 +22,7 @@ struct MedicalRecordDetailsSectionView: View {
             UserDetailRowView(
                 label: "Title",
                 value: createMedicalRecordViewModel.title.isEmpty ? "Not Set" : createMedicalRecordViewModel.title,
-                alwaysShowImage: true,
+                alwaysShowImage:  createMedicalRecordViewModel.title.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
                     if showOptions {
@@ -37,8 +37,7 @@ struct MedicalRecordDetailsSectionView: View {
                             showOptions = false
                         }
                     }
-                },
-                shouldTruncate: true
+                }
             )
 
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
@@ -46,7 +45,6 @@ struct MedicalRecordDetailsSectionView: View {
             UserDetailRowView(
                 label: "Date of Record",
                 value: DateFormatterHelper.formattedDateMedium(createMedicalRecordViewModel.selectedDate),
-                alwaysShowImage: true,
                 isNavigatable: true,
                 onRowTap: {
                     if showOptions {
@@ -60,13 +58,13 @@ struct MedicalRecordDetailsSectionView: View {
                             showOptions = false
                         }
                     }
-                },
-                shouldTruncate: true
+                }
             )
 
             if showDatePicker {
                 DatePicker("", selection: $createMedicalRecordViewModel.selectedDate, displayedComponents: .date)
                     .datePickerStyle(.graphical)
+                    .tint(.blue43)
             }
 
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
@@ -74,7 +72,7 @@ struct MedicalRecordDetailsSectionView: View {
             UserDetailRowView(
                 label: "Specialty",
                 value: createMedicalRecordViewModel.specialty.isEmpty ? "Not Set" : createMedicalRecordViewModel.specialty,
-                alwaysShowImage: true,
+                alwaysShowImage: createMedicalRecordViewModel.specialty.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
                     if showOptions {
@@ -86,10 +84,10 @@ struct MedicalRecordDetailsSectionView: View {
                         withAnimation {
                             showDatePicker = false
                             showOptions = false
+                            isFocused = false
                         }
                     }
-                },
-                shouldTruncate: true
+                }
             )
 
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
@@ -97,7 +95,7 @@ struct MedicalRecordDetailsSectionView: View {
             UserDetailRowView(
                 label: "Reason",
                 value: createMedicalRecordViewModel.reason.isEmpty ? "Not Set" : createMedicalRecordViewModel.reason,
-                alwaysShowImage: true,
+                alwaysShowImage: createMedicalRecordViewModel.reason.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
                     if showOptions {
@@ -110,10 +108,10 @@ struct MedicalRecordDetailsSectionView: View {
                         withAnimation {
                             showDatePicker = false
                             showOptions = false
+                            isFocused = false
                         }
                     }
-                },
-                shouldTruncate: true
+                }
             )
         }
         .padding()

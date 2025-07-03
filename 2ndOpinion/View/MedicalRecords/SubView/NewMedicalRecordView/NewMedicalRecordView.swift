@@ -71,7 +71,12 @@ struct NewMedicalRecordView: View {
                     VStack(alignment: .leading) {
                         InfoHeaderView(
                             title: "Record Details",
-                            subtitle: "Provide details to get smarter insights and keep your records organized."
+                            subtitle: "Provide details to get smarter insights and keep your records organized.",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         MedicalRecordDetailsSectionView(
@@ -85,7 +90,12 @@ struct NewMedicalRecordView: View {
                         
                         InfoHeaderView(
                             title: "Notes",
-                            subtitle: "Add any extra details (optional)"
+                            subtitle: "Add any extra details (optional)",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         NotesTextEditorView(
@@ -96,7 +106,12 @@ struct NewMedicalRecordView: View {
                         
                         InfoHeaderView(
                             title: "Attachments",
-                            subtitle: "Add related files to support the record (optional)."
+                            subtitle: "Add related files to support the record (optional).",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         if attachmentViewModel.tempAttachments.isEmpty {
@@ -126,7 +141,7 @@ struct NewMedicalRecordView: View {
                                     showMedicalRecordsSheet: .constant(false)
                                 )
                                 .offset(x: 60, y: -190)
-                                .zIndex(1)
+                                .zIndex(2)
                             }
                             
                         } else {
@@ -164,7 +179,7 @@ struct NewMedicalRecordView: View {
                                                         showOptions: .constant(false),
                                                         tempAttachments: $attachmentViewModel.tempAttachments
                                                     )
-                                                    .padding(.vertical, 2)
+                                                    .padding(.vertical, 1)
                                                 }
                                             }
                                         }
@@ -192,16 +207,15 @@ struct NewMedicalRecordView: View {
                     }
                     .background(Color.clear)
                     .contentShape(Rectangle())
-                    .onTapGesture {
-                        if shouldIgnoreTap { return }
-                        
-                        if showOptions {
-                            withAnimation { showOptions = false }
-                        }
-                        if isFocused {
-                            isFocused = false
-                        }
-                    }
+                    .background(
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                if shouldIgnoreTap { return }
+                                withAnimation { showOptions = false }
+                                isFocused = false
+                            }
+                    )
                 }
                 .navigationBarBackButtonHidden(true)
                 .disabled(shouldIgnoreTap)
@@ -215,6 +229,7 @@ struct NewMedicalRecordView: View {
                     .foregroundColor(.white)
                     .scaleEffect(1.5)
             }
+
         }
         .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(

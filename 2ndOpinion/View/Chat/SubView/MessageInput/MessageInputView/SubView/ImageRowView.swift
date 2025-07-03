@@ -30,6 +30,10 @@ struct ImageRowView: View {
                         .onTapGesture {
                             isFullScreenPresented = true
                         }
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color.grey224, lineWidth: 2)
+                        )
                     
                     if fileUploadViewModel.isUploading {
                         ZStack {

@@ -231,8 +231,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .conditions
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                     
                     UserDetailRowView(
@@ -242,8 +241,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .medications
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                     
                     UserDetailRowView(
@@ -253,8 +251,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .allergies
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                 } header: {
                     Text("About")
@@ -370,8 +367,8 @@ struct UserProfile: View {
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
             openLogIn = true
-            chatViewModel.clearChatData()
-            healthKitManager.reset()
+//            chatViewModel.clearChatData()
+//            healthKitManager.reset()
         }
     }
 }

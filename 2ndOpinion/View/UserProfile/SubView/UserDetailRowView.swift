@@ -22,7 +22,6 @@ struct UserDetailRowView: View {
     var onValueChanged: (String) -> Void = { _ in }
     
     @State private var showingActionSheet = false
-    var shouldTruncate: Bool = false
     
     var body: some View {
         HStack(spacing: 0) {

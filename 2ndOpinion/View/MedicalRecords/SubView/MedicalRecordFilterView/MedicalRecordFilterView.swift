@@ -66,7 +66,8 @@ struct MedicalRecordFilterView: View {
                                 self.selectedSpecialty = selected
                             },
                             showSearch: false,
-                            showApplyButton: true
+                            showApplyButton: true,
+                            shouldShowUnsavedChangesAlert: false
                         )
                         .padding(.top)
                     ) {

@@ -141,6 +141,8 @@ struct ChatView: View {
                     SideBarProfile(user: user, closeMenu: { navigationTo in
                         showMenu = false
                         switch navigationTo {
+                        case .chat:
+                            showMenu = false 
                         case .profile:
                             openUserProfile = true
                         case .savedMessages:

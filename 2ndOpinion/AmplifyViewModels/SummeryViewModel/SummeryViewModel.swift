@@ -23,7 +23,7 @@ class SummeryViewModel: ObservableObject {
         print("Fetching summary for chatId:", chatId, "and messageId:", messageId)
 
         let query = """
-        query SummeryInChat($chatId: ID!) {
+        query createSummaryInChat($chatId: ID!) {
           listSummeryInChatByChatIdAndCreatedAt(chatId: $chatId, sortDirection: DESC) {
             items {
               id

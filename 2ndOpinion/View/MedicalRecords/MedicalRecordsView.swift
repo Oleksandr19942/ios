@@ -184,7 +184,7 @@ struct MedicalRecordsView: View {
                     .hidden()
                     
                     NavigationLink(
-                        destination: NewMedicalRecordView(),
+                        destination: NewMedicalRecordView(isEditMode: true),
                         isActive: $isEditingRecord,
                         label: { EmptyView() }
                     )

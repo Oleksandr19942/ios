@@ -13,7 +13,7 @@ struct UserProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    @StateObject var subscriptionViewModel = SubscriptionViewModel()
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @Binding var openUserProfile: Bool
     
@@ -36,7 +36,7 @@ struct UserProfile: View {
     @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
-    @State private var showSubscriptionView = false
+    @State private var showSubscriptionSheet = false
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
@@ -58,7 +58,7 @@ struct UserProfile: View {
                 UserDetailRowView(
                     label: "Subscription",
                     value: {
-                        if isPremiumUser {
+                        if subscriptionViewModel.isPremiumUser {
                             if let days = subscriptionViewModel.remainingDays {
                                 return "Premium • \(days) days left"
                             } else {
@@ -68,13 +68,16 @@ struct UserProfile: View {
                             return "Free Plan"
                         }
                     }(),
-                    valueColor: isPremiumUser ? .green : .gray,
+                    valueColor: subscriptionViewModel.isPremiumUser ? .green : .gray,
                     onRowTap: {
-                        showSubscriptionView = true
+                        if !subscriptionViewModel.isPremiumUser {
+                            showSubscriptionSheet = true
+                        }
                     }
                 )
-                .fullScreenCover(isPresented: $showSubscriptionView) {
-                    SubscriptionView()
+                .sheet(isPresented: $showSubscriptionSheet) {
+                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .environmentObject(subscriptionViewModel)
                 }
                 
 //                UserDetailSectionView(

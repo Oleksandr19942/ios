@@ -18,6 +18,8 @@
   ],
   "settings" : {
     "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
     "_storeKitErrors" : [
       {
         "current" : null,
@@ -96,34 +98,6 @@
           "productID" : "yearly_2599",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Premium Access",
-          "subscriptionGroupID" : "A3000687",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
-        },
-        {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "9.99",
-          "familyShareable" : false,
-          "groupNumber" : 1,
-          "internalID" : "F2AA97B3",
-          "introductoryOffer" : null,
-          "localizations" : [
-            {
-              "description" : "",
-              "displayName" : "",
-              "locale" : "en_US"
-            }
-          ],
-          "productID" : "monthly_999",
-          "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Monthly",
           "subscriptionGroupID" : "A3000687",
           "type" : "RecurringSubscription",
           "winbackOffers" : [

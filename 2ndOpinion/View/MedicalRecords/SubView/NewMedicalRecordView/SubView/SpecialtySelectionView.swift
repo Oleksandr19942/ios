@@ -14,6 +14,7 @@ struct SpecialtySelectionView: View {
     var onSave: (String) -> Void
     var showSearch: Bool = true
     var showApplyButton: Bool = false
+    var shouldShowUnsavedChangesAlert: Bool = true
 
     @State private var selected: String = ""
     @State private var searchText: String = ""
@@ -42,7 +43,7 @@ struct SpecialtySelectionView: View {
                     MedicalRecordsHeaderView(
                         openMedecalRecordsView: .constant(false),
                         dismissAction: {
-                            if hasChanges {
+                            if hasChanges && shouldShowUnsavedChangesAlert {
                                 showUnsavedChangesAlert = true
                             } else {
                                 presentationMode.wrappedValue.dismiss()

@@ -1,32 +1,34 @@
 //
-//  SavedMessagesMenuItemView.swift
+//  SideBarMenuItemView.swift
 //  2ndOpinion
 //
-//  Created by Oleksandr Metelev on 13.05.2025.
+//  Created by Oleksandr Metelev on 04.07.2025.
 //
 
 import SwiftUI
 
-struct SavedMessagesMenuItemView: View {
+struct SideBarMenuItemView: View {
+    let icon: ImageResource
+    let title: String
+    let navigationTarget: NavigationTo
     let closeMenu: (NavigationTo) -> Void
-    
+
     var body: some View {
         Button(action: {
-            closeMenu(.savedMessages)
+            closeMenu(navigationTarget)
         }) {
             HStack(spacing: 12) {
-                Image(.icBookmarkPr)
-                Text("My Notes")
+                Image(icon)
+                Text(title)
                     .customFont(style: TypographyStyle.bodyLRegular)
+                Spacer()
             }
             .padding(.trailing)
-            .padding(.top)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
-}
-
-#Preview {
-    SavedMessagesMenuItemView(closeMenu: { _ in })
 }

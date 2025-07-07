@@ -17,6 +17,7 @@ struct SideBarProfile: View {
     @State private var showUserSelector = false
     @State private var showChildProfile = false
     @State private var showChatScreen = false
+    @State private var showSubscriptionSheet = false
     @State private var accountCount: Int = 0
     
     var body: some View {
@@ -27,11 +28,49 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 showUserSelector: $showUserSelector
             )
-            SavedMessagesMenuItemView(closeMenu: closeMenu)
-            //TODO: temporary hide Medical Records to deploy it to AppStore
-            MedicalRecordsItemView(closeMenu: closeMenu)
+            
+            SideBarMenuItemView(
+                icon: .sideBarChat,
+                title: "Chat 2ND Opinion",
+                navigationTarget: .chat,
+                closeMenu: closeMenu
+            )
+
+            SideBarMenuItemView(
+                icon: .sideBarNote,
+                title: "My Notes",
+                navigationTarget: .savedMessages,
+                closeMenu: closeMenu
+            )
+
+            SideBarMenuItemView(
+                icon: .sideBarMr,
+                title: "Medical Records",
+                navigationTarget: .medicalRecords,
+                closeMenu: closeMenu
+            )
+
+            SideBarMenuItemView(
+                icon: .sideBarSource,
+                title: "Sources",
+                navigationTarget: .sources,
+                closeMenu: closeMenu
+            )
             Spacer()
-            SourcesSideBarView(closeMenu: closeMenu)
+            
+            Image(._2NdPro)
+                .resizable()
+                .frame(height: 196)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .onTapGesture {
+                    showSubscriptionSheet = true
+                }
+                .padding(.bottom, 50)
+                .sheet(isPresented: $showSubscriptionSheet) {
+                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .presentationDragIndicator(.visible)
+                }
         }
         .padding(.top, 48)
         .padding(.horizontal, 16)

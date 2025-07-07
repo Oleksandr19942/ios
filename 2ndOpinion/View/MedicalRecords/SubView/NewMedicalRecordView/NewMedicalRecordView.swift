@@ -31,6 +31,7 @@ struct NewMedicalRecordView: View {
     @State private var isEditingSpecialty = false
     @State private var isSecondButtonVisible = false
     @State private var shouldIgnoreTap = false
+    @State private var showUnsavedChangesModal = false
     
     var body: some View {
         ZStack {
@@ -38,9 +39,11 @@ struct NewMedicalRecordView: View {
                 MedicalRecordsHeaderView(
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
-                        createMedicalRecordViewModel.reset()
-                        attachmentViewModel.tempAttachments.removeAll()
-                        presentationMode.wrappedValue.dismiss()
+                        if hasUnsavedChanges() {
+                            showUnsavedChangesModal = true
+                        } else {
+                            presentationMode.wrappedValue.dismiss()
+                        }
                     },
                     saveAction: {
                         Task {
@@ -269,6 +272,23 @@ struct NewMedicalRecordView: View {
                 }
             }
         }
+        .overlay(
+            Group {
+                if showUnsavedChangesModal {
+                    UnsavedChangesModalView(
+                        onLeave: {
+                            showUnsavedChangesModal = false
+                            createMedicalRecordViewModel.reset()
+                            attachmentViewModel.tempAttachments.removeAll()
+                            presentationMode.wrappedValue.dismiss()
+                        },
+                        onStay: {
+                            showUnsavedChangesModal = false
+                        }
+                    )
+                }
+            }
+        )
     }
     
     func valueFor(field: String) -> String {
@@ -287,6 +307,14 @@ struct NewMedicalRecordView: View {
         case "Reason": createMedicalRecordViewModel.reason = value
         default: break
         }
+    }
+    
+    private func hasUnsavedChanges() -> Bool {
+        return !createMedicalRecordViewModel.title.isEmpty ||
+               !createMedicalRecordViewModel.specialty.isEmpty ||
+               !createMedicalRecordViewModel.reason.isEmpty ||
+               !createMedicalRecordViewModel.notes.isEmpty ||
+               !attachmentViewModel.tempAttachments.isEmpty
     }
     
     func uploadAllAttachments(userId: String, chatId: String) async -> [String] {

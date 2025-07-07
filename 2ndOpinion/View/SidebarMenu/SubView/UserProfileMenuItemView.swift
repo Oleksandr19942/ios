@@ -40,6 +40,7 @@ struct UserProfileMenuItemView: View {
                     }
                 }
                 Spacer()
+//                Image(systemName: "chevron.down")
                 Image(systemName: "chevron.right")
                     .foregroundColor(.gray)
             }

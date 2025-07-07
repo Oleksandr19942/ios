@@ -275,7 +275,9 @@ struct UserProfile: View {
                                 chatViewModel.clearChatData()
 //                                healthKitManager.reset()
                                 if userViewModel.navigateToLoginView {
-                                    openLogIn = true
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                        openLogIn = true
+                                    }
                                 }
                             }
                         }
@@ -366,9 +368,11 @@ struct UserProfile: View {
     
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
-            openLogIn = true
-//            chatViewModel.clearChatData()
-//            healthKitManager.reset()
+            chatViewModel.clearChatData()
+            healthKitManager.reset()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                openLogIn = true
+            }
         }
     }
 }

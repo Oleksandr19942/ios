@@ -27,26 +27,20 @@ struct NotesTextEditorView: View {
                         .background(Color.white.cornerRadius(12))
                 )
                 .customFont(style: TypographyStyle.bodyLRegular)
-                .foregroundColor(notesText == placeholder ? .gray : .black)
+                .foregroundColor(.black)
                 .focused($isFocused)
                 .disabled(showOptions)
-                .onAppear {
-                    if notesText.isEmpty {
-                        notesText = placeholder
-                    }
-                }
-                .onChange(of: isFocused) { focused in
-                    if focused {
-                        showOptions = false
-                        if notesText == placeholder {
-                            notesText = ""
-                        }
-                    } else {
-                        if notesText.isEmpty {
-                            notesText = placeholder
-                        }
-                    }
-                }
+            
+            
+            if notesText.isEmpty {
+                Text(placeholder)
+                    .foregroundColor(.gray)
+                    .padding(.top, 16)
+                    .padding(.horizontal, 16)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .allowsHitTesting(false)
+                    .opacity(0.6)
+            }
             
             Color.clear
                 .contentShape(Rectangle())
@@ -63,5 +57,6 @@ struct NotesTextEditorView: View {
         }
         .padding(.horizontal)
         .padding(.top, 8)
+        .frame(height: 96)
     }
 }

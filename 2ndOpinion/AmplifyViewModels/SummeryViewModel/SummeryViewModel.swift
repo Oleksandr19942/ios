@@ -17,58 +17,62 @@ struct SummeryInChatResponse: Decodable {
     }
 }
 
+import Amplify
+import Foundation
+
 @MainActor
 class SummeryViewModel: ObservableObject {
-    func fetchSummeryInChat(chatId: String, messageId: String) async throws -> SummeryInChat? {
-        print("Fetching summary for chatId:", chatId, "and messageId:", messageId)
+    func fetchSummeryInChat(chatId: String, messageId: String? = nil, from: Date? = nil, to: Date? = nil) async throws -> SummeryInChat? {
+        print("🔍 Fetching summary via createSummaryInChat for chatId:", chatId, "messageId:", messageId ?? "nil")
 
-        let query = """
-        query createSummaryInChat($chatId: ID!) {
-          listSummeryInChatByChatIdAndCreatedAt(chatId: $chatId, sortDirection: DESC) {
-            items {
-              id
-              chatId
-              from
-              to
-              summary
-              createdAt
-              owner
-              updatedAt
-            }
+        let mutation = """
+        mutation createSummaryInChat($chatId: String!, $messageId: String, $from: AWSDateTime, $to: AWSDateTime) {
+          createSummaryInChat(chatId: $chatId, messageId: $messageId, from: $from, to: $to) {
+            id
+            chatId
+            from
+            to
+            summary
+            createdAt
+            owner
+            updatedAt
           }
         }
         """
 
-        let variables = ["chatId": chatId]
-        let request = GraphQLRequest<SummeryInChatResponse>(
-            document: query,
+
+        var variables: [String: Any] = ["chatId": chatId]
+
+        if let messageId = messageId {
+            variables["messageId"] = messageId
+        }
+
+        if let from = from {
+            variables["from"] = Temporal.DateTime(from).iso8601String
+        }
+
+        if let to = to {
+            variables["to"] = Temporal.DateTime(to).iso8601String
+        }
+
+        let request = GraphQLRequest<SummeryInChat>(
+            document: mutation,
             variables: variables,
-            responseType: SummeryInChatResponse.self
+            responseType: SummeryInChat.self
         )
 
         do {
-            let result = try await Amplify.API.query(request: request)
+            let result = try await Amplify.API.mutate(request: request)
             switch result {
-            case .success(let response):
-                print("GraphQL response:", response)
-                guard let items = response.listSummeryInChatByChatIdAndCreatedAt?.items else {
-                    print("No items found for chatId: \(chatId)")
-                    return nil
-                }
-                print("Items count:", items.count)
-                if let found = items.first(where: { $0.id == messageId }) {
-                    print("Found summary with id:", found.id)
-                    return found
-                } else {
-                    print("No summary with messageId: \(messageId) found in items.")
-                    return nil
-                }
+            case .success(let summary):
+                print("✅ Fetched summary with id:", summary.id)
+                return summary
             case .failure(let error):
-                print("GraphQL error: \(error)")
+                print("❌ GraphQL error:", error)
                 throw error
             }
         } catch {
-            print("Unexpected error: \(error)")
+            print("⚠️ Unexpected error:", error)
             throw error
         }
     }

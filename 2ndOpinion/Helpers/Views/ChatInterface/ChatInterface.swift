@@ -302,8 +302,19 @@ struct ChatInterface: View {
                         },
                         showLikeDislikeButtons: true,
                         onSummaryTap: {
-
-
+                            Task {
+                                do {
+                                    if let chatId = chatViewModel.chat?.id {
+                                        if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+                                            print("Summary text:", summary.summary ?? "Порожній summary")
+                                        } else {
+                                            print("Summary not found.")
+                                        }
+                                    }
+                                } catch {
+                                    print("Failed to fetch summary:", error.localizedDescription)
+                                }
+                            }
                         }
                     )
                 }
@@ -432,7 +443,7 @@ struct ChatInterface: View {
                                 Task {
                                     do {
                                         if let chatId = chatViewModel.chat?.id {
-                                            if let summary = try await summeryViewModel.createSummaryInChat(chatId: chatId, messageId: message.id) {
+                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
                                                 print("Summary text:", summary.summary ?? "Порожній summary")
                                             } else {
                                                 print("Summary not found.")
@@ -442,7 +453,6 @@ struct ChatInterface: View {
                                         print("Failed to fetch summary:", error.localizedDescription)
                                     }
                                 }
-
                             }
                         )
                     }

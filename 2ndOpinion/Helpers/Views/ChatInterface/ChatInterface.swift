@@ -76,7 +76,7 @@ struct ChatInterface: View {
                                 .padding()
                                 .id("refreshIndicator")
                         }
-                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
+                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
                             HStack {
                                 CustomProgressView()
                                     .padding()
@@ -306,13 +306,13 @@ struct ChatInterface: View {
                                 do {
                                     if let chatId = chatViewModel.chat?.id {
                                         if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                            print("Summary text:", summary.summary ?? "Порожній summary")
-                                        } else {
-                                            print("Summary not found.")
+                                            if let summaryText = summary.summary {
+                                                chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
+                                            }
                                         }
                                     }
                                 } catch {
-                                    print("Failed to fetch summary:", error.localizedDescription)
+                                    print("❌ Summary fetch failed:", error.localizedDescription)
                                 }
                             }
                         }
@@ -444,13 +444,13 @@ struct ChatInterface: View {
                                     do {
                                         if let chatId = chatViewModel.chat?.id {
                                             if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                                print("Summary text:", summary.summary ?? "Порожній summary")
-                                            } else {
-                                                print("Summary not found.")
+                                                if let summaryText = summary.summary {
+                                                    chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
+                                                }
                                             }
                                         }
                                     } catch {
-                                        print("Failed to fetch summary:", error.localizedDescription)
+                                        print("❌ Summary fetch failed:", error.localizedDescription)
                                     }
                                 }
                             }

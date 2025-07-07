@@ -9,21 +9,16 @@
 import Amplify
 import Foundation
 
-struct SummeryInChatResponse: Decodable {
-    let listSummeryInChatByChatIdAndCreatedAt: SummeryInChatList?
-
-    struct SummeryInChatList: Decodable {
-        let items: [SummeryInChat]
-    }
-}
-
-import Amplify
-import Foundation
-
 @MainActor
 class SummeryViewModel: ObservableObject {
+    @Published var summaries: [String: String] = [:]
+    @Published var isLoading: Bool = false
+    
     func fetchSummeryInChat(chatId: String, messageId: String? = nil, from: Date? = nil, to: Date? = nil) async throws -> SummeryInChat? {
-        print("🔍 Fetching summary via createSummaryInChat for chatId:", chatId, "messageId:", messageId ?? "nil")
+        isLoading = true
+        defer {
+            isLoading = false
+        }
 
         let mutation = """
         mutation createSummaryInChat($chatId: String!, $messageId: String, $from: AWSDateTime, $to: AWSDateTime) {
@@ -40,7 +35,6 @@ class SummeryViewModel: ObservableObject {
         }
         """
 
-
         var variables: [String: Any] = ["chatId": chatId]
 
         if let messageId = messageId {
@@ -55,17 +49,28 @@ class SummeryViewModel: ObservableObject {
             variables["to"] = Temporal.DateTime(to).iso8601String
         }
 
-        let request = GraphQLRequest<SummeryInChat>(
+        struct CreateSummaryInChatResponse: Decodable {
+            let createSummaryInChat: SummeryInChat
+        }
+
+        let request = GraphQLRequest<CreateSummaryInChatResponse>(
             document: mutation,
             variables: variables,
-            responseType: SummeryInChat.self
+            responseType: CreateSummaryInChatResponse.self
         )
 
         do {
             let result = try await Amplify.API.mutate(request: request)
             switch result {
-            case .success(let summary):
-                print("✅ Fetched summary with id:", summary.id)
+            case .success(let response):
+                let summary = response.createSummaryInChat
+                print("✅ Created summary with id:", summary.id)
+                if let messageId = messageId, let text = summary.summary {
+                    DispatchQueue.main.async {
+                        self.summaries[messageId] = text
+                    }
+                }
+
                 return summary
             case .failure(let error):
                 print("❌ GraphQL error:", error)

@@ -11,6 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
     @State private var openSavedMessages = false
@@ -42,6 +43,11 @@ struct SideBarProfile: View {
                 navigationTarget: .savedMessages,
                 closeMenu: closeMenu
             )
+            
+//            MyNotesMenuItemView(
+//                showSubscriptionSheet: $showSubscriptionSheet,
+//                closeMenu: closeMenu
+//            )
 
             SideBarMenuItemView(
                 icon: .sideBarMr,
@@ -58,19 +64,9 @@ struct SideBarProfile: View {
             )
             Spacer()
             
-            Image(._2NdPro)
-                .resizable()
-                .frame(height: 196)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .onTapGesture {
-                    showSubscriptionSheet = true
-                }
-                .padding(.bottom, 50)
-                .sheet(isPresented: $showSubscriptionSheet) {
-                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                        .presentationDragIndicator(.visible)
-                }
+            if !subscriptionViewModel.isPremiumUser {
+                SubscriptionPromoBannerView(showSubscriptionSheet: $showSubscriptionSheet)
+            }
         }
         .padding(.top, 48)
         .padding(.horizontal, 16)

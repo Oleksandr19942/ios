@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct UserProfileMenuItemView: View {
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     let user: UserDataModel
     @ObservedObject var userViewModel: UserViewModel
     let closeMenu: (NavigationTo) -> Void
     @Binding var showUserSelector: Bool
+    @State private var showSubscriptionSheet = false
     
     var body: some View {
         Button(action: {
@@ -24,12 +26,24 @@ struct UserProfileMenuItemView: View {
                     .frame(width: 36, height: 36)
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(userViewModel.user?.displayableName ?? "")
-                        .customFont(style: TypographyStyle.h5Bold)
-                        .lineLimit(/*@START_MENU_TOKEN@*/2/*@END_MENU_TOKEN@*/)
+                    HStack(spacing: 6) {
+                        Text(userViewModel.user?.displayableName ?? "")
+                            .customFont(style: TypographyStyle.h5Bold)
+                            .lineLimit(2)
+                        
+                        if subscriptionViewModel.isPremiumUser {
+                            Image(.pro)
+                                .resizable()
+                                .frame(width: 44, height: 20)
+                        }
+                    }
                     
                     Button(action: {
-                        showUserSelector.toggle()
+                        if subscriptionViewModel.isPremiumUser {
+                            showUserSelector.toggle()
+                        } else {
+                            showSubscriptionSheet.toggle()
+                        }
                     }) {
                         Text("Manage account")
                             .foregroundColor(Color("blue43"))
@@ -38,9 +52,12 @@ struct UserProfileMenuItemView: View {
                     .sheet(isPresented: $showUserSelector) {
                         SwitchProfileActionSheetContentView()
                     }
+                    .sheet(isPresented: $showSubscriptionSheet) {
+                        SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                    }
                 }
                 Spacer()
-//                Image(systemName: "chevron.down")
+                //                Image(systemName: "chevron.down")
                 Image(systemName: "chevron.right")
                     .foregroundColor(.gray)
             }

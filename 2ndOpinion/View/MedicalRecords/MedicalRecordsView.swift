@@ -13,6 +13,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
@@ -31,6 +32,8 @@ struct MedicalRecordsView: View {
     @State private var isEditingRecord = false
     @State private var showToast = false
     @State private var selectedFile: String?
+    @State private var addedRecordsCount = 0
+    @State private var showSubscriptionSheet = false
     
     init(
         openMedecalRecordsView: Binding<Bool>,
@@ -69,12 +72,23 @@ struct MedicalRecordsView: View {
                     } else {
                         MedicalRecordsHeaderView(
                             openMedecalRecordsView: $openMedecalRecordsView,
-                            actionAddNewRecords: { isShowingNewRecordView = true },
+                            actionAddNewRecords: {
+                                let createdRecordsCount = medicalRecordsViewModel.allRecords.count
+                                if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
+                                    isShowingNewRecordView = true
+                                } else {
+                                    showSubscriptionSheet = true
+                                }
+                            },
                             actionFilteRecords: { showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count
                         )
+                        .sheet(isPresented: $showSubscriptionSheet) {
+                            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                                .environmentObject(subscriptionViewModel)
+                        }
                     }
                     
                     if showSearchBar || isSearchActive {

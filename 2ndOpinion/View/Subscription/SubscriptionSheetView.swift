@@ -73,6 +73,11 @@ struct SubscriptionSheetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())
+        .onChange(of: subscriptionViewModel.isPremiumUser) { newValue in
+              if newValue == true {
+                  showSheet = false
+              }
+          }
     }
 }
 

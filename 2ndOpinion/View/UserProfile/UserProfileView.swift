@@ -306,18 +306,23 @@ struct UserProfile: View {
                     userViewModel: userViewModel
                 )
             }
-            .navigationBarItems(leading: HStack {
-                Button(action: {
-                    openUserProfile = false 
-                }) {
-                    HStack {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(Color(hex: "#2B99D2"))
-                        Text("Back")
-                            .foregroundColor(Color(hex: "#2B99D2"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Account")
+                        .customFont(style: TypographyStyle.buttonL)
+                }
+                
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: {
+                        openUserProfile = false
+                    }) {
+                        Image(.closeProfile)
+                            .resizable()
+                            .frame(width: 36, height: 36)
                     }
                 }
-            })
+            }
         }
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()

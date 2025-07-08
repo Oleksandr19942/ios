@@ -43,11 +43,6 @@ struct SideBarProfile: View {
                 navigationTarget: .savedMessages,
                 closeMenu: closeMenu
             )
-            
-//            MyNotesMenuItemView(
-//                showSubscriptionSheet: $showSubscriptionSheet,
-//                closeMenu: closeMenu
-//            )
 
             SideBarMenuItemView(
                 icon: .sideBarMr,

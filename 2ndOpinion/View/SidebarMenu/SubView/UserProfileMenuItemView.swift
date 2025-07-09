@@ -14,22 +14,22 @@ struct UserProfileMenuItemView: View {
     let closeMenu: (NavigationTo) -> Void
     @Binding var showUserSelector: Bool
     @Binding var showUserProfileSheet: Bool
-    
+    @State private var showSubscriptionSheet = false
+
     var body: some View {
-        Button(action: {
-            showUserProfileSheet = true
-        }) {
+        VStack(spacing: 8) {
             HStack(spacing: 16) {
                 Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .frame(width: 36, height: 36)
-                    .clipShape(Circle())
-                VStack(alignment: .leading, spacing: 4) {
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(userViewModel.user?.displayableName ?? "")
-                            .customFont(style: TypographyStyle.h5Bold)
-                            .lineLimit(2)
+                            .customFont(style: TypographyStyle.bodyLMedium)
+                            .lineLimit(1)
                         
                         if subscriptionViewModel.isPremiumUser {
                             Image(.pro)
@@ -37,33 +37,53 @@ struct UserProfileMenuItemView: View {
                                 .frame(width: 44, height: 20)
                         }
                     }
-                    
-                    Button(action: {
-                        if subscriptionViewModel.isPremiumUser {
-                            showUserSelector.toggle()
-                        } else {
-                            showSubscriptionSheet.toggle()
-                        }
-                    }) {
-                        Text("Manage account")
-                            .foregroundColor(Color.blue43)
-                            .customFont(style: TypographyStyle.bodySMedium)
-                    }
-                    .sheet(isPresented: $showUserSelector) {
-                        SwitchProfileActionSheetContentView()
-                    }
-                    .sheet(isPresented: $showSubscriptionSheet) {
-                        SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                    }
+
+                    Text("Main account")
+                        .customFont(style: TypographyStyle.bodyMRegular)
+                        .foregroundColor(.gray)
                 }
+
                 Spacer()
+
                 Image(systemName: "chevron.right")
                     .foregroundColor(.gray)
             }
-            .padding(.horizontal, 8)
-            .padding(.top)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .padding(.horizontal)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                showUserProfileSheet = true
+            }
+
+            Button(action: {
+                if subscriptionViewModel.isPremiumUser {
+                    showUserSelector.toggle()
+                } else {
+                    showSubscriptionSheet.toggle()
+                }
+            }) {
+                Text("Switch account")
+                    .customFont(style: TypographyStyle.buttonL)
+                    .foregroundColor(.black)
+                    .frame(height: 44)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.grey224, lineWidth: 1)
+                    )
+            }
+            .padding(.horizontal)
+            .sheet(isPresented: $showUserSelector) {
+                SwitchProfileActionSheetContentView()
+            }
+            .sheet(isPresented: $showSubscriptionSheet) {
+                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+            }
         }
-        .buttonStyle(PlainButtonStyle())
+        .frame(height: 112)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.grey224, lineWidth: 1)
+                .background(Color.white.cornerRadius(24))
+        )
     }
 }

@@ -12,6 +12,7 @@ struct SideBarMenuItemView: View {
     let title: String
     let navigationTarget: NavigationTo
     let closeMenu: (NavigationTo) -> Void
+    let isSelected: Bool
 
     var body: some View {
         Button(action: {
@@ -23,10 +24,13 @@ struct SideBarMenuItemView: View {
                     .customFont(style: TypographyStyle.bodyLRegular)
                 Spacer()
             }
-            .padding(.trailing)
-            .padding(.top, 8)
-            .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .padding(.horizontal, 8)
+            .frame(height: 44)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? Color(hex: "F5F5F5") : Color.white)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())

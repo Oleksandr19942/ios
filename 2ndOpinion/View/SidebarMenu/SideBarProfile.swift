@@ -13,6 +13,8 @@ struct SideBarProfile: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
+    @Binding var selectedItem: NavigationTo
+    @Binding var openUserProfile: Bool
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
     @State private var showChildProfile = false
@@ -21,40 +23,46 @@ struct SideBarProfile: View {
     @State private var accountCount: Int = 0
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             UserProfileMenuItemView(
                 user: user,
                 userViewModel: userViewModel,
                 closeMenu: closeMenu,
-                showUserSelector: $showUserSelector
+                showUserSelector: $showUserSelector,
+                showUserProfileSheet: $openUserProfile
             )
             
             SideBarMenuItemView(
                 icon: .sideBarChat,
                 title: "Chat 2ND Opinion",
                 navigationTarget: .chat,
-                closeMenu: closeMenu
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .chat
             )
+            .padding(.top, 8)
 
             SideBarMenuItemView(
                 icon: .sideBarNote,
                 title: "My Notes",
                 navigationTarget: .savedMessages,
-                closeMenu: closeMenu
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .savedMessages
             )
 
             SideBarMenuItemView(
                 icon: .sideBarMr,
                 title: "Medical Records",
                 navigationTarget: .medicalRecords,
-                closeMenu: closeMenu
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .medicalRecords
             )
 
             SideBarMenuItemView(
                 icon: .sideBarSource,
                 title: "Sources",
                 navigationTarget: .sources,
-                closeMenu: closeMenu
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .sources
             )
             Spacer()
             
@@ -73,29 +81,30 @@ struct SideBarProfile: View {
                 }
         }
         .padding(.top, 48)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 8)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
 }
 
-#Preview {
-    @MainActor
-    func makePreview() -> some View {
-        let mockRepository = MockUserRepository()
-        let userViewModel = UserViewModel(userRepository: mockRepository)
-        let chatViewModel = ChatViewModel()
-
-        let mockUser = UserDataModel(id: "123", displayName: "Test User", gender: "Female", birthday: "1990-01-01")
-
-        let closeMenuStub: (NavigationTo) -> Void = { _ in }
-
-        return SideBarProfile(
-            user: mockUser,
-            closeMenu: closeMenuStub
-        )
-        .environmentObject(userViewModel)
-        .environmentObject(chatViewModel)
-    }
-
-    return makePreview()
-}
+//#Preview {
+//    @MainActor
+//    func makePreview() -> some View {
+//        let mockRepository = MockUserRepository()
+//        let userViewModel = UserViewModel(userRepository: mockRepository)
+//        let chatViewModel = ChatViewModel()
+//
+//        let mockUser = UserDataModel(id: "123", displayName: "Test User", gender: "Female", birthday: "1990-01-01")
+//
+//        let closeMenuStub: (NavigationTo) -> Void = { _ in }
+//
+//        return SideBarProfile(
+//            user: mockUser,
+//            closeMenu: closeMenuStub,
+//            editProfile: { }
+//        )
+//        .environmentObject(userViewModel)
+//        .environmentObject(chatViewModel)
+//    }
+//
+//    return makePreview()
+//}

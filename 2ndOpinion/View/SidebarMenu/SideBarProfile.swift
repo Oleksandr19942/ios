@@ -25,14 +25,7 @@ struct SideBarProfile: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            UserProfileMenuItemView(
-                user: user,
-                userViewModel: userViewModel,
-                closeMenu: closeMenu,
-                showUserSelector: $showUserSelector,
-                showUserProfileSheet: $openUserProfile
-            )
-            
+            SecondOpinionLogoView()
             SideBarMenuItemView(
                 icon: .sideBarChat,
                 title: "Chat 2ND Opinion",
@@ -44,7 +37,7 @@ struct SideBarProfile: View {
 
             SideBarMenuItemView(
                 icon: .sideBarNote,
-                title: "My Notes",
+                title: "Notes",
                 navigationTarget: .savedMessages,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .savedMessages
@@ -57,45 +50,73 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .medicalRecords
             )
-
-            SideBarMenuItemView(
-                icon: .sideBarSource,
-                title: "Sources",
-                navigationTarget: .sources,
-                closeMenu: closeMenu,
-                isSelected: selectedItem == .sources
-            )
             Spacer()
             
             if !subscriptionViewModel.isPremiumUser {
                 SubscriptionPromoBannerView(showSubscriptionSheet: $showSubscriptionSheet)
             }
+            
+            UserProfileMenuItemView(
+                user: user,
+                userViewModel: userViewModel,
+                closeMenu: closeMenu,
+                showUserSelector: $showUserSelector,
+                showUserProfileSheet: $openUserProfile
+            )
+            .padding(.bottom, 50)
+            .padding(.top)
         }
-        .padding(.top, 48)
         .padding(.horizontal, 8)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
 }
 
-//#Preview {
-//    @MainActor
-//    func makePreview() -> some View {
-//        let mockRepository = MockUserRepository()
-//        let userViewModel = UserViewModel(userRepository: mockRepository)
-//        let chatViewModel = ChatViewModel()
-//
-//        let mockUser = UserDataModel(id: "123", displayName: "Test User", gender: "Female", birthday: "1990-01-01")
-//
-//        let closeMenuStub: (NavigationTo) -> Void = { _ in }
-//
-//        return SideBarProfile(
-//            user: mockUser,
-//            closeMenu: closeMenuStub,
-//            editProfile: { }
-//        )
-//        .environmentObject(userViewModel)
-//        .environmentObject(chatViewModel)
-//    }
-//
-//    return makePreview()
-//}
+#Preview {
+    @Previewable @State var openUserProfile: Bool = false
+    @Previewable @State var selectedItem: NavigationTo = .chat
+    @Previewable @State var showMenu: Bool = true
+
+    @MainActor
+    func makePreview() -> some View {
+        let mockRepository = MockUserRepository()
+        let userViewModel = UserViewModel(userRepository: mockRepository)
+        let chatViewModel = ChatViewModel()
+        let subscriptionViewModel = SubscriptionViewModel()
+
+        let mockUser = UserDataModel(
+            id: "123",
+            displayName: "Test User",
+            gender: "Female",
+            birthday: "1990-01-01"
+        )
+
+        let closeMenuStub: (NavigationTo) -> Void = { _ in }
+
+        return AnimatedSideBar(
+            rotatesWhenExpands: false,
+            disableInteraction: false,
+            sideMenuWidth: 320,
+            cornerRadius: 0,
+            onSwipeLeft: {
+                showMenu = false
+            },
+            showMenu: $showMenu
+        ) {_ in
+            Color.white.opacity(0.1)
+        } menuView: {_ in 
+            SideBarProfile(
+                user: mockUser,
+                closeMenu: closeMenuStub,
+                selectedItem: $selectedItem,
+                openUserProfile: $openUserProfile
+            )
+        } background: {
+            Color.gray.opacity(0.3)
+        }
+        .environmentObject(userViewModel)
+        .environmentObject(chatViewModel)
+        .environmentObject(subscriptionViewModel)
+    }
+
+    return makePreview()
+}

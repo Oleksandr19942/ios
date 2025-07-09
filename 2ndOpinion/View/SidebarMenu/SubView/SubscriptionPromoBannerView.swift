@@ -9,20 +9,21 @@ import SwiftUI
 
 struct SubscriptionPromoBannerView: View {
     @Binding var showSubscriptionSheet: Bool
-
+    
     var body: some View {
-        Image(._2NdPro)
-            .resizable()
-            .frame(height: 196)
-            .frame(maxWidth: .infinity)
-            .clipped()
-            .onTapGesture {
-                showSubscriptionSheet = true
-            }
-            .padding(.bottom, 50)
-            .sheet(isPresented: $showSubscriptionSheet) {
-                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                    .presentationDragIndicator(.visible)
-            }
+        GeometryReader { geometry in
+            Image(._2NdPro)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: geometry.size.width, height: 196)
+                .onTapGesture {
+                    showSubscriptionSheet = true
+                }
+                .sheet(isPresented: $showSubscriptionSheet) {
+                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .presentationDragIndicator(.visible)
+                }
+        }
+        .frame(height: 196)
     }
 }

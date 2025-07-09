@@ -22,6 +22,9 @@ public struct User: Model {
   public var medicalConditions: String?
   public var medications: String?
   public var allergies: String?
+  public var subscriptionType: String?
+  public var isSubscribed: Bool?
+  public var expirationDate: Int?
   public var createdAt: Temporal.DateTime?
   public var additionalInfo: String?
   public var owner: String?
@@ -46,6 +49,9 @@ public struct User: Model {
       medicalConditions: String? = nil,
       medications: String? = nil,
       allergies: String? = nil,
+      subscriptionType: String? = nil,
+      isSubscribed: Bool? = nil,
+      expirationDate: Int? = nil,
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
       owner: String? = nil) {
@@ -68,6 +74,9 @@ public struct User: Model {
       medicalConditions: medicalConditions,
       medications: medications,
       allergies: allergies,
+      subscriptionType: subscriptionType,
+      isSubscribed: isSubscribed,
+      expirationDate: expirationDate,
       createdAt: createdAt,
       additionalInfo: additionalInfo,
       owner: owner,
@@ -92,6 +101,9 @@ public struct User: Model {
       medicalConditions: String? = nil,
       medications: String? = nil,
       allergies: String? = nil,
+      subscriptionType: String? = nil,
+      isSubscribed: Bool? = nil,
+      expirationDate: Int? = nil,
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
       owner: String? = nil,
@@ -115,6 +127,9 @@ public struct User: Model {
       self.medicalConditions = medicalConditions
       self.medications = medications
       self.allergies = allergies
+      self.subscriptionType = subscriptionType
+      self.isSubscribed = isSubscribed
+      self.expirationDate = expirationDate
       self.createdAt = createdAt
       self.additionalInfo = additionalInfo
       self.owner = owner

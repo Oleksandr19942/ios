@@ -13,11 +13,11 @@ struct UserProfileMenuItemView: View {
     @ObservedObject var userViewModel: UserViewModel
     let closeMenu: (NavigationTo) -> Void
     @Binding var showUserSelector: Bool
-    @State private var showSubscriptionSheet = false
+    @Binding var showUserProfileSheet: Bool
     
     var body: some View {
         Button(action: {
-            closeMenu(.profile)
+            showUserProfileSheet = true
         }) {
             HStack(spacing: 16) {
                 Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
@@ -46,8 +46,8 @@ struct UserProfileMenuItemView: View {
                         }
                     }) {
                         Text("Manage account")
-                            .foregroundColor(Color("blue43"))
-                            .customFont(style: TypographyStyle.bodySRegular)
+                            .foregroundColor(Color.blue43)
+                            .customFont(style: TypographyStyle.bodySMedium)
                     }
                     .sheet(isPresented: $showUserSelector) {
                         SwitchProfileActionSheetContentView()
@@ -57,11 +57,10 @@ struct UserProfileMenuItemView: View {
                     }
                 }
                 Spacer()
-                //                Image(systemName: "chevron.down")
                 Image(systemName: "chevron.right")
                     .foregroundColor(.gray)
             }
-            .padding(.trailing)
+            .padding(.horizontal, 8)
             .padding(.top)
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
         }

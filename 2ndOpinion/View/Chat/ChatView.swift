@@ -11,6 +11,13 @@ import Amplify
 import UniformTypeIdentifiers
 import FileProvider
 
+enum ActiveScreen {
+    case chat
+    case savedMessages
+    case medicalRecords
+    case sources
+}
+
 struct ChatView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -37,7 +44,17 @@ struct ChatView: View {
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
+    @State private var activeScreen: ActiveScreen = .chat
     
+    var selectedNavigationTo: NavigationTo {
+        switch activeScreen {
+        case .chat: return .chat
+        case .savedMessages: return .savedMessages
+        case .medicalRecords: return .medicalRecords
+        case .sources: return .sources
+        }
+    }
+
     var body: some View {
         ZStack {
             AnimatedSideBar(
@@ -50,144 +67,150 @@ struct ChatView: View {
                     focuseField1 = false
                 },
                 showMenu: $showMenu
-            ) { safeArea in
+            ) { _ in
                 NavigationStack {
                     ZStack {
-                        VStack {
-                            if showVoiceChatHeader {
-                                VoiceChatHeaderView(showVoiceChatHeader: $showVoiceChatHeader)
-                            }
-                            if isSearchActive {
-                                SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                                    .focused($searchFieldIsFocused)
-                                    .onAppear {
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                            searchFieldIsFocused = true
-                                        }
-                                    }
-                                Spacer()
-                            } else {
-                                NavigationBarView(isSearching: $isSearchActive,
-                                                  searchText: $searchText,
-                                                  showMenu: $showMenu,
-                                                  focuseField: $focuseField,
-                                                  showVoiceChatHeader: $showVoiceChatHeader,
-                                                  focuseFieldKeabord: _focuseField1,
-                                                  title: "2ND Opinion",
-                                                  showButtonSaveChat: false,
-                                                  showCallButton: true,
-                                                  isSearchNextToTitle: true
-                                )
-                                
-                                Spacer()
-                            }
-                            ChatInterface(
-                                chatViewModel: chatViewModel,
-                                searchText: $searchText,
-                                isSearchActive: isSearchActive,
-                                messageText: $messageText,
-                                showOptions: $showOptions,
-                                isFilePickerPresented: $isFilePickerPresented,
-                                showPhotoPicker: $showPhotoPicker,
-                                selectedDocumentURLs: $selectedDocumentURLs,
-                                selectedImages: $selectedImages,
-                                isAnimating: $isAnimating,
-                                messages: chatViewModel.messages, savedItems: [],
-                                isSavedMessages: false,
-                                sendMessageAction: {
-                                    await sendMessage()
-                                },
-                                showFileOptions: true
-                            )
-                            .onAppear {
-                                Task {
-                                    await userViewModel.fetchAssociatedAccounts()
-                                    if let user = userViewModel.user {
-                                        await chatViewModel.getChatByUserID(user.id)
-                                        if let chat = chatViewModel.chat {
-                                            print("Chat loaded successfully: \(chat.id)")
-                                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                                            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-                                        } else {
-                                            print("Failed to load chat for user: \(user.id)")
-                                        }
-                                    } else {
-                                        print("User data is not available")
-                                    }
+                        switch activeScreen {
+                        case .chat:
+                            VStack {
+                                if showVoiceChatHeader {
+                                    VoiceChatHeaderView(showVoiceChatHeader: $showVoiceChatHeader)
                                 }
-                            }
-                            .onChange(of: searchText) { newValue in
-                                if let chatId = chatViewModel.chat?.id {
-                                    Task {
-                                        await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
-                                    }
+                                if isSearchActive {
+                                    SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
+                                        .focused($searchFieldIsFocused)
+                                        .onAppear {
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                                searchFieldIsFocused = true
+                                            }
+                                        }
+                                    Spacer()
                                 } else {
-                                    print("Chat ID is not available yet.")
+                                    NavigationBarView(
+                                        isSearching: $isSearchActive,
+                                        searchText: $searchText,
+                                        showMenu: $showMenu,
+                                        focuseField: $focuseField,
+                                        showVoiceChatHeader: $showVoiceChatHeader,
+                                        focuseFieldKeabord: _focuseField1,
+                                        title: "2ND Opinion",
+                                        showButtonSaveChat: false,
+                                        showCallButton: true,
+                                        isSearchNextToTitle: true
+                                    )
+                                    Spacer()
+                                }
+
+                                ChatInterface(
+                                    chatViewModel: chatViewModel,
+                                    searchText: $searchText,
+                                    isSearchActive: isSearchActive,
+                                    messageText: $messageText,
+                                    showOptions: $showOptions,
+                                    isFilePickerPresented: $isFilePickerPresented,
+                                    showPhotoPicker: $showPhotoPicker,
+                                    selectedDocumentURLs: $selectedDocumentURLs,
+                                    selectedImages: $selectedImages,
+                                    isAnimating: $isAnimating,
+                                    messages: chatViewModel.messages,
+                                    savedItems: [],
+                                    isSavedMessages: false,
+                                    sendMessageAction: {
+                                        await sendMessage()
+                                    },
+                                    showFileOptions: true
+                                )
+                                .onAppear {
+                                    Task {
+                                        await userViewModel.fetchAssociatedAccounts()
+                                        if let user = userViewModel.user {
+                                            await chatViewModel.getChatByUserID(user.id)
+                                            if let chat = chatViewModel.chat {
+                                                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                                                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+                                            }
+                                        }
+                                    }
+                                }
+                                .onChange(of: searchText) { newValue in
+                                    if let chatId = chatViewModel.chat?.id {
+                                        Task {
+                                            await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
+                                        }
+                                    }
+                                }
+                                .onChange(of: isSearchActive) { newValue in
+                                    searchFieldIsFocused = newValue
                                 }
                             }
-                        }
-                        .onChange(of: isSearchActive) { newValue in
-                            if newValue {
-                                searchFieldIsFocused = true
-                            } else {
-                                searchFieldIsFocused = false
-                            }
+
+                        case .savedMessages:
+                            SavedMessagesView(
+                                openSavedMessages: .constant(false),
+                                openSideBar: { showMenu = true }
+                            )
+
+                        case .medicalRecords:
+                            MedicalRecordsView(
+                                openMedecalRecordsView: .constant(false),
+                                openSideBar: { showMenu = true }
+                            )
+
+                        case .sources:
+                            SourcesView(
+                                openSourcesView: .constant(false),
+                                openSideBar: { showMenu = true }
+                            )
                         }
                     }
                 }
             }
-            menuView: { safeArea in
-                if let user = self.userViewModel.user {
-                    SideBarProfile(user: user, closeMenu: { navigationTo in
-                        showMenu = false
-                        switch navigationTo {
-                        case .chat:
-                            showMenu = false 
-                        case .profile:
-                            openUserProfile = true
-                        case .savedMessages:
-                            openSavedMessages = true
-                        case .medicalRecords:
-                            openMedicalRecordsView = true
-                        case .sources:
-                            openSourcesView = true
-                        }
-                    })
+            menuView: { _ in
+                if let user = userViewModel.user {
+                    SideBarProfile(
+                        user: user,
+                        closeMenu: { navigationTo in
+                            withAnimation {
+                                showMenu = false
+                            }
+                            switch navigationTo {
+                            case .chat:
+                                activeScreen = .chat
+                            case .savedMessages:
+                                activeScreen = .savedMessages
+                            case .medicalRecords:
+                                activeScreen = .medicalRecords
+                            case .sources:
+                                activeScreen = .sources
+                            case .profile: break
+                            }
+                        }, selectedItem: Binding(
+                            get: { selectedNavigationTo },
+                            set: { navigationTo in
+                                switch navigationTo {
+                                case .chat:
+                                    activeScreen = .chat
+                                case .savedMessages:
+                                    activeScreen = .savedMessages
+                                case .medicalRecords:
+                                    activeScreen = .medicalRecords
+                                case .sources:
+                                    activeScreen = .sources
+                                case .profile: break
+                                }
+                            }), openUserProfile: $openUserProfile)
                 }
             }
             background: {
                 Rectangle()
-                    .fill(Color(red: 234 / 255, green: 234 / 255, blue: 234 / 255))
-            }
-            
-            DraggableOverlay(isOpen: $openUserProfile) {
-                if let user = userViewModel.user {
-                    UserProfile(openUserProfile: $openUserProfile, user: user)
-                }
-            }
-            
-            DraggableOverlay(isOpen: $openMedicalRecordsView, openSideBar: { showMenu = true }) {
-                MedicalRecordsView(
-                    openMedecalRecordsView: $openMedicalRecordsView,
-                    openSideBar: { showMenu = true } 
-                )
-            }
-            
-            DraggableOverlay(isOpen: $openSavedMessages, openSideBar: { showMenu = true }) {
-                SavedMessagesView(
-                    openSavedMessages: $openSavedMessages,
-                    openSideBar: { showMenu = true }
-                )
-            }
-            
-            DraggableOverlay(isOpen: $openSourcesView, openSideBar: { showMenu = true }) {
-                SourcesView(
-                    openSourcesView: $openSourcesView,
-                    openSideBar: { showMenu = true } 
-                )
+                    .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
             }
         }
-        .animation(.easeInOut, value: openUserProfile || openMedicalRecordsView || openSavedMessages || openSourcesView)
+        .sheet(isPresented: $openUserProfile) {
+            if let user = userViewModel.user {
+                UserProfile(openUserProfile: $openUserProfile, user: user)
+            }
+        }
     }
     
     private func sendMessage() async {

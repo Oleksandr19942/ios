@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SubscriptionSheetView: View {
     @Binding var showSheet: Bool
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
 
     var body: some View {
         VStack {
@@ -24,7 +25,9 @@ struct SubscriptionSheetView: View {
                 Spacer()
 
                 Button(action: {
-   
+                    Task {
+                        await subscriptionViewModel.restorePurchases()
+                    }
                 }) {
                     Text("Restore")
                         .customFont(style: TypographyStyle.bodyLRegular)
@@ -37,13 +40,18 @@ struct SubscriptionSheetView: View {
             Image(.paywall)
                 .resizable()
                 .scaledToFit()
-
                 .clipped()
 
             Spacer()
 
             Button(action: {
-            
+                Task {
+                    guard let product = subscriptionViewModel.products.first(where: { $0.id == SubscriptionViewModel.ProductID.yearly }) else {
+                        print("Yearly product not found")
+                        return
+                    }
+                    await subscriptionViewModel.purchase(product: product)
+                }
             }) {
                 Text("Subscribe")
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -55,7 +63,7 @@ struct SubscriptionSheetView: View {
                     .padding(.horizontal, 16)
             }
 
-            Text("Auto-revews for $XX.XX/month until canceled")
+            Text("Auto-renews for $25.99/year until canceled")
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -65,8 +73,14 @@ struct SubscriptionSheetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())
+        .onChange(of: subscriptionViewModel.isPremiumUser) { newValue in
+              if newValue == true {
+                  showSheet = false
+              }
+          }
     }
 }
+
 
 #Preview {
     SubscriptionSheetView(showSheet: .constant(true))

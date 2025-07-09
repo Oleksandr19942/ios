@@ -11,6 +11,7 @@ import SwiftUI
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
     @Binding var selectedItem: NavigationTo
@@ -66,19 +67,9 @@ struct SideBarProfile: View {
             )
             Spacer()
             
-            Image(._2NdPro)
-                .resizable()
-                .frame(height: 196)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .onTapGesture {
-                    showSubscriptionSheet = true
-                }
-                .padding(.bottom, 50)
-                .sheet(isPresented: $showSubscriptionSheet) {
-                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                        .presentationDragIndicator(.visible)
-                }
+            if !subscriptionViewModel.isPremiumUser {
+                SubscriptionPromoBannerView(showSubscriptionSheet: $showSubscriptionSheet)
+            }
         }
         .padding(.top, 48)
         .padding(.horizontal, 8)

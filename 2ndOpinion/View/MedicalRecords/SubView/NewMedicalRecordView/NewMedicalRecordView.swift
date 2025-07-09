@@ -14,8 +14,8 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
-
     @Environment(\.presentationMode) var presentationMode
+    var isEditMode: Bool = false
     
     @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
     @FocusState private var isFocused: Bool
@@ -68,7 +68,7 @@ struct NewMedicalRecordView: View {
                     },
                     showSaveButton: true,
                     isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
-                    title: "New Record"
+                    title: isEditMode ? "Edit Record" : "New Record"
                 )
                 ScrollView {
                     VStack(alignment: .leading) {

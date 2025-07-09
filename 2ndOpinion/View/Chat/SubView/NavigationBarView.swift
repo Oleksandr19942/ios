@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct NavigationBarView: View {
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Binding var isSearching: Bool
     @Binding var searchText: String
     @Binding var showMenu: Bool
@@ -22,6 +23,7 @@ struct NavigationBarView: View {
     var openSideBar: (() -> Void)?
     
     @State private var isPresentingVoiceChat = false
+    @State private var showSubscriptionSheet = false
     
     var body: some View {
         VStack(alignment: .center) {
@@ -36,7 +38,7 @@ struct NavigationBarView: View {
                     if showButtonSaveChat {
                         backButton
                     } else {
-                        Image("menu")
+                        Image(.menu)
                             .padding(.leading)
                             .frame(width: 36, height: 36)
                     }
@@ -82,6 +84,10 @@ struct NavigationBarView: View {
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
             VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
         }
+        .sheet(isPresented: $showSubscriptionSheet) {
+            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                .presentationDragIndicator(.visible)
+        }
     }
     
     private var backButton: some View {
@@ -118,9 +124,13 @@ struct NavigationBarView: View {
     
     private var callButton: some View {
         Button(action: {
-            isPresentingVoiceChat = true
+            if subscriptionViewModel.isPremiumUser {
+                isPresentingVoiceChat = true
+            } else {
+                showSubscriptionSheet = true
+            }
         }) {
-            Image("call")
+            Image(.call)
                 .padding(.trailing)
                 .frame(width: 36, height: 36)
         }

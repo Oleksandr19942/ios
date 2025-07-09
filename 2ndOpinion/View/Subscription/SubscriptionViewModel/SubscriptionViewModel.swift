@@ -22,11 +22,9 @@ class SubscriptionViewModel: ObservableObject {
 
     // MARK: - Constants
     enum ProductID {
-        static let monthly = "monthly_999"
         static let yearly = "yearly_2599"
     }
 
-    private let monthlyID = ProductID.monthly
     private let yearlyID = ProductID.yearly
     private let userDefaultsKey = "isPremiumUser"
 
@@ -45,7 +43,7 @@ class SubscriptionViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            products = try await Product.products(for: [monthlyID, yearlyID])
+            products = try await Product.products(for: [yearlyID])
             print("Loaded products: \(products.map { $0.id })")
         } catch {
             errorMessage = "Failed to load products: \(error.localizedDescription)"
@@ -57,7 +55,7 @@ class SubscriptionViewModel: ObservableObject {
     func listenForTransactions() async {
         for await result in Transaction.updates {
             if case .verified(let transaction) = result,
-               transaction.productID == monthlyID || transaction.productID == yearlyID {
+               transaction.productID == yearlyID {
                 print("Transaction update received: \(transaction.productID)")
                 await checkSubscriptionStatus()
                 await transaction.finish()
@@ -75,7 +73,7 @@ class SubscriptionViewModel: ObservableObject {
                     continue
                 }
                 print("Verified transaction: \(transaction.productID), expiration: \(transaction.expirationDate?.description ?? "none")")
-                if transaction.productID == monthlyID || transaction.productID == yearlyID {
+                if transaction.productID == yearlyID {
                     if let expiration = transaction.expirationDate, expiration > Date() {
                         foundActiveSubscription = true
                         isPremiumUser = true

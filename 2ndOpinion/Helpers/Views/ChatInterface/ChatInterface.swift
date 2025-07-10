@@ -10,7 +10,7 @@ import Amplify
 
 struct ChatInterface: View {
     @State private var showPopup = false
-    
+    @StateObject private var summeryViewModel = SummeryViewModel()
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -76,7 +76,7 @@ struct ChatInterface: View {
                                 .padding()
                                 .id("refreshIndicator")
                         }
-                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
+                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
                             HStack {
                                 CustomProgressView()
                                     .padding()
@@ -300,7 +300,22 @@ struct ChatInterface: View {
                             toastType = .feedbackNegative
                             isShowingToast = true
                         },
-                        showLikeDislikeButtons: true
+                        showLikeDislikeButtons: true,
+                        onSummaryTap: {
+                            Task {
+                                do {
+                                    if let chatId = chatViewModel.chat?.id {
+                                        if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+                                            if let summaryText = summary.summary {
+                                                chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
+                                            }
+                                        }
+                                    }
+                                } catch {
+                                    print("❌ Summary fetch failed:", error.localizedDescription)
+                                }
+                            }
+                        }
                     )
                 }
             }
@@ -423,7 +438,22 @@ struct ChatInterface: View {
                                 toastType = .feedbackNegative
                                 isShowingToast = true
                             },
-                            showLikeDislikeButtons: true
+                            showLikeDislikeButtons: true,
+                            onSummaryTap: {
+                                Task {
+                                    do {
+                                        if let chatId = chatViewModel.chat?.id {
+                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+                                                if let summaryText = summary.summary {
+                                                    chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
+                                                }
+                                            }
+                                        }
+                                    } catch {
+                                        print("❌ Summary fetch failed:", error.localizedDescription)
+                                    }
+                                }
+                            }
                         )
                     }
                 }

@@ -1297,6 +1297,46 @@
               "attributes": []
             }
           }
+        },
+        "MedicationInfoType": {
+          "name": "MedicationInfoType",
+          "fields": {
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "strength": {
+              "name": "strength",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "unit": {
+              "name": "unit",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "form": {
+              "name": "form",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "frequency": {
+              "name": "frequency",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
         }
       },
       "queries": {
@@ -1641,6 +1681,48 @@
               "isRequired": false
             }
           }
+        },
+        "createTestDataForMedicalRecord": {
+          "name": "createTestDataForMedicalRecord",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "ownerId": {
+              "name": "ownerId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "count": {
+              "name": "count",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
+        },
+        "getMedicationInfo": {
+          "name": "getMedicationInfo",
+          "isArray": false,
+          "type": {
+            "nonModel": "MedicationInfoType"
+          },
+          "isRequired": false,
+          "arguments": {
+            "url": {
+              "name": "url",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
         }
       }
     }
@@ -1666,7 +1748,7 @@
       }
     ]
   },
-  "version": "1.3",
+  "version": "1.4",
   "custom": {
     "API": {
       "myHttpApiamplifyd3neyf1lni33u0devbranchfd8c00140eapistack1C33CD2B": {

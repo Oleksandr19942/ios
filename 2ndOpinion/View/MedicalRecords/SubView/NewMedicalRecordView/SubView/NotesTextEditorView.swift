@@ -5,43 +5,58 @@
 //  Created by Oleksandr Metelev on 23.06.2025.
 //
 
-
 import SwiftUI
 
 struct NotesTextEditorView: View {
     @Binding var notesText: String
     @FocusState.Binding var isFocused: Bool
     @Binding var showOptions: Bool
-
+    
     private let placeholder = "e.g., Mentioned possible food sensitivity"
-
+    
+    @State private var didRequestFocus = false
+    
     var body: some View {
-        TextEditor(text: $notesText)
-            .frame(height: 96)
-            .padding(4)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.grey224, lineWidth: 1)
-                    .background(Color.white.cornerRadius(12))
-            )
-            .customFont(style: TypographyStyle.bodyLRegular)
-            .foregroundColor(notesText == placeholder ? .gray : .black)
-            .focused($isFocused)
-            .onAppear {
-                if notesText.isEmpty {
-                    notesText = placeholder
-                }
+        ZStack(alignment: .topLeading) {
+            TextEditor(text: $notesText)
+                .frame(height: 96)
+                .padding(4)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.grey224, lineWidth: 1)
+                        .background(Color.white.cornerRadius(12))
+                )
+                .customFont(style: TypographyStyle.bodyLRegular)
+                .foregroundColor(.black)
+                .focused($isFocused)
+                .disabled(showOptions)
+            
+            
+            if notesText.isEmpty {
+                Text(placeholder)
+                    .foregroundColor(.gray)
+                    .padding(.top, 16)
+                    .padding(.horizontal, 16)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .allowsHitTesting(false)
+                    .opacity(0.6)
             }
-            .onChange(of: isFocused) { focused in
-                showOptions = false
-                if focused && notesText == placeholder {
-                    notesText = ""
-                } else if !focused && notesText.isEmpty {
-                    notesText = placeholder
+            
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if showOptions {
+                        withAnimation {
+                            showOptions = false
+                        }
+                        isFocused = false
+                    } else {
+                        isFocused = true
+                    }
                 }
-            }
-            .padding(.horizontal)
-            .padding(.top, 8)
+        }
+        .padding(.horizontal)
+        .padding(.top, 8)
+        .frame(height: 96)
     }
 }
-

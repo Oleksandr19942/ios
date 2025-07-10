@@ -8,8 +8,8 @@
 import SwiftUI
 
 enum NavigationTo {
+    case chat
     case profile
     case savedMessages
     case medicalRecords
-    case sources
 }

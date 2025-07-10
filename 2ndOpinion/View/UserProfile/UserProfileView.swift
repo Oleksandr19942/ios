@@ -13,6 +13,7 @@ struct UserProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @Binding var openUserProfile: Bool
     
@@ -35,6 +36,7 @@ struct UserProfile: View {
     @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
+    @State private var showSubscriptionSheet = false
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
@@ -55,9 +57,28 @@ struct UserProfile: View {
                 
                 UserDetailRowView(
                     label: "Subscription",
-                    value: isPremiumUser ? "Premium" : "Free Plan",
-                    valueColor: isPremiumUser ? .green : .gray
+                    value: {
+                        if subscriptionViewModel.isPremiumUser {
+                            if let days = subscriptionViewModel.remainingDays {
+                                return "Premium • \(days) days left"
+                            } else {
+                                return "Premium"
+                            }
+                        } else {
+                            return "Free Plan"
+                        }
+                    }(),
+                    valueColor: subscriptionViewModel.isPremiumUser ? .green : .gray,
+                    onRowTap: {
+                        if !subscriptionViewModel.isPremiumUser {
+                            showSubscriptionSheet = true
+                        }
+                    }
                 )
+                .sheet(isPresented: $showSubscriptionSheet) {
+                    SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .environmentObject(subscriptionViewModel)
+                }
                 
 //                UserDetailSectionView(
 //                    isPremiumUser: isPremiumUser,
@@ -213,8 +234,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .conditions
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                     
                     UserDetailRowView(
@@ -224,8 +244,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .medications
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                     
                     UserDetailRowView(
@@ -235,8 +254,7 @@ struct UserProfile: View {
                         onRowTap: {
                             typeToEdit = .allergies
                             navigateToAppleHealthTypePage = true
-                        },
-                        shouldTruncate: true
+                        }
                     )
                 } header: {
                     Text("About")
@@ -260,7 +278,9 @@ struct UserProfile: View {
                                 chatViewModel.clearChatData()
 //                                healthKitManager.reset()
                                 if userViewModel.navigateToLoginView {
-                                    openLogIn = true
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                        openLogIn = true
+                                    }
                                 }
                             }
                         }
@@ -289,18 +309,23 @@ struct UserProfile: View {
                     userViewModel: userViewModel
                 )
             }
-            .navigationBarItems(leading: HStack {
-                Button(action: {
-                    openUserProfile = false 
-                }) {
-                    HStack {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(Color(hex: "#2B99D2"))
-                        Text("Back")
-                            .foregroundColor(Color(hex: "#2B99D2"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Account")
+                        .customFont(style: TypographyStyle.buttonL)
+                }
+                
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: {
+                        openUserProfile = false
+                    }) {
+                        Image(.closeProfile)
+                            .resizable()
+                            .frame(width: 36, height: 36)
                     }
                 }
-            })
+            }
         }
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
@@ -351,9 +376,11 @@ struct UserProfile: View {
     
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
-            openLogIn = true
             chatViewModel.clearChatData()
             healthKitManager.reset()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                openLogIn = true
+            }
         }
     }
 }

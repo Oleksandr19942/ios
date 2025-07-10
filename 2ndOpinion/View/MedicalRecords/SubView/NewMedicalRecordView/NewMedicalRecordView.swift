@@ -14,8 +14,8 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
-
     @Environment(\.presentationMode) var presentationMode
+    var isEditMode: Bool = false
     
     @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
     @FocusState private var isFocused: Bool
@@ -31,6 +31,7 @@ struct NewMedicalRecordView: View {
     @State private var isEditingSpecialty = false
     @State private var isSecondButtonVisible = false
     @State private var shouldIgnoreTap = false
+    @State private var showUnsavedChangesModal = false
     
     var body: some View {
         ZStack {
@@ -38,9 +39,11 @@ struct NewMedicalRecordView: View {
                 MedicalRecordsHeaderView(
                     openMedecalRecordsView: .constant(false),
                     dismissAction: {
-                        createMedicalRecordViewModel.reset()
-                        attachmentViewModel.tempAttachments.removeAll()
-                        presentationMode.wrappedValue.dismiss()
+                        if hasUnsavedChanges() {
+                            showUnsavedChangesModal = true
+                        } else {
+                            presentationMode.wrappedValue.dismiss()
+                        }
                     },
                     saveAction: {
                         Task {
@@ -65,13 +68,18 @@ struct NewMedicalRecordView: View {
                     },
                     showSaveButton: true,
                     isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
-                    title: "New Record"
+                    title: isEditMode ? "Edit Record" : "New Record"
                 )
                 ScrollView {
                     VStack(alignment: .leading) {
                         InfoHeaderView(
                             title: "Record Details",
-                            subtitle: "Provide details to get smarter insights and keep your records organized."
+                            subtitle: "Provide details to get smarter insights and keep your records organized.",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         MedicalRecordDetailsSectionView(
@@ -85,7 +93,12 @@ struct NewMedicalRecordView: View {
                         
                         InfoHeaderView(
                             title: "Notes",
-                            subtitle: "Add any extra details (optional)"
+                            subtitle: "Add any extra details (optional)",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         NotesTextEditorView(
@@ -96,7 +109,12 @@ struct NewMedicalRecordView: View {
                         
                         InfoHeaderView(
                             title: "Attachments",
-                            subtitle: "Add related files to support the record (optional)."
+                            subtitle: "Add related files to support the record (optional).",
+                            isFocused: Binding(
+                                get: { isFocused },
+                                set: { isFocused = $0 }
+                            ),
+                            showOptions: $showOptions
                         )
                         
                         if attachmentViewModel.tempAttachments.isEmpty {
@@ -126,7 +144,7 @@ struct NewMedicalRecordView: View {
                                     showMedicalRecordsSheet: .constant(false)
                                 )
                                 .offset(x: 60, y: -190)
-                                .zIndex(1)
+                                .zIndex(2)
                             }
                             
                         } else {
@@ -164,7 +182,7 @@ struct NewMedicalRecordView: View {
                                                         showOptions: .constant(false),
                                                         tempAttachments: $attachmentViewModel.tempAttachments
                                                     )
-                                                    .padding(.vertical, 2)
+                                                    .padding(.vertical, 1)
                                                 }
                                             }
                                         }
@@ -192,16 +210,15 @@ struct NewMedicalRecordView: View {
                     }
                     .background(Color.clear)
                     .contentShape(Rectangle())
-                    .onTapGesture {
-                        if shouldIgnoreTap { return }
-                        
-                        if showOptions {
-                            withAnimation { showOptions = false }
-                        }
-                        if isFocused {
-                            isFocused = false
-                        }
-                    }
+                    .background(
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                if shouldIgnoreTap { return }
+                                withAnimation { showOptions = false }
+                                isFocused = false
+                            }
+                    )
                 }
                 .navigationBarBackButtonHidden(true)
                 .disabled(shouldIgnoreTap)
@@ -215,6 +232,7 @@ struct NewMedicalRecordView: View {
                     .foregroundColor(.white)
                     .scaleEffect(1.5)
             }
+
         }
         .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(
@@ -254,6 +272,23 @@ struct NewMedicalRecordView: View {
                 }
             }
         }
+        .overlay(
+            Group {
+                if showUnsavedChangesModal {
+                    UnsavedChangesModalView(
+                        onLeave: {
+                            showUnsavedChangesModal = false
+                            createMedicalRecordViewModel.reset()
+                            attachmentViewModel.tempAttachments.removeAll()
+                            presentationMode.wrappedValue.dismiss()
+                        },
+                        onStay: {
+                            showUnsavedChangesModal = false
+                        }
+                    )
+                }
+            }
+        )
     }
     
     func valueFor(field: String) -> String {
@@ -272,6 +307,14 @@ struct NewMedicalRecordView: View {
         case "Reason": createMedicalRecordViewModel.reason = value
         default: break
         }
+    }
+    
+    private func hasUnsavedChanges() -> Bool {
+        return !createMedicalRecordViewModel.title.isEmpty ||
+               !createMedicalRecordViewModel.specialty.isEmpty ||
+               !createMedicalRecordViewModel.reason.isEmpty ||
+               !createMedicalRecordViewModel.notes.isEmpty ||
+               !attachmentViewModel.tempAttachments.isEmpty
     }
     
     func uploadAllAttachments(userId: String, chatId: String) async -> [String] {

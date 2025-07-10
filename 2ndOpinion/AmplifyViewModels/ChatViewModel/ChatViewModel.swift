@@ -289,8 +289,8 @@ class ChatViewModel: ObservableObject {
         allChats.removeAll()
         messages.removeAll()
         bookmarkedMessages.removeAll()
-        onAnimationComplete = nil
-        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
+//        onAnimationComplete = nil
+//        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }
     
     func createChat(for userID: String) async {

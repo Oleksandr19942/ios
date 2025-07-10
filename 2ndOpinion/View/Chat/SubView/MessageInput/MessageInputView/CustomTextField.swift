@@ -9,6 +9,7 @@ import SwiftUI
 
 struct CustomTextField: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @Binding var messageText: String
     @Binding var showOptions: Bool
     @Binding var selectedFiles: [URL]
@@ -18,67 +19,55 @@ struct CustomTextField: View {
     let isSearchActive: Bool
     
     @State private var orderedItems: [MediaItem] = []
-    
-    private enum MediaItem: Hashable {
-        case image(UIImage, URL)
-        case file(URL)
-        
-        func hash(into hasher: inout Hasher) {
-            switch self {
-            case .image(let image, let url):
-                hasher.combine(image)
-                hasher.combine(url)
-            case .file(let url):
-                hasher.combine(url)
-            }
-        }
-        
-        static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
-            switch (lhs, rhs) {
-            case (.image(let lhsImage, let lhsURL), .image(let rhsImage, let rhsURL)):
-                return lhsImage == rhsImage && lhsURL == rhsURL
-            case (.file(let lhsURL), .file(let rhsURL)):
-                return lhsURL == rhsURL
-            default:
-                return false
-            }
-        }
-    }
-    
+
     var body: some View {
-        VStack {
-            if !orderedItems.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(orderedItems, id: \.self) { item in
-                            switch item {
-                            case .image(let image, let tempURL):
-                                ImageRowView(
-                                    image: image,
-                                    tempURL: tempURL,
-                                    selectedImages: $selectedImages,
-                                    imageTempFileURLs: $imageTempFileURLs,
-                                    tempAttachments: .constant([])
-                                )
+            VStack {
+                if !orderedItems.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(orderedItems, id: \.self) { item in
+                                switch item {
+                                case .image(let image, let tempURL):
+                                    ImageRowView(
+                                        image: image,
+                                        tempURL: tempURL,
+                                        selectedImages: $selectedImages,
+                                        imageTempFileURLs: $imageTempFileURLs,
+                                        tempAttachments: .constant([])
+                                    )
                                     .frame(height: 70)
-                            case .file(let fileURL):
-                                DocumentsRowView(
-                                    fileURL: fileURL,
-                                    showButton: true,
-                                    colorBackground: true,
-                                    isLocal: true,
-                                    selectedFiles: $selectedFiles,
-                                    showOptions: .constant(false),
-                                    tempAttachments:  .constant([])
-                                )
-                                .padding(.top, 4)
+                                case .file(let fileURL):
+                                    DocumentsRowView(
+                                        fileURL: fileURL,
+                                        showButton: true,
+                                        colorBackground: true,
+                                        isLocal: true,
+                                        selectedFiles: $selectedFiles,
+                                        showOptions: .constant(false),
+                                        tempAttachments: .constant([])
+                                    )
+                                    .padding(.top, 4)
+                                case .medicalRecord(let record):
+                                    MedicalRecordRowView(
+                                        file: record,
+                                        customHeight: 64,
+                                        useSheet: true,
+                                        openMedecalRecordsView: .constant(false),
+                                        onDelete: {
+                                            if let index = medicalRecordsViewModel.selectedMedicalRecordIds.firstIndex(of: record.id) {
+                                                medicalRecordsViewModel.selectedMedicalRecordIds.remove(at: index)
+                                            }
+                                        }
+                                    )
+                                    .padding(.top, 4)
+                                    .frame(width: 208)
+                                }
                             }
                         }
-                    }
                     .padding(.horizontal, 8)
                 }
             }
-            
+
             TextField("", text: $messageText, prompt: Text("Message...").foregroundStyle(.gray), axis: .vertical)
                 .textFieldStyle(PlainTextFieldStyle())
                 .padding(.horizontal)
@@ -100,14 +89,29 @@ struct CustomTextField: View {
         .cornerRadius(12)
         .onChange(of: selectedImages) { _ in
             persistSelection()
-            updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
+            updateOrderedItems(
+                newImages: selectedImages,
+                newFiles: selectedFiles,
+                newMedicalRecordIds: medicalRecordsViewModel.selectedMedicalRecordIds
+            )
         }
         .onChange(of: selectedFiles) { _ in
             persistSelection()
-            updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
+            updateOrderedItems(
+                newImages: selectedImages,
+                newFiles: selectedFiles,
+                newMedicalRecordIds: medicalRecordsViewModel.selectedMedicalRecordIds
+            )
         }
         .onChange(of: messageText) { newValue in
             persistSelection()
+        }
+        .onReceive(medicalRecordsViewModel.$selectedMedicalRecordIds) { newRecordIds in
+            updateOrderedItems(
+                newImages: selectedImages,
+                newFiles: selectedFiles,
+                newMedicalRecordIds: newRecordIds
+            )
         }
         .onAppear {
             let persisted = PersistedSelectedMediaManager.shared.load()
@@ -115,15 +119,23 @@ struct CustomTextField: View {
             imageTempFileURLs = persisted.imageTempURLs
             selectedImages = persisted.images
             messageText = persisted.messageText
-            updateOrderedItems(newImages: selectedImages, newFiles: selectedFiles)
+            updateOrderedItems(
+                newImages: selectedImages,
+                newFiles: selectedFiles,
+                newMedicalRecordIds: medicalRecordsViewModel.selectedMedicalRecordIds
+            )
         }
     }
     
-    private func updateOrderedItems(newImages: [UIImage], newFiles: [URL]) {
+    private func updateOrderedItems(newImages: [UIImage], newFiles: [URL], newMedicalRecordIds: [String]) {
         orderedItems.removeAll { item in
             switch item {
-            case .image(let img, _): return !newImages.contains(img)
-            case .file(let url): return !newFiles.contains(url)
+            case .image(let img, _):
+                return !newImages.contains(img)
+            case .file(let url):
+                return !newFiles.contains(url)
+            case .medicalRecord(let record):
+                return !newMedicalRecordIds.contains(record.id)
             }
         }
         
@@ -140,6 +152,13 @@ struct CustomTextField: View {
         let existingFiles = orderedItems.compactMap { if case .file(let url) = $0 { return url } else { return nil } }
         let newFilesToAdd = newFiles.filter { !existingFiles.contains($0) }
         orderedItems.append(contentsOf: newFilesToAdd.map { .file($0) })
+        
+        let existingRecordIds = orderedItems.compactMap { if case .medicalRecord(let record) = $0 { return record.id } else { return nil } }
+        let newRecordIdsToAdd = newMedicalRecordIds.filter { !existingRecordIds.contains($0) }
+        let newRecordsToAdd = newRecordIdsToAdd.compactMap { id in
+            medicalRecordsViewModel.allRecords.first(where: { $0.id == id })
+        }
+        orderedItems.append(contentsOf: newRecordsToAdd.map { .medicalRecord($0) })
     }
     
     private func persistSelection() {
@@ -148,5 +167,35 @@ struct CustomTextField: View {
             imageTempURLs: imageTempFileURLs,
             messageText: messageText
         )
+    }
+}
+
+enum MediaItem: Hashable {
+    case image(UIImage, URL)
+    case file(URL)
+    case medicalRecord(MedicalRecord)
+    
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case .image(_, let url):
+            hasher.combine(url)
+        case .file(let url):
+            hasher.combine(url)
+        case .medicalRecord(let record):
+            hasher.combine(record.id)
+        }
+    }
+    
+    static func ==(lhs: MediaItem, rhs: MediaItem) -> Bool {
+        switch (lhs, rhs) {
+        case (.image(_, let lhsURL), .image(_, let rhsURL)):
+            return lhsURL == rhsURL
+        case (.file(let lhsURL), .file(let rhsURL)):
+            return lhsURL == rhsURL
+        case (.medicalRecord(let lhsRecord), .medicalRecord(let rhsRecord)):
+            return lhsRecord.id == rhsRecord.id
+        default:
+            return false
+        }
     }
 }

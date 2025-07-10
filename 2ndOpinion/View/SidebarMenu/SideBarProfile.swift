@@ -11,51 +11,111 @@ import SwiftUI
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     var user: UserDataModel
     var closeMenu: (NavigationTo) -> Void
+    @Binding var selectedItem: NavigationTo
+    @Binding var openUserProfile: Bool
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
     @State private var showChildProfile = false
     @State private var showChatScreen = false
+    @State private var showSubscriptionSheet = false
     @State private var accountCount: Int = 0
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
+            SecondOpinionLogoView()
+            SideBarMenuItemView(
+                icon: .sideBarChat,
+                title: "Chat 2ND Opinion",
+                navigationTarget: .chat,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .chat
+            )
+            .padding(.top, 8)
+
+            SideBarMenuItemView(
+                icon: .sideBarNote,
+                title: "Notes",
+                navigationTarget: .savedMessages,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .savedMessages
+            )
+
+            SideBarMenuItemView(
+                icon: .sideBarMr,
+                title: "Medical Records",
+                navigationTarget: .medicalRecords,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .medicalRecords
+            )
+            Spacer()
+            
+            if !subscriptionViewModel.isPremiumUser {
+                SubscriptionPromoBannerView(showSubscriptionSheet: $showSubscriptionSheet)
+            }
+            
             UserProfileMenuItemView(
                 user: user,
                 userViewModel: userViewModel,
                 closeMenu: closeMenu,
-                showUserSelector: $showUserSelector
+                showUserSelector: $showUserSelector,
+                showUserProfileSheet: $openUserProfile
             )
-            SavedMessagesMenuItemView(closeMenu: closeMenu)
-            //TODO: temporary hide Medical Records to deploy it to AppStore
-            MedicalRecordsItemView(closeMenu: closeMenu)
-            Spacer()
-            SourcesSideBarView(closeMenu: closeMenu)
+            .padding(.bottom, 50)
+            .padding(.top)
         }
-        .padding(.top, 48)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 8)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
 }
 
 #Preview {
+    @Previewable @State var openUserProfile: Bool = false
+    @Previewable @State var selectedItem: NavigationTo = .chat
+    @Previewable @State var showMenu: Bool = true
+
     @MainActor
     func makePreview() -> some View {
         let mockRepository = MockUserRepository()
         let userViewModel = UserViewModel(userRepository: mockRepository)
         let chatViewModel = ChatViewModel()
+        let subscriptionViewModel = SubscriptionViewModel()
 
-        let mockUser = UserDataModel(id: "123", displayName: "Test User", gender: "Female", birthday: "1990-01-01")
+        let mockUser = UserDataModel(
+            id: "123",
+            displayName: "Test User",
+            gender: "Female",
+            birthday: "1990-01-01"
+        )
 
         let closeMenuStub: (NavigationTo) -> Void = { _ in }
 
-        return SideBarProfile(
-            user: mockUser,
-            closeMenu: closeMenuStub
-        )
+        return AnimatedSideBar(
+            rotatesWhenExpands: false,
+            disableInteraction: false,
+            sideMenuWidth: 320,
+            cornerRadius: 0,
+            onSwipeLeft: {
+                showMenu = false
+            },
+            showMenu: $showMenu
+        ) {_ in
+            Color.white.opacity(0.1)
+        } menuView: {_ in 
+            SideBarProfile(
+                user: mockUser,
+                closeMenu: closeMenuStub,
+                selectedItem: $selectedItem,
+                openUserProfile: $openUserProfile
+            )
+        } background: {
+            Color.gray.opacity(0.3)
+        }
         .environmentObject(userViewModel)
         .environmentObject(chatViewModel)
+        .environmentObject(subscriptionViewModel)
     }
 
     return makePreview()

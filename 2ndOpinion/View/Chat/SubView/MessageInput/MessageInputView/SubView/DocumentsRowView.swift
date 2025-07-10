@@ -76,13 +76,13 @@ struct DocumentsRowView: View {
             HStack {
                 if let file = file, let avatarURL = file.avatar {
                     S3ImageView(fileUrl: avatarURL, isFullScreen: true)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 36, height: 36)
                         .padding(.leading, 8)
                 } else {
                     Image(.icPdf)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: isLocal  == false ? 40 : 30, height: isLocal  == false ? 40 : 30)
+                        .frame(width: 48, height: 48)
                         .padding(.leading, 8)
                 }
 
@@ -113,23 +113,30 @@ struct DocumentsRowView: View {
                 Spacer()
 
                 if showButton {
-                    Button {
-                        withAnimation {
-                            if let file = file, let fileLink = file.link, let url = URL(string: fileLink) {
-                                selectedFiles.removeAll { $0 == url }
-                            } else if let fileURL = fileURL {
-                                selectedFiles.removeAll { $0 == fileURL }
-                                attachmentViewModel.remove(.document(fileURL))
+                    VStack {
+                        Button {
+                            withAnimation {
+                                if let file = file, let fileLink = file.link, let url = URL(string: fileLink) {
+                                    selectedFiles.removeAll { $0 == url }
+                                } else if let fileURL = fileURL {
+                                    selectedFiles.removeAll { $0 == fileURL }
+                                    attachmentViewModel.remove(.document(fileURL))
+                                }
                             }
+                        } label: {
+                            Image(.deleteFiles)
+                                .resizable()
+                                .frame(width: 24, height: 24)
                         }
-                    } label: {
-                        Image(.deleteFiles)
-                            .frame(width: 24, height: 24)
-                            .padding(.trailing, 8)
+                        Spacer()
                     }
+                    .padding(.top, 3)
+                    .frame(height: 60) 
+                    .padding(.trailing, 8)
+              
                 }
             }
-            .frame(height: isLocal == false ? 60 : 40)
+            .frame(height: 60)
             .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
             .cornerRadius(12)
             .onTapGesture {
@@ -163,9 +170,9 @@ struct DocumentsRowView: View {
         }
         .background {
             if colorBackground {
-                Color.grey224
-                    .cornerRadius(12)
-                    .padding(-1)
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(  Color.grey224, lineWidth: 1)
+ 
             }
         }
         .sheet(item: $activeSheet) { _ in

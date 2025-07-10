@@ -9,15 +9,22 @@ import SwiftUI
 
 struct SpecialtySelectionView: View {
     @Environment(\.presentationMode) var presentationMode
+
     var initialSpecialty: String
     var onSave: (String) -> Void
     var showSearch: Bool = true
     var showApplyButton: Bool = false
+    var shouldShowUnsavedChangesAlert: Bool = true
 
     @State private var selected: String = ""
     @State private var searchText: String = ""
     @State private var isSearching: Bool = false
     @State private var isSearchActive: Bool = false
+    @State private var showUnsavedChangesAlert = false
+
+    private var hasChanges: Bool {
+        selected != initialSpecialty
+    }
 
     private var filteredSpecialties: [String] {
         if searchText.isEmpty {
@@ -30,68 +37,81 @@ struct SpecialtySelectionView: View {
     }
 
     var body: some View {
-        NavigationView {
-            VStack {
-                MedicalRecordsHeaderView(
-                    openMedecalRecordsView: .constant(false),
-                    dismissAction: {
-                        presentationMode.wrappedValue.dismiss()
-                    },
-                    saveAction: {
-                        onSave(selected)
-                        presentationMode.wrappedValue.dismiss()
-                    },
-                    showSaveButton: !showApplyButton,
-                    isSaveDisabled: selected.isEmpty,
-                    title: "Specialty",
-                    showActions: !showApplyButton
-                )
-                
-                if showSearch {
-                    SearchBarView(
-                        searchText: $searchText,
-                        isSearching: $isSearching,
-                        isSearchActive: $isSearchActive,
-                        showCancelButton: false,
-                        backgroundColor: Color.grey,
-                        placeholderText: "Search",
-                        cornerRadius: 16
+        ZStack {
+            NavigationView {
+                VStack {
+                    MedicalRecordsHeaderView(
+                        openMedecalRecordsView: .constant(false),
+                        dismissAction: {
+                            if hasChanges && shouldShowUnsavedChangesAlert {
+                                showUnsavedChangesAlert = true
+                            } else {
+                                presentationMode.wrappedValue.dismiss()
+                            }
+                        },
+                        saveAction: {
+                            onSave(selected)
+                            presentationMode.wrappedValue.dismiss()
+                        },
+                        showSaveButton: !showApplyButton,
+                        isSaveDisabled: selected.isEmpty,
+                        title: "Specialty",
+                        showActions: !showApplyButton
                     )
-                    .padding(.top, 8)
-                }
 
-                List(filteredSpecialties, id: \.self) { specialty in
-                    HStack {
-                        Text(specialty)
-                        Spacer()
-                        if specialty == selected {
-                            Image(systemName: "checkmark")
-                                .foregroundColor(Color.blue)
+                    if showSearch {
+                        SearchBarView(
+                            searchText: $searchText,
+                            isSearching: $isSearching,
+                            isSearchActive: $isSearchActive,
+                            showCancelButton: false,
+                            backgroundColor: Color.grey,
+                            placeholderText: "Search",
+                            cornerRadius: 16
+                        )
+                        .padding(.top, 8)
+                    }
+
+                    List(filteredSpecialties, id: \.self) { specialty in
+                        HStack {
+                            Text(specialty)
+                            Spacer()
+                            if specialty == selected {
+                                Image(systemName: "checkmark")
+                                    .foregroundColor(Color.blue)
+                            }
                         }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if selected == specialty {
-                            selected = "" 
-                        } else {
-                            selected = specialty
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            selected = (selected == specialty) ? "" : specialty
                         }
+                        .listRowSeparator(showSearch ? .visible : .hidden)
                     }
-                    .listRowSeparator(showSearch ? .visible : .hidden)
-                }
-                .listStyle(.plain)
-                .padding(.top, showSearch ? 8 : 8)
-                
-                if showApplyButton {
-                    ApplyButton(isEnabled: !selected.isEmpty) {
-                        onSave(selected)
-                        presentationMode.wrappedValue.dismiss()
+                    .listStyle(.plain)
+                    .padding(.top, showSearch ? 8 : 8)
+
+                    if showApplyButton {
+                        ApplyButton(isEnabled: !selected.isEmpty) {
+                            onSave(selected)
+                            presentationMode.wrappedValue.dismiss()
+                        }
+                        .padding(.horizontal)
                     }
-                    .padding(.horizontal)
                 }
             }
+            .navigationBarHidden(true)
+
+            if showUnsavedChangesAlert {
+                UnsavedChangesModalView(
+                    onLeave: {
+                        presentationMode.wrappedValue.dismiss()
+                    },
+                    onStay: {
+                        showUnsavedChangesAlert = false
+                    }
+                )
+            }
         }
-        .navigationBarHidden(true)
         .onAppear {
             selected = initialSpecialty
         }

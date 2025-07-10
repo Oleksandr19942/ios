@@ -13,6 +13,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
@@ -31,8 +32,8 @@ struct MedicalRecordsView: View {
     @State private var isEditingRecord = false
     @State private var showToast = false
     @State private var selectedFile: String?
-    @State private var selectedMedicalRecordId: String?
-    @State private var selectedMedicalRecordIds: [String] = []
+    @State private var addedRecordsCount = 0
+    @State private var showSubscriptionSheet = false
     
     init(
         openMedecalRecordsView: Binding<Bool>,
@@ -55,15 +56,10 @@ struct MedicalRecordsView: View {
                             openMedecalRecordsView: $openMedecalRecordsView,
                             dismissAction: {
                                 openMedecalRecordsView = false
+                                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                             },
                             saveAction: {
-                                let selectedRecords = medicalRecordsViewModel.allRecords.filter {
-                                    selectedMedicalRecordIds.contains($0.id)
-                                }
-//                                print("✅ Обрані записи:", selectedRecords.map { $0.title ?? "" })
-                                Task {
-                                    await handleExploreAI(fileIds: selectedMedicalRecordIds)
-                                }
+                                openMedecalRecordsView = false
                             },
                             showSaveButton: true,
                             isSaveDisabled: false,
@@ -76,12 +72,23 @@ struct MedicalRecordsView: View {
                     } else {
                         MedicalRecordsHeaderView(
                             openMedecalRecordsView: $openMedecalRecordsView,
-                            actionAddNewRecords: { isShowingNewRecordView = true },
+                            actionAddNewRecords: {
+                                let createdRecordsCount = medicalRecordsViewModel.allRecords.count
+                                if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
+                                    isShowingNewRecordView = true
+                                } else {
+                                    showSubscriptionSheet = true
+                                }
+                            },
                             actionFilteRecords: { showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count
                         )
+                        .sheet(isPresented: $showSubscriptionSheet) {
+                            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                                .environmentObject(subscriptionViewModel)
+                        }
                     }
                     
                     if showSearchBar || isSearchActive {
@@ -130,15 +137,16 @@ struct MedicalRecordsView: View {
                                             HStack {
                                                 if isSelectionMode {
                                                     Button(action: {
-                                                        toggleSelection(for: file.id)
+                                                        medicalRecordsViewModel.toggleSelection(for: file.id)
                                                     }) {
-                                                        Image(systemName: selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
+                                                        Image(systemName: medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
                                                             .resizable()
                                                             .frame(width: 20, height: 20)
-                                                            .foregroundColor(selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
+                                                            .foregroundColor(medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
                                                     }
                                                     .padding(.leading)
                                                 }
+
                                                 
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
@@ -190,7 +198,7 @@ struct MedicalRecordsView: View {
                     .hidden()
                     
                     NavigationLink(
-                        destination: NewMedicalRecordView(),
+                        destination: NewMedicalRecordView(isEditMode: true),
                         isActive: $isEditingRecord,
                         label: { EmptyView() }
                     )
@@ -243,14 +251,6 @@ struct MedicalRecordsView: View {
         }
     }
     
-    private func toggleSelection(for id: String) {
-        if let index = selectedMedicalRecordIds.firstIndex(of: id) {
-            selectedMedicalRecordIds.remove(at: index)
-        } else {
-            selectedMedicalRecordIds.append(id)
-        }
-    }
-    
     var filesByYear: [(year: Int, files: [MedicalRecord])] {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: medicalRecordsViewModel.allRecords) { record -> Int in
@@ -279,8 +279,7 @@ struct MedicalRecordsView: View {
 
         chatViewModel.messages.append(newMessage)
         openMedecalRecordsView = false
-        selectedMedicalRecordId = nil
-        selectedMedicalRecordIds.removeAll()
+        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
 
         await chatViewModel.sendMessage(
             chatId: chatId,

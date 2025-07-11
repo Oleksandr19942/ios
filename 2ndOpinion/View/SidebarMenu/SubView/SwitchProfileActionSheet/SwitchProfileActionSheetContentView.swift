@@ -22,6 +22,10 @@ struct SwitchProfileActionSheetContentView: View {
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
     
+    private var canAddMoreChildren: Bool {
+        userViewModel.associatedAccounts.count < 6
+    }
+    
     var body: some View {
         VStack {
             Text("Accounts Center")
@@ -68,15 +72,17 @@ struct SwitchProfileActionSheetContentView: View {
                                 Image(.addChild)
                                     .resizable()
                                     .frame(width: 36, height: 36)
+                                    .opacity(canAddMoreChildren ? 1 : 0.3)
 
-                                Text("Add Child Account")
-                                    .foregroundColor(Color.black)
+                                Text(canAddMoreChildren ? "Add Child Account" : "You can add up to 5 child")
+                                    .foregroundColor(canAddMoreChildren ? .black : .gray)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                 Spacer()
                             }
                         }
                         .frame(height: 40)
                         .padding(.horizontal)
+                        .disabled(!canAddMoreChildren)
                     }
                 }
             }

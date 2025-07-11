@@ -116,7 +116,8 @@ struct ChildProfile: View {
                         firstName: firstName,
                         lastName: lastName,
                         gender: gender,
-                        birthday: birthday
+                        birthday: birthday,
+                        accountType: .child
                     )
                     let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
                     if isSuccess, let createdUserID = userViewModel.activeAccount?.id {

@@ -38,9 +38,16 @@ struct UserProfileMenuItemView: View {
                         }
                     }
 
-                    Text("Main account")
-                        .customFont(style: TypographyStyle.bodyMRegular)
-                        .foregroundColor(.gray)
+                    Text({
+                        switch user.accountType {
+                        case .child:
+                            return "Child account"
+                        case .main, .none:
+                            return "Main account"
+                        }
+                    }())
+                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .foregroundColor(.gray)
                 }
 
                 Spacer()

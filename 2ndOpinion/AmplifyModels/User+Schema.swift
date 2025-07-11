@@ -21,6 +21,7 @@ extension User {
     case birthday
     case height
     case weight
+    case accountType
     case medicalConditions
     case medications
     case allergies
@@ -68,6 +69,7 @@ extension User {
       .field(user.birthday, is: .optional, ofType: .string),
       .field(user.height, is: .optional, ofType: .string),
       .field(user.weight, is: .optional, ofType: .string),
+      .field(user.accountType, is: .optional, ofType: .enum(type: UserAccountType.self)),
       .field(user.medicalConditions, is: .optional, ofType: .string),
       .field(user.medications, is: .optional, ofType: .embeddedCollection(of: MedicationInfoType.self)),
       .field(user.allergies, is: .optional, ofType: .string),

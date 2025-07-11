@@ -238,27 +238,27 @@ struct UserProfile: View {
                         }
                     )
                     
-//                    UserDetailRowView(
-//                        label: "Medications",
-//                        value: userViewModel.user?.medications ?? "",
-//                        isNavigatable: true,
-//                        onRowTap: {
-//                            typeToEdit = .medications
-//                            navigateToAppleHealthTypePage = true
-//                        }
-//                    )
-                    
                     UserDetailRowView(
                         label: "Medications",
                         value: userViewModel.user?.medications ?? "",
                         isNavigatable: true,
                         onRowTap: {
-                            navigateToMedications = true
+                            typeToEdit = .medications
+                            navigateToAppleHealthTypePage = true
                         }
                     )
-                    .navigationDestination(isPresented: $navigateToMedications) {
-                        MedicationsView()
-                    }
+                    
+//                    UserDetailRowView(
+//                        label: "Medications",
+//                        value: userViewModel.user?.medications ?? "",
+//                        isNavigatable: true,
+//                        onRowTap: {
+//                            navigateToMedications = true
+//                        }
+//                    )
+//                    .navigationDestination(isPresented: $navigateToMedications) {
+//                        MedicationsView()
+//                    }
                     
                     UserDetailRowView(
                         label: "Allergies",

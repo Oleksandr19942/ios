@@ -69,7 +69,7 @@ extension User {
       .field(user.height, is: .optional, ofType: .string),
       .field(user.weight, is: .optional, ofType: .string),
       .field(user.medicalConditions, is: .optional, ofType: .string),
-      .field(user.medications, is: .optional, ofType: .string),
+      .field(user.medications, is: .optional, ofType: .embeddedCollection(of: MedicationInfoType.self)),
       .field(user.allergies, is: .optional, ofType: .string),
       .field(user.subscriptionType, is: .optional, ofType: .string),
       .field(user.isSubscribed, is: .optional, ofType: .bool),
@@ -140,9 +140,6 @@ extension ModelPath where ModelType == User {
     }
   public var medicalConditions: FieldPath<String>   {
       string("medicalConditions") 
-    }
-  public var medications: FieldPath<String>   {
-      string("medications") 
     }
   public var allergies: FieldPath<String>   {
       string("allergies") 

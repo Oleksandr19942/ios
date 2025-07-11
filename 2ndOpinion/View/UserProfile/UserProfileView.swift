@@ -37,6 +37,7 @@ struct UserProfile: View {
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
     @State private var showSubscriptionSheet = false
+    @State private var navigateToMedications = false
     
     //Hardcoded value as for now to extend it in future
     private let isPremiumUser: Bool = false
@@ -237,15 +238,27 @@ struct UserProfile: View {
                         }
                     )
                     
+//                    UserDetailRowView(
+//                        label: "Medications",
+//                        value: userViewModel.user?.medications ?? "",
+//                        isNavigatable: true,
+//                        onRowTap: {
+//                            typeToEdit = .medications
+//                            navigateToAppleHealthTypePage = true
+//                        }
+//                    )
+                    
                     UserDetailRowView(
                         label: "Medications",
                         value: userViewModel.user?.medications ?? "",
                         isNavigatable: true,
                         onRowTap: {
-                            typeToEdit = .medications
-                            navigateToAppleHealthTypePage = true
+                            navigateToMedications = true
                         }
                     )
+                    .navigationDestination(isPresented: $navigateToMedications) {
+                        MedicationsView()
+                    }
                     
                     UserDetailRowView(
                         label: "Allergies",

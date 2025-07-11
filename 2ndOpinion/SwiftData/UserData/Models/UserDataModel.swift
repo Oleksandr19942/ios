@@ -103,7 +103,7 @@ final class UserDataModel: Identifiable {
             height: user.height,
             weight: user.weight,
             medicalConditions: user.medicalConditions,
-            medications: user.medications,
+//            medications: user.medications,
             allergies: user.allergies,
 //            createdAt: user.createdAt,
             additionalInfo: user.additionalInfo,
@@ -129,7 +129,7 @@ final class UserDataModel: Identifiable {
         self.height = user.height
         self.weight = user.weight
         self.medicalConditions = user.medicalConditions
-        self.medications = user.medications
+//        self.medications = user.medications
         self.allergies = user.allergies
 //        self.createdAt = user.createdAt
         self.additionalInfo = user.additionalInfo
@@ -164,7 +164,7 @@ extension UserDataModel {
             height: self.height,
             weight: self.weight,
             medicalConditions: self.medicalConditions,
-            medications: self.medications,
+//            medications: self.medications,
             allergies: self.allergies,
 //            createdAt: self.createdAt,
             additionalInfo: self.additionalInfo,

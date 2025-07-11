@@ -20,7 +20,7 @@ public struct User: Model {
   public var height: String?
   public var weight: String?
   public var medicalConditions: String?
-  public var medications: String?
+  public var medications: [MedicationInfoType?]?
   public var allergies: String?
   public var subscriptionType: String?
   public var isSubscribed: Bool?
@@ -47,7 +47,7 @@ public struct User: Model {
       height: String? = nil,
       weight: String? = nil,
       medicalConditions: String? = nil,
-      medications: String? = nil,
+      medications: [MedicationInfoType?]? = nil,
       allergies: String? = nil,
       subscriptionType: String? = nil,
       isSubscribed: Bool? = nil,
@@ -99,7 +99,7 @@ public struct User: Model {
       height: String? = nil,
       weight: String? = nil,
       medicalConditions: String? = nil,
-      medications: String? = nil,
+      medications: [MedicationInfoType?]? = nil,
       allergies: String? = nil,
       subscriptionType: String? = nil,
       isSubscribed: Bool? = nil,

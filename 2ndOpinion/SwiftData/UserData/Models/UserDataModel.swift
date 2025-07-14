@@ -14,7 +14,7 @@ enum UserAccountTypeData: String, Codable, CaseIterable {
 }
 
 @Model
-final class UserDataModel: Identifiable {
+final class UserDataModel: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String
     var displayName: String?
     var firstName: String?

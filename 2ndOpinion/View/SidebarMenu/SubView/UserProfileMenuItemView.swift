@@ -84,6 +84,7 @@ struct UserProfileMenuItemView: View {
             }
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                    .presentationDragIndicator(.visible)
             }
         }
         .frame(height: 112)

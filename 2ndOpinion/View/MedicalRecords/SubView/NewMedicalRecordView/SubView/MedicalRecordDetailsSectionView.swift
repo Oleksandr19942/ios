@@ -9,7 +9,6 @@ import SwiftUI
 
 struct MedicalRecordDetailsSectionView: View {
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
-
     @Binding var showDatePicker: Bool
     @FocusState.Binding var isFocused: Bool
     @Binding var showOptions: Bool

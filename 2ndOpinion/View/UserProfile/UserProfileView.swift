@@ -78,6 +78,7 @@ struct UserProfile: View {
                 )
                 .sheet(isPresented: $showSubscriptionSheet) {
                     SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .presentationDragIndicator(.visible)
                         .environmentObject(subscriptionViewModel)
                 }
                 
@@ -243,22 +244,12 @@ struct UserProfile: View {
                         value: userViewModel.user?.medications ?? "",
                         isNavigatable: true,
                         onRowTap: {
-                            typeToEdit = .medications
-                            navigateToAppleHealthTypePage = true
+                            navigateToMedications = true
                         }
                     )
-                    
-//                    UserDetailRowView(
-//                        label: "Medications",
-//                        value: userViewModel.user?.medications ?? "",
-//                        isNavigatable: true,
-//                        onRowTap: {
-//                            navigateToMedications = true
-//                        }
-//                    )
-//                    .navigationDestination(isPresented: $navigateToMedications) {
-//                        MedicationsView()
-//                    }
+                    .navigationDestination(isPresented: $navigateToMedications) {
+                        MedicationsView()
+                    }
                     
                     UserDetailRowView(
                         label: "Allergies",

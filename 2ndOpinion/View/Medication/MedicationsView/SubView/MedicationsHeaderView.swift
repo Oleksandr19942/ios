@@ -1,0 +1,62 @@
+//
+//  MedicationsHeaderView.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 12.07.2025.
+//
+
+import SwiftUI
+
+struct MedicationsHeaderView: View {
+    let title: String
+    let showDone: Bool
+    let onBack: () -> Void
+    var onDone: (() -> Void)? = nil
+    var onAdd: (() -> Void)? = nil
+    var isFormValid: Bool = false
+    
+    var body: some View {
+        VStack {
+            RoundedRectangle(cornerRadius: 3)
+                .fill(Color.grey224)
+                .frame(width: 40, height: 5)
+                .padding(.top, 8)
+            HStack {
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left")
+                        .foregroundColor(.blue43)
+                }
+                
+                Spacer()
+                
+                if let onAdd = onAdd {
+                    Button(action: onAdd) {
+                        Image(.addMedicalRecordBlue)
+                            .foregroundColor(.blue43)
+                    }
+                }
+                
+                if showDone, let onDone = onDone {
+                    Button(action: onDone) {
+                        Text("Done")
+                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .foregroundColor(isFormValid ? .blue43 : .gray)
+                    }
+                    .disabled(!isFormValid)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.top)
+            .overlay(
+                Text(title)
+                    .customFont(style: TypographyStyle.buttonL)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top)
+            )
+        }
+    }
+}
+
+#Preview {
+    MedicationsHeaderView(title: "TEST", showDone: false, onBack: {}, onDone: {}, onAdd: {})
+}

@@ -87,6 +87,7 @@ struct MedicalRecordsView: View {
                         )
                         .sheet(isPresented: $showSubscriptionSheet) {
                             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                                .presentationDragIndicator(.visible)
                                 .environmentObject(subscriptionViewModel)
                         }
                     }

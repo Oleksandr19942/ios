@@ -5,6 +5,7 @@ import Foundation
 extension MedicationInfoType {
   // MARK: - CodingKeys 
    public enum CodingKeys: String, ModelKey {
+    case url
     case name
     case strength
     case unit
@@ -22,6 +23,7 @@ extension MedicationInfoType {
     model.syncPluralName = "MedicationInfoTypes"
     
     model.fields(
+      .field(medicationInfoType.url, is: .optional, ofType: .string),
       .field(medicationInfoType.name, is: .optional, ofType: .string),
       .field(medicationInfoType.strength, is: .optional, ofType: .string),
       .field(medicationInfoType.unit, is: .optional, ofType: .string),

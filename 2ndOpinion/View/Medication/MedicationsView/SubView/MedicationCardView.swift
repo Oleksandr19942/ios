@@ -15,17 +15,17 @@ struct MedicationCardView: View {
 
     var body: some View {
         HStack(spacing: 6) {
-//            if let imageUrl = med.imageUrl {
-//                S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-//                    .frame(width: 48, height: 48)
-//                    .clipShape(RoundedRectangle(cornerRadius: 8))
-//            } else {
-            Image("medicalImage")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-//        }
+            if let imageUrl = medication.url {
+                S3ImageView(fileUrl: imageUrl, isFullScreen: false)
+                    .frame(width: 48, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else {
+                Image("medicalImage")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(medication.name ?? "-")

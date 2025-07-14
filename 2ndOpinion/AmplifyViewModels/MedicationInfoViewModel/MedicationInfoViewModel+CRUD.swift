@@ -12,6 +12,7 @@ extension MedicationInfoViewModel {
     @MainActor
     func saveMedication(for userID: String, editingIndex: Int?) async {
         let newMed = MedicationInfoType(
+            url: self.imageURL,
             name: self.name,
             strength: self.strength,
             unit: self.unit,

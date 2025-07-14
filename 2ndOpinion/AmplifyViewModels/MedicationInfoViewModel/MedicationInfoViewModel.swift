@@ -12,6 +12,7 @@ import Amplify
 class MedicationInfoViewModel: ObservableObject {
     @Published var medicationInfo: MedicationInfoType?
     @Published var medicationInfoList: [MedicationInfoType] = []
+    @Published var imageURL: String?
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var nextToken: String? = nil
@@ -32,6 +33,7 @@ class MedicationInfoViewModel: ObservableObject {
     }
     
     func updateFields(from info: MedicationInfoType) {
+        self.imageURL = info.url ?? ""
         self.name = info.name ?? ""
         self.strength = info.strength ?? ""
         self.unit = info.unit ?? ""
@@ -41,6 +43,7 @@ class MedicationInfoViewModel: ObservableObject {
     
     func resetFields() {
         medicationInfo = nil
+        imageURL = nil
         name = ""
         strength = ""
         unit = ""

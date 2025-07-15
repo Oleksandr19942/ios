@@ -30,46 +30,139 @@ struct NewMedicationView: View {
                     }
                 },isFormValid: medicationInfoViewModel.isFormValid)
                 
-                ZStack() {
-                    if let url = medicationInfoViewModel.imageURL {
-                        S3ImageView(fileUrl: url, isFullScreen: false)
-                            .frame(width: 96, height: 96)
-                            .clipShape(RoundedRectangle(cornerRadius: 24))
-                    } else {
-                        ImageTextButtonRow(text: "Scan packaging", imageName: "scan") {
-                            withAnimation {
-                                showUploadMenu.toggle()
+                ScrollView(showsIndicators: false) {
+                    ZStack() {
+                        if let url = medicationInfoViewModel.imageURL {
+                            S3ImageView(fileUrl: url, isFullScreen: false)
+                                .frame(width: 96, height: 96)
+                                .clipShape(RoundedRectangle(cornerRadius: 24))
+                        } else {
+                            ImageTextButtonRow(text: "Scan packaging", imageName: "scan") {
+                                withAnimation {
+                                    showUploadMenu.toggle()
+                                }
                             }
                         }
                     }
-                }
-                .padding(.top)
-                
-                VStack(spacing: 0) {
-                    textFieldRow(title: "Name", text: $medicationInfoViewModel.name)
-                    divider
+                    .padding(.top)
                     
-                    textFieldRow(title: "Strength", text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
-                    divider
-                }
-                .cornerRadius(12)
-                .padding(.horizontal)
-                .padding(.top, 16)
-                
-                VStack(spacing: 0) {
-                    navigationLinkRow(title: "Medication unit", selection: $medicationInfoViewModel.unit, options: ["mg", "g", "mcg (µg)", "ng", "kg", "mL", "L", "drop (gtt)", "IU (International Unit)", "%"])
-                    divider
+                    VStack(spacing: 0) {
+                        textFieldRow(title: "Name", text: $medicationInfoViewModel.name)
+                        Divider()
+                        
+                        textFieldRow(title: "Strength", text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
+                        Divider()
+                    }
+                    .cornerRadius(12)
+                    .padding(.horizontal)
+                    .padding(.top, 16)
                     
-                    navigationLinkRow(title: "Form", selection: $medicationInfoViewModel.form, options: ["Capsule", "Tablet", "Liquid", "Spray", "Drops", "Injection"])
-                    divider
+                    VStack(spacing: 0) {
+                        navigationLinkRow(
+                            title: "Medication unit",
+                            labelText: medicationInfoViewModel.unit
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.unit,
+                                title: "Medication unit",
+                                options: ["mg", "g", "mcg (µg)", "ng", "kg", "mL", "L", "drop (gtt)", "IU (International Unit)", "%"], subtitle: nil
+                            )
+                        }
+                        Divider()
+                        
+                        navigationLinkRow(
+                            title: "Route of administration",
+                            labelText: medicationInfoViewModel.form
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.form,
+                                title: "Route of administration",
+                                options: ["Capsule", "Tablet", "Liquid", "Spray", "Drops", "Injection"],
+                                subtitle: [
+                                    "Capsule": "Solid form, swallowed whole.",
+                                    "Tablet": "May be chewed or swallowed.",
+                                    "Liquid": "Drunk orally or administered via spoon.",
+                                    "Spray": "Applied to the nose or throat.",
+                                    "Drops": "Used for eyes, ears, or nose.",
+                                    "Injection": "Administered with a needle into vein/muscle."
+                                ]
+                            )
+                        }
+                        Divider()
+                        navigationLinkRow(
+                            title: "Frequency of use",
+                            labelText: medicationInfoViewModel.frequency
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.frequency,
+                                title: "Frequency of use",
+                                options: ["Not set", "Occasionally", "Once a day", "Twice a day", "Weekly", "Monthly"],
+                                subtitle: [
+                                    "Not set": "No specific frequency defined.",
+                                    "Occasionally": "Used from time to time, not on a schedule.",
+                                    "Once a day": "Taken once every day.",
+                                    "Twice a day": "Taken two times a day, usually morning and evening.",
+                                    "Weekly": "Taken once a week.",
+                                    "Monthly": "Taken once a month."
+                                ]
+                            )
+                        }
+                        
+                        Divider()
+                        
+                        formRow {
+                            HStack {
+                                Text("Start Date")
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    Text(DateFormatterHelper.formattedDateMedium(medicationInfoViewModel.startDate))
+                                        .foregroundColor(.gray)
+                                        .customFont(style: TypographyStyle.bodyLRegular)
+                                }
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            withAnimation {
+                                medicationInfoViewModel.showDatePicker.toggle()
+                            }
+                        }
+                        
+                        
+                        if medicationInfoViewModel.showDatePicker {
+                            DatePicker(
+                                "",
+                                selection: $medicationInfoViewModel.startDate,
+                                displayedComponents: .date
+                            )
+                            .datePickerStyle(.graphical)
+                            .tint(.blue43)
+                            .labelsHidden()
+                            .padding(.horizontal)
+                            .background(Color.white)
+                        }
+                        
+                        Divider()
+                        
+                        navigationLinkRow(
+                            title: "Duration",
+                            labelText: medicationInfoViewModel.duration
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.duration,
+                                title: "Duration",
+                                options: ["1 day", "3 days", "5 days", "7 days", "10 days", "14 days (2 weeks)", "21 days (3 weeks)", "28 days (4 weeks)", "1 month", "3 months", "6 months", "12 months (1 year)", "As needed (PRN)", "Until finished", "Lifelong"], subtitle: nil
+                            )
+                        }
+                        
+                    }
+                    .cornerRadius(12)
+                    .padding(.horizontal)
+                    .padding(.top, 16)
                     
-                    navigationLinkRow(title: "Frequency of use", selection: $medicationInfoViewModel.frequency, options: ["Not set", "Occasionally", "Once a day", "Twice a day", "Weekly", "Monthly"])
+                    Spacer()
                 }
-                .cornerRadius(12)
-                .padding(.horizontal)
-                .padding(.top, 16)
-                
-                Spacer()
             }
             .background(Color(.systemGroupedBackground))
             .toolbar(.hidden, for: .navigationBar)
@@ -104,7 +197,7 @@ struct NewMedicationView: View {
                         showUploadMenu = false
                     }
                     
-                    Divider().frame(height: 1).background(Color.gray.opacity(0.3))
+                    Divider()
                     
                     MedicationMenuRowView(title: "Take photo", imageName: "ic_camera") {
                         medicationInfoViewModel.showCamera = true
@@ -145,16 +238,19 @@ struct NewMedicationView: View {
                 .keyboardType(keyboardType)
                 .multilineTextAlignment(.trailing)
         }
+        .onTapGesture {
+            medicationInfoViewModel.hideDatePicker()
+        }
     }
     
     @ViewBuilder
-    func navigationLinkRow(title: String, selection: Binding<String>, options: [String], placeholder: String? = nil) -> some View {
+    func navigationLinkRow<Destination: View>(
+        title: String,
+        labelText: String,
+        @ViewBuilder destination: () -> Destination
+    ) -> some View {
         NavigationLink {
-            SelectionListView(
-                selectedValue: selection,
-                title: title,
-                options: options
-            )
+            destination()
         } label: {
             formRow {
                 Text(title)
@@ -164,27 +260,23 @@ struct NewMedicationView: View {
                 Spacer()
                 
                 HStack(spacing: 4) {
-                    Text(selection.wrappedValue.isEmpty ? (placeholder ?? "Not set") : selection.wrappedValue)
+                    Text(labelText.isEmpty ? "Not set" : labelText)
                         .foregroundColor(.gray)
                         .customFont(style: TypographyStyle.bodyLRegular)
                     
-                    if selection.wrappedValue.isEmpty {
-                        Image(.arrowRightGray)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                    }
+                    Image(.arrowRightGray)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
                 }
             }
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded {
+            medicationInfoViewModel.hideDatePicker()
+        })
     }
     
-    private var divider: some View {
-        Divider()
-            .padding(.leading)
-    }
-
     // MARK: - Image Picker
     private func showCameraPicker() -> some View {
         ImagePicker(sourceType: .camera) { image in

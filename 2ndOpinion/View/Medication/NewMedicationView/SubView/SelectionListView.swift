@@ -10,41 +10,67 @@ import SwiftUI
 struct SelectionListView: View {
     @Binding var selectedValue: String
     @Environment(\.dismiss) var dismiss
-    
+
     let title: String
     let options: [String]
-    
+    let subtitle: [String: String]?
+
+    @State private var tempSelectedValue: String = ""
+
     var body: some View {
         VStack(spacing: 0) {
             MedicationsHeaderView(
                 title: title,
-                showDone: false,
-                onBack: { dismiss() }
+                showDone: true,
+                onBack: { dismiss() },
+                onDone: {
+                    selectedValue = tempSelectedValue
+                    dismiss()
+                },
+                isFormValid: tempSelectedValue != selectedValue
             )
-            
+
             List(options, id: \.self) { option in
-                HStack {
-                    Text(option)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(option)
+                            .customFont(style: TypographyStyle.bodyLRegular)
+
+                        if let subtitle = subtitle?[option] {
+                            Text(subtitle)
+                                .customFont(style: TypographyStyle.bodySRegular)
+                                .foregroundColor(.gray)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
                     Spacer()
-                    if option == selectedValue {
+
+                    if option == tempSelectedValue {
                         Image(systemName: "checkmark")
                             .foregroundColor(.blue)
+                            .frame(width: 24, height: 24)
                     }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    selectedValue = option
-                    dismiss()
+                    if tempSelectedValue == option {
+                        tempSelectedValue = ""
+                    } else {
+                        tempSelectedValue = option
+                    }
                 }
             }
+
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(Color(.systemGroupedBackground))
+        .onAppear {
+            tempSelectedValue = selectedValue
+        }
     }
 }
 
-
 #Preview {
-    SelectionListView(selectedValue: .constant(""), title: "Test", options: ["1", "2", "3"])
+    SelectionListView(selectedValue: .constant(""), title: "Test", options: ["1", "2", "3"], subtitle: nil)
 }

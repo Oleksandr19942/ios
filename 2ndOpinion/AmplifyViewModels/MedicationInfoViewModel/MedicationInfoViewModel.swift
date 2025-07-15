@@ -23,6 +23,9 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var unit: String = ""
     @Published var form: String = ""
     @Published var frequency: String = ""
+    @Published var duration: String = ""
+    @Published var startDate: Date = Date()
+    @Published var showDatePicker: Bool = false
 
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
@@ -49,5 +52,11 @@ class MedicationInfoViewModel: ObservableObject {
         unit = ""
         form = ""
         frequency = ""
+    }
+    
+    func hideDatePicker() {
+        if showDatePicker {
+            showDatePicker = false
+        }
     }
 }

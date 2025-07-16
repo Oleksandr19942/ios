@@ -8,10 +8,17 @@
 import Foundation
 import Amplify
 
+enum MedicationViewMode {
+    case create
+    case view
+    case edit
+}
+
 @MainActor
 class MedicationInfoViewModel: ObservableObject {
-    @Published var medicationInfo: MedicationInfoType?
-    @Published var medicationInfoList: [MedicationInfoType] = []
+    @Published var medicationInfo: Medication?
+    @Published var medicationInfoList: [Medication] = []
+    @Published var viewMode: MedicationViewMode = .create
     @Published var imageURL: String?
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -35,15 +42,21 @@ class MedicationInfoViewModel: ObservableObject {
         !frequency.isEmpty
     }
     
-    func updateFields(from info: MedicationInfoType) {
+    var isReadOnly: Bool {
+        viewMode == .view
+    }
+
+    func updateFields(from info: Medication) {
         self.imageURL = info.url ?? ""
         self.name = info.name ?? ""
         self.strength = info.strength ?? ""
         self.unit = info.unit ?? ""
         self.form = info.form ?? ""
         self.frequency = info.frequency ?? ""
+//        self.duration = info.duration ?? ""
+//        self.startDate = info.startDate ?? Date()
     }
-    
+
     func resetFields() {
         medicationInfo = nil
         imageURL = nil
@@ -52,6 +65,8 @@ class MedicationInfoViewModel: ObservableObject {
         unit = ""
         form = ""
         frequency = ""
+        duration = ""
+        startDate = Date()
     }
     
     func hideDatePicker() {

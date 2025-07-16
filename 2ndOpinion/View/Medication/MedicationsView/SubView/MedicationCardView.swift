@@ -8,10 +8,7 @@
 import SwiftUI
 
 struct MedicationCardView: View {
-    @EnvironmentObject var userViewModel: UserViewModel
-    @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
-    let medication: MedicationInfoType
-    let index: Int
+    let medication: Medication
 
     var body: some View {
         HStack(spacing: 6) {
@@ -39,10 +36,8 @@ struct MedicationCardView: View {
             Spacer()
 
             Button(action: {
-                Task {
-                    guard let userID = userViewModel.user?.id else { return }
-                    await medicationInfoViewModel.deleteMedicationInfo(userID: userID, at: index)
-                }
+
+                
             }) {
                 Image(systemName: "ellipsis")
                     .foregroundColor(.gray)

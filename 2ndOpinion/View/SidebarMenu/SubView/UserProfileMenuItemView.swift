@@ -62,11 +62,12 @@ struct UserProfileMenuItemView: View {
             }
 
             Button(action: {
-                if subscriptionViewModel.isPremiumUser {
-                    showUserSelector.toggle()
-                } else {
-                    showSubscriptionSheet.toggle()
-                }
+                showUserSelector.toggle()
+//                if subscriptionViewModel.isPremiumUser {
+//                    showUserSelector.toggle()
+//                } else {
+//                    showSubscriptionSheet.toggle()
+//                }
             }) {
                 Text("Switch account")
                     .customFont(style: TypographyStyle.buttonL)

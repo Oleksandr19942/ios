@@ -17,11 +17,14 @@ extension MedicationInfoViewModel {
         let document = """
            mutation GetMedicationInfo($url: String!) {
              getMedicationInfo(url: $url) {
-                name
-                strength
-                unit
-                form
-                frequency
+               id
+               userId
+               url
+               name
+               strength
+               unit
+               form
+               frequency
              }
            }
         """

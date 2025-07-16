@@ -13,44 +13,61 @@ struct NewMedicationView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
-    var onSave: (MedicationInfoType) -> Void
-    var editingIndex: Int? = nil
     @State private var showUploadMenu = false
+    
+    private var headerTitle: String {
+        switch medicationInfoViewModel.viewMode {
+        case .create:
+            return "New Medication"
+        case .edit:
+            return "Edit Medication"
+        case .view:
+            return "Medications"
+        }
+    }
+    
+    private var showDoneButton: Bool {
+        medicationInfoViewModel.viewMode != .view
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
             VStack {
-                MedicationsHeaderView(title: "New Medication", showDone: true, onBack: {
+                MedicationsHeaderView(title: headerTitle, showDone: showDoneButton, onBack: {
                     dismiss()
-                }, onDone: {
+                },onDone: {
                     Task {
                         guard let user = userViewModel.user else { return }
-                        await medicationInfoViewModel.saveMedication(for: user.id, editingIndex: editingIndex)
+
+                        switch medicationInfoViewModel.viewMode {
+                        case .create:
+                            await medicationInfoViewModel.createMedicationForUser(user.id)
+                        case .edit:
+                            await medicationInfoViewModel.updateMedicationForUser(user.id)
+                        case .view:
+                            break
+                        }
+
                         dismiss()
                     }
                 },isFormValid: medicationInfoViewModel.isFormValid)
                 
                 ScrollView(showsIndicators: false) {
-                    ZStack() {
-                        if let url = medicationInfoViewModel.imageURL {
-                            S3ImageView(fileUrl: url, isFullScreen: false)
-                                .frame(width: 96, height: 96)
-                                .clipShape(RoundedRectangle(cornerRadius: 24))
-                        } else {
-                            ImageTextButtonRow(text: "Scan packaging", imageName: "scan") {
-                                withAnimation {
-                                    showUploadMenu.toggle()
-                                }
-                            }
+                    MedicationImageSection(
+                        imageURL: $medicationInfoViewModel.imageURL,
+                        isViewMode: medicationInfoViewModel.viewMode == .view,
+                        onScanTapped: {
+                            withAnimation { showUploadMenu.toggle() }
                         }
-                    }
-                    .padding(.top)
-                    
+                    )
+
                     VStack(spacing: 0) {
                         textFieldRow(title: "Name", text: $medicationInfoViewModel.name)
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         
                         textFieldRow(title: "Strength", text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                     }
                     .cornerRadius(12)
@@ -65,9 +82,11 @@ struct NewMedicationView: View {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.unit,
                                 title: "Medication unit",
-                                options: ["mg", "g", "mcg (µg)", "ng", "kg", "mL", "L", "drop (gtt)", "IU (International Unit)", "%"], subtitle: nil
+                                options: MedicationUnit.allOptions,
+                                subtitle: nil
                             )
                         }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         
                         navigationLinkRow(
@@ -77,17 +96,14 @@ struct NewMedicationView: View {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.form,
                                 title: "Route of administration",
-                                options: ["Capsule", "Tablet", "Liquid", "Spray", "Drops", "Injection"],
-                                subtitle: [
-                                    "Capsule": "Solid form, swallowed whole.",
-                                    "Tablet": "May be chewed or swallowed.",
-                                    "Liquid": "Drunk orally or administered via spoon.",
-                                    "Spray": "Applied to the nose or throat.",
-                                    "Drops": "Used for eyes, ears, or nose.",
-                                    "Injection": "Administered with a needle into vein/muscle."
-                                ]
+                                options: RouteOfAdministration.allOptions,
+                                subtitle: Dictionary(uniqueKeysWithValues: RouteOfAdministration.allCases.compactMap { route in
+                                    guard let subtitle = route.subtitle else { return nil }
+                                    return (route.rawValue, subtitle)
+                                })
                             )
                         }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         navigationLinkRow(
                             title: "Frequency of use",
@@ -96,18 +112,14 @@ struct NewMedicationView: View {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.frequency,
                                 title: "Frequency of use",
-                                options: ["Not set", "Occasionally", "Once a day", "Twice a day", "Weekly", "Monthly"],
-                                subtitle: [
-                                    "Not set": "No specific frequency defined.",
-                                    "Occasionally": "Used from time to time, not on a schedule.",
-                                    "Once a day": "Taken once every day.",
-                                    "Twice a day": "Taken two times a day, usually morning and evening.",
-                                    "Weekly": "Taken once a week.",
-                                    "Monthly": "Taken once a month."
-                                ]
+                                options: FrequencyOfUse.allOptions,
+                                subtitle: Dictionary(uniqueKeysWithValues: FrequencyOfUse.allCases.compactMap { frequency in
+                                    guard let subtitle = frequency.subtitle else { return nil }
+                                    return (frequency.rawValue, subtitle)
+                                })
                             )
                         }
-                        
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         
                         formRow {
@@ -124,8 +136,10 @@ struct NewMedicationView: View {
                         }
                         .contentShape(Rectangle())
                         .onTapGesture {
-                            withAnimation {
-                                medicationInfoViewModel.showDatePicker.toggle()
+                            if !medicationInfoViewModel.isReadOnly {
+                                withAnimation {
+                                    medicationInfoViewModel.showDatePicker.toggle()
+                                }
                             }
                         }
                         
@@ -136,6 +150,7 @@ struct NewMedicationView: View {
                                 selection: $medicationInfoViewModel.startDate,
                                 displayedComponents: .date
                             )
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                             .datePickerStyle(.graphical)
                             .tint(.blue43)
                             .labelsHidden()
@@ -152,9 +167,11 @@ struct NewMedicationView: View {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.duration,
                                 title: "Duration",
-                                options: ["1 day", "3 days", "5 days", "7 days", "10 days", "14 days (2 weeks)", "21 days (3 weeks)", "28 days (4 weeks)", "1 month", "3 months", "6 months", "12 months (1 year)", "As needed (PRN)", "Until finished", "Lifelong"], subtitle: nil
+                                options: Duration.allOptions,
+                                subtitle: nil
                             )
                         }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         
                     }
                     .cornerRadius(12)
@@ -212,8 +229,8 @@ struct NewMedicationView: View {
             }
         }
         .onChange(of: fileUploadViewModel.uploadedFileUrl, perform: handleUploadedFiles)
-        .fullScreenCover(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
-        .fullScreenCover(isPresented: $medicationInfoViewModel.showPhotoPicker) {
+        .sheet(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
+        .sheet(isPresented: $medicationInfoViewModel.showPhotoPicker) {
             showGalleryPicker()
         }
     }

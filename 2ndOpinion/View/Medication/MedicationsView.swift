@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import PhotosUI
 
 struct MedicationsView: View {
     @EnvironmentObject var userViewModel: UserViewModel
@@ -14,28 +13,45 @@ struct MedicationsView: View {
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @Environment(\.dismiss) var dismiss
+    
     @State private var showNewMedication = false
-    @State private var showMenu = false
-    @State private var selectedMedication: MedicationInfoType? = nil
     
     var body: some View {
         VStack {
             headerView
             if medicationInfoViewModel.medicationInfoList.isEmpty {
-                EmptyMedicationsPlaceholderView(
-                    showMenu: $showMenu
-                )
+                EmptyMedicationsPlaceholderView(onAdd: handleCreateNewMedication)
             } else {
                 ScrollView {
                     VStack(spacing: 12) {
-                        ForEach(medicationInfoViewModel.medicationInfoList.indices, id: \.self) { index in
-                            let medication = medicationInfoViewModel.medicationInfoList[index]
-                            MedicationCardView(medication: medication, index: index)
+                        ForEach(medicationInfoViewModel.medicationInfoList, id: \.id) { medication in
+                            MedicationCardView(medication: medication)
                                 .onTapGesture {
+                                    medicationInfoViewModel.viewMode = .view
+                                    medicationInfoViewModel.medicationInfo = medication
                                     medicationInfoViewModel.updateFields(from: medication)
-                                    selectedMedication = medication
                                     showNewMedication = true
                                 }
+                                .contextMenu {
+                                    CustomMenuView(
+                                        isMenuVisible: .constant(true),
+                                        file: medication.name,
+                                        onExploreAI: { print("Explore AI") },
+                                        onDelete: {
+                                            Task {
+                                                await medicationInfoViewModel.deleteMedication(medication)
+                                            }
+                                        },
+                                        onEdit: {
+                                            medicationInfoViewModel.viewMode = .edit
+                                            medicationInfoViewModel.medicationInfo = medication
+                                            medicationInfoViewModel.updateFields(from: medication)
+                                            showNewMedication = true
+                                        },
+                                        showEditDelete: true
+                                    )
+                                }
+
                                 .padding(.horizontal, 16)
                         }
                     }
@@ -43,31 +59,12 @@ struct MedicationsView: View {
                 }
             }
         }
-        .onChange(of: showMenu) { newValue in
-            if newValue {
-                medicationInfoViewModel.resetFields()
-                showNewMedication = true
-            }
-        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))
         .navigationDestination(isPresented: $showNewMedication) {
-            let editingIndex = selectedMedication.flatMap { selected in
-                medicationInfoViewModel.medicationInfoList.firstIndex(where: { med in
-                    med.name == selected.name &&
-                    med.strength == selected.strength &&
-                    med.unit == selected.unit &&
-                    med.form == selected.form &&
-                    med.frequency == selected.frequency
-                })
-            }
-            
-            NewMedicationView(editingIndex: editingIndex) { newMed in
-            }
-            .environmentObject(medicationInfoViewModel)
-            .environmentObject(userViewModel)
+            NewMedicationView()
         }
-        .onAppear(perform: fetchMedicationsIfNeeded)
+//        .onAppear(perform: fetchMedications)
         .toolbar(.hidden, for: .navigationBar)
     }
     
@@ -77,15 +74,19 @@ struct MedicationsView: View {
             title: "Medications",
             showDone: false,
             onBack: { dismiss() },
-            onAdd: medicationInfoViewModel.medicationInfoList.isEmpty ? nil : {
-                medicationInfoViewModel.resetFields()
-                showNewMedication = true
-            }
+            onAdd: medicationInfoViewModel.medicationInfoList.isEmpty ? nil : handleCreateNewMedication
         )
     }
     
+    private func handleCreateNewMedication() {
+        medicationInfoViewModel.viewMode = .create
+        medicationInfoViewModel.medicationInfo = nil
+        medicationInfoViewModel.resetFields()
+        showNewMedication = true
+    }
+    
     // MARK: - Fetch Medications
-    private func fetchMedicationsIfNeeded() {
+    private func fetchMedications() {
         Task {
             if let userId = userViewModel.user?.id {
                 await medicationInfoViewModel.fetchMedications(userId: userId)

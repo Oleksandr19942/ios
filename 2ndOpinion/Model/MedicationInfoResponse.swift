@@ -8,5 +8,10 @@
 import Foundation
 
 struct MedicationInfoResponse: Codable {
-    let getMedicationInfo: MedicationInfoType
+    let getMedicationInfo: Medication
 }
+
+struct SearchMedicationResponse: Codable {
+    let searchMedication: [Medication]
+}
+

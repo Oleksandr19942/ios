@@ -173,15 +173,17 @@
               "isRequired": false,
               "attributes": []
             },
-            "medicalConditions": {
-              "name": "medicalConditions",
+            "accountType": {
+              "name": "accountType",
               "isArray": false,
-              "type": "String",
+              "type": {
+                "enum": "UserAccountType"
+              },
               "isRequired": false,
               "attributes": []
             },
-            "medications": {
-              "name": "medications",
+            "medicalConditions": {
+              "name": "medicalConditions",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -470,6 +472,14 @@
             },
             "links": {
               "name": "links",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "medication": {
+              "name": "medication",
               "isArray": true,
               "type": "String",
               "isRequired": false,
@@ -1196,9 +1206,157 @@
             "primaryKeyFieldName": "id",
             "sortKeyFieldNames": []
           }
+        },
+        "Medication": {
+          "name": "Medication",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "medicalRecord": {
+              "name": "medicalRecord",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false,
+              "attributes": []
+            },
+            "url": {
+              "name": "url",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "strength": {
+              "name": "strength",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "unit": {
+              "name": "unit",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "form": {
+              "name": "form",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "frequency": {
+              "name": "frequency",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            }
+          },
+          "syncable": true,
+          "pluralName": "Medications",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "medicationsByUserIdAndCreatedAt",
+                "queryField": "listMedicationByUserIdAndCreatedAt",
+                "fields": [
+                  "userId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "medicationsByOwnerAndCreatedAt",
+                "queryField": "listMedicationByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "allow": "private",
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
         }
       },
       "enums": {
+        "UserAccountType": {
+          "name": "UserAccountType",
+          "values": [
+            "main",
+            "child"
+          ]
+        },
         "DataFromFileType": {
           "name": "DataFromFileType",
           "values": [
@@ -1297,46 +1455,6 @@
               "attributes": []
             }
           }
-        },
-        "MedicationInfoType": {
-          "name": "MedicationInfoType",
-          "fields": {
-            "name": {
-              "name": "name",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "strength": {
-              "name": "strength",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "unit": {
-              "name": "unit",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "form": {
-              "name": "form",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "frequency": {
-              "name": "frequency",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            }
-          }
         }
       },
       "queries": {
@@ -1375,6 +1493,13 @@
             },
             "medicalRecords": {
               "name": "medicalRecords",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "medication": {
+              "name": "medication",
               "isArray": true,
               "type": "String",
               "isRequired": false,
@@ -1558,6 +1683,35 @@
               "isRequired": false
             }
           }
+        },
+        "searchMedication": {
+          "name": "searchMedication",
+          "isArray": true,
+          "type": {
+            "model": "Medication"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "limit": {
+              "name": "limit",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
         }
       },
       "mutations": {
@@ -1712,7 +1866,7 @@
           "name": "getMedicationInfo",
           "isArray": false,
           "type": {
-            "nonModel": "MedicationInfoType"
+            "model": "Medication"
           },
           "isRequired": false,
           "arguments": {

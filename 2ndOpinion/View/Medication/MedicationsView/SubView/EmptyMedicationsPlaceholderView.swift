@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct EmptyMedicationsPlaceholderView: View {
-    @Binding var showMenu: Bool
+    let onAdd: () -> Void
     
     var body: some View {
         VStack(spacing: 16) {
@@ -28,7 +28,7 @@ struct EmptyMedicationsPlaceholderView: View {
             
             Button("Add medications") {
                 withAnimation {
-                    showMenu.toggle()
+                    onAdd()
                 }
             }
             .customFont(style: TypographyStyle.bodyLRegular)
@@ -45,5 +45,5 @@ struct EmptyMedicationsPlaceholderView: View {
 }
 
 #Preview {
-    EmptyMedicationsPlaceholderView(showMenu: .constant(false))
+    EmptyMedicationsPlaceholderView(onAdd: { })
 }

@@ -12,7 +12,6 @@ struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
-    @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     
     @State private var isUserProfileComplete: Bool = false
@@ -40,7 +39,6 @@ struct ContentView: View {
                     await loadUserProfile()
                     if let user = userViewModel.user {
                         await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                        await medicationInfoViewModel.fetchMedications(userId: user.id)
                     }
                 }
             }

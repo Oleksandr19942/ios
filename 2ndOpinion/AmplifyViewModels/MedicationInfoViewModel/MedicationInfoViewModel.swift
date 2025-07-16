@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import Combine
 
 enum MedicationViewMode {
     case create
@@ -33,6 +34,24 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var duration: String = ""
     @Published var startDate: Date = Date()
     @Published var showDatePicker: Bool = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    private let userViewModel: UserViewModel
+    
+    init(userViewModel: UserViewModel) {
+        self.userViewModel = userViewModel
+        
+        userViewModel.$user
+            .receive(on: DispatchQueue.main)
+            .compactMap { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] userId in
+                Task {
+                    await self?.fetchMedications(userId: userId)
+                }
+            }
+            .store(in: &cancellables)
+    }
 
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&

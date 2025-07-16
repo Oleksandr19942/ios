@@ -18,7 +18,7 @@ struct SecondOpinionApp: App {
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
     @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
-    @StateObject private var medicationInfoViewModel = MedicationInfoViewModel()
+    @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var voiceChatViewModel: VoiceChatViewModel
     @State private var networkMonitor = NetworkMonitor()
@@ -34,7 +34,10 @@ struct SecondOpinionApp: App {
             localCache: userLocalCache,
             modelContext: modelContainer.container.mainContext
         )
-        _userViewModel = StateObject(wrappedValue: UserViewModel(userRepository: userRepository))
+        let userViewModel = UserViewModel(userRepository: userRepository)
+        _userViewModel = StateObject(wrappedValue: userViewModel)
+
+        _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userViewModel))
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)

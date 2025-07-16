@@ -195,6 +195,9 @@ struct NewMedicationView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            
+            ImageScanView(medicationInfoViewModel: medicationInfoViewModel)
+
             if showUploadMenu {
                 VStack {
                     Spacer().frame(height: 135)
@@ -350,10 +353,16 @@ struct NewMedicationView: View {
     // MARK: - Fetch Medication
     private func handleUploadedFiles(_ urls: [URL]) {
         guard let uploadedUrl = urls.last else { return }
+
+        DispatchQueue.main.async {
+            medicationInfoViewModel.imageURL = uploadedUrl.absoluteString
+            medicationInfoViewModel.isUploadingImage = true
+        }
+
         Task {
             await medicationInfoViewModel.fetchMedicationInfo(from: uploadedUrl.absoluteString)
             DispatchQueue.main.async {
-                medicationInfoViewModel.imageURL = uploadedUrl.absoluteString
+                medicationInfoViewModel.isUploadingImage = false
             }
         }
     }

@@ -17,11 +17,13 @@ enum MedicationViewMode {
 
 @MainActor
 class MedicationInfoViewModel: ObservableObject {
+    @Published var isUploadingImage: Bool = false
     @Published var medicationInfo: Medication?
     @Published var medicationInfoList: [Medication] = []
     @Published var viewMode: MedicationViewMode = .create
     @Published var imageURL: String?
     @Published var isLoading: Bool = false
+    @Published var isLoadingFetchInfo: Bool = false
     @Published var errorMessage: String?
     @Published var nextToken: String? = nil
     @Published var showCamera: Bool = false

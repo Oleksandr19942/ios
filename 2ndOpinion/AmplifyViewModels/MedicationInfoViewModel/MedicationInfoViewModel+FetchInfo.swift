@@ -10,7 +10,7 @@ import Amplify
 
 extension MedicationInfoViewModel {
     func fetchMedicationInfo(from url: String) async {
-        isLoading = true
+        isLoadingFetchInfo = true
         errorMessage = nil
         medicationInfo = nil
         
@@ -53,6 +53,6 @@ extension MedicationInfoViewModel {
             print("❌ Unexpected error: \(error)")
         }
         
-        isLoading = false
+        isLoadingFetchInfo = false
     }
 }

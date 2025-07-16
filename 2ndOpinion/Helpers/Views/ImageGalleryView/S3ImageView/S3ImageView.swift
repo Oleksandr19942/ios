@@ -12,8 +12,10 @@ struct S3ImageView: View {
     private let isFullScreen: Bool
     @State private var scale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
+    private let maxWidth: CGFloat?
+    private let maxHeight: CGFloat?
     
-    init(fileUrl: String? = nil, localURL: URL? = nil, isFullScreen: Bool = false) {
+    init(fileUrl: String? = nil, localURL: URL? = nil, isFullScreen: Bool = false, maxWidth: CGFloat? = nil, maxHeight: CGFloat? = nil) {
         if let fileUrl = fileUrl {
             _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: fileUrl))
         } else if let localURL = localURL, let image = UIImage(contentsOfFile: localURL.path) {
@@ -22,6 +24,8 @@ struct S3ImageView: View {
             _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: "")) 
         }
         self.isFullScreen = isFullScreen
+        self.maxWidth = maxWidth
+        self.maxHeight = maxHeight
     }
     
     var body: some View {
@@ -30,8 +34,8 @@ struct S3ImageView: View {
                 Image(uiImage: image)
                     .resizable()
                     .cornerRadius(12)
-                    .frame(maxWidth: isFullScreen ? .infinity : 300,
-                           maxHeight: isFullScreen ? .infinity : 200)
+                    .frame(maxWidth: isFullScreen ? .infinity : maxWidth ?? 300,
+                           maxHeight: isFullScreen ? .infinity : maxHeight ?? 200)
                     .scaleEffect(scale)
                     .offset(offset)
                     .clipped()

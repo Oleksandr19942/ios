@@ -31,6 +31,7 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var showNewMedication: Bool = false
     @Published var startDate: Date = Date()
     @Published var showDatePicker: Bool = false
+    @Published var showUploadMenu = false
     
     @Published var name: String = ""
     @Published var strength: String = ""

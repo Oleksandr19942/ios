@@ -13,7 +13,6 @@ struct NewMedicationView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
-    @State private var showUploadMenu = false
     
     private var headerTitle: String {
         switch medicationInfoViewModel.viewMode {
@@ -57,7 +56,7 @@ struct NewMedicationView: View {
                         imageURL: $medicationInfoViewModel.imageURL,
                         isViewMode: medicationInfoViewModel.viewMode == .view,
                         onScanTapped: {
-                            withAnimation { showUploadMenu.toggle() }
+                            withAnimation { medicationInfoViewModel.showUploadMenu.toggle() }
                         }
                     )
 
@@ -198,30 +197,30 @@ struct NewMedicationView: View {
             
             ImageScanView(medicationInfoViewModel: medicationInfoViewModel)
 
-            if showUploadMenu {
+            if medicationInfoViewModel.showUploadMenu {
                 VStack {
                     Spacer().frame(height: 135)
                     Color.black.opacity(0.001)
                         .onTapGesture {
                             withAnimation {
-                                showUploadMenu = false
+                                medicationInfoViewModel.showUploadMenu = false
                             }
                         }
                 }
                 .ignoresSafeArea()
             }
-            if showUploadMenu {
+            if medicationInfoViewModel.showUploadMenu {
                 VStack(spacing: 0) {
                     MedicationMenuRowView(title: "Attach photos", imageName: "ic_add_photo") {
                         medicationInfoViewModel.showPhotoPicker = true
-                        showUploadMenu = false
+                        medicationInfoViewModel.showUploadMenu = false
                     }
                     
                     Divider()
                     
                     MedicationMenuRowView(title: "Take photo", imageName: "ic_camera") {
                         medicationInfoViewModel.showCamera = true
-                        showUploadMenu = false
+                        medicationInfoViewModel.showUploadMenu = false
                     }
                 }
                 .frame(width: 250)

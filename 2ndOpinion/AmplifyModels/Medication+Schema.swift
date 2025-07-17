@@ -14,6 +14,7 @@ extension Medication {
     case unit
     case form
     case frequency
+    case duration
     case createdAt
     case owner
     case updatedAt
@@ -26,7 +27,7 @@ extension Medication {
     let medication = Medication.keys
     
     model.authRules = [
-      rule(allow: .private, operations: [.create, .update, .delete, .read])
+      rule(allow: .owner, ownerField: "owner", identityClaim: "cognito:username", provider: .userPools, operations: [.create, .update, .delete, .read])
     ]
     
     model.listPluralName = "Medications"
@@ -48,6 +49,7 @@ extension Medication {
       .field(medication.unit, is: .optional, ofType: .string),
       .field(medication.form, is: .optional, ofType: .string),
       .field(medication.frequency, is: .optional, ofType: .string),
+      .field(medication.duration, is: .optional, ofType: .string),
       .field(medication.createdAt, is: .optional, ofType: .dateTime),
       .field(medication.owner, is: .optional, ofType: .string),
       .field(medication.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -89,6 +91,9 @@ extension ModelPath where ModelType == Medication {
     }
   public var frequency: FieldPath<String>   {
       string("frequency") 
+    }
+  public var duration: FieldPath<String>   {
+        string("duration")
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

@@ -21,7 +21,9 @@ extension MedicationInfoViewModel {
             strength: strength,
             unit: unit,
             form: form,
-            frequency: frequency
+            frequency: frequency,
+            duration: duration,
+            updatedAt: Temporal.DateTime(startDate)
         )
 
         await createMedication(newMedication: newMedication)
@@ -45,7 +47,9 @@ extension MedicationInfoViewModel {
             strength: strength,
             unit: unit,
             form: form,
-            frequency: frequency
+            frequency: frequency,
+            duration: duration,
+            updatedAt: Temporal.DateTime(startDate)
         )
 
         await updateMedication(updatedMedication)

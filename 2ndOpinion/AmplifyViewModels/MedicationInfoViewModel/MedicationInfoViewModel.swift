@@ -28,14 +28,16 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var nextToken: String? = nil
     @Published var showCamera: Bool = false
     @Published var showPhotoPicker: Bool = false
+    @Published var showNewMedication: Bool = false
+    @Published var startDate: Date = Date()
+    @Published var showDatePicker: Bool = false
+    
     @Published var name: String = ""
     @Published var strength: String = ""
     @Published var unit: String = ""
     @Published var form: String = ""
     @Published var frequency: String = ""
     @Published var duration: String = ""
-    @Published var startDate: Date = Date()
-    @Published var showDatePicker: Bool = false
     
     private var cancellables = Set<AnyCancellable>()
     private let userViewModel: UserViewModel
@@ -60,7 +62,8 @@ class MedicationInfoViewModel: ObservableObject {
         !strength.trimmingCharacters(in: .whitespaces).isEmpty &&
         !unit.isEmpty &&
         !form.isEmpty &&
-        !frequency.isEmpty
+        !frequency.isEmpty &&
+        !duration.isEmpty
     }
     
     var isReadOnly: Bool {
@@ -74,8 +77,8 @@ class MedicationInfoViewModel: ObservableObject {
         self.unit = info.unit ?? ""
         self.form = info.form ?? ""
         self.frequency = info.frequency ?? ""
-//        self.duration = info.duration ?? ""
-//        self.startDate = info.startDate ?? Date()
+        self.duration = info.duration ?? ""
+        self.startDate = info.updatedAt?.foundationDate ?? Date()
     }
 
     func resetFields() {
@@ -94,5 +97,19 @@ class MedicationInfoViewModel: ObservableObject {
         if showDatePicker {
             showDatePicker = false
         }
+    }
+    
+    func openMedication(_ medication: Medication, mode: MedicationViewMode) {
+        viewMode = mode
+        medicationInfo = medication
+        updateFields(from: medication)
+        showNewMedication = true
+    }
+    
+    func createNewMedication() {
+        viewMode = .create
+        medicationInfo = nil
+        resetFields()
+        showNewMedication = true
     }
 }

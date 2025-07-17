@@ -31,7 +31,7 @@ extension DataFromFile {
     let dataFromFile = DataFromFile.keys
     
     model.authRules = [
-      rule(allow: .private, operations: [.create, .update, .delete, .read])
+      rule(allow: .owner, ownerField: "owner", identityClaim: "cognito:username", provider: .userPools, operations: [.create, .update, .delete, .read])
     ]
     
     model.listPluralName = "DataFromFiles"

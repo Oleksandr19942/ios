@@ -12,6 +12,7 @@ public struct Medication: Model {
   public var unit: String?
   public var form: String?
   public var frequency: String?
+  public var duration: String?
   public var createdAt: Temporal.DateTime?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
@@ -25,6 +26,7 @@ public struct Medication: Model {
       unit: String? = nil,
       form: String? = nil,
       frequency: String? = nil,
+      duration: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil) {
     self.init(id: id,
@@ -36,6 +38,7 @@ public struct Medication: Model {
       unit: unit,
       form: form,
       frequency: frequency,
+      duration: duration,
       createdAt: createdAt,
       owner: owner,
       updatedAt: nil)
@@ -49,6 +52,7 @@ public struct Medication: Model {
       unit: String? = nil,
       form: String? = nil,
       frequency: String? = nil,
+      duration: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
@@ -61,6 +65,7 @@ public struct Medication: Model {
       self.unit = unit
       self.form = form
       self.frequency = frequency
+      self.duration = duration
       self.createdAt = createdAt
       self.owner = owner
       self.updatedAt = updatedAt

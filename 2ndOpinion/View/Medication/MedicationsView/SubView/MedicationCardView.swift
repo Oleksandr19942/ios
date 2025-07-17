@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MedicationCardView: View {
     let medication: Medication
+    var onMenuTapped: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 6) {
@@ -36,8 +37,7 @@ struct MedicationCardView: View {
             Spacer()
 
             Button(action: {
-
-                
+                onMenuTapped?()
             }) {
                 Image(systemName: "ellipsis")
                     .foregroundColor(.gray)

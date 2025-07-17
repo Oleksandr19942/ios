@@ -5,73 +5,112 @@
 //  Created by Oleksandr Metelev on 09.07.2025.
 //
 
-//if let medInfo = medicationInfoViewModel.medicationInfo {
-//    VStack(alignment: .leading, spacing: 6) {
-//        Text("Name: \(medInfo.name ?? "-")")
-//        Text("Strength: \(medInfo.strength ?? "-")")
-//        Text("Unit: \(medInfo.unit ?? "-")")
-//        Text("Form: \(medInfo.form ?? "-")")
-//        Text("Frequency: \(medInfo.frequency ?? "-")")
-//   
-//    }
-//    .padding()
-//}
-//@StateObject private var medicationInfoViewModel = MedicationInfoViewModel()
-//
-//if let firstUrlString = urls.first {
-//    await medicationInfoViewModel.fetchMedicationInfo(from: firstUrlString)
-//}
-
 import Foundation
 import Amplify
+import Combine
+
+enum MedicationViewMode {
+    case create
+    case view
+    case edit
+}
 
 @MainActor
 class MedicationInfoViewModel: ObservableObject {
-    @Published var medicationInfo: MedicationInfoType?
+    @Published var isUploadingImage: Bool = false
+    @Published var medicationInfo: Medication?
+    @Published var medicationInfoList: [Medication] = []
+    @Published var viewMode: MedicationViewMode = .create
+    @Published var imageURL: String?
     @Published var isLoading: Bool = false
+    @Published var isLoadingFetchInfo: Bool = false
     @Published var errorMessage: String?
+    @Published var nextToken: String? = nil
+    @Published var showCamera: Bool = false
+    @Published var showPhotoPicker: Bool = false
+    @Published var showNewMedication: Bool = false
+    @Published var startDate: Date = Date()
+    @Published var showDatePicker: Bool = false
+    @Published var showUploadMenu = false
+    
+    @Published var name: String = ""
+    @Published var strength: String = ""
+    @Published var unit: String = ""
+    @Published var form: String = ""
+    @Published var frequency: String = ""
+    @Published var duration: String = ""
+    
+    private var cancellables = Set<AnyCancellable>()
+    private let userViewModel: UserViewModel
+    
+    init(userViewModel: UserViewModel) {
+        self.userViewModel = userViewModel
+        
+        userViewModel.$user
+            .receive(on: DispatchQueue.main)
+            .compactMap { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] userId in
+                Task {
+                    await self?.fetchMedications(userId: userId)
+                }
+            }
+            .store(in: &cancellables)
+    }
 
-    func fetchMedicationInfo(from url: String) async {
-        isLoading = true
-        errorMessage = nil
+    var isFormValid: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !strength.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !unit.isEmpty &&
+        !form.isEmpty &&
+        !frequency.isEmpty &&
+        !duration.isEmpty
+    }
+    
+    var isReadOnly: Bool {
+        viewMode == .view
+    }
+
+    func updateFields(from info: Medication) {
+        self.imageURL = info.url ?? ""
+        self.name = info.name ?? ""
+        self.strength = info.strength ?? ""
+        self.unit = info.unit ?? ""
+        self.form = info.form ?? ""
+        self.frequency = info.frequency ?? ""
+        self.duration = info.duration ?? ""
+        self.startDate = info.updatedAt?.foundationDate ?? Date()
+    }
+
+    func resetFields() {
         medicationInfo = nil
-
-        let document = """
-        mutation GetMedicationInfo($url: String!) {
-            getMedicationInfo(url: $url) {
-                name
-                strength
-                unit
-                form
-                frequency
-            }
+        imageURL = nil
+        name = ""
+        strength = ""
+        unit = ""
+        form = ""
+        frequency = ""
+        duration = ""
+        startDate = Date()
+    }
+    
+    func hideDatePicker() {
+        if showDatePicker {
+            showDatePicker = false
         }
-        """
-
-        let request = GraphQLRequest<MedicationInfoResponse>(
-            document: document,
-            variables: ["url": url],
-            responseType: MedicationInfoResponse.self
-        )
-
-        do {
-            let result = try await Amplify.API.mutate(request: request)
-
-            switch result {
-            case .success(let response):
-                let data = response.getMedicationInfo
-                self.medicationInfo = data
-                print("✅ Medication Info: \(data)")
-            case .failure(let error):
-                self.errorMessage = "❌ API error: \(error.errorDescription)"
-                print("❌ GraphQL error: \(error)")
-            }
-        } catch {
-            self.errorMessage = "❌ Unexpected error: \(error.localizedDescription)"
-            print("❌ Unexpected error: \(error)")
-        }
-
-        isLoading = false
+    }
+    
+    func openMedication(_ medication: Medication, mode: MedicationViewMode) {
+        viewMode = mode
+        medicationInfo = medication
+        updateFields(from: medication)
+        showNewMedication = true
+    }
+    
+    func createNewMedication() {
+        viewMode = .create
+        medicationInfo = nil
+        resetFields()
+        showNewMedication = true
     }
 }
-

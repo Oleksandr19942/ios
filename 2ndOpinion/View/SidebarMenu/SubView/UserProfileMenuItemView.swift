@@ -38,9 +38,16 @@ struct UserProfileMenuItemView: View {
                         }
                     }
 
-                    Text("Main account")
-                        .customFont(style: TypographyStyle.bodyMRegular)
-                        .foregroundColor(.gray)
+                    Text({
+                        switch user.accountType {
+                        case .child:
+                            return "Child account"
+                        case .main, .none:
+                            return "Main account"
+                        }
+                    }())
+                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .foregroundColor(.gray)
                 }
 
                 Spacer()
@@ -55,11 +62,12 @@ struct UserProfileMenuItemView: View {
             }
 
             Button(action: {
-                if subscriptionViewModel.isPremiumUser {
-                    showUserSelector.toggle()
-                } else {
-                    showSubscriptionSheet.toggle()
-                }
+                showUserSelector.toggle()
+//                if subscriptionViewModel.isPremiumUser {
+//                    showUserSelector.toggle()
+//                } else {
+//                    showSubscriptionSheet.toggle()
+//                }
             }) {
                 Text("Switch account")
                     .customFont(style: TypographyStyle.buttonL)
@@ -77,6 +85,7 @@ struct UserProfileMenuItemView: View {
             }
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                    .presentationDragIndicator(.visible)
             }
         }
         .frame(height: 112)

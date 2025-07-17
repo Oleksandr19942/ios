@@ -1,0 +1,368 @@
+//
+//  NewMedicationView.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 12.07.2025.
+//
+
+import SwiftUI
+
+struct NewMedicationView: View {
+    @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    
+    private var headerTitle: String {
+        switch medicationInfoViewModel.viewMode {
+        case .create:
+            return "New Medication"
+        case .edit:
+            return "Edit Medication"
+        case .view:
+            return "Medications"
+        }
+    }
+    
+    private var showDoneButton: Bool {
+        medicationInfoViewModel.viewMode != .view
+    }
+    
+    var body: some View {
+        ZStack(alignment: .top) {
+            VStack {
+                MedicationsHeaderView(title: headerTitle, showDone: showDoneButton, onBack: {
+                    dismiss()
+                },onDone: {
+                    Task {
+                        guard let user = userViewModel.user else { return }
+
+                        switch medicationInfoViewModel.viewMode {
+                        case .create:
+                            await medicationInfoViewModel.createMedicationForUser(user.id)
+                        case .edit:
+                            await medicationInfoViewModel.updateMedicationForUser(user.id)
+                        case .view:
+                            break
+                        }
+
+                        dismiss()
+                    }
+                },isFormValid: medicationInfoViewModel.isFormValid)
+                
+                ScrollView(showsIndicators: false) {
+                    MedicationImageSection(
+                        imageURL: $medicationInfoViewModel.imageURL,
+                        isViewMode: medicationInfoViewModel.viewMode == .view,
+                        onScanTapped: {
+                            withAnimation { medicationInfoViewModel.showUploadMenu.toggle() }
+                        }
+                    )
+
+                    VStack(spacing: 0) {
+                        textFieldRow(title: "Name", text: $medicationInfoViewModel.name)
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        Divider()
+                        
+                        textFieldRow(title: "Strength", text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        Divider()
+                    }
+                    .cornerRadius(12)
+                    .padding(.horizontal)
+                    .padding(.top, 16)
+                    
+                    VStack(spacing: 0) {
+                        navigationLinkRow(
+                            title: "Medication unit",
+                            labelText: medicationInfoViewModel.unit
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.unit,
+                                title: "Medication unit",
+                                options: MedicationUnit.allOptions,
+                                subtitle: nil
+                            )
+                        }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        Divider()
+                        
+                        navigationLinkRow(
+                            title: "Route of administration",
+                            labelText: medicationInfoViewModel.form
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.form,
+                                title: "Route of administration",
+                                options: RouteOfAdministration.allOptions,
+                                subtitle: Dictionary(uniqueKeysWithValues: RouteOfAdministration.allCases.compactMap { route in
+                                    guard let subtitle = route.subtitle else { return nil }
+                                    return (route.rawValue, subtitle)
+                                })
+                            )
+                        }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        Divider()
+                        navigationLinkRow(
+                            title: "Frequency of use",
+                            labelText: medicationInfoViewModel.frequency
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.frequency,
+                                title: "Frequency of use",
+                                options: FrequencyOfUse.allOptions,
+                                subtitle: Dictionary(uniqueKeysWithValues: FrequencyOfUse.allCases.compactMap { frequency in
+                                    guard let subtitle = frequency.subtitle else { return nil }
+                                    return (frequency.rawValue, subtitle)
+                                })
+                            )
+                        }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        Divider()
+                        
+                        formRow {
+                            HStack {
+                                Text("Start Date")
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    Text(DateFormatterHelper.formattedDateMedium(medicationInfoViewModel.startDate))
+                                        .foregroundColor(.gray)
+                                        .customFont(style: TypographyStyle.bodyLRegular)
+                                }
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if !medicationInfoViewModel.isReadOnly {
+                                withAnimation {
+                                    medicationInfoViewModel.showDatePicker.toggle()
+                                }
+                            }
+                        }
+                        
+                        
+                        if medicationInfoViewModel.showDatePicker {
+                            DatePicker(
+                                "",
+                                selection: $medicationInfoViewModel.startDate,
+                                displayedComponents: .date
+                            )
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                            .datePickerStyle(.graphical)
+                            .tint(.blue43)
+                            .labelsHidden()
+                            .padding(.horizontal)
+                            .background(Color.white)
+                        }
+                        
+                        Divider()
+                        
+                        navigationLinkRow(
+                            title: "Duration",
+                            labelText: medicationInfoViewModel.duration
+                        ) {
+                            SelectionListView(
+                                selectedValue: $medicationInfoViewModel.duration,
+                                title: "Duration",
+                                options: Duration.allOptions,
+                                subtitle: nil
+                            )
+                        }
+                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        
+                    }
+                    .cornerRadius(12)
+                    .padding(.horizontal)
+                    .padding(.top, 16)
+                    
+                    Spacer()
+                }
+            }
+            .background(Color(.systemGroupedBackground))
+            .toolbar(.hidden, for: .navigationBar)
+            
+            if medicationInfoViewModel.isLoading {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                
+                VStack {
+                    Spacer()
+                    CustomProgressView()
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            
+            ImageScanView(medicationInfoViewModel: medicationInfoViewModel)
+
+            if medicationInfoViewModel.showUploadMenu {
+                VStack {
+                    Spacer().frame(height: 135)
+                    Color.black.opacity(0.001)
+                        .onTapGesture {
+                            withAnimation {
+                                medicationInfoViewModel.showUploadMenu = false
+                            }
+                        }
+                }
+                .ignoresSafeArea()
+            }
+            if medicationInfoViewModel.showUploadMenu {
+                VStack(spacing: 0) {
+                    MedicationMenuRowView(title: "Attach photos", imageName: "ic_add_photo") {
+                        medicationInfoViewModel.showPhotoPicker = true
+                        medicationInfoViewModel.showUploadMenu = false
+                    }
+                    
+                    Divider()
+                    
+                    MedicationMenuRowView(title: "Take photo", imageName: "ic_camera") {
+                        medicationInfoViewModel.showCamera = true
+                        medicationInfoViewModel.showUploadMenu = false
+                    }
+                }
+                .frame(width: 250)
+                .background(Color.white)
+                .cornerRadius(16)
+                .shadow(radius: 8)
+                .padding(.top, 135)
+            }
+        }
+        .onChange(of: fileUploadViewModel.uploadedFileUrl, perform: handleUploadedFiles)
+        .sheet(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
+        .sheet(isPresented: $medicationInfoViewModel.showPhotoPicker) {
+            showGalleryPicker()
+        }
+    }
+    
+    func formRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack {
+            content()
+        }
+        .frame(height: 44)
+        .padding(.horizontal, 16)
+        .background(Color.white)
+    }
+    
+    @ViewBuilder
+    func textFieldRow(title: String, text: Binding<String>, keyboardType: UIKeyboardType = .default) -> some View {
+        formRow {
+            Text(title)
+                .customFont(style: TypographyStyle.bodyLRegular)
+            Spacer()
+            TextField("Add \(title)", text: text)
+                .customFont(style: TypographyStyle.bodyLRegular)
+                .keyboardType(keyboardType)
+                .multilineTextAlignment(.trailing)
+        }
+        .onTapGesture {
+            medicationInfoViewModel.hideDatePicker()
+        }
+    }
+    
+    @ViewBuilder
+    func navigationLinkRow<Destination: View>(
+        title: String,
+        labelText: String,
+        @ViewBuilder destination: () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            formRow {
+                Text(title)
+                    .foregroundColor(.primary)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                
+                Spacer()
+                
+                HStack(spacing: 4) {
+                    Text(labelText.isEmpty ? "Not set" : labelText)
+                        .foregroundColor(.gray)
+                        .customFont(style: TypographyStyle.bodyLRegular)
+                    
+                    Image(.arrowRightGray)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded {
+            medicationInfoViewModel.hideDatePicker()
+        })
+    }
+    
+    // MARK: - Image Picker
+    private func showCameraPicker() -> some View {
+        ImagePicker(sourceType: .camera) { image in
+            handlePickedImage(image)
+        }
+        .ignoresSafeArea()
+    }
+    
+    private func showGalleryPicker() -> some View {
+        MultiImagePicker { images in
+            for image in images {
+                handlePickedImage(image)
+            }
+        }
+        .ignoresSafeArea()
+    }
+    
+    
+    // MARK: - Image Upload Handler
+    private func handlePickedImage(_ image: UIImage) {
+        guard let fileURL = saveImageToTemporaryDirectory(image: image),
+              let userId = userViewModel.user?.id,
+              let chatId = chatViewModel.chat?.id else {
+            print("❌ Missing user/chat or failed to save image.")
+            return
+        }
+        
+        let fileName = UUID().uuidString + ".jpg"
+        
+        fileUploadViewModel.uploadFile(
+            fileURL: fileURL,
+            fileName: fileName,
+            userId: userId,
+            chatId: chatId
+        )
+    }
+    
+    private func saveImageToTemporaryDirectory(image: UIImage) -> URL? {
+        let fileName = UUID().uuidString + ".jpg"
+        let tempDirectory = FileManager.default.temporaryDirectory
+        let fileURL = tempDirectory.appendingPathComponent(fileName)
+        
+        guard let data = image.jpegData(compressionQuality: 0.8) else { return nil }
+        
+        do {
+            try data.write(to: fileURL)
+            return fileURL
+        } catch {
+            print("❌ Failed to write image to file: \(error)")
+            return nil
+        }
+    }
+    
+    // MARK: - Fetch Medication
+    private func handleUploadedFiles(_ urls: [URL]) {
+        guard let uploadedUrl = urls.last else { return }
+
+        DispatchQueue.main.async {
+            medicationInfoViewModel.imageURL = uploadedUrl.absoluteString
+            medicationInfoViewModel.isUploadingImage = true
+        }
+
+        Task {
+            await medicationInfoViewModel.fetchMedicationInfo(from: uploadedUrl.absoluteString)
+            DispatchQueue.main.async {
+                medicationInfoViewModel.isUploadingImage = false
+            }
+        }
+    }
+}

@@ -8,8 +8,13 @@
 import SwiftData
 import Foundation
 
+enum UserAccountTypeData: String, Codable, CaseIterable {
+    case main
+    case child
+}
+
 @Model
-final class UserDataModel: Identifiable {
+final class UserDataModel: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String
     var displayName: String?
     var firstName: String?
@@ -26,6 +31,7 @@ final class UserDataModel: Identifiable {
     var birthday: String?
     var height: String?
     var weight: String?
+    var accountType: UserAccountType?
     var medicalConditions: String?
     var medications: String?
     var allergies: String?
@@ -51,6 +57,7 @@ final class UserDataModel: Identifiable {
         birthday: String? = nil,
         height: String? = nil,
         weight: String? = nil,
+        accountType: UserAccountType? = .main,
         medicalConditions: String? = nil,
         medications: String? = nil,
         allergies: String? = nil,
@@ -75,6 +82,7 @@ final class UserDataModel: Identifiable {
         self.birthday = birthday
         self.height = height
         self.weight = weight
+        self.accountType = accountType
         self.medicalConditions = medicalConditions
         self.medications = medications
         self.allergies = allergies
@@ -102,8 +110,9 @@ final class UserDataModel: Identifiable {
             birthday: user.birthday,
             height: user.height,
             weight: user.weight,
+            accountType: user.accountType,
             medicalConditions: user.medicalConditions,
-            medications: user.medications,
+//            medications: user.medications,
             allergies: user.allergies,
 //            createdAt: user.createdAt,
             additionalInfo: user.additionalInfo,
@@ -128,8 +137,9 @@ final class UserDataModel: Identifiable {
         self.birthday = user.birthday
         self.height = user.height
         self.weight = user.weight
+        self.accountType = user.accountType
         self.medicalConditions = user.medicalConditions
-        self.medications = user.medications
+//        self.medications = user.medications
         self.allergies = user.allergies
 //        self.createdAt = user.createdAt
         self.additionalInfo = user.additionalInfo
@@ -163,8 +173,9 @@ extension UserDataModel {
             birthday: self.birthday,
             height: self.height,
             weight: self.weight,
+            accountType: self.accountType,
             medicalConditions: self.medicalConditions,
-            medications: self.medications,
+//            medications: self.medications,
             allergies: self.allergies,
 //            createdAt: self.createdAt,
             additionalInfo: self.additionalInfo,

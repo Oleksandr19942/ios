@@ -21,8 +21,8 @@ extension User {
     case birthday
     case height
     case weight
+    case accountType
     case medicalConditions
-    case medications
     case allergies
     case subscriptionType
     case isSubscribed
@@ -68,8 +68,8 @@ extension User {
       .field(user.birthday, is: .optional, ofType: .string),
       .field(user.height, is: .optional, ofType: .string),
       .field(user.weight, is: .optional, ofType: .string),
+      .field(user.accountType, is: .optional, ofType: .enum(type: UserAccountType.self)),
       .field(user.medicalConditions, is: .optional, ofType: .string),
-      .field(user.medications, is: .optional, ofType: .string),
       .field(user.allergies, is: .optional, ofType: .string),
       .field(user.subscriptionType, is: .optional, ofType: .string),
       .field(user.isSubscribed, is: .optional, ofType: .bool),
@@ -140,9 +140,6 @@ extension ModelPath where ModelType == User {
     }
   public var medicalConditions: FieldPath<String>   {
       string("medicalConditions") 
-    }
-  public var medications: FieldPath<String>   {
-      string("medications") 
     }
   public var allergies: FieldPath<String>   {
       string("allergies") 

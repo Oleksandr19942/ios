@@ -13,25 +13,29 @@ struct CustomMenuView: View {
     let onExploreAI: () -> Void
     let onDelete: () -> Void
     let onEdit: () -> Void
+    var showEditDelete: Bool = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CustomMenuButton(
-                title: "Explore with AI",
-                icon: "contextMenuChat",
-                action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isMenuVisible = false
-                    }
-                    onExploreAI()
-                    print("Explore tapped for \(file ?? "")")
-                },
-                foregroundColor: .primary
-            )
+            if !showEditDelete {
+                CustomMenuButton(
+                    title: "Explore with AI",
+                    icon: "contextMenuChat",
+                    action: {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            isMenuVisible = false
+                        }
+                        onExploreAI()
+                        print("Explore tapped for \(file ?? "")")
+                    },
+                    foregroundColor: .primary
+                )
+           
             
             Rectangle()
                 .fill(Color(.grey242))
                 .frame(height: 1)
+            }
             
             CustomMenuButton(
                 title: "Edit",
@@ -50,22 +54,24 @@ struct CustomMenuView: View {
                 .fill(Color(.grey242))
                 .frame(height: 1)
             
-            CustomMenuButton(
-                title: "Share",
-                icon: "contextMenuShare",
-                action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isMenuVisible = false
-                    }
-                    shareLink()
-                    print("Share tapped for \(file ?? "")")
-                },
-                foregroundColor: .primary
-            )
-            
-            Rectangle()
-                .fill(Color(.grey242))
-                .frame(height: 1)
+            if !showEditDelete {
+                CustomMenuButton(
+                    title: "Share",
+                    icon: "contextMenuShare",
+                    action: {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            isMenuVisible = false
+                        }
+                        shareLink()
+                        print("Share tapped for \(file ?? "")")
+                    },
+                    foregroundColor: .primary
+                )
+                
+                Rectangle()
+                    .fill(Color(.grey242))
+                    .frame(height: 1)
+            }
             
             CustomMenuButton(
                 title: "Delete",

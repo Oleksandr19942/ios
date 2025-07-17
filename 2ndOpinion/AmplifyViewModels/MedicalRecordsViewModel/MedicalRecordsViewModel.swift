@@ -38,6 +38,14 @@ final class MedicalRecordsViewModel: ObservableObject {
             selectedMedicalRecordIds.append(recordId)
         }
     }
+    
+    func reset() {
+        localRecords = []
+        searchResults = []
+        selectedMedicalRecordIds = []
+        activeFilters = ActiveFilters()
+        errorMessage = nil
+    }
 
     func searchMedicalRecords(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil, isNotes: Bool? = nil, isAttachment: Bool? = nil ) async {
         isLoading = true

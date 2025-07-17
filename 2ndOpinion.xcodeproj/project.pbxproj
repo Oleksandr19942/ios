@@ -338,11 +338,12 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 102;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
-				DEVELOPMENT_TEAM = AAZHPDPD2B;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SecondOpinion-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
@@ -381,11 +382,12 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 102;
 				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
-				DEVELOPMENT_TEAM = AAZHPDPD2B;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SecondOpinion-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";

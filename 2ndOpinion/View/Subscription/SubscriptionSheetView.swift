@@ -12,75 +12,31 @@ struct SubscriptionSheetView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
 
     var body: some View {
-        VStack {
-            HStack {
-                Button(action: {
-                    showSheet = false
-                }) {
-                    Image(systemName: "xmark")
-                        .foregroundColor(.blue43)
-                        .padding(16)
-                }
+        VStack(spacing: 16) {
+            SubscriptionHeaderView(showSheet: $showSheet)
 
-                Spacer()
-
-                Button(action: {
-                    Task {
-                        await subscriptionViewModel.restorePurchases()
-                    }
-                }) {
-                    Text("Restore")
-                        .customFont(style: TypographyStyle.bodyLRegular)
-                        .foregroundColor(.blue43)
-                        .padding(.trailing, 16)
-                }
-            }
-            .padding(.top, 16)
-
-            Image(.paywall)
+            Image(.sbPro)
                 .resizable()
                 .scaledToFit()
-                .clipped()
+                .frame(height: 180)
+                .padding(.horizontal, 16)
 
+            SubscriptionFeaturesSectionView()
             Spacer()
-
-            Button(action: {
-                Task {
-                    guard let product = subscriptionViewModel.products.first(where: { $0.id == SubscriptionViewModel.ProductID.yearly }) else {
-                        print("Yearly product not found")
-                        return
-                    }
-                    await subscriptionViewModel.purchase(product: product)
-                }
-            }) {
-                Text("Subscribe")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-                    .background(Color.blue43)
-                    .cornerRadius(8)
-                    .padding(.horizontal, 16)
-            }
-
+            SubscriptionButtonView()
             Text("Auto-renews for $25.99/year until canceled")
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.horizontal, 16)
-                .padding(.top, 2)
                 .padding(.bottom, 25)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.top, 16)
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())
-        .onChange(of: subscriptionViewModel.isPremiumUser) { newValue in
-              if newValue == true {
-                  showSheet = false
-              }
-          }
+        .onChange(of: subscriptionViewModel.isPremiumUser) { isPremium in
+            if isPremium { showSheet = false }
+        }
     }
 }
-
 
 #Preview {
     SubscriptionSheetView(showSheet: .constant(true))

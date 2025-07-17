@@ -1,0 +1,132 @@
+//
+//  MedicationInfoViewModel+CRUD.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 13.07.2025.
+//
+
+import Foundation
+import Amplify
+
+@MainActor
+extension MedicationInfoViewModel {
+    func createMedicationForUser(_ userID: String) async {
+        isLoading = true
+        errorMessage = nil
+
+        let newMedication = Medication(
+            userId: userID,
+            url: imageURL,
+            name: name,
+            strength: strength,
+            unit: unit,
+            form: form,
+            frequency: frequency,
+            duration: duration,
+            updatedAt: Temporal.DateTime(startDate)
+        )
+
+        await createMedication(newMedication: newMedication)
+        isLoading = false
+    }
+
+    func updateMedicationForUser(_ userID: String) async {
+        guard let existingID = medicationInfo?.id else {
+            errorMessage = "Missing medication ID for update"
+            return
+        }
+
+        isLoading = true
+        errorMessage = nil
+
+        let updatedMedication = Medication(
+            id: existingID,
+            userId: userID,
+            url: imageURL,
+            name: name,
+            strength: strength,
+            unit: unit,
+            form: form,
+            frequency: frequency,
+            duration: duration,
+            updatedAt: Temporal.DateTime(startDate)
+        )
+
+        await updateMedication(updatedMedication)
+        isLoading = false
+    }
+    
+    func createMedication(newMedication: Medication) async {
+        isLoading = true
+        errorMessage = nil
+        do {
+            let result = try await Amplify.API.mutate(request: .create(newMedication))
+            switch result {
+            case .success(let createdMedication):
+                medicationInfoList.append(createdMedication)
+                medicationInfo = createdMedication
+            case .failure(let apiError):
+                print("❌ Failed to create medication: \(apiError)")
+                errorMessage = "API Error: \(apiError.errorDescription)"
+            }
+        } catch {
+            print("❌ Unexpected error during createMedication: \(error.localizedDescription)")
+            errorMessage = "Unexpected error: \(error.localizedDescription)"
+        }
+        isLoading = false
+    }
+    
+    func updateMedication(_ updatedMedication: Medication) async {
+        isLoading = true
+        errorMessage = nil
+        print("🔄 Trying to update medication with id: \(updatedMedication.id)")
+        do {
+            let result = try await Amplify.API.mutate(request: .update(updatedMedication))
+
+            switch result {
+            case .success(let medication):
+                print("✅ Medication updated with id: \(medication.id)")
+                if let index = medicationInfoList.firstIndex(where: { $0.id == medication.id }) {
+                    medicationInfoList[index] = medication
+                }
+                medicationInfo = medication
+
+            case .failure(let apiError):
+                print("❌ Failed to update medication: \(apiError)")
+                errorMessage = "API Error: \(apiError.errorDescription)"
+            }
+
+        } catch {
+            print("❌ Unexpected error during updateMedication: \(error.localizedDescription)")
+            errorMessage = "Unexpected error: \(error.localizedDescription)"
+        }
+
+        isLoading = false
+    }
+    
+    func deleteMedication(_ medication: Medication) async {
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            let result = try await Amplify.API.mutate(request: .delete(medication))
+            switch result {
+            case .success(let deletedMedication):
+                print("✅ Medication deleted successfully: \(deletedMedication)")
+                medicationInfoList.removeAll { $0.id == deletedMedication.id }
+                if medicationInfo?.id == deletedMedication.id {
+                    medicationInfo = nil
+                }
+
+            case .failure(let error):
+                print("❌ Failed to delete medication: \(error)")
+                errorMessage = "Failed to delete medication: \(error.errorDescription)"
+            }
+        } catch {
+            print("❌ Unexpected error: \(error.localizedDescription)")
+            errorMessage = "Unexpected error: \(error.localizedDescription)"
+        }
+
+        isLoading = false
+    }
+}

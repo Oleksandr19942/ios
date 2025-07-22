@@ -83,7 +83,8 @@ struct MedicalRecordsView: View {
                             actionFilteRecords: { showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
-                            activeFiltersCount: medicalRecordsViewModel.activeFilters.count
+                            activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
+                            showMenuButton: true
                         )
                         .sheet(isPresented: $showSubscriptionSheet) {
                             SubscriptionSheetView(showSheet: $showSubscriptionSheet)

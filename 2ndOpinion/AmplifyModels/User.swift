@@ -19,6 +19,9 @@ public struct User: Model {
   public var birthday: String?
   public var height: String?
   public var weight: String?
+  public var BloodType: String?
+  public var Ethnicity: String?
+  public var Sleep: String?
   public var accountType: UserAccountType?
   public var medicalConditions: String?
   public var allergies: String?
@@ -46,6 +49,9 @@ public struct User: Model {
       birthday: String? = nil,
       height: String? = nil,
       weight: String? = nil,
+      BloodType: String? = nil,
+      Ethnicity: String? = nil,
+      Sleep: String? = nil,
       accountType: UserAccountType? = nil,
       medicalConditions: String? = nil,
       allergies: String? = nil,
@@ -71,6 +77,9 @@ public struct User: Model {
       birthday: birthday,
       height: height,
       weight: weight,
+      BloodType: BloodType,
+      Ethnicity: Ethnicity,
+      Sleep: Sleep,
       accountType: accountType,
       medicalConditions: medicalConditions,
       allergies: allergies,
@@ -98,6 +107,9 @@ public struct User: Model {
       birthday: String? = nil,
       height: String? = nil,
       weight: String? = nil,
+      BloodType: String? = nil,
+      Ethnicity: String? = nil,
+      Sleep: String? = nil,
       accountType: UserAccountType? = nil,
       medicalConditions: String? = nil,
       allergies: String? = nil,
@@ -124,6 +136,9 @@ public struct User: Model {
       self.birthday = birthday
       self.height = height
       self.weight = weight
+      self.BloodType = BloodType
+      self.Ethnicity = Ethnicity
+      self.Sleep = Sleep
       self.accountType = accountType
       self.medicalConditions = medicalConditions
       self.allergies = allergies

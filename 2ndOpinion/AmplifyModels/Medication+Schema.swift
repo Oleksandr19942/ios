@@ -13,8 +13,8 @@ extension Medication {
     case strength
     case unit
     case form
-    case frequency
     case duration
+    case frequency
     case createdAt
     case owner
     case updatedAt
@@ -48,8 +48,8 @@ extension Medication {
       .field(medication.strength, is: .optional, ofType: .string),
       .field(medication.unit, is: .optional, ofType: .string),
       .field(medication.form, is: .optional, ofType: .string),
-      .field(medication.frequency, is: .optional, ofType: .string),
       .field(medication.duration, is: .optional, ofType: .string),
+      .field(medication.frequency, is: .optional, ofType: .string),
       .field(medication.createdAt, is: .optional, ofType: .dateTime),
       .field(medication.owner, is: .optional, ofType: .string),
       .field(medication.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -89,11 +89,11 @@ extension ModelPath where ModelType == Medication {
   public var form: FieldPath<String>   {
       string("form") 
     }
+  public var duration: FieldPath<String>   {
+      string("duration") 
+    }
   public var frequency: FieldPath<String>   {
       string("frequency") 
-    }
-  public var duration: FieldPath<String>   {
-        string("duration")
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

@@ -38,6 +38,7 @@ struct SecondOpinionApp: App {
         _userViewModel = StateObject(wrappedValue: userViewModel)
 
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userViewModel))
+        //        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userViewModel))
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)

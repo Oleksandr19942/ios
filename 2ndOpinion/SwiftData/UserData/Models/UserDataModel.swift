@@ -31,6 +31,9 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
     var birthday: String?
     var height: String?
     var weight: String?
+    var bloodType: String?
+    var ethnicity: String?
+    var sleep: String?
     var accountType: UserAccountType?
     var medicalConditions: String?
     var medications: String?
@@ -57,6 +60,9 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         birthday: String? = nil,
         height: String? = nil,
         weight: String? = nil,
+        bloodType: String? = nil,
+        ethnicity: String? = nil,
+        sleep: String? = nil,
         accountType: UserAccountType? = .main,
         medicalConditions: String? = nil,
         medications: String? = nil,
@@ -82,6 +88,9 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.birthday = birthday
         self.height = height
         self.weight = weight
+        self.bloodType = bloodType
+        self.ethnicity = ethnicity
+        self.sleep = sleep
         self.accountType = accountType
         self.medicalConditions = medicalConditions
         self.medications = medications
@@ -110,6 +119,9 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
             birthday: user.birthday,
             height: user.height,
             weight: user.weight,
+            bloodType: user.BloodType,
+            ethnicity: user.Ethnicity,
+            sleep: user.Sleep,
             accountType: user.accountType,
             medicalConditions: user.medicalConditions,
 //            medications: user.medications,
@@ -137,6 +149,9 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.birthday = user.birthday
         self.height = user.height
         self.weight = user.weight
+        self.bloodType = user.BloodType
+        self.ethnicity = user.Ethnicity
+        self.sleep = user.Sleep
         self.accountType = user.accountType
         self.medicalConditions = user.medicalConditions
 //        self.medications = user.medications
@@ -173,6 +188,9 @@ extension UserDataModel {
             birthday: self.birthday,
             height: self.height,
             weight: self.weight,
+            BloodType: self.bloodType,
+            Ethnicity: self.ethnicity,
+            Sleep: self.sleep,
             accountType: self.accountType,
             medicalConditions: self.medicalConditions,
 //            medications: self.medications,

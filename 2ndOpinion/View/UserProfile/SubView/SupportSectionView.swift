@@ -23,10 +23,12 @@ struct SupportSectionView: View {
                 UIApplication.shared.open(url)
             })
         } header: {
-            Text("Setting")
-                .font(.headline)
-                .fontWeight(.bold)
-                .foregroundColor(.black)
+            HStack {
+                Text("SUPPORT & LEGAL POLICIES")
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                Spacer()
+            }
+            .padding(.leading, -20)
         }
         .listSectionSpacing(16)
     }

@@ -31,6 +31,14 @@ class UserViewModel: ObservableObject {
     
     private let activeUserKey = "activeUserID"
     
+    @MainActor
+    func removeUserAvatar() async {
+        guard var currentUser = self.user else { return }
+
+        currentUser.avatar = nil
+        await updateUser(user: currentUser)
+    }
+    
     func deleteUser() async {
         isLoading = true
         errorMessage = nil
@@ -114,6 +122,12 @@ class UserViewModel: ObservableObject {
 }
 
 extension UserDataModel {
+    var initials: String {
+        let first = firstName?.first.map { String($0) } ?? ""
+        let last = lastName?.first.map { String($0) } ?? ""
+        return (first + last).uppercased()
+    }
+    
     var displayableName: String {
         if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
            displayName == "unknown" {

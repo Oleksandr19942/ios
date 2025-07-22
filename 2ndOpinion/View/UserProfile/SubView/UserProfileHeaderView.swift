@@ -14,41 +14,52 @@ struct UserProfileHeaderView: View {
     var user: UserDataModel
     
     var body: some View {
-        VStack {
-            VStack {
-                Image(uiImage: userViewModel.user?.avatar?.toImage() ?? .avatarNotSet)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 80, height: 80)
-                    .clipShape(Circle())
+        VStack(spacing: 8) {
+            ZStack(alignment: .bottomTrailing) {
+                if let avatar = userViewModel.user?.avatar?.toImage() {
+                    Image(uiImage: avatar)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 96, height: 96)
+                        .clipShape(Circle())
+                } else {
+                    ZStack {
+                        Image(.rectangle)
+                            .resizable()
+                            .frame(width: 96, height: 96)
+                        
+                        Text(userViewModel.user?.initials ?? "")
+                            .foregroundColor(.grey153)
+                            .customFont(style: TypographyStyle.h1Regular)
+                    }
+                }
                 
-                Text("Edit")
-                    .font(.system(size: 16, weight: .light))
-                    .foregroundColor(Color(hex: "#2B99D2"))
+                Image(.pencil)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+                    .padding(3)
             }
             .onTapGesture {
-                isShowingPhotoPicker = true
+                isShowingPhotoPicker.toggle()
             }
             
-            Spacer().frame(height: 8)
-            
             Text(user.displayableName)
-                .font(.title)
-                .fontWeight(.bold)
                 .foregroundColor(.black)
+                .customFont(style: TypographyStyle.h2Semi)
             
-            Spacer().frame(height: 8)
-            
-            Text(user.email ?? "")
-                .font(.system(size: 16, weight: .light))
-                .foregroundColor(.gray)
+            Text({
+                switch user.accountType {
+                case .child:
+                    return "Child account"
+                case .main, .none:
+                    return "Main account"
+                }
+            }())
+            .customFont(style: TypographyStyle.bodyLRegular)
+            .foregroundColor(.gray)
         }
         .frame(maxWidth: .infinity)
-        .background(Color("grey242"))
-        .sheet(isPresented: $isShowingPhotoPicker) {
-            PhotoPicker(selectedImage: $selectedImage)
-                .edgesIgnoringSafeArea(.all)
-        }
+        .background(Color.grey242)
         .onChange(of: selectedImage) { newImage in
             if let newAvatar = newImage {
                 if let avatarString = newAvatar.toPngString() {

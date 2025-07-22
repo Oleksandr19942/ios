@@ -22,6 +22,7 @@ struct MedicalRecordsHeaderView: View {
     var activeFiltersCount: Int = 0
     var saveButtonTitle: String = "Done"
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
+    var showMenuButton: Bool = false
     
     var body: some View {
         HStack {
@@ -36,6 +37,14 @@ struct MedicalRecordsHeaderView: View {
                 .foregroundColor(.blue43)
                 .customFont(style: TypographyStyle.buttonL)
                 .padding(.leading)
+            } else if showMenuButton {
+                Button(action: {
+                    openSideBar?()
+                }) {
+                    Image(.menu)
+                        .padding(.leading)
+                        .frame(width: 36, height: 36)
+                }
             } else {
                 BackButtonView(
                     dismiss: {

@@ -208,13 +208,13 @@ struct MedicalRecordsView: View {
                 }
                 .background(Color.white)
                 .animation(.easeInOut(duration: 0.3), value: showSearchBar)
-//                .onAppear {
-//                    Task {
-//                        if let user = userViewModel.user {
-//                            await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-//                        }
-//                    }
-//                }
+                .onAppear {
+                    Task {
+                        if let user = userViewModel.user {
+                            await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                        }
+                    }
+                }
                 .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
                     if newValue {
                         Task {

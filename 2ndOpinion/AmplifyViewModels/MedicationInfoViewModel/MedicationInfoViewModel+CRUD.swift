@@ -21,8 +21,8 @@ extension MedicationInfoViewModel {
             strength: strength,
             unit: unit,
             form: form,
-            frequency: frequency,
             duration: duration,
+            frequency: frequency,
             updatedAt: Temporal.DateTime(startDate)
         )
 
@@ -47,8 +47,8 @@ extension MedicationInfoViewModel {
             strength: strength,
             unit: unit,
             form: form,
-            frequency: frequency,
             duration: duration,
+            frequency: frequency,
             updatedAt: Temporal.DateTime(startDate)
         )
 

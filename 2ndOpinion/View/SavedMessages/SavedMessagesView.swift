@@ -42,7 +42,7 @@ struct SavedMessagesView: View {
                                           focuseField: .constant(false),
                                           showVoiceChatHeader: .constant(false),
                                           title: "My Notes",
-                                          showButtonSaveChat: true,
+                                          showButtonSaveChat: false,
                                           showCallButton: false,
                                           isSearchNextToTitle: false,
                                           openSideBar: {

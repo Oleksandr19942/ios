@@ -11,17 +11,16 @@ struct MedicationMenuRowView: View {
     let title: String
     let imageName: String
     let action: () -> Void
+    var titleColor: Color = .black
 
     var body: some View {
         Button(action: action) {
             HStack {
                 Text(title)
                     .customFont(style: TypographyStyle.bodyLRegular)
-                    .foregroundColor(.black)
+                    .foregroundColor(titleColor)
                 Spacer()
                 Image(imageName)
-                    .resizable()
-                    .scaledToFit()
                     .frame(width: 24, height: 24)
             }
             .padding(.horizontal, 16)

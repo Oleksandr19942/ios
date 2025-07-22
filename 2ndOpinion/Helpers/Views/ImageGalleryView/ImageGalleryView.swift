@@ -15,18 +15,7 @@ struct ImageGalleryView: View {
     
     var body: some View {
         HStack(alignment: .top) {
-            S3ImageView(fileUrl: imageUrls[0])
-            
-//            VStack(alignment: .leading) {
-//                Text(file.name ?? "")
-//                    .lineLimit(1)
-//                    .truncationMode(.tail)
-//                    .customFont(style: TypographyStyle.bodyMRegular)
-//                Text(file.type ?? "")
-//                    .customFont(style: TypographyStyle.bodySMedium)
-//                    .foregroundColor(.gray)
-//            }
-//            Spacer()
+            S3ImageView(fileUrl: imageUrls[0], maxWidth: 260, maxHeight: 260)
         }
         .onTapGesture {
             if showOptions {

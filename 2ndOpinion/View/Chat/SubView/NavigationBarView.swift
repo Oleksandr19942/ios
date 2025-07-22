@@ -74,11 +74,6 @@ struct NavigationBarView: View {
                 },
                 alignment: .center
             )
-            
-            Rectangle()
-                .fill(Color.grey242)
-                .frame(height: 1)
-                .edgesIgnoringSafeArea(.horizontal)
         }
         .frame(height: 60)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {

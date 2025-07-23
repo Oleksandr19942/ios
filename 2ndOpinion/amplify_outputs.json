@@ -173,6 +173,27 @@
               "isRequired": false,
               "attributes": []
             },
+            "BloodType": {
+              "name": "BloodType",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "Ethnicity": {
+              "name": "Ethnicity",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "Sleep": {
+              "name": "Sleep",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "accountType": {
               "name": "accountType",
               "isArray": false,
@@ -891,7 +912,10 @@
               "properties": {
                 "rules": [
                   {
-                    "allow": "private",
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
                     "operations": [
                       "create",
                       "update",
@@ -1076,7 +1100,10 @@
               "properties": {
                 "rules": [
                   {
-                    "allow": "private",
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
                     "operations": [
                       "create",
                       "update",
@@ -1189,7 +1216,10 @@
               "properties": {
                 "rules": [
                   {
-                    "allow": "private",
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
                     "operations": [
                       "create",
                       "update",
@@ -1266,6 +1296,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "duration": {
+              "name": "duration",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "frequency": {
               "name": "frequency",
               "isArray": false,
@@ -1330,7 +1367,10 @@
               "properties": {
                 "rules": [
                   {
-                    "allow": "private",
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
                     "operations": [
                       "create",
                       "update",
@@ -1833,6 +1873,12 @@
               "isArray": false,
               "type": "AWSDateTime",
               "isRequired": false
+            },
+            "ownerId": {
+              "name": "ownerId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
             }
           }
         },
@@ -1862,6 +1908,48 @@
             }
           }
         },
+        "createTestDataForMedication": {
+          "name": "createTestDataForMedication",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "ownerId": {
+              "name": "ownerId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "count": {
+              "name": "count",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
+            }
+          }
+        },
+        "createTestDataForUser": {
+          "name": "createTestDataForUser",
+          "isArray": false,
+          "type": {
+            "model": "User"
+          },
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
         "getMedicationInfo": {
           "name": "getMedicationInfo",
           "isArray": false,
@@ -1872,6 +1960,20 @@
           "arguments": {
             "url": {
               "name": "url",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "setSubscriptionId": {
+          "name": "setSubscriptionId",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "subscriptionId": {
+              "name": "subscriptionId",
               "isArray": false,
               "type": "String",
               "isRequired": true

@@ -40,6 +40,7 @@ struct UserProfile: View {
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
+    @State private var selectedType: SelectionType?
     var user: UserDataModel
     
     var body: some View {
@@ -109,34 +110,18 @@ struct UserProfile: View {
                         UserDetailRowView(
                             label: "Gender",
                             value: userViewModel.user?.gender ?? healthKitManager.biologicalSex,
-                            isNavigatable: true,
-                            actionTitle: "Gender",
-                            actionMessage: "Select your gender assigned at birth.",
-                            actions: ["Male", "Female", "Prefer not to say"],
-                            onValueChanged: { newValue in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.gender = newValue
-                                    await userViewModel.updateUser(user: updatedUser)
-                                }
-                            }
-                        )
+                            isNavigatable: true
+                        ) {
+                            selectedType = .gender
+                        }
                         
                         UserDetailRowView(
-                            label: "Blood type",
-                            value: user.bloodType ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Blood type",
-                            actionMessage: "Select your blood type.",
-                            actions: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
-                            onValueChanged: { newValue in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.bloodType = newValue
-                                    await userViewModel.updateUser(user: updatedUser)
-                                }
-                            }
-                        )
+                              label: "Blood type",
+                              value: userViewModel.user?.bloodType ?? "",
+                              isNavigatable: true
+                          ) {
+                              selectedType = .bloodType
+                          }
                         
                         VStack {
                             HeightPickerView(
@@ -170,112 +155,52 @@ struct UserProfile: View {
                         
                         UserDetailRowView(
                             label: "Ethnicity",
-                            value: user.ethnicity ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Ethnicity",
-                            actionMessage: "Select the ethnic group you identify with.",
-                            actions: [
-                                "White",
-                                "Hispanic or Latino",
-                                "Black or African American",
-                                "Asian",
-                                "Native American or Alaska Native",
-                                "Middle Eastern or North African",
-                                "Native Hawaiian or Pacific Islander",
-                                "Mixed or Multiple Ethnicities",
-                                "Other",
-                                "Prefer not to say"
-                            ],
-                            onValueChanged: { newValue in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.ethnicity = newValue
-                                    await userViewModel.updateUser(user: updatedUser)
-                                }
-                            }
-                        )
+                            value: userViewModel.user?.ethnicity ?? "",
+                            isNavigatable: true
+                        ) {
+                            selectedType = .ethnicity
+                        }
                     } header: {
                         HStack {
                             Text("PERSONAL INFORMATION")
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
-                        .padding(.leading, -20)
+                        .padding(.leading, -16)
                     }
                     
                     Section {
                         UserDetailRowView(
                             label: "Smoking",
                             value: userViewModel.user?.smoking ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Smoking",
-                            actionMessage: "Select smoking status",
-                            actions: ["Non-smoker", "Smoker", "Former smoker"],
-                            onValueChanged: { newSmoking in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.smoking = newSmoking
-                                    await userViewModel.updateUser(user: updatedUser)
-                                }
-                            }
-                        )
+                            isNavigatable: true
+                        ) {
+                            selectedType = .smoking
+                        }
                         
                         UserDetailRowView(
                             label: "Alcohol Consumption",
                             value: userViewModel.user?.alcohol ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Alcohol Consumption",
-                            actionMessage: "Select alcohol consumption frequency",
-                            actions: ["Never", "Occasionally", "Socially", "Regularly", "Heavy"],
-                            onValueChanged: { newAlcohol in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.alcohol = newAlcohol
-                                    await userViewModel.updateUser(user: updatedUser)
-                                    
-                                    DispatchQueue.main.async {
-                                        self.healthKitManager.alcoholConsumptionType = AlcoholConsumptionTypes(rawValue: newAlcohol) ?? .never
-                                    }
-                                }
-                            }
-                        )
+                            isNavigatable: true
+                        ) {
+                            selectedType = .alcohol
+                        }
                         
                         UserDetailRowView(
                             label: "Sleep",
-                            value: user.sleep ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Sleep",
-                            actionMessage: "How many hours do you usually sleep per night?",
-                            actions: ["< 5 hours", "5–6 hours", "6–7 hours", "7–8 hours", "8+ hours"],
-                            onValueChanged: { newValue in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.sleep = newValue
-                                    await userViewModel.updateUser(user: updatedUser)
-                                }
-                            }
-                        )
+                            value: userViewModel.user?.sleep ?? "",
+                            isNavigatable: true
+                        ) {
+                            selectedType = .sleep
+                        }
                         
                         UserDetailRowView(
                             label: "Activity Level",
                             value: userViewModel.user?.activity ?? "",
-                            isNavigatable: true,
-                            actionTitle: "Activity Level",
-                            actionMessage: "Select activity level",
-                            actions: ["Sedentary", "Active", "Very active"],
-                            onValueChanged: { newActivity in
-                                Task {
-                                    var updatedUser = user
-                                    updatedUser.activity = newActivity
-                                    await userViewModel.updateUser(user: updatedUser)
-                                    
-                                    DispatchQueue.main.async {
-                                        self.healthKitManager.activityLevel = ActivityLevelTypes(rawValue: newActivity) ?? .sedentary
-                                    }
-                                }
-                            }
-                        )
-                        .buttonStyle(BorderlessButtonStyle())
+                            isNavigatable: true
+                        ) {
+                            selectedType = .activity
+                        }
                         
                         UserDetailRowView(
                             label: "Conditions",
@@ -314,7 +239,7 @@ struct UserProfile: View {
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
-                        .padding(.leading, -20)
+                        .padding(.leading, -16)
                     }
                     
                     Section {
@@ -335,7 +260,7 @@ struct UserProfile: View {
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
-                        .padding(.leading, -20)
+                        .padding(.leading, -16)
                     }
                     
                     SupportSectionView()
@@ -490,6 +415,11 @@ struct UserProfile: View {
             EditNameView(user: userViewModel.user)
                 .presentationDragIndicator(.visible)
         }
+        .sheet(item: $selectedType) { type in
+            EditUserProfifeView(selectionType: type) { selectedValue in
+                updateUser(for: type, value: selectedValue)
+            }
+        }
     }
     
     private func logOut() {
@@ -507,5 +437,22 @@ struct UserProfile: View {
             }
         }
     }
-}
+    
+    func updateUser(for type: SelectionType, value: String) {
+        Task {
+            guard let updatedUser = userViewModel.user else { return }
 
+            switch type {
+            case .smoking: updatedUser.smoking = value
+            case .alcohol: updatedUser.alcohol = value
+            case .sleep: updatedUser.sleep = value
+            case .activity: updatedUser.activity = value
+            case .gender: updatedUser.gender = value
+            case .bloodType: updatedUser.bloodType = value
+            case .ethnicity: updatedUser.ethnicity = value
+            }
+
+            await userViewModel.updateUser(user: updatedUser)
+        }
+    }
+}

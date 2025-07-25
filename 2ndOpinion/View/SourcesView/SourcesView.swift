@@ -16,10 +16,13 @@ struct SourcesView: View {
         NavigationView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    BackButtonView(
-                        dismiss: { openSourcesView = false },
-                        openSideBar: openSideBar 
-                    )
+                    Button(action: {
+                        openSideBar?()
+                        openSourcesView = false
+                    }) {
+                        Image(.menu) 
+                            .frame(width: 36, height: 36)
+                    }
                     Spacer()
                 }
                 .padding(.top, 8)
@@ -33,13 +36,14 @@ struct SourcesView: View {
                     VStack(spacing: 0) {
                         NavigationLink(destination: WebView(url: URL(string: website.url)!)) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("\(index + 1). \(website.title)")
+                                Text("\(website.title)")
                                     .customFont(style: TypographyStyle.bodyLMedium)
                                 Text(website.subtitle)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                     .foregroundColor(Color(hex: "#999999"))
                                     .lineLimit(2)
                                     .truncationMode(.tail)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 
                                 HStack {
                                     AsyncImage(url: URL(string: website.imageURL)) { image in

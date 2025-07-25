@@ -50,6 +50,14 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .medicalRecords
             )
+            
+            SideBarMenuItemView(
+                icon: .sideBarSource,
+                title: "Sources",
+                navigationTarget: .sources,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .sources
+            )
             Spacer()
             
             if !subscriptionViewModel.isPremiumUser {

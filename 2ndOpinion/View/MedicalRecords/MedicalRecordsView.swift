@@ -34,6 +34,7 @@ struct MedicalRecordsView: View {
     @State private var selectedFile: String?
     @State private var addedRecordsCount = 0
     @State private var showSubscriptionSheet = false
+    let isCompactHeight = UIScreen.main.bounds.height < 700
     
     init(
         openMedecalRecordsView: Binding<Bool>,
@@ -233,7 +234,7 @@ struct MedicalRecordsView: View {
                 }
                 .sheet(isPresented: $showSortFilter) {
                     MedicalRecordFilterView(isPresented: $showSortFilter, sortBy: $sortBy)
-                        .presentationDetents([.fraction(0.65)])
+                        .presentationDetents(isCompactHeight ? [] : [.fraction(0.65)])
                         .presentationDragIndicator(.visible)
                 }
                 if medicalRecordsViewModel.isLoading {

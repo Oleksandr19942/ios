@@ -12,7 +12,7 @@ struct SubscriptionSheetView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack() {
             SubscriptionHeaderView(showSheet: $showSheet)
 
             Image(.sbPro)
@@ -20,7 +20,6 @@ struct SubscriptionSheetView: View {
                 .scaledToFit()
                 .frame(height: 180)
                 .padding(.horizontal, 16)
-
             SubscriptionFeaturesSectionView()
             Spacer()
             SubscriptionButtonView()
@@ -28,9 +27,8 @@ struct SubscriptionSheetView: View {
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 25)
+                .padding(.bottom)
         }
-        .padding(.top, 16)
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())
         .onChange(of: subscriptionViewModel.isPremiumUser) { isPremium in
             if isPremium { showSheet = false }

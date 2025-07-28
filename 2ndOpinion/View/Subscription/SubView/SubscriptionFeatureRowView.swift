@@ -19,12 +19,11 @@ struct SubscriptionFeatureRowView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 12) {
             Image(imageName)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 24, height: 24)
-                .alignmentGuide(.top) { d in d[.top] }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -35,9 +34,10 @@ struct SubscriptionFeatureRowView: View {
                     Text(subtitle)
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(.gray)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                 }
             }
-            .padding(.leading, 8)
 
             Spacer()
 

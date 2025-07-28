@@ -15,6 +15,7 @@ enum ActiveScreen {
     case chat
     case savedMessages
     case medicalRecords
+    case sources
 }
 
 struct ChatView: View {
@@ -50,6 +51,7 @@ struct ChatView: View {
         case .chat: return .chat
         case .savedMessages: return .savedMessages
         case .medicalRecords: return .medicalRecords
+        case .sources: return .sources
         }
     }
 
@@ -153,6 +155,11 @@ struct ChatView: View {
                                 openMedecalRecordsView: .constant(false),
                                 openSideBar: { showMenu = true }
                             )
+                        case .sources:
+                            SourcesView(
+                                openSourcesView: .constant(false),
+                                openSideBar: { showMenu = true }
+                            )
                         }
                     }
                 }
@@ -173,6 +180,8 @@ struct ChatView: View {
                             case .medicalRecords:
                                 activeScreen = .medicalRecords
                             case .profile: break
+                            case .sources:
+                                activeScreen = .sources
                             }
                         }, selectedItem: Binding(
                             get: { selectedNavigationTo },
@@ -185,6 +194,8 @@ struct ChatView: View {
                                 case .medicalRecords:
                                     activeScreen = .medicalRecords
                                 case .profile: break
+                                case .sources:
+                                    activeScreen = .sources
                                 }
                             }), openUserProfile: $openUserProfile)
                 }

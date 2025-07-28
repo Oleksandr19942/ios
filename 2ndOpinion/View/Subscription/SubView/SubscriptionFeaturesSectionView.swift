@@ -8,35 +8,24 @@
 import SwiftUI
 
 struct SubscriptionFeaturesSectionView: View {
+    let isCompactHeight = UIScreen.main.bounds.height < 700
+    
     var body: some View {
         VStack(spacing: 0) {
-            SubscriptionFeatureRowView(
-                imageName: "lightbulb",
-                title: "Advanced model"
-            )
-            divider
+            ForEach(features.indices, id: \.self) { index in
+                let feature = features[index]
 
-            SubscriptionFeatureRowView(
-                imageName: "cangy",
-                title: "Child account",
-                subtitle: "Create child profiles and get support tailored to their unique health needs."
-            )
-            divider
+                SubscriptionFeatureRowView(
+                    imageName: feature.imageName,
+                    title: feature.title,
+                    subtitle: isCompactHeight && feature.subtitle != nil ? nil : feature.subtitle
+                )
 
-            SubscriptionFeatureRowView(
-                imageName: "wave",
-                title: "Voice chat",
-                subtitle: "Get things done faster by speaking directly to the AI."
-            )
-            divider
-
-            SubscriptionFeatureRowView(
-                imageName: "stethoscope",
-                title: "Unlimited medical records",
-                subtitle: "Store as many medical records as you need to receive smarter assistance."
-            )
+                if index != features.count - 1 {
+                    divider
+                }
+            }
         }
-        .frame(height: 368)
         .background(Color.white)
         .cornerRadius(15)
         .overlay(
@@ -51,6 +40,13 @@ struct SubscriptionFeaturesSectionView: View {
             .background(Color.grey224)
             .frame(height: 0.5)
     }
+    
+    private var features: [(imageName: String, title: String, subtitle: String?)] = [
+        ("lightbulb", "Advanced model", nil),
+        ("cangy", "Child account", "Create child profiles and get support tailored to their unique health needs."),
+        ("wave", "Voice chat", "Get things done faster by speaking directly to the AI."),
+        ("stethoscope", "Unlimited medical records", "Store as many medical records as you need to receive smarter assistance.")
+    ]
 }
 
 #Preview {

@@ -34,7 +34,6 @@ struct SubscriptionHeaderView: View {
                     .padding(.trailing, 16)
             }
         }
-        .padding(.top)
     }
 }
 

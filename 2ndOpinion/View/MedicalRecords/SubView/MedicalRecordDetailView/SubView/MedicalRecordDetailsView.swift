@@ -74,7 +74,7 @@ struct MedicalRecordDetailsView: View {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(attachments.indices, id: \.self) { index in
                         let attachment = attachments[index]
-                        let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.link ?? "") ? attachment.link : nil)
+                        let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.fileId ?? "") ? attachment.fileId : nil)
 
                         if let imageUrl = previewUrl {
                             S3ImageView(fileUrl: imageUrl, isFullScreen: false)

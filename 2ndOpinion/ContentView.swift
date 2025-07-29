@@ -37,9 +37,6 @@ struct ContentView: View {
             .onAppear {
                 Task {
                     await loadUserProfile()
-                    if let user = userViewModel.user {
-                        await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                    }
                 }
             }
             .overlay {

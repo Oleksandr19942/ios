@@ -95,7 +95,8 @@ struct ChatView: View {
                                         focuseFieldKeabord: _focuseField1,
                                         title: "2ND Opinion",
                                         showButtonSaveChat: false,
-                                        showCallButton: true,
+//                                        showCallButton: true,
+                                        showCallButton: false,
                                         isSearchNextToTitle: true
                                     )
                                     Spacer()
@@ -153,7 +154,10 @@ struct ChatView: View {
                         case .medicalRecords:
                             MedicalRecordsView(
                                 openMedecalRecordsView: .constant(false),
-                                openSideBar: { showMenu = true }
+                                openSideBar: { showMenu = true },
+                                onExploreAIComplete: {
+                                    activeScreen = .chat
+                                }
                             )
                         case .sources:
                             SourcesView(

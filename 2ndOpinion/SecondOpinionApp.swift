@@ -11,16 +11,17 @@ import SwiftData
 @main
 struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
-    @StateObject private var chatViewModel = ChatViewModel()
-    @StateObject private var fileUploadViewModel = FileUploadViewModel()
-    @StateObject private var linkListViewModel = LinkListViewModel()
-    @StateObject private var medicalRecordsViewModel = MedicalRecordsViewModel()
-    @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
-    @StateObject private var attachmentViewModel = AttachmentViewModel()
-    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var voiceChatViewModel: VoiceChatViewModel
+    @StateObject private var chatViewModel = ChatViewModel()
+    @StateObject private var fileUploadViewModel = FileUploadViewModel()
+    @StateObject private var linkListViewModel = LinkListViewModel()
+    @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
+    @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
+    @StateObject private var attachmentViewModel = AttachmentViewModel()
+    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
+    @StateObject private var websiteViewModel = WebsiteViewModel()
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
 
@@ -38,7 +39,7 @@ struct SecondOpinionApp: App {
         _userViewModel = StateObject(wrappedValue: userViewModel)
 
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userViewModel))
-        //        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userViewModel))
+        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userViewModel))
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)
@@ -71,6 +72,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(attachmentViewModel)
                 .environmentObject(subscriptionViewModel)
                 .environmentObject(medicationInfoViewModel)
+                .environmentObject(websiteViewModel)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
         }

@@ -18,23 +18,23 @@ final class MedicalRecordsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
-//    private var cancellables = Set<AnyCancellable>()
-//    private let userViewModel: UserViewModel
-//    
-//    init(userViewModel: UserViewModel) {
-//        self.userViewModel = userViewModel
-//        
-//        userViewModel.$user
-//            .receive(on: DispatchQueue.main)
-//            .compactMap { $0?.id }
-//            .removeDuplicates()
-//            .sink { [weak self] userId in
-//                Task {
-//                    await self?.searchMedicalRecords(userId: userId)
-//                }
-//            }
-//            .store(in: &cancellables)
-//    }
+    private var cancellables = Set<AnyCancellable>()
+    private let userViewModel: UserViewModel
+    
+    init(userViewModel: UserViewModel) {
+        self.userViewModel = userViewModel
+        
+        userViewModel.$user
+            .receive(on: DispatchQueue.main)
+            .compactMap { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] userId in
+                Task {
+                    await self?.searchMedicalRecords(userId: userId)
+                }
+            }
+            .store(in: &cancellables)
+    }
     
     var allRecords: [MedicalRecord] {
         let existingIDs = Set(searchResults.map { $0.id })

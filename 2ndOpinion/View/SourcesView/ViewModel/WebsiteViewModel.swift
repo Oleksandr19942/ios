@@ -38,6 +38,14 @@ class WebsiteViewModel: ObservableObject {
     }
 
     func fetchSubtitle(for index: Int) {
+        let website = websites[index]
+        if website.title == "CDC" {
+            DispatchQueue.main.async {
+                self.websites[index].subtitle = "CDC is the nation's leading science-based, data-driven, service organization that protects the public's health. CDC works 24/7 to protect America from health threats."
+                self.objectWillChange.send()
+            }
+            return
+        }
         guard let url = URL(string: websites[index].url) else { return }
         
         let task = URLSession.shared.dataTask(with: url) { data, response, error in

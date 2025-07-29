@@ -78,7 +78,7 @@ struct MedicalRecordsView: View {
                                 if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
                                     isShowingNewRecordView = true
                                 } else {
-                                    showSubscriptionSheet = true
+                                    isShowingNewRecordView = true
                                 }
                             },
                             actionFilteRecords: { showSortFilter = true },
@@ -209,13 +209,6 @@ struct MedicalRecordsView: View {
                 }
                 .background(Color.white)
                 .animation(.easeInOut(duration: 0.3), value: showSearchBar)
-                .onAppear {
-                    Task {
-                        if let user = userViewModel.user {
-                            await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                        }
-                    }
-                }
                 .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
                     if newValue {
                         Task {

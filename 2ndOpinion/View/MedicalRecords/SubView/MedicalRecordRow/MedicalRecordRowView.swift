@@ -32,7 +32,11 @@ struct MedicalRecordRowView: View {
                     return link
                 }
             }
-            return attachments.first?.link
+            for attachment in attachments {
+                if let fileId = attachment.fileId, isImageUrl(fileId) {
+                    return fileId
+                }
+            }
         }
         return nil
     }

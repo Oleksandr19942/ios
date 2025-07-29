@@ -17,6 +17,7 @@ struct MedicalRecordsView: View {
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
     var openSideBar: (() -> Void)?
+    var onExploreAIComplete: (() -> Void)?
     let isOpenedFromSheet: Bool
     
     @State private var searchText = ""
@@ -40,12 +41,14 @@ struct MedicalRecordsView: View {
         openMedecalRecordsView: Binding<Bool>,
         isSelectionMode: Binding<Bool>? = nil,
         isOpenedFromSheet: Bool = false,
-        openSideBar: (() -> Void)? = nil
+        openSideBar: (() -> Void)? = nil,
+        onExploreAIComplete: (() -> Void)? = nil
     ) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self._isSelectionMode = isSelectionMode ?? .constant(false)
         self.isOpenedFromSheet = isOpenedFromSheet
         self.openSideBar = openSideBar
+        self.onExploreAIComplete = onExploreAIComplete
     }
     
     var body: some View {
@@ -154,7 +157,7 @@ struct MedicalRecordsView: View {
                                                 if let sortBy = sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
                                                 }
-                                                MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView)
+                                                MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView,    onExploreAIComplete: onExploreAIComplete)
                                                     .contextMenu {
                                                         CustomMenuView(
                                                             isMenuVisible: Binding(
@@ -263,7 +266,7 @@ struct MedicalRecordsView: View {
               let chatId = chatViewModel.chat?.id else {
             return
         }
-
+        onExploreAIComplete?()
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,

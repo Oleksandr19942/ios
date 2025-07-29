@@ -23,7 +23,7 @@ struct SubscriptionSheetView: View {
             SubscriptionFeaturesSectionView()
             Spacer()
             SubscriptionButtonView()
-            Text("Auto-renews for $25.99/year until canceled")
+            Text("Auto-renews for $9.99/month until canceled")
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)

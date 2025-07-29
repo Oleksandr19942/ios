@@ -17,6 +17,7 @@ struct MedicalRecordDetailView: View {
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
     @Binding var openMedecalRecordsView: Bool
+    var onExploreAIComplete: (() -> Void)? = nil 
     
     @State private var selectedImageUrl: String?
     @State private var isCustomMenuVisible = false
@@ -117,7 +118,7 @@ struct MedicalRecordDetailView: View {
               let chatId = chatViewModel.chat?.id else {
             return
         }
-        
+        onExploreAIComplete?()
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,

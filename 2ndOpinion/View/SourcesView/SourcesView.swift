@@ -10,7 +10,7 @@ import SwiftUI
 struct SourcesView: View {
     @Binding var openSourcesView: Bool
     var openSideBar: (() -> Void)?
-    @StateObject private var viewModel = WebsiteViewModel()
+    @EnvironmentObject var viewModel: WebsiteViewModel
     
     var body: some View {
         NavigationView {

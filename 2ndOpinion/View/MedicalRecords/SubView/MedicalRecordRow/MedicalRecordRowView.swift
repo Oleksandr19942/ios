@@ -17,6 +17,7 @@ struct MedicalRecordRowView: View {
     var useSheet: Bool = false
     @Binding var openMedecalRecordsView: Bool
     var onDelete: (() -> Void)? = nil
+    var onExploreAIComplete: (() -> Void)? = nil
     @State private var showFullScreen = false
     @State private var showSheet = false
     
@@ -58,7 +59,7 @@ struct MedicalRecordRowView: View {
                             .presentationDragIndicator(.visible)
                     }
             } else {
-                NavigationLink(destination: MedicalRecordDetailView(file: file, openMedecalRecordsView: $openMedecalRecordsView)) {
+                NavigationLink(destination: MedicalRecordDetailView(file: file, openMedecalRecordsView: $openMedecalRecordsView, onExploreAIComplete: onExploreAIComplete)) {
                     rowContent()
                 }
             }

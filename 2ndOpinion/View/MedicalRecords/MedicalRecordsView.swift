@@ -78,7 +78,7 @@ struct MedicalRecordsView: View {
                                 if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
                                     isShowingNewRecordView = true
                                 } else {
-                                    isShowingNewRecordView = true
+                                    showSubscriptionSheet = true
                                 }
                             },
                             actionFilteRecords: { showSortFilter = true },

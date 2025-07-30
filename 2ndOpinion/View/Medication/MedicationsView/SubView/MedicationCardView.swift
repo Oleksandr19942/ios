@@ -36,12 +36,12 @@ struct MedicationCardView: View {
             .padding(.leading, 8)
             Spacer()
 
-            Button(action: {
-                onMenuTapped?()
-            }) {
-                Image(systemName: "ellipsis")
-                    .foregroundColor(.gray)
-            }
+//            Button(action: {
+//                onMenuTapped?()
+//            }) {
+//                Image(systemName: "ellipsis")
+//                    .foregroundColor(.gray)
+//            }
         }
         .frame(height: 64)
         .padding(.horizontal, 16)

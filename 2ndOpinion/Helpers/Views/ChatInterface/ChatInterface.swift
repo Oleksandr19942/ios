@@ -61,6 +61,9 @@ struct ChatInterface: View {
                                     messageView(for: message, scrollProxy: scrollViewProxy)
                                 }
                             }
+                            Color.clear
+                                 .frame(height: 1)
+                                 .id("BOTTOM")
                         }
                         .background(
                             GeometryReader { geometry in
@@ -143,10 +146,8 @@ struct ChatInterface: View {
                     .overlay(
                         ScrollToBottomButtonView(
                             scrollAction: {
-                                if isSavedMessages {
-                                    scrollViewProxy.scrollTo(savedItems.last?.id, anchor: .bottom)
-                                } else {
-                                    scrollViewProxy.scrollTo(messages.last?.id, anchor: .bottom)
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
                                 }
                                 showScrollButton = false
                             },

@@ -378,22 +378,23 @@ struct UserProfile: View {
         .fullScreenCover(isPresented: $openLogIn) {
             LoginView()
         }
-        .fullScreenCover(isPresented: $navigateToAppleHealthSync, onDismiss: {
-            healthKitManager.fetchAllData()
-            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-            HealthKitSyncManager.shared.updateAllFromHealthKit(
-                healthKitWeight: Double(healthKitManager.weight),
-                healthKitHeight: Double(healthKitManager.height),
-                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                healthKitGender: healthKitManager.biologicalSex,
-                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                userViewModel: userViewModel
-            )
-        })
-        {
-            SyncAppleHealthView(isFromProfile: true)
+        .fullScreenCover(isPresented: $navigateToAppleHealthSync) {
+            SyncAppleHealthView(isFromProfile: true) { didConnect in
+                if didConnect {
+                    healthKitManager.fetchAllData()
+                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                    HealthKitSyncManager.shared.updateAllFromHealthKit(
+                        healthKitWeight: Double(healthKitManager.weight),
+                        healthKitHeight: Double(healthKitManager.height),
+                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                        healthKitGender: healthKitManager.biologicalSex,
+                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                        userViewModel: userViewModel
+                    )
+                }
+            }
         }
         .sheet(isPresented: $navigateToAppleHealthTypePage) {
             if let type = typeToEdit {

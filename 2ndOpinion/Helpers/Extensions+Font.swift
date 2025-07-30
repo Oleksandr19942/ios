@@ -46,6 +46,8 @@ extension TypographyStyle {
     static let h1Bold = TypographyStyle(font: .h1Bold, fontSize: 32, lineHeight: 40, letterSpacing: 0.5)
     static let h2Semi = TypographyStyle(font: .h2Semi, fontSize: 28, lineHeight: 36, letterSpacing: 0.5)
     static let h2Bold = TypographyStyle(font: .h2Bold, fontSize: 28, lineHeight: 36, letterSpacing: 0.5)
+    static let h2BoldCenter = TypographyStyle(font: .system(size: 28, weight: .bold, design: .default), fontSize: 28,lineHeight: 34, letterSpacing: 0.38)
+
     static let h3Semi = TypographyStyle(font: .h3Semi, fontSize: 24, lineHeight: 32, letterSpacing: 0.5)
     static let h3Bold = TypographyStyle(font: .h3Bold, fontSize: 24, lineHeight: 32, letterSpacing: 0.5)
     static let h4Semi = TypographyStyle(font: .h4Semi, fontSize: 20, lineHeight: 28, letterSpacing: 0)

@@ -8,31 +8,33 @@
 import SwiftUI
 
 struct SubscriptionFeaturesSectionView: View {
-    let isCompactHeight = UIScreen.main.bounds.height < 700
     
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(features.indices, id: \.self) { index in
-                let feature = features[index]
-
-                SubscriptionFeatureRowView(
-                    imageName: feature.imageName,
-                    title: feature.title,
-                    subtitle: isCompactHeight && feature.subtitle != nil ? nil : feature.subtitle
-                )
-
-                if index != features.count - 1 {
-                    divider
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(features.indices, id: \.self) { index in
+                    let feature = features[index]
+                    
+                    SubscriptionFeatureRowView(
+                        imageName: feature.imageName,
+                        title: feature.title,
+                        subtitle: feature.subtitle
+                    )
+                    
+                    if index != features.count - 1 {
+                        divider
+                    }
                 }
             }
+            .background(Color.white)
+            .cornerRadius(15)
+            .overlay(
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(Color.grey224, lineWidth: 1)
+            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
-        .background(Color.white)
-        .cornerRadius(15)
-        .overlay(
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.grey224, lineWidth: 1)
-        )
-        .padding(.horizontal, 16)
     }
 
     private var divider: some View {
@@ -44,7 +46,7 @@ struct SubscriptionFeaturesSectionView: View {
     private var features: [(imageName: String, title: String, subtitle: String?)] = [
         ("lightbulb", "Advanced model", nil),
         ("cangy", "Child account", "Create child profiles and get support tailored to their unique health needs."),
-//        ("wave", "Voice chat", "Get things done faster by speaking directly to the AI."),
+        ("wave", "Voice chat", "Get things done faster by speaking directly to the AI."),
         ("stethoscope", "Unlimited medical records", "Store as many medical records as you need to receive smarter assistance.")
     ]
 }

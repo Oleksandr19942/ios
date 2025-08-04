@@ -13,7 +13,7 @@ struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
-    @StateObject private var voiceChatViewModel: VoiceChatViewModel
+//    @StateObject private var voiceChatViewModel: VoiceChatViewModel
     @StateObject private var chatViewModel = ChatViewModel()
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListViewModel = LinkListViewModel()
@@ -50,7 +50,7 @@ struct SecondOpinionApp: App {
         )
         _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
         
-        _voiceChatViewModel = StateObject(wrappedValue: VoiceChatViewModel())
+//        _voiceChatViewModel = StateObject(wrappedValue: VoiceChatViewModel())
 
         AWSInitializer.shared.configureAmplfy()
         if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {
@@ -65,7 +65,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
-                .environmentObject(voiceChatViewModel)
+//                .environmentObject(voiceChatViewModel)
                 .environmentObject(linkListViewModel)
                 .environmentObject(medicalRecordsViewModel)
                 .environmentObject(createMedicalRecordViewModel)

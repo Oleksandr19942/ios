@@ -10,11 +10,11 @@ import SwiftUI
 struct SubscriptionSheetView: View {
     @Binding var showSheet: Bool
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
-
+    
     var body: some View {
         VStack() {
             SubscriptionHeaderView(showSheet: $showSheet)
-
+            
             Image(.sbPro)
                 .resizable()
                 .scaledToFit()
@@ -27,7 +27,8 @@ struct SubscriptionSheetView: View {
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
-                .padding(.bottom)
+                .padding(.bottom, 8)
+            SubscriptionLinksView()
         }
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())
         .onChange(of: subscriptionViewModel.isPremiumUser) { isPremium in

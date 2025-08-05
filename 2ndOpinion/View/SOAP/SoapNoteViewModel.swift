@@ -21,7 +21,7 @@ class SoapNoteViewModel: ObservableObject {
             patient: Patient(name: "John Doe", age: 28, gender: "Male"),
             subjective: SubjectiveSection(
                 chiefComplaint: "Abdominal pain",
-                historyOfPresentIllness: "Onset: ~Jul 18, 2025, Location: Right upper quadrant (RUQ), Duration: 1 week, Sensation: Dull, Time pattern: Intermittent, Severity: 4/10",
+                historyOfPresentIllness: "Onset: ~Jul 18 2025, Location: Right upper quadrant (RUQ), Duration: 1 week, Sensation: Dull, Time pattern: Intermittent, Severity: 4/10",
                 reviewOfSystems: [
                     "Constitutional: Mild fatigue, mild disruption due to discomfort, no significant change in appetite",
                     "GI: Abdominal pain, worsened by greasy foods. Nausea and light-coloured stools. Denies vomiting, diarrhoea, or constipation",

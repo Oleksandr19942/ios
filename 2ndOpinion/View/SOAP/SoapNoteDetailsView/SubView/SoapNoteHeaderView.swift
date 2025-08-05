@@ -8,21 +8,26 @@
 import SwiftUI
 
 struct SoapNoteHeaderView: View {
-    let note: SoapNote
+    let onBack: () -> Void
+    let onPdf:() -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(note.title)
-                .customFont(style: TypographyStyle.h3Semi)
-            
-            LabelValueView(label: "Date: ", value: note.date.formatted(date: .abbreviated, time: .omitted))
-                .padding(.bottom)
-            
-            LabelValueView(label: "Name: ", value: note.patient.name)
-            LabelValueView(label: "Age: ", value: "\(note.patient.age)")
-            LabelValueView(label: "Gender: ", value: note.patient.gender)
-            LabelValueView(label: "End day: ", value: note.date.formatted(date: .abbreviated, time: .omitted))
+        HStack {
+            Button(action: onBack) {
+                Image(systemName: "chevron.left")
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(Color(.blue43))
+            }
+            Spacer()
+            Button(action: onPdf) {
+                Image(.pdf)
+                    .frame(width: 24, height: 24)
+            }
         }
-        .padding(.bottom)
+        .padding(.horizontal)
     }
+}
+
+#Preview {
+    SoapNoteHeaderView(onBack: {}, onPdf: {})
 }

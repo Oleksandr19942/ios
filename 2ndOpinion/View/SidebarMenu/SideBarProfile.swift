@@ -42,6 +42,14 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .savedMessages
             )
+            
+            SideBarMenuItemView(
+                icon: .sideBarSumaries,
+                title: "Summaries",
+                navigationTarget: .soapNotes,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .soapNotes
+            )
 
             SideBarMenuItemView(
                 icon: .sideBarMr,

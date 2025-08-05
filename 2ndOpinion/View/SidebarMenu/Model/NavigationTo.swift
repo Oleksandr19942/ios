@@ -13,4 +13,5 @@ enum NavigationTo {
     case savedMessages
     case medicalRecords
     case sources
+    case soapNotes
 }

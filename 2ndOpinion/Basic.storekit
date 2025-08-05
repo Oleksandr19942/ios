@@ -20,7 +20,9 @@
     "_applicationInternalID" : "6560104742",
     "_developerTeamID" : "AAZHPDPD2B",
     "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 775852536.60800505,
+    "_lastSynchronizedDate" : 775988822.45830297,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
     "_storeKitErrors" : [
       {
         "current" : null,
@@ -70,7 +72,43 @@
     ]
   },
   "subscriptionGroups" : [
+    {
+      "id" : "21711800",
+      "localizations" : [
 
+      ],
+      "name" : "Subscriptions",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6747437789",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Advanced AI chat, voice, and medical records",
+              "displayName" : "Basic Monthly Subscription",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.2ndopinion.basicsubscription",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Basic Subscription",
+          "subscriptionGroupID" : "21711800",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
   ],
   "version" : {
     "major" : 4,

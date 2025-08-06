@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import PDFKit
 
 struct SoapNoteDetailsView: View {
     @Environment(\.dismiss) private var dismiss

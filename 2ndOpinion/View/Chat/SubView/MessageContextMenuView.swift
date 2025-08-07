@@ -16,9 +16,24 @@ struct MessageContextMenuView: View {
     var onDislikeToggle: (ChatMessage) -> Void
     var showLikeDislikeButtons: Bool
     var onSummaryTap: () -> Void
+    var onSelectMessage: () -> Void
     
     var body: some View {
         Group {
+            Button(action: {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    onSelectMessage()
+                }
+            }) {
+                HStack {
+                    Image(.selectMessages)
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text("Select")
+                        .customFont(style: TypographyStyle.bodyLRegular)
+                }
+            }
+            
             Button(action: {
                 UIPasteboard.general.string = message.content ?? ""
                 onCopy()

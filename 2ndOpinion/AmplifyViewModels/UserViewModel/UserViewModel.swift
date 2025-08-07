@@ -22,6 +22,7 @@ class UserViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var navigateToLoginView = false
+    @Published var openUserProfile = false
     
     private let userRepository: UserRepository
 

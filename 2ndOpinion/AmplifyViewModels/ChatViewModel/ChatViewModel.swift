@@ -27,8 +27,19 @@ class ChatViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isSendingMessage = false
     @Published var openMedicalRecordsView = false
+    @Published var openSavedMessages = false
+    @Published var isSelectingMessages = false
+    @Published var selectedMessageIDs: Set<String> = []
     
     var onAnimationComplete: (() -> Void)?
+    
+    func toggleSelection(for message: ChatMessage) {
+        if selectedMessageIDs.contains(message.id) {
+            selectedMessageIDs.remove(message.id)
+        } else {
+            selectedMessageIDs.insert(message.id)
+        }
+    }
     
     func insertSummaryMessage(chatId: String, messageId: String, summaryText: String) {
         let summaryMessage = ChatMessage(

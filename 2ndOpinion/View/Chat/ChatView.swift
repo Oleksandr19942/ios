@@ -30,10 +30,6 @@ struct ChatView: View {
     @State private var messageText: String = ""
     @State private var searchText = ""
     @State private var showMenu: Bool = false
-    @State private var openUserProfile = false
-    @State private var openSavedMessages = false
-    @State private var openMedicalRecordsView = false
-    @State private var openSourcesView = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var isAnimating: Bool = false
@@ -95,11 +91,18 @@ struct ChatView: View {
                                         focuseField: $focuseField,
                                         showVoiceChatHeader: $showVoiceChatHeader,
                                         focuseFieldKeabord: _focuseField1,
-                                        title: "2ND Opinion",
+                                        title: chatViewModel.isSelectingMessages
+                                            ? (chatViewModel.selectedMessageIDs.isEmpty ? "Select message" : "\(chatViewModel.selectedMessageIDs.count) Selected")
+                                            : "2ND Opinion",
                                         showButtonSaveChat: false,
 //                                        showCallButton: true,
                                         showCallButton: false,
-                                        isSearchNextToTitle: true
+                                        isSearchNextToTitle: true,
+                                        showCancelButton: chatViewModel.isSelectingMessages,
+                                        onCancelSelect: {
+                                            chatViewModel.isSelectingMessages = false
+                                            chatViewModel.selectedMessageIDs.removeAll()
+                                        }
                                     )
                                     Spacer()
                                 }
@@ -211,7 +214,7 @@ struct ChatView: View {
                                 case .soapNotes:
                                     activeScreen = .soapNotes
                                 }
-                            }), openUserProfile: $openUserProfile)
+                            }), openUserProfile: $userViewModel.openUserProfile)
                 }
             }
             background: {
@@ -219,9 +222,9 @@ struct ChatView: View {
                     .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
             }
         }
-        .sheet(isPresented: $openUserProfile) {
+        .sheet(isPresented: $userViewModel.openUserProfile) {
             if let user = userViewModel.user {
-                UserProfile(openUserProfile: $openUserProfile, user: user)
+                UserProfile(openUserProfile: $userViewModel.openUserProfile, user: user)
             }
         }
     }

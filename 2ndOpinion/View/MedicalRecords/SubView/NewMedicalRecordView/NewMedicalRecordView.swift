@@ -62,6 +62,7 @@ struct NewMedicalRecordView: View {
                                 if success {
                                     createMedicalRecordViewModel.reset()
                                     attachmentViewModel.tempAttachments.removeAll()
+                                    fileUploadViewModel.uploadedFileUrl.removeAll()
                                 }
                             }
                         }

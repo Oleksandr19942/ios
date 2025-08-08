@@ -10,7 +10,6 @@ import SwiftUI
 struct SoapNotesView: View {
     var openSideBar: () -> Void
     var body: some View {
-        NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Button(action: {
@@ -47,6 +46,5 @@ struct SoapNotesView: View {
                 Spacer()
             }
             .navigationBarHidden(true)
-        }
     }
 }

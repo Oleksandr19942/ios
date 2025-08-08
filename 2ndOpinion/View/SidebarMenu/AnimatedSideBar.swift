@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
-    // Customization Options
     var rotatesWhenExpands: Bool = true
     var disableInteraction: Bool = true
     var sideMenuWidth: CGFloat = 200
@@ -21,11 +20,9 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
     @ViewBuilder var menuView: (UIEdgeInsets) -> MenuView
     @ViewBuilder var background: Background
     
-    // View properties
     @GestureState private var isDragging: Bool = false
     @State private var offsetX: CGFloat = 0
     @State private var lastOffsetX: CGFloat = 0
-    // Used to dim content view when side bard is dragged
     @State private var progress: CGFloat = 0
     
     var body: some View {
@@ -38,7 +35,6 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
                     menuView(safeArea)
                 }
                 .frame(width: sideMenuWidth)
-                // Clipping Menu Interaction Beyond it's Width
                 .contentShape(.rect)
                 
                 GeometryReader { _ in

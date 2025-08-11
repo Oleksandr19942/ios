@@ -41,28 +41,6 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    func insertSummaryMessage(chatId: String, messageId: String, summaryText: String) {
-        let summaryMessage = ChatMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            userId: nil,
-            content: summaryText,
-            medicalRecords: [],
-            isUser: false,
-            likeStatus: 0,
-            isBookmarked: false,
-            createdAt: Temporal.DateTime.now(),
-            files: [],
-            links: [],
-            owner: nil,
-            updatedAt: nil
-        )
-
-        DispatchQueue.main.async {
-            self.messages.append(summaryMessage)
-        }
-    }
-    
     func getChatByUserID(_ userID: String) async {
         let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic != "Saved Messages")
         

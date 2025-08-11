@@ -9,10 +9,12 @@ import SwiftUI
 
 class SoapNoteViewModel: ObservableObject {
     @Published var note: SoapNote
+    @Published var sharePDF: URL?
     @Published var isSubjectiveExpanded: Bool = true
     @Published var isObjectiveExpanded: Bool = false
     @Published var isAssessmentExpanded: Bool = false
     @Published var isPlanExpanded: Bool = false
+    @Published var showShareSheet: Bool = false
 
     init() {
         self.note = SoapNote(

@@ -33,7 +33,7 @@ struct ChatView: View {
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focuseField1: Bool
-    @State private var activeScreen: NavigationTo = .chat
+    @State private var activeScreen: Route = .chat
     @State private var navigationPath = NavigationPath()
 
     var body: some View {
@@ -51,7 +51,7 @@ struct ChatView: View {
             ) { _ in
                 NavigationStack(path: $navigationPath) {
                     currentScreen
-                        .navigationDestination(for: NavigationTo.self) { destination in
+                        .navigationDestination(for: Route.self) { destination in
                             screenView(for: destination)
                         }
                 }
@@ -90,7 +90,7 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private func screenView(for destination: NavigationTo) -> some View {
+    private func screenView(for destination: Route) -> some View {
         switch destination {
         case .chat:
             chatScreen

@@ -109,15 +109,9 @@ struct ChatInterface: View {
                             isRefreshing = true
                             Task {
                                 if let chatId = chatViewModel.chat?.id {
-                                    let previousMessageCount = messages.count
                                     await chatViewModel.fetchMessagesForChat(chatId: chatId)
-                                    print("Fetch completed, messages count: \(messages.count)")
-                                    if messages.count == previousMessageCount {
-                                        print("No new messages added, disabling further pull-to-refresh")
-                                    }
                                 }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    print("Scheduling isRefreshing reset")
                                     isRefreshing = false
                                 }
                             }
@@ -304,21 +298,6 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             showLikeDislikeButtons: true,
-                            onSummaryTap: {
-                                Task {
-                                    do {
-                                        if let chatId = chatViewModel.chat?.id {
-                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                                if let summaryText = summary.summary {
-                                                    chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
-                                                }
-                                            }
-                                        }
-                                    } catch {
-                                        print("❌ Summary fetch failed:", error.localizedDescription)
-                                    }
-                                }
-                            },
                             onSelectMessage: {
                                 chatViewModel.isSelectingMessages = true
                                 chatViewModel.toggleSelection(for: message)
@@ -448,21 +427,6 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             showLikeDislikeButtons: true,
-                            onSummaryTap: {
-                                Task {
-                                    do {
-                                        if let chatId = chatViewModel.chat?.id {
-                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                                if let summaryText = summary.summary {
-                                                    chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
-                                                }
-                                            }
-                                        }
-                                    } catch {
-                                        print("❌ Summary fetch failed:", error.localizedDescription)
-                                    }
-                                }
-                            },
                             onSelectMessage: {
                                 chatViewModel.isSelectingMessages = true
                                 chatViewModel.toggleSelection(for: message)

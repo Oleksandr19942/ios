@@ -11,15 +11,20 @@ extension View {
     func hideKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
-}
+    
+    func exportAsPDF(filename: String) -> URL? {
+        let renderer = ImageRenderer(content: self)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(filename).pdf")
 
-extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        let rgbValue = UInt32(hex, radix: 16)
-        let r = Double((rgbValue! & 0xFF0000) >> 16) / 255
-        let g = Double((rgbValue! & 0x00FF00) >> 8) / 255
-        let b = Double(rgbValue! & 0x0000FF) / 255
-        self.init(red: r, green: g, blue: b)
+        renderer.render { size, context in
+            var mediaBox = CGRect(origin: .zero, size: size)
+            guard let pdfContext = CGContext(url as CFURL, mediaBox: &mediaBox, nil) else { return }
+            pdfContext.beginPDFPage(nil)
+            context(pdfContext)
+            pdfContext.endPDFPage()
+            pdfContext.closePDF()
+        }
+
+        return url
     }
 }

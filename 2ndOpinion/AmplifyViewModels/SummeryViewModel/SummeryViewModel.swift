@@ -82,3 +82,21 @@ class SummeryViewModel: ObservableObject {
         }
     }
 }
+
+
+
+//onSummaryTap: {
+//    Task {
+//        do {
+//            if let chatId = chatViewModel.chat?.id {
+//                if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
+//                    if let summaryText = summary.summary {
+//                        chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
+//                    }
+//                }
+//            }
+//        } catch {
+//            print("❌ Summary fetch failed:", error.localizedDescription)
+//        }
+//    }
+//},

@@ -24,6 +24,7 @@ struct SoapNoteHeaderView: View {
                     .frame(width: 24, height: 24)
             }
         }
+        .padding(.top, 8)
         .padding(.horizontal)
     }
 }

@@ -13,8 +13,8 @@ struct SideBarProfile: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     var user: UserDataModel
-    var closeMenu: (NavigationTo) -> Void
-    @Binding var selectedItem: NavigationTo
+    var closeMenu: (Route) -> Void
+    @Binding var selectedItem: Route
     @Binding var openUserProfile: Bool
     @State private var openSavedMessages = false
     @State private var showUserSelector = false
@@ -89,7 +89,7 @@ struct SideBarProfile: View {
 
 #Preview {
     @Previewable @State var openUserProfile: Bool = false
-    @Previewable @State var selectedItem: NavigationTo = .chat
+    @Previewable @State var selectedItem: Route = .chat
     @Previewable @State var showMenu: Bool = true
 
     @MainActor
@@ -106,7 +106,7 @@ struct SideBarProfile: View {
             birthday: "1990-01-01"
         )
 
-        let closeMenuStub: (NavigationTo) -> Void = { _ in }
+        let closeMenuStub: (Route) -> Void = { _ in }
 
         return AnimatedSideBar(
             rotatesWhenExpands: false,

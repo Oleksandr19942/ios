@@ -10,8 +10,8 @@ import SwiftUI
 struct SideBarMenuItemView: View {
     let icon: ImageResource
     let title: String
-    let navigationTarget: NavigationTo
-    let closeMenu: (NavigationTo) -> Void
+    let navigationTarget: Route
+    let closeMenu: (Route) -> Void
     let isSelected: Bool
 
     var body: some View {

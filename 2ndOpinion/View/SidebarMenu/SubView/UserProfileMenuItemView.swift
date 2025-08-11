@@ -11,7 +11,7 @@ struct UserProfileMenuItemView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     let user: UserDataModel
     @ObservedObject var userViewModel: UserViewModel
-    let closeMenu: (NavigationTo) -> Void
+    let closeMenu: (Route) -> Void
     @Binding var showUserSelector: Bool
     @Binding var showUserProfileSheet: Bool
     @State private var showSubscriptionSheet = false

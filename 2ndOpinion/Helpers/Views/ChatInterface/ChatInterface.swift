@@ -9,7 +9,6 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
-    @State private var showPopup = false
     @StateObject private var summeryViewModel = SummeryViewModel()
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
@@ -181,6 +180,9 @@ struct ChatInterface: View {
                             }
                         )
                     }
+                    SummariesBottomBar(onButtonTap: {
+                        
+                    })
                 }
             }
             

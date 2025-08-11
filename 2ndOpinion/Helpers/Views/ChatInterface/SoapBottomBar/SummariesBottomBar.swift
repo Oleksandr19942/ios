@@ -1,0 +1,44 @@
+//
+//  SummariesBottomBar.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 11.08.2025.
+//
+
+import SwiftUI
+
+struct SummariesBottomBar: View {
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    let onButtonTap: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            if chatViewModel.isSelectingMessages {
+                Rectangle()
+                    .fill(Color.grey242)
+                    .frame(height: 1)
+                    .edgesIgnoringSafeArea(.horizontal)
+                
+                HStack {
+                    Spacer()
+                    Button(action: onButtonTap) {
+                        Image(.icShare)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 20, height: 20)
+                    }
+                    Spacer()
+                }
+                .frame(height: 40)
+                .background(Color.white)
+                .edgesIgnoringSafeArea(.bottom)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .animation(.easeInOut, value: chatViewModel.isSelectingMessages)
+            }
+        }
+    }
+}
+
+#Preview {
+    SummariesBottomBar(onButtonTap: {})
+}

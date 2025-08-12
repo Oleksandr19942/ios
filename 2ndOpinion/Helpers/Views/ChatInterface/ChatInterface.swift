@@ -93,9 +93,27 @@ struct ChatInterface: View {
                         self.hideKeyboard()
                         showOptions = false
                     }
-                    .onChange(of: chatViewModel.isLoadingMessages) {
-                        if !isSavedMessages {
-                            scrollToIndicator(scrollViewProxy)
+                    .onChange(of: messages.count) { _ in
+                        guard !isSavedMessages else { return }
+
+                        if isLastMessageVisible {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
+                                }
+                            }
+                        }
+                    }
+
+                    .onChange(of: chatViewModel.isLoadingMessages) { _ in
+                        guard !isSavedMessages else { return }
+
+                        if chatViewModel.isLoadingMessages {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
+                                }
+                            }
                         }
                     }
                     .onChange(of: scrollOffset) { newValue in
@@ -140,7 +158,15 @@ struct ChatInterface: View {
                         ScrollToBottomButtonView(
                             scrollAction: {
                                 withAnimation {
-                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
+                                    if isSavedMessages {
+                                        if let lastId = savedItems.last?.id {
+                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
+                                        }
+                                    } else {
+                                        if let lastId = messages.last?.id {
+                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
+                                        }
+                                    }
                                 }
                                 showScrollButton = false
                             },

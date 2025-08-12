@@ -11,6 +11,10 @@ struct SummariesBottomBar: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     let onButtonTap: () -> Void
     
+    var isButtonEnabled: Bool {
+        chatViewModel.selectedMessageIDs.count >= 3
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             if chatViewModel.isSelectingMessages {
@@ -23,10 +27,13 @@ struct SummariesBottomBar: View {
                     Spacer()
                     Button(action: onButtonTap) {
                         Image(.icShare)
+                            .renderingMode(.template)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: 20, height: 20)
+                            .foregroundColor(isButtonEnabled ? .primary : .gray)
                     }
+                    .disabled(!isButtonEnabled)
                     Spacer()
                 }
                 .frame(height: 40)

@@ -25,6 +25,27 @@ class UserViewModel: ObservableObject {
     @Published var openUserProfile = false
     
     private let userRepository: UserRepository
+//    private let chatViewModel: ChatViewModel
+//
+//    init(userRepository: UserRepository, chatViewModel: ChatViewModel) {
+//        self.userRepository = userRepository
+//        self.chatViewModel = chatViewModel
+//        
+//        Task {
+//            await loadData()
+//        }
+//    }
+//    
+//    func loadData() async {
+//        await fetchAssociatedAccounts()
+//        if let user = user {
+//            await chatViewModel.getChatByUserID(user.id)
+//            if let chat = chatViewModel.chat {
+//                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+//                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+//            }
+//        }
+//    }
 
      init(userRepository: UserRepository) {
          self.userRepository = userRepository

@@ -9,7 +9,7 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
-    @StateObject private var summeryViewModel = SummeryViewModel()
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -207,7 +207,20 @@ struct ChatInterface: View {
                         )
                     }
                     SummariesBottomBar(onButtonTap: {
-                        
+                        Task {
+                            do {
+                                if let chatId = chatViewModel.chat?.id {
+                                    let selectedIDs = chatViewModel.selectedMessageIDs
+                                    try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
+                                    withAnimation {
+                                        chatViewModel.isSelectingMessages = false
+                                    }
+                                    chatViewModel.selectedMessageIDs.removeAll()
+                                }
+                            } catch {
+                                print("❌ Summary fetch failed:", error.localizedDescription)
+                            }
+                        }
                     })
                 }
             }
@@ -340,51 +353,6 @@ struct ChatInterface: View {
         .padding(.top, 8)
     }
     
-    // MARK: - User Message View for Note
-    @ViewBuilder
-    private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
-        Spacer()
-        VStack(alignment: .trailing) {
-            HighlightedText(
-                message: note.content ?? "",messageId: "",
-                searchText: searchText,
-                isUser: true,
-                isLastMessage: false,
-                files: [],
-                links: [],
-                medicalRecords: [],
-                applyBackground: isSavedMessages ? false : true,
-                isSavedMessages: isSavedMessages,
-                isAnimating: $isAnimating,
-                showOptions: $showOptions
-            )
-            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-            .contextMenu {
-                SavedMessagesContextMenu(
-                    item: note,
-                    onCopy: {
-                        toastMessage = "Text copied."
-                        toastType = .copy
-                        isShowingToast = true
-                    },
-                    onRemove: { note in
-                        Task {
-                            await chatViewModel.removeNote(note)
-                        }
-                        toastMessage = "Removed from saved"
-                        toastType = .remove
-                        isShowingToast = true
-                    }
-                )
-            }
-        }
-        .padding(.leading, isSavedMessages ? 60 : 0)
-        .padding(.top, 8)
-    }
-    
     // MARK: - Assistant Message View
     @ViewBuilder
     private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
@@ -467,6 +435,51 @@ struct ChatInterface: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.trailing, 40)
+        .padding(.top, 8)
+    }
+    
+    // MARK: - User Message View for Note
+    @ViewBuilder
+    private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
+        Spacer()
+        VStack(alignment: .trailing) {
+            HighlightedText(
+                message: note.content ?? "",messageId: "",
+                searchText: searchText,
+                isUser: true,
+                isLastMessage: false,
+                files: [],
+                links: [],
+                medicalRecords: [],
+                applyBackground: isSavedMessages ? false : true,
+                isSavedMessages: isSavedMessages,
+                isAnimating: $isAnimating,
+                showOptions: $showOptions
+            )
+            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+            .cornerRadius(16)
+            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+            .contextMenu {
+                SavedMessagesContextMenu(
+                    item: note,
+                    onCopy: {
+                        toastMessage = "Text copied."
+                        toastType = .copy
+                        isShowingToast = true
+                    },
+                    onRemove: { note in
+                        Task {
+                            await chatViewModel.removeNote(note)
+                        }
+                        toastMessage = "Removed from saved"
+                        toastType = .remove
+                        isShowingToast = true
+                    }
+                )
+            }
+        }
+        .padding(.leading, isSavedMessages ? 60 : 0)
         .padding(.top, 8)
     }
     

@@ -8,20 +8,24 @@
 import SwiftUI
 
 struct SoapNoteView: View {
-    let note: SoapNote
+    var summeryViewModel: SummeryViewModel
+    let summery: SummeryInChat
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(note.title)
+            Text("SOAP Note #\(summeryViewModel.noteNumber(for: summery))")
                 .customFont(style: TypographyStyle.h3Semi)
             
-            LabelValueView(label: "Date: ", value: note.date.formatted(date: .abbreviated, time: .omitted))
-                .padding(.bottom)
-            
-            LabelValueView(label: "Name: ", value: note.patient.name)
-            LabelValueView(label: "Age: ", value: "\(note.patient.age)")
-            LabelValueView(label: "Gender: ", value: note.patient.gender)
-            LabelValueView(label: "End day: ", value: note.date.formatted(date: .abbreviated, time: .omitted))
+            LabelValueView(
+                label: "Date: ",
+                value: summeryViewModel.formattedDate(summery.from)
+            )
+            .padding(.bottom)
+
+            LabelValueView(label: "Name: ", value: summery.patientName ?? "")
+            LabelValueView(label: "Age: ", value: summery.patientAge.map { "\($0)" } ?? "")
+            LabelValueView(label: "Gender: ", value: summery.patientGender ?? "")
+            LabelValueView(label: "End day: ", value: summeryViewModel.formattedDate(summery.to))
         }
         .padding(.bottom)
     }

@@ -29,15 +29,15 @@ class ChatViewModel: ObservableObject {
     @Published var openMedicalRecordsView = false
     @Published var openSavedMessages = false
     @Published var isSelectingMessages = false
-    @Published var selectedMessageIDs: Set<String> = []
+    @Published var selectedMessageIDs: [String] = []
     
     var onAnimationComplete: (() -> Void)?
     
     func toggleSelection(for message: ChatMessage) {
-        if selectedMessageIDs.contains(message.id) {
-            selectedMessageIDs.remove(message.id)
+        if let index = selectedMessageIDs.firstIndex(of: message.id) {
+            selectedMessageIDs.remove(at: index)
         } else {
-            selectedMessageIDs.insert(message.id)
+            selectedMessageIDs.append(message.id)
         }
     }
     

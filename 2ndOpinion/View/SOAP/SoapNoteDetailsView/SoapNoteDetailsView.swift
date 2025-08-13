@@ -9,7 +9,8 @@ import SwiftUI
 
 struct SoapNoteDetailsView: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject var viewModel = SoapNoteViewModel()
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
+    let summery: SummeryInChat
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -20,21 +21,21 @@ struct SoapNoteDetailsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    SoapNoteView(note: viewModel.note)
+                    SoapNoteView(summeryViewModel: summeryViewModel, summery: summery)
                     
-                    SoapDisclosureGroup(title: "S: Subjective", isExpanded: $viewModel.isSubjectiveExpanded) {
+                    SoapDisclosureGroup(title: "S: Subjective", isExpanded: $summeryViewModel.isSubjectiveExpanded) {
                         subjectiveSection
                     }
                     
-                    SoapDisclosureGroup(title: "O: Objective", isExpanded: $viewModel.isObjectiveExpanded) {
+                    SoapDisclosureGroup(title: "O: Objective", isExpanded: $summeryViewModel.isObjectiveExpanded) {
                         objectiveSection
                     }
                     
-                    SoapDisclosureGroup(title: "A: Assessment", isExpanded: $viewModel.isAssessmentExpanded) {
+                    SoapDisclosureGroup(title: "A: Assessment", isExpanded: $summeryViewModel.isAssessmentExpanded) {
                         assessmentSection
                     }
                     
-                    SoapDisclosureGroup(title: "P: Plan", isExpanded: $viewModel.isPlanExpanded) {
+                    SoapDisclosureGroup(title: "P: Plan", isExpanded: $summeryViewModel.isPlanExpanded) {
                         planSection
                     }
                     
@@ -43,8 +44,8 @@ struct SoapNoteDetailsView: View {
                 .padding()
             }
         }
-        .sheet(isPresented: $viewModel.showShareSheet) {
-            if let url = viewModel.sharePDF {
+        .sheet(isPresented: $summeryViewModel.showShareSheet) {
+            if let url = summeryViewModel.sharePDF {
                 ShareSheet(activityItems: [url])
             }
         }
@@ -53,14 +54,14 @@ struct SoapNoteDetailsView: View {
     
     private func exportPdf() {
         if let pdfURL = pdfContent.exportAsPDF(filename: "SoapNote") {
-            viewModel.sharePDF = pdfURL
-            viewModel.showShareSheet = true
+            summeryViewModel.sharePDF = pdfURL
+            summeryViewModel.showShareSheet = true
         }
     }
     
     private var pdfContent: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SoapNoteView(note: viewModel.note)
+            SoapNoteView(summeryViewModel: summeryViewModel, summery: summery)
             
             SoapDisclosureGroup(title: "S: Subjective", isExpanded: .constant(true)) {
                 subjectiveSection
@@ -87,106 +88,73 @@ struct SoapNoteDetailsView: View {
         Group {
             Text("Chief complaint:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            Text("\(viewModel.note.subjective.chiefComplaint).")
+            Text(summery.chiefComplaint ?? "")
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .foregroundColor(Color.gray)
             DividerSection()
             
-            Text("History of present illness")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            HistoryTextView(input: viewModel.note.subjective.historyOfPresentIllness)
+            KeyValueView(input: summery.historyOfPresentIllness ?? "", title: "History of present illness")
             DividerSection()
             
             Text("Past medical/surgical history:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.pastMedicalHistory, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            Text((summery.pastMedicalHistory?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
+                .customFont(style: TypographyStyle.bodyLRegular)
             DividerSection()
             
             Text("Medications:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.medications, id: \.self) {
-                Text("• \($0)")
-            }
+            Text((summery.medications?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
+                .customFont(style: TypographyStyle.bodyLRegular)
             DividerSection()
             
             Text("Allergies:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.allergies, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            Text((summery.allergies?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
+                .customFont(style: TypographyStyle.bodyLRegular)
             DividerSection()
             
-            Text("Social history:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(Array(viewModel.note.subjective.socialHistory.keys), id: \.self) { key in
-                Text("• \(key): \(viewModel.note.subjective.socialHistory[key] ?? "")")
-                    .customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.socialHistory ?? "", title: "Social history:")
             DividerSection()
             
-            Text("Family history:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.familyHistory, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.familyHistory ?? "", title: "Family history:")
             DividerSection()
             
-            Text("Review of systems:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.reviewOfSystems, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.reviewOfSystems ?? "", title: "Review of systems")
             DividerSection()
             
             Text("Additional comments:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.subjective.additionalComments, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            Text((summery.additionalComments?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
+                .customFont(style: TypographyStyle.bodyLRegular)
         }
     }
     
     private var objectiveSection: some View {
         Group {
-            Text("Vitals:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.objective.vitals.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                Text("• \(key): \(value)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.vitals ?? "", title: "Vitals:")
             DividerSection()
-            
-            Text("Lab Results:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.objective.labResults, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.labs ?? "", title: "Lab Results:")
             DividerSection()
-            
-            Text("Imaging:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.objective.imaging, id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
-            }
+            KeyValueView(input: summery.imaging ?? "", title: "Imaging:")
         }
     }
     
     private var assessmentSection: some View {
         Group {
-            Text("Primary Diagnosis: \(viewModel.note.assessment.primaryDiagnosis)")
+            Text("Primary Diagnosis: \(summery.primaryDiagnosis ?? "")")
             DividerSection()
             
             Text("Summary:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.assessment.summary, id: \.self) {
+            ForEach(summery.summaryOfKeyFindings?.compactMap { $0 } ?? [], id: \.self) {
                 Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
             }
             DividerSection()
             
             Text("Differential Diagnoses:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.assessment.differentialDiagnoses, id: \.self) {
+            ForEach(summery.differentialDiagnoses?.compactMap { $0 } ?? [], id: \.self) {
                 Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
             }
         }
@@ -196,27 +164,23 @@ struct SoapNoteDetailsView: View {
         Group {
             Text("Referrals:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.plan.referrals, id: \.self) {
+            ForEach(summery.referrals?.compactMap { $0 } ?? [], id: \.self) {
                 Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
             }
             DividerSection()
             
             Text("Education:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.plan.education, id: \.self) {
+            ForEach(summery.education?.compactMap { $0 } ?? [], id: \.self) {
                 Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
             }
             DividerSection()
             
             Text("Interventions:")
                 .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(viewModel.note.plan.interventions, id: \.self) {
+            ForEach(summery.nonPharmacologicInterventions?.compactMap { $0 } ?? [], id: \.self) {
                 Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
             }
         }
     }
-}
-
-#Preview {
-    SoapNoteDetailsView()
 }

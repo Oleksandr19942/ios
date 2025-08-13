@@ -46,7 +46,7 @@ struct SoapNotesView: View {
                                 .foregroundColor(.gray)
                         }
                         Spacer()
-                        NavigationLink("", destination: SoapNoteDetailsView(note: summary)
+                        NavigationLink("", destination: SoapNoteDetailsView(summery: summary)
                         )
                             .opacity(0)
                     }

@@ -21,6 +21,7 @@ struct HighlightedText: View {
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
+    let summary: String?
 
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
@@ -94,6 +95,10 @@ struct HighlightedText: View {
             
             if let links = links, showLinksButton {
                 LinksButtonView(links: links, messageId: messageId)
+            }
+            
+            if let summary = summary, !summary.isEmpty {
+                SoapChatView(summary: summary)
             }
         }
         .onAppear {

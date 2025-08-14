@@ -78,7 +78,7 @@ struct ChatInterface: View {
                                 .padding()
                                 .id("refreshIndicator")
                         }
-                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
+                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
                             HStack {
                                 CustomProgressView()
                                     .padding()
@@ -289,6 +289,7 @@ struct ChatInterface: View {
                     medicalRecords: message.medicalRecords,
                     applyBackground: isSavedMessages ? false : true,
                     isSavedMessages: isSavedMessages,
+                    summary: "",
                     isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
@@ -374,6 +375,7 @@ struct ChatInterface: View {
                     },
                     applyBackground: false,
                     isSavedMessages: isSavedMessages,
+                    summary: message.summary,
                     isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
@@ -453,6 +455,7 @@ struct ChatInterface: View {
                 medicalRecords: [],
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
+                summary: "",
                 isAnimating: $isAnimating,
                 showOptions: $showOptions
             )

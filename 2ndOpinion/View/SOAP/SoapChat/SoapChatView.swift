@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct SoapChatView: View {
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
+    let summary: String?
     @State private var progress: CGFloat = 0.0
 
     var body: some View {
@@ -42,6 +44,10 @@ struct SoapChatView: View {
         .frame(maxWidth: .infinity)
         .background(Color.white)
         .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.grey224, lineWidth: 1)
+        )
         .onAppear {
             progress = 1.0
         }
@@ -49,5 +55,5 @@ struct SoapChatView: View {
 }
 
 #Preview {
-    SoapChatView()
+    SoapChatView(summary: "")
 }

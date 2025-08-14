@@ -52,4 +52,33 @@ class SummeryViewModel: ObservableObject {
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
         dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)
     }
+    
+    func parseJSON(from text: String?) -> [String: String] {
+        guard let text = text,
+              let data = text.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return [:] }
+        
+        var result: [String: String] = [:]
+        for (key, value) in json {
+            if let str = value as? String, !str.isEmpty {
+                result[key] = str
+            } else if let bool = value as? Bool {
+                result[key] = bool ? "Yes" : "No"
+            }
+        }
+        return result
+    }
+
+    func hasValidData(_ text: String?) -> Bool {
+        !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")
+    }
+    
+    func hasObjectiveData(_ summery: SummeryInChat) -> Bool {
+        func valid(_ text: String?) -> Bool {
+            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+            return !text.isEmpty && text != "{}"
+        }
+        return valid(summery.vitals) || valid(summery.labs) || valid(summery.imaging)
+    }
 }

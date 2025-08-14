@@ -26,12 +26,16 @@ struct SummariesBottomBar: View {
                 HStack {
                     Spacer()
                     Button(action: onButtonTap) {
-                        Image(.icShare)
-                            .renderingMode(.template)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 20, height: 20)
-                            .foregroundColor(isButtonEnabled ? .primary : .gray)
+                        Text("Generate summary")
+                            .customFont(style: TypographyStyle.buttonL)
+                            .foregroundColor(isButtonEnabled ? .blue43 : .gray)
+                
+//                        Image(.icShare)
+//                            .renderingMode(.template)
+//                            .resizable()
+//                            .aspectRatio(contentMode: .fit)
+//                            .frame(width: 20, height: 20)
+//                            .foregroundColor(isButtonEnabled ? .primary : .gray)
                     }
                     .disabled(!isButtonEnabled)
                     Spacer()

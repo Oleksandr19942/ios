@@ -8,7 +8,13 @@
 import SwiftUI
 
 struct SoapNotesView: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @State private var searchText = ""
+    @State private var isSearching = false
+    @State private var isSearchActive = false
+    @FocusState private var isSearchFocused: Bool
+
     var openSideBar: () -> Void
     
     var body: some View {
@@ -24,11 +30,39 @@ struct SoapNotesView: View {
                 Spacer()
             }
             .padding(.top, 8)
+            .padding(.leading, 8)
             .overlay(
                 Text("Summaries")
                     .customFont(style: TypographyStyle.buttonL),
                 alignment: .center
             )
+            
+//            SearchBarView(
+//                searchText: $searchText,
+//                isSearching: $isSearching,
+//                isSearchActive: $isSearchActive,
+//                showCancelButton: false,
+//                backgroundColor: Color.grey,
+//                placeholderText: "Search",
+//                cornerRadius: 16
+//            )
+//            .focused($isSearchFocused)
+//            .padding(.top)
+//            .transition(.asymmetric(
+//                insertion: .move(edge: .top).combined(with: .opacity),
+//                removal: .move(edge: .top).combined(with: .opacity)
+//            ))
+//            .onChange(of: searchText) { newValue in
+//                Task {
+//                    if let user = userViewModel.user {
+//                        await summeryViewModel.searchSummeryInChat(
+//                            userId: user.id,
+//                            query: newValue.isEmpty ? nil : newValue,
+//                            limit: nil
+//                        )
+//                    }
+//                }
+//            }
             
             if summeryViewModel.isLoading {
                 CustomProgressView()

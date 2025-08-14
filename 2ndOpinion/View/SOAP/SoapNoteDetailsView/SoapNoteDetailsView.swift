@@ -27,16 +27,18 @@ struct SoapNoteDetailsView: View {
                         subjectiveSection
                     }
                     
-                    SoapDisclosureGroup(title: "O: Objective", isExpanded: $summeryViewModel.isObjectiveExpanded) {
-                        objectiveSection
+                    if summeryViewModel.hasObjectiveData(summery) {
+                        SoapDisclosureGroup(title: "O: Objective", isExpanded: $summeryViewModel.isObjectiveExpanded) {
+                            ObjectiveSectionView(summery: summery)
+                        }
                     }
                     
                     SoapDisclosureGroup(title: "A: Assessment", isExpanded: $summeryViewModel.isAssessmentExpanded) {
-                        assessmentSection
+                        AssessmentSectionView(summery: summery)
                     }
                     
                     SoapDisclosureGroup(title: "P: Plan", isExpanded: $summeryViewModel.isPlanExpanded) {
-                        planSection
+                        PlanSectionView(summery: summery)
                     }
                     
                     DisclaimerText()
@@ -66,120 +68,117 @@ struct SoapNoteDetailsView: View {
             SoapDisclosureGroup(title: "S: Subjective", isExpanded: .constant(true)) {
                 subjectiveSection
             }
-            
-            SoapDisclosureGroup(title: "O: Objective", isExpanded: .constant(true)) {
-                objectiveSection
+            if summeryViewModel.hasObjectiveData(summery) {
+                SoapDisclosureGroup(title: "O: Objective", isExpanded: .constant(true)) {
+                    ObjectiveSectionView(summery: summery)
+                }
             }
             
             SoapDisclosureGroup(title: "A: Assessment", isExpanded: .constant(true)) {
-                assessmentSection
+                AssessmentSectionView(summery: summery)
             }
             
             SoapDisclosureGroup(title: "P: Plan", isExpanded: .constant(true)) {
-                planSection
+                PlanSectionView(summery: summery)
             }
             
             DisclaimerText()
         }
         .padding()
     }
-    
+
     private var subjectiveSection: some View {
         Group {
-            Text("Chief complaint:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            Text(summery.chiefComplaint ?? "")
-                .customFont(style: TypographyStyle.bodyLRegular)
-                .foregroundColor(Color.gray)
-            DividerSection()
-            
-            KeyValueView(input: summery.historyOfPresentIllness ?? "", title: "History of present illness")
-            DividerSection()
-            
-            Text("Past medical/surgical history:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            Text((summery.pastMedicalHistory?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
-                .customFont(style: TypographyStyle.bodyLRegular)
-            DividerSection()
-            
-            Text("Medications:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            Text((summery.medications?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
-                .customFont(style: TypographyStyle.bodyLRegular)
-            DividerSection()
-            
-            Text("Allergies:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            Text((summery.allergies?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
-                .customFont(style: TypographyStyle.bodyLRegular)
-            DividerSection()
-            
-            KeyValueView(input: summery.socialHistory ?? "", title: "Social history:")
-            DividerSection()
-            
-            KeyValueView(input: summery.familyHistory ?? "", title: "Family history:")
-            DividerSection()
-            
-            KeyValueView(input: summery.reviewOfSystems ?? "", title: "Review of systems")
-            DividerSection()
-            
-            Text("Additional comments:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            Text((summery.additionalComments?.compactMap { $0 }.joined(separator: "\n• ") ?? ""))
-                .customFont(style: TypographyStyle.bodyLRegular)
-        }
-    }
-    
-    private var objectiveSection: some View {
-        Group {
-            KeyValueView(input: summery.vitals ?? "", title: "Vitals:")
-            DividerSection()
-            KeyValueView(input: summery.labs ?? "", title: "Lab Results:")
-            DividerSection()
-            KeyValueView(input: summery.imaging ?? "", title: "Imaging:")
-        }
-    }
-    
-    private var assessmentSection: some View {
-        Group {
-            Text("Primary Diagnosis: \(summery.primaryDiagnosis ?? "")")
-            DividerSection()
-            
-            Text("Summary:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(summery.summaryOfKeyFindings?.compactMap { $0 } ?? [], id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
+            if let chief = summery.chiefComplaint, summeryViewModel.hasValidData(chief) {
+                Text("Chief complaint:")
+                    .customFont(style: TypographyStyle.bodyLMedium)
+                Text(chief)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .foregroundColor(.gray)
+                DividerSection()
             }
-            DividerSection()
-            
-            Text("Differential Diagnoses:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(summery.differentialDiagnoses?.compactMap { $0 } ?? [], id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
+
+            if let hpi = summery.historyOfPresentIllness, summeryViewModel.hasValidData(hpi) {
+                let parsed = summeryViewModel.parseJSON(from: hpi)
+                if parsed.isEmpty {
+                    KeyValueView(input: hpi, title: "History of present illness")
+                } else {
+                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+                        KeyValueView(input: value, title: key.capitalized)
+                    }
+                }
+                DividerSection()
             }
-        }
-    }
-    
-    private var planSection: some View {
-        Group {
-            Text("Referrals:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(summery.referrals?.compactMap { $0 } ?? [], id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
+
+            if let pmh = summery.pastMedicalHistory?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
+               !pmh.isEmpty {
+                Text("Past medical/surgical history:")
+                    .customFont(style: TypographyStyle.bodyLMedium)
+                Text(pmh.joined(separator: "\n• "))
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                DividerSection()
             }
-            DividerSection()
-            
-            Text("Education:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(summery.education?.compactMap { $0 } ?? [], id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
+
+            if let meds = summery.medications?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
+               !meds.isEmpty {
+                Text("Medications:")
+                    .customFont(style: TypographyStyle.bodyLMedium)
+                Text(meds.joined(separator: "\n• "))
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                DividerSection()
             }
-            DividerSection()
-            
-            Text("Interventions:")
-                .customFont(style: TypographyStyle.bodyLMedium)
-            ForEach(summery.nonPharmacologicInterventions?.compactMap { $0 } ?? [], id: \.self) {
-                Text("• \($0)").customFont(style: TypographyStyle.bodyLRegular)
+
+            if let allergies = summery.allergies?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
+               !allergies.isEmpty {
+                Text("Allergies:")
+                    .customFont(style: TypographyStyle.bodyLMedium)
+                Text(allergies.joined(separator: "\n• "))
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                DividerSection()
+            }
+
+            if let social = summery.socialHistory, summeryViewModel.hasValidData(social) {
+                let parsed = summeryViewModel.parseJSON(from: social)
+                if parsed.isEmpty {
+                    KeyValueView(input: social, title: "Social history:")
+                } else {
+                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+                        KeyValueView(input: value, title: key.capitalized)
+                    }
+                }
+                DividerSection()
+            }
+
+            if let family = summery.familyHistory, summeryViewModel.hasValidData(family) {
+                let parsed = summeryViewModel.parseJSON(from: family)
+                if parsed.isEmpty {
+                    KeyValueView(input: family, title: "Family history:")
+                } else {
+                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+                        KeyValueView(input: value, title: key.capitalized)
+                    }
+                }
+                DividerSection()
+            }
+
+            if let ros = summery.reviewOfSystems, summeryViewModel.hasValidData(ros) {
+                let parsed = summeryViewModel.parseJSON(from: ros)
+                if parsed.isEmpty {
+                    KeyValueView(input: ros, title: "Review of systems")
+                } else {
+                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+                        KeyValueView(input: value, title: key.capitalized)
+                    }
+                }
+                DividerSection()
+            }
+
+            if let comments = summery.additionalComments?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
+               !comments.isEmpty {
+                Text("Additional comments:")
+                    .customFont(style: TypographyStyle.bodyLMedium)
+                Text(comments.joined(separator: "\n• "))
+                    .customFont(style: TypographyStyle.bodyLRegular)
             }
         }
     }

@@ -8,6 +8,7 @@
 import Amplify
 import Combine
 import Foundation
+import SwiftUI
 
 @MainActor
 class SummeryViewModel: ObservableObject {
@@ -19,7 +20,10 @@ class SummeryViewModel: ObservableObject {
     @Published var isAssessmentExpanded: Bool = false
     @Published var isPlanExpanded: Bool = false
     @Published var showShareSheet: Bool = false
-    
+    @Published var progressByID: [String: CGFloat] = [:]
+
+    private let store = AnimatedSummaryStore()
+    private var animating: Set<String> = []
     private var cancellables = Set<AnyCancellable>()
     private let chatViewModel: ChatViewModel
     
@@ -73,5 +77,31 @@ class SummeryViewModel: ObservableObject {
             return !text.isEmpty && text != "{}"
         }
         return valid(summery.vitals) || valid(summery.labs) || valid(summery.imaging)
+    }
+    
+    func prepareProgress(for id: String) {
+        if store.contains(id) {
+            progressByID[id] = 1.0
+        } else if progressByID[id] == nil {
+            progressByID[id] = 0.0
+        }
+    }
+
+    func startProgress(for id: String, duration: Double = 8) {
+        guard !store.contains(id), !animating.contains(id) else {
+            progressByID[id] = 1.0
+            return
+        }
+
+        animating.insert(id)
+        store.mark(id)
+
+        withAnimation(.linear(duration: duration)) {
+            progressByID[id] = 1.0
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
+            self?.animating.remove(id)
+        }
     }
 }

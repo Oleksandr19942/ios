@@ -10,6 +10,7 @@ import SwiftUI
 struct HighlightedText: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     let message: String?
     let messageId: String
     let searchText: String
@@ -97,9 +98,21 @@ struct HighlightedText: View {
                 LinksButtonView(links: links, messageId: messageId)
             }
             
-            if summary != nil {
-                SoapChatView(summary: summary)
-                    .padding(.all, 8)
+            if let summary = summary {
+                let id = summary.id
+
+                SoapChatView(
+                    summary: summary,
+                    progress: Binding(
+                        get: { summeryViewModel.progressByID[id] ?? 0.0 },
+                        set: { summeryViewModel.progressByID[id] = $0 }
+                    )
+                )
+                .padding(.all, 8)
+                .onAppear {
+                    summeryViewModel.prepareProgress(for: id)
+                    summeryViewModel.startProgress(for: id)
+                }
             }
         }
         .onAppear {

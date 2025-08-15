@@ -10,7 +10,7 @@ import SwiftUI
 struct SoapChatView: View {
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     var summary: customSummaryInChatType?
-    @State private var progress: CGFloat = 0.0
+    @Binding var progress: CGFloat
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,7 +33,6 @@ struct SoapChatView: View {
                 Capsule()
                     .fill(Color.black)
                     .scaleEffect(x: progress, y: 1, anchor: .leading)
-                    .animation(.linear(duration: 8), value: progress)
             }
         }
         .padding()
@@ -45,9 +44,6 @@ struct SoapChatView: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.grey224, lineWidth: 1)
         )
-        .onAppear {
-            progress = 1.0
-        }
     }
 }
 

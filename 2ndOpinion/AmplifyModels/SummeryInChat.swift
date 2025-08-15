@@ -7,6 +7,7 @@ public struct SummeryInChat: Model {
   public var chatId: String
   public var from: Temporal.DateTime
   public var to: Temporal.DateTime
+  public var title: String?
   public var patientId: String?
   public var patientName: String?
   public var patientAge: Int?
@@ -40,6 +41,7 @@ public struct SummeryInChat: Model {
       chatId: String,
       from: Temporal.DateTime,
       to: Temporal.DateTime,
+      title: String? = nil,
       patientId: String? = nil,
       patientName: String? = nil,
       patientAge: Int? = nil,
@@ -71,6 +73,7 @@ public struct SummeryInChat: Model {
       chatId: chatId,
       from: from,
       to: to,
+      title: title,
       patientId: patientId,
       patientName: patientName,
       patientAge: patientAge,
@@ -104,6 +107,7 @@ public struct SummeryInChat: Model {
       chatId: String,
       from: Temporal.DateTime,
       to: Temporal.DateTime,
+      title: String? = nil,
       patientId: String? = nil,
       patientName: String? = nil,
       patientAge: Int? = nil,
@@ -136,6 +140,7 @@ public struct SummeryInChat: Model {
       self.chatId = chatId
       self.from = from
       self.to = to
+      self.title = title
       self.patientId = patientId
       self.patientName = patientName
       self.patientAge = patientAge

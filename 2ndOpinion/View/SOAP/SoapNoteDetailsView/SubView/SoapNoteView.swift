@@ -13,7 +13,7 @@ struct SoapNoteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("SOAP Note #\(summeryViewModel.noteNumber(for: summery))")
+            Text(summery.title ?? "Soap Note")
                 .customFont(style: TypographyStyle.h3Semi)
             
             LabelValueView(

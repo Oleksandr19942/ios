@@ -119,4 +119,35 @@ extension SummeryViewModel {
             throw error
         }
     }
+    
+    func getSummaryById(summaryId: String) async throws -> customSummaryInChatType? {
+        print("🔹 Fetching summary with id:", summaryId)
+        
+        let result = try await Amplify.API.query(request: .list(ChatMessage.self))
+        
+        switch result {
+        case .success(let messages):
+            print("✅ Fetched ChatMessages count:", messages.count)
+            
+            for message in messages {
+                if let summary = message.summary {
+                    print("   • ChatMessage id:", message.id, "has summary id:", summary.id)
+                } else {
+                    print("   • ChatMessage id:", message.id, "has no summary")
+                }
+            }
+            
+            let foundSummary = messages.first { $0.summary?.id == summaryId }?.summary
+            if let summary = foundSummary {
+                print("🎯 Found summary:", summary)
+            } else {
+                print("⚠️ Summary not found for id:", summaryId)
+            }
+            return foundSummary
+            
+        case .failure(let error):
+            print("❌ Failed to fetch ChatMessages:", error)
+            throw error
+        }
+    }
 }

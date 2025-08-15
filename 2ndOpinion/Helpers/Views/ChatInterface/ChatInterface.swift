@@ -78,7 +78,7 @@ struct ChatInterface: View {
                                 .padding()
                                 .id("refreshIndicator")
                         }
-                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages) {
+                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
                             HStack {
                                 CustomProgressView()
                                     .padding()
@@ -209,14 +209,15 @@ struct ChatInterface: View {
                     SummariesBottomBar(onButtonTap: {
                         Task {
                             do {
+                                withAnimation {
+                                    chatViewModel.isSelectingMessages = false
+                                }
                                 if let chatId = chatViewModel.chat?.id {
                                     let selectedIDs = chatViewModel.selectedMessageIDs
                                     try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
-                                    withAnimation {
-                                        chatViewModel.isSelectingMessages = false
-                                    }
-                                    chatViewModel.selectedMessageIDs.removeAll()
+                                    await chatViewModel.fetchMessagesForChat(chatId: chatId)
                                 }
+                                chatViewModel.selectedMessageIDs.removeAll()
                             } catch {
                                 print("❌ Summary fetch failed:", error.localizedDescription)
                             }
@@ -289,7 +290,7 @@ struct ChatInterface: View {
                     medicalRecords: message.medicalRecords,
                     applyBackground: isSavedMessages ? false : true,
                     isSavedMessages: isSavedMessages,
-                    summary: "",
+                    summary: nil,
                     isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
@@ -455,7 +456,7 @@ struct ChatInterface: View {
                 medicalRecords: [],
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
-                summary: "",
+                summary: nil,
                 isAnimating: $isAnimating,
                 showOptions: $showOptions
             )

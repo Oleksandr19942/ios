@@ -489,7 +489,9 @@
             "summary": {
               "name": "summary",
               "isArray": false,
-              "type": "String",
+              "type": {
+                "nonModel": "customSummaryInChatType"
+              },
               "isRequired": false,
               "attributes": []
             },
@@ -1138,6 +1140,13 @@
               "isRequired": true,
               "attributes": []
             },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "patientId": {
               "name": "patientId",
               "isArray": false,
@@ -1659,6 +1668,32 @@
               "attributes": []
             }
           }
+        },
+        "customSummaryInChatType": {
+          "name": "customSummaryInChatType",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
         }
       },
       "queries": {
@@ -1948,6 +1983,12 @@
               "name": "to",
               "isArray": false,
               "type": "AWSDateTime",
+              "isRequired": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
               "isRequired": false
             }
           }

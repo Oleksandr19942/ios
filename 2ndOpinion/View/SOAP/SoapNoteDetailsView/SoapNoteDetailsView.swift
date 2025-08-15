@@ -23,8 +23,10 @@ struct SoapNoteDetailsView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     SoapNoteView(summeryViewModel: summeryViewModel, summery: summery)
                     
-                    SoapDisclosureGroup(title: "S: Subjective", isExpanded: $summeryViewModel.isSubjectiveExpanded) {
-                        subjectiveSection
+                    if summeryViewModel.hasObjectiveData(summery) {
+                        SoapDisclosureGroup(title: "S: Subjective", isExpanded: $summeryViewModel.isSubjectiveExpanded) {
+                            subjectiveSection
+                        }
                     }
                     
                     if summeryViewModel.hasObjectiveData(summery) {
@@ -33,12 +35,16 @@ struct SoapNoteDetailsView: View {
                         }
                     }
                     
-                    SoapDisclosureGroup(title: "A: Assessment", isExpanded: $summeryViewModel.isAssessmentExpanded) {
-                        AssessmentSectionView(summery: summery)
+                    if summeryViewModel.hasObjectiveData(summery) {
+                        SoapDisclosureGroup(title: "A: Assessment", isExpanded: $summeryViewModel.isAssessmentExpanded) {
+                            AssessmentSectionView(summery: summery)
+                        }
                     }
                     
-                    SoapDisclosureGroup(title: "P: Plan", isExpanded: $summeryViewModel.isPlanExpanded) {
-                        PlanSectionView(summery: summery)
+                    if summeryViewModel.hasObjectiveData(summery) {
+                        SoapDisclosureGroup(title: "P: Plan", isExpanded: $summeryViewModel.isPlanExpanded) {
+                            PlanSectionView(summery: summery)
+                        }
                     }
                     
                     DisclaimerText()

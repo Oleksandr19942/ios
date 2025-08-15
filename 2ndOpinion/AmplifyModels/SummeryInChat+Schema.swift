@@ -9,6 +9,7 @@ extension SummeryInChat {
     case chatId
     case from
     case to
+    case title
     case patientId
     case patientName
     case patientAge
@@ -63,6 +64,7 @@ extension SummeryInChat {
       .field(summeryInChat.chatId, is: .required, ofType: .string),
       .field(summeryInChat.from, is: .required, ofType: .dateTime),
       .field(summeryInChat.to, is: .required, ofType: .dateTime),
+      .field(summeryInChat.title, is: .optional, ofType: .string),
       .field(summeryInChat.patientId, is: .optional, ofType: .string),
       .field(summeryInChat.patientName, is: .optional, ofType: .string),
       .field(summeryInChat.patientAge, is: .optional, ofType: .int),
@@ -114,6 +116,9 @@ extension ModelPath where ModelType == SummeryInChat {
     }
   public var to: FieldPath<Temporal.DateTime>   {
       datetime("to") 
+    }
+  public var title: FieldPath<String>   {
+      string("title") 
     }
   public var patientId: FieldPath<String>   {
       string("patientId") 

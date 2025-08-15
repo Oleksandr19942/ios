@@ -42,13 +42,6 @@ class SummeryViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
-    func noteNumber(for note: SummeryInChat) -> Int {
-        guard let index = allSummaries.firstIndex(where: { $0.id == note.id }) else {
-            return 0
-        }
-        return index + 1 
-    }
-    
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
         dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)
     }

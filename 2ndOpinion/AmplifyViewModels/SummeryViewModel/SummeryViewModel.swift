@@ -76,6 +76,41 @@ class SummeryViewModel: ObservableObject {
         !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")
     }
     
+    func hasSubjectiveData(_ summery: SummeryInChat) -> Bool {
+        if let chief = summery.chiefComplaint, hasValidData(chief) { return true }
+        if let hpi = summery.historyOfPresentIllness, hasValidData(hpi) { return true }
+        if let pmh = summery.pastMedicalHistory?.compactMap({ $0 }).filter({ hasValidData($0) }), !pmh.isEmpty { return true }
+        if let meds = summery.medications?.compactMap({ $0 }).filter({ hasValidData($0) }), !meds.isEmpty { return true }
+        if let allergies = summery.allergies?.compactMap({ $0 }).filter({ hasValidData($0) }), !allergies.isEmpty { return true }
+        if let social = summery.socialHistory, hasValidData(social) { return true }
+        if let family = summery.familyHistory, hasValidData(family) { return true }
+        if let ros = summery.reviewOfSystems, hasValidData(ros) { return true }
+        if let comments = summery.additionalComments?.compactMap({ $0 }).filter({ hasValidData($0) }), !comments.isEmpty { return true }
+        return false
+    }
+    
+    func validArray(_ array: [String?]?) -> Bool {
+        guard let arr = array?.compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) }),
+              !arr.isEmpty else { return false }
+        return arr.contains { !$0.isEmpty }
+    }
+
+    func hasAssessmentData(_ summery: SummeryInChat) -> Bool {
+        func valid(_ text: String?) -> Bool {
+            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+            return !text.isEmpty
+        }
+        return valid(summery.primaryDiagnosis)
+            || validArray(summery.summaryOfKeyFindings)
+            || validArray(summery.differentialDiagnoses)
+    }
+
+    func hasPlanData(_ summery: SummeryInChat) -> Bool {
+        return validArray(summery.referrals)
+            || validArray(summery.education)
+            || validArray(summery.nonPharmacologicInterventions)
+    }
+    
     func hasObjectiveData(_ summery: SummeryInChat) -> Bool {
         func valid(_ text: String?) -> Bool {
             guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }

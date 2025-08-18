@@ -17,6 +17,12 @@ final class MedicalRecordsViewModel: ObservableObject {
     @Published var activeFilters = ActiveFilters()
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var showSortFilter = false
+    @Published var searchText = ""
+    @Published var isSearching = false
+    @Published var isSearchActive = false
+    @Published var showSearchBar = false
+    @Published var scrollOffset: CGFloat = 0
     
     private var cancellables = Set<AnyCancellable>()
     private let userViewModel: UserViewModel
@@ -34,6 +40,16 @@ final class MedicalRecordsViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+    }
+    
+    var filesByYear: [(year: Int, files: [MedicalRecord])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: allRecords) { record -> Int in
+            guard let date = record.createdAt?.foundationDate else { return 0 }
+            return calendar.component(.year, from: date)
+        }
+        return grouped.map { (year: $0.key, files: $0.value) }
+            .sorted { $0.year > $1.year }
     }
     
     var allRecords: [MedicalRecord] {

@@ -20,21 +20,11 @@ struct MedicalRecordsView: View {
     var onExploreAIComplete: (() -> Void)?
     let isOpenedFromSheet: Bool
     
-    @State private var searchText = ""
-    @State private var isSearching = false
-    @State private var isSearchActive = false
     @State private var isMenuVisible = false
-    @State private var showSortFilter = false
-    @State private var showSearchBar = false
-    @State private var scrollOffset: CGFloat = 0
-    @State private var isShowingNewRecordView = false
     @State private var sortBy: SortOption? = nil
     @State private var selectedRecord: MedicalRecord? = nil
-    @State private var isEditingRecord = false
     @State private var showToast = false
     @State private var selectedFile: String?
-    @State private var addedRecordsCount = 0
-    @State private var showSubscriptionSheet = false
     let isCompactHeight = UIScreen.main.bounds.height < 700
     
     init(
@@ -79,29 +69,29 @@ struct MedicalRecordsView: View {
                             actionAddNewRecords: {
                                 let createdRecordsCount = medicalRecordsViewModel.allRecords.count
                                 if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
-                                    isShowingNewRecordView = true
+                                    createMedicalRecordViewModel.isShowingNewRecordView = true
                                 } else {
-                                    showSubscriptionSheet = true
+                                    subscriptionViewModel.showSubscriptionSheet = true
                                 }
                             },
-                            actionFilteRecords: { showSortFilter = true },
+                            actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
                             openSideBar: openSideBar,
                             title: "Medical Records",
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
                             showMenuButton: true
                         )
-                        .sheet(isPresented: $showSubscriptionSheet) {
-                            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                        .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+                            SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
                                 .presentationDragIndicator(.visible)
                                 .environmentObject(subscriptionViewModel)
                         }
                     }
                     
-                    if showSearchBar || isSearchActive {
+                    if medicalRecordsViewModel.showSearchBar || medicalRecordsViewModel.isSearchActive {
                         SearchBarView(
-                            searchText: $searchText,
-                            isSearching: $isSearching,
-                            isSearchActive: $isSearchActive,
+                            searchText: $medicalRecordsViewModel.searchText,
+                            isSearching: $medicalRecordsViewModel.isSearching,
+                            isSearchActive: $medicalRecordsViewModel.isSearchActive,
                             showCancelButton: false,
                             backgroundColor: Color.grey,
                             placeholderText: "Search",
@@ -113,7 +103,7 @@ struct MedicalRecordsView: View {
                             removal: .move(edge: .top).combined(with: .opacity)
                         ))
                         .zIndex(1)
-                        .onChange(of: searchText) { newValue in
+                        .onChange(of: medicalRecordsViewModel.searchText) { newValue in
                             Task {
                                 if let user = userViewModel.user {
                                     await medicalRecordsViewModel.searchMedicalRecords(
@@ -126,18 +116,18 @@ struct MedicalRecordsView: View {
                         }
                     }
                     
-                    if filesByYear.isEmpty {
-                        EmptyStateMedicalRecordsView(searchText: searchText)
+                    if medicalRecordsViewModel.filesByYear.isEmpty {
+                        EmptyStateMedicalRecordsView(searchText: medicalRecordsViewModel.searchText)
                     } else {
                         ScrollViewReader { proxy in
                             ScrollView {
                                 ScrollOffsetTracker(
-                                    scrollOffset: $scrollOffset,
-                                    showSearchBar: $showSearchBar,
-                                    isSearchActive: $isSearchActive
+                                    scrollOffset: $medicalRecordsViewModel.scrollOffset,
+                                    showSearchBar: $medicalRecordsViewModel.showSearchBar,
+                                    isSearchActive: $medicalRecordsViewModel.isSearchActive
                                 )
                                 
-                                ForEach(filesByYear, id: \.year) { yearGroup in
+                                ForEach(medicalRecordsViewModel.filesByYear, id: \.year) { yearGroup in
                                     Section {
                                         ForEach(yearGroup.files, id: \.id) { file in
                                             HStack {
@@ -180,7 +170,7 @@ struct MedicalRecordsView: View {
                                                                 createMedicalRecordViewModel.load(from: file)
                                                                 attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
                                                                 selectedRecord = file
-                                                                isEditingRecord = true
+                                                                createMedicalRecordViewModel.isEditingRecord = true
                                                             }
                                                         )
                                                     }
@@ -198,20 +188,20 @@ struct MedicalRecordsView: View {
                     }
                     NavigationLink(
                         destination: NewMedicalRecordView(),
-                        isActive: $isShowingNewRecordView,
+                        isActive: $createMedicalRecordViewModel.isShowingNewRecordView,
                         label: { EmptyView() }
                     )
                     .hidden()
                     
                     NavigationLink(
                         destination: NewMedicalRecordView(isEditMode: true),
-                        isActive: $isEditingRecord,
+                        isActive: $createMedicalRecordViewModel.isEditingRecord,
                         label: { EmptyView() }
                     )
                     .hidden()
                 }
                 .background(Color.white)
-                .animation(.easeInOut(duration: 0.3), value: showSearchBar)
+                .animation(.easeInOut(duration: 0.3), value: medicalRecordsViewModel.showSearchBar)
                 .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
                     if newValue {
                         Task {
@@ -228,8 +218,8 @@ struct MedicalRecordsView: View {
                         }
                     }
                 }
-                .sheet(isPresented: $showSortFilter) {
-                    MedicalRecordFilterView(isPresented: $showSortFilter, sortBy: $sortBy)
+                .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
+                    MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter, sortBy: $sortBy)
                         .presentationDetents(isCompactHeight ? [] : [.fraction(0.65)])
                         .presentationDragIndicator(.visible)
                 }
@@ -248,16 +238,6 @@ struct MedicalRecordsView: View {
         .onDisappear {
             medicalRecordsViewModel.activeFilters = .init()
         }
-    }
-    
-    var filesByYear: [(year: Int, files: [MedicalRecord])] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: medicalRecordsViewModel.allRecords) { record -> Int in
-            guard let date = record.createdAt?.foundationDate else { return 0 }
-            return calendar.component(.year, from: date)
-        }
-        return grouped.map { (year: $0.key, files: $0.value) }
-            .sorted { $0.year > $1.year }
     }
     
     @MainActor

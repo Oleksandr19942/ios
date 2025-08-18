@@ -21,6 +21,9 @@ class SummeryViewModel: ObservableObject {
     @Published var isPlanExpanded: Bool = false
     @Published var showShareSheet: Bool = false
     @Published var progressByID: [String: CGFloat] = [:]
+    @Published var searchText = ""
+    @Published var isSearching = false
+    @Published var isSearchActive = false
 
     private let store = AnimatedSummaryStore()
     private var animating: Set<String> = []

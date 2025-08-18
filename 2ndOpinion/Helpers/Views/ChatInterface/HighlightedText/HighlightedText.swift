@@ -113,6 +113,15 @@ struct HighlightedText: View {
                     summeryViewModel.prepareProgress(for: id)
                     summeryViewModel.startProgress(for: id)
                 }
+                .onTapGesture {
+                    let shortSummary = summary
+                    Task {
+                        if let fullSummary = try? await summeryViewModel.fetchSummeryById(shortSummary.id) {
+                            summeryViewModel.selectedSummary = fullSummary
+                            summeryViewModel.isShowingDetailsSheet = true
+                        }
+                    }
+                }
             }
         }
         .onAppear {
@@ -130,6 +139,13 @@ struct HighlightedText: View {
             } else {
                 animatedIndex = attributedCharacters.count
                 showLinksButton = true
+            }
+        }
+        .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
+            if let selected = summeryViewModel.selectedSummary {
+                SoapNoteDetailsView(summery: selected)
+                    .padding(.top, 16) 
+                    .environmentObject(summeryViewModel)
             }
         }
     }

@@ -24,6 +24,8 @@ class SummeryViewModel: ObservableObject {
     @Published var searchText = ""
     @Published var isSearching = false
     @Published var isSearchActive = false
+    @Published var selectedSummary: SummeryInChat? = nil
+    @Published var isShowingDetailsSheet: Bool = false
 
     private let store = AnimatedSummaryStore()
     private var animating: Set<String> = []

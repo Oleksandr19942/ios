@@ -32,7 +32,8 @@ struct EditUserProfileView: View {
                         selectedValue = nil
                     } else {
                         selectedValue = option
-                        if selectionType == .language {
+                        if selectionType == .language, let value = selectedValue {
+                            LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
                         }
                     }
                 }

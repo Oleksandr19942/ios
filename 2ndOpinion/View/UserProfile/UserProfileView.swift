@@ -14,6 +14,7 @@ struct UserProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
+    @ObservedObject var languageManager = LanguageManager.shared
     @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
@@ -230,13 +231,14 @@ struct UserProfile: View {
                                 }
                             }
                         )
-//                        UserDetailRowView(
-//                             label: SelectionType.language.localizedTitle,
-//                             value: languageManager.currentLanguage == "uk" ? "Українська".localized : "English".localized,
-//                             isNavigatable: true
-//                         ) {
-//                             LanguageManager.shared.currentLanguage = "en"
-//                         }
+                        UserDetailRowView(
+                            label: SelectionType.language.localizedTitle,
+                            value: languageManager.currentLanguage == "uk" ? "Українська" : "English",
+                            isNavigatable: true
+                        ) {
+                            selectedType = .language
+                        }
+
 
                     } header: {
                         HStack {
@@ -435,7 +437,8 @@ struct UserProfile: View {
             case .gender: updatedUser.gender = value
             case .bloodType: updatedUser.bloodType = value
             case .ethnicity: updatedUser.ethnicity = value
-            case .language: break
+            case .language:
+                LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
             }
 
             await userViewModel.updateUser(user: updatedUser)

@@ -274,6 +274,12 @@ struct UserProfile: View {
                         }
                     )
                     .buttonStyle(BorderlessButtonStyle())
+                    
+                    Section {
+                        ProfileVersionView()
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    }
                 }
                 
                 if showUploadMenu {

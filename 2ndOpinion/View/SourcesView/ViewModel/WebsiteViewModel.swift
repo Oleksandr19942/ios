@@ -17,6 +17,8 @@ struct Website: Identifiable {
 }
 
 class WebsiteViewModel: ObservableObject {
+    @Published var selectedURL: URL? = nil
+    @Published var isShowingSheet: Bool = false
     @Published var websites: [Website] = [
         Website(title: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/", imageURL: "https://pubmed.ncbi.nlm.nih.gov/favicon.ico", subtitle: "Loading..."),
         Website(title: "NHS", url: "https://www.nhs.uk/", imageURL: "https://www.nhs.uk/favicon.ico", subtitle: "Loading..."),
@@ -29,6 +31,13 @@ class WebsiteViewModel: ObservableObject {
 
     init() {
         fetchAllSubtitles()
+    }
+    
+    func openWebsite(_ url: String) {
+        if let link = URL(string: url) {
+            selectedURL = link
+            isShowingSheet = true
+        }
     }
 
     func fetchAllSubtitles() {

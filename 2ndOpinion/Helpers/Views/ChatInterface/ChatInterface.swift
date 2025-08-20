@@ -9,8 +9,7 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
-    @State private var showPopup = false
-    @StateObject private var summeryViewModel = SummeryViewModel()
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -94,9 +93,27 @@ struct ChatInterface: View {
                         self.hideKeyboard()
                         showOptions = false
                     }
-                    .onChange(of: chatViewModel.isLoadingMessages) {
-                        if !isSavedMessages {
-                            scrollToIndicator(scrollViewProxy)
+                    .onChange(of: messages.count) { _ in
+                        guard !isSavedMessages else { return }
+
+                        if isLastMessageVisible {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
+                                }
+                            }
+                        }
+                    }
+
+                    .onChange(of: chatViewModel.isLoadingMessages) { _ in
+                        guard !isSavedMessages else { return }
+
+                        if chatViewModel.isLoadingMessages {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
+                                }
+                            }
                         }
                     }
                     .onChange(of: scrollOffset) { newValue in
@@ -109,15 +126,9 @@ struct ChatInterface: View {
                             isRefreshing = true
                             Task {
                                 if let chatId = chatViewModel.chat?.id {
-                                    let previousMessageCount = messages.count
                                     await chatViewModel.fetchMessagesForChat(chatId: chatId)
-                                    print("Fetch completed, messages count: \(messages.count)")
-                                    if messages.count == previousMessageCount {
-                                        print("No new messages added, disabling further pull-to-refresh")
-                                    }
                                 }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    print("Scheduling isRefreshing reset")
                                     isRefreshing = false
                                 }
                             }
@@ -147,7 +158,15 @@ struct ChatInterface: View {
                         ScrollToBottomButtonView(
                             scrollAction: {
                                 withAnimation {
-                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
+                                    if isSavedMessages {
+                                        if let lastId = savedItems.last?.id {
+                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
+                                        }
+                                    } else {
+                                        if let lastId = messages.last?.id {
+                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
+                                        }
+                                    }
                                 }
                                 showScrollButton = false
                             },
@@ -165,7 +184,7 @@ struct ChatInterface: View {
                     )
                     .contentShape(Rectangle())
                     
-                    if !isSearchActive {
+                    if !isSearchActive && !chatViewModel.isSelectingMessages {
                         MessageInputView(
                             messageText: $messageText,
                             showOptions: $showOptions,
@@ -187,6 +206,23 @@ struct ChatInterface: View {
                             }
                         )
                     }
+                    SummariesBottomBar(onButtonTap: {
+                        Task {
+                            do {
+                                withAnimation {
+                                    chatViewModel.isSelectingMessages = false
+                                }
+                                if let chatId = chatViewModel.chat?.id {
+                                    let selectedIDs = chatViewModel.selectedMessageIDs
+                                    try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
+                                    await chatViewModel.fetchMessagesForChat(chatId: chatId)
+                                }
+                                chatViewModel.selectedMessageIDs.removeAll()
+                            } catch {
+                                print("❌ Summary fetch failed:", error.localizedDescription)
+                            }
+                        }
+                    })
                 }
             }
             
@@ -240,131 +276,79 @@ struct ChatInterface: View {
     // MARK: - User Message View
     @ViewBuilder
     private func userMessageView(for message: ChatMessage) -> some View {
-        Spacer()
-        VStack(alignment: .trailing) {
-            HighlightedText(
-                message: message.content ?? "",
-                messageId: "", searchText: searchText,
-                isUser: true,
-                isLastMessage: false,
-                files: message.files,
-                links: [],
-                medicalRecords: message.medicalRecords,
-                applyBackground: isSavedMessages ? false : true,
-                isSavedMessages: isSavedMessages,
-                isAnimating: $isAnimating,
-                showOptions: $showOptions
-            )
-            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-            .contextMenu {
-                if isSavedMessages {
-                    SavedMessagesContextMenu(
-                        item: message,
-                        onCopy: {
-                            toastMessage = "Text copied."
-                            toastType = .copy
-                            isShowingToast = true
-                        },
-                        onRemove: { updatedMessage in
-                            chatViewModel.updateBookmarkSave(for: updatedMessage)
-                            toastMessage = "Removed from saved"
-                            toastType = .remove
-                            isShowingToast = true
-                        }
-                    )
-                } else {
-                    MessageContextMenuView(
-                        message: message,
-                        onCopy: {
-                            toastMessage = "Text copied."
-                            toastType = .copy
-                            isShowingToast = true
-                        },
-                        onBookmarkToggle: { updatedMessage in
-                            chatViewModel.updateBookmark(for: updatedMessage)
-                            toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
-                            toastType = .saved
-                            isShowingToast = true
-                        },
-                        onLikeToggle: { updatedMessage in
-                            chatViewModel.updateLike(for: updatedMessage)
-                            toastMessage = "Thank you for your feedback!"
-                            toastType = .feedback
-                            isShowingToast = true
-                        },
-                        onDislikeToggle: { updatedMessage in
-                            chatViewModel.updateDislike(for: updatedMessage)
-                            toastMessage = "Thank you for your feedback!"
-                            toastType = .feedbackNegative
-                            isShowingToast = true
-                        },
-                        showLikeDislikeButtons: true,
-                        onSummaryTap: {
-                            Task {
-                                do {
-                                    if let chatId = chatViewModel.chat?.id {
-                                        if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                            if let summaryText = summary.summary {
-                                                chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
-                                            }
-                                        }
-                                    }
-                                } catch {
-                                    print("❌ Summary fetch failed:", error.localizedDescription)
-                                }
-                            }
-                        }
-                    )
-                }
-            }
-            MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
-        }
-        .padding(.leading, isSavedMessages ? 60 : 0)
-        .padding(.top, 8)
-    }
-    
-    // MARK: - User Message View for Note
-    @ViewBuilder
-    private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
-        Spacer()
-        VStack(alignment: .trailing) {
-            HighlightedText(
-                message: note.content ?? "",messageId: "",
-                searchText: searchText,
-                isUser: true,
-                isLastMessage: false,
-                files: [],
-                links: [],
-                medicalRecords: [],
-                applyBackground: isSavedMessages ? false : true,
-                isSavedMessages: isSavedMessages,
-                isAnimating: $isAnimating,
-                showOptions: $showOptions
-            )
-            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-            .contextMenu {
-                SavedMessagesContextMenu(
-                    item: note,
-                    onCopy: {
-                        toastMessage = "Text copied."
-                        toastType = .copy
-                        isShowingToast = true
-                    },
-                    onRemove: { note in
-                        Task {
-                            await chatViewModel.removeNote(note)
-                        }
-                        toastMessage = "Removed from saved"
-                        toastType = .remove
-                        isShowingToast = true
-                    }
+        HStack(alignment: .center) {
+            MessageSelectionButton(message: message)
+            Spacer()
+            VStack(alignment: .trailing) {
+                HighlightedText(
+                    message: message.content ?? "",
+                    messageId: "", searchText: searchText,
+                    isUser: true,
+                    isLastMessage: false,
+                    files: message.files,
+                    links: [],
+                    medicalRecords: message.medicalRecords,
+                    applyBackground: isSavedMessages ? false : true,
+                    isSavedMessages: isSavedMessages,
+                    summary: nil,
+                    isAnimating: $isAnimating,
+                    showOptions: $showOptions
                 )
+                .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                .contextMenu {
+                    if isSavedMessages {
+                        SavedMessagesContextMenu(
+                            item: message,
+                            onCopy: {
+                                toastMessage = "Text copied."
+                                toastType = .copy
+                                isShowingToast = true
+                            },
+                            onRemove: { updatedMessage in
+                                chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                toastMessage = "Removed from saved"
+                                toastType = .remove
+                                isShowingToast = true
+                            }
+                        )
+                    } else {
+                        MessageContextMenuView(
+                            message: message,
+                            onCopy: {
+                                toastMessage = "Text copied."
+                                toastType = .copy
+                                isShowingToast = true
+                            },
+                            onBookmarkToggle: { updatedMessage in
+                                chatViewModel.updateBookmark(for: updatedMessage)
+                                toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
+                                toastType = .saved
+                                isShowingToast = true
+                            },
+                            onLikeToggle: { updatedMessage in
+                                chatViewModel.updateLike(for: updatedMessage)
+                                toastMessage = "Thank you for your feedback!"
+                                toastType = .feedback
+                                isShowingToast = true
+                            },
+                            onDislikeToggle: { updatedMessage in
+                                chatViewModel.updateDislike(for: updatedMessage)
+                                toastMessage = "Thank you for your feedback!"
+                                toastType = .feedbackNegative
+                                isShowingToast = true
+                            },
+                            showLikeDislikeButtons: true,
+                            onSelectMessage: {
+                                chatViewModel.isSelectingMessages = true
+                                chatViewModel.toggleSelection(for: message)
+                            }
+                        )
+                    }
+                }
+                MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
             }
         }
         .padding(.leading, isSavedMessages ? 60 : 0)
@@ -374,7 +358,8 @@ struct ChatInterface: View {
     // MARK: - Assistant Message View
     @ViewBuilder
     private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center) {
+            MessageSelectionButton(message: message)
             VStack(alignment: .leading) {
                 HighlightedText(
                     message: message.content ?? "",messageId: message.id,
@@ -391,6 +376,7 @@ struct ChatInterface: View {
                     },
                     applyBackground: false,
                     isSavedMessages: isSavedMessages,
+                    summary: message.summary,
                     isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
@@ -440,20 +426,9 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             showLikeDislikeButtons: true,
-                            onSummaryTap: {
-                                Task {
-                                    do {
-                                        if let chatId = chatViewModel.chat?.id {
-                                            if let summary = try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messageId: message.id) {
-                                                if let summaryText = summary.summary {
-                                                    chatViewModel.insertSummaryMessage(chatId: chatId, messageId: message.id, summaryText: summaryText)
-                                                }
-                                            }
-                                        }
-                                    } catch {
-                                        print("❌ Summary fetch failed:", error.localizedDescription)
-                                    }
-                                }
+                            onSelectMessage: {
+                                chatViewModel.isSelectingMessages = true
+                                chatViewModel.toggleSelection(for: message)
                             }
                         )
                     }
@@ -463,6 +438,52 @@ struct ChatInterface: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.trailing, 40)
+        .padding(.top, 8)
+    }
+    
+    // MARK: - User Message View for Note
+    @ViewBuilder
+    private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
+        Spacer()
+        VStack(alignment: .trailing) {
+            HighlightedText(
+                message: note.content ?? "",messageId: "",
+                searchText: searchText,
+                isUser: true,
+                isLastMessage: false,
+                files: [],
+                links: [],
+                medicalRecords: [],
+                applyBackground: isSavedMessages ? false : true,
+                isSavedMessages: isSavedMessages,
+                summary: nil,
+                isAnimating: $isAnimating,
+                showOptions: $showOptions
+            )
+            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+            .cornerRadius(16)
+            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+            .contextMenu {
+                SavedMessagesContextMenu(
+                    item: note,
+                    onCopy: {
+                        toastMessage = "Text copied."
+                        toastType = .copy
+                        isShowingToast = true
+                    },
+                    onRemove: { note in
+                        Task {
+                            await chatViewModel.removeNote(note)
+                        }
+                        toastMessage = "Removed from saved"
+                        toastType = .remove
+                        isShowingToast = true
+                    }
+                )
+            }
+        }
+        .padding(.leading, isSavedMessages ? 60 : 0)
         .padding(.top, 8)
     }
     

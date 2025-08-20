@@ -1,0 +1,96 @@
+//
+//  SummeryViewModel+Search.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 13.08.2025.
+//
+
+import Foundation
+import Amplify
+
+@MainActor
+extension SummeryViewModel {
+    func searchSummeryInChat(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil) async {
+        isLoading = true
+        defer { isLoading = false }
+        
+        let document = """
+            query SearchSummeryInChat(
+                $userId: String!,
+                $query: String,
+                $limit: Int,
+                $from: AWSDateTime,
+                $to: AWSDateTime
+            ) {
+                searchSummeryInChat(
+                    userId: $userId,
+                    query: $query,
+                    limit: $limit,
+                    from: $from,
+                    to: $to
+                ) {
+                    id
+                    chatId
+                    from
+                    to
+                    createdAt
+                    updatedAt
+                    owner
+                }
+            }
+            """
+        
+        var variables: [String: Any] = ["userId": userId]
+        
+        if let query = query {
+            variables["query"] = query
+        }
+        if let limit = limit {
+            variables["limit"] = limit
+        }
+        if let from = from {
+            let formatter = ISO8601DateFormatter()
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.formatOptions = [.withInternetDateTime]
+            variables["from"] = formatter.string(from: from)
+        }
+        if let to = to {
+            let formatter = ISO8601DateFormatter()
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.formatOptions = [.withInternetDateTime]
+            variables["to"] = formatter.string(from: to)
+        }
+        
+        print("GraphQL Query Variables: \(variables)")
+        
+        let request = GraphQLRequest<SearchSummeryInChatResponse>(
+            document: document,
+            variables: variables,
+            responseType: SearchSummeryInChatResponse.self
+        )
+        
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let response):
+                DispatchQueue.main.async {
+                    self.allSummaries = response.searchSummeryInChat ?? []
+                    print("✅ Synced: \(self.allSummaries.count) summaries")
+                }
+            case .failure(let error):
+                print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
+                if let underlyingError = error.underlyingError {
+                    print("Underlying Error: \(underlyingError)")
+                }
+                DispatchQueue.main.async {
+                    self.allSummaries = []
+                }
+            }
+        } catch {
+            print("Unexpected Error: \(error.localizedDescription), details: \(error)")
+            DispatchQueue.main.async {
+                self.allSummaries = []
+            }
+        }
+    }
+}

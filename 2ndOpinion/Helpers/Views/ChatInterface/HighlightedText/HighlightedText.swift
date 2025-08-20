@@ -10,6 +10,7 @@ import SwiftUI
 struct HighlightedText: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     let message: String?
     let messageId: String
     let searchText: String
@@ -21,6 +22,7 @@ struct HighlightedText: View {
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
+    var summary: customSummaryInChatType?
 
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
@@ -95,6 +97,32 @@ struct HighlightedText: View {
             if let links = links, showLinksButton {
                 LinksButtonView(links: links, messageId: messageId)
             }
+            
+            if let summary = summary {
+                let id = summary.id
+
+                SoapChatView(
+                    summary: summary,
+                    progress: Binding(
+                        get: { summeryViewModel.progressByID[id] ?? 0.0 },
+                        set: { summeryViewModel.progressByID[id] = $0 }
+                    )
+                )
+                .padding(.all, 8)
+                .onAppear {
+                    summeryViewModel.prepareProgress(for: id)
+                    summeryViewModel.startProgress(for: id)
+                }
+                .onTapGesture {
+                    let shortSummary = summary
+                    Task {
+                        if let fullSummary = try? await summeryViewModel.fetchSummeryById(shortSummary.id) {
+                            summeryViewModel.selectedSummary = fullSummary
+                            summeryViewModel.isShowingDetailsSheet = true
+                        }
+                    }
+                }
+            }
         }
         .onAppear {
             prepareAttributedCharacters()
@@ -111,6 +139,13 @@ struct HighlightedText: View {
             } else {
                 animatedIndex = attributedCharacters.count
                 showLinksButton = true
+            }
+        }
+        .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
+            if let selected = summeryViewModel.selectedSummary {
+                SoapNoteDetailsView(summery: selected)
+                    .padding(.top, 16) 
+                    .environmentObject(summeryViewModel)
             }
         }
     }

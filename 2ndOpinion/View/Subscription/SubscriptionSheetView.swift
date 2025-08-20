@@ -23,11 +23,13 @@ struct SubscriptionSheetView: View {
             SubscriptionFeaturesSectionView()
             Spacer()
             SubscriptionButtonView()
-            Text("Auto-renews for $9.99/month until canceled")
-                .customFont(style: TypographyStyle.bodyMRegular)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+            if let product = subscriptionViewModel.products.first {
+                Text("Auto-renews for \(product.displayPrice)/\(product.subscription?.subscriptionPeriod.unit.localizedString() ?? "period") until canceled")
+                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+            }
             SubscriptionLinksView()
         }
         .background(Color(hex: "#F6F6F6").ignoresSafeArea())

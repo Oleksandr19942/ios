@@ -143,6 +143,11 @@ extension ChatViewModel {
                             type 
                         } 
                        links 
+                       summary {
+                           id
+                           title
+                           createdAt
+                       }
                     }
                     nextToken
                 }

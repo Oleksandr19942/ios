@@ -5,80 +5,143 @@
 //  Created by Oleksandr Metelev on 02.07.2025.
 //
 
-
 import Amplify
+import Combine
 import Foundation
+import SwiftUI
 
 @MainActor
 class SummeryViewModel: ObservableObject {
-    @Published var summaries: [String: String] = [:]
+    @Published var allSummaries: [SummeryInChat] = []
     @Published var isLoading: Bool = false
+    @Published var sharePDF: URL?
+    @Published var isSubjectiveExpanded: Bool = true
+    @Published var isObjectiveExpanded: Bool = false
+    @Published var isAssessmentExpanded: Bool = false
+    @Published var isPlanExpanded: Bool = false
+    @Published var showShareSheet: Bool = false
+    @Published var progressByID: [String: CGFloat] = [:]
+    @Published var searchText = ""
+    @Published var isSearching = false
+    @Published var isSearchActive = false
+    @Published var selectedSummary: SummeryInChat? = nil
+    @Published var isShowingDetailsSheet: Bool = false
+
+    private let store = AnimatedSummaryStore()
+    private var animating: Set<String> = []
+    private var cancellables = Set<AnyCancellable>()
+    private let chatViewModel: ChatViewModel
     
-    func fetchSummeryInChat(chatId: String, messageId: String? = nil, from: Date? = nil, to: Date? = nil) async throws -> SummeryInChat? {
-        isLoading = true
-        defer {
-            isLoading = false
-        }
-
-        let mutation = """
-        mutation createSummaryInChat($chatId: String!, $messageId: String, $from: AWSDateTime, $to: AWSDateTime) {
-          createSummaryInChat(chatId: $chatId, messageId: $messageId, from: $from, to: $to) {
-            id
-            chatId
-            from
-            to
-            summary
-            createdAt
-            owner
-            updatedAt
-          }
-        }
-        """
-
-        var variables: [String: Any] = ["chatId": chatId]
-
-        if let messageId = messageId {
-            variables["messageId"] = messageId
-        }
-
-        if let from = from {
-            variables["from"] = Temporal.DateTime(from).iso8601String
-        }
-
-        if let to = to {
-            variables["to"] = Temporal.DateTime(to).iso8601String
-        }
-
-        struct CreateSummaryInChatResponse: Decodable {
-            let createSummaryInChat: SummeryInChat
-        }
-
-        let request = GraphQLRequest<CreateSummaryInChatResponse>(
-            document: mutation,
-            variables: variables,
-            responseType: CreateSummaryInChatResponse.self
-        )
-
-        do {
-            let result = try await Amplify.API.mutate(request: request)
-            switch result {
-            case .success(let response):
-                let summary = response.createSummaryInChat
-                print("✅ Created summary with id:", summary.id)
-                if let messageId = messageId, let text = summary.summary {
-                    DispatchQueue.main.async {
-                        self.summaries[messageId] = text
+    init(chatViewModel: ChatViewModel) {
+        self.chatViewModel = chatViewModel
+        
+        chatViewModel.$chat
+            .receive(on: DispatchQueue.main)
+            .compactMap { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] userId in
+                Task {
+                    do {
+                        try await self?.fetchAllSummaries(chatId: userId)
+                    } catch {
+                        print("⚠️ Failed to fetch summaries:", error)
                     }
                 }
-
-                return summary
-            case .failure(let error):
-                print("❌ GraphQL error:", error)
-                throw error
             }
-        } catch {
-            print("⚠️ Unexpected error:", error)
-            throw error
+            .store(in: &cancellables)
+    }
+    
+    func formattedDate(_ dateTime: Temporal.DateTime) -> String {
+        dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)
+    }
+    
+    func parseJSON(from text: String?) -> [String: String] {
+        guard let text = text,
+              let data = text.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return [:] }
+        
+        var result: [String: String] = [:]
+        for (key, value) in json {
+            if let str = value as? String, !str.isEmpty {
+                result[key] = str
+            } else if let bool = value as? Bool {
+                result[key] = bool ? "Yes" : "No"
+            }
+        }
+        return result
+    }
+
+    func hasValidData(_ text: String?) -> Bool {
+        !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")
+    }
+    
+    func hasSubjectiveData(_ summery: SummeryInChat) -> Bool {
+        if let chief = summery.chiefComplaint, hasValidData(chief) { return true }
+        if let hpi = summery.historyOfPresentIllness, hasValidData(hpi) { return true }
+        if let pmh = summery.pastMedicalHistory?.compactMap({ $0 }).filter({ hasValidData($0) }), !pmh.isEmpty { return true }
+        if let meds = summery.medications?.compactMap({ $0 }).filter({ hasValidData($0) }), !meds.isEmpty { return true }
+        if let allergies = summery.allergies?.compactMap({ $0 }).filter({ hasValidData($0) }), !allergies.isEmpty { return true }
+        if let social = summery.socialHistory, hasValidData(social) { return true }
+        if let family = summery.familyHistory, hasValidData(family) { return true }
+        if let ros = summery.reviewOfSystems, hasValidData(ros) { return true }
+        if let comments = summery.additionalComments?.compactMap({ $0 }).filter({ hasValidData($0) }), !comments.isEmpty { return true }
+        return false
+    }
+    
+    func validArray(_ array: [String?]?) -> Bool {
+        guard let arr = array?.compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) }),
+              !arr.isEmpty else { return false }
+        return arr.contains { !$0.isEmpty }
+    }
+
+    func hasAssessmentData(_ summery: SummeryInChat) -> Bool {
+        func valid(_ text: String?) -> Bool {
+            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+            return !text.isEmpty
+        }
+        return valid(summery.primaryDiagnosis)
+            || validArray(summery.summaryOfKeyFindings)
+            || validArray(summery.differentialDiagnoses)
+    }
+
+    func hasPlanData(_ summery: SummeryInChat) -> Bool {
+        return validArray(summery.referrals)
+            || validArray(summery.education)
+            || validArray(summery.nonPharmacologicInterventions)
+    }
+    
+    func hasObjectiveData(_ summery: SummeryInChat) -> Bool {
+        func valid(_ text: String?) -> Bool {
+            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+            return !text.isEmpty && text != "{}"
+        }
+        return valid(summery.vitals) || valid(summery.labs) || valid(summery.imaging)
+    }
+    
+    func prepareProgress(for id: String) {
+        if store.contains(id) {
+            progressByID[id] = 1.0
+        } else if progressByID[id] == nil {
+            progressByID[id] = 0.0
+        }
+    }
+
+    func startProgress(for id: String, duration: Double = 8) {
+        guard !store.contains(id), !animating.contains(id) else {
+            progressByID[id] = 1.0
+            return
+        }
+
+        animating.insert(id)
+        store.mark(id)
+
+        withAnimation(.linear(duration: duration)) {
+            progressByID[id] = 1.0
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
+            self?.animating.remove(id)
         }
     }
 }

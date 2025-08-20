@@ -17,6 +17,7 @@ extension ChatMessage {
     case files
     case links
     case medication
+    case summary
     case owner
     case updatedAt
   }
@@ -54,6 +55,7 @@ extension ChatMessage {
       .field(chatMessage.files, is: .optional, ofType: .embeddedCollection(of: customFilesType.self)),
       .field(chatMessage.links, is: .optional, ofType: .embeddedCollection(of: String.self)),
       .field(chatMessage.medication, is: .optional, ofType: .embeddedCollection(of: String.self)),
+      .field(chatMessage.summary, is: .optional, ofType: .embedded(type: customSummaryInChatType.self)),
       .field(chatMessage.owner, is: .optional, ofType: .string),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )

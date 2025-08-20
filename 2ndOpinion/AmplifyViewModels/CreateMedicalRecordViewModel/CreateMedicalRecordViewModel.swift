@@ -20,6 +20,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var isSaving: Bool = false
     @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
+    @Published var isShowingNewRecordView = false
+    @Published var isEditingRecord = false
     
     var isRecordValid: Bool {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&

@@ -11,7 +11,6 @@ import Amplify
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     
     @State private var isUserProfileComplete: Bool = false

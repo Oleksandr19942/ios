@@ -21,6 +21,9 @@ struct NavigationBarView: View {
     let showCallButton: Bool
     let isSearchNextToTitle: Bool
     var openSideBar: (() -> Void)?
+    var showCancelButton: Bool = false
+    var onCancelSelect: (() -> Void)? = nil
+
     
     @State private var isPresentingVoiceChat = false
     @State private var showSubscriptionSheet = false
@@ -28,19 +31,21 @@ struct NavigationBarView: View {
     var body: some View {
         VStack(alignment: .center) {
             HStack {
-                Button(action: {
-                    focuseFieldKeabord = false
-                    focuseField = false
-                    hideKeyboard()
-                    openSideBar?()
-                    showMenu.toggle()
-                }) {
-                    if showButtonSaveChat {
-                        backButton
-                    } else {
-                        Image(.menu)
-                            .padding(.leading)
-                            .frame(width: 36, height: 36)
+                if !showCancelButton {
+                    Button(action: {
+                        focuseFieldKeabord = false
+                        focuseField = false
+                        hideKeyboard()
+                        openSideBar?()
+                        showMenu.toggle()
+                    }) {
+                        if showButtonSaveChat {
+                            backButton
+                        } else {
+                            Image(.menu)
+                                .padding(.leading)
+                                .frame(width: 36, height: 36)
+                        }
                     }
                 }
                 Spacer()
@@ -51,6 +56,13 @@ struct NavigationBarView: View {
                 
                 if showCallButton {
                     callButton
+                }
+                if showCancelButton {
+                    Button("Cancel") {
+                        onCancelSelect?()
+                    }
+                    .foregroundColor(.blue43)
+                    .padding(.trailing)
                 }
             }
             .overlay(
@@ -64,7 +76,7 @@ struct NavigationBarView: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    if isSearchNextToTitle {
+                    if isSearchNextToTitle && !showCancelButton {
                         isSearching.toggle()
                         focuseField = isSearching
                         if !isSearching {
@@ -98,21 +110,23 @@ struct NavigationBarView: View {
     
     @ViewBuilder
     private var searchButton: some View {
-        Button(action: {
-            isSearching.toggle()
-            focuseField = isSearching
-            if !isSearching {
-                searchText = ""
-            }
-        }) {
-            if isSearchNextToTitle {
-                Image(.arrowRightGray)
-                    .padding(.leading, -20)
-                    .frame(width: 36, height: 36)
-            } else {
-                Image(.search)
-                    .padding(.trailing)
-                    .frame(width: 36, height: 36)
+        if !showCancelButton {
+            Button(action: {
+                isSearching.toggle()
+                focuseField = isSearching
+                if !isSearching {
+                    searchText = ""
+                }
+            }) {
+                if isSearchNextToTitle {
+                    Image(.arrowRightGray)
+                        .padding(.leading, -20)
+                        .frame(width: 36, height: 36)
+                } else {
+                    Image(.search)
+                        .padding(.trailing)
+                        .frame(width: 36, height: 36)
+                }
             }
         }
     }

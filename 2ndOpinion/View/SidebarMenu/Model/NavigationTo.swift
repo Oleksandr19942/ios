@@ -7,10 +7,11 @@
 
 import SwiftUI
 
-enum NavigationTo {
+enum Route {
     case chat
     case profile
     case savedMessages
     case medicalRecords
     case sources
+    case soapNotes
 }

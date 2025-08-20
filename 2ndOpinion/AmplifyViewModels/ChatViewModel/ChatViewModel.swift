@@ -27,28 +27,17 @@ class ChatViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isSendingMessage = false
     @Published var openMedicalRecordsView = false
+    @Published var openSavedMessages = false
+    @Published var isSelectingMessages = false
+    @Published var selectedMessageIDs: [String] = []
     
     var onAnimationComplete: (() -> Void)?
     
-    func insertSummaryMessage(chatId: String, messageId: String, summaryText: String) {
-        let summaryMessage = ChatMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            userId: nil,
-            content: summaryText,
-            medicalRecords: [],
-            isUser: false,
-            likeStatus: 0,
-            isBookmarked: false,
-            createdAt: Temporal.DateTime.now(),
-            files: [],
-            links: [],
-            owner: nil,
-            updatedAt: nil
-        )
-
-        DispatchQueue.main.async {
-            self.messages.append(summaryMessage)
+    func toggleSelection(for message: ChatMessage) {
+        if let index = selectedMessageIDs.firstIndex(of: message.id) {
+            selectedMessageIDs.remove(at: index)
+        } else {
+            selectedMessageIDs.append(message.id)
         }
     }
     

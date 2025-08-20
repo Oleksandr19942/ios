@@ -15,6 +15,7 @@ public struct ChatMessage: Model {
   public var files: [customFilesType?]?
   public var links: [String?]?
   public var medication: [String?]?
+  public var summary: customSummaryInChatType?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
@@ -30,6 +31,7 @@ public struct ChatMessage: Model {
       files: [customFilesType?]? = nil,
       links: [String?]? = nil,
       medication: [String?]? = nil,
+      summary: customSummaryInChatType? = nil,
       owner: String? = nil) {
     self.init(id: id,
       chatId: chatId,
@@ -43,6 +45,7 @@ public struct ChatMessage: Model {
       files: files,
       links: links,
       medication: medication,
+      summary: summary,
       owner: owner,
       updatedAt: nil)
   }
@@ -58,6 +61,7 @@ public struct ChatMessage: Model {
       files: [customFilesType?]? = nil,
       links: [String?]? = nil,
       medication: [String?]? = nil,
+      summary: customSummaryInChatType? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
@@ -72,6 +76,7 @@ public struct ChatMessage: Model {
       self.files = files
       self.links = links
       self.medication = medication
+      self.summary = summary
       self.owner = owner
       self.updatedAt = updatedAt
   }

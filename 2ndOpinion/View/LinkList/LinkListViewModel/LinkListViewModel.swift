@@ -114,10 +114,13 @@ class LinkListViewModel: ObservableObject {
     }
 
     private func extractHTMLTagContent(_ tag: String, from html: String) -> String? {
-        guard let start = html.range(of: "<\(tag)>")?.upperBound,
-              let end = html.range(of: "</\(tag)>")?.lowerBound else {
+        guard let startRange = html.range(of: "<\(tag)>"),
+              let endRange = html.range(of: "</\(tag)>"),
+              startRange.upperBound <= endRange.lowerBound else {
             return nil
         }
-        return String(html[start..<end])
+
+        let contentRange = startRange.upperBound..<endRange.lowerBound
+        return String(html[contentRange])
     }
 }

@@ -20,6 +20,7 @@ class SubscriptionViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isLoading = false
     @Published var showErrorAlert = false
+    @Published var showSubscriptionSheet = false
 
     // MARK: - Constants
     enum ProductID {

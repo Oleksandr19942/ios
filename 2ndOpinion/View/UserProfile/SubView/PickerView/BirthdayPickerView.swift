@@ -31,7 +31,7 @@ struct BirthdayPickerView: View {
     
     var body: some View {
         UserDetailRowView(
-            label: "Date of Birth",
+            label: "DateOfBirth".localized,
             value: getDisplayValue(),
             rowBackgroundColor: isSpecialCase ? Color(.grey242) : .white,
             alwaysShowImage: isSpecialCaseAccount,
@@ -50,7 +50,7 @@ struct BirthdayPickerView: View {
                     }
                     isPickerVisible = false
                 }) {
-                    Text(hasBirthdayChanged() ? "Done" : "Close")
+                    Text(hasBirthdayChanged() ? "Done".localized : "Close".localized)
                         .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -137,7 +137,7 @@ struct BirthdayPickerView: View {
             return dateFormatter.string(from: healthKitDate)
         }
         
-        return "Please specify"
+        return "PleaseSpecify".localized
     }
 }
 

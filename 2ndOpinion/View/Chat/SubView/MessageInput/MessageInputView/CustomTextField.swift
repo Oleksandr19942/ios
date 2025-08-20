@@ -68,7 +68,7 @@ struct CustomTextField: View {
                 }
             }
 
-            TextField("", text: $messageText, prompt: Text("Message...").foregroundStyle(.gray), axis: .vertical)
+            TextField("", text: $messageText, prompt: Text("message_placeholder".localized).foregroundStyle(.gray), axis: .vertical)
                 .textFieldStyle(PlainTextFieldStyle())
                 .padding(.horizontal)
                 .padding(.vertical, messageText.count > 30 ? 8 : 0)

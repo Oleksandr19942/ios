@@ -20,7 +20,7 @@ struct SubscriptionButtonView: View {
                 await subscriptionViewModel.purchase(product: product)
             }
         }) {
-            Text("Subscribe")
+            Text("Subscribe".localized)
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)

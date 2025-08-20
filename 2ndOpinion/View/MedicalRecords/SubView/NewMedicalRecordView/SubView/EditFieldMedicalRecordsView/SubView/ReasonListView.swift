@@ -19,7 +19,7 @@ struct ReasonListView: View {
             ForEach(reasons.indices, id: \.self) { index in
                 let reason = reasons[index]
                 Button(action: { selectedReason = reason
-                    if reason != "Other" {
+                    if reason != "Other".localized {
                         text = reason
                     } else {
                         text = ""
@@ -37,12 +37,12 @@ struct ReasonListView: View {
                 .listRowSeparator(index == reasons.count - 1 ? .hidden : .visible)
             }
             
-            if selectedReason == "Other" {
+            if selectedReason == "Other".localized {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 4) {
-                        Text("Description")
+                        Text("Description".localized)
                             .customFont(style: TypographyStyle.bodySMedium)
-                        Text("(min 10 characters)")
+                        Text("(min 10 characters)".localized)
                             .customFont(style: TypographyStyle.bodySMedium)
                             .foregroundColor(.gray)
                     }
@@ -67,7 +67,7 @@ struct ReasonListView: View {
                         .padding(.horizontal)
                         .focused($isTextFieldFocused)
                     
-                    Text("Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.")
+                    Text("DescribeReason".localized)
                         .customFont(style: TypographyStyle.bodyMRegularLH)
                         .foregroundColor(.gray)
                         .padding(.horizontal)

@@ -10,4 +10,8 @@ import Foundation
 enum SortOption: String, CaseIterable {
     case recordDate = "Record date"
     case recordTitle = "Record title"
+    
+    var localized: String {
+        self.rawValue.localized
+    }
 }

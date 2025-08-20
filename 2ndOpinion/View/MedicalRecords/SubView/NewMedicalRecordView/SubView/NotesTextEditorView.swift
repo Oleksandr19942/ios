@@ -12,7 +12,7 @@ struct NotesTextEditorView: View {
     @FocusState.Binding var isFocused: Bool
     @Binding var showOptions: Bool
     
-    private let placeholder = "e.g., Mentioned possible food sensitivity"
+    private let placeholder = "placeholder_example".localized
     
     @State private var didRequestFocus = false
     

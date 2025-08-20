@@ -82,9 +82,9 @@ struct SyncAppleHealthView: View {
 
     private var healthKitAlert: Alert {
         Alert(
-            title: Text("Health Data Access"),
-            message: Text("To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings."),
-            primaryButton: .default(Text("Go to Settings")) {
+            title: Text("HealthDataAccessTitle".localized),
+            message: Text("HealthDataAccessMessage".localized),
+            primaryButton: .default(Text("GoToSettings".localized)) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }

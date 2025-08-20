@@ -55,7 +55,7 @@ struct SpecialtySelectionView: View {
                         },
                         showSaveButton: !showApplyButton,
                         isSaveDisabled: selected.isEmpty,
-                        title: "Specialty",
+                        title: "specialty".localized,
                         showActions: !showApplyButton
                     )
 
@@ -66,7 +66,7 @@ struct SpecialtySelectionView: View {
                             isSearchActive: $isSearchActive,
                             showCancelButton: false,
                             backgroundColor: Color.grey,
-                            placeholderText: "Search",
+                            placeholderText: "search_placeholder".localized,
                             cornerRadius: 16
                         )
                         .padding(.top, 8)

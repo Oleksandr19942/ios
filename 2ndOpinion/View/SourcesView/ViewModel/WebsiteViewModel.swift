@@ -57,13 +57,13 @@ class WebsiteViewModel: ObservableObject {
                     }
                 } else {
                     DispatchQueue.main.async {
-                        self.websites[index].subtitle = "No description available"
+                        self.websites[index].subtitle = "NoDescription".localized
                         self.objectWillChange.send()
                     }
                 }
             } else {
                 DispatchQueue.main.async {
-                    self.websites[index].subtitle = "No description available"
+                    self.websites[index].subtitle = "NoDescription".localized
                     self.objectWillChange.send()
                 }
             }

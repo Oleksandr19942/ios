@@ -144,8 +144,10 @@ struct ChatView: View {
                     showVoiceChatHeader: $showVoiceChatHeader,
                     focuseFieldKeabord: _focuseField1,
                     title: chatViewModel.isSelectingMessages
-                        ? (chatViewModel.selectedMessageIDs.isEmpty ? "Select message" : "\(chatViewModel.selectedMessageIDs.count) Selected")
-                        : "2ND Opinion",
+                        ? (chatViewModel.selectedMessageIDs.isEmpty
+                            ? "Select message".localized
+                            : String(format: "%d Selected".localized, chatViewModel.selectedMessageIDs.count))
+                        : "2ND Opinion".localized,
                     showButtonSaveChat: false,
                     showCallButton: false,
                     isSearchNextToTitle: true,

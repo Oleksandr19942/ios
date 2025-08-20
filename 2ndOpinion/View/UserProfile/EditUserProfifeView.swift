@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct EditUserProfifeView: View {
+struct EditUserProfileView: View {
     @Environment(\.dismiss) var dismiss
     let selectionType: SelectionType
     let onValueSelected: (String) -> Void
@@ -15,8 +15,8 @@ struct EditUserProfifeView: View {
     @State private var selectedValue: String? = nil
 
     var body: some View {
-        NavigationView {
-            List(selectionType.options, id: \.self) { option in
+        NavigationStack {
+            List(selectionType.localizedOptions, id: \.self) { option in
                 HStack {
                     Text(option)
                         .customFont(style: TypographyStyle.bodyLRegular)
@@ -32,22 +32,22 @@ struct EditUserProfifeView: View {
                         selectedValue = nil
                     } else {
                         selectedValue = option
+                        if selectionType == .language {
+                        }
                     }
                 }
             }
-            .navigationTitle(selectionType.title)
+            .navigationTitle(selectionType.localizedTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: {
-                        dismiss()
-                    }) {
+                    Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left")
                             .foregroundColor(.blue43)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("Done".localized) {
                         if let value = selectedValue {
                             onValueSelected(value)
                             dismiss()

@@ -10,7 +10,7 @@ import SwiftUI
 struct NetworkErrorLabel: View {
     var body: some View {
         VStack {
-            Text("No Internet Connection")
+            Text("NoInternetConnection".localized)
                 .foregroundColor(Color(hex: "#F03E3E"))
                 .multilineTextAlignment(.center)
                 .padding()

@@ -1,0 +1,518 @@
+//
+//  Localizable.strings
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 19.08.2025.
+//
+
+"Language" = "Мова";
+"English" = "English";
+"Ukrainian" = "Українська";
+"chat_welcome" = "Вітаю, %1$@! Ласкаво просимо до 2ND Opinion! Я допоможу вам приймати зважені рішення щодо вашого здоров’я.";
+"chat_disclaimer" = "Я не є реальною людиною чи ліцензованим медичним працівником, але створений для надання надійних порад щодо здоров’я. Зверніть увагу: я не можу діагностувати захворювання, допомагати з психічним здоров’ям чи екстреними ситуаціями. У таких випадках зверніться до лікаря або служби допомоги.";
+"chat_instruction" = "Щоб почати, просто напишіть своє запитання так, як би ви зробили це у звичайній розмові з другом.";
+
+//MARK: Helpers
+"Generate summary" = "Створити підсумок";
+"Text copied." = "Текст скопійовано.";
+"Removed from saved" = "Видалено з обраного";
+"Message removed." = "Повідомлення видалено.";
+"Message saved." = "Повідомлення збережено.";
+"Thank you for your feedback!" = "Дякуємо за ваш відгук!";
+"Unsaved changes" = "Незбережені зміни";
+"Are you sure you want to leave? Changes you made will not be saved." = "Ви впевнені, що хочете вийти? Зміни, які ви зробили, не буде збережено.";
+"Leave" = "Вийти";
+"Stay" = "Залишитися";
+"name" = "ім'я";
+"gender" = "стать";
+"date of birth" = "дата народження";
+
+"one_field_missing" = "Поле «%1$@» є обов’язковим. Заповніть його, щоб продовжити.";
+"two_fields_missing" = "Поля «%1$@» та «%2$@» є обов’язковими. Заповніть їх, щоб продовжити.";
+"three_fields_missing" = "Ім’я, стать та дата народження є обов’язковими. Заповніть ці поля, щоб продовжити.";
+"all_fields_missing" = "Заповніть усі обов’язкові поля, щоб продовжити.";
+
+
+//MARK: CHAT
+"message_placeholder" = "Повідомлення...";
+"attach_medical_record" = "Додати медичний запис";
+"attach_photos" = "Додати фото";
+"take_photo" = "Зробити фото";
+"attach_files" = "Додати файли";
+"select" = "Вибрати";
+"copy" = "Скопіювати";
+"remove" = "Видалити";
+"save" = "Зберегти";
+"good_response" = "Хороша відповідь";
+"bad_response" = "Погана відповідь";
+"Saved" = "Saved";
+"Back" = "Back";
+"Cancel" = "Cancel";
+"Search" = "Search";
+"No results found" = "No results found";
+"%d results found" = "%d results found";
+"%d of %d" = "%d of %d";
+"Select message" = "Виберіть повідомлення";
+"%d Selected" = "Вибрано %d";
+"2ND Opinion" = "2ND Opinion";
+
+//MARK: ACCOUNTPROFILE
+"account_information" = "Інформація про акаунт";
+"verify_information" = "Будь ласка, перевірте свої особисті дані.";
+"name" = "Ім'я";
+"please_specify" = "Будь ласка, вкажіть";
+"gender" = "Стать";
+"select_gender_message" = "Виберіть стать, призначену при народженні.";
+"continue" = "Продовжити";
+"important" = "ВАЖЛИВО";
+"minimum_age_message" = "Мінімально допустимий вік — 16 років.";
+"male" = "Чоловіча";
+"female" = "Жіноча";
+"prefer_not_to_say" = "Відмовитися від відповіді";
+
+//MARK: CHILDPROFILE
+"cancel" = "Скасувати";
+"child_first_name" = "Ім'я дитини";
+"child_last_name" = "Прізвище дитини";
+"gender" = "Стать";
+"gender_description" = "Виберіть стать, яка була призначена при народженні.";
+"save" = "Зберегти";
+"child_age_limit" = "Ваша дитина повинна бути молодше 18 років, щоб використовувати цей акаунт.";
+
+//MARK: EDITHEALTH
+"conditions" = "Медичні стани";
+"medications" = "Препарати";
+"allergies" = "Алергії";
+"edit_health_detail_title" = "Редагувати %@";
+"cancel" = "Скасувати";
+"done" = "Готово";
+"health_info_description" = "Інформація про ваші %@ допоможе Dr. AI надати кращі рекомендації";
+
+//MARK: LOGIN
+"onboarding_title" = "2ND Opinion: Поінформовані пацієнти, розумніші рішення";
+"onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
+"continue_with_google" = "Продовжити з Google";
+"continue_with_apple" = "Продовжити з Apple";
+
+//MARK: MEDICALRECORDS
+"Explore with AI" = "Досліджуй з AI";
+"Edit" = "Редагувати";
+"Share" = "Поділитися";
+"Delete" = "Видалити";
+"Cancel" = "Скасувати";
+"Done" = "Готово";
+"No title" = "Без назви";
+"Data of record" = "Дані запису";
+"Specialty" = "Спеціальність";
+"Reason" = "Причина";
+"Notes" = "Нотатки";
+"Attachments" = "Вкладення";
+"Record Details" = "Деталі запису";
+"Apply" = "Застосувати";
+"Attachments" = "Вкладення";
+"Reset" = "Скинути";
+"Select Date" = "Вибрати дату";
+"With notes" = "З нотатками";
+"No notes" = "Без нотаток";
+"Notes" = "Нотатки";
+"Sort & Filter" = "Сортувати та фільтрувати";
+"Sort by" = "Сортувати за";
+"Media" = "Медіа";
+"Files" = "Файли";
+"Audio records" = "Аудіозаписи";
+"No attachments" = "Немає вкладень";
+"Record date" = "Дата запису";
+"Record title" = "Назва запису";
+"Specialty" = "Спеціальність";
+"Checkup" = "Огляд";
+"Symptoms" = "Симптоми";
+"Accident or injury" = "Травма або нещасний випадок";
+"Chronic condition" = "Хронічний стан";
+"Mental Health" = "Психічне здоров'я";
+"Other" = "Інше";
+"Description" = "Опис";
+"(min 10 characters)" = "(мінімум 10 символів)";
+"DescribeReason" = "Опишіть основну причину цього запису кількома словами. Це може бути тип візиту, проблема зі здоров'ям або сфера лікування.";
+"Record title" = "Назва запису";
+"UseAShort" = "Використовуйте коротку та зрозумілу назву, що відображає медичний випадок або мету цього запису.";
+"no_health_records" = "Записи про здоров’я відсутні.";
+"no_search_results" = "За вашим пошуком нічого не знайдено.";
+"title" = "Назва";
+"title_not_set" = "Не вказано";
+"date_of_record" = "Дата запису";
+"specialty" = "Спеціальність";
+"reason" = "Причина";
+"reason_not_set" = "Не вказано";
+"placeholder_example" = "наприклад, можлива харчова непереносимість";
+"search_placeholder" = "Пошук";
+"edit_record_title" = "Редагувати запис";
+"new_record_title" = "Новий запис";
+"record_details" = "Деталі запису";
+"record_details_subtitle" = "Надайте деталі для більш точних рекомендацій та зручного ведення записів.";
+"notes" = "Нотатки";
+"notes_subtitle" = "Додайте додаткові деталі (за бажанням)";
+"attachments" = "Вкладення";
+"attachments_subtitle" = "Додайте пов’язані файли для підтримки запису (за бажанням).";
+"record_title_example" = "наприклад, 'Огляд очей'";
+"reason_example" = "наприклад, 'Біль у шлунку'";
+"medical_records" = "Медичні записи";
+"done" = "Готово";
+"new_record_added" = "Новий запис успішно додано.";
+"notes_placeholder" = "наприклад, вказано можливої харчової непереносимості";
+"edit_record_title" = "Редагувати запис";
+"new_record_title" = "Новий запис";
+"record_details_title" = "Деталі запису";
+"record_details_subtitle" = "Надайте деталі для кращого аналізу та організації записів.";
+"notes_header_title" = "Нотатки";
+"notes_header_subtitle" = "Додайте будь-які додаткові деталі (за бажанням)";
+"attachments_header_title" = "Вкладення";
+"attachments_header_subtitle" = "Додайте файли, що стосуються запису (за бажанням).";
+"record_title" = "Назва запису";
+"reason_title" = "Причина";
+"record_title_placeholder" = "наприклад, 'Офтальмологічний огляд'";
+"reason_placeholder" = "наприклад, 'Біль у шлунку'";
+
+//MARK: MEDICATION
+"NoMedications" = "Ліки не додано";
+"AddMedications" = "Додайте ліки, які ви приймаєте, що можуть впливати на ваш стан здоров’я.";
+"Add medications" = "Додати ліки";
+"Done" = "Готово";
+"Just a moment!" = "Будь ласка, зачекайте!";
+"Your image is being scanned." = "Ваше зображення сканується.";
+"Scan packaging" = "Сканувати упаковку";
+"New Medication" = "Нове ліки";
+"Edit Medication" = "Редагувати ліки";
+"Medications" = "Ліки";
+"Name" = "Назва";
+"Strength" = "Дозування";
+"Medication unit" = "Одиниця виміру";
+"Route of administration" = "Шлях введення";
+"Frequency of use" = "Частота використання";
+"Start Date" = "Дата початку";
+"Duration" = "Тривалість";
+"Attach photos" = "Додати фото";
+"Take photo" = "Зробити фото";
+"Add %@" = "Додати %@";
+"Not set" = "Не вказано";
+
+"medication.unit.milligram" = "мг";
+"medication.unit.gram" = "г";
+"medication.unit.microgram" = "мкг (µг)";
+"medication.unit.nanogram" = "нг";
+"medication.unit.kilogram" = "кг";
+"medication.unit.milliliter" = "мл";
+"medication.unit.liter" = "л";
+"medication.unit.drop" = "крапля (gtt)";
+"medication.unit.internationalUnit" = "МО (Міжнародна одиниця)";
+"medication.unit.percent" = "%";
+"medication.route.oral" = "Перорально (PO)";
+"medication.route.oral.subtitle" = "Ковтається та всмоктується у шлунку/кишечнику.";
+"medication.route.sublingual" = "Під'язиково (SL)";
+"medication.route.sublingual.subtitle" = "Під язик для швидкого всмоктування.";
+"medication.route.buccal" = "Букально";
+"medication.route.buccal.subtitle" = "Між яснами та щокою.";
+"medication.route.intravenous" = "Внутрішньовенно (IV)";
+"medication.route.intravenous.subtitle" = "Безпосередньо у вену.";
+"medication.route.intramuscular" = "Внутрішньом'язово (IM)";
+"medication.route.intramuscular.subtitle" = "Вводиться у м'яз.";
+"medication.route.subcutaneous" = "Підшкірно (SC)";
+"medication.route.subcutaneous.subtitle" = "Вводиться під шкіру.";
+"medication.route.intradermal" = "Внутрішньошкірно (ID)";
+"medication.route.intradermal.subtitle" = "Вводиться у шкіру.";
+"medication.route.inhalation" = "Інгаляційно";
+"medication.route.inhalation.subtitle" = "Вдихається через легені.";
+"medication.route.nasal" = "Назально";
+"medication.route.nasal.subtitle" = "Вводиться через ніс.";
+"medication.route.topical" = "Місцево";
+"medication.route.topical.subtitle" = "Наноситься на шкіру.";
+"medication.route.transdermal" = "Трансдермально";
+"medication.route.transdermal.subtitle" = "Всотується через шкіру за допомогою пластиру.";
+"medication.route.ophthalmic" = "Офтальмологічно";
+"medication.route.ophthalmic.subtitle" = "Застосовується на очі.";
+"medication.route.otic" = "Вушні краплі";
+"medication.route.otic.subtitle" = "Застосовується на вуха.";
+"medication.route.vaginal" = "Вагінально";
+"medication.route.vaginal.subtitle" = "Вводиться у вагіну.";
+"medication.route.urethral" = "Уретрально";
+"medication.route.urethral.subtitle" = "Вводиться в уретру.";
+"medication.route.rectal" = "Ректально";
+"medication.route.rectal.subtitle" = "Вводиться у пряму кишку.";
+"medication.frequency.everyMorning" = "Щоранку (QAM)";
+"medication.frequency.everyMorning.subtitle" = "Один раз на день вранці.";
+"medication.frequency.everyNight" = "Щовечора (QHS)";
+"medication.frequency.everyNight.subtitle" = "Один раз на день ввечері.";
+"medication.frequency.onceDaily" = "Один раз на день";
+"medication.frequency.onceDaily.subtitle" = "Приймається один раз на день.";
+"medication.frequency.twiceDaily" = "Двічі на день (BID)";
+"medication.frequency.twiceDaily.subtitle" = "Приймається кожні 12 годин.";
+"medication.frequency.threeTimesDaily" = "Тричі на день (TID)";
+"medication.frequency.threeTimesDaily.subtitle" = "Приймається кожні 8 годин.";
+"medication.frequency.fourTimesDaily" = "Чотири рази на день (QID)";
+"medication.frequency.fourTimesDaily.subtitle" = "Приймається кожні 6 годин.";
+"medication.frequency.sixTimesDaily" = "Шість разів на день";
+"medication.frequency.sixTimesDaily.subtitle" = "Приймається кожні 4 години.";
+"medication.frequency.everyTwoDays" = "Через день";
+"medication.frequency.everyTwoDays.subtitle" = "Приймається кожні 48 годин.";
+"medication.frequency.weekly" = "Щотижня";
+"medication.frequency.weekly.subtitle" = "Приймається раз на тиждень.";
+"medication.frequency.monthly" = "Щомісяця";
+"medication.frequency.monthly.subtitle" = "Приймається раз на місяць.";
+"medication.frequency.onTimeDose" = "Одноразова доза";
+"medication.frequency.onTimeDose.subtitle" = "Приймається лише один раз.";
+"medication.frequency.asNeeded" = "За потребою (PRN)";
+"medication.frequency.asNeeded.subtitle" = "Приймається лише за потреби.";
+"medication.duration.oneDay" = "1 день";
+"medication.duration.threeDays" = "3 дні";
+"medication.duration.fiveDays" = "5 днів";
+"medication.duration.sevenDays" = "7 днів";
+"medication.duration.tenDays" = "10 днів";
+"medication.duration.twoWeeks" = "2 тижні";
+"medication.duration.threeWeeks" = "3 тижні";
+"medication.duration.fourWeeks" = "4 тижні";
+"medication.duration.oneMonth" = "1 місяць";
+"medication.duration.threeMonths" = "3 місяці";
+"medication.duration.sixMonths" = "6 місяців";
+"medication.duration.oneYear" = "1 рік";
+"medication.duration.asNeeded" = "За потребою";
+"medication.duration.untilFinished" = "До завершення курсу";
+"medication.duration.lifelong" = "Пожиттєво";
+
+//MARK: NETWORK
+"NoInternetConnection" = "Немає підключення до Інтернету";
+
+//MARK: SAVEDMESSAGES
+"Back" = "Назад";
+"NoSavedMessages" = "У вас ще немає збережених повідомлень. Коли ви натрапите на важливу пораду або корисну інформацію, просто натисніть іконку збереження, щоб залишити їх тут для зручного доступу";
+"Copy" = "Копіювати";
+"Remove" = "Видалити";
+"MyNotes" = "Мої нотатки";
+
+
+//MARK: SIDEBAR
+"AccountsCenter" = "Центр акаунтів";
+"AddChildAccount" = "Додати дитячий акаунт";
+"MaxChildrenLimit" = "Можна додати до 5 дитячих акаунтів";
+"Get2NDOpinion" = "Отримати 2ND Opinion ";
+"Pro" = "Pro";
+"GoBeyondLimits" = "Вийдіть за межі та розблокуйте 2ND";
+"OpinionAdvanced" = "Розширені можливості Opinion.";
+"LearnMore" = "Дізнатися більше";
+"ChildAccount" = "Дитячий акаунт";
+"MainAccount" = "Основний акаунт";
+"SwitchAccount" = "Перемкнути акаунт";
+"Chat2NDOpinion" = "Чат 2ND Opinion";
+"Notes" = "Нотатки";
+"Summaries" = "Резюме";
+"MedicalRecords" = "Медичні записи";
+"Sources" = "Джерела";
+
+// MARK: SOAP
+"summaries.title" = "Резюме";
+"search.placeholder" = "Пошук";
+"soap.note.default" = "Нотатки";
+
+"Date" = "Дата: ";
+"Name" = "Ім’я: ";
+"Age" = "Вік: ";
+"Gender" = "Стать: ";
+"EndDay" = "Дата завершення: ";
+
+"S: Subjective" = "C: Скарги";
+"O: Objective" = "O: Об’єктивно";
+"A: Assessment" = "O: Оцінка";
+"P: Plan" = "G: План";
+
+"ChiefComplaint" = "Основна скарга:";
+"HistoryOfPresentIllness" = "Історія захворювання:";
+"PastMedicalHistory" = "Попередні захворювання та операції:";
+"Medications" = "Ліки:";
+"Allergies" = "Алергії:";
+"SocialHistory" = "Соціальний анамнез:";
+"FamilyHistory" = "Сімейний анамнез:";
+"ReviewOfSystems" = "Огляд систем:";
+"AdditionalComments" = "Додаткові коментарі:";
+"SoapNoteFileName" = "SoapNote";
+
+"Vitals" = "Життєві показники:";
+"LabResults" = "Результати лабораторних досліджень:";
+"Imaging" = "Обстеження (іміджинг):";
+
+"PrimaryDiagnosis" = "Первинний діагноз:";
+"Summary" = "Ключові висновки:";
+"DifferentialDiagnoses" = "Диференційний діагноз:";
+
+
+"Referrals" = "Направлення:";
+"Education" = "Освіта:";
+"Interventions" = "Інтервенції:";
+
+
+"DisclaimerText" = "2ND Opinion — це AI-помічник, а не ліцензований лікар, не займається медичною практикою і не надає медичних порад або лікування. Завжди обговорюйте результати 2ND Opinion з лікарем.";
+
+
+//MARK: Sources
+"Sources" = "Джерела";
+"NoDescription" = "Опис відсутній";
+
+//MARK: Subscription
+"Subscribe" = "Підписатися";
+
+"AdvancedModel" = "Покращена модель";
+"ChildAccount" = "Дитячий акаунт";
+"ChildAccountSubtitle" = "Створюйте дитячі профілі та отримуйте підтримку, адаптовану до їхніх потреб.";
+"VoiceChat" = "Голосовий чат";
+"VoiceChatSubtitle" = "Виконуйте завдання швидше, спілкуючись безпосередньо з AI.";
+"UnlimitedMedicalRecords" = "Необмежена кількість медичних записів";
+"UnlimitedMedicalRecordsSubtitle" = "Зберігайте стільки медичних записів, скільки потрібно, щоб отримувати розумніші рекомендації.";
+
+"TermsOfService" = "Умови надання послуг";
+"PrivacyPolicy" = "Політика конфіденційності";
+
+"AutoRenews" = "Автоподовження за";
+"UntilCanceled" = "до скасування";
+"Restore" = "Відновити";
+
+//MARK: SyncAppleHealth
+"SyncHealthData" = "Синхронізувати дані здоров’я";
+"SkipForNow" = "Пропустити зараз";
+"ConnectAppleHealth" = "Підключити Apple Health";
+"AppleHealthAccessInfo" = "Доступ до Apple Health покращить рекомендації та діагностику, що надає 2ND Opinion.";
+"HealthDataAccessTitle" = "Доступ до даних здоров’я";
+"HealthDataAccessMessage" = "Щоб покращити рекомендації та діагностику, нам потрібен доступ до ваших даних Apple Health. Будь ласка, увімкніть його в Налаштуваннях.";
+"GoToSettings" = "Перейти до налаштувань";
+
+//MARK: USERPROFILE
+"DateOfBirth" = "Дата народження";
+"Height" = "Зріст";
+"Weight" = "Вага";
+"Done" = "Готово";
+"Close" = "Закрити";
+"PleaseSpecify" = "Будь ласка, вкажіть";
+"cm" = "см";
+"kg" = "кг";
+"lb" = "фн";
+"'" = "'";
+"\"" = "\"";
+"HelpCenter" = "Центр допомоги";
+"SupportAndLegalPolicies" = "ПІДТРИМКА ТА ЮРИДИЧНІ ПОЛІТИКИ";
+"ChildAccount" = "Дитячий акаунт";
+"MainAccount" = "Основний акаунт";
+
+"First" = "Ім'я";
+"Middle" = "По батькові";
+"Last" = "Прізвище";
+"FirstNamePlaceholder" = "Ім'я";
+"OptionalPlaceholder" = "За бажанням";
+"LastNamePlaceholder" = "Прізвище";
+"EmptyNameAlert" = "Ім'я та прізвище не повинні бути порожніми";
+"OK" = "OK";
+"Cancel" = "Скасувати";
+"Done" = "Готово";
+"NameTitle" = "Ім'я";
+
+"Subscription" = "Підписка";
+"Premium" = "Преміум";
+"PremiumDaysLeft" = "Преміум • %@ днів залишилось";
+"FreePlan" = "Безкоштовний план";
+"Name" = "Ім’я";
+"Gender" = "Стать";
+"BloodType" = "Група крові";
+"Ethnicity" = "Етнічна належність";
+"PersonalInformation" = "ПЕРСОНАЛЬНА ІНФОРМАЦІЯ";
+"Smoking" = "Куріння";
+"AlcoholConsumption" = "Вживання алкоголю";
+"Sleep" = "Сон";
+"ActivityLevel" = "Рівень активності";
+"Conditions" = "Стан здоров’я";
+"Medications" = "Ліки";
+"Allergies" = "Алергії";
+"HealthAndMedicalDetails" = "ДЕТАЛІ ЗДОРОВ’Я ТА МЕДИЦИНИ";
+"AppleHealth" = "Apple Health";
+"Connected" = "Підключено";
+"NotConnected" = "Не підключено";
+"Settings" = "НАЛАШТУВАННЯ";
+"LogOut" = "Вийти";
+"DeleteProfile" = "Видалити профіль";
+"DeleteProfileMessage" = "Ви впевнені, що хочете видалити свій профіль? Цю дію неможливо скасувати.";
+"Confirm" = "Підтвердити";
+"Account" = "Акаунт";
+
+"AttachPhotos" = "Додати фото";
+"TakePhoto" = "Зробити фото";
+"RemovePhoto" = "Видалити фото";
+
+"Gender" = "Стать";
+"Blood type" = "Група крові";
+"Ethnicity" = "Етнічність";
+"Smoking" = "Куріння";
+"Alcohol Consumption" = "Вживання алкоголю";
+"Sleep" = "Сон";
+"Activity Level" = "Рівень активності";
+
+"Male" = "Чоловік";
+"Female" = "Жінка";
+"Prefer not to say" = "Віддаю перевагу не вказувати";
+
+"Non-smoker" = "Не курю";
+"Smoker" = "Курю";
+"Former smoker" = "Колишній курець";
+
+"Never" = "Ніколи";
+"Occasionally" = "Іноді";
+"Socially" = "Соціально";
+"Regularly" = "Регулярно";
+"Heavy" = "Сильно";
+
+"< 5 hours" = "< 5 годин";
+"5–6 hours" = "5–6 годин";
+"6–7 hours" = "6–7 годин";
+"7–8 hours" = "7–8 годин";
+"8+ hours" = "8+ годин";
+
+"Sedentary" = "Малоактивний";
+"Active" = "Активний";
+"Very active" = "Дуже активний";
+
+"White" = "Білий";
+"Hispanic or Latino" = "Іспанський або латиноамериканський";
+"Black or African American" = "Чорний або афроамериканець";
+"Asian" = "Азіат";
+"Native American or Alaska Native" = "Корінний американець або Аляскинець";
+"Middle Eastern or North African" = "Близькосхідний або північноафриканський";
+"Native Hawaiian or Pacific Islander" = "Гаваєць або тихоокеанський острів’янин";
+"Mixed or Multiple Ethnicities" = "Змішана або кілька етнічностей";
+"Other" = "Інше";
+"Unlock advanced capabilities." = "Розблокувати розширені можливості.";
+
+// MARK: CONSTANTS
+"child_age_limit_description" = "Цей акаунт залишатиметься у вашій родині, поки дитині не виповниться щонайменше 16 років. Тільки батько або законний опікун може надати згоду.";
+"about_doctor" = "Doctor AI — це передова віртуальна система штучного інтелекту, що складається з п’яти просунутих великих мовних моделей (LLM).\n\nКожен агент незалежно інтерпретує введені користувачем дані та генерує результат. Модель-агрегатор оцінює ці результати, щоб визначити найімовірніший висновок, і надає відповідь користувачу.\n\nЗверніть увагу, що Doctor AI НЕ замінює візит до лікаря. Система призначена виключно для отримання другої медичної думки від ШІ. Надані дані є інформаційними і не є діагнозом.";
+"specialty_allergy_immunology" = "Алергія та імунологія";
+"specialty_anesthesiology" = "Анестезіологія";
+"specialty_cardiology" = "Кардіологія (внутрішня медицина)";
+"specialty_dermatology" = "Дерматологія";
+"specialty_emergency_medicine" = "Невідкладна медицина";
+"specialty_endocrinology" = "Ендокринологія (внутрішня медицина)";
+"specialty_family_medicine" = "Сімейна медицина";
+"specialty_gastroenterology" = "Гастроентерологія (внутрішня медицина)";
+"specialty_general_surgery" = "Загальна хірургія";
+"specialty_hematology" = "Гематологія (внутрішня медицина)";
+"specialty_infectious_diseases" = "Інфекційні хвороби (внутрішня медицина)";
+"specialty_medical_genetics" = "Медична генетика";
+"specialty_nephrology" = "Нефрологія (внутрішня медицина)";
+"specialty_neurology" = "Неврологія";
+"specialty_nuclear_medicine" = "Ядерна медицина";
+"specialty_ob_gyn" = "Акушерство та гінекологія";
+"specialty_oncology" = "Онкологія (внутрішня медицина)";
+"specialty_ophthalmology" = "Офтальмологія";
+"specialty_ent" = "Отоларингологія (ЛОР)";
+"specialty_pathology" = "Патологія";
+"specialty_pediatrics" = "Педіатрія";
+"specialty_physical_medicine" = "Фізична медицина та реабілітація";
+"specialty_preventive_medicine" = "Профілактична медицина";
+"specialty_psychiatry" = "Психіатрія";
+"specialty_pulmonology" = "Пульмонологія (внутрішня медицина)";
+"specialty_stomatology" = "Стоматологія";
+"specialty_radiology" = "Радіологія";
+"specialty_urology" = "Урологія";
+"specialty_other" = "Інше";

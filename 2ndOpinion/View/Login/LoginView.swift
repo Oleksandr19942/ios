@@ -29,12 +29,12 @@ struct LoginView: View {
                 .scaleEffect(0.8)
                 .scaledToFit()
             
-            Text("2ND Opinion: Informed Patients, Smarter Decisions")
+            Text("onboarding_title".localized)
                 .customFont(style: TypographyStyle.h2Bold)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
             
-            Text("AI-powered insights to help you understand your health.")
+            Text("onboarding_subtitle".localized)
                 .foregroundColor(Color(hex: "#999999"))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
@@ -50,7 +50,7 @@ struct LoginView: View {
                     HStack {
                         Image("googleLogo")
                             .frame(width: 20, height: 20)
-                        Text("Continue with Google")
+                        Text("continue_with_google".localized)
                             .foregroundColor(.black)
                             .customFont(style: TypographyStyle.h5Bold)
                             .padding(.leading)
@@ -72,7 +72,7 @@ struct LoginView: View {
                     HStack {
                         Image("appleLogo")
                             .frame(width: 20, height: 20)
-                        Text("Continue with Apple")
+                        Text("continue_with_apple".localized)
                             .foregroundColor(.black)
                             .customFont(style: TypographyStyle.h5Bold)
                             .padding(.leading)

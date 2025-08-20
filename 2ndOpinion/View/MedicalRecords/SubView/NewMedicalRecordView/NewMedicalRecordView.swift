@@ -17,7 +17,7 @@ struct NewMedicalRecordView: View {
     @Environment(\.presentationMode) var presentationMode
     var isEditMode: Bool = false
     
-    @State private var notesText: String = "e.g., Mentioned possible food sensitivity"
+    @State private var notesText: String = "notes_placeholder".localized
     @FocusState private var isFocused: Bool
     @State private var fieldToEdit: String? = nil
     @State private var isEditingField = false
@@ -69,13 +69,13 @@ struct NewMedicalRecordView: View {
                     },
                     showSaveButton: true,
                     isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
-                    title: isEditMode ? "Edit Record" : "New Record"
+                    title: isEditMode ? "edit_record_title".localized : "new_record_title".localized
                 )
                 ScrollView {
                     VStack(alignment: .leading) {
                         InfoHeaderView(
-                            title: "Record Details",
-                            subtitle: "Provide details to get smarter insights and keep your records organized.",
+                            title: "record_details_title".localized,
+                            subtitle: "record_details_subtitle".localized,
                             isFocused: Binding(
                                 get: { isFocused },
                                 set: { isFocused = $0 }
@@ -93,8 +93,8 @@ struct NewMedicalRecordView: View {
                         )
                         
                         InfoHeaderView(
-                            title: "Notes",
-                            subtitle: "Add any extra details (optional)",
+                            title: "notes_header_title".localized,
+                            subtitle: "notes_header_subtitle".localized,
                             isFocused: Binding(
                                 get: { isFocused },
                                 set: { isFocused = $0 }
@@ -109,8 +109,8 @@ struct NewMedicalRecordView: View {
                         )
                         
                         InfoHeaderView(
-                            title: "Attachments",
-                            subtitle: "Add related files to support the record (optional).",
+                            title: "attachments_header_title".localized,
+                            subtitle: "attachments_header_subtitle".localized,
                             isFocused: Binding(
                                 get: { isFocused },
                                 set: { isFocused = $0 }
@@ -237,8 +237,8 @@ struct NewMedicalRecordView: View {
         }
         .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(
-                title: field == "Title" ? "Record title" : "Reason",
-                placeholder: field == "Title" ? "e.g. 'Eye Exam'" : "e.g. 'Stomach Pain'",
+                title: field == "Title" ? "record_title".localized : "reason_title".localized,
+                placeholder: field == "Title" ? "record_title_placeholder".localized : "reason_placeholder".localized,
                 initialValue: valueFor(field: field),
                 onSave: { newText in
                     setValue(for: field, value: newText)

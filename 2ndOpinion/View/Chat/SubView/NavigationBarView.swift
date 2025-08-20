@@ -58,7 +58,7 @@ struct NavigationBarView: View {
                     callButton
                 }
                 if showCancelButton {
-                    Button("Cancel") {
+                    Button("Cancel".localized) {
                         onCancelSelect?()
                     }
                     .foregroundColor(.blue43)
@@ -101,7 +101,7 @@ struct NavigationBarView: View {
         HStack {
             Image(systemName: "chevron.left")
                 .foregroundColor(Color(hex: "#2B99D2"))
-            Text("Back")
+            Text("Back".localized)
                 .foregroundColor(Color(hex: "#2B99D2"))
         }
         .padding(.leading)

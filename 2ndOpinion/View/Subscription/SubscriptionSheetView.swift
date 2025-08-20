@@ -24,7 +24,7 @@ struct SubscriptionSheetView: View {
             Spacer()
             SubscriptionButtonView()
             if let product = subscriptionViewModel.products.first {
-                Text("Auto-renews for \(product.displayPrice)/\(product.subscription?.subscriptionPeriod.unit.localizedString() ?? "period") until canceled")
+                Text("AutoRenews".localized + " \(product.displayPrice)/\(product.subscription?.subscriptionPeriod.unit.localizedString() ?? "period") " + "UntilCanceled".localized)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)

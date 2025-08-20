@@ -38,7 +38,7 @@ struct MedicationsHeaderView: View {
                 
                 if showDone, let onDone = onDone {
                     Button(action: onDone) {
-                        Text("Done")
+                        Text("Done".localized)
                             .customFont(style: TypographyStyle.bodyLRegular)
                             .foregroundColor(isFormValid ? .blue43 : .gray)
                     }

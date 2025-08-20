@@ -50,9 +50,9 @@ struct UserProfileHeaderView: View {
             Text({
                 switch user.accountType {
                 case .child:
-                    return "Child account"
+                    return "ChildAccount".localized
                 case .main, .none:
-                    return "Main account"
+                    return "MainAccount".localized
                 }
             }())
             .customFont(style: TypographyStyle.bodyLRegular)

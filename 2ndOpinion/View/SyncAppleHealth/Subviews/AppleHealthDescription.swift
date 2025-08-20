@@ -10,11 +10,11 @@ import SwiftUI
 struct AppleHealthDescription: View {
     var body: some View {
         VStack(spacing: 16) {
-            Text("Connect Apple Health")
+            Text("ConnectAppleHealth".localized)
                 .customFont(style: TypographyStyle.h2BoldCenter)
                 .multilineTextAlignment(.center)
 
-            Text("Access to Apple Health would improve the recommendations and diagnosis provided by \n2ND Opinion.")
+            Text("AppleHealthAccessInfo".localized)
                 .foregroundColor(Color(hex: "#999999"))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)

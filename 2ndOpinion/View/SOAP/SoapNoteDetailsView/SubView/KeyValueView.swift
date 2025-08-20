@@ -35,8 +35,5 @@ struct KeyValueView: View {
             }
         }
         .padding(.vertical, 4)
-//        .onAppear {
-//            print("\(title) input:", input)
-//        }
     }
 }

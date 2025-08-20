@@ -13,7 +13,7 @@ struct EmptyStateMedicalRecordsView: View {
     var body: some View {
         VStack {
             Spacer()
-            Text(searchText.isEmpty ? "No health records added." : "No results found for your search.")
+            Text(searchText.isEmpty ? "no_health_records".localized : "no_search_results".localized)
                 .customFont(style: TypographyStyle.h3Semi)
                 .foregroundColor(.gray)
             Spacer()

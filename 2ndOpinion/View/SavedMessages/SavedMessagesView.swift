@@ -41,7 +41,7 @@ struct SavedMessagesView: View {
                                           showMenu: $openSavedMessages,
                                           focuseField: .constant(false),
                                           showVoiceChatHeader: .constant(false),
-                                          title: "My Notes",
+                                          title: "MyNotes".localized,
                                           showButtonSaveChat: false,
                                           showCallButton: false,
                                           isSearchNextToTitle: false,

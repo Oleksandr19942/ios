@@ -59,7 +59,7 @@ struct MedicationsView: View {
     // MARK: - Header View
     private var headerView: some View {
         MedicationsHeaderView(
-            title: "Medications",
+            title: "Medications".localized,
             showDone: false,
             onBack: { dismiss() },
             onAdd: medicationInfoViewModel.medicationInfoList.isEmpty ? nil : {

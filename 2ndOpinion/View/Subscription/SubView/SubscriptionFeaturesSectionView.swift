@@ -44,10 +44,10 @@ struct SubscriptionFeaturesSectionView: View {
     }
     
     private var features: [(imageName: String, title: String, subtitle: String?)] = [
-        ("lightbulb", "Advanced model", nil),
-        ("cangy", "Child account", "Create child profiles and get support tailored to their unique health needs."),
-        ("wave", "Voice chat", "Get things done faster by speaking directly to the AI."),
-        ("stethoscope", "Unlimited medical records", "Store as many medical records as you need to receive smarter assistance.")
+        ("lightbulb", "AdvancedModel".localized, nil),
+        ("cangy", "ChildAccount".localized, "ChildAccountSubtitle".localized),
+        ("wave", "VoiceChat".localized, "VoiceChatSubtitle".localized),
+        ("stethoscope", "UnlimitedMedicalRecords".localized, "UnlimitedMedicalRecordsSubtitle".localized)
     ]
 }
 

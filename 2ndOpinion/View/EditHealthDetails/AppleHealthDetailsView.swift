@@ -20,16 +20,16 @@ struct AppleHealthDetailsView: View {
     var body: some View {
         NavigationView {
             VStack(alignment: .leading) {
-                Text(type.rawValue)
+                Text(type.localized)
                     .font(.title2)
                     .fontWeight(.bold)
                     .padding(.top, 16)
                 
-                Text("Information about your \(description) will help Dr. AI provide better recommendations")
+                Text(String(format: "health_info_description".localized, description))
                     .font(.body)
                     .foregroundColor(.gray)
                 
-                TextField(type.rawValue, text: $value, axis: .vertical)
+                TextField(type.localized, text: $value, axis: .vertical)
                     .padding(.vertical, 8)
                     .lineLimit(1 ... 40)
                     .frame(minHeight: 44)
@@ -45,11 +45,11 @@ struct AppleHealthDetailsView: View {
             }
             .padding(.horizontal, 24)
             .background(Color("grey242"))
-            .navigationTitle("Edit \(type.rawValue)")
+            .navigationTitle(String(format: "edit_health_detail_title".localized, type.localized))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    Button("cancel".localized) {
                         presentationMode.wrappedValue.dismiss()
                     }
                     .foregroundColor(Color(hex: "#2B99D2"))
@@ -88,13 +88,13 @@ struct AppleHealthDetailsView: View {
             switch type {
             case .conditions:
                 value = user.medicalConditions ?? ""
-                description = "medical conditions"
+                description = "conditions".localized
             case .medications:
                 value = user.medications ?? ""
-                description = "medications"
+                description = "medications".localized
             case .allergies:
                 value = user.allergies ?? ""
-                description = "allergies"
+                description = "allergies".localized
             }
         }
     }

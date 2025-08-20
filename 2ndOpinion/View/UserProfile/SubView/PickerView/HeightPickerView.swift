@@ -19,12 +19,12 @@ struct HeightPickerView: View {
     
     var body: some View {
         UserDetailRowView(
-            label: "Height",
-            value: userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm",
+            label: "Height".localized,
+            value: userViewModel.user?.height ?? "\(Int(healthKitHeight)) \("cm".localized)",
             isNavigatable: true,
             onRowTap: {
                 if height.isEmpty {
-                    height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm"
+                    height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) \("cm".localized)"
                 }
                 initialHeight = height
                 isPickerVisible.toggle()
@@ -44,7 +44,7 @@ struct HeightPickerView: View {
                     }
                     isPickerVisible.toggle()
                 }) {
-                    Text(height != initialHeight ? "Done" : "Close")
+                    Text(height != initialHeight ? "Done".localized : "Close".localized)
                         .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -63,7 +63,7 @@ struct HeightPickerView: View {
                 .frame(height: 130)
                 .onAppear {
                     if height.isEmpty {
-                        height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) cm"
+                        height = userViewModel.user?.height ?? "\(Int(healthKitHeight)) \("cm".localized)"
                     }
                 }
             }

@@ -23,7 +23,7 @@ struct AttachmentsFilterView: View {
                         }
                     } label: {
                         HStack {
-                            Text(type.rawValue)
+                            Text(type.rawValue.localized)
                             Spacer()
                             if selectedTypes.contains(type) {
                                 Image(systemName: "checkmark.square.fill")
@@ -46,7 +46,7 @@ struct AttachmentsFilterView: View {
             }
             .padding(.horizontal)
         }
-        .navigationTitle("Attachments")
+        .navigationTitle("Attachments".localized)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -64,7 +64,7 @@ struct AttachmentsFilterView: View {
 
             if !selectedTypes.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Reset") {
+                    Button("Reset".localized) {
                         selectedTypes.removeAll()
                     }
                     .foregroundColor(.blue43)

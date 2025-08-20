@@ -14,7 +14,7 @@ struct ActionButtonsAppleHealth: View {
     var body: some View {
         VStack(spacing: 16) {
             Button(action: onSync) {
-                Text("Sync Health Data")
+                Text("SyncHealthData".localized)
                     .customFont(style: TypographyStyle.buttonL)
                     .frame(maxWidth: .infinity, maxHeight: 44)
                     .background(Color("blue43"))
@@ -23,7 +23,7 @@ struct ActionButtonsAppleHealth: View {
             }
 
             Button(action: onSkip) {
-                Text("Skip for Now")
+                Text("SkipForNow".localized)
                     .foregroundColor(.black)
                     .customFont(style: TypographyStyle.buttonL)
                     .frame(maxWidth: .infinity, maxHeight: 44)

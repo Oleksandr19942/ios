@@ -17,11 +17,11 @@ struct NewMedicationView: View {
     private var headerTitle: String {
         switch medicationInfoViewModel.viewMode {
         case .create:
-            return "New Medication"
+            return "New Medication".localized
         case .edit:
-            return "Edit Medication"
+            return "Edit Medication".localized
         case .view:
-            return "Medications"
+            return "Medications".localized
         }
     }
     
@@ -61,11 +61,11 @@ struct NewMedicationView: View {
                     )
 
                     VStack(spacing: 0) {
-                        textFieldRow(title: "Name", text: $medicationInfoViewModel.name)
+                        textFieldRow(title: "Name".localized, text: $medicationInfoViewModel.name)
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         
-                        textFieldRow(title: "Strength", text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
+                        textFieldRow(title: "Strength".localized, text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                     }
@@ -75,12 +75,12 @@ struct NewMedicationView: View {
                     
                     VStack(spacing: 0) {
                         navigationLinkRow(
-                            title: "Medication unit",
+                            title: "Medication unit".localized,
                             labelText: medicationInfoViewModel.unit
                         ) {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.unit,
-                                title: "Medication unit",
+                                title: "Medication unit".localized,
                                 options: MedicationUnit.allOptions,
                                 subtitle: nil
                             )
@@ -89,12 +89,12 @@ struct NewMedicationView: View {
                         Divider()
                         
                         navigationLinkRow(
-                            title: "Route of administration",
+                            title: "Route of administration".localized,
                             labelText: medicationInfoViewModel.form
                         ) {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.form,
-                                title: "Route of administration",
+                                title: "Route of administration".localized,
                                 options: RouteOfAdministration.allOptions,
                                 subtitle: Dictionary(uniqueKeysWithValues: RouteOfAdministration.allCases.compactMap { route in
                                     guard let subtitle = route.subtitle else { return nil }
@@ -105,12 +105,12 @@ struct NewMedicationView: View {
                         .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
                         Divider()
                         navigationLinkRow(
-                            title: "Frequency of use",
+                            title: "Frequency of use".localized,
                             labelText: medicationInfoViewModel.frequency
                         ) {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.frequency,
-                                title: "Frequency of use",
+                                title: "Frequency of use".localized,
                                 options: FrequencyOfUse.allOptions,
                                 subtitle: Dictionary(uniqueKeysWithValues: FrequencyOfUse.allCases.compactMap { frequency in
                                     guard let subtitle = frequency.subtitle else { return nil }
@@ -123,7 +123,7 @@ struct NewMedicationView: View {
                         
                         formRow {
                             HStack {
-                                Text("Start Date")
+                                Text("Start Date".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                 Spacer()
                                 HStack(spacing: 4) {
@@ -160,12 +160,12 @@ struct NewMedicationView: View {
                         Divider()
                         
                         navigationLinkRow(
-                            title: "Duration",
+                            title: "Duration".localized,
                             labelText: medicationInfoViewModel.duration
                         ) {
                             SelectionListView(
                                 selectedValue: $medicationInfoViewModel.duration,
-                                title: "Duration",
+                                title: "Duration".localized,
                                 options: Duration.allOptions,
                                 subtitle: nil
                             )
@@ -211,14 +211,14 @@ struct NewMedicationView: View {
             }
             if medicationInfoViewModel.showUploadMenu {
                 VStack(spacing: 0) {
-                    MedicationMenuRowView(title: "Attach photos", imageName: "ic_add_photo") {
+                    MedicationMenuRowView(title: "Attach photos".localized, imageName: "ic_add_photo") {
                         medicationInfoViewModel.showPhotoPicker = true
                         medicationInfoViewModel.showUploadMenu = false
                     }
                     
                     Divider()
                     
-                    MedicationMenuRowView(title: "Take photo", imageName: "ic_camera") {
+                    MedicationMenuRowView(title: "Take photo".localized, imageName: "ic_camera") {
                         medicationInfoViewModel.showCamera = true
                         medicationInfoViewModel.showUploadMenu = false
                     }
@@ -279,7 +279,7 @@ struct NewMedicationView: View {
                 Spacer()
                 
                 HStack(spacing: 4) {
-                    Text(labelText.isEmpty ? "Not set" : labelText)
+                    Text(labelText.isEmpty ? "Not set".localized : labelText)
                         .foregroundColor(.gray)
                         .customFont(style: TypographyStyle.bodyLRegular)
                     

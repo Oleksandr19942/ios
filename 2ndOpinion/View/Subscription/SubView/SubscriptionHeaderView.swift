@@ -28,7 +28,7 @@ struct SubscriptionHeaderView: View {
                     await subscriptionViewModel.restorePurchases()
                 }
             }) {
-                Text("Restore")
+                Text("Restore".localized)
                     .customFont(style: TypographyStyle.bodyLRegular)
                     .foregroundColor(.blue43)
                     .padding(.trailing, 16)

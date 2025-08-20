@@ -28,15 +28,15 @@ struct SearchResultsFooter: View {
                         .padding(.leading, 16)
 
                     if searchResults.isEmpty {
-                        Text("No results found")
+                        Text("No results found".localized)
                             .foregroundColor(Color.black.opacity(0.6))
                             .customFont(style: TypographyStyle.bodyLRegular)
                     } else if let selectedIndex = selectedResultIndex {
-                        Text("\(selectedIndex + 1) of \(searchResults.count)")
+                        Text(String(format: "%d of %d".localized, selectedIndex + 1, searchResults.count))
                             .foregroundColor(Color.black.opacity(0.6))
                             .customFont(style: TypographyStyle.bodyLRegular)
                     } else {
-                        Text("\(searchResults.count) results found")
+                        Text(String(format: "%d results found".localized, searchResults.count))
                             .foregroundColor(Color.black.opacity(0.6))
                             .customFont(style: TypographyStyle.bodyLRegular)
                     }

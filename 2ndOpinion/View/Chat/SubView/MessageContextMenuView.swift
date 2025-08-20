@@ -28,7 +28,7 @@ struct MessageContextMenuView: View {
                     Image(.selectMessages)
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Select")
+                    Text("select".localized)
                         .customFont(style: TypographyStyle.bodyLRegular)
                 }
             }
@@ -41,8 +41,8 @@ struct MessageContextMenuView: View {
                     Image("ic_copy")
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Copy")
-                        .customFont(style: TypographyStyle.bodyLRegular) 
+                    Text("copy".localized)
+                        .customFont(style: TypographyStyle.bodyLRegular)
                 }
             }
             
@@ -55,7 +55,7 @@ struct MessageContextMenuView: View {
                     Image("ic_bookmark")
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text(message.isBookmarked ?? false ? "Remove" : "Save")
+                    Text(message.isBookmarked ?? false ? "remove".localized : "save".localized)
                         .customFont(style: TypographyStyle.bodyLRegular)
                 }
             }
@@ -69,7 +69,7 @@ struct MessageContextMenuView: View {
                         Image(message.likeStatus == 1 ? "ic_liked" : "ic_like")
                             .resizable()
                             .frame(width: 20, height: 20)
-                        Text("Good Response")
+                        Text("good_response".localized)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }
@@ -83,7 +83,7 @@ struct MessageContextMenuView: View {
                         Image(message.likeStatus == -1 ? "ic_disliked" : "ic_dislike")
                             .resizable()
                             .frame(width: 20, height: 20)
-                        Text("Bad Response")
+                        Text("bad_response".localized)
                             .customFont(style: TypographyStyle.bodyLRegular)
                     }
                 }

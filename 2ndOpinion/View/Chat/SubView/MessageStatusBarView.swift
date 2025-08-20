@@ -14,7 +14,7 @@ struct MessageStatusBarView: View {
     var body: some View {
         HStack {
             if showSavedText && message.isBookmarked == true {
-                Text("Saved")
+                Text("Saved".localized)
                     .font(.caption)
             }
             

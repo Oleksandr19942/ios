@@ -24,7 +24,7 @@ struct FileUploadSelectionView: View {
                             showOptions = false
                             showMedicalRecordsSheet = true
                         } label: {
-                            UploadOptionButtonView(icon: "ic_add_medical_record", title: "Attach medical record")
+                            UploadOptionButtonView(icon: "ic_add_medical_record", title: "attach_medical_record".localized)
                         }
                         Divider()
                             .frame(height: 1)
@@ -35,7 +35,7 @@ struct FileUploadSelectionView: View {
                         showOptions = false
                         showPhotoPicker = true
                     } label: {
-                        UploadOptionButtonView(icon: "ic_add_photo", title: "Attach photos")
+                        UploadOptionButtonView(icon: "ic_add_photo", title: "attach_photos".localized)
                     }
                     
                     Divider()
@@ -46,7 +46,7 @@ struct FileUploadSelectionView: View {
                         showOptions = false
                         showCamera = true
                     } label: {
-                        UploadOptionButtonView(icon: "ic_camera", title: "Take a photo")
+                        UploadOptionButtonView(icon: "ic_camera", title: "take_photo".localized)
                     }
                     
                     Divider()
@@ -57,7 +57,7 @@ struct FileUploadSelectionView: View {
                         showOptions = false
                         isDocumentPickerPresented = true
                     } label: {
-                        UploadOptionButtonView(icon: "ic_add_documents", title: "Attach files")
+                        UploadOptionButtonView(icon: "ic_add_documents", title: "attach_files".localized)
                     }
                 }
                 .frame(width: 250)

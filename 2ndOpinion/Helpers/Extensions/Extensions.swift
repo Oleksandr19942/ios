@@ -28,3 +28,9 @@ extension View {
         return url
     }
 }
+
+extension String {
+    var localized: String {
+        NSLocalizedString(self, comment: "")
+    }
+}

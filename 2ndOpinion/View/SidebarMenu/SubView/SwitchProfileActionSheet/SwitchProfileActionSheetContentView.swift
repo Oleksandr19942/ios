@@ -28,7 +28,7 @@ struct SwitchProfileActionSheetContentView: View {
     
     var body: some View {
         VStack {
-            Text("Accounts Center")
+            Text("AccountsCenter".localized)
                 .customFont(style: TypographyStyle.bodyLMedium)
                 .padding(.vertical, 8)
             
@@ -74,7 +74,7 @@ struct SwitchProfileActionSheetContentView: View {
                                     .frame(width: 36, height: 36)
                                     .opacity(canAddMoreChildren ? 1 : 0.3)
 
-                                Text(canAddMoreChildren ? "Add Child Account" : "You can add up to 5 child")
+                                Text(canAddMoreChildren ? "AddChildAccount".localized : "MaxChildrenLimit".localized)
                                     .foregroundColor(canAddMoreChildren ? .black : .gray)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                 Spacer()

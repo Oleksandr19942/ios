@@ -68,7 +68,7 @@ struct LinkListView: View {
                     }
                 }
             }
-            .navigationTitle("Sources")
+            .navigationTitle("Sources".localized)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 print("🚀 LinkListView onAppear for messageId: \(messageId) at \(Date())")

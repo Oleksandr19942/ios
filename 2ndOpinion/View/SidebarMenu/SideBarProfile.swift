@@ -28,7 +28,7 @@ struct SideBarProfile: View {
             SecondOpinionLogoView()
             SideBarMenuItemView(
                 icon: .sideBarChat,
-                title: "Chat 2ND Opinion",
+                title: "Chat2NDOpinion".localized,
                 navigationTarget: .chat,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .chat
@@ -37,7 +37,7 @@ struct SideBarProfile: View {
 
             SideBarMenuItemView(
                 icon: .sideBarNote,
-                title: "Notes",
+                title: "Notes".localized,
                 navigationTarget: .savedMessages,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .savedMessages
@@ -45,7 +45,7 @@ struct SideBarProfile: View {
             
             SideBarMenuItemView(
                 icon: .sideBarSumaries,
-                title: "Summaries",
+                title: "Summaries".localized,
                 navigationTarget: .soapNotes,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .soapNotes
@@ -53,7 +53,7 @@ struct SideBarProfile: View {
 
             SideBarMenuItemView(
                 icon: .sideBarMr,
-                title: "Medical Records",
+                title: "MedicalRecords".localized,
                 navigationTarget: .medicalRecords,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .medicalRecords
@@ -61,7 +61,7 @@ struct SideBarProfile: View {
             
             SideBarMenuItemView(
                 icon: .sideBarSource,
-                title: "Sources",
+                title: "Sources".localized,
                 navigationTarget: .sources,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .sources

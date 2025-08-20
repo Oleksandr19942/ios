@@ -20,19 +20,26 @@ struct EditFieldMedicalRecordsView: View {
     @FocusState private var isTextFieldFocused: Bool
     @State private var selectedReason: String? = nil
     
-    private let reasons = ["Checkup", "Symptoms", "Accident or injury", "Chronic condition", "Mental Health", "Other"]
+    private let reasons = [
+        "Checkup".localized,
+        "Symptoms".localized,
+        "Accident or injury".localized,
+        "Chronic condition".localized,
+        "Mental Health".localized,
+        "Other".localized
+    ]
     
     private var isReasonField: Bool {
-        title == "Reason"
+        title == "Reason".localized
     }
     
     private var normalizedInitialValue: String {
-        (initialValue == nil || initialValue == "Not Set") ? "" : initialValue!
+        (initialValue == nil || initialValue == "Not Set".localized) ? "" : initialValue!
     }
     
     private var isValid: Bool {
         if isReasonField {
-            if let selected = selectedReason, selected != "Other" {
+            if let selected = selectedReason, selected != "Other".localized {
                 return !selected.isEmpty
             } else {
                 return text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10
@@ -80,10 +87,10 @@ struct EditFieldMedicalRecordsView: View {
                         )
                         .padding(.top)
                         
-                        if title == "Record title" {
-                            DescriptionTextView(text: "Use a short, clear name that reflects the medical case or purpose of this record.")
-                        } else if title == "Reason" {
-                            DescriptionTextView(text: "Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.")
+                        if title == "Record title".localized {
+                            DescriptionTextView(text: "UseAShort".localized)
+                        } else if title == "Reason".localized {
+                            DescriptionTextView(text: "DescribeReason".localized)
                                 .padding(.top, 4)
                         }
                     }
@@ -109,7 +116,7 @@ struct EditFieldMedicalRecordsView: View {
     
     private func handleDismiss() {
         if isReasonField,
-           selectedReason == "Other",
+           selectedReason == "Other".localized,
            text.trimmingCharacters(in: .whitespacesAndNewlines).count < 10 {
             presentationMode.wrappedValue.dismiss()
             return
@@ -123,7 +130,7 @@ struct EditFieldMedicalRecordsView: View {
     }
     
     private func handleSave() {
-        if isReasonField, let reason = selectedReason, reason != "Other" {
+        if isReasonField, let reason = selectedReason, reason != "Other".localized {
             onSave(reason)
         } else {
             onSave(text)

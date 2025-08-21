@@ -9,15 +9,16 @@ import SwiftUI
 
 struct SubscriptionPromoBannerView: View {
     @Binding var showSubscriptionSheet: Bool
+    let isCompactHeight = UIScreen.main.bounds.height < 700
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: isCompactHeight ? 8 : 16) {
             Image(.sbProSb)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 32, height: 32)
+                .frame(width: isCompactHeight ? 24 : 32, height: isCompactHeight ? 24 : 32)
 
-            VStack(spacing: 4) {
+            VStack(spacing: isCompactHeight ? 2 : 4) {
                 HStack(spacing: 0) {
                     Text("Get2NDOpinion".localized)
                         .customFont(style: .h5Bold)
@@ -45,13 +46,13 @@ struct SubscriptionPromoBannerView: View {
                     .customFont(style: .buttonL)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 44)
+                    .frame(height: isCompactHeight ? 36 : 44)
                     .background(Color(hex: "#2B99D2"))
                     .cornerRadius(12)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 20)
+        .padding(.vertical, isCompactHeight ? 12 : 20)
         .background(
             Color.white
                 .cornerRadius(16)

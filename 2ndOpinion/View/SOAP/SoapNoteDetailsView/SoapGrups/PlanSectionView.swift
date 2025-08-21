@@ -14,17 +14,17 @@ struct PlanSectionView: View {
         Group {
             if let referrals = summery.referrals?.compactMap({ $0 }).filter({ !$0.isEmpty }),
                !referrals.isEmpty {
-                LabeledListSection(title: "Referrals:", items: referrals, showsDivider: true)
+                LabeledListSection(title: "Referrals".localized, items: referrals, showsDivider: true)
             }
             
             if let education = summery.education?.compactMap({ $0 }).filter({ !$0.isEmpty }),
                !education.isEmpty {
-                LabeledListSection(title: "Education:", items: education, showsDivider: true)
+                LabeledListSection(title: "Education".localized, items: education, showsDivider: true)
             }
             
             if let interventions = summery.nonPharmacologicInterventions?.compactMap({ $0 }).filter({ !$0.isEmpty }),
                !interventions.isEmpty {
-                LabeledListSection(title: "Interventions:", items: interventions, showsDivider: false)
+                LabeledListSection(title: "Interventions".localized, items: interventions, showsDivider: false)
             }
         }
     }

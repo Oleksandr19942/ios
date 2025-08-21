@@ -19,20 +19,20 @@ struct SubscriptionPromoBannerView: View {
 
             VStack(spacing: 4) {
                 HStack(spacing: 0) {
-                    Text("Get 2ND Opinion ")
+                    Text("Get2NDOpinion".localized)
                         .customFont(style: TypographyStyle.h5Bold)
 
-                    Text("Pro")
+                    Text("Pro".localized)
                         .customFont(style: TypographyStyle.h5Bold)
                         .foregroundColor(Color(hex: "#2B99D2"))
                 }
                 .multilineTextAlignment(.center)
 
-                Text("Go beyond the limits and unlock 2ND")
+                Text("GoBeyondLimits".localized)
                     .multilineTextAlignment(.center)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .foregroundColor(.gray)
-                Text("Opinion advanced capabilities.")
+                Text("OpinionAdvanced".localized)
                     .multilineTextAlignment(.center)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .foregroundColor(.gray)
@@ -41,7 +41,7 @@ struct SubscriptionPromoBannerView: View {
             Button(action: {
                 showSubscriptionSheet = true
             }) {
-                Text("Learn more")
+                Text("LearnMore".localized)
                     .customFont(style: TypographyStyle.buttonL)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)

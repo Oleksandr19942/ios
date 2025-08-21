@@ -17,16 +17,16 @@ struct EmptyMedicationsPlaceholderView: View {
                 .scaledToFit()
                 .frame(width: 96, height: 96)
             
-            Text("No medications added")
+            Text("NoMedications".localized)
                 .customFont(style: TypographyStyle.h3Semi)
             
-            Text("Add medications you consume that might affect your health condition.")
+            Text("AddMedications".localized)
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
                 .foregroundColor(.gray)
                 .padding(.horizontal)
             
-            Button("Add medications") {
+            Button("Add medications".localized) {
                 withAnimation {
                     onAdd()
                 }

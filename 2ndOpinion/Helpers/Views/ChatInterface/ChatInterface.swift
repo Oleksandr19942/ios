@@ -303,13 +303,13 @@ struct ChatInterface: View {
                         SavedMessagesContextMenu(
                             item: message,
                             onCopy: {
-                                toastMessage = "Text copied."
+                                toastMessage = "Text copied.".localized
                                 toastType = .copy
                                 isShowingToast = true
                             },
                             onRemove: { updatedMessage in
                                 chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                toastMessage = "Removed from saved"
+                                toastMessage = "Removed from saved".localized
                                 toastType = .remove
                                 isShowingToast = true
                             }
@@ -318,25 +318,27 @@ struct ChatInterface: View {
                         MessageContextMenuView(
                             message: message,
                             onCopy: {
-                                toastMessage = "Text copied."
+                                toastMessage = "Text copied.".localized
                                 toastType = .copy
                                 isShowingToast = true
                             },
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmark(for: updatedMessage)
-                                toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
+                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                    ? "Message removed.".localized
+                                    : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
                             onLikeToggle: { updatedMessage in
                                 chatViewModel.updateLike(for: updatedMessage)
-                                toastMessage = "Thank you for your feedback!"
+                                toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
                                 isShowingToast = true
                             },
                             onDislikeToggle: { updatedMessage in
                                 chatViewModel.updateDislike(for: updatedMessage)
-                                toastMessage = "Thank you for your feedback!"
+                                toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedbackNegative
                                 isShowingToast = true
                             },
@@ -388,13 +390,13 @@ struct ChatInterface: View {
                         SavedMessagesContextMenu(
                             item: message,
                             onCopy: {
-                                toastMessage = "Text copied."
+                                toastMessage = "Text copied.".localized
                                 toastType = .copy
                                 isShowingToast = true
                             },
                             onRemove: { updatedMessage in
                                 chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                toastMessage = "Removed from saved"
+                                toastMessage = "Removed from saved".localized
                                 toastType = .remove
                                 isShowingToast = true
                             }
@@ -403,25 +405,27 @@ struct ChatInterface: View {
                         MessageContextMenuView(
                             message: message,
                             onCopy: {
-                                toastMessage = "Text copied."
+                                toastMessage = "Text copied.".localized
                                 toastType = .copy
                                 isShowingToast = true
                             },
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmark(for: updatedMessage)
-                                toastMessage = (updatedMessage.isBookmarked ?? false) ? "Message removed." : "Message saved."
+                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                    ? "Message removed.".localized
+                                    : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
                             onLikeToggle: { updatedMessage in
                                 chatViewModel.updateLike(for: updatedMessage)
-                                toastMessage = "Thank you for your feedback!"
+                                toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
                                 isShowingToast = true
                             },
                             onDislikeToggle: { updatedMessage in
                                 chatViewModel.updateDislike(for: updatedMessage)
-                                toastMessage = "Thank you for your feedback!"
+                                toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedbackNegative
                                 isShowingToast = true
                             },
@@ -468,7 +472,7 @@ struct ChatInterface: View {
                 SavedMessagesContextMenu(
                     item: note,
                     onCopy: {
-                        toastMessage = "Text copied."
+                        toastMessage = "Text copied.".localized
                         toastType = .copy
                         isShowingToast = true
                     },
@@ -476,7 +480,7 @@ struct ChatInterface: View {
                         Task {
                             await chatViewModel.removeNote(note)
                         }
-                        toastMessage = "Removed from saved"
+                        toastMessage = "Removed from saved".localized
                         toastType = .remove
                         isShowingToast = true
                     }

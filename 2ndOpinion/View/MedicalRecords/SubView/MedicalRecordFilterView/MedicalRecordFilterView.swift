@@ -22,12 +22,12 @@ struct MedicalRecordFilterView: View {
     var body: some View {
         NavigationStack {
             VStack() {
-                Text("Sort & Filter")
+                Text("Sort & Filter".localized)
                     .customFont(style: TypographyStyle.h5Bold)
                     .padding(.top)
                 
                 VStack() {
-                    Text("Sort by")
+                    Text("Sort by".localized)
                         .customFont(style: TypographyStyle.bodyLMedium)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 12)
@@ -41,7 +41,7 @@ struct MedicalRecordFilterView: View {
                             }
                         } label: {
                             HStack {
-                                Text(option.rawValue)
+                                Text(option.rawValue.localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                     .foregroundColor(.primary)
                                 Spacer()
@@ -71,17 +71,17 @@ struct MedicalRecordFilterView: View {
                         )
                         .padding(.top)
                     ) {
-                        FilterRowLabel(text: "Specialty", value: selectedSpecialtyText)
+                        FilterRowLabel(text: "Specialty".localized, value: selectedSpecialtyText)
                     }
                     Divider()
                     
                     NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
-                        FilterRowLabel(text: "Attachments", value: selectedAttachmentsText)
+                        FilterRowLabel(text: "Attachments".localized, value: selectedAttachmentsText)
                     }
                     Divider()
                     
                     NavigationLink(destination: NotesFilterView(withNotes: $notesFilter)) {
-                        FilterRowLabel(text: "Notes", value: notesFilterText)
+                        FilterRowLabel(text: "Notes".localized, value: notesFilterText)
                     }
                     Divider()
                         .background(Color(.grey242))
@@ -93,7 +93,7 @@ struct MedicalRecordFilterView: View {
                             endDate: $endDate
                         )
                     ) {
-                        FilterRowLabel(text: "Select Date", value: Date.formattedRange(start: startDate, end: endDate))
+                        FilterRowLabel(text: "Select Date".localized, value: Date.formattedRange(start: startDate, end: endDate))
                     }
                 }
                 

@@ -37,7 +37,7 @@ struct MedicalRecordDetailView: View {
                     ImageViewFullScreen(fileUrl: url)
                 }
             }
-            .navigationTitle("Record Details")
+            .navigationTitle("Record Details".localized)
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbar {

@@ -38,7 +38,7 @@ struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
                     Image(.icCopy)
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Copy")
+                    Text("Copy".localized)
                 }
             }
             
@@ -51,7 +51,7 @@ struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
                     Image(.icBookmark)
                         .resizable()
                         .frame(width: 20, height: 20)
-                    Text("Remove")
+                    Text("Remove".localized)
                 }
             }
         }

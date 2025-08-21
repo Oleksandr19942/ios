@@ -21,7 +21,7 @@ struct BackButtonView: View {
                 Image(systemName: "chevron.left")
                     .foregroundColor(Color(hex: "#2B99D2"))
                 if showText {
-                    Text("Back")
+                    Text("Back".localized)
                         .foregroundColor(Color(hex: "#2B99D2"))
                 }
             }

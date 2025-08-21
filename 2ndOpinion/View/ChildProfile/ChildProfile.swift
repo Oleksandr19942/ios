@@ -34,7 +34,7 @@ struct ChildProfile: View {
     var body: some View {
         VStack {
             HStack {
-                Button("Cancel") {
+                Button("cancel".localized) {
                     presentationMode.wrappedValue.dismiss()
                 }
                 .padding(.leading)
@@ -47,7 +47,7 @@ struct ChildProfile: View {
                 .frame(width: 300, height: 150)
                 .padding(.top, 8)
             
-            Text(Constants.childAgeLimit)
+            Text("child_age_limit_description".localized)
                 .customFont(style: TypographyStyle.bodyMRegular)
                 .foregroundColor(.grey153)
                 .lineLimit(3)
@@ -59,7 +59,7 @@ struct ChildProfile: View {
                     HStack {
                         ZStack(alignment: .leading) {
                             if firstName.isEmpty {
-                                Text("Child’s First Name")
+                                Text("child_age_limit".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $firstName)
@@ -69,7 +69,7 @@ struct ChildProfile: View {
                     HStack {
                         ZStack(alignment: .leading) {
                             if lastName.isEmpty {
-                                Text("Child’s Last Name")
+                                Text("child_first_name".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $lastName)
@@ -86,7 +86,7 @@ struct ChildProfile: View {
                         )
                     }
                     HStack {
-                        Text("Gender")
+                        Text("gender".localized)
                             .customFont(style: TypographyStyle.bodyLRegular)
                         Spacer()
                         Text(gender.isEmpty ? "" : gender)
@@ -99,8 +99,8 @@ struct ChildProfile: View {
                     }
                     .actionSheet(isPresented: $selectGender) {
                         ActionSheet(
-                            title: Text("Gender"),
-                            message: Text("Select your gender assigned at birth."),
+                            title: Text("gender".localized),
+                            message: Text("gender_description".localized),
                             buttons: actionSheetButtons()
                         )
                     }
@@ -137,7 +137,7 @@ struct ChildProfile: View {
                     }
                 }
             }) {
-                Text("Save")
+                Text("save".localized)
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)

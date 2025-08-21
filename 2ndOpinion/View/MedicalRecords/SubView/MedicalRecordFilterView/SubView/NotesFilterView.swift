@@ -18,7 +18,7 @@ struct NotesFilterView: View {
                     withNotes = (withNotes == true) ? nil : true
                 } label: {
                     HStack {
-                        Text("With notes")
+                        Text("With notes".localized)
                         Spacer()
                         Image(systemName: withNotes == true ? "checkmark.square.fill" : "square")
                             .foregroundColor(withNotes == true ? .blue43 : .grey224)
@@ -31,7 +31,7 @@ struct NotesFilterView: View {
                     withNotes = (withNotes == false) ? nil : false
                 } label: {
                     HStack {
-                        Text("No notes")
+                        Text("No notes".localized)
                         Spacer()
                         Image(systemName: withNotes == false ? "checkmark.square.fill" : "square")
                             .foregroundColor(withNotes == false ? .blue43 : .grey224)
@@ -48,7 +48,7 @@ struct NotesFilterView: View {
             }
             .padding(.horizontal)
         }
-        .navigationTitle("Notes")
+        .navigationTitle("Notes".localized)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -65,7 +65,7 @@ struct NotesFilterView: View {
             }
             if withNotes != nil {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Reset") {
+                    Button("Reset".localized) {
                         withNotes = nil
                     }
                     .foregroundColor(.blue43)

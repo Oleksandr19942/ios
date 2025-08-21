@@ -17,7 +17,11 @@ struct AccountProfileView: View {
     @State private var navigateToChat = false
     @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
-    @State private var actions = ["Male", "Female", "Prefer not to say"]
+    @State private var actions = [
+        "male".localized,
+        "female".localized,
+        "prefer_not_to_say".localized
+    ]
     
     @State private var birthday: String?
     @State private var gender = ""
@@ -38,13 +42,13 @@ struct AccountProfileView: View {
         VStack {
             Spacer().frame(height: 52)
             
-            Text("Account Information")
+            Text("account_information".localized)
                 .customFont(style: TypographyStyle.h1Bold)
                 .multilineTextAlignment(.center)
             
             Spacer().frame(height: 16)
             
-            Text("Please verify your personal information.")
+            Text("verify_information".localized)
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
             
@@ -52,10 +56,10 @@ struct AccountProfileView: View {
                 Form {
                     Section {
                         HStack {
-                            Text("Name")
+                            Text("name".localized)
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
-                            Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "Please specify" : (userViewModel.user?.displayName ?? ""))
+                            Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "please_specify".localized : (userViewModel.user?.displayName ?? ""))
                                 .foregroundColor(.gray)
                             Image(.arrowRightGray)
                         }
@@ -64,10 +68,10 @@ struct AccountProfileView: View {
                             isBirthdayPickerVisible = false
                         }
                         HStack {
-                            Text("Gender")
+                            Text("gender".localized)
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
-                            Text(userViewModel.user?.gender ?? "Please specify")
+                            Text(userViewModel.user?.gender ?? "please_specify".localized)
                                 .foregroundColor(.gray)
                             Image(.arrowRightGray)
                         }
@@ -77,8 +81,8 @@ struct AccountProfileView: View {
                         }
                         .actionSheet(isPresented: $selectGender) {
                             ActionSheet(
-                                title: Text("Gender"),
-                                message: Text("Select your gender assigned at birth."),
+                                title: Text("gender".localized),
+                                message: Text("select_gender_message".localized),
                                 buttons: actionSheetButtons()
                             )
                         }
@@ -129,7 +133,7 @@ struct AccountProfileView: View {
                     navigateToChat = true
                 }
             }) {
-                Text("Continue")
+                Text("continue".localized)
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
@@ -150,8 +154,8 @@ struct AccountProfileView: View {
         }
         .alert(isPresented: $showAlert) {
             Alert(
-                title: Text("IMPORTANT"),
-                message: Text("A minimum allowed age is 16."),
+                title: Text("important".localized),
+                message: Text("minimum_age_message".localized),
                 dismissButton: .default(Text("OK"))
             )
         }

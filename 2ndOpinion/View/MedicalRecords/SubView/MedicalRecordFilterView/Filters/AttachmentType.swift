@@ -14,4 +14,8 @@ enum AttachmentType: String, CaseIterable, Identifiable {
     case noAttachments = "No attachments"
     
     var id: String { self.rawValue }
+    
+    var localized: String {
+        self.rawValue.localized
+    }
 }

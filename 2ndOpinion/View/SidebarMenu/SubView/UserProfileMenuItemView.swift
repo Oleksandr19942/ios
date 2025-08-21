@@ -41,9 +41,9 @@ struct UserProfileMenuItemView: View {
                     Text({
                         switch user.accountType {
                         case .child:
-                            return "Child account"
+                            return "ChildAccount".localized
                         case .main, .none:
-                            return "Main account"
+                            return "MainAccount".localized
                         }
                     }())
                     .customFont(style: TypographyStyle.bodyMRegular)
@@ -68,7 +68,7 @@ struct UserProfileMenuItemView: View {
                     showSubscriptionSheet.toggle()
                 }
             }) {
-                Text("Switch account")
+                Text("SwitchAccount".localized)
                     .customFont(style: TypographyStyle.buttonL)
                     .foregroundColor(.black)
                     .frame(height: 44)

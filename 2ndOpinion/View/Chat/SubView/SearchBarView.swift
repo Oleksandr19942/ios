@@ -23,7 +23,7 @@ struct SearchBarView: View {
         isSearchActive: Binding<Bool>,
         showCancelButton: Bool = true,
         backgroundColor: Color = .white,
-        placeholderText: String = "Search",
+        placeholderText: String = "Search".localized,
         cornerRadius: CGFloat = 0
     ) {
         self._searchText = searchText
@@ -72,7 +72,7 @@ struct SearchBarView: View {
                         isSearchActive = false
                         searchText = ""
                     }) {
-                        Text("Cancel")
+                        Text("Cancel".localized)
                             .foregroundColor(Color(hex: "#2B99D2"))
                     }
                 }

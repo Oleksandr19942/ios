@@ -26,7 +26,7 @@ struct SummariesBottomBar: View {
                 HStack {
                     Spacer()
                     Button(action: onButtonTap) {
-                        Text("Generate summary")
+                        Text("Generate summary".localized)
                             .customFont(style: TypographyStyle.buttonL)
                             .foregroundColor(isButtonEnabled ? .blue43 : .gray)
                 

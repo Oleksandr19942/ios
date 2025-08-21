@@ -10,21 +10,21 @@ import SwiftUI
 struct SupportSectionView: View {
     var body: some View {
         Section {
-            UserDetailRowView(label: "Help Center", onRowTap: {
+            UserDetailRowView(label: "HelpCenter".localized, onRowTap: {
                 guard let url = URL(string: Constants.helpCenter) else { return }
                 UIApplication.shared.open(url)
             })
-            UserDetailRowView(label: "Terms of Service", onRowTap: {
+            UserDetailRowView(label: "TermsOfService".localized, onRowTap: {
                 guard let url = URL(string: Constants.terms) else { return }
                 UIApplication.shared.open(url)
             })
-            UserDetailRowView(label: "Privacy Policy", onRowTap: {
+            UserDetailRowView(label: "PrivacyPolicy".localized, onRowTap: {
                 guard let url = URL(string: Constants.privacy) else { return }
                 UIApplication.shared.open(url)
             })
         } header: {
             HStack {
-                Text("SUPPORT & LEGAL POLICIES")
+                Text("SupportAndLegalPolicies".localized)
                     .customFont(style: TypographyStyle.bodyLRegular)
                 Spacer()
             }

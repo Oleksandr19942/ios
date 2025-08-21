@@ -20,7 +20,7 @@ struct MedicationImageSection: View {
                         .frame(width: 96, height: 96)
                         .clipShape(RoundedRectangle(cornerRadius: 24))
                 } else if !isViewMode {
-                    ImageTextButtonRow(text: "Scan packaging", imageName: "scan", action: onScanTapped)
+                    ImageTextButtonRow(text: "Scan packaging".localized, imageName: "scan", action: onScanTapped)
                 }
             }
             .padding(.top)

@@ -19,8 +19,8 @@ struct MedicalRecordDetailsSectionView: View {
     var body: some View {
         VStack(spacing: 16) {
             UserDetailRowView(
-                label: "Title",
-                value: createMedicalRecordViewModel.title.isEmpty ? "Not Set" : createMedicalRecordViewModel.title,
+                label: "title".localized,
+                value: createMedicalRecordViewModel.title.isEmpty ? "title_not_set".localized : createMedicalRecordViewModel.title,
                 alwaysShowImage:  createMedicalRecordViewModel.title.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
@@ -29,7 +29,7 @@ struct MedicalRecordDetailsSectionView: View {
                             showOptions = false
                         }
                     } else {
-                        fieldToEdit = "Title"
+                        fieldToEdit = "title".localized
                         isEditingField = true
                         withAnimation {
                             showDatePicker = false
@@ -42,7 +42,7 @@ struct MedicalRecordDetailsSectionView: View {
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
 
             UserDetailRowView(
-                label: "Date of Record",
+                label: "date_of_record".localized,
                 value: DateFormatterHelper.formattedDateMedium(createMedicalRecordViewModel.selectedDate),
                 isNavigatable: true,
                 onRowTap: {
@@ -69,8 +69,8 @@ struct MedicalRecordDetailsSectionView: View {
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
 
             UserDetailRowView(
-                label: "Specialty",
-                value: createMedicalRecordViewModel.specialty.isEmpty ? "Not Set" : createMedicalRecordViewModel.specialty,
+                label: "specialty".localized,
+                value: createMedicalRecordViewModel.specialty.isEmpty ? "title_not_set".localized : createMedicalRecordViewModel.specialty,
                 alwaysShowImage: createMedicalRecordViewModel.specialty.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
@@ -92,8 +92,8 @@ struct MedicalRecordDetailsSectionView: View {
             Divider().frame(maxWidth: .infinity).background(Color.grey224)
 
             UserDetailRowView(
-                label: "Reason",
-                value: createMedicalRecordViewModel.reason.isEmpty ? "Not Set" : createMedicalRecordViewModel.reason,
+                label: "reason".localized,
+                value: createMedicalRecordViewModel.reason.isEmpty ? "reason_not_set".localized : createMedicalRecordViewModel.reason,
                 alwaysShowImage: createMedicalRecordViewModel.reason.isEmpty,
                 isNavigatable: true,
                 onRowTap: {
@@ -102,7 +102,7 @@ struct MedicalRecordDetailsSectionView: View {
                             showOptions = false
                         }
                     } else {
-                        fieldToEdit = "Reason"
+                        fieldToEdit = "reason".localized
                         isEditingField = true
                         withAnimation {
                             showDatePicker = false

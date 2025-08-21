@@ -12,26 +12,26 @@ extension UserDataModel {
         var missingFields: [String] = []
 
         if displayName?.isEmpty == true || displayName?.lowercased() == "unknown" {
-            missingFields.append("name")
+            missingFields.append("name".localized)
         }
         if (gender ?? "").isEmpty || gender?.lowercased() == "not set" {
-            missingFields.append("gender")
+            missingFields.append("gender".localized)
         }
         if birthday == nil {
-            missingFields.append("date of birth")
+            missingFields.append("date of birth".localized)
         }
 
         switch missingFields.count {
         case 0:
             return ""
         case 1:
-            return "\(missingFields[0].capitalized) is required to proceed. Please complete this field to continue."
+            return String(format: "one_field_missing".localized, missingFields[0])
         case 2:
-            return "\(missingFields[0].capitalized) and \(missingFields[1]) are required to proceed. Please complete these fields to continue."
+            return String(format: "two_fields_missing".localized, missingFields[0], missingFields[1])
         case 3:
-            return "Name, gender, and date of birth are required to proceed. Please complete these fields to continue."
+            return "three_fields_missing".localized
         default:
-            return "Please complete all required fields to continue."
+            return "all_fields_missing".localized
         }
     }
 }

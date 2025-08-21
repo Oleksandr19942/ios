@@ -16,21 +16,35 @@ struct Constants {
     static let apiKey = ""
     static let apiModel = "gpt-4"
     static let childAgeLimit = "This account will remain in your family until the child is at least 16. Only a parent or legal guardian can give consent."
-    static let aboutDoctor = """
-            Doctor AI is a cutting-edge virtual artificial intelligence system composed of five advanced large language models (LLMs). 
-
-            Each agent independently interprets the user’s input and provides an output. An aggregator model then evaluates these outputs to determine the most probable outcome and responds to the user.
-
-            Please note that Doctor AI is NOT a substitute for a visit to a human doctor. It is intended solely for obtaining a second medical opinion from an AI system. The insights provided are for informational purposes only and do not constitute a diagnosis.
-            """
-    static let specialties = [
-        "Allergy & Immunology", "Anesthesiology", "Cardiology (Internal Medicine)", "Dermatology",
-        "Emergency Medicine", "Endocrinology (Internal Medicine)", "Family Medicine",
-        "Gastroenterology (Internal Medicine)", "General Surgery", "Hematology (Internal Medicine)",
-        "Infectious Diseases (Internal Medicine)", "Medical Genetics", "Nephrology (Internal Medicine)",
-        "Neurology", "Nuclear Medicine", "Obstetrics and Gynecology", "Oncology (Internal Medicine)",
-        "Ophthalmology", "Otolaryngology (ENT)", "Pathology", "Pediatrics",
-        "Physical Medicine and Rehabilitation", "Preventive Medicine", "Psychiatry",
-        "Pulmonology (Internal Medicine)", "Stomatology", "Radiology", "Urology", "Other"
+    static let specialties: [String] = [
+        "specialty_allergy_immunology".localized,
+        "specialty_anesthesiology".localized,
+        "specialty_cardiology".localized,
+        "specialty_dermatology".localized,
+        "specialty_emergency_medicine".localized,
+        "specialty_endocrinology".localized,
+        "specialty_family_medicine".localized,
+        "specialty_gastroenterology".localized,
+        "specialty_general_surgery".localized,
+        "specialty_hematology".localized,
+        "specialty_infectious_diseases".localized,
+        "specialty_medical_genetics".localized,
+        "specialty_nephrology".localized,
+        "specialty_neurology".localized,
+        "specialty_nuclear_medicine".localized,
+        "specialty_ob_gyn".localized,
+        "specialty_oncology".localized,
+        "specialty_ophthalmology".localized,
+        "specialty_ent".localized,
+        "specialty_pathology".localized,
+        "specialty_pediatrics".localized,
+        "specialty_physical_medicine".localized,
+        "specialty_preventive_medicine".localized,
+        "specialty_psychiatry".localized,
+        "specialty_pulmonology".localized,
+        "specialty_stomatology".localized,
+        "specialty_radiology".localized,
+        "specialty_urology".localized,
+        "specialty_other".localized
     ]
 }

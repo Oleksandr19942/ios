@@ -1,0 +1,524 @@
+//
+//  Localizable.strings
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 19.08.2025.
+//
+
+"Language" = "Language";
+"English" = "English";
+"Ukrainian" = "Ukrainська";
+"chat_welcome" = "Hello %1$@, welcome to 2ND Opinion! I’m here to guide you in making informed decisions about your health.";
+"chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
+"chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
+
+
+//MARK: Helpers
+"Generate summary" = "Generate summary";
+"Text copied." = "Text copied.";
+"Removed from saved" = "Removed from saved";
+"Message removed." = "Message removed.";
+"Message saved." = "Message saved.";
+"Thank you for your feedback!" = "Thank you for your feedback!";
+"Unsaved changes" = "Unsaved changes";
+"Are you sure you want to leave? Changes you made will not be saved." = "Are you sure you want to leave? Changes you made will not be saved.";
+"Leave" = "Leave";
+"Stay" = "Stay";
+"name" = "name";
+"gender" = "gender";
+"date of birth" = "date of birth";
+
+"one_field_missing" = "%1$@ is required to proceed. Please complete this field to continue.";
+"two_fields_missing" = "%1$@ and %2$@ are required to proceed. Please complete these fields to continue.";
+"three_fields_missing" = "Name, gender, and date of birth are required to proceed. Please complete these fields to continue.";
+"all_fields_missing" = "Please complete all required fields to continue.";
+
+//MARK: CHAT
+"message_placeholder" = "Message...";
+"attach_medical_record" = "Attach medical record";
+"attach_photos" = "Attach photos";
+"take_photo" = "Take a photo";
+"attach_files" = "Attach files";
+"select" = "Select";
+"copy" = "Copy";
+"remove" = "Remove";
+"save" = "Save";
+"good_response" = "Good Response";
+"bad_response" = "Bad Response";
+"Saved" = "Збережено";
+"Back" = "Назад";
+"Cancel" = "Скасувати";
+"Search" = "Пошук";
+"No results found" = "Результатів не знайдено";
+"%d results found" = "Знайдено %d результатів";
+"%d of %d" = "%d з %d";
+"Select message" = "Select message";
+"%d Selected" = "%d Selected";
+"2ND Opinion" = "2ND Opinion";
+
+
+//MARK: ACCOUNTPROFILE
+"account_information" = "Account Information";
+"verify_information" = "Please verify your personal information.";
+"name" = "Name";
+"please_specify" = "Please specify";
+"gender" = "Gender";
+"select_gender_message" = "Select your gender assigned at birth.";
+"continue" = "Continue";
+"important" = "IMPORTANT";
+"minimum_age_message" = "A minimum allowed age is 16.";
+"male" = "Male";
+"female" = "Female";
+"prefer_not_to_say" = "Prefer not to say";
+
+//MARK: CHILDPROFILE
+"cancel" = "Cancel";
+"child_first_name" = "Child’s First Name";
+"child_last_name" = "Child’s Last Name";
+"gender" = "Gender";
+"gender_description" = "Select your gender assigned at birth.";
+"save" = "Save";
+"child_age_limit" = "Your child must be under 18 years old to use this account.";
+
+//MARK: EDITHEALTH
+"conditions" = "Conditions";
+"medications" = "Medications";
+"allergies" = "Allergies";
+"edit_health_detail_title" = "Edit %@";
+"cancel" = "Cancel";
+"done" = "Done";
+"health_info_description" = "Information about your %@ will help Dr. AI provide better recommendations";
+
+//MARK: LOGIN
+"onboarding_title" = "2ND Opinion: Informed Patients, Smarter Decisions";
+"onboarding_subtitle" = "AI-powered insights to help you understand your health.";
+"continue_with_google" = "Continue with Google";
+"continue_with_apple" = "Continue with Apple";
+
+
+//MARK: MEDICALRECORDS
+"Explore with AI" = "Explore with AI";
+"Edit" = "Edit";
+"Share" = "Share";
+"Delete" = "Delete";
+"Cancel" = "Cancel";
+"Done" = "Done";
+"No title" = "No title";
+"Data of record" = "Data of record";
+"Specialty" = "Specialty";
+"Reason" = "Reason";
+"Notes" = "Notes";
+"Attachments" = "Attachments";
+"Record Details" = "Record Details";
+"Apply" = "Apply";
+"Attachments" = "Attachments";
+"Reset" = "Reset";
+"Select Date" = "Select Date";
+"With notes" = "With notes";
+"No notes" = "No notes";
+"Notes" = "Notes";
+"Sort & Filter" = "Sort & Filter";
+"Sort by" = "Sort by";
+"Media" = "Media";
+"Files" = "Files";
+"Audio records" = "Audio records";
+"No attachments" = "No attachments";
+"Record date" = "Record date";
+"Record title" = "Record title";
+"Specialty" = "Specialty";
+"Checkup" = "Checkup";
+"Symptoms" = "Symptoms";
+"Accident or injury" = "Accident or injury";
+"Chronic condition" = "Chronic condition";
+"Mental Health" = "Mental Health";
+"Other" = "Other";
+"Description" = "Description";
+"(min 10 characters)" = "(min 10 characters)";
+"DescribeReason" = "Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.";
+"Record title" = "Record title";
+"UseAShort" = "Use a short, clear name that reflects the medical case or purpose of this record.";
+"no_health_records" = "No health records added.";
+"no_search_results" = "No results found for your search.";
+"title" = "Title";
+"title_not_set" = "Not Set";
+"date_of_record" = "Date of Record";
+"specialty" = "Specialty";
+"reason" = "Reason";
+"reason_not_set" = "Not Set";
+"placeholder_example" = "e.g., Mentioned possible food sensitivity";
+"search_placeholder" = "Search";
+"edit_record_title" = "Edit Record";
+"new_record_title" = "New Record";
+"record_details" = "Record Details";
+"record_details_subtitle" = "Provide details to get smarter insights and keep your records organized.";
+"notes" = "Notes";
+"notes_subtitle" = "Add any extra details (optional)";
+"attachments" = "Attachments";
+"attachments_subtitle" = "Add related files to support the record (optional).";
+"record_title_example" = "e.g. 'Eye Exam'";
+"reason_example" = "e.g. 'Stomach Pain'";
+"medical_records" = "Medical Records";
+"done" = "Done";
+"new_record_added" = "New record added successfully.";
+"notes_placeholder" = "e.g., Mentioned possible food sensitivity";
+"edit_record_title" = "Edit Record";
+"new_record_title" = "New Record";
+"record_details_title" = "Record Details";
+"record_details_subtitle" = "Provide details to get smarter insights and keep your records organized.";
+"notes_header_title" = "Notes";
+"notes_header_subtitle" = "Add any extra details (optional)";
+"attachments_header_title" = "Attachments";
+"attachments_header_subtitle" = "Add related files to support the record (optional).";
+"record_title" = "Record title";
+"reason_title" = "Reason";
+"record_title_placeholder" = "e.g. 'Eye Exam'";
+"reason_placeholder" = "e.g. 'Stomach Pain'";
+
+
+//MARK: MEDICATION
+"NoMedications" = "No medications added";
+"AddMedications" = "Add medications you consume that might affect your health condition.";
+"Add medications" = "Add medications";
+"Done" = "Done";
+"Just a moment!" = "Just a moment!";
+"Your image is being scanned." = "Your image is being scanned.";
+"Scan packaging" = "Scan packaging";
+"New Medication" = "New Medication";
+"Edit Medication" = "Edit Medication";
+"Medications" = "Medications";
+"Name" = "Name";
+"Strength" = "Strength";
+"Medication unit" = "Medication unit";
+"Route of administration" = "Route of administration";
+"Frequency of use" = "Frequency of use";
+"Start Date" = "Start Date";
+"Duration" = "Duration";
+"Attach photos" = "Attach photos";
+"Take photo" = "Take photo";
+"Add %@" = "Add %@";
+"Not set" = "Not set";
+
+"medication.unit.milligram" = "mg";
+"medication.unit.gram" = "g";
+"medication.unit.microgram" = "mcg (µg)";
+"medication.unit.nanogram" = "ng";
+"medication.unit.kilogram" = "kg";
+"medication.unit.milliliter" = "mL";
+"medication.unit.liter" = "L";
+"medication.unit.drop" = "drop (gtt)";
+"medication.unit.internationalUnit" = "IU (International Unit)";
+"medication.unit.percent" = "%";
+"medication.route.oral" = "Oral (PO)";
+"medication.route.oral.subtitle" = "Swallowed and absorbed in the stomach/intestine.";
+"medication.route.sublingual" = "Sublingual (SL)";
+"medication.route.sublingual.subtitle" = "Under the tongue for fast absorption.";
+"medication.route.buccal" = "Buccal";
+"medication.route.buccal.subtitle" = "Placed between gum and cheek.";
+"medication.route.intravenous" = "Intravenous (IV)";
+"medication.route.intravenous.subtitle" = "Directly into the vein.";
+"medication.route.intramuscular" = "Intramuscular (IM)";
+"medication.route.intramuscular.subtitle" = "Injected into the muscle.";
+"medication.route.subcutaneous" = "Subcutaneous (SC)";
+"medication.route.subcutaneous.subtitle" = "Injected under the skin.";
+"medication.route.intradermal" = "Intradermal (ID)";
+"medication.route.intradermal.subtitle" = "Injected into the skin layers.";
+"medication.route.inhalation" = "Inhalation";
+"medication.route.inhalation.subtitle" = "Breathed in through the lungs.";
+"medication.route.nasal" = "Nasal";
+"medication.route.nasal.subtitle" = "Administered through the nose.";
+"medication.route.topical" = "Topical";
+"medication.route.topical.subtitle" = "Applied to the skin.";
+"medication.route.transdermal" = "Transdermal";
+"medication.route.transdermal.subtitle" = "Absorbed through the skin via patches.";
+"medication.route.ophthalmic" = "Ophthalmic";
+"medication.route.ophthalmic.subtitle" = "Applied to the eyes.";
+"medication.route.otic" = "Otic";
+"medication.route.otic.subtitle" = "Applied to the ears.";
+"medication.route.vaginal" = "Vaginal";
+"medication.route.vaginal.subtitle" = "Administered into the vagina.";
+"medication.route.urethral" = "Urethral";
+"medication.route.urethral.subtitle" = "Administered into the urethra.";
+"medication.route.rectal" = "Rectal";
+"medication.route.rectal.subtitle" = "Administered into the rectum.";
+"medication.frequency.everyMorning" = "Every morning (QAM)";
+"medication.frequency.everyMorning.subtitle" = "Once daily in the morning.";
+"medication.frequency.everyNight" = "Every night (QHS)";
+"medication.frequency.everyNight.subtitle" = "Once daily at night.";
+"medication.frequency.onceDaily" = "Once daily";
+"medication.frequency.onceDaily.subtitle" = "Taken once per day.";
+"medication.frequency.twiceDaily" = "Twice daily (BID)";
+"medication.frequency.twiceDaily.subtitle" = "Taken every 12 hours.";
+"medication.frequency.threeTimesDaily" = "Three times daily (TID)";
+"medication.frequency.threeTimesDaily.subtitle" = "Taken every 8 hours.";
+"medication.frequency.fourTimesDaily" = "Four times daily (QID)";
+"medication.frequency.fourTimesDaily.subtitle" = "Taken every 6 hours.";
+"medication.frequency.sixTimesDaily" = "Six times daily";
+"medication.frequency.sixTimesDaily.subtitle" = "Taken every 4 hours.";
+"medication.frequency.everyTwoDays" = "Every two days";
+"medication.frequency.everyTwoDays.subtitle" = "Taken every 48 hours.";
+"medication.frequency.weekly" = "Weekly";
+"medication.frequency.weekly.subtitle" = "Taken once per week.";
+"medication.frequency.monthly" = "Monthly";
+"medication.frequency.monthly.subtitle" = "Taken once per month.";
+"medication.frequency.onTimeDose" = "One-time dose";
+"medication.frequency.onTimeDose.subtitle" = "Taken only once.";
+"medication.frequency.asNeeded" = "As needed (PRN)";
+"medication.frequency.asNeeded.subtitle" = "Taken only when required.";
+"medication.duration.oneDay" = "1 day";
+"medication.duration.threeDays" = "3 days";
+"medication.duration.fiveDays" = "5 days";
+"medication.duration.sevenDays" = "7 days";
+"medication.duration.tenDays" = "10 days";
+"medication.duration.twoWeeks" = "2 weeks";
+"medication.duration.threeWeeks" = "3 weeks";
+"medication.duration.fourWeeks" = "4 weeks";
+"medication.duration.oneMonth" = "1 month";
+"medication.duration.threeMonths" = "3 months";
+"medication.duration.sixMonths" = "6 months";
+"medication.duration.oneYear" = "1 year";
+"medication.duration.asNeeded" = "As needed";
+"medication.duration.untilFinished" = "Until finished";
+"medication.duration.lifelong" = "Lifelong";
+
+//MARK: NETWORK
+"NoInternetConnection" = "No Internet Connection";
+
+//MARK: SAVEDMESSAGES
+"Back" = "Back";
+"NoSavedMessages" = "You don’t have any saved messages yet. When you come across important advice or helpful insights, just tap the save icon to keep them here for easy access later";
+"Copy" = "Copy";
+"Remove" = "Remove";
+"MyNotes" = "My Notes";
+
+
+//MARK: SIDEBAR
+"AccountsCenter" = "Accounts Center";
+"AddChildAccount" = "Add Child Account";
+"MaxChildrenLimit" = "You can add up to 5 child";
+"Get2NDOpinion" = "Get 2ND Opinion ";
+"Pro" = "Pro";
+"GoBeyondLimits" = "Go beyond the limits and unlock 2ND";
+"OpinionAdvanced" = "Opinion advanced capabilities.";
+"LearnMore" = "Learn more";
+"ChildAccount" = "Child account";
+"MainAccount" = "Main account";
+"SwitchAccount" = "Switch account";
+"Chat2NDOpinion" = "Chat 2ND Opinion";
+"Notes" = "Notes";
+"Summaries" = "Summaries";
+"MedicalRecords" = "Medical Records";
+"Sources" = "Sources";
+
+// MARK: SOAP
+"summaries.title" = "Summaries";
+"search.placeholder" = "Search";
+"soap.note.default" = "Soap Note";
+
+"Date" = "Date: ";
+"Name" = "Name: ";
+"Age" = "Age: ";
+"Gender" = "Gender: ";
+"EndDay" = "End day: ";
+
+"S: Subjective" = "S: Subjective";
+"O: Objective" = "O: Objective";
+"A: Assessment" = "A: Assessment";
+"P: Plan" = "P: Plan";
+
+"ChiefComplaint" = "Chief complaint:";
+"HistoryOfPresentIllness" = "History of present illness";
+"PastMedicalHistory" = "Past medical/surgical history:";
+"Medications" = "Medications:";
+"Allergies" = "Allergies:";
+"SocialHistory" = "Social history:";
+"FamilyHistory" = "Family history:";
+"ReviewOfSystems" = "Review of systems";
+"AdditionalComments" = "Additional comments:";
+"SoapNoteFileName" = "SoapNote";
+
+"Vitals" = "Vitals:";
+"LabResults" = "Lab Results:";
+"Imaging" = "Imaging:";
+
+"PrimaryDiagnosis" = "Primary Diagnosis:";
+"Summary" = "Summary:";
+"DifferentialDiagnoses" = "Differential Diagnoses:";
+
+
+"Referrals" = "Referrals:";
+"Education" = "Education:";
+"Interventions" = "Interventions:";
+
+
+"DisclaimerText" = "2ND Opinion is an AI assistant, not a licensed doctor, does not practice medicine, and does not provide medical advice or care. Always discuss 2ND Opinion output with a doctor.";
+
+//MARK: Sources
+"Sources" = "Sources";
+"NoDescription" = "No description available";
+
+//MARK: Subscription
+"Subscribe" = "Subscribe";
+
+"AdvancedModel" = "Advanced model";
+"ChildAccount" = "Child account";
+"ChildAccountSubtitle" = "Create child profiles and get support tailored to their unique health needs.";
+"VoiceChat" = "Voice chat";
+"VoiceChatSubtitle" = "Get things done faster by speaking directly to the AI.";
+"UnlimitedMedicalRecords" = "Unlimited medical records";
+"UnlimitedMedicalRecordsSubtitle" = "Store as many medical records as you need to receive smarter assistance.";
+
+"TermsOfService" = "Terms of Service";
+"PrivacyPolicy" = "Privacy Policy";
+
+"AutoRenews" = "Auto-renews for";
+"UntilCanceled" = "until canceled";
+"Restore" = "Restore";
+
+//MARK: SyncAppleHealth
+"SyncHealthData" = "Sync Health Data";
+"SkipForNow" = "Skip for Now";
+"ConnectAppleHealth" = "Connect Apple Health";
+"AppleHealthAccessInfo" = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion.";
+"HealthDataAccessTitle" = "Health Data Access";
+"HealthDataAccessMessage" = "To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings.";
+"GoToSettings" = "Go to Settings";
+
+//MARK: USERPROFILE
+"DateOfBirth" = "Date of Birth";
+"Height" = "Height";
+"Weight" = "Weight";
+"Done" = "Done";
+"Close" = "Close";
+"PleaseSpecify" = "Please specify";
+"cm" = "cm";
+"kg" = "kg";
+"lb" = "lb";
+"'" = "'";
+"\"" = "\"";
+"HelpCenter" = "Help Center";
+"SupportAndLegalPolicies" = "SUPPORT & LEGAL POLICIES";
+"ChildAccount" = "Child account";
+"MainAccount" = "Main account";
+
+"First" = "First";
+"Middle" = "Middle";
+"Last" = "Last";
+"FirstNamePlaceholder" = "First Name";
+"OptionalPlaceholder" = "Optional";
+"LastNamePlaceholder" = "Last Name";
+"EmptyNameAlert" = "First Name and Last Name should not be empty";
+"OK" = "OK";
+"Cancel" = "Cancel";
+"Done" = "Done";
+"NameTitle" = "Name";
+
+"Subscription" = "Subscription";
+"Premium" = "Premium";
+"PremiumDaysLeft" = "Premium • %@ days left";
+"FreePlan" = "Free Plan";
+"Name" = "Name";
+"Gender" = "Gender";
+"BloodType" = "Blood type";
+"Ethnicity" = "Ethnicity";
+"PersonalInformation" = "PERSONAL INFORMATION";
+"Smoking" = "Smoking";
+"AlcoholConsumption" = "Alcohol Consumption";
+"Sleep" = "Sleep";
+"ActivityLevel" = "Activity Level";
+"Conditions" = "Conditions";
+"Medications" = "Medications";
+"Allergies" = "Allergies";
+"HealthAndMedicalDetails" = "HEALTH & MEDICAL DETAILS";
+"AppleHealth" = "Apple Health";
+"Connected" = "Connected";
+"NotConnected" = "Not Connected";
+"Settings" = "SETTINGS";
+"LogOut" = "Log Out";
+"DeleteProfile" = "Delete Profile";
+"DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
+"Confirm" = "Confirm";
+"Account" = "Account";
+
+"AttachPhotos" = "Attach photos";
+"TakePhoto" = "Take photo";
+"RemovePhoto" = "Remove photo";
+
+"Gender" = "Gender";
+"Blood type" = "Blood type";
+"Ethnicity" = "Ethnicity";
+"Smoking" = "Smoking";
+"Alcohol Consumption" = "Alcohol Consumption";
+"Sleep" = "Sleep";
+"Activity Level" = "Activity Level";
+
+"Male" = "Male";
+"Female" = "Female";
+"Prefer not to say" = "Prefer not to say";
+
+"Non-smoker" = "Non-smoker";
+"Smoker" = "Smoker";
+"Former smoker" = "Former smoker";
+
+"Never" = "Never";
+"Occasionally" = "Occasionally";
+"Socially" = "Socially";
+"Regularly" = "Regularly";
+"Heavy" = "Heavy";
+
+"< 5 hours" = "< 5 hours";
+"5–6 hours" = "5–6 hours";
+"6–7 hours" = "6–7 hours";
+"7–8 hours" = "7–8 hours";
+"8+ hours" = "8+ hours";
+
+"Sedentary" = "Sedentary";
+"Active" = "Active";
+"Very active" = "Very active";
+
+"White" = "White";
+"Hispanic or Latino" = "Hispanic or Latino";
+"Black or African American" = "Black or African American";
+"Asian" = "Asian";
+"Native American or Alaska Native" = "Native American or Alaska Native";
+"Middle Eastern or North African" = "Middle Eastern or North African";
+"Native Hawaiian or Pacific Islander" = "Native Hawaiian or Pacific Islander";
+"Mixed or Multiple Ethnicities" = "Mixed or Multiple Ethnicities";
+"Other" = "Other";
+"Unlock advanced capabilities." = "Unlock advanced capabilities.";
+
+// MARK: CONSTANTS
+"child_age_limit_description" = "This account will remain in your family until the child is at least 16. Only a parent or legal guardian can give consent.";
+"about_doctor" = "Doctor AI is a cutting-edge virtual artificial intelligence system composed of five advanced large language models (LLMs).\n\nEach agent independently interprets the user’s input and provides an output. An aggregator model then evaluates these outputs to determine the most probable outcome and responds to the user.\n\nPlease note that Doctor AI is NOT a substitute for a visit to a human doctor. It is intended solely for obtaining a second medical opinion from an AI system. The insights provided are for informational purposes only and do not constitute a diagnosis.";
+"specialty_allergy_immunology" = "Allergy & Immunology";
+"specialty_anesthesiology" = "Anesthesiology";
+"specialty_cardiology" = "Cardiology (Internal Medicine)";
+"specialty_dermatology" = "Dermatology";
+"specialty_emergency_medicine" = "Emergency Medicine";
+"specialty_endocrinology" = "Endocrinology (Internal Medicine)";
+"specialty_family_medicine" = "Family Medicine";
+"specialty_gastroenterology" = "Gastroenterology (Internal Medicine)";
+"specialty_general_surgery" = "General Surgery";
+"specialty_hematology" = "Hematology (Internal Medicine)";
+"specialty_infectious_diseases" = "Infectious Diseases (Internal Medicine)";
+"specialty_medical_genetics" = "Medical Genetics";
+"specialty_nephrology" = "Nephrology (Internal Medicine)";
+"specialty_neurology" = "Neurology";
+"specialty_nuclear_medicine" = "Nuclear Medicine";
+"specialty_ob_gyn" = "Obstetrics and Gynecology";
+"specialty_oncology" = "Oncology (Internal Medicine)";
+"specialty_ophthalmology" = "Ophthalmology";
+"specialty_ent" = "Otolaryngology (ENT)";
+"specialty_pathology" = "Pathology";
+"specialty_pediatrics" = "Pediatrics";
+"specialty_physical_medicine" = "Physical Medicine and Rehabilitation";
+"specialty_preventive_medicine" = "Preventive Medicine";
+"specialty_psychiatry" = "Psychiatry";
+"specialty_pulmonology" = "Pulmonology (Internal Medicine)";
+"specialty_stomatology" = "Stomatology";
+"specialty_radiology" = "Radiology";
+"specialty_urology" = "Urology";
+"specialty_other" = "Other";
+
+
+
+

@@ -17,11 +17,11 @@ struct UnsavedChangesModalView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 16) {
-                Text("Unsaved changes")
+                Text("Unsaved changes".localized)
                     .customFont(style: TypographyStyle.h5Semi)
                     .foregroundColor(.black)
 
-                Text("Are you sure you want to leave? Changes you made will not be saved.")
+                Text("Are you sure you want to leave? Changes you made will not be saved.".localized)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .foregroundColor(.black)
                     .multilineTextAlignment(.center)
@@ -29,13 +29,13 @@ struct UnsavedChangesModalView: View {
 
                 VStack(spacing: 8) {
                     ConfirmationButtonView(
-                        title: "Leave",
+                        title: "Leave".localized,
                         action: onLeave,
                         style: .filledRed
                     )
 
                     ConfirmationButtonView(
-                        title: "Stay",
+                        title: "Stay".localized,
                         action: onStay,
                         style: .borderedWhite
                     )

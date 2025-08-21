@@ -13,8 +13,8 @@ struct UserProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
+    @ObservedObject var languageManager = LanguageManager.shared
     @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
@@ -36,7 +36,6 @@ struct UserProfile: View {
     @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
-    @State private var showSubscriptionSheet = false
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
@@ -56,35 +55,13 @@ struct UserProfile: View {
                     }
                     .textCase(nil)
                     
-                    UserDetailRowView(
-                        label: "Subscription",
-                        value: {
-                            if subscriptionViewModel.isPremiumUser {
-                                if let days = subscriptionViewModel.remainingDays {
-                                    return "Premium • \(days) days left"
-                                } else {
-                                    return "Premium"
-                                }
-                            } else {
-                                return "Free Plan"
-                            }
-                        }(),
-                        valueColor: subscriptionViewModel.isPremiumUser ? .green : .gray,
-                        onRowTap: {
-                            if !subscriptionViewModel.isPremiumUser {
-                                showSubscriptionSheet = true
-                            }
-                        }
-                    )
-                    .sheet(isPresented: $showSubscriptionSheet) {
-                        SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                            .presentationDragIndicator(.visible)
-                            .environmentObject(subscriptionViewModel)
-                    }
-                    
+                    SubscriptionRowView()
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                                
                     Section {
                         UserDetailRowView(
-                            label: "Name",
+                            label: "Name".localized,
                             value: userViewModel.user?.displayableName ?? "",
                             isNavigatable: true,
                             onRowTap: {
@@ -108,7 +85,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Gender",
+                            label: "Gender".localized,
                             value: userViewModel.user?.gender ?? healthKitManager.biologicalSex,
                             isNavigatable: true
                         ) {
@@ -116,7 +93,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                              label: "Blood type",
+                              label: "BloodType".localized,
                               value: userViewModel.user?.bloodType ?? "",
                               isNavigatable: true
                           ) {
@@ -154,7 +131,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Ethnicity",
+                            label: "Ethnicity".localized,
                             value: userViewModel.user?.ethnicity ?? "",
                             isNavigatable: true
                         ) {
@@ -162,7 +139,7 @@ struct UserProfile: View {
                         }
                     } header: {
                         HStack {
-                            Text("PERSONAL INFORMATION")
+                            Text("PersonalInformation".localized)
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
@@ -171,7 +148,7 @@ struct UserProfile: View {
                     
                     Section {
                         UserDetailRowView(
-                            label: "Smoking",
+                            label: "Smoking".localized,
                             value: userViewModel.user?.smoking ?? "",
                             isNavigatable: true
                         ) {
@@ -179,7 +156,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Alcohol Consumption",
+                            label: "AlcoholConsumption".localized,
                             value: userViewModel.user?.alcohol ?? "",
                             isNavigatable: true
                         ) {
@@ -187,7 +164,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Sleep",
+                            label: "Sleep".localized,
                             value: userViewModel.user?.sleep ?? "",
                             isNavigatable: true
                         ) {
@@ -195,7 +172,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Activity Level",
+                            label: "ActivityLevel".localized,
                             value: userViewModel.user?.activity ?? "",
                             isNavigatable: true
                         ) {
@@ -203,7 +180,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Conditions",
+                            label: "Conditions".localized,
                             value: userViewModel.user?.medicalConditions ?? "",
                             isNavigatable: true,
                             onRowTap: {
@@ -213,7 +190,7 @@ struct UserProfile: View {
                         )
                         
                         UserDetailRowView(
-                            label: "Medications",
+                            label: "Medications".localized,
                             value: userViewModel.user?.medications ?? "",
                             isNavigatable: true,
                             onRowTap: {
@@ -225,7 +202,7 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                            label: "Allergies",
+                            label: "Allergies".localized,
                             value: userViewModel.user?.allergies ?? "",
                             isNavigatable: true,
                             onRowTap: {
@@ -235,7 +212,7 @@ struct UserProfile: View {
                         )
                     } header: {
                         HStack {
-                            Text("HEATH & MEDICAL DETAILS")
+                            Text("HealthAndMedicalDetails".localized)
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
@@ -244,8 +221,8 @@ struct UserProfile: View {
                     
                     Section {
                         UserDetailRowView(
-                            label: "Apple Health",
-                            value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected" : "Not Connected",
+                            label: "AppleHealth".localized,
+                            value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized,
                             valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
                             isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
                             onRowTap: {
@@ -254,9 +231,18 @@ struct UserProfile: View {
                                 }
                             }
                         )
+                        UserDetailRowView(
+                            label: SelectionType.language.localizedTitle,
+                            value: languageManager.currentLanguage == "uk" ? "Українська" : "English",
+                            isNavigatable: true
+                        ) {
+                            selectedType = .language
+                        }
+
+
                     } header: {
                         HStack {
-                            Text("SETTINGS")
+                            Text("Settings".localized)
                                 .customFont(style: TypographyStyle.bodyLRegular)
                             Spacer()
                         }
@@ -264,16 +250,16 @@ struct UserProfile: View {
                     }
                     
                     SupportSectionView()
-                    UserDetailRowView(label: "Log Out", onRowTap: logOut)
+                    UserDetailRowView(label: "LogOut".localized, onRowTap: logOut)
                         .buttonStyle(BorderlessButtonStyle())
                     UserDetailRowView(
-                        label: "Delete Profile",
+                        label: "DeleteProfile".localized,
                         labelColor: Color(hex: "#FF3B2F"),
                         onRowTap: {},
-                        actionMessage: "Are you sure you want to delete your profile? This action cannot be undone.",
-                        actions: ["Confirm"],
+                        actionMessage: "DeleteProfileMessage".localized,
+                        actions: ["Confirm".localized],
                         onValueChanged: { action in
-                            if action == "Confirm" {
+                            if action == "Confirm".localized {
                                 Task {
                                     await userViewModel.deleteUser()
                                     chatViewModel.clearChatData()
@@ -288,25 +274,31 @@ struct UserProfile: View {
                         }
                     )
                     .buttonStyle(BorderlessButtonStyle())
+                    
+                    Section {
+                        ProfileVersionView()
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    }
                 }
                 
                 if showUploadMenu {
                     VStack(spacing: 0) {
-                        MedicationMenuRowView(title: "Attach photos", imageName: "ic_add_photo") {
+                        MedicationMenuRowView(title: "AttachPhotos".localized, imageName: "ic_add_photo") {
                             showUploadMenu = false
                             isShowingPhotoPicker = true
                         }
-                        
                         Divider()
-                        
-                        MedicationMenuRowView(title: "Take photo", imageName: "ic_camera") {
+                        MedicationMenuRowView(title: "TakePhoto".localized, imageName: "ic_camera") {
                             showUploadMenu = false
                             isShowingCamera = true
                         }
                         if selectedImage != nil || user.avatar != nil {
                             Divider()
                             
-                            MedicationMenuRowView(title: "Remove photo", imageName: "ic_trash_red",
+                            MedicationMenuRowView(
+                                title: "RemovePhoto".localized,
+                                imageName: "ic_trash_red",
                                 action: {
                                     selectedImage = nil
                                     showUploadMenu = false
@@ -360,7 +352,7 @@ struct UserProfile: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Account")
+                    Text("Account".localized)
                         .customFont(style: TypographyStyle.buttonL)
                 }
                 
@@ -417,7 +409,7 @@ struct UserProfile: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(item: $selectedType) { type in
-            EditUserProfifeView(selectionType: type) { selectedValue in
+            EditUserProfileView(selectionType: type) { selectedValue in
                 updateUser(for: type, value: selectedValue)
             }
         }
@@ -451,6 +443,8 @@ struct UserProfile: View {
             case .gender: updatedUser.gender = value
             case .bloodType: updatedUser.bloodType = value
             case .ethnicity: updatedUser.ethnicity = value
+            case .language:
+                LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
             }
 
             await userViewModel.updateUser(user: updatedUser)

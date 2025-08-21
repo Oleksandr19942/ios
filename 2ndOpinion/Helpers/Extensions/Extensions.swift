@@ -28,3 +28,15 @@ extension View {
         return url
     }
 }
+
+extension String {
+    var localized: String {
+        let lang = LanguageManager.shared.currentLanguage
+        guard
+            let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
+            let bundle = Bundle(path: path)
+        else { return NSLocalizedString(self, comment: "") }
+        return NSLocalizedString(self, bundle: bundle, comment: "")
+    }
+}
+

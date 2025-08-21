@@ -27,8 +27,8 @@ struct EditNameView: View {
             Form {
                 Section {
                     HStack {
-                        Text("First")
-                        TextField("First Name", text: $firstName)
+                        Text("First".localized)
+                        TextField("FirstNamePlaceholder".localized, text: $firstName)
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
@@ -37,8 +37,8 @@ struct EditNameView: View {
                             }
                     }
                     HStack {
-                        Text("Middle")
-                        TextField("Optional", text: $middleName)
+                        Text("Middle".localized)
+                        TextField("OptionalPlaceholder".localized, text: $middleName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
                             .onChange(of: middleName) { _ in
@@ -46,8 +46,8 @@ struct EditNameView: View {
                             }
                     }
                     HStack {
-                        Text("Last")
-                        TextField("Last Name", text: $lastName)
+                        Text("Last".localized)
+                        TextField("LastNamePlaceholder".localized, text: $lastName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
                             .onChange(of: lastName) { _ in
@@ -67,25 +67,25 @@ struct EditNameView: View {
                     tempLastName = lastName
                 }
             }
-            .alert("First Name and Last Name should not be empty", isPresented: $showAlert) {
-                Button("OK", role: .cancel) {
+            .alert("EmptyNameAlert".localized, isPresented: $showAlert) {
+                Button("OK".localized, role: .cancel) {
                     firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : firstName
                     lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : lastName
                     middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : middleName
                 }
             }
-            .navigationTitle("Name")
+            .navigationTitle("NameTitle".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    Button("Cancel".localized) {
                         resetToTemporaryValues()
                         presentationMode.wrappedValue.dismiss()
                     }
                     .foregroundColor(Color(hex: "#2B99D2"))
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
+                    Button("Done".localized) {
                         guard !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                             showAlert = true
                             return

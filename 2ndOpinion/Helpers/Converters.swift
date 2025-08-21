@@ -65,7 +65,7 @@ class UnitConverter {
         
         if isMetric {
             for cm in stride(from: 90.0, through: 240.0, by: 1.0) {
-                options.append(String(format: "%.0f cm", cm))
+                options.append(String(format: "%.0f %@", cm, "cm".localized))
             }
         } else {
             for feet in 3...7 {
@@ -86,11 +86,11 @@ class UnitConverter {
         
         if isMetric {
             for kg in stride(from: 30.0, through: 350.0, by: 0.5) {
-                options.append(String(format: "%.1f kg", kg))
+                options.append(String(format: "%.1f %@", kg, "kg".localized))
             }
         } else {
             for lbs in stride(from: 70.0, through: 772.0, by: 1.0) {
-                options.append(String(format: "%.0f lb", lbs))
+                options.append(String(format: "%.0f %@", lbs, "lb".localized))
             }
         }
         return options

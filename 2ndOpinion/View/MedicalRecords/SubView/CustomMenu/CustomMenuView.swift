@@ -19,7 +19,7 @@ struct CustomMenuView: View {
         VStack(alignment: .leading, spacing: 8) {
             if !showEditDelete {
                 CustomMenuButton(
-                    title: "Explore with AI",
+                    title: "Explore with AI".localized,
                     icon: "contextMenuChat",
                     action: {
                         withAnimation(.easeInOut(duration: 0.3)) {
@@ -38,7 +38,7 @@ struct CustomMenuView: View {
             }
             
             CustomMenuButton(
-                title: "Edit",
+                title: "Edit".localized,
                 icon: "contextMenuEdit",
                 action: {
                     withAnimation(.easeInOut(duration: 0.3)) {
@@ -56,7 +56,7 @@ struct CustomMenuView: View {
             
             if !showEditDelete {
                 CustomMenuButton(
-                    title: "Share",
+                    title: "Share".localized,
                     icon: "contextMenuShare",
                     action: {
                         withAnimation(.easeInOut(duration: 0.3)) {
@@ -74,7 +74,7 @@ struct CustomMenuView: View {
             }
             
             CustomMenuButton(
-                title: "Delete",
+                title: "Delete".localized,
                 icon: "contextMenuDelete",
                 action: {
                     withAnimation(.easeInOut(duration: 0.3)) {

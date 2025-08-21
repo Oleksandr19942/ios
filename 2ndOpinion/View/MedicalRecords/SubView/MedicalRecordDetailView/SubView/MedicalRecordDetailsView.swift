@@ -13,12 +13,12 @@ struct MedicalRecordDetailsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(file.title ?? "No title")
+            Text(file.title ?? "No title".localized)
                 .customFont(style: TypographyStyle.h3Semi)
 
             if let createdAt = file.createdAt?.foundationDate {
                 HStack(spacing: 8) {
-                    Text("Data of record")
+                    Text("Data of record".localized)
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(.gray)
                     Text(DateFormatterHelper.formattedDateLong(createdAt))
@@ -28,7 +28,7 @@ struct MedicalRecordDetailsView: View {
 
             if let specialty = file.specialty, !specialty.isEmpty {
                 HStack(spacing: 8) {
-                    Text("Specialty")
+                    Text("Specialty".localized)
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(.gray)
                     Text(specialty)
@@ -41,7 +41,7 @@ struct MedicalRecordDetailsView: View {
                     .fill(Color(.grey242))
                     .frame(height: 1)
 
-                Text("Reason")
+                Text("Reason".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(reason)
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -52,7 +52,7 @@ struct MedicalRecordDetailsView: View {
                     .fill(Color(.grey242))
                     .frame(height: 1)
 
-                Text("Notes")
+                Text("Notes".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(notes)
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -63,7 +63,7 @@ struct MedicalRecordDetailsView: View {
                     .fill(Color(.grey242))
                     .frame(height: 1)
 
-                Text("Attachments")
+                Text("Attachments".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
 
                 let columns = [

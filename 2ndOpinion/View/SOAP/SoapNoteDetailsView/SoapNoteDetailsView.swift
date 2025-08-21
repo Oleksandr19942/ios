@@ -24,25 +24,25 @@ struct SoapNoteDetailsView: View {
                     SoapNoteView(summeryViewModel: summeryViewModel, summery: summery)
                     
                     if summeryViewModel.hasSubjectiveData(summery) {
-                        SoapDisclosureGroup(title: "S: Subjective", isExpanded: $summeryViewModel.isSubjectiveExpanded) {
+                        SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $summeryViewModel.isSubjectiveExpanded) {
                             subjectiveSection
                         }
                     }
                     
                     if summeryViewModel.hasObjectiveData(summery) {
-                        SoapDisclosureGroup(title: "O: Objective", isExpanded: $summeryViewModel.isObjectiveExpanded) {
+                        SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: $summeryViewModel.isObjectiveExpanded) {
                             ObjectiveSectionView(summery: summery)
                         }
                     }
                     
                     if summeryViewModel.hasAssessmentData(summery) {
-                        SoapDisclosureGroup(title: "A: Assessment", isExpanded: $summeryViewModel.isAssessmentExpanded) {
+                        SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: $summeryViewModel.isAssessmentExpanded) {
                             AssessmentSectionView(summery: summery)
                         }
                     }
 
                     if summeryViewModel.hasPlanData(summery) {
-                        SoapDisclosureGroup(title: "P: Plan", isExpanded: $summeryViewModel.isPlanExpanded) {
+                        SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: $summeryViewModel.isPlanExpanded) {
                             PlanSectionView(summery: summery)
                         }
                     }
@@ -71,20 +71,20 @@ struct SoapNoteDetailsView: View {
         VStack(alignment: .leading, spacing: 16) {
             SoapNoteView(summeryViewModel: summeryViewModel, summery: summery)
             
-            SoapDisclosureGroup(title: "S: Subjective", isExpanded: .constant(true)) {
+            SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: .constant(true)) {
                 subjectiveSection
             }
             if summeryViewModel.hasObjectiveData(summery) {
-                SoapDisclosureGroup(title: "O: Objective", isExpanded: .constant(true)) {
+                SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: .constant(true)) {
                     ObjectiveSectionView(summery: summery)
                 }
             }
             
-            SoapDisclosureGroup(title: "A: Assessment", isExpanded: .constant(true)) {
+            SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: .constant(true)) {
                 AssessmentSectionView(summery: summery)
             }
             
-            SoapDisclosureGroup(title: "P: Plan", isExpanded: .constant(true)) {
+            SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: .constant(true)) {
                 PlanSectionView(summery: summery)
             }
             
@@ -96,7 +96,7 @@ struct SoapNoteDetailsView: View {
     private var subjectiveSection: some View {
         Group {
             if let chief = summery.chiefComplaint, summeryViewModel.hasValidData(chief) {
-                Text("Chief complaint:")
+                Text("ChiefComplaint".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(chief)
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -107,7 +107,7 @@ struct SoapNoteDetailsView: View {
             if let hpi = summery.historyOfPresentIllness, summeryViewModel.hasValidData(hpi) {
                 let parsed = summeryViewModel.parseJSON(from: hpi)
                 if parsed.isEmpty {
-                    KeyValueView(input: hpi, title: "History of present illness")
+                    KeyValueView(input: hpi, title: "HistoryOfPresentIllness".localized)
                 } else {
                     ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
                         KeyValueView(input: value, title: key.capitalized)
@@ -118,7 +118,7 @@ struct SoapNoteDetailsView: View {
 
             if let pmh = summery.pastMedicalHistory?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !pmh.isEmpty {
-                Text("Past medical/surgical history:")
+                Text("PastMedicalHistory".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(pmh.joined(separator: "\n• "))
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -127,7 +127,7 @@ struct SoapNoteDetailsView: View {
 
             if let meds = summery.medications?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !meds.isEmpty {
-                Text("Medications:")
+                Text("Medications".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(meds.joined(separator: "\n• "))
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -136,7 +136,7 @@ struct SoapNoteDetailsView: View {
 
             if let allergies = summery.allergies?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !allergies.isEmpty {
-                Text("Allergies:")
+                Text("Allergies".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(allergies.joined(separator: "\n• "))
                     .customFont(style: TypographyStyle.bodyLRegular)
@@ -146,7 +146,7 @@ struct SoapNoteDetailsView: View {
             if let social = summery.socialHistory, summeryViewModel.hasValidData(social) {
                 let parsed = summeryViewModel.parseJSON(from: social)
                 if parsed.isEmpty {
-                    KeyValueView(input: social, title: "Social history:")
+                    KeyValueView(input: social, title: "SocialHistory".localized)
                 } else {
                     ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
                         KeyValueView(input: value, title: key.capitalized)
@@ -158,7 +158,7 @@ struct SoapNoteDetailsView: View {
             if let family = summery.familyHistory, summeryViewModel.hasValidData(family) {
                 let parsed = summeryViewModel.parseJSON(from: family)
                 if parsed.isEmpty {
-                    KeyValueView(input: family, title: "Family history:")
+                    KeyValueView(input: family, title: "FamilyHistory".localized)
                 } else {
                     ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
                         KeyValueView(input: value, title: key.capitalized)
@@ -170,7 +170,7 @@ struct SoapNoteDetailsView: View {
             if let ros = summery.reviewOfSystems, summeryViewModel.hasValidData(ros) {
                 let parsed = summeryViewModel.parseJSON(from: ros)
                 if parsed.isEmpty {
-                    KeyValueView(input: ros, title: "Review of systems")
+                    KeyValueView(input: ros, title: "ReviewOfSystems".localized)
                 } else {
                     ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
                         KeyValueView(input: value, title: key.capitalized)
@@ -181,7 +181,7 @@ struct SoapNoteDetailsView: View {
 
             if let comments = summery.additionalComments?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !comments.isEmpty {
-                Text("Additional comments:")
+                Text("AdditionalComments".localized)
                     .customFont(style: TypographyStyle.bodyLMedium)
                 Text(comments.joined(separator: "\n• "))
                     .customFont(style: TypographyStyle.bodyLRegular)

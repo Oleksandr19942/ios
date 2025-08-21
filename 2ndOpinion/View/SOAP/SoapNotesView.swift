@@ -29,7 +29,7 @@ struct SoapNotesView: View {
             .padding(.top, 8)
             .padding(.leading, 8)
             .overlay(
-                Text("Summaries")
+                Text("summaries.title".localized)
                     .customFont(style: TypographyStyle.buttonL),
                 alignment: .center
             )
@@ -40,7 +40,7 @@ struct SoapNotesView: View {
                 isSearchActive: $summeryViewModel.isSearchActive,
                 showCancelButton: false,
                 backgroundColor: Color.grey,
-                placeholderText: "Search",
+                placeholderText: "search.placeholder".localized,
                 cornerRadius: 16
             )
             .focused($isSearchFocused)
@@ -64,7 +64,7 @@ struct SoapNotesView: View {
                 List(summeryViewModel.allSummaries, id: \.id) { summary in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(summary.title ?? "Soap Note")
+                            Text(summary.title ?? "soap.note.default".localized)
                                 .customFont(style: TypographyStyle.bodyMMedium)
                                 .foregroundColor(.black)
                                 .lineLimit(1)

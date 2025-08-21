@@ -57,10 +57,10 @@ struct MedicalRecordsView: View {
                             },
                             showSaveButton: true,
                             isSaveDisabled: false,
-                            title: "Medical Records",
+                            title: "medical_records".localized,
                             useCancelTextButton: true,
                             showActions: true,
-                            saveButtonTitle: "Done"
+                            saveButtonTitle: "done".localized
                         )
                         .padding(.top, 16)
                     } else {
@@ -76,7 +76,7 @@ struct MedicalRecordsView: View {
                             },
                             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
                             openSideBar: openSideBar,
-                            title: "Medical Records",
+                            title: "medical_records".localized,
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
                             showMenuButton: true
                         )
@@ -94,7 +94,7 @@ struct MedicalRecordsView: View {
                             isSearchActive: $medicalRecordsViewModel.isSearchActive,
                             showCancelButton: false,
                             backgroundColor: Color.grey,
-                            placeholderText: "Search",
+                            placeholderText: "search_placeholder".localized,
                             cornerRadius: 16
                         )
                         .padding(.top)
@@ -230,7 +230,7 @@ struct MedicalRecordsView: View {
                         .ignoresSafeArea()
                 }
                 if showToast {
-                    ToastView(toast: Toast(message: "New record added successfully.", type: .addNewRecords), isShowing: $showToast)
+                    ToastView(toast: Toast(message: "new_record_added".localized, type: .addNewRecords), isShowing: $showToast)
                         .padding(.top, 70)
                 }
             }

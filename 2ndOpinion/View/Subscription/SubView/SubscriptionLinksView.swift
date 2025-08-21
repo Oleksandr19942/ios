@@ -15,7 +15,7 @@ struct SubscriptionLinksView: View {
                 guard let url = URL(string: Constants.terms) else { return }
                 UIApplication.shared.open(url)
             }) {
-                Text("Terms of Service")
+                Text("TermsOfService".localized)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .foregroundColor(.blue43)
             }
@@ -24,7 +24,7 @@ struct SubscriptionLinksView: View {
                 guard let url = URL(string: Constants.privacy) else { return }
                 UIApplication.shared.open(url)
             }) {
-                Text("Privacy Policy")
+                Text("PrivacyPolicy".localized)
                     .customFont(style: TypographyStyle.bodyMRegular)
                     .foregroundColor(.blue43)
             }

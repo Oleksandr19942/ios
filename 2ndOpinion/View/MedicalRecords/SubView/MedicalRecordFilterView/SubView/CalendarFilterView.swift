@@ -39,7 +39,7 @@ struct CalendarFilterView: View {
             }
         }
         .padding(.horizontal)
-        .navigationTitle("Select Date")
+        .navigationTitle("Select Date".localized)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -57,7 +57,7 @@ struct CalendarFilterView: View {
 
             if isPeriodSelected {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Reset") {
+                    Button("Reset".localized) {
                         startDate = nil
                         endDate = nil
                         calendarID = UUID()

@@ -20,14 +20,14 @@ struct MedicalRecordsHeaderView: View {
     var useCancelTextButton: Bool = false
     var showActions: Bool = true
     var activeFiltersCount: Int = 0
-    var saveButtonTitle: String = "Done"
+    var saveButtonTitle: String = "Done".localized
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     var showMenuButton: Bool = false
     
     var body: some View {
         HStack {
             if useCancelTextButton {
-                Button("Cancel") {
+                Button("Cancel".localized) { 
                     if let dismissAction = dismissAction {
                         dismissAction()
                     } else {

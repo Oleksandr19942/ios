@@ -19,12 +19,12 @@ struct WeightPickerView: View {
     
     var body: some View {
         UserDetailRowView(
-            label: "Weight",
-            value: userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg",
+            label: "Weight".localized,
+            value: userViewModel.user?.weight ?? "\(Int(healthKitWeight))  \("kg".localized)",
             isNavigatable: true,
             onRowTap: {
                 if weight.isEmpty {
-                    weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg"
+                    weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight))  \("kg".localized)"
                 }
                 initialWeight = weight
                 isPickerVisible.toggle()
@@ -44,7 +44,7 @@ struct WeightPickerView: View {
                     }
                     isPickerVisible.toggle()
                 }) {
-                    Text(weight != initialWeight ? "Done" : "Close")
+                    Text(weight != initialWeight ? "Done".localized : "Close".localized)
                         .foregroundColor(Color(hex: "#2B99D2"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -63,7 +63,7 @@ struct WeightPickerView: View {
                 .frame(height: 130)
                 .onAppear {
                     if weight.isEmpty {
-                        weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight)) kg"
+                        weight = userViewModel.user?.weight ?? "\(Int(healthKitWeight))  \("kg".localized)"
                     }
                 }
             }

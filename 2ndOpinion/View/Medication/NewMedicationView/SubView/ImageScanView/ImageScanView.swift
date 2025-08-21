@@ -32,10 +32,10 @@ struct ImageScanView: View {
                 }
 
                 VStack(spacing: 4) {
-                    Text("Just a moment!")
+                    Text("Just a moment!".localized)
                         .customFont(style: TypographyStyle.bodyMMedium)
 
-                    Text("Your image is being scanned.")
+                    Text("Your image is being scanned.".localized)
                         .customFont(style: TypographyStyle.bodyMMedium)
                         .multilineTextAlignment(.center)
                 }

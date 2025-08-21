@@ -20,21 +20,21 @@ struct SubscriptionPromoBannerView: View {
             VStack(spacing: 4) {
                 HStack(spacing: 0) {
                     Text("Get2NDOpinion".localized)
-                        .customFont(style: TypographyStyle.h5Bold)
+                        .customFont(style: .h5Bold)
 
                     Text("Pro".localized)
-                        .customFont(style: TypographyStyle.h5Bold)
+                        .customFont(style: .h5Bold)
                         .foregroundColor(Color(hex: "#2B99D2"))
                 }
                 .multilineTextAlignment(.center)
 
                 Text("GoBeyondLimits".localized)
                     .multilineTextAlignment(.center)
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                     .foregroundColor(.gray)
                 Text("OpinionAdvanced".localized)
                     .multilineTextAlignment(.center)
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                     .foregroundColor(.gray)
             }
 
@@ -42,7 +42,7 @@ struct SubscriptionPromoBannerView: View {
                 showSubscriptionSheet = true
             }) {
                 Text("LearnMore".localized)
-                    .customFont(style: TypographyStyle.buttonL)
+                    .customFont(style: .buttonL)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)

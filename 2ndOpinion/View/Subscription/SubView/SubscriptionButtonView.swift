@@ -20,14 +20,16 @@ struct SubscriptionButtonView: View {
                 await subscriptionViewModel.purchase(product: product)
             }
         }) {
-            Text("Subscribe".localized)
-                .customFont(style: TypographyStyle.bodyLRegular)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background(Color.blue43)
-                .cornerRadius(8)
-                .padding(.horizontal, 16)
+            if let product = subscriptionViewModel.products.first(where: { $0.id == SubscriptionViewModel.ProductID.yearly }) {
+                Text("\("Subscribe for".localized) \(product.displayPrice)/\(product.subscription?.subscriptionPeriod.unit.localizedString() ?? "period")")
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(Color.blue43)
+                    .cornerRadius(8)
+                    .padding(.horizontal, 16)
+            }
         }
     }
 }

@@ -54,10 +54,10 @@ struct SubscriptionPromoBannerView: View {
         .padding(.vertical, 20)
         .background(
             Color.white
-                .cornerRadius(24)
+                .cornerRadius(16)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: 16)
                 .stroke(
                     LinearGradient(
                         gradient: Gradient(colors: [

@@ -365,7 +365,7 @@
 "VoiceChat" = "Voice chat";
 "VoiceChatSubtitle" = "Get things done faster by speaking directly to the AI.";
 "UnlimitedMedicalRecords" = "Unlimited medical records";
-"UnlimitedMedicalRecordsSubtitle" = "Store as many medical records as you need to receive smarter assistance.";
+"UnlimitedMedicalRecordsSubtitle" = "Store as many medical records as you need to receive smarter help.";
 
 "TermsOfService" = "Terms of Service";
 "PrivacyPolicy" = "Privacy Policy";
@@ -373,6 +373,12 @@
 "AutoRenews" = "Auto-renews for";
 "UntilCanceled" = "until canceled";
 "Restore" = "Restore";
+"Everything in free plan plus:" = "Everything in free plan plus:";
+"Subscribe for" = "Subscribe for";
+"BySubscribing" = "By subscribing you agree to the";
+"TermsOfService" = "Terms of Service";
+"PrivacyPolicy" = "Privacy Policy";
+"and" = "and";
 
 //MARK: SyncAppleHealth
 "SyncHealthData" = "Sync Health Data";

@@ -363,7 +363,7 @@
 "VoiceChat" = "Голосовий чат";
 "VoiceChatSubtitle" = "Виконуйте завдання швидше, спілкуючись безпосередньо з AI.";
 "UnlimitedMedicalRecords" = "Необмежена кількість медичних записів";
-"UnlimitedMedicalRecordsSubtitle" = "Зберігайте стільки медичних записів, скільки потрібно, щоб отримувати розумніші рекомендації.";
+"UnlimitedMedicalRecordsSubtitle" = "Зберігайте стільки медичних записів, скільки вам потрібно, щоб отримувати розумнішу допомогу.";
 
 "TermsOfService" = "Умови надання послуг";
 "PrivacyPolicy" = "Політика конфіденційності";
@@ -371,6 +371,13 @@
 "AutoRenews" = "Автоподовження за";
 "UntilCanceled" = "до скасування";
 "Restore" = "Відновити";
+"Everything in free plan plus:" = "Усе з безплатного плану плюс:";
+"Subscribe for" = "Підписатися за";
+"BySubscribing" = "Підписуючись, ви погоджуєтеся з";
+"TermsOfService" = "Умовами надання послуг";
+"PrivacyPolicy" = "Політикою конфіденційності";
+"and" = "та";
+
 
 //MARK: SyncAppleHealth
 "SyncHealthData" = "Синхронізувати дані здоров’я";

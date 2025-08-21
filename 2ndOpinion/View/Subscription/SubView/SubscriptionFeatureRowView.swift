@@ -41,12 +41,12 @@ struct SubscriptionFeatureRowView: View {
 
             Spacer()
 
-            if title == "Advanced model" {
-                Image(.arrowRightGray)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 24, height: 24)
-            }
+//            if title == "Advanced model" {
+//                Image(.arrowRightGray)
+//                    .resizable()
+//                    .scaledToFit()
+//                    .frame(width: 24, height: 24)
+//            }
         }
         .padding(16)
     }

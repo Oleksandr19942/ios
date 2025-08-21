@@ -5,30 +5,40 @@
 //  Created by Oleksandr Metelev on 02.08.2025.
 //
 
-
 import SwiftUI
 
 struct SubscriptionLinksView: View {
+    @EnvironmentObject var viewModel: WebsiteViewModel
+    
     var body: some View {
-        HStack(spacing: 24) {
-            Button(action: {
-                guard let url = URL(string: Constants.terms) else { return }
-                UIApplication.shared.open(url)
-            }) {
-                Text("TermsOfService".localized)
-                    .customFont(style: TypographyStyle.bodyMRegular)
-                    .foregroundColor(.blue43)
+        Text(attributedString)
+            .customFont(style: TypographyStyle.bodyMRegular)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .onOpenURL { url in
+                viewModel.selectedURL = url
+                viewModel.isShowingSheet = true
             }
-
-            Button(action: {
-                guard let url = URL(string: Constants.privacy) else { return }
-                UIApplication.shared.open(url)
-            }) {
-                Text("PrivacyPolicy".localized)
-                    .customFont(style: TypographyStyle.bodyMRegular)
-                    .foregroundColor(.blue43)
-            }
-        }
-        .padding(.bottom, 8)
+    }
+    
+    private var attributedString: AttributedString {
+        var string = AttributedString("\("BySubscribing".localized) ")
+        var terms = AttributedString("TermsOfService".localized)
+        var andText = AttributedString(" and ")
+        var privacy = AttributedString("PrivacyPolicy".localized)
+        
+        terms.link = URL(string: Constants.terms)
+        privacy.link = URL(string: Constants.privacy)
+        
+        string.foregroundColor = .gray
+        terms.foregroundColor = .blue43
+        andText.foregroundColor = .gray
+        privacy.foregroundColor = .blue43
+        
+        string.append(terms)
+        string.append(andText)
+        string.append(privacy)
+        
+        return string
     }
 }

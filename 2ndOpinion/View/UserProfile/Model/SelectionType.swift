@@ -8,7 +8,7 @@
 import Foundation
 
 enum SelectionType: String, CaseIterable, Identifiable {
-    case gender, bloodType, ethnicity, smoking, alcohol, sleep, activity, language
+    case gender, bloodType, ethnicity, smoking, alcohol, sleep, activity, conditions, allergies, language
     
     var id: String { rawValue }
     
@@ -29,6 +29,8 @@ enum SelectionType: String, CaseIterable, Identifiable {
         case .alcohol: return "Alcohol Consumption"
         case .sleep: return "Sleep"
         case .activity: return "Activity Level"
+        case .conditions: return "Conditions"
+        case .allergies: return "Allergies"
         case .language: return "Language"
         }
     }
@@ -47,13 +49,17 @@ enum SelectionType: String, CaseIterable, Identifiable {
                 "Other", "Prefer not to say"
             ]
         case .smoking:
-            return ["Non-smoker", "Smoker", "Former smoker"]
+            return ["Non-smoker", "Smoker", "Former smoker", "E-cigarette user"]
         case .alcohol:
             return ["Never", "Occasionally", "Socially", "Regularly", "Heavy"]
         case .sleep:
-            return ["< 5 hours", "5–6 hours", "6–7 hours", "7–8 hours", "8+ hours"]
+            return ["Insufficient", "Below average", "Average", "Above average", "Excessive"]
         case .activity:
-            return ["Sedentary", "Active", "Very active"]
+            return ["Sedentary", "Lightly active", "Moderate active", "Very active"]
+        case .conditions:
+            return ["Cardiovascular", "Respiratory", "Endocrine & metabolic disorders", "Musculoskeletal disorders", "Gastrointestinal", "Skin", "Kidney & urinary tract disorders", "Reproductive", "Immune system disorders", "Sensory & physical disabilities", "Types of cancer", "Other"]
+        case .allergies:
+            return ["Medications & drugs", "Foods", "Insect stings/bites", "Animal dander", "Pollen", "Mold & fungi", "Dust & mites", "Latex & other materials"]
         case .language:
             return ["English", "Українська"]
         }

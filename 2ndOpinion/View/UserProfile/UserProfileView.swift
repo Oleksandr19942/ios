@@ -27,7 +27,6 @@ struct UserProfile: View {
     @State private var phoneNumber: String = ""
     @State private var temporaryWeight: String = ""
     
-    @State private var typeToEdit: AppleHealthType? = nil
     @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
     @State private var isHealthDataAuthorized = false
@@ -40,7 +39,7 @@ struct UserProfile: View {
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
-    @State private var selectedType: SelectionType?
+    @State private var selectedType: SelectionType? = nil
     var user: UserDataModel
     
     var body: some View {
@@ -185,8 +184,7 @@ struct UserProfile: View {
                             value: userViewModel.user?.medicalConditions ?? "",
                             isNavigatable: true,
                             onRowTap: {
-                                typeToEdit = .conditions
-                                navigateToAppleHealthTypePage = true
+                                selectedType = .conditions
                             }
                         )
                         
@@ -198,17 +196,13 @@ struct UserProfile: View {
                                 navigateToMedications = true
                             }
                         )
-                        .navigationDestination(isPresented: $navigateToMedications) {
-                            MedicationsView()
-                        }
                         
                         UserDetailRowView(
                             label: "Allergies".localized,
                             value: userViewModel.user?.allergies ?? "",
                             isNavigatable: true,
                             onRowTap: {
-                                typeToEdit = .allergies
-                                navigateToAppleHealthTypePage = true
+                                selectedType = .allergies
                             }
                         )
                     } header: {
@@ -320,16 +314,6 @@ struct UserProfile: View {
                 }
                 
             }
-            .sheet(isPresented: $isShowingPhotoPicker) {
-                PhotoPicker(selectedImage: $selectedImage)
-                    .edgesIgnoringSafeArea(.all)
-            }
-            .sheet(isPresented: $isShowingCamera) {
-                ImagePicker(sourceType: .camera) { image in
-                    selectedImage = image
-                }
-                .edgesIgnoringSafeArea(.all)
-            }
             .overlay {
                 if !networkMonitor.isConnected {
                     NetworkErrorLabel()
@@ -365,58 +349,55 @@ struct UserProfile: View {
                     }
                 }
             }
-        }
-        .fullScreenCover(isPresented: $openLogIn) {
-            LoginView()
-        }
-        .fullScreenCover(isPresented: $navigateToAppleHealthSync) {
-            SyncAppleHealthView(isFromProfile: true) { didConnect in
-                if didConnect {
-                    healthKitManager.fetchAllData()
-                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                    HealthKitSyncManager.shared.updateAllFromHealthKit(
-                        healthKitWeight: Double(healthKitManager.weight),
-                        healthKitHeight: Double(healthKitManager.height),
-                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        healthKitGender: healthKitManager.biologicalSex,
-                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                        userViewModel: userViewModel
-                    )
-                }
+            .fullScreenCover(isPresented: $openLogIn) {
+                LoginView()
             }
-        }
-        .sheet(isPresented: $navigateToAppleHealthTypePage) {
-            if let type = typeToEdit {
-                AppleHealthDetailsView(
-                    user: userViewModel.user,
-                    type: type,
-                    onEditFinished: { value in
-                        print("Edited \(type.rawValue) value: \(value)")
+            .navigationDestination(isPresented: $navigateToAppleHealthSync) {
+                SyncAppleHealthView(isFromProfile: true) { didConnect in
+                    if didConnect {
+                        healthKitManager.fetchAllData()
+                        isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                        HealthKitSyncManager.shared.updateAllFromHealthKit(
+                            healthKitWeight: Double(healthKitManager.weight),
+                            healthKitHeight: Double(healthKitManager.height),
+                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                            healthKitGender: healthKitManager.biologicalSex,
+                            healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                            healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                            userViewModel: userViewModel
+                        )
                     }
-                )
-            }
-        }
-        .onChange(of: typeToEdit) { newValue in
-            if newValue == nil {
-                navigateToAppleHealthTypePage = false
-            }
-        }
-        .sheet(isPresented: $navigateToEditName) {
-            EditNameView(user: userViewModel.user)
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(item: $selectedType) { type in
-            EditUserProfileView(selectionType: type) { selectedValue in
-                Task {
-                    await userViewModel.updateUserProfile(for: type, value: selectedValue)
                 }
             }
-        }
-        .sheet(isPresented: $websiteViewModel.isShowingSheet) {
-            if let url = websiteViewModel.selectedURL {
-                SafariSheetView(url: url)
+            .sheet(isPresented: $isShowingPhotoPicker) {
+                PhotoPicker(selectedImage: $selectedImage)
+                    .edgesIgnoringSafeArea(.all)
+            }
+            .sheet(isPresented: $isShowingCamera) {
+                ImagePicker(sourceType: .camera) { image in
+                    selectedImage = image
+                }
+                .edgesIgnoringSafeArea(.all)
+            }
+            .sheet(isPresented: $websiteViewModel.isShowingSheet) {
+                if let url = websiteViewModel.selectedURL {
+                    SafariSheetView(url: url)
+                }
+            }
+            .navigationDestination(isPresented: $navigateToEditName) {
+                EditNameView(user: userViewModel.user)
+                    .presentationDragIndicator(.visible)
+            }
+            .navigationDestination(item: $selectedType) { type in
+                EditUserProfileView(selectionType: type) { selectedValue in
+                    Task {
+                        await userViewModel.updateUserProfile(for: type, value: selectedValue)
+                    }
+                }
+            }
+            .navigationDestination(isPresented: $navigateToMedications) {
+                MedicationsView()
             }
         }
     }

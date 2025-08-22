@@ -466,12 +466,19 @@
 "Non-smoker" = "Non-smoker";
 "Smoker" = "Smoker";
 "Former smoker" = "Former smoker";
+"E-cigarette user" = "E-cigarette user";
 
 "Never" = "Never";
 "Occasionally" = "Occasionally";
 "Socially" = "Socially";
 "Regularly" = "Regularly";
 "Heavy" = "Heavy";
+
+"Insufficient" = "Insufficient";
+"Below average" = "Below average";
+"Average" = "Average";
+"Above average" = "Above average";
+"Excessive" = "Excessive";
 
 "< 5 hours" = "< 5 hours";
 "5–6 hours" = "5–6 hours";
@@ -480,8 +487,31 @@
 "8+ hours" = "8+ hours";
 
 "Sedentary" = "Sedentary";
-"Active" = "Active";
+"Lightly active" = "Lightly active";
+"Moderate active" = "Moderate active";
 "Very active" = "Very active";
+
+"Cardiovascular" = "Cardiovascular";
+"Respiratory" = "Respiratory";
+"Endocrine & metabolic disorders" = "Endocrine & metabolic disorders";
+"Musculoskeletal disorders" = "Musculoskeletal disorders";
+"Gastrointestinal" = "Gastrointestinal";
+"Skin" = "Skin";
+"Kidney & urinary tract disorders" = "Kidney & urinary tract disorders";
+"Reproductive" = "Reproductive";
+"Immune system disorders" = "Immune system disorders";
+"Sensory & physical disabilities" = "Sensory & physical disabilities";
+"Types of cancer" = "Types of cancer";
+"Other" = "Other";
+
+"Medications & drugs" = "Medications & drugs";
+"Foods" = "Foods";
+"Insect stings/bites" = "Insect stings/bites";
+"Animal dander" = "Animal dander";
+"Pollen" = "Pollen";
+"Mold & fungi" = "Mold & fungi";
+"Dust & mites" = "Dust & mites";
+"Latex & other materials" = "Latex & other materials";
 
 "White" = "White";
 "Hispanic or Latino" = "Hispanic or Latino";

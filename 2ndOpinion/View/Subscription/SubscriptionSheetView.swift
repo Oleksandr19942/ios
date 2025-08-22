@@ -32,6 +32,7 @@ struct SubscriptionSheetView: View {
                 CustomProgressView()
             }
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 

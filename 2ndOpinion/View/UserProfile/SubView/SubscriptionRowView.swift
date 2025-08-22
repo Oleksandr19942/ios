@@ -55,7 +55,7 @@ struct SubscriptionRowView: View {
                     lineWidth: 1
                 )
         )
-        .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+        .navigationDestination(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
                 .presentationDragIndicator(.visible)
                 .environmentObject(subscriptionViewModel)

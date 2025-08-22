@@ -25,31 +25,10 @@ class UserViewModel: ObservableObject {
     @Published var openUserProfile = false
     
     private let userRepository: UserRepository
-//    private let chatViewModel: ChatViewModel
-//
-//    init(userRepository: UserRepository, chatViewModel: ChatViewModel) {
-//        self.userRepository = userRepository
-//        self.chatViewModel = chatViewModel
-//        
-//        Task {
-//            await loadData()
-//        }
-//    }
-//    
-//    func loadData() async {
-//        await fetchAssociatedAccounts()
-//        if let user = user {
-//            await chatViewModel.getChatByUserID(user.id)
-//            if let chat = chatViewModel.chat {
-//                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-//                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-//            }
-//        }
-//    }
 
-     init(userRepository: UserRepository) {
-         self.userRepository = userRepository
-     }
+    init(userRepository: UserRepository) {
+        self.userRepository = userRepository
+    }
     
     private let activeUserKey = "activeUserID"
     
@@ -61,6 +40,26 @@ class UserViewModel: ObservableObject {
         await updateUser(user: currentUser)
     }
     
+    @MainActor
+    func updateUserProfile(for type: SelectionType, value: String) async {
+        guard let updatedUser = user else { return }
+
+        switch type {
+        case .smoking: updatedUser.smoking = value
+        case .alcohol: updatedUser.alcohol = value
+        case .sleep: updatedUser.sleep = value
+        case .activity: updatedUser.activity = value
+        case .gender: updatedUser.gender = value
+        case .bloodType: updatedUser.bloodType = value
+        case .ethnicity: updatedUser.ethnicity = value
+        case .language:
+            updatedUser.language = value
+            LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
+        }
+
+        await updateUser(user: updatedUser)
+    }
+
     func deleteUser() async {
         isLoading = true
         errorMessage = nil

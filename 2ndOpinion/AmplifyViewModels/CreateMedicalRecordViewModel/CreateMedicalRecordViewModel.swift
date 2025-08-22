@@ -28,7 +28,24 @@ class CreateMedicalRecordViewModel: ObservableObject {
         !specialty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
+    
+    func valueFor(field: String) -> String {
+        guard let key = MedicalRecordField.fromLocalized(field) else { return "" }
+        switch key {
+        case .title: return title
+        case .specialty: return specialty
+        case .reason: return reason
+        }
+    }
 
+    func setValue(for field: String, value: String) {
+        guard let key = MedicalRecordField.fromLocalized(field) else { return }
+        switch key {
+        case .title: title = value
+        case .specialty: specialty = value
+        case .reason: reason = value
+        }
+    }
 
     @MainActor
     func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {

@@ -15,6 +15,7 @@ struct UserProfile: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var languageManager = LanguageManager.shared
+    @EnvironmentObject var websiteViewModel: WebsiteViewModel
     @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
@@ -250,6 +251,7 @@ struct UserProfile: View {
                     }
                     
                     SupportSectionView()
+                        .environmentObject(websiteViewModel)
                     UserDetailRowView(label: "LogOut".localized, onRowTap: logOut)
                         .buttonStyle(BorderlessButtonStyle())
                     UserDetailRowView(
@@ -334,9 +336,6 @@ struct UserProfile: View {
                 }
             }
             .onAppear {
-                if let user = userViewModel.user {
-                    phoneNumber = user.phone ?? ""
-                }
                 isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                 HealthKitSyncManager.shared.updateAllFromHealthKit(
                     healthKitWeight: Double(healthKitManager.weight),
@@ -410,7 +409,14 @@ struct UserProfile: View {
         }
         .sheet(item: $selectedType) { type in
             EditUserProfileView(selectionType: type) { selectedValue in
-                updateUser(for: type, value: selectedValue)
+                Task {
+                    await userViewModel.updateUserProfile(for: type, value: selectedValue)
+                }
+            }
+        }
+        .sheet(isPresented: $websiteViewModel.isShowingSheet) {
+            if let url = websiteViewModel.selectedURL {
+                SafariSheetView(url: url)
             }
         }
     }
@@ -428,26 +434,6 @@ struct UserProfile: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 openLogIn = true
             }
-        }
-    }
-    
-    func updateUser(for type: SelectionType, value: String) {
-        Task {
-            guard let updatedUser = userViewModel.user else { return }
-
-            switch type {
-            case .smoking: updatedUser.smoking = value
-            case .alcohol: updatedUser.alcohol = value
-            case .sleep: updatedUser.sleep = value
-            case .activity: updatedUser.activity = value
-            case .gender: updatedUser.gender = value
-            case .bloodType: updatedUser.bloodType = value
-            case .ethnicity: updatedUser.ethnicity = value
-            case .language:
-                LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
-            }
-
-            await userViewModel.updateUser(user: updatedUser)
         }
     }
 }

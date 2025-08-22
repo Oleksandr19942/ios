@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SubscriptionPromoBannerView: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @Binding var showSubscriptionSheet: Bool
     let isCompactHeight = UIScreen.main.bounds.height < 700
 

@@ -97,6 +97,8 @@
 
 
 //MARK: MEDICALRECORDS
+"NoAttachmentsAdded" = "No attachments added";
+"AddAttachment" = "Add attachment";
 "Explore with AI" = "Explore with AI";
 "Edit" = "Edit";
 "Share" = "Share";

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SubscriptionLinksView: View {
-    @EnvironmentObject var viewModel: WebsiteViewModel
+    @EnvironmentObject var websiteViewModel: WebsiteViewModel
     
     var body: some View {
         Text(attributedString)
@@ -16,8 +16,8 @@ struct SubscriptionLinksView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .onOpenURL { url in
-                viewModel.selectedURL = url
-                viewModel.isShowingSheet = true
+                websiteViewModel.selectedURL = url
+                websiteViewModel.isShowingSheet = true
             }
     }
     

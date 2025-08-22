@@ -34,6 +34,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
     var bloodType: String?
     var ethnicity: String?
     var sleep: String?
+    var language: String?
     var accountType: UserAccountType?
     var medicalConditions: String?
     var medications: String?
@@ -63,6 +64,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         bloodType: String? = nil,
         ethnicity: String? = nil,
         sleep: String? = nil,
+        language: String? = nil,
         accountType: UserAccountType? = .main,
         medicalConditions: String? = nil,
         medications: String? = nil,
@@ -91,6 +93,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.bloodType = bloodType
         self.ethnicity = ethnicity
         self.sleep = sleep
+        self.language = language
         self.accountType = accountType
         self.medicalConditions = medicalConditions
         self.medications = medications
@@ -122,6 +125,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
             bloodType: user.BloodType,
             ethnicity: user.Ethnicity,
             sleep: user.Sleep,
+            language: user.language,
             accountType: user.accountType,
             medicalConditions: user.medicalConditions,
 //            medications: user.medications,
@@ -152,6 +156,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.bloodType = user.BloodType
         self.ethnicity = user.Ethnicity
         self.sleep = user.Sleep
+        self.language = user.language
         self.accountType = user.accountType
         self.medicalConditions = user.medicalConditions
 //        self.medications = user.medications
@@ -191,6 +196,7 @@ extension UserDataModel {
             BloodType: self.bloodType,
             Ethnicity: self.ethnicity,
             Sleep: self.sleep,
+            language: self.language,
             accountType: self.accountType,
             medicalConditions: self.medicalConditions,
 //            medications: self.medications,

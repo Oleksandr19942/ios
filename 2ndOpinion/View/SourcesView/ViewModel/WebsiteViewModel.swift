@@ -39,6 +39,11 @@ class WebsiteViewModel: ObservableObject {
             isShowingSheet = true
         }
     }
+    
+    func openLink(_ url: URL) {
+        selectedURL = url
+        isShowingSheet = true
+    }
 
     func fetchAllSubtitles() {
         for index in websites.indices {

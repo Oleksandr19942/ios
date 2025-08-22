@@ -23,6 +23,7 @@ struct SecondOpinionApp: App {
     @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteViewModel = WebsiteViewModel()
+    @StateObject private var languageManager = LanguageManager.shared
     @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
 
@@ -79,6 +80,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(medicationInfoViewModel)
                 .environmentObject(websiteViewModel)
                 .environmentObject(summeryViewModel)
+                .environmentObject(languageManager)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
         }

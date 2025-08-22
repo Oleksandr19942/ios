@@ -11,7 +11,6 @@ struct EditUserProfileView: View {
     @Environment(\.dismiss) var dismiss
     let selectionType: SelectionType
     let onValueSelected: (String) -> Void
-    
     @State private var selectedValue: String? = nil
     
     var body: some View {

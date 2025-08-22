@@ -22,6 +22,7 @@ public struct User: Model {
   public var BloodType: String?
   public var Ethnicity: String?
   public var Sleep: String?
+  public var language: String?
   public var accountType: UserAccountType?
   public var medicalConditions: String?
   public var allergies: String?
@@ -49,6 +50,7 @@ public struct User: Model {
       BloodType: String? = nil,
       Ethnicity: String? = nil,
       Sleep: String? = nil,
+      language: String? = nil,
       accountType: UserAccountType? = nil,
       medicalConditions: String? = nil,
       allergies: String? = nil,
@@ -74,6 +76,7 @@ public struct User: Model {
       BloodType: BloodType,
       Ethnicity: Ethnicity,
       Sleep: Sleep,
+      language: language,
       accountType: accountType,
       medicalConditions: medicalConditions,
       allergies: allergies,
@@ -101,6 +104,7 @@ public struct User: Model {
       BloodType: String? = nil,
       Ethnicity: String? = nil,
       Sleep: String? = nil,
+      language: String? = nil,
       accountType: UserAccountType? = nil,
       medicalConditions: String? = nil,
       allergies: String? = nil,
@@ -127,6 +131,7 @@ public struct User: Model {
       self.BloodType = BloodType
       self.Ethnicity = Ethnicity
       self.Sleep = Sleep
+      self.language = language
       self.accountType = accountType
       self.medicalConditions = medicalConditions
       self.allergies = allergies

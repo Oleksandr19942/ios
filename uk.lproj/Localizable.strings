@@ -95,6 +95,8 @@
 "continue_with_apple" = "Продовжити з Apple";
 
 //MARK: MEDICALRECORDS
+"NoAttachmentsAdded" = "Вкладення не додані";
+"AddAttachment" = "Додати вкладення";
 "Explore with AI" = "Досліджуй з AI";
 "Edit" = "Редагувати";
 "Share" = "Поділитися";

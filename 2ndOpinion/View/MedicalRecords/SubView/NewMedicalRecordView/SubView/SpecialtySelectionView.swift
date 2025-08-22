@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SpecialtySelectionView: View {
     @Environment(\.presentationMode) var presentationMode
-
+    
     var initialSpecialty: String
     var onSave: (String) -> Void
     var showSearch: Bool = true
@@ -27,12 +27,11 @@ struct SpecialtySelectionView: View {
     }
 
     private var filteredSpecialties: [String] {
+        let all = Constants.specialtiesKeys.map { $0.localized }
         if searchText.isEmpty {
-            return Constants.specialties
+            return all
         } else {
-            return Constants.specialties.filter {
-                $0.localizedCaseInsensitiveContains(searchText)
-            }
+            return all.filter { $0.localizedCaseInsensitiveContains(searchText) }
         }
     }
 

@@ -119,22 +119,12 @@ struct NewMedicalRecordView: View {
                         )
                         
                         if attachmentViewModel.tempAttachments.isEmpty {
-                            Button(action: {
-                                withAnimation {
-                                    showOptions.toggle()
-                                    showDatePicker = false
-                                    isFocused = false
-                                }
-                            }) {
-                                Image(.addAttachment)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(height: 152)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.horizontal)
-                                    .padding(.top, 8)
-                            }
-                            
+                            AttachmentButton(
+                                showOptions: $showOptions,
+                                showDatePicker: $showDatePicker,
+                                isFocused: $isFocused
+                            )
+
                             if showOptions {
                                 FileUploadSelectionView(
                                     showOptions: $showOptions,
@@ -237,11 +227,11 @@ struct NewMedicalRecordView: View {
         }
         .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(
-                title: field == "Title" ? "record_title".localized : "reason_title".localized,
-                placeholder: field == "Title" ? "record_title_placeholder".localized : "reason_placeholder".localized,
-                initialValue: valueFor(field: field),
+                title: field == "title".localized ? "record_title".localized : "reason_title".localized,
+                placeholder: field == "title".localized ? "record_title_placeholder".localized : "reason_placeholder".localized,
+                initialValue: createMedicalRecordViewModel.valueFor(field: field),
                 onSave: { newText in
-                    setValue(for: field, value: newText)
+                    createMedicalRecordViewModel.setValue(for: field, value: newText)
                 }
             )
         }
@@ -292,24 +282,6 @@ struct NewMedicalRecordView: View {
         )
     }
     
-    func valueFor(field: String) -> String {
-        switch field {
-        case "Title": return createMedicalRecordViewModel.title
-        case "Specialty": return createMedicalRecordViewModel.specialty
-        case "Reason": return createMedicalRecordViewModel.reason
-        default: return ""
-        }
-    }
-    
-    func setValue(for field: String, value: String) {
-        switch field {
-        case "Title": createMedicalRecordViewModel.title = value
-        case "Specialty": createMedicalRecordViewModel.specialty = value
-        case "Reason": createMedicalRecordViewModel.reason = value
-        default: break
-        }
-    }
-    
     private func hasUnsavedChanges() -> Bool {
         return !createMedicalRecordViewModel.title.isEmpty ||
                !createMedicalRecordViewModel.specialty.isEmpty ||
@@ -352,18 +324,4 @@ struct NewMedicalRecordView: View {
 
 #Preview {
     NewMedicalRecordView()
-}
-
-enum TempAttachment: Identifiable, Equatable {
-    case image(UIImage, URL)
-    case document(URL)
-
-    var id: String {
-        switch self {
-        case .image(_, let url):
-            return url.absoluteString
-        case .document(let url):
-            return url.absoluteString
-        }
-    }
 }

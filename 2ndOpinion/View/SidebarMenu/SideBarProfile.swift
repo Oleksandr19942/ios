@@ -82,7 +82,7 @@ struct SideBarProfile: View {
             .padding(.bottom, 50)
             .padding(.top)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
     }
 }

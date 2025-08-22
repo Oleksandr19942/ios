@@ -8,28 +8,27 @@
 import SwiftUI
 
 struct SupportSectionView: View {
+    @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var websiteViewModel: WebsiteViewModel
+
     var body: some View {
         Section {
-            UserDetailRowView(label: "HelpCenter".localized, onRowTap: {
-                guard let url = URL(string: Constants.helpCenter) else { return }
-                UIApplication.shared.open(url)
-            })
-            UserDetailRowView(label: "TermsOfService".localized, onRowTap: {
-                guard let url = URL(string: Constants.terms) else { return }
-                UIApplication.shared.open(url)
-            })
-            UserDetailRowView(label: "PrivacyPolicy".localized, onRowTap: {
-                guard let url = URL(string: Constants.privacy) else { return }
-                UIApplication.shared.open(url)
-            })
-        } header: {
-            HStack {
-                Text("SupportAndLegalPolicies".localized)
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                Spacer()
+            UserDetailRowView(label: "HelpCenter".localized) {
+                open(urlString: Constants.helpCenter)
             }
-            .padding(.leading, -20)
+            UserDetailRowView(label: "TermsOfService".localized) {
+                open(urlString: Constants.terms)
+            }
+            UserDetailRowView(label: "PrivacyPolicy".localized) {
+                open(urlString: Constants.privacy)
+            }
+        } header: {
+            Text("SupportAndLegalPolicies".localized)
         }
-        .listSectionSpacing(16)
+    }
+
+    private func open(urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+        websiteViewModel.openLink(url) 
     }
 }

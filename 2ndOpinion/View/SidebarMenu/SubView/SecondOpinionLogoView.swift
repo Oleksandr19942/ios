@@ -14,7 +14,7 @@ struct SecondOpinionLogoView: View {
             .resizable()
             .scaledToFit()
             .frame(width: 60, height: 24)
-            .padding(.top, isCompactHeight ? 36.5 : 73)
+            .padding(.top, isCompactHeight ? 36.5 : 80)
             .padding(.leading, 8)
     }
 }

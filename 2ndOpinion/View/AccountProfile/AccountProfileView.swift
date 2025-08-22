@@ -38,130 +38,131 @@ struct AccountProfileView: View {
     }
     
     var body: some View {
-        
-        VStack {
-            Spacer().frame(height: 52)
-            
-            Text("account_information".localized)
-                .customFont(style: TypographyStyle.h1Bold)
-                .multilineTextAlignment(.center)
-            
-            Spacer().frame(height: 16)
-            
-            Text("verify_information".localized)
-                .customFont(style: TypographyStyle.bodyLRegular)
-                .multilineTextAlignment(.center)
-            
-            ZStack(alignment: .topLeading) {
-                Form {
-                    Section {
-                        HStack {
-                            Text("name".localized)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
-                            Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "please_specify".localized : (userViewModel.user?.displayName ?? ""))
-                                .foregroundColor(.gray)
-                            Image(.arrowRightGray)
-                        }
-                        .onTapGesture {
-                            navigateToEditName = true
-                            isBirthdayPickerVisible = false
-                        }
-                        HStack {
-                            Text("gender".localized)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
-                            Text(userViewModel.user?.gender ?? "please_specify".localized)
-                                .foregroundColor(.gray)
-                            Image(.arrowRightGray)
-                        }
-                        .onTapGesture {
-                            selectGender = true
-                            isBirthdayPickerVisible = false
-                        }
-                        .actionSheet(isPresented: $selectGender) {
-                            ActionSheet(
-                                title: Text("gender".localized),
-                                message: Text("select_gender_message".localized),
-                                buttons: actionSheetButtons()
-                            )
-                        }
-                        VStack {
-                            BirthdayPickerView(
-                                birthday: $birthday,
-                                isPickerVisible: $isBirthdayPickerVisible,
-                                user: user,
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                isHealthDataAuthorized: isHealthDataAuthorized,
-                                isSpecialCaseAccount: true
-                            )
+        NavigationStack {
+            VStack {
+                Spacer().frame(height: 52)
+                
+                Text("account_information".localized)
+                    .customFont(style: TypographyStyle.h1Bold)
+                    .multilineTextAlignment(.center)
+                
+                Spacer().frame(height: 16)
+                
+                Text("verify_information".localized)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .multilineTextAlignment(.center)
+                
+                ZStack(alignment: .topLeading) {
+                    Form {
+                        Section {
+                            HStack {
+                                Text("name".localized)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                                Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "please_specify".localized : (userViewModel.user?.displayName ?? ""))
+                                    .foregroundColor(.gray)
+                                Image(.arrowRightGray)
+                            }
+                            .onTapGesture {
+                                navigateToEditName = true
+                                isBirthdayPickerVisible = false
+                            }
+                            HStack {
+                                Text("gender".localized)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                                Text(userViewModel.user?.gender ?? "please_specify".localized)
+                                    .foregroundColor(.gray)
+                                Image(.arrowRightGray)
+                            }
+                            .onTapGesture {
+                                selectGender = true
+                                isBirthdayPickerVisible = false
+                            }
+                            .actionSheet(isPresented: $selectGender) {
+                                ActionSheet(
+                                    title: Text("gender".localized),
+                                    message: Text("select_gender_message".localized),
+                                    buttons: actionSheetButtons()
+                                )
+                            }
+                            VStack {
+                                BirthdayPickerView(
+                                    birthday: $birthday,
+                                    isPickerVisible: $isBirthdayPickerVisible,
+                                    user: user,
+                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                    isHealthDataAuthorized: isHealthDataAuthorized,
+                                    isSpecialCaseAccount: true
+                                )
+                            }
                         }
                     }
-                }
-                .scrollDisabled(!isBirthdayPickerVisible)
-                .onAppear {
-                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                    showAlert = true
-                    HealthKitSyncManager.shared.updateAllFromHealthKit(
-                        healthKitWeight: Double(healthKitManager.weight),
-                        healthKitHeight: Double(healthKitManager.height),
-                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        healthKitGender: healthKitManager.biologicalSex,
-                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                        userViewModel: userViewModel
-                    )
+                    .scrollDisabled(!isBirthdayPickerVisible)
+                    .onAppear {
+                        isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                        showAlert = true
+                        HealthKitSyncManager.shared.updateAllFromHealthKit(
+                            healthKitWeight: Double(healthKitManager.weight),
+                            healthKitHeight: Double(healthKitManager.height),
+                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                            healthKitGender: healthKitManager.biologicalSex,
+                            healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                            healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                            userViewModel: userViewModel
+                        )
+                    }
+                    
+                    if !isBirthdayPickerVisible && isFormIncomplete {
+                        VStack {
+                            Spacer()
+                                .frame(height: 160)
+                            Text(user.incompleteFieldsMessage)
+                                .customFont(style: TypographyStyle.bodySRegular)
+                                .foregroundColor(Color(hex: "#FF3B2F"))
+                                .font(.footnote)
+                                .padding(.horizontal, 28)
+                                .padding(.top)
+                        }
+                    }
                 }
                 
-                if !isBirthdayPickerVisible && isFormIncomplete {
-                    VStack {
-                        Spacer()
-                            .frame(height: 160)
-                        Text(user.incompleteFieldsMessage)
-                            .customFont(style: TypographyStyle.bodySRegular)
-                            .foregroundColor(Color(hex: "#FF3B2F"))
-                            .font(.footnote)
-                            .padding(.horizontal, 28)
-                            .padding(.top)
+                Button(action: {
+                    Task {
+                        navigateToChat = true
                     }
+                }) {
+                    Text("continue".localized)
+                        .fontWeight(.semibold)
+                        .frame(height: 48)
+                        .frame(maxWidth: .infinity)
+                        .background(isFormIncomplete ? Color(.gray) : Color(.blue43))
+                        .foregroundColor(.white)
+                        .cornerRadius(12)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 26)
                 }
+                .disabled(isFormIncomplete)
             }
-            
-            Button(action: {
-                Task {
-                    navigateToChat = true
+            .background(Color(.grey242))
+            .fullScreenCover(isPresented: $navigateToChat) {
+                ChatView()
+            }
+            .navigationDestination(isPresented: $navigateToEditName) {
+                EditNameView(user: user)
+            }
+            .alert(isPresented: $showAlert) {
+                Alert(
+                    title: Text("important".localized),
+                    message: Text("minimum_age_message".localized),
+                    dismissButton: .default(Text("OK"))
+                )
+            }
+            .overlay {
+                if !networkMonitor.isConnected {
+                    NetworkErrorLabel()
                 }
-            }) {
-                Text("continue".localized)
-                    .fontWeight(.semibold)
-                    .frame(height: 48)
-                    .frame(maxWidth: .infinity)
-                    .background(isFormIncomplete ? Color(.gray) : Color(.blue43))
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 26)
-            }
-            .disabled(isFormIncomplete)
-        }
-        .background(Color(.grey242))
-        .fullScreenCover(isPresented: $navigateToChat) {
-            ChatView()
-        }
-        .fullScreenCover(isPresented: $navigateToEditName) {
-            EditNameView(user: user)
-        }
-        .alert(isPresented: $showAlert) {
-            Alert(
-                title: Text("important".localized),
-                message: Text("minimum_age_message".localized),
-                dismissButton: .default(Text("OK"))
-            )
-        }
-        .overlay {
-            if !networkMonitor.isConnected {
-                NetworkErrorLabel()
             }
         }
     }

@@ -52,6 +52,8 @@ class UserViewModel: ObservableObject {
         case .gender: updatedUser.gender = value
         case .bloodType: updatedUser.bloodType = value
         case .ethnicity: updatedUser.ethnicity = value
+        case .conditions: updatedUser.medicalConditions = value
+        case .allergies: updatedUser.allergies = value
         case .language:
             updatedUser.language = value
             LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"

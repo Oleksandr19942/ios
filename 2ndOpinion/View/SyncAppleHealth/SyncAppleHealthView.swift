@@ -29,6 +29,7 @@ struct SyncAppleHealthView: View {
             )
             Spacer().frame(height: 24)
         }
+        .navigationBarBackButtonHidden(true)
         .padding()
         .fullScreenCover(isPresented: $navigateToChat) {
             if let user = userViewModel.user {

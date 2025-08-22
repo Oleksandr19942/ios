@@ -13,50 +13,52 @@ struct EditUserProfileView: View {
     let onValueSelected: (String) -> Void
     
     @State private var selectedValue: String? = nil
-
+    
     var body: some View {
-        NavigationStack {
-            List(selectionType.localizedOptions, id: \.self) { option in
-                HStack {
-                    Text(option)
-                        .customFont(style: TypographyStyle.bodyLRegular)
-                    Spacer()
-                    if selectedValue == option {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(.blue43)
-                    }
+        List(selectionType.localizedOptions, id: \.self) { option in
+            HStack {
+                Text(option)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                Spacer()
+                if selectedValue == option {
+                    Image(systemName: "checkmark")
+                        .foregroundColor(.blue43)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if selectedValue == option {
-                        selectedValue = nil
-                    } else {
-                        selectedValue = option
-                        if selectionType == .language, let value = selectedValue {
-                            LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
-                        }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if selectedValue == option {
+                    selectedValue = nil
+                } else {
+                    selectedValue = option
+                    if selectionType == .language, let value = selectedValue {
+                        LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
                     }
                 }
             }
-            .navigationTitle(selectionType.localizedTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(action: { dismiss() }) {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(.blue43)
+        }
+        .navigationTitle(selectionType.localizedTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(action: { dismiss() }) {
+                    Image(systemName: "chevron.left")
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundColor(.blue43)
+                        .frame(width: 16, height: 16)
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done".localized) {
+                    if let value = selectedValue {
+                        onValueSelected(value)
+                        dismiss()
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done".localized) {
-                        if let value = selectedValue {
-                            onValueSelected(value)
-                            dismiss()
-                        }
-                    }
-                    .disabled(selectedValue == nil)
-                    .foregroundColor(selectedValue == nil ? .gray : .blue43)
-                }
+                .disabled(selectedValue == nil)
+                .foregroundColor(selectedValue == nil ? .gray : .blue43)
             }
         }
     }

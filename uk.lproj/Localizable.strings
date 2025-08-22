@@ -465,6 +465,7 @@
 "Non-smoker" = "Не курю";
 "Smoker" = "Курю";
 "Former smoker" = "Колишній курець";
+"E-cigarette user" = "Користувач електронних сигарет";
 
 "Never" = "Ніколи";
 "Occasionally" = "Іноді";
@@ -478,9 +479,38 @@
 "7–8 hours" = "7–8 годин";
 "8+ hours" = "8+ годин";
 
+"Insufficient" = "Недостатньо";
+"Below average" = "Нижче середнього";
+"Average" = "Середнє";
+"Above average" = "Вище середнього";
+"Excessive" = "Надмірно";
+
 "Sedentary" = "Малоактивний";
-"Active" = "Активний";
+"Lightly active" = "Легкоактивний";
+"Moderate active" = "Помірно активний";
 "Very active" = "Дуже активний";
+
+"Cardiovascular" = "Серцево-судинні";
+"Respiratory" = "Дихальна система";
+"Endocrine & metabolic disorders" = "Ендокринні та метаболічні розлади";
+"Musculoskeletal disorders" = "М'язово-скелетні розлади";
+"Gastrointestinal" = "Шлунково-кишкові";
+"Skin" = "Шкіра";
+"Kidney & urinary tract disorders" = "Сечовидільна система та нирки";
+"Reproductive" = "Репродуктивна система";
+"Immune system disorders" = "Імунні розлади";
+"Sensory & physical disabilities" = "Сенсорні та фізичні порушення";
+"Types of cancer" = "Типи раку";
+"Other" = "Інше";
+
+"Medications & drugs" = "Медикаменти та препарати";
+"Foods" = "Продукти харчування";
+"Insect stings/bites" = "Укуси комах";
+"Animal dander" = "Домашня пил/шерсть тварин";
+"Pollen" = "Пилок";
+"Mold & fungi" = "Пліснява та гриби";
+"Dust & mites" = "Пил та кліщі";
+"Latex & other materials" = "Латекс та інші матеріали";
 
 "White" = "Білий";
 "Hispanic or Latino" = "Іспанський або латиноамериканський";

@@ -325,37 +325,3 @@ struct NewMedicalRecordView: View {
 #Preview {
     NewMedicalRecordView()
 }
-
-enum TempAttachment: Identifiable, Equatable {
-    case image(UIImage, URL)
-    case document(URL)
-
-    var id: String {
-        switch self {
-        case .image(_, let url):
-            return url.absoluteString
-        case .document(let url):
-            return url.absoluteString
-        }
-    }
-}
-
-
-enum MedicalRecordField: String, CaseIterable {
-    case title
-    case specialty
-    case reason
-    
-    var localized: String {
-        switch self {
-        case .title: return "title".localized
-        case .specialty: return "specialty".localized
-        case .reason: return "reason".localized
-        }
-    }
-    
-    static func fromLocalized(_ string: String) -> MedicalRecordField? {
-        return Self.allCases.first { $0.localized == string }
-    }
-}
-

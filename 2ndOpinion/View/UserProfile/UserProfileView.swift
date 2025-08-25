@@ -386,11 +386,14 @@ struct UserProfile: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToEditName) {
-                EditNameView(user: userViewModel.user)
+                EditNameView()
                     .presentationDragIndicator(.visible)
             }
             .navigationDestination(item: $selectedType) { type in
-                EditUserProfileView(selectionType: type) { selectedValue in
+                EditUserProfileView(
+                    selectionType: type,
+                    initialValue: userViewModel.user?.value(for: type)
+                ) { selectedValue in
                     Task {
                         await userViewModel.updateUserProfile(for: type, value: selectedValue)
                     }

@@ -48,7 +48,7 @@ struct MedicalRecordFilterView: View {
                                 Image(systemName: sortBy == option ? "largecircle.fill.circle" : "circle")
                                     .foregroundColor(sortBy == option ? .blue43 : .gray)
                             }
-                            .frame(height: 44)
+                            .frame(height: 36)
                         }
                         
                         if option == SortOption.allCases.last {

@@ -220,7 +220,7 @@ struct MedicalRecordsView: View {
                 }
                 .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
                     MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter, sortBy: $sortBy)
-                        .presentationDetents(isCompactHeight ? [] : [.fraction(0.65)])
+                        .presentationDetents(isCompactHeight ? [] : [.fraction(0.75)])
                         .presentationDragIndicator(.visible)
                 }
                 if medicalRecordsViewModel.isLoading {

@@ -8,15 +8,20 @@
 import SwiftUI
 
 extension String {
+    var localized: String {
+        let lang = LanguageManager.shared.currentLanguage
+        guard
+            let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
+            let bundle = Bundle(path: path)
+        else { return NSLocalizedString(self, comment: "") }
+        return NSLocalizedString(self, bundle: bundle, comment: "")
+    }
+    
     func toImage() -> UIImage? {
         if let data = Data(base64Encoded: self, options: .ignoreUnknownCharacters){
             return UIImage(data: data)
         }
         return nil
-    }
-    
-    func removeSpacing() -> String {
-        return String(self.filter { !"\n".contains($0) })
     }
     
     func formatPhoneNumber() -> String {

@@ -25,8 +25,7 @@ struct UserProfile: View {
     
     @State private var birthday: String?
     @State private var height: String = ""
-    @State private var phoneNumber: String = ""
-    @State private var temporaryWeight: String = ""
+    @State private var weight: String = ""
     
     @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
@@ -41,6 +40,9 @@ struct UserProfile: View {
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
+    @State private var isEditingGender = false
+    @State private var genderText = ""
+
     var user: UserDataModel
     
     var body: some View {
@@ -101,35 +103,27 @@ struct UserProfile: View {
                               selectedType = .bloodType
                           }
                         
-                        VStack {
-                            HeightPickerView(
-                                height: $height,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .height },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .height : nil
-                                    }
-                                ),
-                                user: user,
-                                healthKitHeight: Double(healthKitManager.height),
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            )
-                        }
-                        
-                        VStack {
-                            WeightPickerView(
-                                weight: $temporaryWeight,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .weight },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .weight : nil
-                                    }
-                                ),
-                                user: user,
-                                healthKitWeight: Double(healthKitManager.weight),
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            )
-                        }
+                        UserMetricRow(
+                            label: "Height".localized,
+                            value: $height,
+                            onDone: {
+                                if let updatedUser = userViewModel.user {
+                                    updatedUser.height = height
+                                    Task { await userViewModel.updateUser(user: updatedUser) }
+                                }
+                            }
+                        )
+
+                        UserMetricRow(
+                            label: "Weight".localized,
+                            value: $weight,
+                            onDone: {
+                                if let updatedUser = userViewModel.user {
+                                    updatedUser.weight = weight
+                                    Task { await userViewModel.updateUser(user: updatedUser) }
+                                }
+                            }
+                        )
                         
                         UserDetailRowView(
                             label: "Ethnicity".localized,
@@ -332,6 +326,8 @@ struct UserProfile: View {
                     isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                     userViewModel: userViewModel
                 )
+                height = userViewModel.user?.height ?? String(healthKitManager.height)
+                weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

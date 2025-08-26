@@ -27,13 +27,13 @@ struct UserDetailRowView: View {
         HStack(spacing: 0) {
             Text(label)
                 .foregroundColor(labelColor)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
             Spacer()
             Text(value)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .foregroundColor(valueColor)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
             
             if alwaysShowImage || (isNavigatable && value.isEmpty) {
                 Image(.arrowRightGray)

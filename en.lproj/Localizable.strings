@@ -316,11 +316,11 @@
 "search.placeholder" = "Search";
 "soap.note.default" = "Soap Note";
 
-"Date" = "Date: ";
-"Name" = "Name: ";
-"Age" = "Age: ";
-"Gender" = "Gender: ";
-"EndDay" = "End day: ";
+"Date: " = "Date: ";
+"Name: " = "Name: ";
+"Age: " = "Age: ";
+"Gender: " = "Gender: ";
+"End day: " = "End day: ";
 
 "S: Subjective" = "S: Subjective";
 "O: Objective" = "O: Objective";

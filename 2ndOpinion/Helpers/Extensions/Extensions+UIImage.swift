@@ -30,9 +30,4 @@ extension UIImage {
         }
         return data.base64EncodedString()
     }
-  
-    func toJpegString(compressionQuality cq: CGFloat) -> String? {
-        let data = self.jpegData(compressionQuality: cq)
-        return data?.base64EncodedString(options: .endLineWithLineFeed)
-    }
 }

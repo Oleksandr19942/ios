@@ -313,11 +313,11 @@
 "search.placeholder" = "Пошук";
 "soap.note.default" = "Нотатки";
 
-"Date" = "Дата: ";
-"Name" = "Ім’я: ";
-"Age" = "Вік: ";
-"Gender" = "Стать: ";
-"EndDay" = "Дата завершення: ";
+"Date: " = "Дата: ";
+"Name: " = "Ім’я: ";
+"Age: " = "Вік: ";
+"Gender: " = "Стать: ";
+"End day: " = "Дата завершення: ";
 
 "S: Subjective" = "C: Скарги";
 "O: Objective" = "O: Об’єктивно";

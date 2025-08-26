@@ -16,6 +16,7 @@ struct UserProfile: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var languageManager = LanguageManager.shared
     @EnvironmentObject var websiteViewModel: WebsiteViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
@@ -401,6 +402,11 @@ struct UserProfile: View {
             }
             .navigationDestination(isPresented: $navigateToMedications) {
                 MedicationsView()
+            }
+            .navigationDestination(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+                SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
+                    .presentationDragIndicator(.visible)
+                    .environmentObject(subscriptionViewModel)
             }
         }
     }

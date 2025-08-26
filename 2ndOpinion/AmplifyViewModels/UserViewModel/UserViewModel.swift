@@ -27,6 +27,9 @@ class UserViewModel: ObservableObject {
     @Published var firstName: String = ""
     @Published var middleName: String = ""
     @Published var lastName: String = ""
+    @Published var birthday: String?
+    @Published var height: String = ""
+    @Published var weight: String = ""
     @Published var showAlert: Bool = false
         
     private var tempFirstName: String = ""

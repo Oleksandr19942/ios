@@ -22,26 +22,15 @@ struct UserProfile: View {
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
-    
-    @State private var birthday: String?
-    @State private var height: String = ""
-    @State private var weight: String = ""
-    
-    @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
     @State private var isHealthDataAuthorized = false
-    
     @State private var activePicker: PickerType? = nil
-    @State private var isWeightPickerVisible: Bool = false
-    @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
-    @State private var isEditingGender = false
-    @State private var genderText = ""
 
     var user: UserDataModel
     
@@ -74,7 +63,7 @@ struct UserProfile: View {
                         
                         VStack {
                             BirthdayPickerView(
-                                birthday: $birthday,
+                                birthday: $userViewModel.birthday,
                                 isPickerVisible: Binding(
                                     get: { activePicker == .birthday },
                                     set: { isVisible in
@@ -105,10 +94,10 @@ struct UserProfile: View {
                         
                         UserMetricRow(
                             label: "Height".localized,
-                            value: $height,
+                            value: $userViewModel.height,
                             onDone: {
                                 if let updatedUser = userViewModel.user {
-                                    updatedUser.height = height
+                                    updatedUser.height = userViewModel.height
                                     Task { await userViewModel.updateUser(user: updatedUser) }
                                 }
                             }
@@ -116,10 +105,10 @@ struct UserProfile: View {
 
                         UserMetricRow(
                             label: "Weight".localized,
-                            value: $weight,
+                            value: $userViewModel.weight,
                             onDone: {
                                 if let updatedUser = userViewModel.user {
-                                    updatedUser.weight = weight
+                                    updatedUser.weight = userViewModel.weight
                                     Task { await userViewModel.updateUser(user: updatedUser) }
                                 }
                             }
@@ -326,8 +315,8 @@ struct UserProfile: View {
                     isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                     userViewModel: userViewModel
                 )
-                height = userViewModel.user?.height ?? String(healthKitManager.height)
-                weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
+                userViewModel.height = userViewModel.user?.height ?? String(healthKitManager.height)
+                userViewModel.weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

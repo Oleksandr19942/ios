@@ -12,6 +12,10 @@ extension View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
     
+    func showKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.becomeFirstResponder), to: nil, from: nil,for: nil)
+    }
+    
     func exportAsPDF(filename: String) -> URL? {
         let renderer = ImageRenderer(content: self)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(filename).pdf")
@@ -26,17 +30,6 @@ extension View {
         }
 
         return url
-    }
-}
-
-extension String {
-    var localized: String {
-        let lang = LanguageManager.shared.currentLanguage
-        guard
-            let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
-            let bundle = Bundle(path: path)
-        else { return NSLocalizedString(self, comment: "") }
-        return NSLocalizedString(self, bundle: bundle, comment: "")
     }
 }
 

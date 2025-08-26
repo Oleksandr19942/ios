@@ -49,7 +49,7 @@ struct MedicationsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.background)
         .navigationDestination(isPresented: $medicationInfoViewModel.showNewMedication) {
             NewMedicationView()
         }

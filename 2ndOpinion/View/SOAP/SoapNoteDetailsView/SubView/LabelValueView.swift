@@ -16,7 +16,7 @@ struct LabelValueView: View {
             .foregroundColor(.gray)
          + Text(value)
             .foregroundColor(.black))
-        .customFont(style: TypographyStyle.bodyLRegular)
+        .customFont(style: .bodyLRegular)
     }
 }
 

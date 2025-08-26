@@ -8,18 +8,6 @@
 import Foundation
 
 extension Date {
-    func toShortString() -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        return formatter.string(from: self)
-    }
-    
-    static func fromShortString(_ dateString: String) -> Date? {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        return formatter.date(from: dateString)
-    }
-    
     static func formattedRange(start: Date?, end: Date?) -> String? {
         guard let start = start, let end = end else { return nil }
 

@@ -79,6 +79,7 @@ struct ChatView: View {
         .sheet(isPresented: $userViewModel.openUserProfile) {
             if let user = userViewModel.user {
                 UserProfile(openUserProfile: $userViewModel.openUserProfile, user: user)
+                    .presentationDragIndicator(.visible)
             }
         }
     }

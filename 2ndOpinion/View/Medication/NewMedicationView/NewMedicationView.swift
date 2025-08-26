@@ -180,7 +180,7 @@ struct NewMedicationView: View {
                     Spacer()
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.background)
             .toolbar(.hidden, for: .navigationBar)
             
             if medicationInfoViewModel.isLoading {
@@ -283,10 +283,12 @@ struct NewMedicationView: View {
                         .foregroundColor(.gray)
                         .customFont(style: TypographyStyle.bodyLRegular)
                     
-                    Image(.arrowRightGray)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
+                    if medicationInfoViewModel.viewMode != .view {
+                        Image(.arrowRightGray)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                    }
                 }
             }
         }

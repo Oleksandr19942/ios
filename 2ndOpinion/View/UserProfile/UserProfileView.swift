@@ -16,30 +16,22 @@ struct UserProfile: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var languageManager = LanguageManager.shared
     @EnvironmentObject var websiteViewModel: WebsiteViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
     @State private var openLogIn = false
-    
-    @State private var birthday: String?
-    @State private var height: String = ""
-    @State private var phoneNumber: String = ""
-    @State private var temporaryWeight: String = ""
-    
-    @State private var navigateToAppleHealthTypePage = false
     @State private var navigateToEditName = false
     @State private var isHealthDataAuthorized = false
-    
     @State private var activePicker: PickerType? = nil
-    @State private var isWeightPickerVisible: Bool = false
-    @State private var isHeightPickerVisible: Bool = false
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
+
     var user: UserDataModel
     
     var body: some View {
@@ -71,7 +63,7 @@ struct UserProfile: View {
                         
                         VStack {
                             BirthdayPickerView(
-                                birthday: $birthday,
+                                birthday: $userViewModel.birthday,
                                 isPickerVisible: Binding(
                                     get: { activePicker == .birthday },
                                     set: { isVisible in
@@ -100,35 +92,27 @@ struct UserProfile: View {
                               selectedType = .bloodType
                           }
                         
-                        VStack {
-                            HeightPickerView(
-                                height: $height,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .height },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .height : nil
-                                    }
-                                ),
-                                user: user,
-                                healthKitHeight: Double(healthKitManager.height),
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            )
-                        }
-                        
-                        VStack {
-                            WeightPickerView(
-                                weight: $temporaryWeight,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .weight },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .weight : nil
-                                    }
-                                ),
-                                user: user,
-                                healthKitWeight: Double(healthKitManager.weight),
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            )
-                        }
+                        UserMetricRow(
+                            label: "Height".localized,
+                            value: $userViewModel.height,
+                            onDone: {
+                                if let updatedUser = userViewModel.user {
+                                    updatedUser.height = userViewModel.height
+                                    Task { await userViewModel.updateUser(user: updatedUser) }
+                                }
+                            }
+                        )
+
+                        UserMetricRow(
+                            label: "Weight".localized,
+                            value: $userViewModel.weight,
+                            onDone: {
+                                if let updatedUser = userViewModel.user {
+                                    updatedUser.weight = userViewModel.weight
+                                    Task { await userViewModel.updateUser(user: updatedUser) }
+                                }
+                            }
+                        )
                         
                         UserDetailRowView(
                             label: "Ethnicity".localized,
@@ -331,6 +315,8 @@ struct UserProfile: View {
                     isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                     userViewModel: userViewModel
                 )
+                userViewModel.height = userViewModel.user?.height ?? String(healthKitManager.height)
+                userViewModel.weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -386,11 +372,14 @@ struct UserProfile: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToEditName) {
-                EditNameView(user: userViewModel.user)
+                EditNameView()
                     .presentationDragIndicator(.visible)
             }
             .navigationDestination(item: $selectedType) { type in
-                EditUserProfileView(selectionType: type) { selectedValue in
+                EditUserProfileView(
+                    selectionType: type,
+                    initialValue: userViewModel.user?.value(for: type)
+                ) { selectedValue in
                     Task {
                         await userViewModel.updateUserProfile(for: type, value: selectedValue)
                     }
@@ -398,6 +387,11 @@ struct UserProfile: View {
             }
             .navigationDestination(isPresented: $navigateToMedications) {
                 MedicationsView()
+            }
+            .navigationDestination(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+                SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
+                    .presentationDragIndicator(.visible)
+                    .environmentObject(subscriptionViewModel)
             }
         }
     }

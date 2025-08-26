@@ -89,7 +89,7 @@
 "health_info_description" = "Інформація про ваші %@ допоможе Dr. AI надати кращі рекомендації";
 
 //MARK: LOGIN
-"onboarding_title" = "2ND Opinion: Поінформовані пацієнти, розумніші рішення";
+"onboarding_title" = "2ND Opinion: Знання для кращих рішень";
 "onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
 "continue_with_google" = "Продовжити з Google";
 "continue_with_apple" = "Продовжити з Apple";
@@ -313,11 +313,11 @@
 "search.placeholder" = "Пошук";
 "soap.note.default" = "Нотатки";
 
-"Date" = "Дата: ";
-"Name" = "Ім’я: ";
-"Age" = "Вік: ";
-"Gender" = "Стать: ";
-"EndDay" = "Дата завершення: ";
+"Date: " = "Дата: ";
+"Name: " = "Ім’я: ";
+"Age: " = "Вік: ";
+"Gender: " = "Стать: ";
+"End day: " = "Дата завершення: ";
 
 "S: Subjective" = "C: Скарги";
 "O: Objective" = "O: Об’єктивно";
@@ -473,11 +473,22 @@
 "Regularly" = "Регулярно";
 "Heavy" = "Сильно";
 
-"< 5 hours" = "< 5 годин";
-"5–6 hours" = "5–6 годин";
-"6–7 hours" = "6–7 годин";
-"7–8 hours" = "7–8 годин";
-"8+ hours" = "8+ годин";
+"Minimal movement, mostly sitting" = "Мінімальна активність, переважно сидячий спосіб життя";
+"Light activity or occasional exercise" = "Легка активність або періодичні вправи";
+"Regular workouts or active hobbies" = "Регулярні тренування або активні хобі";
+"Intense exercise or active job daily" = "Інтенсивні вправи або активна робота щодня";
+
+"Less than 6 hours" = "Менше ніж 6 годин";
+"6-7 hours" = "6–7 годин";
+"7-8 hours" = "7–8 годин";
+"8-9 hours" = "8–9 годин";
+"More than 9 hours" = "Більше ніж 9 годин";
+
+"Never drinks alcohol" = "Ніколи не вживає алкоголь";
+"Few times a year" = "Кілька разів на рік";
+"Few times a week" = "Кілька разів на тиждень";
+"Multiple times a week" = "Декілька разів на тиждень";
+"Almost every day" = "Майже щодня";
 
 "Insufficient" = "Недостатньо";
 "Below average" = "Нижче середнього";
@@ -528,21 +539,21 @@
 "about_doctor" = "Doctor AI — це передова віртуальна система штучного інтелекту, що складається з п’яти просунутих великих мовних моделей (LLM).\n\nКожен агент незалежно інтерпретує введені користувачем дані та генерує результат. Модель-агрегатор оцінює ці результати, щоб визначити найімовірніший висновок, і надає відповідь користувачу.\n\nЗверніть увагу, що Doctor AI НЕ замінює візит до лікаря. Система призначена виключно для отримання другої медичної думки від ШІ. Надані дані є інформаційними і не є діагнозом.";
 "specialty_allergy_immunology" = "Алергія та імунологія";
 "specialty_anesthesiology" = "Анестезіологія";
-"specialty_cardiology" = "Кардіологія (внутрішня медицина)";
+"specialty_cardiology" = "Кардіологія";
 "specialty_dermatology" = "Дерматологія";
 "specialty_emergency_medicine" = "Невідкладна медицина";
-"specialty_endocrinology" = "Ендокринологія (внутрішня медицина)";
+"specialty_endocrinology" = "Ендокринологія";
 "specialty_family_medicine" = "Сімейна медицина";
-"specialty_gastroenterology" = "Гастроентерологія (внутрішня медицина)";
+"specialty_gastroenterology" = "Гастроентерологія";
 "specialty_general_surgery" = "Загальна хірургія";
-"specialty_hematology" = "Гематологія (внутрішня медицина)";
-"specialty_infectious_diseases" = "Інфекційні хвороби (внутрішня медицина)";
+"specialty_hematology" = "Гематологія";
+"specialty_infectious_diseases" = "Інфекційні хвороби";
 "specialty_medical_genetics" = "Медична генетика";
-"specialty_nephrology" = "Нефрологія (внутрішня медицина)";
+"specialty_nephrology" = "Нефрологія";
 "specialty_neurology" = "Неврологія";
 "specialty_nuclear_medicine" = "Ядерна медицина";
 "specialty_ob_gyn" = "Акушерство та гінекологія";
-"specialty_oncology" = "Онкологія (внутрішня медицина)";
+"specialty_oncology" = "Онкологія";
 "specialty_ophthalmology" = "Офтальмологія";
 "specialty_ent" = "Отоларингологія (ЛОР)";
 "specialty_pathology" = "Патологія";
@@ -550,7 +561,7 @@
 "specialty_physical_medicine" = "Фізична медицина та реабілітація";
 "specialty_preventive_medicine" = "Профілактична медицина";
 "specialty_psychiatry" = "Психіатрія";
-"specialty_pulmonology" = "Пульмонологія (внутрішня медицина)";
+"specialty_pulmonology" = "Пульмонологія";
 "specialty_stomatology" = "Стоматологія";
 "specialty_radiology" = "Радіологія";
 "specialty_urology" = "Урологія";

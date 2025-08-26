@@ -24,7 +24,18 @@ class UserViewModel: ObservableObject {
     @Published var navigateToLoginView = false
     @Published var openUserProfile = false
     
-    private let userRepository: UserRepository
+    @Published var firstName: String = ""
+    @Published var middleName: String = ""
+    @Published var lastName: String = ""
+    @Published var birthday: String?
+    @Published var height: String = ""
+    @Published var weight: String = ""
+    @Published var showAlert: Bool = false
+        
+    private var tempFirstName: String = ""
+    private var tempMiddleName: String = ""
+    private var tempLastName: String = ""
+    let userRepository: UserRepository
 
     init(userRepository: UserRepository) {
         self.userRepository = userRepository
@@ -34,10 +45,70 @@ class UserViewModel: ObservableObject {
     
     @MainActor
     func removeUserAvatar() async {
-        guard var currentUser = self.user else { return }
+        guard let currentUser = self.user else { return }
 
         currentUser.avatar = nil
         await updateUser(user: currentUser)
+    }
+    
+    var isFormValid: Bool {
+        !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    
+    func loadUserData() {
+        if let user = user {
+            let names = splitDisplayName(user.displayName ?? "")
+            firstName = names.first
+            middleName = names.middle
+            lastName = names.last
+            tempFirstName = firstName
+            tempMiddleName = middleName
+            tempLastName = lastName
+        }
+    }
+    
+    func saveUser() async {
+        guard isFormValid else {
+            showAlert = true
+            return
+        }
+        user?.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        user?.middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+        user?.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+        user?.displayName = generateDisplayName()
+        await updateUser(user: user!)
+    }
+    
+    func hasUnsavedChanges() -> Bool {
+        firstName != tempFirstName || middleName != tempMiddleName || lastName != tempLastName
+    }
+    
+    func resetToTemporaryValues() {
+        firstName = tempFirstName
+        middleName = tempMiddleName
+        lastName = tempLastName
+    }
+    
+    private func splitDisplayName(_ displayName: String) -> (first: String, middle: String, last: String) {
+        let trimmedDisplayName = displayName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if trimmedDisplayName == "unknown" {
+            return ("", "", "")
+        }
+        let components = displayName.split(separator: " ").map { String($0) }
+        let first = components.first ?? ""
+        let last = components.last ?? ""
+        let middle = components.dropFirst().dropLast().joined(separator: " ")
+        return (first, middle, last)
+    }
+    
+    private func generateDisplayName() -> String {
+        let components = [
+            firstName.trimmingCharacters(in: .whitespacesAndNewlines),
+            middleName.trimmingCharacters(in: .whitespacesAndNewlines),
+            lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+        ].filter { !$0.isEmpty }
+        return components.joined(separator: " ")
     }
     
     @MainActor
@@ -61,112 +132,8 @@ class UserViewModel: ObservableObject {
 
         await updateUser(user: updatedUser)
     }
-
-    func deleteUser() async {
-        isLoading = true
-        errorMessage = nil
-
-        let customQuery = """
-        query DeleteUser {
-          deleteUser
-        }
-        """
-        let request = GraphQLRequest<String>(
-            document: customQuery,
-            responseType: String.self
-        )
-
-        do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let response):
-                print("Delete user successful: \(response)")
-                await AuthManager().signOut() {
-                    self.navigateToLoginView = true
-                }
-            case .failure(let apiError):
-                print("Failed to delete user: \(apiError)")
-                self.errorMessage = "Failed to delete user: \(apiError)"
-            }
-        } catch let apiError as APIError {
-            print("API error while deleting user: \(apiError)")
-            self.errorMessage = "Unable to delete user: \(apiError.errorDescription)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "An unexpected error occurred. Please try again."
-        }
-
-        isLoading = false
-    }
-        
-    func profile() async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            let users = try await userRepository.fetchUsers()
-            self.user = users.first
-        } catch {
-            self.errorMessage = "Failed to fetch user: \(error)"
-        }
-        isLoading = false
-    }
-    
-    func fetchUserByID(_ userID: String) async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            self.user = try await userRepository.fetchUserByID(userID)
-        } catch {
-            self.errorMessage = "Failed to fetch user: \(error)"
-        }
-        isLoading = false
-    }
-    
-    func updateUser(user: UserDataModel) async {
-        guard let existingUser = self.user else { return }
-        isLoading = true
-        errorMessage = nil
-        
-        var updatedUser = user
-        updatedUser.owner = nil // Remove sensitive data if needed
-        
-        do {
-            let updatedUserData = try await userRepository.updateUser(updatedUser)
-            self.user = updatedUserData
-        } catch {
-            self.errorMessage = "Failed to update user: \(error)"
-        }
-        isLoading = false
-    }
     
     func saveActiveAccountToStorage(userID: String) {
         UserDefaults.standard.set(userID, forKey: activeUserKey)
     }
 }
-
-extension UserDataModel {
-    var initials: String {
-        let first = firstName?.first.map { String($0) } ?? ""
-        let last = lastName?.first.map { String($0) } ?? ""
-        return (first + last).uppercased()
-    }
-    
-    var displayableName: String {
-        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-           displayName == "unknown" {
-            return "Please specify"
-        }
-        
-        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines), !displayName.isEmpty {
-            return displayName
-        }
-        
-        let fullName = [firstName, middleName, lastName]
-            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-        
-        return fullName.isEmpty ? "Unnamed User" : fullName
-    }
-}
-

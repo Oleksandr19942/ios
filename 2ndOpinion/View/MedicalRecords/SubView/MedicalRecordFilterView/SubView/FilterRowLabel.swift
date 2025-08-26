@@ -29,7 +29,7 @@ struct FilterRowLabel: View {
             Image(systemName: "chevron.right")
                 .foregroundColor(.gray)
         }
-        .frame(height: 44)
+        .frame(height: 36)
         .contentShape(Rectangle())
     }
 }

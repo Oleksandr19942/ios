@@ -10,7 +10,7 @@ import SwiftUI
 struct DisclaimerText: View {
     var body: some View {
         Text("DisclaimerText".localized)
-            .customFont(style: TypographyStyle.bodyMRegular)
+            .customFont(style: .bodyMRegular)
             .foregroundColor(Color(hex: "#0A0A0A"))
     }
 }

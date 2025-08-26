@@ -316,11 +316,11 @@
 "search.placeholder" = "Search";
 "soap.note.default" = "Soap Note";
 
-"Date" = "Date: ";
-"Name" = "Name: ";
-"Age" = "Age: ";
-"Gender" = "Gender: ";
-"EndDay" = "End day: ";
+"Date: " = "Date: ";
+"Name: " = "Name: ";
+"Age: " = "Age: ";
+"Gender: " = "Gender: ";
+"End day: " = "End day: ";
 
 "S: Subjective" = "S: Subjective";
 "O: Objective" = "O: Objective";
@@ -480,11 +480,22 @@
 "Above average" = "Above average";
 "Excessive" = "Excessive";
 
-"< 5 hours" = "< 5 hours";
-"5–6 hours" = "5–6 hours";
-"6–7 hours" = "6–7 hours";
-"7–8 hours" = "7–8 hours";
-"8+ hours" = "8+ hours";
+"Minimal movement, mostly sitting" = "Minimal movement, mostly sitting";
+"Light activity or occasional exercise" = "Light activity or occasional exercise";
+"Regular workouts or active hobbies" = "Regular workouts or active hobbies";
+"Intense exercise or active job daily" = "Intense exercise or active job daily";
+
+"Less than 6 hours" = "Less than 6 hours";
+"6-7 hours" = "6-7 hours";
+"7-8 hours" = "7-8 hours";
+"8-9 hours" = "8-9 hours";
+"More than 9 hours" = "More than 9 hours";
+
+"Never drinks alcohol" = "Never drinks alcohol";
+"Few times a year" = "Few times a year";
+"Few times a week" = "Few times a week";
+"Multiple times a week" = "Multiple times a week";
+"Almost every day" = "Almost every day";
 
 "Sedentary" = "Sedentary";
 "Lightly active" = "Lightly active";

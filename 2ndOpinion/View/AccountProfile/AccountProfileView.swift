@@ -150,7 +150,7 @@ struct AccountProfileView: View {
                 ChatView()
             }
             .navigationDestination(isPresented: $navigateToEditName) {
-                EditNameView(user: user)
+                EditNameView()
             }
             .alert(isPresented: $showAlert) {
                 Alert(

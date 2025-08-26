@@ -13,19 +13,18 @@ struct SoapNoteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(summery.title ?? "SoapNoteFileName".localized)
-                .customFont(style: TypographyStyle.h3Semi)
+            Text(summery.title ?? "" /*?? "SoapNoteFileName".localized*/)
+                .customFont(style: .h3Semi)
             
             LabelValueView(
-                label: "Date".localized,
+                label: "Date: ".localized,
                 value: summeryViewModel.formattedDate(summery.from)
             )
             .padding(.bottom)
-
-            LabelValueView(label: "Name".localized, value: summery.patientName ?? "")
-            LabelValueView(label: "Age".localized, value: summery.patientAge.map { "\($0)" } ?? "")
-            LabelValueView(label: "Gender".localized, value: summery.patientGender ?? "")
-            LabelValueView(label: "EndDay".localized, value: summeryViewModel.formattedDate(summery.to))
+            LabelValueView(label: "Name: ".localized, value: summery.patientName ?? "")
+            LabelValueView(label: "Age: ".localized, value: summery.patientAge.map { "\($0)" } ?? "")
+            LabelValueView(label: "Gender: ".localized, value: summery.patientGender ?? "")
+            LabelValueView(label: "End day: ".localized, value: summeryViewModel.formattedDate(summery.to))
         }
         .padding(.bottom)
     }

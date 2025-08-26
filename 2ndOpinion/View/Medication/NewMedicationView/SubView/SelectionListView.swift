@@ -64,7 +64,7 @@ struct SelectionListView: View {
 
         }
         .toolbar(.hidden, for: .navigationBar)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.background)
         .onAppear {
             tempSelectedValue = selectedValue
         }

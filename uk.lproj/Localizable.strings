@@ -473,11 +473,22 @@
 "Regularly" = "Регулярно";
 "Heavy" = "Сильно";
 
-"< 5 hours" = "< 5 годин";
-"5–6 hours" = "5–6 годин";
-"6–7 hours" = "6–7 годин";
-"7–8 hours" = "7–8 годин";
-"8+ hours" = "8+ годин";
+"Minimal movement, mostly sitting" = "Мінімальна активність, переважно сидячий спосіб життя";
+"Light activity or occasional exercise" = "Легка активність або періодичні вправи";
+"Regular workouts or active hobbies" = "Регулярні тренування або активні хобі";
+"Intense exercise or active job daily" = "Інтенсивні вправи або активна робота щодня";
+
+"Less than 6 hours" = "Менше ніж 6 годин";
+"6-7 hours" = "6–7 годин";
+"7-8 hours" = "7–8 годин";
+"8-9 hours" = "8–9 годин";
+"More than 9 hours" = "Більше ніж 9 годин";
+
+"Never drinks alcohol" = "Ніколи не вживає алкоголь";
+"Few times a year" = "Кілька разів на рік";
+"Few times a week" = "Кілька разів на тиждень";
+"Multiple times a week" = "Декілька разів на тиждень";
+"Almost every day" = "Майже щодня";
 
 "Insufficient" = "Недостатньо";
 "Below average" = "Нижче середнього";

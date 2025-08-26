@@ -29,10 +29,19 @@ struct EditUserProfileView: View {
 
     var body: some View {
         ZStack {
-            List(selectionType.localizedOptions, id: \.self) { option in
+            List(selectionType.localizedOptions.indices, id: \.self) { index in
+                let option = selectionType.localizedOptions[index]
+                let subtitle = selectionType.optionSubtitles[index]
                 HStack {
-                    Text(option)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(option)
+                            .customFont(style: .bodyLRegular)
+                        if !subtitle.isEmpty {
+                            Text(subtitle.localized)
+                                .customFont(style: .bodySRegular)
+                                .foregroundColor(.gray)
+                        }
+                    }
                     Spacer()
                     if selectedValue == option {
                         Image(systemName: "checkmark")

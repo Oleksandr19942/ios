@@ -17,10 +17,10 @@ struct MedicationsHeaderView: View {
     
     var body: some View {
         VStack {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(Color.grey224)
-                .frame(width: 40, height: 5)
-                .padding(.top, 8)
+//            RoundedRectangle(cornerRadius: 3)
+//                .fill(Color.grey224)
+//                .frame(width: 40, height: 5)
+//                .padding(.top, 8)
             HStack {
                 Button(action: onBack) {
                     Image(systemName: "chevron.left")

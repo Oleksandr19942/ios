@@ -64,4 +64,35 @@ enum SelectionType: String, CaseIterable, Identifiable {
             return ["English", "Українська"]
         }
     }
+    
+    var optionSubtitles: [String] {
+        switch self {
+        case .activity:
+            return [
+                "Minimal movement, mostly sitting",
+                "Light activity or occasional exercise",
+                "Regular workouts or active hobbies",
+                "Intense exercise or active job daily"
+            ]
+        case .sleep:
+            return [
+                "Less than 6 hours",
+                "6-7 hours",
+                "7-8 hours",
+                "8-9 hours",
+                "More than 9 hours"
+            ]
+        case .alcohol:
+            return [
+                "Never drinks alcohol",
+                "Few times a year",
+                "Few times a week",
+                "Multiple times a week",
+                "Almost every day"
+            ]
+        default:
+            return Array(repeating: "", count: options.count)
+        }
+    }
 }
+

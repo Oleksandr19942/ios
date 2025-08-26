@@ -35,7 +35,7 @@ struct UserDetailRowView: View {
                 .foregroundColor(valueColor)
                 .customFont(style: .bodyLRegular)
             
-            if alwaysShowImage || (isNavigatable && value.isEmpty) {
+            if alwaysShowImage || isNavigatable {
                 Image(.arrowRightGray)
                     .padding(.leading, 4)
             }

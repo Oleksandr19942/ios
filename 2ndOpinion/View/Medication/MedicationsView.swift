@@ -8,10 +8,7 @@
 import SwiftUI
 
 struct MedicationsView: View {
-    @EnvironmentObject var userViewModel: UserViewModel
-    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
-    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @Environment(\.dismiss) var dismiss
     
     var body: some View {

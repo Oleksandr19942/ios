@@ -18,7 +18,8 @@ class UserViewModel: ObservableObject {
     @Published var activeAccount: User?
     @Published var associatedAccounts: [User] = []
     @Published var appleHealth: AppleHealth?
-    
+    @Published var isProfileLoading: Bool = true
+    @Published var isProfileComplete: Bool = false
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var navigateToLoginView = false
@@ -35,13 +36,39 @@ class UserViewModel: ObservableObject {
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
     private var tempLastName: String = ""
+    private let activeUserKey = "activeUserID"
     let userRepository: UserRepository
+    private let authManager: AuthManager
 
-    init(userRepository: UserRepository) {
+    init(userRepository: UserRepository, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
+        self.authManager = authManager
     }
     
-    private let activeUserKey = "activeUserID"
+    func loadUserProfile() async {
+        isProfileLoading = true
+        defer { isProfileLoading = false }
+
+        do {
+            if let userId = UserDefaults.standard.string(forKey: "activeUserID") {
+                await fetchUserByID(userId)
+                isProfileComplete = (user != nil)
+            } else {
+                guard let userId = await authManager.getSignedUserIdIfExist() else {
+                    isProfileComplete = false
+                    return
+                }
+                await fetchUserByID(userId)
+                isProfileComplete = (user != nil)
+            }
+            if !isProfileComplete {
+                isProfileComplete = false
+            }
+        } catch {
+            print("Error loading user profile: \(error.localizedDescription)")
+            isProfileComplete = false
+        }
+    }
     
     @MainActor
     func removeUserAvatar() async {

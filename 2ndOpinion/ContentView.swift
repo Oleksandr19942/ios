@@ -10,23 +10,19 @@ import Amplify
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
-    @EnvironmentObject var chatViewModel: ChatViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
-    
-    @State private var isUserProfileComplete: Bool = false
-    @State private var isLoading: Bool = true
-    
+
     var body: some View {
         ZStack {
             Group {
-                if isLoading {
+                if userViewModel.isProfileLoading {
                     CustomProgressView()
                         .scaleEffect(2)
                         .padding(20)
                         .background(Color.white.opacity(0.7))
                         .cornerRadius(10)
                 } else {
-                    if isUserProfileComplete {
+                    if userViewModel.isProfileComplete {
                         ChatView()
                     } else {
                         LoginView()
@@ -34,9 +30,7 @@ struct ContentView: View {
                 }
             }
             .onAppear {
-                Task {
-                    await loadUserProfile()
-                }
+                Task { await userViewModel.loadUserProfile() }
             }
             .overlay {
                 if !networkMonitor.isConnected {
@@ -44,35 +38,6 @@ struct ContentView: View {
                 }
             }
         }
-    }
-    
-    private func loadUserProfile() async {
-        isLoading = true
-        defer { isLoading = false }
-        
-        do {
-            if let userId = UserDefaults.standard.string(forKey: "activeUserID") {
-                await userViewModel.fetchUserByID(userId)
-                isUserProfileComplete = (userViewModel.user != nil)
-            } else {
-                guard let userId = await AuthManager().getSignedUserIdIfExist() else {
-                    navigateToLogin()
-                    return
-                }
-                await userViewModel.fetchUserByID(userId)
-                isUserProfileComplete = (userViewModel.user != nil)
-            }
-            if !isUserProfileComplete {
-                navigateToLogin()
-            }
-        } catch {
-            print("Error loading user profile: \(error.localizedDescription)")
-            navigateToLogin()
-        }
-    }
-    
-    private func navigateToLogin() {
-        isUserProfileComplete = false
     }
 }
 

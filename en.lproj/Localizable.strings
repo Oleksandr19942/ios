@@ -312,6 +312,7 @@
 "Sources" = "Sources";
 
 // MARK: SOAP
+"years" = "years";
 "summaries.title" = "Summaries";
 "search.placeholder" = "Search";
 "soap.note.default" = "Soap Note";
@@ -345,7 +346,7 @@
 "PrimaryDiagnosis" = "Primary Diagnosis:";
 "Summary" = "Summary:";
 "DifferentialDiagnoses" = "Differential Diagnoses:";
-
+"No summaries available" = "No summaries available";
 
 "Referrals" = "Referrals:";
 "Education" = "Education:";

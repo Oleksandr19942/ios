@@ -242,10 +242,6 @@ class ChatViewModel: ObservableObject {
                     continuation.resume()
                 }
             }
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                self.onAnimationComplete?()
-            }
         }
     }
     

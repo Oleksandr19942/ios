@@ -12,10 +12,13 @@ struct LabelValueView: View {
     let value: String
 
     var body: some View {
-        (Text(label)
-            .foregroundColor(.gray)
-         + Text(value)
-            .foregroundColor(.black))
+        HStack {
+            Text(label)
+                .foregroundColor(.gray)
+                .frame(width: 120, alignment: .leading)
+            Text(value)
+                .foregroundColor(.black)
+        }
         .customFont(style: .bodyLRegular)
     }
 }

@@ -32,34 +32,32 @@ struct SoapNotesView: View {
                 alignment: .center
             )
             
-            if !summeryViewModel.allSummaries.isEmpty {
-                SearchBarView(
-                    searchText: $summeryViewModel.searchText,
-                    isSearching: $summeryViewModel.isSearching,
-                    isSearchActive: $summeryViewModel.isSearchActive,
-                    showCancelButton: false,
-                    backgroundColor: Color.grey,
-                    placeholderText: "search.placeholder".localized,
-                    cornerRadius: 16
-                )
-                .focused($isSearchFocused)
-                .onChange(of: summeryViewModel.searchText) {
-                    Task {
-                        if let user = userViewModel.user {
-                            await summeryViewModel.searchSummeryInChat(
-                                userId: user.id,
-                                query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
-                                limit: nil
-                            )
-                        }
-                    }
-                }
-            }
+//            SearchBarView(
+//                searchText: $summeryViewModel.searchText,
+//                isSearching: $summeryViewModel.isSearching,
+//                isSearchActive: $summeryViewModel.isSearchActive,
+//                showCancelButton: false,
+//                backgroundColor: Color.grey,
+//                placeholderText: "search.placeholder".localized,
+//                cornerRadius: 16
+//            )
+//            .focused($isSearchFocused)
+//            .onChange(of: summeryViewModel.searchText) {
+//                Task {
+//                    if let user = userViewModel.user {
+//                        await summeryViewModel.searchSummeryInChat(
+//                            userId: user.id,
+//                            query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
+//                            limit: nil
+//                        )
+//                    }
+//                }
+//            }
             
             if summeryViewModel.isLoading {
-                Spacer()
                 CustomProgressView()
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
             } else if summeryViewModel.allSummaries.isEmpty {
                 EmptyStateSummaryView()
             } else {

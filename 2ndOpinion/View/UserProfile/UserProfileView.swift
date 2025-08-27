@@ -94,7 +94,20 @@ struct UserProfile: View {
                         
                         UserMetricRow(
                             label: "Height".localized,
-                            value: $userViewModel.height,
+                            value: Binding(
+                                get: {
+                                    if let h = Int(userViewModel.height), h > 0 {
+                                        return String(h)
+                                    } else {
+                                        return healthKitManager.height > 0 ? String(healthKitManager.height) : ""
+                                    }
+                                },
+                                set: { newValue in
+                                      DispatchQueue.main.async {
+                                          userViewModel.height = newValue.isEmpty ? "" : newValue
+                                      }
+                                  }
+                            ),
                             onDone: {
                                 if let updatedUser = userViewModel.user {
                                     updatedUser.height = userViewModel.height
@@ -105,7 +118,20 @@ struct UserProfile: View {
 
                         UserMetricRow(
                             label: "Weight".localized,
-                            value: $userViewModel.weight,
+                            value: Binding(
+                                get: {
+                                    if let w = Int(userViewModel.weight), w > 0 {
+                                        return String(w)
+                                    } else {
+                                        return healthKitManager.weight > 0 ? String(healthKitManager.weight) : ""
+                                    }
+                                },
+                                set: { newValue in
+                                    DispatchQueue.main.async {
+                                        userViewModel.weight = newValue.isEmpty ? "" : newValue
+                                    }
+                                }
+                            ),
                             onDone: {
                                 if let updatedUser = userViewModel.user {
                                     updatedUser.weight = userViewModel.weight
@@ -387,11 +413,6 @@ struct UserProfile: View {
             }
             .navigationDestination(isPresented: $navigateToMedications) {
                 MedicationsView()
-            }
-            .navigationDestination(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
-                SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
-                    .presentationDragIndicator(.visible)
-                    .environmentObject(subscriptionViewModel)
             }
         }
     }

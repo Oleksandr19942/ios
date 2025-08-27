@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct EmptyStateSummaryView: View {
+    @EnvironmentObject var languageManager: LanguageManager
     var body: some View {
         VStack {
             Spacer()

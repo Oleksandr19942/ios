@@ -345,7 +345,7 @@
 "PrimaryDiagnosis" = "Primary Diagnosis:";
 "Summary" = "Summary:";
 "DifferentialDiagnoses" = "Differential Diagnoses:";
-
+"No summaries available" = "No summaries available";
 
 "Referrals" = "Referrals:";
 "Education" = "Education:";

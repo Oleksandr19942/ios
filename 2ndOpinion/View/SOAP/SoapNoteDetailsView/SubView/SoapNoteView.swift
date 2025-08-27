@@ -22,7 +22,7 @@ struct SoapNoteView: View {
             )
             .padding(.bottom)
             LabelValueView(label: "Name: ".localized, value: summery.patientName ?? "")
-            LabelValueView(label: "Age: ".localized, value: summery.patientAge.map { "\($0)" } ?? "")
+            LabelValueView(label: "Age: ".localized, value: summery.patientAge.map { "\($0) \("years".localized)" } ?? "")
             LabelValueView(label: "Gender: ".localized, value: summery.patientGender ?? "")
             LabelValueView(label: "End day: ".localized, value: summeryViewModel.formattedDate(summery.to))
         }

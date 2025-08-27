@@ -309,6 +309,7 @@
 "Sources" = "Джерела";
 
 // MARK: SOAP
+"years" = "years";
 "summaries.title" = "Резюме";
 "search.placeholder" = "Пошук";
 "soap.note.default" = "Нотатки";
@@ -317,7 +318,7 @@
 "Name: " = "Ім’я: ";
 "Age: " = "Вік: ";
 "Gender: " = "Стать: ";
-"End day: " = "Дата завершення: ";
+"End day: " = "Кін. день: ";
 
 "S: Subjective" = "C: Скарги";
 "O: Objective" = "O: Об’єктивно";

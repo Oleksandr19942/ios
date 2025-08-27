@@ -312,7 +312,7 @@
 "Sources" = "Sources";
 
 // MARK: SOAP
-"years" = "років";
+"years" = "years";
 "summaries.title" = "Summaries";
 "search.placeholder" = "Search";
 "soap.note.default" = "Soap Note";

@@ -427,6 +427,9 @@ struct UserProfile: View {
         await AuthManager().signOut() {
             chatViewModel.clearChatData()
             healthKitManager.reset()
+            userViewModel.hasLoadedAssociatedData = false
+            userViewModel.openUserProfile = false
+            userViewModel.isProfileComplete = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 openLogIn = true
             }

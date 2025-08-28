@@ -37,14 +37,14 @@ struct SecondOpinionApp: App {
             localCache: userLocalCache,
             modelContext: modelContainer.container.mainContext
         )
-        let userViewModel = UserViewModel(userRepository: userRepository)
-        _userViewModel = StateObject(wrappedValue: userViewModel)
-
-        _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userViewModel))
-        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userViewModel))
-        
         let chatVM = ChatViewModel()
         _chatViewModel = StateObject(wrappedValue: chatVM)
+
+        let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM)
+        _userViewModel = StateObject(wrappedValue: userVM)
+
+        _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userVM))
+        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userVM))
         _summeryViewModel = StateObject(wrappedValue: SummeryViewModel(chatViewModel: chatVM))
 
         let fileNetworkService = FileNetworkManager()

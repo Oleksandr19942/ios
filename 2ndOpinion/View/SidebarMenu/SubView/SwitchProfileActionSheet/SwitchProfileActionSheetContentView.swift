@@ -109,17 +109,19 @@ struct SwitchProfileActionSheetContentView: View {
 }
 
 #Preview {
-    @MainActor func makePreview() -> some View {
+    @MainActor
+    func makePreview() -> some View {
         let mockRepository = MockUserRepository()
-        let userViewModel = UserViewModel(userRepository: mockRepository)
         let chatViewModel = ChatViewModel()
-
+        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
         userViewModel.associatedAccounts = [
             User(id: "1", displayName: "Alice Test"),
             User(id: "2", displayName: "Bob Test")
         ]
         userViewModel.isLoading = false
-
+        userViewModel.isProfileComplete = true
+        userViewModel.user = UserDataModel(id: "1", displayName: "Alice Test")
+        
         return SwitchProfileActionSheetContentView()
             .environmentObject(userViewModel)
             .environmentObject(chatViewModel)
@@ -127,5 +129,3 @@ struct SwitchProfileActionSheetContentView: View {
 
     return makePreview()
 }
-
-

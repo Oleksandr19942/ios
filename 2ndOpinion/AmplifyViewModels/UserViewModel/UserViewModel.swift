@@ -33,16 +33,33 @@ class UserViewModel: ObservableObject {
     @Published var weight: String = ""
     @Published var showAlert: Bool = false
         
+    var hasLoadedAssociatedData = false
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
     private var tempLastName: String = ""
     private let activeUserKey = "activeUserID"
     let userRepository: UserRepository
+    let chatViewModel: ChatViewModel
     private let authManager: AuthManager
 
-    init(userRepository: UserRepository, authManager: AuthManager = AuthManager()) {
+    init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
+        self.chatViewModel = chatViewModel
         self.authManager = authManager
+    }
+    
+    func loadAssociatedAccountsAndChat() async {
+        guard !hasLoadedAssociatedData else { return }
+        hasLoadedAssociatedData = true
+        await fetchAssociatedAccounts()
+        if let user = user {
+            await chatViewModel.getChatByUserID(user.id)
+
+            if let chat = chatViewModel.chat {
+                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+            }
+        }
     }
     
     func loadUserProfile() async {

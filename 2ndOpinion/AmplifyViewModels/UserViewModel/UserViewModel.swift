@@ -7,6 +7,7 @@
 
 import Amplify
 import SwiftUI
+import Combine
 
 extension User: Identifiable {
     
@@ -41,13 +42,37 @@ class UserViewModel: ObservableObject {
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
     private let authManager: AuthManager
+    private var cancellables = Set<AnyCancellable>()
 
     init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
         self.authManager = authManager
+        
+        LanguageManager.shared.$currentLanguage
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] newLang in
+                Task { await self?.updateLanguage(newLang) }
+            }
+            .store(in: &cancellables)
     }
     
+    private func normalizedLanguage(_ lang: String) -> String {
+        return (lang == "Українська" || lang == "English") ? lang : "English"
+    }
+    
+    func updateLanguage(_ newLanguage: String) async {
+        let lang = normalizedLanguage(newLanguage)
+        self.user?.language = lang
+        await sendLanguageToBackend()
+    }
+    
+    private func sendLanguageToBackend() async {
+        guard let currentUser = self.user else { return }
+        currentUser.language = normalizedLanguage(LanguageManager.shared.currentLanguage)
+        await updateUser(user: currentUser)
+    }
+
     func loadAssociatedAccountsAndChat() async {
         guard !hasLoadedAssociatedData else { return }
         hasLoadedAssociatedData = true
@@ -81,6 +106,9 @@ class UserViewModel: ObservableObject {
             if !isProfileComplete {
                 isProfileComplete = false
             }
+            if user != nil {
+                      await sendLanguageToBackend()
+                  }
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false

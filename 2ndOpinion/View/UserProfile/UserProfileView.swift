@@ -238,7 +238,7 @@ struct UserProfile: View {
                         )
                         UserDetailRowView(
                             label: SelectionType.language.localizedTitle,
-                            value: languageManager.currentLanguage == "uk" ? "Українська" : "English",
+                            value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
                             isNavigatable: true
                         ) {
                             selectedType = .language

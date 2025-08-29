@@ -45,12 +45,7 @@
 "save" = "Зберегти";
 "good_response" = "Хороша відповідь";
 "bad_response" = "Погана відповідь";
-"Saved" = "Saved";
-"Back" = "Back";
-"Cancel" = "Cancel";
-"Search" = "Search";
-"No results found" = "No results found";
-"%d results found" = "%d results found";
+"Saved" = "Збережено";
 "%d of %d" = "%d of %d";
 "Select message" = "Виберіть повідомлення";
 "%d Selected" = "Вибрано %d";

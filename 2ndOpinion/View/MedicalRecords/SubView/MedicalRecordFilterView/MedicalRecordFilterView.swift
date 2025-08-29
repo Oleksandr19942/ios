@@ -13,12 +13,6 @@ struct MedicalRecordFilterView: View {
     @Binding var isPresented: Bool
     @Binding var sortBy: SortOption?
     
-    @State private var selectedAttachments: Set<AttachmentType> = []
-    @State private var notesFilter: Bool? = nil
-    @State private var startDate: Date? = nil
-    @State private var endDate: Date? = nil
-    @State private var selectedSpecialty: String = ""
-    
     var body: some View {
         NavigationStack {
             VStack() {
@@ -61,9 +55,9 @@ struct MedicalRecordFilterView: View {
                 VStack {
                     NavigationLink(
                         destination: SpecialtySelectionView(
-                            initialSpecialty: selectedSpecialty,
+                            initialSpecialty: medicalRecordsViewModel.selectedSpecialty,
                             onSave: { selected in
-                                self.selectedSpecialty = selected
+                                self.medicalRecordsViewModel.selectedSpecialty = selected
                             },
                             showSearch: false,
                             showApplyButton: true,
@@ -71,17 +65,17 @@ struct MedicalRecordFilterView: View {
                         )
                         .padding(.top)
                     ) {
-                        FilterRowLabel(text: "Specialty".localized, value: selectedSpecialtyText)
+                        FilterRowLabel(text: "Specialty".localized, value: medicalRecordsViewModel.selectedSpecialtyText)
                     }
                     Divider()
                     
-                    NavigationLink(destination: AttachmentsFilterView(selectedTypes: $selectedAttachments)) {
-                        FilterRowLabel(text: "Attachments".localized, value: selectedAttachmentsText)
+                    NavigationLink(destination: AttachmentsFilterView(selectedTypes: $medicalRecordsViewModel.selectedAttachments)) {
+                        FilterRowLabel(text: "Attachments".localized, value: medicalRecordsViewModel.selectedAttachmentsText)
                     }
                     Divider()
                     
-                    NavigationLink(destination: NotesFilterView(withNotes: $notesFilter)) {
-                        FilterRowLabel(text: "Notes".localized, value: notesFilterText)
+                    NavigationLink(destination: NotesFilterView(withNotes: $medicalRecordsViewModel.notesFilter)) {
+                        FilterRowLabel(text: "Notes".localized, value: medicalRecordsViewModel.notesFilterText)
                     }
                     Divider()
                         .background(Color(.grey242))
@@ -89,23 +83,23 @@ struct MedicalRecordFilterView: View {
                     NavigationLink(
                         destination: CalendarFilterView(
                             isPresented: $isPresented,
-                            startDate: $startDate,
-                            endDate: $endDate
+                            startDate: $medicalRecordsViewModel.startDate,
+                            endDate: $medicalRecordsViewModel.endDate
                         )
                     ) {
-                        FilterRowLabel(text: "Select Date".localized, value: Date.formattedRange(start: startDate, end: endDate))
+                        FilterRowLabel(text: "Select Date".localized, value: Date.formattedRange(start: medicalRecordsViewModel.startDate, end: medicalRecordsViewModel.endDate))
                     }
                 }
                 
                 Spacer()
-                ApplyButton(isEnabled: hasActiveFilters) {
+                ApplyButton(isEnabled: medicalRecordsViewModel.hasActiveFilters) {
                     Task {
                         guard let user = userViewModel.user else { return }
                         
                         let isAttachment: Bool? = {
-                            if selectedAttachments.contains(.noAttachments) {
+                            if medicalRecordsViewModel.selectedAttachments.contains(.noAttachments) {
                                 return false
-                            } else if !selectedAttachments.isEmpty {
+                            } else if !medicalRecordsViewModel.selectedAttachments.isEmpty {
                                 return true
                             } else {
                                 return nil
@@ -114,11 +108,11 @@ struct MedicalRecordFilterView: View {
                         
                         medicalRecordsViewModel.activeFilters = .init(
                             sortBy: sortBy,
-                            hasNotes: notesFilter,
+                            hasNotes: medicalRecordsViewModel.notesFilter,
                             hasAttachment: isAttachment,
-                            startDate: startDate,
-                            endDate: endDate,
-                            specialty: selectedSpecialty
+                            startDate: medicalRecordsViewModel.startDate,
+                            endDate: medicalRecordsViewModel.endDate,
+                            specialty: medicalRecordsViewModel.selectedSpecialty
                         )
                         
                         if sortBy != nil {
@@ -129,11 +123,11 @@ struct MedicalRecordFilterView: View {
                         } else {
                             await medicalRecordsViewModel.searchMedicalRecords(
                                 userId: user.id,
-                                query: selectedSpecialty.isEmpty ? nil : selectedSpecialty,
-                                from: startDate,
-                                to: endDate,
+                                query: medicalRecordsViewModel.selectedSpecialty.isEmpty ? nil : medicalRecordsViewModel.selectedSpecialty,
+                                from: medicalRecordsViewModel.startDate,
+                                to: medicalRecordsViewModel.endDate,
                                 limit: nil,
-                                isNotes: notesFilter,
+                                isNotes: medicalRecordsViewModel.notesFilter,
                                 isAttachment: isAttachment
                             )
                         }
@@ -145,31 +139,6 @@ struct MedicalRecordFilterView: View {
             .background(Color(.systemBackground))
             .cornerRadius(20)
         }
-    }
-    
-    private var selectedAttachmentsText: String? {
-        let count = selectedAttachments.count
-        return count > 0 ? "\(count)" : nil
-    }
-    
-    private var notesFilterText: String? {
-        if notesFilter != nil {
-            return "1"
-        }
-        return nil
-    }
-    
-    private var hasActiveFilters: Bool {
-        return sortBy != nil ||
-        !selectedAttachments.isEmpty ||
-        notesFilter != nil ||
-        startDate != nil ||
-        endDate != nil ||
-        !selectedSpecialty.isEmpty
-    }
-    
-    private var selectedSpecialtyText: String? {
-        return selectedSpecialty.isEmpty ? nil : selectedSpecialty
     }
 }
 

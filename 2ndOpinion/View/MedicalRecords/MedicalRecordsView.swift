@@ -237,6 +237,7 @@ struct MedicalRecordsView: View {
         }
         .onDisappear {
             medicalRecordsViewModel.activeFilters = .init()
+            medicalRecordsViewModel.resetFilters()
         }
     }
     

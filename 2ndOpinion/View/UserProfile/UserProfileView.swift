@@ -404,7 +404,7 @@ struct UserProfile: View {
             .navigationDestination(item: $selectedType) { type in
                 EditUserProfileView(
                     selectionType: type,
-                    initialValue: userViewModel.user?.value(for: type)
+                    initialValue: type == .language ? LanguageManager.shared.displayLanguage(userViewModel.user?.language ?? "") : userViewModel.user?.value(for: type)
                 ) { selectedValue in
                     Task {
                         await userViewModel.updateUserProfile(for: type, value: selectedValue)

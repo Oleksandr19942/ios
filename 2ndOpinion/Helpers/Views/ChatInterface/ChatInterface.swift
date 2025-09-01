@@ -35,9 +35,6 @@ struct ChatInterface: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
-    @State private var isRefreshing = false
-    @State private var isDraggingDown = false
-    @State private var isLastMessageVisible = false
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -50,7 +47,7 @@ struct ChatInterface: View {
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
-                        LazyVStack {
+                        VStack {
                             if isSavedMessages {
                                 ForEach(savedItems, id: \.id) { item in
                                     messageView(for: item, scrollProxy: scrollViewProxy)
@@ -60,9 +57,6 @@ struct ChatInterface: View {
                                     messageView(for: message, scrollProxy: scrollViewProxy)
                                 }
                             }
-                            Color.clear
-                                 .frame(height: 1)
-                                 .id("BOTTOM")
                         }
                         .background(
                             GeometryReader { geometry in
@@ -73,11 +67,6 @@ struct ChatInterface: View {
                                     }
                             }
                         )
-                        if !isSavedMessages && isRefreshing {
-                            CustomProgressView()
-                                .padding()
-                                .id("refreshIndicator")
-                        }
                         if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
                             HStack {
                                 CustomProgressView()
@@ -93,18 +82,6 @@ struct ChatInterface: View {
                         self.hideKeyboard()
                         showOptions = false
                     }
-                    .onChange(of: messages.count) { _ in
-                        guard !isSavedMessages else { return }
-
-                        if isLastMessageVisible {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                withAnimation {
-                                    scrollViewProxy.scrollTo("BOTTOM", anchor: .bottom)
-                                }
-                            }
-                        }
-                    }
-
                     .onChange(of: chatViewModel.isLoadingMessages) { _ in
                         guard !isSavedMessages else { return }
 
@@ -121,19 +98,6 @@ struct ChatInterface: View {
                             handleScroll(newOffset: newValue)
                         }
                     }
-                    .onChange(of: isDraggingDown) { newValue in
-                        if newValue && isLastMessageVisible && !isRefreshing && !isSavedMessages {
-                            isRefreshing = true
-                            Task {
-                                if let chatId = chatViewModel.chat?.id {
-                                    await chatViewModel.fetchMessagesForChat(chatId: chatId)
-                                }
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    isRefreshing = false
-                                }
-                            }
-                        }
-                    }
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index, !messages.isEmpty else { return }
                         let result = messages[index]
@@ -143,17 +107,6 @@ struct ChatInterface: View {
                             }
                         }
                     }
-                    .simultaneousGesture(
-                        DragGesture()
-                            .onChanged { value in
-                                if value.translation.height < -10 && !isSavedMessages {
-                                    isDraggingDown = true
-                                }
-                            }
-                            .onEnded { _ in
-                                isDraggingDown = false
-                            }
-                    )
                     .overlay(
                         ScrollToBottomButtonView(
                             scrollAction: {

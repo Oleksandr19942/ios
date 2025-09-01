@@ -173,15 +173,16 @@ struct HighlightedText: View {
         isAnimating = true
         hasCalledCompletion = false
         showLinksButton = false
-        
+
+        let batchSize = 3
+        let interval: TimeInterval = 0.035
+
         var currentIndex = 0
-        let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { timer in
+        let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { timer in
             if currentIndex < self.attributedCharacters.count {
-                self.animatedIndex = currentIndex + 1
-                if currentIndex % 5 == 0 {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                }
-                currentIndex += 1
+                let nextIndex = min(currentIndex + batchSize, self.attributedCharacters.count)
+                self.animatedIndex = nextIndex
+                currentIndex = nextIndex
             } else {
                 timer.invalidate()
                 if !self.hasCalledCompletion {
@@ -189,6 +190,7 @@ struct HighlightedText: View {
                     self.isAnimating = false
                     self.showLinksButton = true
                     self.onAnimationComplete?()
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
         }

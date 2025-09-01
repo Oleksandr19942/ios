@@ -177,7 +177,7 @@ extension ChatViewModel {
                 
                 if !fetchedMessages.isEmpty {
                     print("Messages fetched successfully for chat \(chatId): \(fetchedMessages)")
-                    let allMessages = (fetchedMessages + self.messages)
+                    let allMessages = (fetchedMessages)
                         .reduce(into: [ChatMessage]()) { uniqueMessages, message in
                             if !uniqueMessages.contains(where: { $0.id == message.id }) {
                                 uniqueMessages.append(message)

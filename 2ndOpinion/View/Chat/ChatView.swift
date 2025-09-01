@@ -197,28 +197,27 @@ struct ChatView: View {
     }
     
     private func sendMessage() async {
-        guard let chatId = chatViewModel.chat?.id, let userId = userViewModel.user?.id else {
+        guard let chatId = chatViewModel.chat?.id,
+              let userId = userViewModel.user?.id else {
             print("No chat selected or user ID is missing")
             return
         }
-        
+
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        DispatchQueue.main.async {
-            messageText = ""
-        }
-        
+        await MainActor.run { messageText = "" }
+
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+        let messageToSend = currentMessageText.isEmpty ? nil : currentMessageText
         let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
-        
-        if messageToSend == nil && uploadedFileUrls.isEmpty && medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
+
+        guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
             print("No message or files to send")
             return
         }
-        
-        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
-        
+
+        let filesToSend = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
         let currentDate = Date()
+
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,

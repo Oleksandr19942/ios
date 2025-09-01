@@ -104,6 +104,7 @@ struct MessageInputView: View {
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)
         }
         .padding(.bottom, 16)
+        .background(Color.white)
         .fileImporter(
             isPresented: $isFilePickerPresented,
             allowedContentTypes: [.pdf/*, .plainText, .image*/],

@@ -102,6 +102,9 @@ struct AccountProfileView: View {
                     .onAppear {
                         isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         showAlert = true
+                        Task {
+                            await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
+                          }
                         HealthKitSyncManager.shared.updateAllFromHealthKit(
                             healthKitWeight: Double(healthKitManager.weight),
                             healthKitHeight: Double(healthKitManager.height),

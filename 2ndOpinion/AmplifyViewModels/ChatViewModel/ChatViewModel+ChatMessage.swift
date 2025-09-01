@@ -222,7 +222,10 @@ extension ChatViewModel {
         isLoading = true
         errorMessage = nil
     
-        let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(ChatMessage.self, where: ChatMessage.keys.isBookmarked == true && ChatMessage.keys.userId == userID )
+        let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(
+            ChatMessage.self,
+            where: ChatMessage.keys.isBookmarked == true
+        )
         let notesRequest = GraphQLRequest<Note>.list(Note.self, where: Note.keys.userId == userID)
         
         do {

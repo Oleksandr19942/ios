@@ -46,6 +46,9 @@
 "good_response" = "Хороша відповідь";
 "bad_response" = "Погана відповідь";
 "Saved" = "Збережено";
+"Back" = "Назад";
+"Cancel" = "Скасувати";
+"Search" = "Пошук";
 "%d of %d" = "%d of %d";
 "Select message" = "Виберіть повідомлення";
 "%d Selected" = "Вибрано %d";

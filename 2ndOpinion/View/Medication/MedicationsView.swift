@@ -15,7 +15,14 @@ struct MedicationsView: View {
         VStack {
             headerView
             if medicationInfoViewModel.medicationInfoList.isEmpty {
-                EmptyMedicationsPlaceholderView(onAdd: { medicationInfoViewModel.createNewMedication() })
+                EmptyStatePlaceholderView(
+                    imageName: "pills",
+                    title: "NoMedications".localized,
+                    subtitle: "AddMedications".localized,
+                    buttonTitle: "Add medications".localized
+                ) {
+                    medicationInfoViewModel.createNewMedication()
+                }
             } else {
                 ScrollView {
                     VStack(spacing: 12) {

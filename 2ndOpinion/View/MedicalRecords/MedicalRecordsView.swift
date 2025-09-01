@@ -117,7 +117,14 @@ struct MedicalRecordsView: View {
                     }
                     
                     if medicalRecordsViewModel.filesByYear.isEmpty {
-                        EmptyStateMedicalRecordsView(searchText: medicalRecordsViewModel.searchText)
+                        EmptyStatePlaceholderView(
+                            imageName: "emptyStateMD",
+                            title: medicalRecordsViewModel.searchText.isEmpty ? "no_health_records".localized : "no_search_results".localized,
+                            subtitle: "no_health_records_subtitle".localized,
+                            buttonTitle: "add_medical_record".localized
+                        ) {
+                            createMedicalRecordViewModel.isShowingNewRecordView = true
+                        }
                     } else {
                         ScrollViewReader { proxy in
                             ScrollView {

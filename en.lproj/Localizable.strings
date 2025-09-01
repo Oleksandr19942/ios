@@ -91,6 +91,9 @@
 
 
 //MARK: MEDICALRECORDS
+"no_health_records" = "No medical records yet.";
+"no_health_records_subtitle" = "Medical records include test results, scans, doctor’s notes, etc. Add them for better and more accurate insights.";
+"add_medical_record" = "Add medical record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
 "Explore with AI" = "Explore with AI";
@@ -133,7 +136,6 @@
 "DescribeReason" = "Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.";
 "Record title" = "Record title";
 "UseAShort" = "Use a short, clear name that reflects the medical case or purpose of this record.";
-"no_health_records" = "No health records added.";
 "no_search_results" = "No results found for your search.";
 "title" = "Title";
 "title_not_set" = "Not Set";
@@ -306,6 +308,10 @@
 "Sources" = "Sources";
 
 // MARK: SOAP
+"no_summaries" = "No summaries yet.";
+"no_summaries_subtitle" = "Summary is a report generated after symptom assessment. It provides a health overview, key findings, and suggests helpful actions.";
+"start_symptom_assessment" = "Start symptom assessment";
+
 "years" = "years";
 "summaries.title" = "Summaries";
 "search.placeholder" = "Search";

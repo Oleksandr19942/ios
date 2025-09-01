@@ -45,8 +45,7 @@
 "save" = "Save";
 "good_response" = "Good Response";
 "bad_response" = "Bad Response";
-"Saved" = "Saved";
-"%d of %d" = "%d з %d";
+"%d of %d" = "%d of %d";
 "Select message" = "Select message";
 "%d Selected" = "%d Selected";
 "2ND Opinion" = "2ND Opinion";

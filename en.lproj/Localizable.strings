@@ -52,6 +52,7 @@
 
 
 //MARK: ACCOUNTPROFILE
+"confirm" = "Confirm";
 "account_information" = "Account Information";
 "verify_information" = "Please verify your personal information.";
 "name" = "Name";
@@ -361,7 +362,7 @@
 
 //MARK: Subscription
 "Subscribe" = "Subscribe";
-
+"go_beyond_limits" = "Go beyond the limits and unlock 2ND Opinion advanced capabilities.";
 "AdvancedModel" = "Advanced model";
 "ChildAccount" = "Child account";
 "ChildAccountSubtitle" = "Create child profiles and get support tailored to their unique health needs.";
@@ -384,6 +385,7 @@
 "and" = "and";
 
 //MARK: SyncAppleHealth
+"connect_apple_health" = "Connect Apple Health";
 "SyncHealthData" = "Sync Health Data";
 "SkipForNow" = "Skip for Now";
 "ConnectAppleHealth" = "Connect Apple Health";

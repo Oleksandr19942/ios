@@ -12,9 +12,9 @@ struct ActionButtonsAppleHealth: View {
     var onSkip: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 8) {
             Button(action: onSync) {
-                Text("SyncHealthData".localized)
+                Text("connect_apple_health".localized)
                     .customFont(style: TypographyStyle.buttonL)
                     .frame(maxWidth: .infinity, maxHeight: 44)
                     .background(Color("blue43"))

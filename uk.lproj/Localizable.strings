@@ -55,6 +55,7 @@
 "2ND Opinion" = "2ND Opinion";
 
 //MARK: ACCOUNTPROFILE
+"confirm" = "Підтвердити";
 "account_information" = "Інформація про акаунт";
 "verify_information" = "Будь ласка, перевірте свої особисті дані.";
 "name" = "Ім'я";
@@ -314,7 +315,7 @@
 "start_symptom_assessment" = "Почати оцінку симптомів";
 
 "years" = "years";
-"summaries.title" = "Резюме";
+"summaries.title" = "Заключення/Висновки";
 "search.placeholder" = "Пошук";
 "soap.note.default" = "Нотатки";
 
@@ -363,7 +364,7 @@
 
 //MARK: Subscription
 "Subscribe" = "Підписатися";
-
+"go_beyond_limits" = "Вийдіть за межі та розблокуйте 2ND Розширені можливості Opinion.";
 "AdvancedModel" = "Покращена модель";
 "ChildAccount" = "Дитячий акаунт";
 "ChildAccountSubtitle" = "Створюйте дитячі профілі та отримуйте підтримку, адаптовану до їхніх потреб.";
@@ -387,6 +388,7 @@
 
 
 //MARK: SyncAppleHealth
+"connect_apple_health" = "Підключити Apple Health";
 "SyncHealthData" = "Синхронізувати дані здоров’я";
 "SkipForNow" = "Пропустити зараз";
 "ConnectAppleHealth" = "Підключити Apple Health";

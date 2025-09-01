@@ -36,43 +36,42 @@ struct SourcesView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(viewModel.websites.enumerated()), id: \.element.id) { index, website in
                             VStack(spacing: 0) {
-                                Button(action: {
-                                    viewModel.openWebsite(website.url)
-                                }) {
-                                    VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(website.title)
+                                        .customFont(style: TypographyStyle.bodyLMedium)
+                                    Text(website.subtitle)
+                                        .customFont(style: TypographyStyle.bodyLRegular)
+                                        .foregroundColor(Color(hex: "#999999"))
+                                        .lineLimit(2)
+                                        .truncationMode(.tail)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    
+                                    HStack {
+                                        AsyncImage(url: URL(string: website.imageURL)) { image in
+                                            image
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: 20, height: 20)
+                                                .cornerRadius(8)
+                                        } placeholder: {
+                                            Image("sources_pl")
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: 20, height: 20)
+                                                .cornerRadius(8)
+                                        }
                                         Text(website.title)
                                             .customFont(style: TypographyStyle.bodyLMedium)
-                                        Text(website.subtitle)
-                                            .customFont(style: TypographyStyle.bodyLRegular)
-                                            .foregroundColor(Color(hex: "#999999"))
-                                            .lineLimit(2)
-                                            .truncationMode(.tail)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                        
-                                        HStack {
-                                            AsyncImage(url: URL(string: website.imageURL)) { image in
-                                                image
-                                                    .resizable()
-                                                    .scaledToFit()
-                                                    .frame(width: 20, height: 20)
-                                                    .cornerRadius(8)
-                                            } placeholder: {
-                                                Image("sources_pl")
-                                                    .resizable()
-                                                    .scaledToFit()
-                                                    .frame(width: 20, height: 20)
-                                                    .cornerRadius(8)
-                                            }
-                                            Text(website.title)
-                                                .customFont(style: TypographyStyle.bodyLMedium)
-                                        }
-                                        .padding(.bottom, 8)
                                     }
-                                    .padding(.horizontal)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(Rectangle())
+                                    .padding(.bottom, 8)
                                 }
-                                .buttonStyle(PlainButtonStyle())
+                                .padding(.horizontal)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle()) 
+                                .onTapGesture {
+                                    viewModel.openWebsite(website.url)
+                                }
                                 
                                 if index < viewModel.websites.count - 1 {
                                     Divider()
@@ -84,7 +83,7 @@ struct SourcesView: View {
                             }
                         }
                     }
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 8)
                 }
             }
         }

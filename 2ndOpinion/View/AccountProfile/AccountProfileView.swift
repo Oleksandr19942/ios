@@ -43,12 +43,13 @@ struct AccountProfileView: View {
                 Spacer().frame(height: 52)
                 
                 Text("account_information".localized)
-                    .customFont(style: TypographyStyle.h1Bold)
+                    .customFont(style: TypographyStyle.h2Bold)
                     .multilineTextAlignment(.center)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: 3)
                 
                 Text("verify_information".localized)
+                    .foregroundColor(Color.black.opacity(0.56))
                     .customFont(style: TypographyStyle.bodyLRegular)
                     .multilineTextAlignment(.center)
                 
@@ -122,7 +123,7 @@ struct AccountProfileView: View {
                             Spacer()
                                 .frame(height: 160)
                             Text(user.incompleteFieldsMessage)
-                                .customFont(style: TypographyStyle.bodySRegular)
+                                .customFont(style: .bodySRegular)
                                 .foregroundColor(Color(hex: "#FF3B2F"))
                                 .font(.footnote)
                                 .padding(.horizontal, 28)
@@ -136,8 +137,8 @@ struct AccountProfileView: View {
                         navigateToChat = true
                     }
                 }) {
-                    Text("continue".localized)
-                        .fontWeight(.semibold)
+                    Text("confirm".localized)
+                        .customFont(style: .buttonL)
                         .frame(height: 48)
                         .frame(maxWidth: .infinity)
                         .background(isFormIncomplete ? Color(.gray) : Color(.blue43))
@@ -148,7 +149,7 @@ struct AccountProfileView: View {
                 }
                 .disabled(isFormIncomplete)
             }
-            .background(Color(.grey242))
+            .background(Color.background)
             .fullScreenCover(isPresented: $navigateToChat) {
                 ChatView()
             }

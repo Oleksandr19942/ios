@@ -30,16 +30,16 @@ struct LoginView: View {
                 .scaledToFit()
             
             Text("onboarding_title".localized)
-                .customFont(style: TypographyStyle.h2Bold)
+                .customFont(style: TypographyStyle.h3Bold)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
             
             Text("onboarding_subtitle".localized)
-                .foregroundColor(Color(hex: "#999999"))
+                .foregroundColor(Color.black.opacity(0.56))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top)
+                .padding(.top, 8)
             
             Spacer()
             VStack() {
@@ -49,10 +49,12 @@ struct LoginView: View {
                 }) {
                     HStack {
                         Image("googleLogo")
+                            .resizable()
+                            .scaledToFit()
                             .frame(width: 20, height: 20)
                         Text("continue_with_google".localized)
                             .foregroundColor(.black)
-                            .customFont(style: TypographyStyle.h5Bold)
+                            .customFont(style: TypographyStyle.buttonL)
                             .padding(.leading)
                     }
                     .frame(maxWidth: .infinity, maxHeight: 44)
@@ -63,7 +65,7 @@ struct LoginView: View {
                         .stroke(Color(.grey224), lineWidth: 1)
                 )
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: 8)
                 
                 Button(action: {
                     authType = .apple
@@ -71,10 +73,12 @@ struct LoginView: View {
                 }) {
                     HStack {
                         Image("appleLogo")
-                            .frame(width: 20, height: 20)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 25, height: 25)
                         Text("continue_with_apple".localized)
                             .foregroundColor(.black)
-                            .customFont(style: TypographyStyle.h5Bold)
+                            .customFont(style: TypographyStyle.buttonL)
                             .padding(.leading)
                     }
                     .frame(maxWidth: .infinity, maxHeight: 44)
@@ -85,41 +89,9 @@ struct LoginView: View {
                         .stroke(Color(.grey224), lineWidth: 1)
                 )
             }
-            
             Spacer().frame(height: 16)
-            
-//            HStack {
-//                Button(action: {
-//                    guard let url = URL(string: Constants.terms) else { return }
-//                    UIApplication.shared.open(url)
-//                }) {
-//                    Text("Terms of Service")
-//                        .font(.system(size: 16))
-//                        .fontWeight(.regular)
-//                        .frame(height: 24)
-//                        .underline()
-//                        .foregroundColor(.black)
-//                }
-//                
-//                Text("|")
-//                    .font(.system(size: 16))
-//                    .foregroundColor(.black)
-//                    .frame(height: 24)
-//                
-//                Button(action: {
-//                    guard let url = URL(string: Constants.privacy) else { return }
-//                    UIApplication.shared.open(url)
-//                }) {
-//                    Text("Privacy Policy")
-//                        .font(.system(size: 16))
-//                        .fontWeight(.regular)
-//                        .frame(height: 24)
-//                        .underline()
-//                        .foregroundColor(.black)
-//                }
-//            }
-//            .padding(.bottom, 24)
         }
+        .padding(.horizontal)
         .fullScreenCover(isPresented: $navigateToChat) {
             ChatView()
         }
@@ -138,7 +110,6 @@ struct LoginView: View {
         }) {
             SyncAppleHealthView()
         }
-        .padding(.horizontal, 24)
     }
     
     private func continueWith(_ authType: AuthType) {

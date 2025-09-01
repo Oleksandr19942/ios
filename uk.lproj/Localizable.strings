@@ -55,6 +55,7 @@
 "2ND Opinion" = "2ND Opinion";
 
 //MARK: ACCOUNTPROFILE
+"confirm" = "Підтвердити";
 "account_information" = "Інформація про акаунт";
 "verify_information" = "Будь ласка, перевірте свої особисті дані.";
 "name" = "Ім'я";
@@ -93,6 +94,9 @@
 "continue_with_apple" = "Продовжити з Apple";
 
 //MARK: MEDICALRECORDS
+"no_health_records" = "Ще немає медичних записів.";
+"no_health_records_subtitle" = "Медичні записи включають результати аналізів, сканування, записи лікаря тощо. Додайте їх для кращих та точніших висновків.";
+"add_medical_record" = "Додати медичний запис";
 "NoAttachmentsAdded" = "Вкладення не додані";
 "AddAttachment" = "Додати вкладення";
 "Explore with AI" = "Досліджуй з AI";
@@ -135,7 +139,6 @@
 "DescribeReason" = "Опишіть основну причину цього запису кількома словами. Це може бути тип візиту, проблема зі здоров'ям або сфера лікування.";
 "Record title" = "Назва запису";
 "UseAShort" = "Використовуйте коротку та зрозумілу назву, що відображає медичний випадок або мету цього запису.";
-"no_health_records" = "Записи про здоров’я відсутні.";
 "no_search_results" = "За вашим пошуком нічого не знайдено.";
 "title" = "Назва";
 "title_not_set" = "Не вказано";
@@ -307,8 +310,12 @@
 "Sources" = "Джерела";
 
 // MARK: SOAP
+"no_summaries" = "Ще немає зведень.";
+"no_summaries_subtitle" = "Зведення – це звіт, який створюється після оцінки симптомів. Він надає огляд здоров’я, основні висновки та пропонує корисні дії.";
+"start_symptom_assessment" = "Почати оцінку симптомів";
+
 "years" = "years";
-"summaries.title" = "Резюме";
+"summaries.title" = "Заключення/Висновки";
 "search.placeholder" = "Пошук";
 "soap.note.default" = "Нотатки";
 
@@ -357,7 +364,7 @@
 
 //MARK: Subscription
 "Subscribe" = "Підписатися";
-
+"go_beyond_limits" = "Вийдіть за межі та розблокуйте 2ND Розширені можливості Opinion.";
 "AdvancedModel" = "Покращена модель";
 "ChildAccount" = "Дитячий акаунт";
 "ChildAccountSubtitle" = "Створюйте дитячі профілі та отримуйте підтримку, адаптовану до їхніх потреб.";
@@ -381,6 +388,7 @@
 
 
 //MARK: SyncAppleHealth
+"connect_apple_health" = "Підключити Apple Health";
 "SyncHealthData" = "Синхронізувати дані здоров’я";
 "SkipForNow" = "Пропустити зараз";
 "ConnectAppleHealth" = "Підключити Apple Health";

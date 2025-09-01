@@ -8,34 +8,61 @@
 import SwiftUI
 
 struct EditUserProfileView: View {
+    @EnvironmentObject var languageManager: LanguageManager
     @Environment(\.dismiss) var dismiss
+    
     let selectionType: SelectionType
     let initialValue: String?
     let onValueSelected: (String) -> Void
-
+    
     @State private var selectedValue: String?
     @State private var showUnsavedChangesModal = false
-
-    private var hasUnsavedChanges: Bool {
-        selectedValue != initialValue
+    
+    private var normalizedSelectedValue: String? {
+        if selectionType == .language {
+            return languageManager.displayLanguage(selectedValue ?? "")
+        } else {
+            return selectedValue
+        }
     }
-
+    
+    private var normalizedInitialValue: String? {
+        if selectionType == .language {
+            return languageManager.displayLanguage(initialValue ?? "")
+        } else {
+            return initialValue
+        }
+    }
+    
+    private var hasUnsavedChanges: Bool {
+        normalizedSelectedValue != normalizedInitialValue
+    }
+    
     init(selectionType: SelectionType, initialValue: String?, onValueSelected: @escaping (String) -> Void) {
         self.selectionType = selectionType
         self.initialValue = initialValue
         self.onValueSelected = onValueSelected
-        _selectedValue = State(initialValue: initialValue)
+        
+        if selectionType == .language {
+            _selectedValue = State(initialValue: LanguageManager.shared.currentLanguage)
+        } else {
+            _selectedValue = State(initialValue: initialValue)
+        }
     }
-
+    
     var body: some View {
         ZStack {
             List(selectionType.localizedOptions.indices, id: \.self) { index in
                 let option = selectionType.localizedOptions[index]
                 let subtitle = selectionType.optionSubtitles[index]
+                
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(option)
-                            .customFont(style: .bodyLRegular)
+                        Text(selectionType == .language
+                             ? languageManager.displayLanguage(option)
+                             : option)
+                        .customFont(style: .bodyLRegular)
+                        
                         if !subtitle.isEmpty {
                             Text(subtitle.localized)
                                 .customFont(style: .bodySRegular)
@@ -43,9 +70,16 @@ struct EditUserProfileView: View {
                         }
                     }
                     Spacer()
-                    if selectedValue == option {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(.blue43)
+                    if selectionType == .language {
+                        if languageManager.displayLanguage(selectedValue ?? "") == languageManager.displayLanguage(option) {
+                            Image(systemName: "checkmark")
+                                .foregroundColor(.blue43)
+                        }
+                    } else {
+                        if selectedValue == option {
+                            Image(systemName: "checkmark")
+                                .foregroundColor(.blue43)
+                        }
                     }
                 }
                 .contentShape(Rectangle())
@@ -54,8 +88,8 @@ struct EditUserProfileView: View {
                         selectedValue = nil
                     } else {
                         selectedValue = option
-                        if selectionType == .language, let value = selectedValue {
-                            LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
+                        if selectionType == .language {
+                            LanguageManager.shared.currentLanguage = languageManager.displayLanguage(option)
                         }
                     }
                 }
@@ -79,18 +113,21 @@ struct EditUserProfileView: View {
                             .frame(width: 16, height: 16)
                     }
                 }
+                
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done".localized) {
-                        if let value = selectedValue {
-                            onValueSelected(value)
-                            dismiss()
+                        guard let value = normalizedSelectedValue else { return }
+                        if selectionType == .language {
+                            LanguageManager.shared.currentLanguage = value
                         }
+                        onValueSelected(value)
+                        dismiss()
                     }
-                    .disabled(selectedValue == nil)
-                    .foregroundColor(selectedValue == nil ? .gray : .blue43)
+                    .disabled(!hasUnsavedChanges)
+                    .foregroundColor(!hasUnsavedChanges ? .gray : .blue43)
                 }
             }
-
+            
             if showUnsavedChangesModal {
                 UnsavedChangesModalView(
                     onLeave: { dismiss() },
@@ -100,3 +137,4 @@ struct EditUserProfileView: View {
         }
     }
 }
+

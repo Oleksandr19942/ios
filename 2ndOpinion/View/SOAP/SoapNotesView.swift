@@ -59,7 +59,13 @@ struct SoapNotesView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding()
             } else if summeryViewModel.allSummaries.isEmpty {
-                EmptyStateSummaryView()
+                EmptyStatePlaceholderView(
+                    imageName: "emptyStateSM",
+                    title: "no_summaries".localized,
+                    subtitle: "no_summaries_subtitle".localized,
+                    buttonTitle: nil,
+                    onAdd: nil
+                )
             } else {
                 List(summeryViewModel.allSummaries, id: \.id) { summary in
                     HStack {

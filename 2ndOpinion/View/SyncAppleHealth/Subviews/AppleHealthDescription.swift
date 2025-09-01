@@ -11,11 +11,11 @@ struct AppleHealthDescription: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("ConnectAppleHealth".localized)
-                .customFont(style: TypographyStyle.h2BoldCenter)
+                .customFont(style: TypographyStyle.h3Bold)
                 .multilineTextAlignment(.center)
 
             Text("AppleHealthAccessInfo".localized)
-                .foregroundColor(Color(hex: "#999999"))
+                .foregroundColor(Color.black.opacity(0.56))
                 .customFont(style: TypographyStyle.bodyLRegular)
                 .multilineTextAlignment(.center)
         }

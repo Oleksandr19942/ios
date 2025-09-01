@@ -52,6 +52,7 @@
 
 
 //MARK: ACCOUNTPROFILE
+"confirm" = "Confirm";
 "account_information" = "Account Information";
 "verify_information" = "Please verify your personal information.";
 "name" = "Name";
@@ -91,6 +92,9 @@
 
 
 //MARK: MEDICALRECORDS
+"no_health_records" = "No medical records yet.";
+"no_health_records_subtitle" = "Medical records include test results, scans, doctor’s notes, etc. Add them for better and more accurate insights.";
+"add_medical_record" = "Add medical record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
 "Explore with AI" = "Explore with AI";
@@ -133,7 +137,6 @@
 "DescribeReason" = "Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.";
 "Record title" = "Record title";
 "UseAShort" = "Use a short, clear name that reflects the medical case or purpose of this record.";
-"no_health_records" = "No health records added.";
 "no_search_results" = "No results found for your search.";
 "title" = "Title";
 "title_not_set" = "Not Set";
@@ -306,6 +309,10 @@
 "Sources" = "Sources";
 
 // MARK: SOAP
+"no_summaries" = "No summaries yet.";
+"no_summaries_subtitle" = "Summary is a report generated after symptom assessment. It provides a health overview, key findings, and suggests helpful actions.";
+"start_symptom_assessment" = "Start symptom assessment";
+
 "years" = "years";
 "summaries.title" = "Summaries";
 "search.placeholder" = "Search";
@@ -355,7 +362,7 @@
 
 //MARK: Subscription
 "Subscribe" = "Subscribe";
-
+"go_beyond_limits" = "Go beyond the limits and unlock 2ND Opinion advanced capabilities.";
 "AdvancedModel" = "Advanced model";
 "ChildAccount" = "Child account";
 "ChildAccountSubtitle" = "Create child profiles and get support tailored to their unique health needs.";
@@ -378,6 +385,7 @@
 "and" = "and";
 
 //MARK: SyncAppleHealth
+"connect_apple_health" = "Connect Apple Health";
 "SyncHealthData" = "Sync Health Data";
 "SkipForNow" = "Skip for Now";
 "ConnectAppleHealth" = "Connect Apple Health";

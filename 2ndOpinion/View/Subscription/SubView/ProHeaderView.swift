@@ -26,7 +26,7 @@ struct ProHeaderView: View {
             }
             .multilineTextAlignment(.center)
             
-            Text("Everything in free plan plus:".localized)
+            Text("Go beyond the limits and unlock 2ND Opinion advanced capabilities".localized)
                 .multilineTextAlignment(.center)
                 .customFont(style: TypographyStyle.bodyXLRegular)
                 .foregroundColor(.gray)

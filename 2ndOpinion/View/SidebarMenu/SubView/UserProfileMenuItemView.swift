@@ -19,16 +19,32 @@ struct UserProfileMenuItemView: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 16) {
-                Image(uiImage: user.avatar?.toImage() ?? .avatarNotSet)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                if let avatarImage = user.avatar?.toImage() {
+                    Image(uiImage: avatarImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                } else {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color(.grey))
+                            .frame(width: 44, height: 44)
+                        
+                        Text(userViewModel.user?.initials ?? "")
+                            .foregroundColor(.grey153)
+                            .customFont(style: .bodyLRegular)
+                    }
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.grey224, lineWidth: 1)
+                    )
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(userViewModel.user?.displayableName ?? "")
-                            .customFont(style: TypographyStyle.bodyLMedium)
+                            .customFont(style: .bodyLMedium)
                             .lineLimit(1)
                         
                         if subscriptionViewModel.isPremiumUser {
@@ -46,7 +62,7 @@ struct UserProfileMenuItemView: View {
                             return "MainAccount".localized
                         }
                     }())
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                     .foregroundColor(.gray)
                 }
 
@@ -69,7 +85,7 @@ struct UserProfileMenuItemView: View {
                 }
             }) {
                 Text("SwitchAccount".localized)
-                    .customFont(style: TypographyStyle.buttonL)
+                    .customFont(style: .buttonL)
                     .foregroundColor(.black)
                     .frame(height: 44)
                     .frame(maxWidth: .infinity)

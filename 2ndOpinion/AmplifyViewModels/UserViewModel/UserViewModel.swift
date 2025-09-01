@@ -42,19 +42,11 @@ class UserViewModel: ObservableObject {
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
     private let authManager: AuthManager
-    private var cancellables = Set<AnyCancellable>()
 
     init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
         self.authManager = authManager
-        
-        LanguageManager.shared.$currentLanguage
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] newLang in
-                Task { await self?.updateLanguage(newLang) }
-            }
-            .store(in: &cancellables)
     }
     
     private func normalizedLanguage(_ lang: String) -> String {
@@ -71,20 +63,6 @@ class UserViewModel: ObservableObject {
         guard let currentUser = self.user else { return }
         currentUser.language = normalizedLanguage(LanguageManager.shared.currentLanguage)
         await updateUser(user: currentUser)
-    }
-
-    func loadAssociatedAccountsAndChat() async {
-        guard !hasLoadedAssociatedData else { return }
-        hasLoadedAssociatedData = true
-        await fetchAssociatedAccounts()
-        if let user = user {
-            await chatViewModel.getChatByUserID(user.id)
-
-            if let chat = chatViewModel.chat {
-                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-            }
-        }
     }
     
     func loadUserProfile() async {
@@ -106,12 +84,23 @@ class UserViewModel: ObservableObject {
             if !isProfileComplete {
                 isProfileComplete = false
             }
-            if user != nil {
-                      await sendLanguageToBackend()
-                  }
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false
+        }
+    }
+    
+    func loadAssociatedAccountsAndChat() async {
+        guard !hasLoadedAssociatedData else { return }
+        hasLoadedAssociatedData = true
+        await fetchAssociatedAccounts()
+        if let user = user {
+            await chatViewModel.getChatByUserID(user.id)
+
+            if let chat = chatViewModel.chat {
+                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+            }
         }
     }
     

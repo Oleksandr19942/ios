@@ -53,7 +53,7 @@ struct SubscriptionPromoBannerView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, isCompactHeight ? 12 : 20)
+        .padding(.vertical, isCompactHeight ? 12 : 16)
         .background(
             Color.white
                 .cornerRadius(16)

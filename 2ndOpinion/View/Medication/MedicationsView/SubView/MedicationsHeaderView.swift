@@ -54,6 +54,7 @@ struct MedicationsHeaderView: View {
                     .padding(.top)
             )
         }
+        .padding(.top, 8)
     }
 }
 

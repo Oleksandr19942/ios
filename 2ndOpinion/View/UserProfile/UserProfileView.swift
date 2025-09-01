@@ -238,7 +238,7 @@ struct UserProfile: View {
                         )
                         UserDetailRowView(
                             label: SelectionType.language.localizedTitle,
-                            value: languageManager.currentLanguage == "uk" ? "Українська" : "English",
+                            value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
                             isNavigatable: true
                         ) {
                             selectedType = .language
@@ -404,7 +404,7 @@ struct UserProfile: View {
             .navigationDestination(item: $selectedType) { type in
                 EditUserProfileView(
                     selectionType: type,
-                    initialValue: userViewModel.user?.value(for: type)
+                    initialValue: type == .language ? LanguageManager.shared.displayLanguage(userViewModel.user?.language ?? "") : userViewModel.user?.value(for: type)
                 ) { selectedValue in
                     Task {
                         await userViewModel.updateUserProfile(for: type, value: selectedValue)
@@ -427,6 +427,9 @@ struct UserProfile: View {
         await AuthManager().signOut() {
             chatViewModel.clearChatData()
             healthKitManager.reset()
+            userViewModel.hasLoadedAssociatedData = false
+            userViewModel.openUserProfile = false
+            userViewModel.isProfileComplete = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 openLogIn = true
             }

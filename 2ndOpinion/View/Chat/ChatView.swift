@@ -180,17 +180,8 @@ struct ChatView: View {
                 },
                 showFileOptions: true
             )
-            .onAppear {
-                Task {
-                    await userViewModel.fetchAssociatedAccounts()
-                    if let user = userViewModel.user {
-                        await chatViewModel.getChatByUserID(user.id)
-                        if let chat = chatViewModel.chat {
-                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-                        }
-                    }
-                }
+            .task {
+                await userViewModel.loadAssociatedAccountsAndChat()
             }
             .onChange(of: searchText) { newValue in
                 if let chatId = chatViewModel.chat?.id {
@@ -231,7 +222,7 @@ struct ChatView: View {
         let newMessage = ChatMessage(
             id: UUID().uuidString,
             chatId: chatId,
-            userId: "",
+            userId: userId,
             content: messageToSend,
             medicalRecords: selectedMedicalIds,
             isUser: true,

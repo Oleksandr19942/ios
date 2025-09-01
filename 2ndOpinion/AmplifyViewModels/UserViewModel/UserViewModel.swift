@@ -7,6 +7,7 @@
 
 import Amplify
 import SwiftUI
+import Combine
 
 extension User: Identifiable {
     
@@ -33,16 +34,57 @@ class UserViewModel: ObservableObject {
     @Published var weight: String = ""
     @Published var showAlert: Bool = false
         
+    var hasLoadedAssociatedData = false
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
     private var tempLastName: String = ""
     private let activeUserKey = "activeUserID"
     let userRepository: UserRepository
+    let chatViewModel: ChatViewModel
     private let authManager: AuthManager
+    private var cancellables = Set<AnyCancellable>()
 
-    init(userRepository: UserRepository, authManager: AuthManager = AuthManager()) {
+    init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
+        self.chatViewModel = chatViewModel
         self.authManager = authManager
+        
+        LanguageManager.shared.$currentLanguage
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] newLang in
+                Task { await self?.updateLanguage(newLang) }
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func normalizedLanguage(_ lang: String) -> String {
+        return (lang == "Українська" || lang == "English") ? lang : "English"
+    }
+    
+    func updateLanguage(_ newLanguage: String) async {
+        let lang = normalizedLanguage(newLanguage)
+        self.user?.language = lang
+        await sendLanguageToBackend()
+    }
+    
+    private func sendLanguageToBackend() async {
+        guard let currentUser = self.user else { return }
+        currentUser.language = normalizedLanguage(LanguageManager.shared.currentLanguage)
+        await updateUser(user: currentUser)
+    }
+
+    func loadAssociatedAccountsAndChat() async {
+        guard !hasLoadedAssociatedData else { return }
+        hasLoadedAssociatedData = true
+        await fetchAssociatedAccounts()
+        if let user = user {
+            await chatViewModel.getChatByUserID(user.id)
+
+            if let chat = chatViewModel.chat {
+                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+            }
+        }
     }
     
     func loadUserProfile() async {
@@ -64,6 +106,9 @@ class UserViewModel: ObservableObject {
             if !isProfileComplete {
                 isProfileComplete = false
             }
+            if user != nil {
+                      await sendLanguageToBackend()
+                  }
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false

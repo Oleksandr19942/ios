@@ -20,7 +20,7 @@ struct UserMetricRow: View {
             Spacer()
             KeyboardToolbarTextField(
                 text: $value,
-                placeholder: "Not Set",
+                placeholder: "title_not_set".localized,
                 textColor: .gray,
                 onDone: onDone
             )

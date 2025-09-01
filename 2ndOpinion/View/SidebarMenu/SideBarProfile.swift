@@ -95,10 +95,10 @@ struct SideBarProfile: View {
     @MainActor
     func makePreview() -> some View {
         let mockRepository = MockUserRepository()
-        let userViewModel = UserViewModel(userRepository: mockRepository)
         let chatViewModel = ChatViewModel()
         let subscriptionViewModel = SubscriptionViewModel()
-
+        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
+        
         let mockUser = UserDataModel(
             id: "123",
             displayName: "Test User",
@@ -117,9 +117,9 @@ struct SideBarProfile: View {
                 showMenu = false
             },
             showMenu: $showMenu
-        ) {_ in
+        ) { _ in
             Color.white.opacity(0.1)
-        } menuView: {_ in 
+        } menuView: { _ in
             SideBarProfile(
                 user: mockUser,
                 closeMenu: closeMenuStub,

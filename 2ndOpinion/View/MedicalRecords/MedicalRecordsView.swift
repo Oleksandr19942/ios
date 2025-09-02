@@ -78,7 +78,8 @@ struct MedicalRecordsView: View {
                             openSideBar: openSideBar,
                             title: "medical_records".localized,
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
-                            showMenuButton: true
+                            showMenuButton: true,
+                            hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty 
                         )
                         .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
                             SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)

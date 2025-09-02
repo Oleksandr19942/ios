@@ -288,6 +288,8 @@
 "Copy" = "Copy";
 "Remove" = "Remove";
 "MyNotes" = "My Notes";
+"your_private_space_title" = "Your private space for health notes.";
+"your_private_space_subtitle" = "Jot down doctor’s advice, upcoming questions, reminders, instructions, or any other health-related info you want to keep in mind.";
 
 
 //MARK: SIDEBAR

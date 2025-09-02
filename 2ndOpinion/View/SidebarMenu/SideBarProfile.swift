@@ -45,7 +45,7 @@ struct SideBarProfile: View {
             
             SideBarMenuItemView(
                 icon: .sideBarSumaries,
-                title: "Summaries".localized,
+                title: "summaries.title".localized,
                 navigationTarget: .soapNotes,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .soapNotes

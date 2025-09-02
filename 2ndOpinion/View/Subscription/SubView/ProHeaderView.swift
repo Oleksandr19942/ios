@@ -26,7 +26,7 @@ struct ProHeaderView: View {
             }
             .multilineTextAlignment(.center)
             
-            Text("Go beyond the limits and unlock 2ND Opinion advanced capabilities".localized)
+            Text("go_beyond_limits".localized)
                 .multilineTextAlignment(.center)
                 .customFont(style: TypographyStyle.bodyXLRegular)
                 .foregroundColor(.gray)

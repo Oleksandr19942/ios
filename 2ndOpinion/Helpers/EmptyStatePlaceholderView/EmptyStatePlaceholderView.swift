@@ -23,6 +23,7 @@ struct EmptyStatePlaceholderView: View {
             
             Text(title)
                 .customFont(style: TypographyStyle.h3Semi)
+                .multilineTextAlignment(.center)
             
             Text(subtitle)
                 .customFont(style: TypographyStyle.bodyLRegular)

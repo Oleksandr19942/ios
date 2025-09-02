@@ -25,8 +25,8 @@ struct SourcesView: View {
                     }
                     Spacer()
                 }
-                .padding(.top, 16)
                 .padding(.leading, 8)
+                .frame(height: 60)
                 .overlay(
                     Text("Sources".localized)
                         .customFont(style: TypographyStyle.buttonL),

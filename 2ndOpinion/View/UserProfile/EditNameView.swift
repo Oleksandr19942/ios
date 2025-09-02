@@ -78,8 +78,8 @@ struct EditNameView: View {
                             presentationMode.wrappedValue.dismiss()
                         }
                     }
-                    .disabled(!userViewModel.isFormValid)
-                    .foregroundColor(userViewModel.isFormValid ? .blue43 : .gray)
+                    .disabled(!userViewModel.hasChanges || !userViewModel.isFormValid)
+                    .foregroundColor(userViewModel.hasChanges && userViewModel.isFormValid ? .blue43 : .gray)
                 }
             }
             .navigationBarBackButtonHidden(true)

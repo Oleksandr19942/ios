@@ -84,32 +84,32 @@ class ChatViewModel: ObservableObject {
         }
     }
     
+    @MainActor
     func updateBookmarkSave(for message: ChatMessage) {
-        // Find the message in the `messages` array
-        if let index = messages.firstIndex(where: { $0.id == message.id }) {
-            // Toggle the bookmark status
-            let newStatus = !(messages[index].isBookmarked ?? false)
-            messages[index].isBookmarked = newStatus
-            print("Bookmark status updated in messages for ID: \(message.id), new status: \(newStatus)")
-            
-            // Update the `bookmarkedMessages` array
-            if newStatus {
-                // Add to bookmarkedMessages if not already present
-                if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
-                    bookmarkedMessages.append(messages[index])
-                    Task {
-                        await updateMessageInDatabase(messages[index], action: .bookmark)
-                    }
-                }
-            } else {
-                // Remove from bookmarkedMessages if it exists
-                bookmarkedMessages.removeAll { $0.id == message.id }
-                Task {
-                    await updateMessageInDatabase(messages[index], action: .remove)
-                }
+        guard let index = messages.firstIndex(where: { $0.id == message.id }) else {
+            print("Message not found in messages array for ID: \(message.id)")
+            return
+        }
+
+        let newStatus = !(messages[index].isBookmarked ?? false)
+        messages[index].isBookmarked = newStatus
+        print("Bookmark status updated in messages for ID: \(message.id), new status: \(newStatus)")
+
+        if newStatus {
+            if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
+                bookmarkedMessages.append(messages[index])
+                savedItems.append(.message(messages[index]))
+                Task { await updateMessageInDatabase(messages[index], action: .bookmark) }
             }
         } else {
-            print("Message not found in messages array for ID: \(message.id)")
+            bookmarkedMessages.removeAll { $0.id == message.id }
+            savedItems.removeAll { item in
+                if case .message(let msg) = item {
+                    return msg.id == message.id
+                }
+                return false
+            }
+            Task { await updateMessageInDatabase(messages[index], action: .remove) }
         }
     }
     

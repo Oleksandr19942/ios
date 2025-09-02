@@ -112,6 +112,12 @@ class UserViewModel: ObservableObject {
         await updateUser(user: currentUser)
     }
     
+    var hasChanges: Bool {
+        firstName != tempFirstName ||
+        middleName != tempMiddleName ||
+        lastName != tempLastName
+    }
+    
     var isFormValid: Bool {
         !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -173,22 +179,26 @@ class UserViewModel: ObservableObject {
     }
     
     @MainActor
-    func updateUserProfile(for type: SelectionType, value: String) async {
+    func updateUserProfile(for type: SelectionType, value: String?) async {
         guard let updatedUser = user else { return }
+        
+        let finalValue = value ?? nil
 
         switch type {
-        case .smoking: updatedUser.smoking = value
-        case .alcohol: updatedUser.alcohol = value
-        case .sleep: updatedUser.sleep = value
-        case .activity: updatedUser.activity = value
-        case .gender: updatedUser.gender = value
-        case .bloodType: updatedUser.bloodType = value
-        case .ethnicity: updatedUser.ethnicity = value
-        case .conditions: updatedUser.medicalConditions = value
-        case .allergies: updatedUser.allergies = value
+        case .smoking: updatedUser.smoking = finalValue
+        case .alcohol: updatedUser.alcohol = finalValue
+        case .sleep: updatedUser.sleep = finalValue
+        case .activity: updatedUser.activity = finalValue
+        case .gender: updatedUser.gender = finalValue
+        case .bloodType: updatedUser.bloodType = finalValue
+        case .ethnicity: updatedUser.ethnicity = finalValue
+        case .conditions: updatedUser.medicalConditions = finalValue
+        case .allergies: updatedUser.allergies = finalValue
         case .language:
-            updatedUser.language = value
-            LanguageManager.shared.currentLanguage = value == "English" ? "en" : "uk"
+            updatedUser.language = finalValue
+            if let val = value {
+                LanguageManager.shared.currentLanguage = val == "English" ? "en" : "uk"
+            }
         }
 
         await updateUser(user: updatedUser)

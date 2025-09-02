@@ -183,7 +183,7 @@
 "Just a moment!" = "Будь ласка, зачекайте!";
 "Your image is being scanned." = "Ваше зображення сканується.";
 "Scan packaging" = "Сканувати упаковку";
-"New Medication" = "Нове ліки";
+"New Medication" = "Нові ліки";
 "Edit Medication" = "Редагувати ліки";
 "Medications" = "Ліки";
 "Name" = "Назва";
@@ -289,6 +289,8 @@
 "Copy" = "Копіювати";
 "Remove" = "Видалити";
 "MyNotes" = "Мої нотатки";
+"your_private_space_title" = "Ваш особистий простір для медичних нотаток.";
+"your_private_space_subtitle" = "Записуйте поради лікаря, запитання, нагадування, інструкції чи будь-яку іншу інформацію про здоров’я, яку хочете пам’ятати.";
 
 
 //MARK: SIDEBAR
@@ -310,8 +312,8 @@
 "Sources" = "Джерела";
 
 // MARK: SOAP
-"no_summaries" = "Ще немає зведень.";
-"no_summaries_subtitle" = "Зведення – це звіт, який створюється після оцінки симптомів. Він надає огляд здоров’я, основні висновки та пропонує корисні дії.";
+"no_summaries" = "Ще немає заключень.";
+"no_summaries_subtitle" = "Заключення – це звіт, який створюється після оцінки симптомів. Він надає огляд здоров’я, основні висновки та пропонує корисні дії.";
 "start_symptom_assessment" = "Почати оцінку симптомів";
 
 "years" = "years";
@@ -364,14 +366,15 @@
 
 //MARK: Subscription
 "Subscribe" = "Підписатися";
-"go_beyond_limits" = "Вийдіть за межі та розблокуйте 2ND Розширені можливості Opinion.";
+"go_beyond_limits" = "Усе, що є у безкоштовній версії, плюс:";
 "AdvancedModel" = "Покращена модель";
-"ChildAccount" = "Дитячий акаунт";
-"ChildAccountSubtitle" = "Створюйте дитячі профілі та отримуйте підтримку, адаптовану до їхніх потреб.";
+"advanced_model_hint" = "Отримуйте більш якісніші результати з покращеною моделю.";
+"ChildAccount" = "Акаунт для дитини";
+"ChildAccountSubtitle" = "Отримуйте індивідуальні поради для вашої дитини.";
 "VoiceChat" = "Голосовий чат";
-"VoiceChatSubtitle" = "Виконуйте завдання швидше, спілкуючись безпосередньо з AI.";
-"UnlimitedMedicalRecords" = "Необмежена кількість медичних записів";
-"UnlimitedMedicalRecordsSubtitle" = "Зберігайте стільки медичних записів, скільки вам потрібно, щоб отримувати розумнішу допомогу.";
+"VoiceChatSubtitle" = "Дізнавайтесь усе швидше, завдяки спілкуванню з асистентом.";
+"UnlimitedMedicalRecords" = "Медичні записи без обмежень";
+"UnlimitedMedicalRecordsSubtitle" = "Ведіть повну історію здоровʼя та отримуйте точніші поради.";
 
 "TermsOfService" = "Умови надання послуг";
 "PrivacyPolicy" = "Політика конфіденційності";
@@ -386,6 +389,7 @@
 "PrivacyPolicy" = "Політикою конфіденційності";
 "and" = "та";
 
+"month" = "місяць";
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";
@@ -398,6 +402,10 @@
 "GoToSettings" = "Перейти до налаштувань";
 
 //MARK: USERPROFILE
+"LogOutConfirmationTitle" = "Ви впевнені, що хочете вийти?";
+"LogOutButton" = "Вийти";
+"CancelButton" = "Скасувати";
+
 "DateOfBirth" = "Дата народження";
 "Height" = "Зріст";
 "Weight" = "Вага";
@@ -439,7 +447,7 @@
 "AlcoholConsumption" = "Вживання алкоголю";
 "Sleep" = "Сон";
 "ActivityLevel" = "Рівень активності";
-"Conditions" = "Стан здоров’я";
+"Conditions" = "Хронічні захворювання";
 "Medications" = "Ліки";
 "Allergies" = "Алергії";
 "HealthAndMedicalDetails" = "ДЕТАЛІ ЗДОРОВ’Я ТА МЕДИЦИНИ";
@@ -448,7 +456,7 @@
 "NotConnected" = "Не підключено";
 "Settings" = "НАЛАШТУВАННЯ";
 "LogOut" = "Вийти";
-"DeleteProfile" = "Видалити профіль";
+"DeleteProfile" = "Видалити акаунт";
 "DeleteProfileMessage" = "Ви впевнені, що хочете видалити свій профіль? Цю дію неможливо скасувати.";
 "Confirm" = "Підтвердити";
 "Account" = "Акаунт";
@@ -508,17 +516,17 @@
 "Moderate active" = "Помірно активний";
 "Very active" = "Дуже активний";
 
-"Cardiovascular" = "Серцево-судинні";
-"Respiratory" = "Дихальна система";
+"Cardiovascular" = "Серцево-судинні захворювання";
+"Respiratory" = "Захворювання дихальної системи";
 "Endocrine & metabolic disorders" = "Ендокринні та метаболічні розлади";
-"Musculoskeletal disorders" = "М'язово-скелетні розлади";
-"Gastrointestinal" = "Шлунково-кишкові";
-"Skin" = "Шкіра";
-"Kidney & urinary tract disorders" = "Сечовидільна система та нирки";
-"Reproductive" = "Репродуктивна система";
+"Musculoskeletal disorders" = "М’язово-скелетні розлади";
+"Gastrointestinal" = "Шлунково-кишкові захворювання";
+"Skin" = "Захворювання шкіри";
+"Kidney & urinary tract disorders" = "Захворювання сечовидільної системи та нирок";
+"Reproductive" = "Захворювання репродуктивної системи";
 "Immune system disorders" = "Імунні розлади";
 "Sensory & physical disabilities" = "Сенсорні та фізичні порушення";
-"Types of cancer" = "Типи раку";
+"Types of cancer" = "Онкологічні захворювання";
 "Other" = "Інше";
 
 "Medications & drugs" = "Медикаменти та препарати";
@@ -530,15 +538,16 @@
 "Dust & mites" = "Пил та кліщі";
 "Latex & other materials" = "Латекс та інші матеріали";
 
-"White" = "Білий";
-"Hispanic or Latino" = "Іспанський або латиноамериканський";
-"Black or African American" = "Чорний або афроамериканець";
+"White" = "Європеєць";
+"Hispanic or Latino" = "Іспанець/Латиноамериканець";
+"Black or African American" = "Африканець";
 "Asian" = "Азіат";
-"Native American or Alaska Native" = "Корінний американець або Аляскинець";
-"Middle Eastern or North African" = "Близькосхідний або північноафриканський";
-"Native Hawaiian or Pacific Islander" = "Гаваєць або тихоокеанський острів’янин";
-"Mixed or Multiple Ethnicities" = "Змішана або кілька етнічностей";
+"Native American or Alaska Native" = "Корінний американець / аляскинець";
+"Middle Eastern or North African" = "Близькосхідний / північноафриканець";
+"Native Hawaiian or Pacific Islander" = "Гаваєць / тихоокеанський острів’янин";
+"Mixed or Multiple Ethnicities" = "Змішана етнічність";
 "Other" = "Інше";
+
 "Unlock advanced capabilities." = "Розблокувати розширені можливості.";
 
 // MARK: CONSTANTS

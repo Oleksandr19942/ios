@@ -46,7 +46,7 @@ enum SelectionType: String, CaseIterable, Identifiable {
                 "White", "Hispanic or Latino", "Black or African American", "Asian",
                 "Native American or Alaska Native", "Middle Eastern or North African",
                 "Native Hawaiian or Pacific Islander", "Mixed or Multiple Ethnicities",
-                "Other", "Prefer not to say"
+                "Other"
             ]
         case .smoking:
             return ["Non-smoker", "Smoker", "Former smoker", "E-cigarette user"]

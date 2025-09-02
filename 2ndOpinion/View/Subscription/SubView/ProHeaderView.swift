@@ -17,7 +17,7 @@ struct ProHeaderView: View {
                 .frame(width: 64, height: 64)
             
             HStack(spacing: 0) {
-                Text("2ND Opinion".localized)
+                Text("2ND Opinion ".localized)
                     .customFont(style: TypographyStyle.h1Bold)
                 
                 Text("Pro".localized)
@@ -26,7 +26,7 @@ struct ProHeaderView: View {
             }
             .multilineTextAlignment(.center)
             
-            Text("Go beyond the limits and unlock 2ND Opinion advanced capabilities".localized)
+            Text("go_beyond_limits".localized)
                 .multilineTextAlignment(.center)
                 .customFont(style: TypographyStyle.bodyXLRegular)
                 .foregroundColor(.gray)

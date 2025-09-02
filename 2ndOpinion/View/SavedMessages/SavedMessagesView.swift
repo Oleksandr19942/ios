@@ -45,45 +45,55 @@ struct SavedMessagesView: View {
                                           showButtonSaveChat: false,
                                           showCallButton: false,
                                           isSearchNextToTitle: false,
-                                          openSideBar: {
-                                                  openSideBar?()
-                                          }
+                                          openSideBar: { openSideBar?() },
+                                          hideSearchButton: chatViewModel.savedItems.isEmpty
                         )
                     }
                 }
                 
-                ChatInterface(
-                    chatViewModel: chatViewModel,
-                    searchText: $searchText,
-                    isSearchActive: isSearchActive,
-                    messageText: $messageText,
-                    showOptions: .constant(false),
-                    isFilePickerPresented: .constant(false),
-                    showPhotoPicker: .constant(false),
-                    selectedDocumentURLs: .constant([]),
-                    selectedImages: .constant([]),
-                    isAnimating: .constant(false),
-                    messages: [],
-                    savedItems: chatViewModel.savedItems,
-                    isSavedMessages: true,
-                    sendMessageAction: {
-                        saveMessage()
-                    },
-                    showFileOptions: false
-                )
-                .onAppear {
-                    Task {
-                        await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
-                    }
+                if chatViewModel.savedItems.isEmpty {
+                    EmptyStatePlaceholderView(
+                        imageName: "emptyStateNT",
+                        title: "your_private_space_title".localized,
+                        subtitle: "your_private_space_subtitle".localized,
+                        buttonTitle: nil,
+                        onAdd: nil
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ChatInterface(
+                        chatViewModel: chatViewModel,
+                        searchText: $searchText,
+                        isSearchActive: isSearchActive,
+                        messageText: $messageText,
+                        showOptions: .constant(false),
+                        isFilePickerPresented: .constant(false),
+                        showPhotoPicker: .constant(false),
+                        selectedDocumentURLs: .constant([]),
+                        selectedImages: .constant([]),
+                        isAnimating: .constant(false),
+                        messages: [],
+                        savedItems: chatViewModel.savedItems,
+                        isSavedMessages: true,
+                        sendMessageAction: {
+                            saveMessage()
+                        },
+                        showFileOptions: false
+                    )
                 }
-                .onChange(of: searchText) { newValue in
-                    if let chatId = chatViewModel.chat?.id {
-                        Task {
-                            await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
-                        }
-                    } else {
-                        print("Chat ID is not available yet.")
+            }
+            .onAppear {
+                Task {
+                    await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
+                }
+            }
+            .onChange(of: searchText) { newValue in
+                if let chatId = chatViewModel.chat?.id {
+                    Task {
+                        await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
                     }
+                } else {
+                    print("Chat ID is not available yet.")
                 }
             }
         }

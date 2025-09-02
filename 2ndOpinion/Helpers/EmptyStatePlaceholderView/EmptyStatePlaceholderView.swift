@@ -22,26 +22,30 @@ struct EmptyStatePlaceholderView: View {
                 .frame(width: 132, height: 132)
             
             Text(title)
-                .customFont(style: TypographyStyle.h3Semi)
+                .customFont(style: .h3Semi)
+                .multilineTextAlignment(.center)
+                .padding(.bottom, -8)
             
             Text(subtitle)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .multilineTextAlignment(.center)
                 .foregroundColor(.gray)
                 .padding(.horizontal)
             
             if let buttonTitle, let onAdd {
-                Button(buttonTitle) {
+                Button(action: {
                     withAnimation {
                         onAdd()
                     }
+                }) {
+                    Text(buttonTitle)
+                        .customFont(style: .bodyLRegular)
+                        .foregroundColor(.white)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 24)
+                        .background(Color.blue43)
+                        .cornerRadius(12)
                 }
-                .customFont(style: TypographyStyle.bodyLRegular)
-                .padding(.horizontal, 8)
-                .frame(height: 44)
-                .background(Color.blue43)
-                .foregroundColor(.white)
-                .cornerRadius(12)
             }
             Spacer()
         }

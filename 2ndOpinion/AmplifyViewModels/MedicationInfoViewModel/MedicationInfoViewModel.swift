@@ -57,6 +57,28 @@ class MedicationInfoViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
+    
+    func hasUnsavedChanges() -> Bool {
+        if viewMode == .create {
+            return !name.isEmpty || !strength.isEmpty || !unit.isEmpty ||
+                   !form.isEmpty || !frequency.isEmpty || !duration.isEmpty ||
+                   imageURL != nil || startDate != Date()
+        }
+        
+        guard let initial = medicationInfo else { return false }
+
+        let nameChanged = name != (initial.name ?? "")
+        let strengthChanged = strength != (initial.strength ?? "")
+        let unitChanged = unit != (initial.unit ?? "")
+        let formChanged = form != (initial.form ?? "")
+        let frequencyChanged = frequency != (initial.frequency ?? "")
+        let durationChanged = duration != (initial.duration ?? "")
+        let startDateChanged = startDate != (initial.updatedAt?.foundationDate ?? Date.distantPast)
+        let imageChanged = imageURL != (initial.url ?? "")
+
+        return nameChanged || strengthChanged || unitChanged || formChanged ||
+               frequencyChanged || durationChanged || startDateChanged || imageChanged
+    }
 
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&

@@ -13,6 +13,7 @@ struct NewMedicationView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @State private var showUnsavedChangesModal = false
     
     private var headerTitle: String {
         switch medicationInfoViewModel.viewMode {
@@ -32,9 +33,15 @@ struct NewMedicationView: View {
     var body: some View {
         ZStack(alignment: .top) {
             VStack {
-                MedicationsHeaderView(title: headerTitle, showDone: showDoneButton, onBack: {
-                    dismiss()
-                },onDone: {
+                MedicationsHeaderView(title: headerTitle, showDone: showDoneButton,
+                    onBack: {
+                    if medicationInfoViewModel.hasUnsavedChanges() {
+                        showUnsavedChangesModal = true
+                    } else {
+                        dismiss()
+                    }
+                   },
+                   onDone: {
                     Task {
                         guard let user = userViewModel.user else { return }
 
@@ -228,6 +235,18 @@ struct NewMedicationView: View {
                 .cornerRadius(16)
                 .shadow(radius: 8)
                 .padding(.top, 135)
+            }
+            
+            if showUnsavedChangesModal {
+                UnsavedChangesModalView(
+                    onLeave: {
+                        showUnsavedChangesModal = false
+                        dismiss()
+                    },
+                    onStay: {
+                        showUnsavedChangesModal = false
+                    }
+                )
             }
         }
         .onChange(of: fileUploadViewModel.uploadedFileUrl, perform: handleUploadedFiles)

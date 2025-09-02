@@ -12,7 +12,7 @@ extension Product.SubscriptionPeriod.Unit {
         switch self {
         case .day: return NSLocalizedString("day", comment: "")
         case .week: return NSLocalizedString("week", comment: "")
-        case .month: return NSLocalizedString("month", comment: "")
+        case .month: return NSLocalizedString("month".localized, comment: "")
         case .year: return NSLocalizedString("year", comment: "")
         @unknown default: return "period"
         }

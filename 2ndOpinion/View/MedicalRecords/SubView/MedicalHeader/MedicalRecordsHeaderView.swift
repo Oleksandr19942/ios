@@ -23,6 +23,7 @@ struct MedicalRecordsHeaderView: View {
     var saveButtonTitle: String = "Done".localized
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     var showMenuButton: Bool = false
+    var hideFilterAddButtoms: Bool = false
     
     var body: some View {
         HStack {
@@ -61,7 +62,7 @@ struct MedicalRecordsHeaderView: View {
             
             Spacer()
             
-            if showActions {
+            if showActions && !hideFilterAddButtoms {
                 if showSaveButton {
                     Button(saveButtonTitle) {
                         saveAction?()
@@ -106,7 +107,7 @@ struct MedicalRecordsHeaderView: View {
                 .customFont(style: TypographyStyle.buttonL)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
-        .padding(.top, 8)
+        .frame(height: 40)
     }
 }
 

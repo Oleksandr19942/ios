@@ -23,7 +23,7 @@ struct NavigationBarView: View {
     var openSideBar: (() -> Void)?
     var showCancelButton: Bool = false
     var onCancelSelect: (() -> Void)? = nil
-
+    var hideSearchButton: Bool = false
     
     @State private var isPresentingVoiceChat = false
     @State private var showSubscriptionSheet = false
@@ -50,7 +50,7 @@ struct NavigationBarView: View {
                 }
                 Spacer()
                 
-                if !isSearchNextToTitle {
+                if !isSearchNextToTitle && !hideSearchButton {
                     searchButton
                 }
                 
@@ -87,7 +87,7 @@ struct NavigationBarView: View {
                 alignment: .center
             )
         }
-        .frame(height: 60)
+        .frame(height: 40)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
             VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
         }

@@ -18,8 +18,15 @@ struct SubscriptionSheetView: View {
                 ProHeaderView()
                 SubscriptionFeaturesSectionView()
                 Spacer()
-                SubscriptionButtonView()
-                SubscriptionLinksView()
+                VStack() {
+                    SubscriptionButtonView()
+                    SubscriptionLinksView()
+                }
+                .frame(maxWidth: .infinity, minHeight: 70)
+                .padding(.top, 16)
+                .padding(.bottom, 12)
+                .padding(.horizontal, 16)
+                .background(Color(hex: "#F5F5F5").opacity(0.7).blur(radius: 4))
             }
             .background(Color(hex: "#F6F6F6").ignoresSafeArea())
             .onChange(of: subscriptionViewModel.isPremiumUser) { isPremium in

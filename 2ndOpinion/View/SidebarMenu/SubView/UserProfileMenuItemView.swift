@@ -18,7 +18,7 @@ struct UserProfileMenuItemView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 16) {
+            HStack(spacing: 8) {
                 if let avatarImage = user.avatar?.toImage() {
                     Image(uiImage: avatarImage)
                         .resizable()
@@ -70,8 +70,9 @@ struct UserProfileMenuItemView: View {
 
                 Image(systemName: "chevron.right")
                     .foregroundColor(.gray)
+                    .padding(.trailing)
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 8)
             .contentShape(Rectangle())
             .onTapGesture {
                 showUserProfileSheet = true
@@ -94,7 +95,7 @@ struct UserProfileMenuItemView: View {
                             .stroke(Color.grey224, lineWidth: 1)
                     )
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 8)
             .sheet(isPresented: $showUserSelector) {
                 SwitchProfileActionSheetContentView()
             }

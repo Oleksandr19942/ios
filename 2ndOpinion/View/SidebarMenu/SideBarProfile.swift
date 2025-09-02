@@ -33,7 +33,7 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .chat
             )
-            .padding(.top, 8)
+            .padding(.top)
 
             SideBarMenuItemView(
                 icon: .sideBarNote,
@@ -45,7 +45,7 @@ struct SideBarProfile: View {
             
             SideBarMenuItemView(
                 icon: .sideBarSumaries,
-                title: "Summaries".localized,
+                title: "summaries.title".localized,
                 navigationTarget: .soapNotes,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .soapNotes

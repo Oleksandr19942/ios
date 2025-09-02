@@ -16,6 +16,7 @@ struct ChatView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
@@ -76,9 +77,11 @@ struct ChatView: View {
                     .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
             }
         }
-        .sheet(isPresented: $userViewModel.openUserProfile) {
+        .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
+            subscriptionViewModel.showSubscriptionSheet = false
+        }) {
             if let user = userViewModel.user {
-                UserProfile(openUserProfile: $userViewModel.openUserProfile, user: user)
+                UserProfile(user: user)
                     .presentationDragIndicator(.visible)
             }
         }
@@ -110,7 +113,6 @@ struct ChatView: View {
             )
         case .sources:
             SourcesView(
-                openSourcesView: .constant(false),
                 openSideBar: { showMenu = true }
             )
         case .soapNotes:

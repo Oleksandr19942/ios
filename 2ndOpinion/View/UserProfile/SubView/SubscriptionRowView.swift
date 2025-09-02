@@ -37,22 +37,22 @@ struct SubscriptionRowView: View {
         .frame(maxWidth: .infinity, minHeight: 68)
         .padding(.horizontal)
         .background(
-            Color.white
-                .cornerRadius(12)
-        )
-        .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color(hex: "#00D5BE"),
-                            Color(hex: "#00D3F2"),
-                            Color(hex: "#00A6F4")
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
+                .fill(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color(hex: "#00D5BE"),
+                                    Color(hex: "#00D3F2"),
+                                    Color(hex: "#00A6F4")
+                                ]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
                 )
         )
         .navigationDestination(isPresented: $subscriptionViewModel.showSubscriptionSheet) {

@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct SourcesView: View {
-    @Binding var openSourcesView: Bool
     var openSideBar: (() -> Void)?
     @EnvironmentObject var viewModel: WebsiteViewModel
     
@@ -18,7 +17,6 @@ struct SourcesView: View {
                 HStack {
                     Button(action: {
                         openSideBar?()
-                        openSourcesView = false
                     }) {
                         Image(.menu)
                             .frame(width: 36, height: 36)
@@ -26,7 +24,7 @@ struct SourcesView: View {
                     Spacer()
                 }
                 .padding(.leading, 8)
-                .frame(height: 60)
+                .frame(height: 40)
                 .overlay(
                     Text("Sources".localized)
                         .customFont(style: TypographyStyle.buttonL),
@@ -96,5 +94,5 @@ struct SourcesView: View {
 }
 
 #Preview {
-    SourcesView(openSourcesView: .constant(true))
+    SourcesView()
 }

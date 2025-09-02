@@ -87,7 +87,7 @@ struct NavigationBarView: View {
                 alignment: .center
             )
         }
-        .frame(height: 60)
+        .frame(height: 40)
         .fullScreenCover(isPresented: $isPresentingVoiceChat) {
             VoiceChatView(showVoiceChatHeader: $showVoiceChatHeader)
         }

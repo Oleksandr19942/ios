@@ -78,7 +78,7 @@ struct ChatView: View {
         }
         .sheet(isPresented: $userViewModel.openUserProfile) {
             if let user = userViewModel.user {
-                UserProfile(openUserProfile: $userViewModel.openUserProfile, user: user)
+                UserProfile(user: user)
                     .presentationDragIndicator(.visible)
             }
         }
@@ -110,7 +110,6 @@ struct ChatView: View {
             )
         case .sources:
             SourcesView(
-                openSourcesView: .constant(false),
                 openSideBar: { showMenu = true }
             )
         case .soapNotes:

@@ -33,7 +33,7 @@ struct SideBarProfile: View {
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .chat
             )
-            .padding(.top, 8)
+            .padding(.top)
 
             SideBarMenuItemView(
                 icon: .sideBarNote,

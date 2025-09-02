@@ -25,11 +25,11 @@ struct SoapNotesView: View {
                 Spacer()
             }
             .padding(.leading, 8)
-            .frame(height: 60)
+            .frame(height: 40)
             .overlay(
                 Text("summaries.title".localized)
                     .customFont(style: TypographyStyle.buttonL)
-                    .offset(y: 3), 
+                   , 
                 alignment: .center
             )
             

@@ -9,7 +9,7 @@ import SwiftUI
 import Amplify
 
 struct UserProfile: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -17,7 +17,6 @@ struct UserProfile: View {
     @ObservedObject var languageManager = LanguageManager.shared
     @EnvironmentObject var websiteViewModel: WebsiteViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
-    @Binding var openUserProfile: Bool
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -31,7 +30,7 @@ struct UserProfile: View {
     @State private var showUploadMenu = false
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
-
+    
     var user: UserDataModel
     
     var body: some View {
@@ -353,7 +352,7 @@ struct UserProfile: View {
                 
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: {
-                        openUserProfile = false
+                        dismiss()
                     }) {
                         Image(.closeProfile)
                             .resizable()

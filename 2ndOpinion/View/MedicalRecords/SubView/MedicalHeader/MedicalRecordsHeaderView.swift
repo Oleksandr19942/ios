@@ -107,7 +107,7 @@ struct MedicalRecordsHeaderView: View {
                 .customFont(style: TypographyStyle.buttonL)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
-        .frame(height: 60)
+        .frame(height: 40)
     }
 }
 

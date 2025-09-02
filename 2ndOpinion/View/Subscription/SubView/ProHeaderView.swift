@@ -17,7 +17,7 @@ struct ProHeaderView: View {
                 .frame(width: 64, height: 64)
             
             HStack(spacing: 0) {
-                Text("2ND Opinion".localized)
+                Text("2ND Opinion ".localized)
                     .customFont(style: TypographyStyle.h1Bold)
                 
                 Text("Pro".localized)

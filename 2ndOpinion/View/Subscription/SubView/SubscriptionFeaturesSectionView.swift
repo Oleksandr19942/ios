@@ -44,7 +44,7 @@ struct SubscriptionFeaturesSectionView: View {
     }
     
     private var features: [(imageName: String, title: String, subtitle: String?)] = [
-        ("lightbulb", "AdvancedModel".localized, nil),
+        ("lightbulb", "AdvancedModel".localized, "advanced_model_hint".localized),
         ("cangy", "ChildAccount".localized, "ChildAccountSubtitle".localized),
         ("wave", "VoiceChat".localized, "VoiceChatSubtitle".localized),
         ("stethoscope", "UnlimitedMedicalRecords".localized, "UnlimitedMedicalRecordsSubtitle".localized)

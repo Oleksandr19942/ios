@@ -14,7 +14,7 @@ struct SubscriptionLinksView: View {
         Text(attributedString)
             .customFont(style: TypographyStyle.bodyMRegular)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 8)
             .onOpenURL { url in
                 websiteViewModel.selectedURL = url
                 websiteViewModel.isShowingSheet = true

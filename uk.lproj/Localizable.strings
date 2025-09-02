@@ -366,14 +366,15 @@
 
 //MARK: Subscription
 "Subscribe" = "Підписатися";
-"go_beyond_limits" = "Вийдіть за межі та розблокуйте 2ND Розширені можливості Opinion.";
+"go_beyond_limits" = "Усе, що є у безкоштовній версії, плюс:";
 "AdvancedModel" = "Покращена модель";
-"ChildAccount" = "Дитячий акаунт";
-"ChildAccountSubtitle" = "Створюйте дитячі профілі та отримуйте підтримку, адаптовану до їхніх потреб.";
+"advanced_model_hint" = "Отримуйте більш якісніші результати з покращеною моделю.";
+"ChildAccount" = "Акаунт для дитини";
+"ChildAccountSubtitle" = "Отримуйте індивідуальні поради для вашої дитини.";
 "VoiceChat" = "Голосовий чат";
-"VoiceChatSubtitle" = "Виконуйте завдання швидше, спілкуючись безпосередньо з AI.";
-"UnlimitedMedicalRecords" = "Необмежена кількість медичних записів";
-"UnlimitedMedicalRecordsSubtitle" = "Зберігайте стільки медичних записів, скільки вам потрібно, щоб отримувати розумнішу допомогу.";
+"VoiceChatSubtitle" = "Дізнавайтесь усе швидше, завдяки спілкуванню з асистентом.";
+"UnlimitedMedicalRecords" = "Медичні записи без обмежень";
+"UnlimitedMedicalRecordsSubtitle" = "Ведіть повну історію здоровʼя та отримуйте точніші поради.";
 
 "TermsOfService" = "Умови надання послуг";
 "PrivacyPolicy" = "Політика конфіденційності";
@@ -388,6 +389,7 @@
 "PrivacyPolicy" = "Політикою конфіденційності";
 "and" = "та";
 
+"month" = "місяць";
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";

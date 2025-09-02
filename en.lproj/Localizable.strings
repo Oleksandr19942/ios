@@ -366,6 +366,7 @@
 "Subscribe" = "Subscribe";
 "go_beyond_limits" = "Go beyond the limits and unlock 2ND Opinion advanced capabilities.";
 "AdvancedModel" = "Advanced model";
+"advanced_model_hint" = "Experience more accurate results with an advanced model.";
 "ChildAccount" = "Child account";
 "ChildAccountSubtitle" = "Create child profiles and get support tailored to their unique health needs.";
 "VoiceChat" = "Voice chat";
@@ -385,6 +386,8 @@
 "TermsOfService" = "Terms of Service";
 "PrivacyPolicy" = "Privacy Policy";
 "and" = "and";
+
+"month" = "mounth";
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";

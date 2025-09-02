@@ -397,6 +397,10 @@
 "GoToSettings" = "Go to Settings";
 
 //MARK: USERPROFILE
+"LogOutConfirmationTitle" = "Are you sure?";
+"LogOutButton" = "Log Out";
+"CancelButton" = "Cancel";
+
 "DateOfBirth" = "Date of Birth";
 "Height" = "Height";
 "Weight" = "Weight";

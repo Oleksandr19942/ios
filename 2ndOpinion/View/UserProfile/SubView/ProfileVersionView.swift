@@ -18,7 +18,7 @@ struct ProfileVersionView: View {
                 .frame(width: 48, height: 24)
             
             Text("2ND Opinion \(appVersion)")
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .foregroundColor(.gray)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)

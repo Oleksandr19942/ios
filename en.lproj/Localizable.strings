@@ -391,8 +391,7 @@
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";
-"SyncHealthData" = "Sync Health Data";
-"SkipForNow" = "Skip for Now";
+"SkipForNow" = "Skip for now";
 "ConnectAppleHealth" = "Connect Apple Health";
 "AppleHealthAccessInfo" = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion.";
 "HealthDataAccessTitle" = "Health Data Access";

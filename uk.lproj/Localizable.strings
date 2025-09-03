@@ -393,8 +393,7 @@
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";
-"SyncHealthData" = "Синхронізувати дані здоров’я";
-"SkipForNow" = "Пропустити зараз";
+"SkipForNow" = "Пропустити";
 "ConnectAppleHealth" = "Підключити Apple Health";
 "AppleHealthAccessInfo" = "Доступ до Apple Health покращить рекомендації та діагностику, що надає 2ND Opinion.";
 "HealthDataAccessTitle" = "Доступ до даних здоров’я";

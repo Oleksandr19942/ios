@@ -140,6 +140,9 @@ struct HighlightedText: View {
                 animatedIndex = attributedCharacters.count
                 showLinksButton = true
             }
+            if cleanedMessage.count > 140 {
+                hideKeyboard()
+            }
         }
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {

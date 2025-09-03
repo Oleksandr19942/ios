@@ -68,6 +68,7 @@ extension TypographyStyle {
     static let bodyXLRegular = TypographyStyle(font: .system(size: 18, weight: .regular, design: .default),fontSize: 18,lineHeight: 24, letterSpacing: 0)
     static let bodyLMediumTight = TypographyStyle(font: .system(size: 16, weight: .medium, design: .default),fontSize: 16,lineHeight: 20,
         letterSpacing: -0.41)
+    static let bodyLExact = TypographyStyle(font: .system(size: 16, weight: .semibold, design: .default), fontSize: 16, lineHeight: 20,letterSpacing: 0)
     
     // Buttons
     static let buttonL = TypographyStyle(font: .buttonL, fontSize: 16, lineHeight: 20, letterSpacing: -0.5)

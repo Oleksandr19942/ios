@@ -99,8 +99,10 @@ struct NavigationBarView: View {
     
     private var backButton: some View {
         HStack {
-            Image(systemName: "chevron.left")
-                .foregroundColor(Color(hex: "#2B99D2"))
+            Image(.arrowLeft)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 20, height: 20)
             Text("Back".localized)
                 .foregroundColor(Color(hex: "#2B99D2"))
         }

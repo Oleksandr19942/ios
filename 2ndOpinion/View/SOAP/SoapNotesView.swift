@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SoapNotesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @FocusState private var isSearchFocused: Bool
     
@@ -56,9 +57,12 @@ struct SoapNotesView: View {
 //            }
             
             if summeryViewModel.isLoading {
-                CustomProgressView()
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding()
+                VStack {
+                    Spacer()
+                    CustomProgressView()
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if summeryViewModel.allSummaries.isEmpty {
                 EmptyStatePlaceholderView(
                     imageName: "emptyStateSM",
@@ -84,13 +88,32 @@ struct SoapNotesView: View {
                         NavigationLink("", destination: SoapNoteDetailsView(summery: summary))
                             .opacity(0)
                     }
-                    .contentShape(Rectangle())
+                    .padding()
+                    .background(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(Color.grey224, lineWidth: 1)
+                    )
+                    .padding(.top, 12)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear) 
                 }
                 .listStyle(PlainListStyle())
+                .padding(.horizontal)
             }
             
             Spacer()
         }
         .navigationBarHidden(true)
+        .onAppear {
+            Task {
+                do {
+                    try await summeryViewModel.fetchAllSummaries(chatId: chatViewModel.chat?.id ?? "")
+                } catch {
+                    print("❌ Error fetching summaries: \(error)")
+                }
+            }
+        }
     }
 }

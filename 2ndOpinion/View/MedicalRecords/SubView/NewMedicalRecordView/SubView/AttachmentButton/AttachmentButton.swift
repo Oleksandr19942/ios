@@ -34,8 +34,9 @@ struct AttachmentButton: View {
                     
                     Text("AddAttachment".localized)
                         .customFont(style: .bodyLMediumTight)
+                        .padding(.horizontal)
                         .foregroundColor(.black)
-                        .frame(width: 151, height: 36)
+                        .frame(height: 36)
                         .background(Color.white)
                         .cornerRadius(12)
                         .overlay(

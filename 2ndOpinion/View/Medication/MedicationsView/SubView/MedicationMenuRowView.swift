@@ -17,7 +17,7 @@ struct MedicationMenuRowView: View {
         Button(action: action) {
             HStack {
                 Text(title)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                     .foregroundColor(titleColor)
                 Spacer()
                 Image(imageName)

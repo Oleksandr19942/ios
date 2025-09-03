@@ -59,7 +59,7 @@ struct UserProfileHeaderView: View {
             .foregroundColor(.gray)
         }
         .frame(maxWidth: .infinity)
-        .background(Color.grey242)
+        .background(Color(red: 242/255, green: 242/255, blue: 247/255))
         .onChange(of: selectedImage) { newImage in
             if let newAvatar = newImage {
                 if let avatarString = newAvatar.toPngString() {

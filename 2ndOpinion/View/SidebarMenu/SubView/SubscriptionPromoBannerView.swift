@@ -34,10 +34,6 @@ struct SubscriptionPromoBannerView: View {
                     .multilineTextAlignment(.center)
                     .customFont(style: .bodyMRegular)
                     .foregroundColor(.gray)
-                Text("OpinionAdvanced".localized)
-                    .multilineTextAlignment(.center)
-                    .customFont(style: .bodyMRegular)
-                    .foregroundColor(.gray)
             }
 
             Button(action: {

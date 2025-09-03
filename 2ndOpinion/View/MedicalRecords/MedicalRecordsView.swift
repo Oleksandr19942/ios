@@ -57,7 +57,7 @@ struct MedicalRecordsView: View {
                             },
                             showSaveButton: true,
                             isSaveDisabled: false,
-                            title: "medical_records".localized,
+                            title: "MedicalRecords".localized,
                             useCancelTextButton: true,
                             showActions: true,
                             saveButtonTitle: "done".localized
@@ -76,7 +76,7 @@ struct MedicalRecordsView: View {
                             },
                             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
                             openSideBar: openSideBar,
-                            title: "medical_records".localized,
+                            title: "MedicalRecords".localized,
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
                             showMenuButton: true,
                             hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty 

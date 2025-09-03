@@ -279,6 +279,7 @@ struct UserProfile: View {
                                 Task {
                                     await userViewModel.deleteUser()
                                     chatViewModel.clearChatData()
+                                    userViewModel.openUserProfile = false
                                     //                                healthKitManager.reset()
                                     if userViewModel.navigateToLoginView {
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -357,17 +358,21 @@ struct UserProfile: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Account".localized)
-                        .customFont(style: TypographyStyle.buttonL)
+                    VStack(spacing: 0) {
+                        Spacer().frame(height: 8)
+                        Text("Account".localized)
+                            .customFont(style: .bodyLExact)
+                    }
                 }
                 
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: {
-                        dismiss()
-                    }) {
-                        Image(.closeProfile)
-                            .resizable()
-                            .frame(width: 36, height: 36)
+                    VStack(spacing: 0) {
+                        Spacer().frame(height: 8)
+                        Button(action: { dismiss() }) {
+                            Image(.closeProfile)
+                                .resizable()
+                                .frame(width: 36, height: 36)
+                        }
                     }
                 }
             }

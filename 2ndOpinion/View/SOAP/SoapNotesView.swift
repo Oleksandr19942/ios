@@ -57,9 +57,12 @@ struct SoapNotesView: View {
 //            }
             
             if summeryViewModel.isLoading {
-                CustomProgressView()
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding()
+                VStack {
+                    Spacer()
+                    CustomProgressView()
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if summeryViewModel.allSummaries.isEmpty {
                 EmptyStatePlaceholderView(
                     imageName: "emptyStateSM",

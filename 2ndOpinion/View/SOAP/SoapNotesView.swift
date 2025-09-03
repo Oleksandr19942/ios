@@ -97,6 +97,7 @@ struct SoapNotesView: View {
                     .padding(.top, 12)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear) 
                 }
                 .listStyle(PlainListStyle())
                 .padding(.horizontal)

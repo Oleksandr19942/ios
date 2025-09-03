@@ -88,9 +88,18 @@ struct SoapNotesView: View {
                         NavigationLink("", destination: SoapNoteDetailsView(summery: summary))
                             .opacity(0)
                     }
-                    .contentShape(Rectangle())
+                    .padding()
+                    .background(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(Color.grey224, lineWidth: 1)
+                    )
+                    .padding(.top, 12)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                 }
                 .listStyle(PlainListStyle())
+                .padding(.horizontal)
             }
             
             Spacer()

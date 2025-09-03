@@ -11,7 +11,7 @@ struct DisclaimerText: View {
     var body: some View {
         Text("DisclaimerText".localized)
             .customFont(style: .bodyMRegular)
-            .foregroundColor(Color(hex: "#0A0A0A"))
+            .foregroundColor(Color.black.opacity(0.56))
     }
 }
 

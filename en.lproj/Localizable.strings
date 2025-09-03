@@ -156,7 +156,6 @@
 "attachments_subtitle" = "Add related files to support the record (optional).";
 "record_title_example" = "e.g. 'Eye Exam'";
 "reason_example" = "e.g. 'Stomach Pain'";
-"medical_records" = "Medical Records";
 "done" = "Done";
 "new_record_added" = "New record added successfully.";
 "notes_placeholder" = "e.g., Mentioned possible food sensitivity";
@@ -320,40 +319,40 @@
 "search.placeholder" = "Search";
 "soap.note.default" = "Soap Note";
 
-"Date: " = "Date: ";
-"Name: " = "Name: ";
-"Age: " = "Age: ";
-"Gender: " = "Gender: ";
-"End day: " = "End day: ";
+"Date: " = "Date ";
+"Name: " = "Name ";
+"Age: " = "Age ";
+"Gender: " = "Gender ";
+"End day: " = "End day ";
 
-"S: Subjective" = "S: Subjective";
-"O: Objective" = "O: Objective";
-"A: Assessment" = "A: Assessment";
-"P: Plan" = "P: Plan";
+"S: Subjective" = "Subjective";
+"O: Objective" = "Objective";
+"A: Assessment" = "Assessment";
+"P: Plan" = "Plan";
 
-"ChiefComplaint" = "Chief complaint:";
+"ChiefComplaint" = "Chief complaint";
 "HistoryOfPresentIllness" = "History of present illness";
-"PastMedicalHistory" = "Past medical/surgical history:";
-"Medications" = "Medications:";
-"Allergies" = "Allergies:";
-"SocialHistory" = "Social history:";
-"FamilyHistory" = "Family history:";
+"PastMedicalHistory" = "Past medical/surgical history";
+"Medications" = "Medications";
+"Allergies" = "Allergies";
+"SocialHistory" = "Social history";
+"FamilyHistory" = "Family history";
 "ReviewOfSystems" = "Review of systems";
-"AdditionalComments" = "Additional comments:";
+"AdditionalComments" = "Additional comments";
 "SoapNoteFileName" = "SoapNote";
 
-"Vitals" = "Vitals:";
-"LabResults" = "Lab Results:";
-"Imaging" = "Imaging:";
+"Vitals" = "Vitals";
+"LabResults" = "Lab Results";
+"Imaging" = "Imaging";
 
-"PrimaryDiagnosis" = "Primary Diagnosis:";
-"Summary" = "Summary:";
-"DifferentialDiagnoses" = "Differential Diagnoses:";
+"PrimaryDiagnosis" = "Primary Diagnosis";
+"Summary" = "Summary";
+"DifferentialDiagnoses" = "Differential Diagnoses";
 "No summaries available" = "No summaries available";
 
-"Referrals" = "Referrals:";
-"Education" = "Education:";
-"Interventions" = "Interventions:";
+"Referrals" = "Referrals";
+"Education" = "Education";
+"Interventions" = "Interventions";
 
 
 "DisclaimerText" = "2ND Opinion is an AI assistant, not a licensed doctor, does not practice medicine, and does not provide medical advice or care. Always discuss 2ND Opinion output with a doctor.";

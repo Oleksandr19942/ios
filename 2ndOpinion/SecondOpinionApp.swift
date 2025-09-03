@@ -18,7 +18,7 @@ struct SecondOpinionApp: App {
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListViewModel = LinkListViewModel()
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
-    @StateObject private var summeryViewModel: SummeryViewModel
+    @StateObject private var summeryViewModel = SummeryViewModel()
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
     @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
@@ -45,7 +45,6 @@ struct SecondOpinionApp: App {
 
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userVM))
         _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userVM))
-        _summeryViewModel = StateObject(wrappedValue: SummeryViewModel(chatViewModel: chatVM))
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)

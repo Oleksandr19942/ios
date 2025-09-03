@@ -13,7 +13,7 @@
 "chat_instruction" = "Щоб почати, просто напишіть своє запитання так, як би ви зробили це у звичайній розмові з другом.";
 
 //MARK: Helpers
-"Generate summary" = "Створити підсумок";
+"Generate summary" = "Підбити підсумок";
 "Text copied." = "Текст скопійовано.";
 "Removed from saved" = "Видалено з обраного";
 "Message removed." = "Повідомлення видалено.";
@@ -94,8 +94,8 @@
 "continue_with_apple" = "Продовжити з Apple";
 
 //MARK: MEDICALRECORDS
-"no_health_records" = "Ще немає медичних записів.";
-"no_health_records_subtitle" = "Медичні записи включають результати аналізів, сканування, записи лікаря тощо. Додайте їх для кращих та точніших висновків.";
+"no_health_records" = "Медична карта порожня";
+"no_health_records_subtitle" = "До медичної карти належать заключення лікарів, результати аналізів, знімки тощо. Додайте ці дані та отримайте ще точніші поради.";
 "add_medical_record" = "Додати медичний запис";
 "NoAttachmentsAdded" = "Вкладення не додані";
 "AddAttachment" = "Додати вкладення";
@@ -158,7 +158,6 @@
 "attachments_subtitle" = "Додайте пов’язані файли для підтримки запису (за бажанням).";
 "record_title_example" = "наприклад, 'Огляд очей'";
 "reason_example" = "наприклад, 'Біль у шлунку'";
-"medical_records" = "Медичні записи";
 "done" = "Готово";
 "new_record_added" = "Новий запис успішно додано.";
 "notes_placeholder" = "наприклад, вказано можливої харчової непереносимості";
@@ -289,8 +288,8 @@
 "Copy" = "Копіювати";
 "Remove" = "Видалити";
 "MyNotes" = "Мої нотатки";
-"your_private_space_title" = "Ваш особистий простір для медичних нотаток.";
-"your_private_space_subtitle" = "Записуйте поради лікаря, запитання, нагадування, інструкції чи будь-яку іншу інформацію про здоров’я, яку хочете пам’ятати.";
+"your_private_space_title" = "Особисті нотатки";
+"your_private_space_subtitle" = "Занотовуйте поради лікарів, інструкції, запитання тощо, щоб завжди мати під рукою важливу інформацію повʼязану зі здоровʼям.";
 
 
 //MARK: SIDEBAR
@@ -299,8 +298,8 @@
 "MaxChildrenLimit" = "Можна додати до 5 дитячих акаунтів";
 "Get2NDOpinion" = "Отримати 2ND Opinion ";
 "Pro" = "Pro";
-"GoBeyondLimits" = "Вийдіть за межі та розблокуйте 2ND";
-"OpinionAdvanced" = "Розширені можливості Opinion.";
+"GoBeyondLimits" = "Відкрийте для себе нові можливості й розширені функції 2ND Opinion.";
+"OpinionAdvanced" = "розширені функції 2ND Opinion.";
 "LearnMore" = "Дізнатися більше";
 "ChildAccount" = "Дитячий акаунт";
 "MainAccount" = "Основний акаунт";
@@ -308,56 +307,56 @@
 "Chat2NDOpinion" = "Чат 2ND Opinion";
 "Notes" = "Нотатки";
 "Summaries" = "Резюме";
-"MedicalRecords" = "Медичні записи";
+"MedicalRecords" = "Медична карта";
 "Sources" = "Джерела";
 
 // MARK: SOAP
-"no_summaries" = "Ще немає заключень.";
-"no_summaries_subtitle" = "Заключення – це звіт, який створюється після оцінки симптомів. Він надає огляд здоров’я, основні висновки та пропонує корисні дії.";
+"no_summaries" = "Підсумки відсутні";
+"no_summaries_subtitle" = "Підсумки формуються після оцінки ваших симптомів і містять огляд стану здоровʼя, спостереження та поради";
 "start_symptom_assessment" = "Почати оцінку симптомів";
 
-"years" = "years";
-"summaries.title" = "Заключення/Висновки";
+"years" = "років";
+"summaries.title" = "Підсумки консультацій";
 "search.placeholder" = "Пошук";
-"soap.note.default" = "Нотатки";
+"soap.note.default" = "Консультація";
 
-"Date: " = "Дата: ";
-"Name: " = "Ім’я: ";
-"Age: " = "Вік: ";
-"Gender: " = "Стать: ";
-"End day: " = "Кін. день: ";
+"Date: " = "Дата ";
+"Name: " = "Ім’я ";
+"Age: " = "Вік ";
+"Gender: " = "Стать ";
+"End day: " = "Дані з ";
 
-"S: Subjective" = "C: Скарги";
-"O: Objective" = "O: Об’єктивно";
-"A: Assessment" = "O: Оцінка";
-"P: Plan" = "G: План";
+"S: Subjective" = "Субʼєктивні дані";
+"O: Objective" = "Обʼєктивні дані";
+"A: Assessment" = "Аналіз даних";
+"P: Plan" = "Подальші дії";
 
-"ChiefComplaint" = "Основна скарга:";
-"HistoryOfPresentIllness" = "Історія захворювання:";
-"PastMedicalHistory" = "Попередні захворювання та операції:";
-"Medications" = "Ліки:";
-"Allergies" = "Алергії:";
-"SocialHistory" = "Соціальний анамнез:";
-"FamilyHistory" = "Сімейний анамнез:";
-"ReviewOfSystems" = "Огляд систем:";
-"AdditionalComments" = "Додаткові коментарі:";
+"ChiefComplaint" = "Основна скарга";
+"HistoryOfPresentIllness" = "Історія захворювання";
+"PastMedicalHistory" = "Попередні захворювання та операції";
+"Medications" = "Ліки";
+"Allergies" = "Алергії";
+"SocialHistory" = "Соціальний анамнез";
+"FamilyHistory" = "Сімейний анамнез";
+"ReviewOfSystems" = "Огляд систем";
+"AdditionalComments" = "Додаткові коментарі";
 "SoapNoteFileName" = "SoapNote";
 
-"Vitals" = "Життєві показники:";
-"LabResults" = "Результати лабораторних досліджень:";
-"Imaging" = "Обстеження (іміджинг):";
+"Vitals" = "Життєві показники";
+"LabResults" = "Результати лабораторних досліджень";
+"Imaging" = "Обстеження (іміджинг)";
 
-"PrimaryDiagnosis" = "Первинний діагноз:";
-"Summary" = "Ключові висновки:";
-"DifferentialDiagnoses" = "Диференційний діагноз:";
+"PrimaryDiagnosis" = "Первинний діагноз";
+"Summary" = "Ключові висновки";
+"DifferentialDiagnoses" = "Диференційний діагноз";
 "No summaries available" = "Немає доступних підсумків";
 
-"Referrals" = "Направлення:";
-"Education" = "Освіта:";
-"Interventions" = "Інтервенції:";
+"Referrals" = "Направлення";
+"Education" = "Освіта";
+"Interventions" = "Немедикаментозні методи лікування";
 
 
-"DisclaimerText" = "2ND Opinion — це AI-помічник, а не ліцензований лікар, не займається медичною практикою і не надає медичних порад або лікування. Завжди обговорюйте результати 2ND Opinion з лікарем.";
+"DisclaimerText" = "2ND Opinion - це AI-помічник, а не ліцензований лікар. Він не займається медичною практикою та не надає медикаментозних порад чи лікування. Завжди обговорюйте результати 2ND Opinion зі своїм лікарем";
 
 
 //MARK: Sources

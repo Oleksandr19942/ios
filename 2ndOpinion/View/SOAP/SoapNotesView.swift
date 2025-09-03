@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SoapNotesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @FocusState private var isSearchFocused: Bool
     
@@ -92,5 +93,14 @@ struct SoapNotesView: View {
             Spacer()
         }
         .navigationBarHidden(true)
+        .onAppear {
+            Task {
+                do {
+                    try await summeryViewModel.fetchAllSummaries(chatId: chatViewModel.chat?.id ?? "")
+                } catch {
+                    print("❌ Error fetching summaries: \(error)")
+                }
+            }
+        }
     }
 }

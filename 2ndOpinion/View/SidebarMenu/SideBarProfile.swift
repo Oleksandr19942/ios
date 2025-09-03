@@ -44,19 +44,19 @@ struct SideBarProfile: View {
             )
             
             SideBarMenuItemView(
-                icon: .sideBarSumaries,
-                title: "summaries.title".localized,
-                navigationTarget: .soapNotes,
-                closeMenu: closeMenu,
-                isSelected: selectedItem == .soapNotes
-            )
-
-            SideBarMenuItemView(
                 icon: .sideBarMr,
                 title: "MedicalRecords".localized,
                 navigationTarget: .medicalRecords,
                 closeMenu: closeMenu,
                 isSelected: selectedItem == .medicalRecords
+            )
+            
+            SideBarMenuItemView(
+                icon: .sideBarSumaries,
+                title: "summaries.title".localized,
+                navigationTarget: .soapNotes,
+                closeMenu: closeMenu,
+                isSelected: selectedItem == .soapNotes
             )
             
             SideBarMenuItemView(

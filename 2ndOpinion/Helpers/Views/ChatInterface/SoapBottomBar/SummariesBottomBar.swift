@@ -27,23 +27,19 @@ struct SummariesBottomBar: View {
                     Spacer()
                     Button(action: onButtonTap) {
                         Text("Generate summary".localized)
-                            .customFont(style: TypographyStyle.buttonL)
-                            .foregroundColor(isButtonEnabled ? .blue43 : .gray)
-                
-//                        Image(.icShare)
-//                            .renderingMode(.template)
-//                            .resizable()
-//                            .aspectRatio(contentMode: .fit)
-//                            .frame(width: 20, height: 20)
-//                            .foregroundColor(isButtonEnabled ? .primary : .gray)
+                            .foregroundColor(.white)
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 24)
+                            .background(isButtonEnabled ? Color.blue43 : Color.gray)
+                            .cornerRadius(12)
+                            .opacity(1)
                     }
                     .disabled(!isButtonEnabled)
                     Spacer()
                 }
-                .frame(height: 40)
+                .frame(height: 68)
                 .background(Color.white)
                 .edgesIgnoringSafeArea(.bottom)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
                 .animation(.easeInOut, value: chatViewModel.isSelectingMessages)
             }
         }

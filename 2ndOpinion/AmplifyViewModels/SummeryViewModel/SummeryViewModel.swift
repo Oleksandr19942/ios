@@ -6,7 +6,6 @@
 //
 
 import Amplify
-import Combine
 import Foundation
 import SwiftUI
 
@@ -29,27 +28,6 @@ class SummeryViewModel: ObservableObject {
 
     private let store = AnimatedSummaryStore()
     private var animating: Set<String> = []
-    private var cancellables = Set<AnyCancellable>()
-    private let chatViewModel: ChatViewModel
-    
-    init(chatViewModel: ChatViewModel) {
-        self.chatViewModel = chatViewModel
-        
-        chatViewModel.$chat
-            .receive(on: DispatchQueue.main)
-            .compactMap { $0?.id }
-            .removeDuplicates()
-            .sink { [weak self] userId in
-                Task {
-                    do {
-                        try await self?.fetchAllSummaries(chatId: userId)
-                    } catch {
-                        print("⚠️ Failed to fetch summaries:", error)
-                    }
-                }
-            }
-            .store(in: &cancellables)
-    }
     
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
         dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)

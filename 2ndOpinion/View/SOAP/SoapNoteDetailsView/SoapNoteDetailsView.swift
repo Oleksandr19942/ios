@@ -97,10 +97,9 @@ struct SoapNoteDetailsView: View {
         Group {
             if let chief = summery.chiefComplaint, summeryViewModel.hasValidData(chief) {
                 Text("ChiefComplaint".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(chief)
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .foregroundColor(.gray)
+                    .customFont(style: .bodyMRegular)
                 DividerSection()
             }
 
@@ -119,27 +118,27 @@ struct SoapNoteDetailsView: View {
             if let pmh = summery.pastMedicalHistory?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !pmh.isEmpty {
                 Text("PastMedicalHistory".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(pmh.joined(separator: "\n• "))
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                 DividerSection()
             }
 
             if let meds = summery.medications?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !meds.isEmpty {
                 Text("Medications".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(meds.joined(separator: "\n• "))
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                 DividerSection()
             }
 
             if let allergies = summery.allergies?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),
                !allergies.isEmpty {
                 Text("Allergies".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(allergies.joined(separator: "\n• "))
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                 DividerSection()
             }
 

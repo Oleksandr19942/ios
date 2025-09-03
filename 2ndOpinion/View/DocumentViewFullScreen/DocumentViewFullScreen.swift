@@ -27,9 +27,10 @@ struct DocumentViewFullScreen: View {
                     Button(action: {
                         dismiss()
                     }) {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(.blue43)
-                            .frame(width: 44, height: 44)
+                        Image(.arrowLeft)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
                     }
                     Spacer()
                 }

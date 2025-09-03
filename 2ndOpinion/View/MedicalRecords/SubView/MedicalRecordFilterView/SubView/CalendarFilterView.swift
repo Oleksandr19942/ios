@@ -47,11 +47,10 @@ struct CalendarFilterView: View {
                 Button {
                     presentationMode.wrappedValue.dismiss()
                 } label: {
-                    Image(systemName: "chevron.left")
+                    Image(.arrowLeft)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 16, height: 16)
-                        .foregroundColor(.blue43)
+                        .frame(width: 20, height: 20)
                 }
             }
 

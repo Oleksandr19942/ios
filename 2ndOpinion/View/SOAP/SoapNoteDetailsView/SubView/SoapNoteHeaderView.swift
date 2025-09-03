@@ -14,9 +14,10 @@ struct SoapNoteHeaderView: View {
     var body: some View {
         HStack {
             Button(action: onBack) {
-                Image(systemName: "chevron.left")
-                    .frame(width: 24, height: 24)
-                    .foregroundColor(Color(.blue43))
+                Image(.arrowLeft)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
             }
             Spacer()
             Button(action: onPdf) {

@@ -106,11 +106,10 @@ struct EditUserProfileView: View {
                             dismiss()
                         }
                     }) {
-                        Image(systemName: "chevron.left")
+                        Image(.arrowLeft)
                             .resizable()
                             .scaledToFit()
-                            .foregroundColor(.blue43)
-                            .frame(width: 16, height: 16)
+                            .frame(width: 20, height: 20)
                     }
                 }
 

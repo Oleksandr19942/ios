@@ -35,9 +35,12 @@ struct SoapDisclosureGroup<Content: View>: View {
                 Text(title)
                     .foregroundColor(.black)
                     .customFont(style: TypographyStyle.bodyLSemibold)
+                    .padding(.leading, 6)
             }
         )
-        .padding(12)
+        .padding(.leading, 12)
+        .padding(.trailing)
+        .padding(.vertical, 12)
         .background(Color(.systemGray6))
         .cornerRadius(16)
         .tint(.gray)

@@ -18,8 +18,10 @@ struct BackButtonView: View {
             openSideBar?()
         }) {
             HStack(spacing: 4) {
-                Image(systemName: "chevron.left")
-                    .foregroundColor(Color(hex: "#2B99D2"))
+                Image(.arrowLeft)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
                 if showText {
                     Text("Back".localized)
                         .foregroundColor(Color(hex: "#2B99D2"))

@@ -40,6 +40,7 @@ struct MedicalRecordsHeaderView: View {
                 .padding(.leading)
             } else if showMenuButton {
                 Button(action: {
+                    hideKeyboard()
                     openSideBar?()
                 }) {
                     Image(.menu)

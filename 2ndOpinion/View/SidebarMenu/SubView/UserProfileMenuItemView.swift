@@ -35,9 +35,9 @@ struct UserProfileMenuItemView: View {
                             .foregroundColor(.grey153)
                             .customFont(style: .bodyLRegular)
                     }
-                    .background(
+                    .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.grey224, lineWidth: 1)
+                            .strokeBorder(Color.grey224, lineWidth: 1)
                     )
                 }
 

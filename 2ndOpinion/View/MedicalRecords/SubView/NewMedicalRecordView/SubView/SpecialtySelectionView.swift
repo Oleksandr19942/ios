@@ -21,6 +21,7 @@ struct SpecialtySelectionView: View {
     @State private var isSearching: Bool = false
     @State private var isSearchActive: Bool = false
     @State private var showUnsavedChangesAlert = false
+    @FocusState private var isSearchFieldFocused: Bool
 
     private var hasChanges: Bool {
         selected != initialSpecialty
@@ -43,6 +44,7 @@ struct SpecialtySelectionView: View {
                         openMedecalRecordsView: .constant(false),
                         dismissAction: {
                             if hasChanges && shouldShowUnsavedChangesAlert {
+                                isSearchFieldFocused = false
                                 showUnsavedChangesAlert = true
                             } else {
                                 presentationMode.wrappedValue.dismiss()
@@ -68,6 +70,7 @@ struct SpecialtySelectionView: View {
                             placeholderText: "search_placeholder".localized,
                             cornerRadius: 16
                         )
+                        .focused($isSearchFieldFocused)
                         .padding(.top, 8)
                     }
 
@@ -107,6 +110,9 @@ struct SpecialtySelectionView: View {
                     },
                     onStay: {
                         showUnsavedChangesAlert = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            isSearchFieldFocused = true 
+                        }
                     }
                 )
             }

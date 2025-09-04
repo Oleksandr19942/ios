@@ -371,7 +371,8 @@ struct UserProfile: View {
                         Button(action: { dismiss() }) {
                             Image(.closeProfile)
                                 .resizable()
-                                .frame(width: 36, height: 36)
+                                .scaledToFit()
+                                .frame(width: 20, height: 20)
                         }
                     }
                 }
@@ -447,8 +448,6 @@ struct UserProfile: View {
             chatViewModel.clearChatData()
             healthKitManager.reset()
             userViewModel.hasLoadedAssociatedData = false
-            userViewModel.openUserProfile = false
-            userViewModel.isProfileComplete = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 openLogIn = true
             }

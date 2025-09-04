@@ -30,6 +30,7 @@ struct EmptyStatePlaceholderView: View {
                 .customFont(style: .bodyLRegular)
                 .multilineTextAlignment(.center)
                 .foregroundColor(.gray)
+                .padding(.horizontal, 10)
             
             if let buttonTitle, let onAdd {
                 Button(action: {

@@ -33,7 +33,7 @@ struct S3ImageView: View {
             if let image = mediaLoaderViewModel.image {
                 Image(uiImage: image)
                     .resizable()
-                    .cornerRadius(12)
+                    .aspectRatio(image.size, contentMode: .fill)
                     .frame(maxWidth: isFullScreen ? .infinity : maxWidth ?? 300,
                            maxHeight: isFullScreen ? .infinity : maxHeight ?? 200)
                     .scaleEffect(scale)
@@ -77,6 +77,7 @@ struct S3ImageView: View {
                                 }
                             )
                     )
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
                     .background {
                         if !isFullScreen {
                             Color(hex: "EBF5FF")

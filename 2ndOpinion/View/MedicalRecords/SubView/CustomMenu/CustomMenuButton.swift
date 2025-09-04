@@ -24,6 +24,8 @@ struct CustomMenuButton: View {
                     .padding(.trailing, 8)
             }
             .foregroundColor(foregroundColor)
+            .padding(.vertical, 3)
+            .padding(.horizontal, 8)
         }
         .padding(.leading, 8)
     }

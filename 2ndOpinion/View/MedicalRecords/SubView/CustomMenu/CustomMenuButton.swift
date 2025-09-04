@@ -18,15 +18,16 @@ struct CustomMenuButton: View {
             HStack {
                 Text(title)
                     .customFont(style: TypographyStyle.bodyLRegular)
+                    .foregroundColor(foregroundColor)
                 Spacer()
                 Image(icon)
                     .frame(width: 16, height: 16)
                     .padding(.trailing, 8)
             }
-            .foregroundColor(foregroundColor)
             .padding(.vertical, 3)
             .padding(.horizontal, 8)
         }
+        .buttonStyle(.plain) 
         .padding(.leading, 8)
     }
 }

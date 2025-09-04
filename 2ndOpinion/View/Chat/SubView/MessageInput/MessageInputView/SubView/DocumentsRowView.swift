@@ -75,9 +75,7 @@ struct DocumentsRowView: View {
         ZStack {
             HStack {
                 if let file = file, let avatarURL = file.avatar {
-                    S3ImageView(fileUrl: avatarURL, isFullScreen: true)
-                        .frame(width: 36, height: 36)
-                        .padding(.leading, 8)
+                    S3ImageView(fileUrl: avatarURL, isFullScreen: true, isPreview: true)
                 } else {
                     Image(.icPdf)
                         .resizable()
@@ -89,12 +87,11 @@ struct DocumentsRowView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file?.name ?? fileURL?.lastPathComponent ?? "")
                         .lineLimit(1)
-                        .truncationMode(.middle)
-                        .customFont(style: TypographyStyle.bodyMRegular)
+                        .customFont(style: .bodyLMedium)
                         .frame(maxWidth: 140, alignment: .leading)
                     HStack() {
                         Text(file?.type ?? "")
-                            .customFont(style: TypographyStyle.bodySMedium)
+                            .customFont(style: .bodyMRegular)
                             .foregroundColor(.gray)
                         
 //                        Text("•")

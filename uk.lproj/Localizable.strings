@@ -128,11 +128,12 @@
 "Record date" = "Дата запису";
 "Record title" = "Назва запису";
 "Specialty" = "Спеціальність";
-"Checkup" = "Огляд";
-"Symptoms" = "Симптоми";
+"Checkup" = "Плановий огляд";
+"Symptoms" = "Нові або загострені симптоми";
 "Accident or injury" = "Травма або нещасний випадок";
-"Chronic condition" = "Хронічний стан";
-"Mental Health" = "Психічне здоров'я";
+"Chronic condition" = "Хронічні захворювання";
+"Mental Health" = "Репродуктивне та сексуальне здоров’я";
+"Hospital Care" = "Лікування в стаціонарі або операція";
 "Other" = "Інше";
 "Description" = "Опис";
 "(min 10 characters)" = "(мінімум 10 символів)";

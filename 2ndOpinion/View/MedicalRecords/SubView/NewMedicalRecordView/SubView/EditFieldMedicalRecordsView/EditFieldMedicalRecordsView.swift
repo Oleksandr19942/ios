@@ -26,6 +26,7 @@ struct EditFieldMedicalRecordsView: View {
         "Accident or injury".localized,
         "Chronic condition".localized,
         "Mental Health".localized,
+        "Hospital Care".localized,
         "Other".localized
     ]
     
@@ -105,7 +106,7 @@ struct EditFieldMedicalRecordsView: View {
                     onStay: {
                         showUnsavedChangesAlert = false
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            isTextFieldFocused = true  
+                            isTextFieldFocused = true
                         }
                     }
                 )

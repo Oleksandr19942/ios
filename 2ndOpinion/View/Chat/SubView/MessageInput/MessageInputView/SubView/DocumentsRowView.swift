@@ -87,7 +87,7 @@ struct DocumentsRowView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file?.name ?? fileURL?.lastPathComponent ?? "")
                         .lineLimit(1)
-                        .customFont(style: .bodyLMedium)
+                        .customFont(style: .bodyMMedium)
                         .frame(maxWidth: 140, alignment: .leading)
                     HStack() {
                         Text(file?.type ?? "")

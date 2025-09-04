@@ -27,6 +27,7 @@ struct ReasonListView: View {
                 }) {
                     HStack {
                         Text(reason)
+                            .customFont(style: .bodyLRegular)
                         Spacer()
                         if reason == selectedReason {
                             Image(systemName: "checkmark")

@@ -77,6 +77,7 @@ struct SpecialtySelectionView: View {
                     List(filteredSpecialties, id: \.self) { specialty in
                         HStack {
                             Text(specialty)
+                                .customFont(style: .bodyLRegular)
                             Spacer()
                             if specialty == selected {
                                 Image(systemName: "checkmark")

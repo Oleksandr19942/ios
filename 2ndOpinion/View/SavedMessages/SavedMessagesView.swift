@@ -28,13 +28,15 @@ struct SavedMessagesView: View {
             VStack(spacing: 0) {
                 VStack {
                     if isSearchActive {
-                        SearchBarView(searchText: $searchText, isSearching: $isSearching, isSearchActive: $isSearchActive)
-                            .focused($searchFieldIsFocused)
-                            .onAppear {
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                    searchFieldIsFocused = true
-                                }
+                        SearchBarView(searchText: $searchText,
+                                      isSearching: $isSearching,
+                                      isSearchActive: $isSearchActive)
+                        .focused($searchFieldIsFocused)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                searchFieldIsFocused = true
                             }
+                        }
                     } else {
                         NavigationBarView(isSearching: $isSearchActive,
                                           searchText: $searchText,
@@ -51,36 +53,63 @@ struct SavedMessagesView: View {
                     }
                 }
                 
-                if chatViewModel.savedItems.isEmpty {
-                    EmptyStatePlaceholderView(
-                        imageName: "emptyStateNT",
-                        title: "your_private_space_title".localized,
-                        subtitle: "your_private_space_subtitle".localized,
-                        buttonTitle: nil,
-                        onAdd: nil
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    ChatInterface(
-                        chatViewModel: chatViewModel,
-                        searchText: $searchText,
-                        isSearchActive: isSearchActive,
-                        messageText: $messageText,
-                        showOptions: .constant(false),
-                        isFilePickerPresented: .constant(false),
-                        showPhotoPicker: .constant(false),
-                        selectedDocumentURLs: .constant([]),
-                        selectedImages: .constant([]),
-                        isAnimating: .constant(false),
-                        messages: [],
-                        savedItems: chatViewModel.savedItems,
-                        isSavedMessages: true,
-                        sendMessageAction: {
-                            saveMessage()
-                        },
-                        showFileOptions: false
-                    )
+                ZStack {
+                    if chatViewModel.isLoading {
+                        CustomProgressView()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if chatViewModel.savedItems.isEmpty {
+                        VStack {
+                            EmptyStatePlaceholderView(
+                                imageName: "emptyStateNT",
+                                title: "your_private_space_title".localized,
+                                subtitle: "your_private_space_subtitle".localized,
+                                buttonTitle: nil,
+                                onAdd: nil
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            
+                            MessageInputView(
+                                messageText: $messageText,
+                                showOptions: .constant(false),
+                                isFilePickerPresented: .constant(false),
+                                showPhotoPicker: .constant(false),
+                                selectedFiles: .constant([]),
+                                selectedImages: .constant([]),
+                                isFocused: $searchFieldIsFocused,
+                                isSearchActive: false,
+                                isAnimating: false,
+                                sendMessage: {
+                                    saveMessage()
+                                },
+                                showOptionsFileButton: false,
+                                showToast: { _, _ in }
+                            )
+                        }
+                        .transition(.opacity.combined(with: .scale))
+                    } else {
+                        ChatInterface(
+                            chatViewModel: chatViewModel,
+                            searchText: $searchText,
+                            isSearchActive: isSearchActive,
+                            messageText: $messageText,
+                            showOptions: .constant(false),
+                            isFilePickerPresented: .constant(false),
+                            showPhotoPicker: .constant(false),
+                            selectedDocumentURLs: .constant([]),
+                            selectedImages: .constant([]),
+                            isAnimating: .constant(false),
+                            messages: [],
+                            savedItems: chatViewModel.savedItems,
+                            isSavedMessages: true,
+                            sendMessageAction: {
+                                saveMessage()
+                            },
+                            showFileOptions: false
+                        )
+                        .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
             .onAppear {
                 Task {
@@ -92,8 +121,6 @@ struct SavedMessagesView: View {
                     Task {
                         await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
                     }
-                } else {
-                    print("Chat ID is not available yet.")
                 }
             }
         }

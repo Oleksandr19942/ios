@@ -20,7 +20,6 @@ struct SoapNotesView: View {
             HStack {
                 Button(action: { openSideBar() }) {
                     Image(.menu)
-                        .resizable()
                         .frame(width: 36, height: 36)
                 }
                 Spacer()

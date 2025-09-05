@@ -17,12 +17,12 @@ struct InfoHeaderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .customFont(style: TypographyStyle.buttonL)
+                .customFont(style: .bodyLMedium)
             
             if let subtitle = subtitle {
                 Text(subtitle)
                     .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegularLH)
+                    .customFont(style: TypographyStyle.bodyMRegular)
             }
         }
         .padding(.top)

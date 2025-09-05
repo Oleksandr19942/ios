@@ -224,7 +224,7 @@ extension ChatViewModel {
     
         let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(
             ChatMessage.self,
-            where: ChatMessage.keys.isBookmarked == true
+            where: ChatMessage.keys.isBookmarked == true && ChatMessage.keys.userId == userID
         )
         let notesRequest = GraphQLRequest<Note>.list(Note.self, where: Note.keys.userId == userID)
         

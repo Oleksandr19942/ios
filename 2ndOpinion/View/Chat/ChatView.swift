@@ -67,22 +67,13 @@ struct ChatView: View {
                             }
                             activeScreen = navigationTo
                         },
-                        selectedItem: $activeScreen,
-                        openUserProfile: $userViewModel.openUserProfile
+                        selectedItem: $activeScreen
                     )
                 }
             }
             background: {
                 Rectangle()
                     .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
-            }
-        }
-        .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
-            subscriptionViewModel.showSubscriptionSheet = false
-        }) {
-            if let user = userViewModel.user {
-                UserProfile(user: user)
-                    .presentationDragIndicator(.visible)
             }
         }
     }

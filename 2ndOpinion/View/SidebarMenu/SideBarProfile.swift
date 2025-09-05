@@ -15,8 +15,7 @@ struct SideBarProfile: View {
     var user: UserDataModel
     var closeMenu: (Route) -> Void
     @Binding var selectedItem: Route
-    @Binding var openUserProfile: Bool
-    @State private var openSavedMessages = false
+    @State private var openUserProfile = false
     @State private var showUserSelector = false
     @State private var showChildProfile = false
     @State private var showChatScreen = false
@@ -84,6 +83,14 @@ struct SideBarProfile: View {
         }
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
+        .sheet(isPresented: $openUserProfile, onDismiss: {
+            subscriptionViewModel.showSubscriptionSheet = false
+        }) {
+            if let user = userViewModel.user {
+                UserProfile(user: user)
+                    .presentationDragIndicator(.visible)
+            }
+        }
     }
 }
 
@@ -123,8 +130,7 @@ struct SideBarProfile: View {
             SideBarProfile(
                 user: mockUser,
                 closeMenu: closeMenuStub,
-                selectedItem: $selectedItem,
-                openUserProfile: $openUserProfile
+                selectedItem: $selectedItem
             )
         } background: {
             Color.gray.opacity(0.3)

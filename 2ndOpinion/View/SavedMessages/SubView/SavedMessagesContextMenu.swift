@@ -48,7 +48,7 @@ struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
                 }
             }) {
                 HStack {
-                    Image(.icBookmark)
+                    Image(.icTrashRed)
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Remove".localized)

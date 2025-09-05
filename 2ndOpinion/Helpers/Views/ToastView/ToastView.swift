@@ -71,18 +71,10 @@ struct ToastView: View {
                     }
                     
                     Text(toast.message)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLMedium)
                         .foregroundColor(.white)
                     
                     Spacer()
-                    
-                    Button(action: {
-                        withAnimation {
-                            isShowing = false
-                        }
-                    }) {
-                        Image(.deleteFile)
-                    }
                 }
                 .padding()
                 .background(toast.type.backgroundColor)

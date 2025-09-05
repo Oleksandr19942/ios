@@ -26,6 +26,7 @@ struct EditFieldMedicalRecordsView: View {
         "Accident or injury".localized,
         "Chronic condition".localized,
         "Mental Health".localized,
+        "Hospital Care".localized,
         "Other".localized
     ]
     
@@ -102,7 +103,12 @@ struct EditFieldMedicalRecordsView: View {
             if showUnsavedChangesAlert {
                 UnsavedChangesModalView(
                     onLeave: { presentationMode.wrappedValue.dismiss() },
-                    onStay: { showUnsavedChangesAlert = false }
+                    onStay: {
+                        showUnsavedChangesAlert = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            isTextFieldFocused = true
+                        }
+                    }
                 )
             }
         }
@@ -115,6 +121,7 @@ struct EditFieldMedicalRecordsView: View {
     }
     
     private func handleDismiss() {
+        isTextFieldFocused = false
         if isReasonField,
            selectedReason == "Other".localized,
            text.trimmingCharacters(in: .whitespacesAndNewlines).count < 10 {

@@ -126,11 +126,12 @@
 "Record date" = "Record date";
 "Record title" = "Record title";
 "Specialty" = "Specialty";
-"Checkup" = "Checkup";
-"Symptoms" = "Symptoms";
-"Accident or injury" = "Accident or injury";
-"Chronic condition" = "Chronic condition";
-"Mental Health" = "Mental Health";
+"Checkup" = "Routine checkup";
+"Symptoms" = "New or worsening symptoms";
+"Accident or injury" = "Injury or Trauma";
+"Chronic condition" = "Ongoing health condition";
+"Mental Health" = "Reproductive or sexual health";
+"Hospital Care" = "Hospital care or surgery";
 "Other" = "Other";
 "Description" = "Description";
 "(min 10 characters)" = "(min 10 characters)";
@@ -398,6 +399,10 @@
 "GoToSettings" = "Go to Settings";
 
 //MARK: USERPROFILE
+"DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
+"Confirm" = "Confirm";
+"CancelButton" = "Cancel";
+
 "LogOutConfirmationTitle" = "Are you sure?";
 "LogOutButton" = "Log Out";
 "CancelButton" = "Cancel";

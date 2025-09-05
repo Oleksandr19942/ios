@@ -16,8 +16,10 @@ struct SubscriptionHeaderView: View {
             Button(action: {
                 showSheet = false
             }) {
-                Image(systemName: "xmark")
-                    .foregroundColor(.blue43)
+                Image(.closeProfile)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
                     .padding(16)
             }
 

@@ -31,6 +31,7 @@ struct UserProfile: View {
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
     @State private var showLogOutModal = false
+    @State private var showDeleteProfileModal = false
     
     var user: UserDataModel
     
@@ -50,7 +51,7 @@ struct UserProfile: View {
                     SubscriptionRowView()
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
-                                
+                    
                     Section {
                         UserDetailRowView(
                             label: "Name".localized,
@@ -85,12 +86,12 @@ struct UserProfile: View {
                         }
                         
                         UserDetailRowView(
-                              label: "BloodType".localized,
-                              value: userViewModel.user?.bloodType ?? "",
-                              isNavigatable: true
-                          ) {
-                              selectedType = .bloodType
-                          }
+                            label: "BloodType".localized,
+                            value: userViewModel.user?.bloodType ?? "",
+                            isNavigatable: true
+                        ) {
+                            selectedType = .bloodType
+                        }
                         
                         UserMetricRow(
                             label: "Height".localized,
@@ -103,10 +104,10 @@ struct UserProfile: View {
                                     }
                                 },
                                 set: { newValue in
-                                      DispatchQueue.main.async {
-                                          userViewModel.height = newValue.isEmpty ? "" : newValue
-                                      }
-                                  }
+                                    DispatchQueue.main.async {
+                                        userViewModel.height = newValue.isEmpty ? "" : newValue
+                                    }
+                                }
                             ),
                             onDone: {
                                 if let updatedUser = userViewModel.user {
@@ -115,7 +116,7 @@ struct UserProfile: View {
                                 }
                             }
                         )
-
+                        
                         UserMetricRow(
                             label: "Weight".localized,
                             value: Binding(
@@ -243,8 +244,8 @@ struct UserProfile: View {
                         ) {
                             selectedType = .language
                         }
-
-
+                        
+                        
                     } header: {
                         HStack {
                             Text("Settings".localized)
@@ -271,26 +272,19 @@ struct UserProfile: View {
                     UserDetailRowView(
                         label: "DeleteProfile".localized,
                         labelColor: Color(hex: "#FF3B2F"),
-                        onRowTap: {},
-                        actionMessage: "DeleteProfileMessage".localized,
-                        actions: ["Confirm".localized],
-                        onValueChanged: { action in
-                            if action == "Confirm".localized {
-                                Task {
-                                    await userViewModel.deleteUser()
-                                    chatViewModel.clearChatData()
-                                    userViewModel.openUserProfile = false
-                                    //                                healthKitManager.reset()
-                                    if userViewModel.navigateToLoginView {
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                            openLogIn = true
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        onRowTap: deleteProfileTapped
                     )
                     .buttonStyle(BorderlessButtonStyle())
+                    .confirmationDialog(
+                        "DeleteProfileMessage".localized,
+                        isPresented: $showDeleteProfileModal,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Confirm".localized, role: .destructive) {
+                            confirmDeleteProfile()
+                        }
+                        Button("Cancel".localized, role: .cancel) { }
+                    }
                     
                     Section {
                         ProfileVersionView()
@@ -436,7 +430,7 @@ struct UserProfile: View {
     private func logOutTapped() {
         showLogOutModal = true
     }
-
+    
     private func confirmLogOut() {
         Task {
             await signOutAndNavigate()
@@ -447,10 +441,29 @@ struct UserProfile: View {
         await AuthManager().signOut() {
             chatViewModel.clearChatData()
             healthKitManager.reset()
-            userViewModel.hasLoadedAssociatedData = false
+            userViewModel.isProfileComplete = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 openLogIn = true
             }
         }
     }
+    
+    private func deleteProfileTapped() {
+        showDeleteProfileModal = true
+    }
+    
+    private func confirmDeleteProfile() {
+        Task {
+            await userViewModel.deleteUser()
+            await AuthManager().signOut() {
+                chatViewModel.clearChatData()
+                healthKitManager.reset()
+                userViewModel.isProfileComplete = false
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                openLogIn = true
+            }
+        }
+    }
+
 }

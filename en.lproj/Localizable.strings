@@ -399,6 +399,10 @@
 "GoToSettings" = "Go to Settings";
 
 //MARK: USERPROFILE
+"DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
+"Confirm" = "Confirm";
+"CancelButton" = "Cancel";
+
 "LogOutConfirmationTitle" = "Are you sure?";
 "LogOutButton" = "Log Out";
 "CancelButton" = "Cancel";

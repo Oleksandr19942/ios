@@ -24,7 +24,6 @@ class UserViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var navigateToLoginView = false
-    @Published var openUserProfile = false
     
     @Published var firstName: String = ""
     @Published var middleName: String = ""
@@ -34,7 +33,6 @@ class UserViewModel: ObservableObject {
     @Published var weight: String = ""
     @Published var showAlert: Bool = false
         
-    var hasLoadedAssociatedData = false
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
     private var tempLastName: String = ""
@@ -70,20 +68,22 @@ class UserViewModel: ObservableObject {
         defer { isProfileLoading = false }
 
         do {
-            if let userId = UserDefaults.standard.string(forKey: "activeUserID") {
-                await fetchUserByID(userId)
-                isProfileComplete = (user != nil)
+            let userId: String?
+            
+            if let storedId = UserDefaults.standard.string(forKey: "activeUserID") {
+                userId = storedId
             } else {
-                guard let userId = await authManager.getSignedUserIdIfExist() else {
-                    isProfileComplete = false
-                    return
-                }
-                await fetchUserByID(userId)
-                isProfileComplete = (user != nil)
+                userId = await authManager.getSignedUserIdIfExist()
             }
-            if !isProfileComplete {
+            
+            guard let id = userId else {
                 isProfileComplete = false
+                return
             }
+
+            await fetchUserByID(id)
+            isProfileComplete = (user != nil)
+            
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false
@@ -91,8 +91,6 @@ class UserViewModel: ObservableObject {
     }
     
     func loadAssociatedAccountsAndChat() async {
-        guard !hasLoadedAssociatedData else { return }
-        hasLoadedAssociatedData = true
         await fetchAssociatedAccounts()
         if let user = user {
             await chatViewModel.getChatByUserID(user.id)

@@ -139,15 +139,16 @@ class ChatViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        let tempMessage = message
+        var tempMessage = message
+        if let currentUser = try? await Amplify.Auth.getCurrentUser() {
+            tempMessage.userId = currentUser.userId
+        } else {
+            print("⚠️ No authenticated user found, cannot set userId")
+        }
         
 //        var tempMessage = message
 //        tempMessage.owner = nil
-        
-        let _: [String: Any] = [
-            "likeStatus": message.likeStatus ?? NSNull()
-        ]
-        
+                
         do {
             let result = try await Amplify.API.query(request: .update(tempMessage))
             switch result {

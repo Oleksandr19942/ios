@@ -21,7 +21,7 @@ struct ChatInterface: View {
     @Binding var selectedImages: [UIImage]
     @FocusState private var focuseField1: Bool
     @Binding var isAnimating: Bool
-
+    
     var messages: [ChatMessage]
     var savedItems: [SavedItem]
     var isSavedMessages: Bool
@@ -35,7 +35,7 @@ struct ChatInterface: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
-
+    
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
@@ -84,7 +84,7 @@ struct ChatInterface: View {
                     }
                     .onChange(of: chatViewModel.isLoadingMessages) { _ in
                         guard !isSavedMessages else { return }
-
+                        
                         if chatViewModel.isLoadingMessages {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                                 withAnimation {
@@ -278,8 +278,8 @@ struct ChatInterface: View {
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmark(for: updatedMessage)
                                 toastMessage = (updatedMessage.isBookmarked ?? false)
-                                    ? "Message removed.".localized
-                                    : "Message saved.".localized
+                                ? "Message removed.".localized
+                                : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
@@ -304,6 +304,12 @@ struct ChatInterface: View {
                     }
                 }
                 MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if chatViewModel.isSelectingMessages {
+                chatViewModel.toggleSelection(for: message)
             }
         }
         .padding(.leading, isSavedMessages ? 60 : 0)
@@ -365,8 +371,8 @@ struct ChatInterface: View {
                             onBookmarkToggle: { updatedMessage in
                                 chatViewModel.updateBookmark(for: updatedMessage)
                                 toastMessage = (updatedMessage.isBookmarked ?? false)
-                                    ? "Message removed.".localized
-                                    : "Message saved.".localized
+                                ? "Message removed.".localized
+                                : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
@@ -393,6 +399,12 @@ struct ChatInterface: View {
                 MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if chatViewModel.isSelectingMessages {
+                chatViewModel.toggleSelection(for: message)
+            }
         }
         .padding(.trailing, 40)
         .padding(.top, 8)

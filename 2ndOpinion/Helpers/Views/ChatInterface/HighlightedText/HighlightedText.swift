@@ -162,7 +162,7 @@ struct HighlightedText: View {
         var full = attributedCharacters.reduce(AttributedString(), +)
         if !searchText.isEmpty,
            let range = full.range(of: searchText, options: .caseInsensitive) {
-            full[range].backgroundColor = .yellow
+            full[range].backgroundColor = Color(hex: "#EDB836")
         }
         return full
     }

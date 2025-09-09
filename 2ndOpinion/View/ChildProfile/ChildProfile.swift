@@ -16,7 +16,7 @@ struct ChildProfile: View {
     
     @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
-    @State private var actions = ["Male", "Female", "Prefer not to say"]
+    @State private var actions = ["Male".localized, "Female".localized, "Prefer not to say".localized]
     @State private var showChatScreen = false
     
     @State private var isBirthdayPickerVisible: Bool = false
@@ -59,7 +59,7 @@ struct ChildProfile: View {
                     HStack {
                         ZStack(alignment: .leading) {
                             if firstName.isEmpty {
-                                Text("child_age_limit".localized)
+                                Text("child_first_name".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $firstName)
@@ -69,7 +69,7 @@ struct ChildProfile: View {
                     HStack {
                         ZStack(alignment: .leading) {
                             if lastName.isEmpty {
-                                Text("child_first_name".localized)
+                                Text("child_last_name".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                             }
                             TextField("", text: $lastName)

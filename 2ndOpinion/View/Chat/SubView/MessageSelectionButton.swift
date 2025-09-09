@@ -13,16 +13,12 @@ struct MessageSelectionButton: View {
 
     var body: some View {
         if chatViewModel.isSelectingMessages {
-            Button(action: {
-                chatViewModel.toggleSelection(for: message)
-            }) {
-                Image(systemName: chatViewModel.selectedMessageIDs.contains(message.id) ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
-                    .foregroundColor(
-                        chatViewModel.selectedMessageIDs.contains(message.id) ? .blue43 : Color(.grey224)
-                    )
-            }
-            .padding(.top, 6)
+            Image(systemName: chatViewModel.selectedMessageIDs.contains(message.id) ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 22))
+                .foregroundColor(
+                    chatViewModel.selectedMessageIDs.contains(message.id) ? .blue43 : Color(.grey224)
+                )
+                .padding(.top, 6)
         }
     }
 }

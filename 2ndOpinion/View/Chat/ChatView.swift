@@ -17,6 +17,8 @@ struct ChatView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @Environment(\.modelContext) private var modelContext
+
     
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
@@ -165,7 +167,7 @@ struct ChatView: View {
                 selectedDocumentURLs: $selectedDocumentURLs,
                 selectedImages: $selectedImages,
                 isAnimating: $isAnimating,
-                messages: chatViewModel.messages,
+                messages: chatViewModel.messagesData,
                 savedItems: [],
                 isSavedMessages: false,
                 sendMessageAction: {
@@ -208,10 +210,10 @@ struct ChatView: View {
             return
         }
 
-        let filesToSend = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { customFilesType(link: $0) }
+        let filesToSend = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { CustomDataFilesType(link: $0) }
         let currentDate = Date()
 
-        let newMessage = ChatMessage(
+        let newMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,
             userId: userId,
@@ -219,10 +221,10 @@ struct ChatView: View {
             medicalRecords: selectedMedicalIds,
             isUser: true,
             files: filesToSend,
-            updatedAt: Temporal.DateTime(currentDate)
+            updatedAt: currentDate
         )
         
-        chatViewModel.messages.append(newMessage)
+        chatViewModel.messagesData.append(newMessage)
         
         Task {
             await chatViewModel.sendMessage(
@@ -233,6 +235,7 @@ struct ChatView: View {
                 medicalRecords: selectedMedicalIds
             )
         }
+
         
         //        await withTaskGroup(of: Void.self) { group in
         //            group.addTask(priority: .background) {

@@ -1,0 +1,107 @@
+//
+//  DefaultChatMessageRepository.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 09.09.2025.
+//
+
+import Foundation
+import SwiftData
+import Amplify
+
+final class MessageRepository: ChatMessageService {
+    private let networkService: ChatMessageNetworkService
+    private let localCache: ChatMessageLocalCache
+    private let modelContext: ModelContext
+
+    init(networkService: ChatMessageNetworkService, localCache: ChatMessageLocalCache, modelContext: ModelContext) {
+        self.networkService = networkService
+        self.localCache = localCache
+        self.modelContext = modelContext
+    }
+
+    func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatDataMessage], nextToken: String?) {
+        do {
+            let (networkMessages, nextToken) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
+            let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
+            try await localCache.saveMessages(messageDataModels)
+            return (messages: messageDataModels, nextToken: nextToken)
+        } catch {
+            let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
+            return (messages: cachedMessages, nextToken: nil)
+        }
+    }
+    
+    func sendMessage(chatId: String,
+                     message: String?,
+                     userId: String,
+                     files: [String]? = nil,
+                     medicalRecords: [String]? = nil) async throws -> ChatDataMessage {
+        let sent = try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
+        let dataModel = ChatDataMessage(chatMessage: sent)
+        try await localCache.saveMessages([dataModel])
+        return dataModel
+    }
+    
+    func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage {
+        var tempMessage = message
+        if let currentUser = try? await Amplify.Auth.getCurrentUser() {
+            tempMessage.userId = currentUser.userId
+        }
+
+        let result = try await Amplify.API.mutate(request: .update(tempMessage))
+        let updatedMessage: ChatMessage
+        switch result {
+        case .success(let chatMessage):
+            updatedMessage = chatMessage
+        case .failure(let error):
+            throw error
+        }
+
+        let updatedDataModel = ChatDataMessage(chatMessage: updatedMessage)
+        try await localCache.saveMessages([updatedDataModel])
+        return updatedDataModel
+    }
+    
+    @MainActor
+    func fetchSavedMessages(userID: String) async -> [SavedItem] {
+        guard !userID.isEmpty else {
+            print("❌ fetchSavedMessages: userID пустий")
+            return []
+        }
+
+        do {
+            let allMessages = try await localCache.fetchMessages(forChatId: userID)
+            let bookmarkedMessages = allMessages.filter { $0.isBookmarked == true && $0.userId == userID }
+
+            let notesRequest = GraphQLRequest<Note>.list(
+                Note.self,
+                where: Note.keys.userId == userID
+            )
+            let notesResult: Result<List<Note>, GraphQLResponseError<List<Note>>> = try await Amplify.API.query(request: notesRequest)
+            let notes: [Note]
+            switch notesResult {
+            case .success(let list):
+                notes = Array(list)
+            case .failure(let error):
+                print("❌ Failed to fetch notes: \(error)")
+                notes = []
+            }
+            let mappedMessages: [SavedItem] = bookmarkedMessages.compactMap { msg in
+                guard msg.createdAt != nil else { return nil }
+                return .message(msg)
+            }
+
+            let mappedNotes: [SavedItem] = notes.compactMap { note in
+                guard note.createdAt != nil else { return nil }
+                return .note(note)
+            }
+            return (mappedMessages + mappedNotes)
+                .sorted { $0.timestamp < $1.timestamp }
+
+        } catch {
+            print("❌ Failed to fetch saved items: \(error)")
+            return []
+        }
+    }
+}

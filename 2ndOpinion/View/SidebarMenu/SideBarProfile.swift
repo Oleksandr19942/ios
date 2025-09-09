@@ -94,51 +94,51 @@ struct SideBarProfile: View {
     }
 }
 
-#Preview {
-    @Previewable @State var openUserProfile: Bool = false
-    @Previewable @State var selectedItem: Route = .chat
-    @Previewable @State var showMenu: Bool = true
-
-    @MainActor
-    func makePreview() -> some View {
-        let mockRepository = MockUserRepository()
-        let chatViewModel = ChatViewModel()
-        let subscriptionViewModel = SubscriptionViewModel()
-        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
-        
-        let mockUser = UserDataModel(
-            id: "123",
-            displayName: "Test User",
-            gender: "Female",
-            birthday: "1990-01-01"
-        )
-
-        let closeMenuStub: (Route) -> Void = { _ in }
-
-        return AnimatedSideBar(
-            rotatesWhenExpands: false,
-            disableInteraction: false,
-            sideMenuWidth: 320,
-            cornerRadius: 0,
-            onSwipeLeft: {
-                showMenu = false
-            },
-            showMenu: $showMenu
-        ) { _ in
-            Color.white.opacity(0.1)
-        } menuView: { _ in
-            SideBarProfile(
-                user: mockUser,
-                closeMenu: closeMenuStub,
-                selectedItem: $selectedItem
-            )
-        } background: {
-            Color.gray.opacity(0.3)
-        }
-        .environmentObject(userViewModel)
-        .environmentObject(chatViewModel)
-        .environmentObject(subscriptionViewModel)
-    }
-
-    return makePreview()
-}
+//#Preview {
+//    @Previewable @State var openUserProfile: Bool = false
+//    @Previewable @State var selectedItem: Route = .chat
+//    @Previewable @State var showMenu: Bool = true
+//
+//    @MainActor
+//    func makePreview() -> some View {
+//        let mockRepository = MockUserRepository()
+//        let chatViewModel = ChatViewModel()
+//        let subscriptionViewModel = SubscriptionViewModel()
+//        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
+//        
+//        let mockUser = UserDataModel(
+//            id: "123",
+//            displayName: "Test User",
+//            gender: "Female",
+//            birthday: "1990-01-01"
+//        )
+//
+//        let closeMenuStub: (Route) -> Void = { _ in }
+//
+//        return AnimatedSideBar(
+//            rotatesWhenExpands: false,
+//            disableInteraction: false,
+//            sideMenuWidth: 320,
+//            cornerRadius: 0,
+//            onSwipeLeft: {
+//                showMenu = false
+//            },
+//            showMenu: $showMenu
+//        ) { _ in
+//            Color.white.opacity(0.1)
+//        } menuView: { _ in
+//            SideBarProfile(
+//                user: mockUser,
+//                closeMenu: closeMenuStub,
+//                selectedItem: $selectedItem
+//            )
+//        } background: {
+//            Color.gray.opacity(0.3)
+//        }
+//        .environmentObject(userViewModel)
+//        .environmentObject(chatViewModel)
+//        .environmentObject(subscriptionViewModel)
+//    }
+//
+//    return makePreview()
+//}

@@ -9,11 +9,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct MessageContextMenuView: View {
-    var message: ChatMessage
+    var message: ChatDataMessage
     var onCopy: () -> Void
-    var onBookmarkToggle: (ChatMessage) -> Void
-    var onLikeToggle: (ChatMessage) -> Void
-    var onDislikeToggle: (ChatMessage) -> Void
+    var onBookmarkToggle: (ChatDataMessage) -> Void
+    var onLikeToggle: (ChatDataMessage) -> Void
+    var onDislikeToggle: (ChatDataMessage) -> Void
     var showLikeDislikeButtons: Bool
     var onSelectMessage: () -> Void
     

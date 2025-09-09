@@ -8,7 +8,7 @@
 import Foundation
 
 enum SavedItem: Identifiable {
-    case message(ChatMessage)
+    case message(ChatDataMessage)
     case note(Note)
 
     var id: String {
@@ -20,7 +20,7 @@ enum SavedItem: Identifiable {
 
     var timestamp: Date {
         switch self {
-        case .message(let msg): return msg.createdAt?.foundationDate ?? Date()
+        case .message(let msg): return msg.createdAt ?? Date()
         case .note(let note): return note.createdAt?.foundationDate ?? Date()
         }
     }

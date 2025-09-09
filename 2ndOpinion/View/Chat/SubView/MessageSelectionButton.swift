@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MessageSelectionButton: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
-    let message: ChatMessage
+    let message: ChatDataMessage
 
     var body: some View {
         if chatViewModel.isSelectingMessages {

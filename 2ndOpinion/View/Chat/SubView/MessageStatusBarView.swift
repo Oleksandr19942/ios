@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MessageStatusBarView: View {
-    var message: ChatMessage
+    var message: ChatDataMessage
     var showSavedText: Bool
 
     var body: some View {

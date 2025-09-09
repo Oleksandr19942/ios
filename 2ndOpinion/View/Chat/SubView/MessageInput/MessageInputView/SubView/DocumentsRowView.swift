@@ -22,7 +22,7 @@ struct DocumentsRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
-    let file: customFilesType?
+    let file: CustomDataFilesType?
     let fileURL: URL?
     let showButton: Bool
     let colorBackground: Bool
@@ -37,7 +37,7 @@ struct DocumentsRowView: View {
     @State private var fileSize: Int?
     @State private var activeSheet: ActiveSheet?
 
-    init(file: customFilesType,
+    init(file: CustomDataFilesType,
          showButton: Bool,
          colorBackground: Bool,
          isLocal: Bool,

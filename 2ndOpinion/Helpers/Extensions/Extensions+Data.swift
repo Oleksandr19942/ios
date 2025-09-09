@@ -6,8 +6,13 @@
 //
 
 import Foundation
+import Amplify
 
 extension Date {
+    var temporalDateTime: Temporal.DateTime {
+        Temporal.DateTime(self)
+    }
+    
     static func formattedRange(start: Date?, end: Date?) -> String? {
         guard let start = start, let end = end else { return nil }
 

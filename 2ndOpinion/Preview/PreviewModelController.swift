@@ -14,7 +14,7 @@ final class UserDataModelContainer {
     
     init(inMemory: Bool = false) {
         do {
-            let schema = Schema([FileDataModel.self, UserDataModel.self])
+            let schema = Schema([FileDataModel.self, UserDataModel.self, ChatDataMessage.self])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
             self.container = try ModelContainer(for: schema, configurations: [configuration])
             print("✅ Successfully created UserDataModelContainer with FileDataModel and UserDataModel")

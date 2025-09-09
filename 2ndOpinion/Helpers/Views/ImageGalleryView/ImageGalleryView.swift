@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ImageGalleryView: View {
     let imageUrls: [String]
-    let file: customFilesType
+    let file: CustomDataFilesType
     @Binding var showOptions: Bool
     @State private var selectedImage: String?
     

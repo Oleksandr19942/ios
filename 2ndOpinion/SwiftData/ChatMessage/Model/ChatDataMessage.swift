@@ -8,7 +8,7 @@
 import SwiftData
 import Foundation
 @Model
-final class ChatDataMessage {
+final class ChatDataMessage: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String
     var chatId: String
     var userId: String?

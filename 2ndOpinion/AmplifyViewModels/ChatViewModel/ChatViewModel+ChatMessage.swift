@@ -24,7 +24,6 @@ extension ChatViewModel {
         isLoadingMessages = false
     }
 
-
     func fetchMessagesForChat(chatId: String, limit: Int = 30, reset: Bool = false) async {
         isLoadingPagination = true
         errorMessage = nil
@@ -112,32 +111,6 @@ extension ChatViewModel {
         } catch let error as APIError {
             print("Failed to delete message: \(error)")
             self.errorMessage = "Failed to delete message: \(error)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
-        
-        isLoading = false
-    }
-    
-    func updateMessage(message: ChatMessage) async {
-        isLoading = true
-        errorMessage = nil
-        //TODO: Check owner for nil in the future
-        
-        do {
-            let result = try await Amplify.API.mutate(request: .update(message))
-            switch result {
-            case .success(let updatedMessage):
-                print("Successfully updated user: \(updatedMessage)")
-                if let index = self.messages.firstIndex(where: { $0.id == updatedMessage.id }) {
-                    // Update the message at the found index
-                    self.messages[index] = updatedMessage
-                }
-            case .failure(let error):
-                print("Failed to update user: \(error)")
-                self.errorMessage = "Failed to update user: \(error)"
-            }
         } catch {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."

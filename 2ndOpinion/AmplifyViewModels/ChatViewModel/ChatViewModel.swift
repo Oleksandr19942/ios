@@ -217,7 +217,7 @@ class ChatViewModel: ObservableObject {
     }
     
     func addInitialMessagesIfFirstLaunch(userName: String) {
-        guard chat != nil, messages.isEmpty else {
+        guard chat != nil, messagesData.isEmpty else {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
@@ -268,7 +268,8 @@ class ChatViewModel: ObservableObject {
     
     @MainActor
     private func addMessageWithAnimation(_ message: ChatMessage) async {
-        messages.append(message)
+        let dataMessage = ChatDataMessage(chatMessage: message)
+        messagesData.append(dataMessage)
         await withCheckedContinuation { continuation in
             var hasResumed = false
 
@@ -309,6 +310,7 @@ class ChatViewModel: ObservableObject {
         savedMessagesChat = nil
         allChats.removeAll()
         messages.removeAll()
+        messagesData.removeAll()
         bookmarkedMessages.removeAll()
 //        onAnimationComplete = nil
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")

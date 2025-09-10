@@ -279,7 +279,7 @@ struct ChatInterface: View {
                                 Task {
                                   await chatViewModel.updateBookmark(for: updatedMessage)
                                 }
-                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
                                 toastType = .saved
@@ -315,6 +315,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }
@@ -379,7 +380,7 @@ struct ChatInterface: View {
                                 Task {
                                   await chatViewModel.updateBookmark(for: updatedMessage)
                                 }
-                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
                                 toastType = .saved
@@ -415,6 +416,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }

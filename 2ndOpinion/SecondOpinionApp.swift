@@ -14,7 +14,7 @@ struct SecondOpinionApp: App {
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
 //    @StateObject private var voiceChatViewModel: VoiceChatViewModel
-    @StateObject private var chatViewModel = ChatViewModel()
+    @StateObject private var chatViewModel: ChatViewModel
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListViewModel = LinkListViewModel()
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
@@ -37,7 +37,7 @@ struct SecondOpinionApp: App {
             localCache: userLocalCache,
             modelContext: modelContainer.container.mainContext
         )
-        let chatVM = ChatViewModel()
+        let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext)
         _chatViewModel = StateObject(wrappedValue: chatVM)
 
         let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM)

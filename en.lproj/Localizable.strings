@@ -74,6 +74,8 @@
 "gender_description" = "Select your gender assigned at birth.";
 "save" = "Save";
 "child_age_limit" = "Your child must be under 18 years old to use this account.";
+"create" = "Create";
+"child_account" = "Child Account";
 
 //MARK: EDITHEALTH
 "conditions" = "Conditions";

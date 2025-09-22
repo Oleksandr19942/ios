@@ -9,7 +9,6 @@ import SwiftUI
 import Amplify
 
 struct MedicalRecordRowView: View {
-    @Environment(\.imageCacheManager) private var cacheManager
     let file: MedicalRecord
     var customBackground: Color? = nil
     var showBorder: Bool = true
@@ -86,7 +85,7 @@ struct MedicalRecordRowView: View {
                             .clipped()
                             .zIndex(1)
                     } else {
-                        Image(.icDocw)
+                        Image(.emMd)
                             .resizable()
                             .frame(width: 48, height: 48)
                             .zIndex(1)

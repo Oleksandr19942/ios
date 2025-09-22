@@ -16,13 +16,13 @@ struct HighlightedText: View {
     let searchText: String
     let isUser: Bool
     let isLastMessage: Bool
-    let files: [customFilesType?]?
+    let files: [CustomDataFilesType?]?
     let links: [String?]?
     let medicalRecords: [String?]?
     var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
-    var summary: customSummaryInChatType?
+    var summary: CustomDataSummaryInChatType?
 
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
@@ -201,8 +201,8 @@ struct HighlightedText: View {
     }
     
     private enum FileItem: Hashable {
-        case image(file: customFilesType, url: String)
-        case pdf(file: customFilesType)
+        case image(file: CustomDataFilesType, url: String)
+        case pdf(file: CustomDataFilesType)
         
         func hash(into hasher: inout Hasher) {
             switch self {

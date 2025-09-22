@@ -47,6 +47,14 @@ class UserViewModel: ObservableObject {
         self.authManager = authManager
     }
     
+    var sortedAssociatedAccounts: [User] {
+        associatedAccounts.sorted { first, second in
+            if first.accountType == .main { return true }
+            if second.accountType == .main { return false }
+            return (first.createdAt ?? Temporal.DateTime.now()) < (second.createdAt ?? Temporal.DateTime.now())
+        }
+    }
+    
     private func normalizedLanguage(_ lang: String) -> String {
         return (lang == "Українська" || lang == "English") ? lang : "English"
     }

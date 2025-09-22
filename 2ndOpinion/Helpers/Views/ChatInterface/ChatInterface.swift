@@ -22,7 +22,7 @@ struct ChatInterface: View {
     @FocusState private var focuseField1: Bool
     @Binding var isAnimating: Bool
     
-    var messages: [ChatMessage]
+    var messages: [ChatDataMessage]
     var savedItems: [SavedItem]
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void
@@ -198,7 +198,7 @@ struct ChatInterface: View {
         HStack {
             switch item {
             case .message(let message):
-                if let isUser = message.isUser, isUser {
+                if message.isUser {
                     userMessageView(for: message)
                 } else {
                     assistantMessageView(for: message, scrollProxy: scrollProxy)
@@ -213,9 +213,9 @@ struct ChatInterface: View {
     }
     
     @ViewBuilder
-    private func messageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+    private func messageView(for message: ChatDataMessage, scrollProxy: ScrollViewProxy) -> some View {
         HStack {
-            if let isUser = message.isUser, isUser {
+            if message.isUser {
                 userMessageView(for: message)
             } else {
                 assistantMessageView(for: message, scrollProxy: scrollProxy)
@@ -228,7 +228,7 @@ struct ChatInterface: View {
     
     // MARK: - User Message View
     @ViewBuilder
-    private func userMessageView(for message: ChatMessage) -> some View {
+    private func userMessageView(for message: ChatDataMessage) -> some View {
         HStack(alignment: .center) {
             MessageSelectionButton(message: message)
             Spacer()
@@ -276,21 +276,28 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             onBookmarkToggle: { updatedMessage in
-                                chatViewModel.updateBookmark(for: updatedMessage)
-                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                Task {
+                                  await chatViewModel.updateBookmark(for: updatedMessage)
+                                }
+                                toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
                             onLikeToggle: { updatedMessage in
-                                chatViewModel.updateLike(for: updatedMessage)
+                                Task {
+                                  await chatViewModel.updateLike(for: updatedMessage)
+                                }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
                                 isShowingToast = true
                             },
                             onDislikeToggle: { updatedMessage in
-                                chatViewModel.updateDislike(for: updatedMessage)
+                                Task {
+                                  await chatViewModel.updateDislike(for: updatedMessage)
+                                }
+                                
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedbackNegative
                                 isShowingToast = true
@@ -308,6 +315,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }
@@ -318,7 +326,7 @@ struct ChatInterface: View {
     
     // MARK: - Assistant Message View
     @ViewBuilder
-    private func assistantMessageView(for message: ChatMessage, scrollProxy: ScrollViewProxy) -> some View {
+    private func assistantMessageView(for message: ChatDataMessage, scrollProxy: ScrollViewProxy) -> some View {
         HStack(alignment: .center) {
             MessageSelectionButton(message: message)
             VStack(alignment: .leading) {
@@ -369,21 +377,27 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             onBookmarkToggle: { updatedMessage in
-                                chatViewModel.updateBookmark(for: updatedMessage)
-                                toastMessage = (updatedMessage.isBookmarked ?? false)
+                                Task {
+                                  await chatViewModel.updateBookmark(for: updatedMessage)
+                                }
+                                toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
                             },
                             onLikeToggle: { updatedMessage in
-                                chatViewModel.updateLike(for: updatedMessage)
+                                Task {
+                                  await chatViewModel.updateLike(for: updatedMessage)
+                                }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
                                 isShowingToast = true
                             },
                             onDislikeToggle: { updatedMessage in
-                                chatViewModel.updateDislike(for: updatedMessage)
+                                Task {
+                                  await chatViewModel.updateDislike(for: updatedMessage)
+                                }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedbackNegative
                                 isShowingToast = true
@@ -402,6 +416,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }
@@ -469,8 +484,7 @@ struct ChatInterface: View {
         
         Task {
             await chatViewModel.fetchMessagesForChat(
-                chatId: chatViewModel.chat?.id ?? "",
-                nextToken: chatViewModel.nextToken
+                chatId: chatViewModel.chat?.id ?? ""
             )
         }
     }

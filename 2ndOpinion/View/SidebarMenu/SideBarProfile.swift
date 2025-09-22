@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import SwiftData
 
 struct SideBarProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
@@ -102,9 +103,13 @@ struct SideBarProfile: View {
     @MainActor
     func makePreview() -> some View {
         let mockRepository = MockUserRepository()
-        let chatViewModel = ChatViewModel()
+        let container = try! ModelContainer(for: ChatDataMessage.self)
+        let context = ModelContext(container)
+
+        let chatViewModel = ChatViewModel(modelContext: context)
         let subscriptionViewModel = SubscriptionViewModel()
-        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
+        let userViewModel = UserViewModel(userRepository: mockRepository,
+                                          chatViewModel: chatViewModel)
         
         let mockUser = UserDataModel(
             id: "123",

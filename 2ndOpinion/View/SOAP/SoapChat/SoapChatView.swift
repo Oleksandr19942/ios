@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SoapChatView: View {
     @EnvironmentObject var summeryViewModel: SummeryViewModel
-    var summary: customSummaryInChatType?
+    var summary: CustomDataSummaryInChatType?
     @Binding var progress: CGFloat
     
     var body: some View {
@@ -18,7 +18,7 @@ struct SoapChatView: View {
                 .customFont(style: TypographyStyle.bodyLMedium)
             
             HStack(spacing: 4) {
-                if let date = summary?.createdAt?.foundationDate  {
+                if let date = summary?.createdAt  {
                     Text(date.formatted(date: .abbreviated, time: .omitted))
                         .customFont(style: TypographyStyle.bodyMRegular)
                         .foregroundColor(.gray)

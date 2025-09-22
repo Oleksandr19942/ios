@@ -7,6 +7,7 @@
 
 import Amplify
 import SwiftUI
+import SwiftData
 
 @MainActor
 class ChatViewModel: ObservableObject {
@@ -15,7 +16,9 @@ class ChatViewModel: ObservableObject {
     @Published var savedMessagesNote: [Note] = []
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
+    @Published var messagesData: [ChatDataMessage] = []
     @Published var bookmarkedMessages: [ChatMessage] = []
+    @Published var bookmarkedMessagesData: [ChatDataMessage] = []
     @Published var searchResults: [ChatMessage] = []
     @Published var savedItems: [SavedItem] = []
     @Published var isLoading = false
@@ -33,7 +36,21 @@ class ChatViewModel: ObservableObject {
     
     var onAnimationComplete: (() -> Void)?
     
-    func toggleSelection(for message: ChatMessage) {
+    let repository: ChatMessageService
+    private let modelContext: ModelContext
+    
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        let localCache = ChatMessageLocalCache(modelContext: modelContext)
+        let networkService = MessageNetworkManager()
+        self.repository = MessageRepository(
+            networkService: networkService,
+            localCache: localCache,
+            modelContext: modelContext
+        )
+    }
+    
+    func toggleSelection(for message: ChatDataMessage) {
         if let index = selectedMessageIDs.firstIndex(of: message.id) {
             selectedMessageIDs.remove(at: index)
         } else {
@@ -73,65 +90,104 @@ class ChatViewModel: ObservableObject {
         isLoading = false
     }
     
-    func updateBookmark(for message: ChatMessage) {
-        if let index = messages.firstIndex(where: { $0.id == message.id }) {
-            messages[index].isBookmarked = !(messages[index].isBookmarked ?? false)
-            print("Bookmark status changed for message ID: \(message.id), new status: \(messages[index].isBookmarked ?? false)")
+    @MainActor
+    func updateBookmarkSave(for message: ChatDataMessage) {
+        if let dataIndex = messagesData.firstIndex(where: { $0.id == message.id }) {
+            toggleBookmark(in: &messagesData, at: dataIndex)
+            return
+        }
+        if let msgIndex = messages.firstIndex(where: { $0.id == message.id }) {
+            toggleBookmark(in: &messages, at: msgIndex)
+            return
+        }
+
+        print("⚠️ Message not found in messages or messagesData for ID: \(message.id)")
+    }
+
+    private func toggleBookmark<T>(in array: inout [T], at index: Int) {
+        if let item = array[index] as? ChatDataMessage {
+            item.isBookmarked.toggle()
+            array[index] = item as! T
+            print("🔖 Updated bookmark for ChatDataMessage \(item.id): \(item.isBookmarked)")
             
-            Task {
-                await updateMessageInDatabase(messages[index], action: messages[index].isBookmarked ?? false ? .bookmark : .remove)
+            if item.isBookmarked {
+                if !savedItems.contains(where: { if case .message(let m) = $0 { return m.id == item.id } else { return false } }) {
+                    savedItems.append(.message(item))
+                }
+                Task { await updateMessageInDatabase(item.toChatMessage(), action: .bookmark) }
+            } else {
+                savedItems.removeAll {
+                    if case .message(let m) = $0 { return m.id == item.id } else { return false }
+                }
+                Task { await updateMessageInDatabase(item.toChatMessage(), action: .remove) }
+            }
+        } else if var item = array[index] as? ChatMessage {
+            item.isBookmarked?.toggle()
+            array[index] = item as! T
+            print("🔖 Updated bookmark for ChatMessage \(item.id): \(item.isBookmarked ?? false)")
+            
+            if item.isBookmarked == true {
+                if !bookmarkedMessages.contains(where: { $0.id == item.id }) {
+                    bookmarkedMessages.append(item)
+                }
+                Task { await updateMessageInDatabase(item, action: .bookmark) }
+            } else {
+                bookmarkedMessages.removeAll { $0.id == item.id }
+                Task { await updateMessageInDatabase(item, action: .remove) }
             }
         }
     }
     
     @MainActor
-    func updateBookmarkSave(for message: ChatMessage) {
-        guard let index = messages.firstIndex(where: { $0.id == message.id }) else {
-            print("Message not found in messages array for ID: \(message.id)")
-            return
-        }
-
-        let newStatus = !(messages[index].isBookmarked ?? false)
-        messages[index].isBookmarked = newStatus
-        print("Bookmark status updated in messages for ID: \(message.id), new status: \(newStatus)")
-
-        if newStatus {
-            if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
-                bookmarkedMessages.append(messages[index])
-                savedItems.append(.message(messages[index]))
-                Task { await updateMessageInDatabase(messages[index], action: .bookmark) }
-            }
-        } else {
-            bookmarkedMessages.removeAll { $0.id == message.id }
-            savedItems.removeAll { item in
-                if case .message(let msg) = item {
-                    return msg.id == message.id
-                }
-                return false
-            }
-            Task { await updateMessageInDatabase(messages[index], action: .remove) }
+    func updateBookmark(for message: ChatDataMessage) async {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
+        messagesData[index].isBookmarked.toggle()
+        print("➡️ updateBookmark: \(message.id), new isBookmarked = \(messagesData[index].isBookmarked)")
+        do {
+            let updated = try await repository.updateMessage(
+                message: messagesData[index].toChatMessage(),
+                action: messagesData[index].isBookmarked ? .bookmark : .remove
+            )
+            messagesData[index] = updated
+            print("✅ Bookmark updated and returned from backend: \(updated.isBookmarked)")
+        } catch {
+            errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
+            messagesData[index].isBookmarked.toggle()
+            print("❌ Failed to update bookmark for \(message.id): \(error)")
         }
     }
-    
-    func updateLike(for message: ChatMessage) {
-        if let index = messages.firstIndex(where: { $0.id == message.id }) {
-            messages[index].likeStatus = messages[index].likeStatus == 1 ? nil : 1
-            print("Like status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
-            
-            Task {
-                await updateMessageInDatabase(messages[index], action: .like)
-            }
+
+    @MainActor
+    func updateLike(for message: ChatDataMessage) async {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
+
+        messagesData[index].likeStatus = messagesData[index].likeStatus == 1 ? nil : 1
+
+        do {
+            let updated = try await repository.updateMessage(
+                message: messagesData[index].toChatMessage(),
+                action: .like
+            )
+            messagesData[index] = updated
+        } catch {
+            errorMessage = "Failed to update like: \(error.localizedDescription)"
         }
     }
-    
-    func updateDislike(for message: ChatMessage) {
-        if let index = messages.firstIndex(where: { $0.id == message.id }) {
-            messages[index].likeStatus = messages[index].likeStatus == -1 ? nil : -1
-            print("Dislike status changed for message ID: \(message.id), new status: \(messages[index].likeStatus ?? -1)")
-            
-            Task {
-                await updateMessageInDatabase(messages[index], action: .dislike)
-            }
+
+    @MainActor
+    func updateDislike(for message: ChatDataMessage) async {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
+
+        messagesData[index].likeStatus = messagesData[index].likeStatus == -1 ? nil : -1
+
+        do {
+            let updated = try await repository.updateMessage(
+                message: messagesData[index].toChatMessage(),
+                action: .dislike
+            )
+            messagesData[index] = updated
+        } catch {
+            errorMessage = "Failed to update dislike: \(error.localizedDescription)"
         }
     }
     
@@ -182,7 +238,7 @@ class ChatViewModel: ObservableObject {
     }
     
     func addInitialMessagesIfFirstLaunch(userName: String) {
-        guard chat != nil, messages.isEmpty else {
+        guard chat != nil, messagesData.isEmpty else {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
@@ -233,7 +289,8 @@ class ChatViewModel: ObservableObject {
     
     @MainActor
     private func addMessageWithAnimation(_ message: ChatMessage) async {
-        messages.append(message)
+        let dataMessage = ChatDataMessage(chatMessage: message)
+        messagesData.append(dataMessage)
         await withCheckedContinuation { continuation in
             var hasResumed = false
 
@@ -274,6 +331,7 @@ class ChatViewModel: ObservableObject {
         savedMessagesChat = nil
         allChats.removeAll()
         messages.removeAll()
+        messagesData.removeAll()
         bookmarkedMessages.removeAll()
 //        onAnimationComplete = nil
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")

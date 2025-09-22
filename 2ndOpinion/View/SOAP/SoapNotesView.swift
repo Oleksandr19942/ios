@@ -28,32 +28,32 @@ struct SoapNotesView: View {
             .frame(height: 40)
             .overlay(
                 Text("summaries.title".localized)
-                    .customFont(style: TypographyStyle.buttonL)
-                   , 
+                    .customFont(style: .buttonL)
+                ,
                 alignment: .center
             )
             
-//            SearchBarView(
-//                searchText: $summeryViewModel.searchText,
-//                isSearching: $summeryViewModel.isSearching,
-//                isSearchActive: $summeryViewModel.isSearchActive,
-//                showCancelButton: false,
-//                backgroundColor: Color.grey,
-//                placeholderText: "search.placeholder".localized,
-//                cornerRadius: 16
-//            )
-//            .focused($isSearchFocused)
-//            .onChange(of: summeryViewModel.searchText) {
-//                Task {
-//                    if let user = userViewModel.user {
-//                        await summeryViewModel.searchSummeryInChat(
-//                            userId: user.id,
-//                            query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
-//                            limit: nil
-//                        )
-//                    }
-//                }
-//            }
+            //            SearchBarView(
+            //                searchText: $summeryViewModel.searchText,
+            //                isSearching: $summeryViewModel.isSearching,
+            //                isSearchActive: $summeryViewModel.isSearchActive,
+            //                showCancelButton: false,
+            //                backgroundColor: Color.grey,
+            //                placeholderText: "search.placeholder".localized,
+            //                cornerRadius: 16
+            //            )
+            //            .focused($isSearchFocused)
+            //            .onChange(of: summeryViewModel.searchText) {
+            //                Task {
+            //                    if let user = userViewModel.user {
+            //                        await summeryViewModel.searchSummeryInChat(
+            //                            userId: user.id,
+            //                            query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
+            //                            limit: nil
+            //                        )
+            //                    }
+            //                }
+            //            }
             
             if summeryViewModel.isLoading {
                 VStack {
@@ -71,32 +71,47 @@ struct SoapNotesView: View {
                     onAdd: nil
                 )
             } else {
-                List(summeryViewModel.allSummaries, id: \.id) { summary in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(summary.title ?? "soap.note.default".localized)
-                                .customFont(style: TypographyStyle.bodyMMedium)
-                                .foregroundColor(.black)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                            Text(summeryViewModel.formattedDate(summary.from))
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                                .foregroundColor(.gray)
-                        }
-                        Spacer()
-                        NavigationLink("", destination: SoapNoteDetailsView(summery: summary))
+                List {
+                    ForEach(summeryViewModel.allSummaries, id: \.id) { summary in
+                        ZStack {
+                            NavigationLink(destination: SoapNoteDetailsView(summery: summary)) {
+                                EmptyView()
+                            }
                             .opacity(0)
+                            
+                            HStack {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(summary.title ?? "soap.note.default".localized)
+                                        .customFont(style: .bodyMRegular)
+                                        .lineLimit(1)
+                                        .foregroundColor(Color.black.opacity(0.56))
+                                        .truncationMode(.tail)
+                                    
+                                    Text(summary.chiefComplaint ?? "soap.note.default".localized)
+                                        .customFont(style: .bodyLMedium)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
+                                    
+                                    Text(summeryViewModel.formattedDate(summary.from))
+                                        .customFont(style: .bodyMRegular)
+                                        .foregroundColor(Color.black.opacity(0.56))
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal)
+                            .frame(height: 96)
+                            .background(Color.white)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .strokeBorder(Color.grey224, lineWidth: 1)
+                            )
+                            .padding(.top, 12)
+                        }
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .padding()
-                    .background(Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(Color.grey224, lineWidth: 1)
-                    )
-                    .padding(.top, 12)
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear) 
                 }
                 .listStyle(PlainListStyle())
                 .padding(.horizontal)

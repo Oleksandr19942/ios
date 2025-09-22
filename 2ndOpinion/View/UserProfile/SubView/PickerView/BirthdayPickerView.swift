@@ -134,6 +134,9 @@ struct BirthdayPickerView: View {
         }
         
         if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
+            DispatchQueue.main.async {
+                birthday = dateFormatter.string(from: healthKitDate)
+            }
             return dateFormatter.string(from: healthKitDate)
         }
         

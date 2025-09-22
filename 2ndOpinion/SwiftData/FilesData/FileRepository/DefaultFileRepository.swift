@@ -5,14 +5,6 @@
 //  Created by Oleksandr Metelev on 09.09.2025.
 //
 
-
-//
-//  DefaultFileRepository.swift
-//  2ndOpinion
-//
-//  Created by Oleksandr Metelev on 07.03.2025.
-//
-
 import SwiftData
 import SwiftUI
 import Amplify

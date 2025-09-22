@@ -9,7 +9,6 @@ import SwiftUI
 import Amplify
 
 struct MedicalRecordRowView: View {
-    @Environment(\.imageCacheManager) private var cacheManager
     let file: MedicalRecord
     var customBackground: Color? = nil
     var showBorder: Bool = true

@@ -71,14 +71,35 @@ final class MessageRepository: ChatMessageService {
         }
 
         do {
-            let allMessages = try await localCache.fetchMessages(forChatId: userID)
-            let bookmarkedMessages = allMessages.filter { $0.isBookmarked == true && $0.userId == userID }
+            let allLocalMessages = try await localCache.fetchMessages(forChatId: userID)
+            let localBookmarked = allLocalMessages.filter {
+                $0.isBookmarked && $0.userId == userID
+            }
+
+            let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(
+                ChatMessage.self,
+                where: ChatMessage.keys.isBookmarked == true && ChatMessage.keys.userId == userID
+            )
+            let bookmarkedMessagesResult: Result<List<ChatMessage>, GraphQLResponseError<List<ChatMessage>>> =
+                try await Amplify.API.query(request: bookmarkedMessagesRequest)
+
+            let remoteMessages: [ChatMessage]
+            switch bookmarkedMessagesResult {
+            case .success(let list):
+                remoteMessages = Array(list)
+                print("✅ Fetched \(remoteMessages.count) bookmarked messages from API")
+            case .failure(let error):
+                print("❌ Failed to fetch bookmarked messages from API: \(error)")
+                remoteMessages = []
+            }
 
             let notesRequest = GraphQLRequest<Note>.list(
                 Note.self,
                 where: Note.keys.userId == userID
             )
-            let notesResult: Result<List<Note>, GraphQLResponseError<List<Note>>> = try await Amplify.API.query(request: notesRequest)
+            let notesResult: Result<List<Note>, GraphQLResponseError<List<Note>>> =
+                try await Amplify.API.query(request: notesRequest)
+
             let notes: [Note]
             switch notesResult {
             case .success(let list):
@@ -87,18 +108,24 @@ final class MessageRepository: ChatMessageService {
                 print("❌ Failed to fetch notes: \(error)")
                 notes = []
             }
-            let mappedMessages: [SavedItem] = bookmarkedMessages.compactMap { msg in
-                guard msg.createdAt != nil else { return nil }
-                return .message(msg)
+
+            let mappedLocal = localBookmarked.compactMap { msg in
+                msg.createdAt != nil ? SavedItem.message(msg) : nil
             }
 
-            let mappedNotes: [SavedItem] = notes.compactMap { note in
-                guard note.createdAt != nil else { return nil }
-                return .note(note)
+            let mappedRemote = remoteMessages.compactMap { msg in
+                msg.createdAt != nil ? SavedItem.message(ChatDataMessage(chatMessage: msg)) : nil
             }
-            return (mappedMessages + mappedNotes)
+
+            let mappedNotes = notes.compactMap { note in
+                note.createdAt != nil ? SavedItem.note(note) : nil
+            }
+
+            let allItems = (mappedLocal + mappedRemote + mappedNotes)
                 .sorted { $0.timestamp < $1.timestamp }
 
+            print("📌 Final saved items count: \(allItems.count)")
+            return allItems
         } catch {
             print("❌ Failed to fetch saved items: \(error)")
             return []

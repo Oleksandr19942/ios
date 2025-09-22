@@ -91,31 +91,50 @@ class ChatViewModel: ObservableObject {
     }
     
     @MainActor
-    func updateBookmarkSave(for message: ChatMessage) {
-        guard let index = messages.firstIndex(where: { $0.id == message.id }) else {
-            print("Message not found in messages array for ID: \(message.id)")
+    func updateBookmarkSave(for message: ChatDataMessage) {
+        if let dataIndex = messagesData.firstIndex(where: { $0.id == message.id }) {
+            toggleBookmark(in: &messagesData, at: dataIndex)
+            return
+        }
+        if let msgIndex = messages.firstIndex(where: { $0.id == message.id }) {
+            toggleBookmark(in: &messages, at: msgIndex)
             return
         }
 
-        let newStatus = !(messages[index].isBookmarked ?? false)
-        messages[index].isBookmarked = newStatus
-        print("Bookmark status updated in messages for ID: \(message.id), new status: \(newStatus)")
+        print("⚠️ Message not found in messages or messagesData for ID: \(message.id)")
+    }
 
-        if newStatus {
-            if !bookmarkedMessages.contains(where: { $0.id == message.id }) {
-                bookmarkedMessages.append(messages[index])
-                savedItems.append(.message(messagesData[index]))
-                Task { await updateMessageInDatabase(messages[index], action: .bookmark) }
-            }
-        } else {
-            bookmarkedMessages.removeAll { $0.id == message.id }
-            savedItems.removeAll { item in
-                if case .message(let msg) = item {
-                    return msg.id == message.id
+    private func toggleBookmark<T>(in array: inout [T], at index: Int) {
+        if let item = array[index] as? ChatDataMessage {
+            item.isBookmarked.toggle()
+            array[index] = item as! T
+            print("🔖 Updated bookmark for ChatDataMessage \(item.id): \(item.isBookmarked)")
+            
+            if item.isBookmarked {
+                if !savedItems.contains(where: { if case .message(let m) = $0 { return m.id == item.id } else { return false } }) {
+                    savedItems.append(.message(item))
                 }
-                return false
+                Task { await updateMessageInDatabase(item.toChatMessage(), action: .bookmark) }
+            } else {
+                savedItems.removeAll {
+                    if case .message(let m) = $0 { return m.id == item.id } else { return false }
+                }
+                Task { await updateMessageInDatabase(item.toChatMessage(), action: .remove) }
             }
-            Task { await updateMessageInDatabase(messages[index], action: .remove) }
+        } else if var item = array[index] as? ChatMessage {
+            item.isBookmarked?.toggle()
+            array[index] = item as! T
+            print("🔖 Updated bookmark for ChatMessage \(item.id): \(item.isBookmarked ?? false)")
+            
+            if item.isBookmarked == true {
+                if !bookmarkedMessages.contains(where: { $0.id == item.id }) {
+                    bookmarkedMessages.append(item)
+                }
+                Task { await updateMessageInDatabase(item, action: .bookmark) }
+            } else {
+                bookmarkedMessages.removeAll { $0.id == item.id }
+                Task { await updateMessageInDatabase(item, action: .remove) }
+            }
         }
     }
     
@@ -123,16 +142,18 @@ class ChatViewModel: ObservableObject {
     func updateBookmark(for message: ChatDataMessage) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
         messagesData[index].isBookmarked.toggle()
-
+        print("➡️ updateBookmark: \(message.id), new isBookmarked = \(messagesData[index].isBookmarked)")
         do {
             let updated = try await repository.updateMessage(
                 message: messagesData[index].toChatMessage(),
                 action: messagesData[index].isBookmarked ? .bookmark : .remove
             )
             messagesData[index] = updated
+            print("✅ Bookmark updated and returned from backend: \(updated.isBookmarked)")
         } catch {
             errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
             messagesData[index].isBookmarked.toggle()
+            print("❌ Failed to update bookmark for \(message.id): \(error)")
         }
     }
 

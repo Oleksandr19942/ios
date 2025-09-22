@@ -43,16 +43,7 @@ struct ChildProfile: View {
                 Spacer()
             }
             if !isKeyboardVisible {
-            Image(.childProfile)
-                .frame(width: 300, height: 150)
-                .padding(.top, 8)
-            
-            Text("child_age_limit_description".localized)
-                .customFont(style: TypographyStyle.bodyMRegular)
-                .foregroundColor(.grey153)
-                .lineLimit(3)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
+                ChildProfileHeaderView()
             }
             Form {
                 Section {
@@ -60,7 +51,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if firstName.isEmpty {
                                 Text("child_first_name".localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular)
                             }
                             TextField("", text: $firstName)
                                 .foregroundColor(.black)
@@ -70,7 +61,7 @@ struct ChildProfile: View {
                         ZStack(alignment: .leading) {
                             if lastName.isEmpty {
                                 Text("child_last_name".localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular)
                             }
                             TextField("", text: $lastName)
                                 .foregroundColor(.black)
@@ -87,10 +78,10 @@ struct ChildProfile: View {
                     }
                     HStack {
                         Text("gender".localized)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                         Spacer()
                         Text(gender.isEmpty ? "" : gender)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                             .foregroundColor(.gray)
                     }
                     .contentShape(Rectangle())

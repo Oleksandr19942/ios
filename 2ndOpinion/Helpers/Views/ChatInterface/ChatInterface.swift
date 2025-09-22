@@ -261,7 +261,7 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             onRemove: { updatedMessage in
-//                                chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                chatViewModel.updateBookmarkSave(for: updatedMessage)
                                 toastMessage = "Removed from saved".localized
                                 toastType = .remove
                                 isShowingToast = true
@@ -362,7 +362,7 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             onRemove: { updatedMessage in
-//                                chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                chatViewModel.updateBookmarkSave(for: updatedMessage)
                                 toastMessage = "Removed from saved".localized
                                 toastType = .remove
                                 isShowingToast = true

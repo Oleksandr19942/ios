@@ -18,12 +18,12 @@ struct SwitchProfileActionSheetContentView: View {
         let addChildHeight: CGFloat = 40
         let headerHeight: CGFloat = 50
         let padding: CGFloat = 40
-        let count = userViewModel.associatedAccounts.count
+        let count = userViewModel.sortedAssociatedAccounts.count
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
     
     private var canAddMoreChildren: Bool {
-        userViewModel.associatedAccounts.count < 6
+        userViewModel.sortedAssociatedAccounts.count < 6
     }
     
     var body: some View {
@@ -42,7 +42,7 @@ struct SwitchProfileActionSheetContentView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView {
-                        ForEach(userViewModel.associatedAccounts, id: \.id) { user in
+                        ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
                                 Task {
                                     userViewModel.switchAccount(selectedAccount: user)
@@ -58,7 +58,7 @@ struct SwitchProfileActionSheetContentView: View {
                                 UserProfileItemView(user: user, userViewModel: userViewModel)
                             }
 
-                            if user.id != userViewModel.associatedAccounts.last?.id {
+                            if user.id != userViewModel.sortedAssociatedAccounts.last?.id {
                                 Divider()
                             }
                         }

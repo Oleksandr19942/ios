@@ -85,7 +85,7 @@ struct MedicalRecordRowView: View {
                             .clipped()
                             .zIndex(1)
                     } else {
-                        Image(.emMd)
+                        Image(.icEsMd)
                             .resizable()
                             .frame(width: 48, height: 48)
                             .zIndex(1)

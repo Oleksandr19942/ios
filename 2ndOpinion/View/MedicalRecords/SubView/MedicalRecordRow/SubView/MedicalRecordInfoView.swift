@@ -43,5 +43,6 @@ struct MedicalRecordInfoView: View {
                 }
             }
         }
+        .padding(.leading, 8)
     }
 }

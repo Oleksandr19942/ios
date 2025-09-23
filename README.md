@@ -50,3 +50,38 @@ Production Release
 
 Once the qa branch has been tested and approved, create a pull request to merge qa into main.
 Deploy the main branch to production.
+
+## 📱 Mobile App Versioning
+
+We follow **Semantic Versioning (SemVer)** in the format:
+
+
+Example: **v1.0.0**
+
+| Segment | Meaning | When to Bump |
+|---------|--------|--------------|
+| **MAJOR** | Breaking changes that are **not backward-compatible** | e.g., database schema changes, major UI/UX overhaul |
+| **MINOR** | Backward-compatible **new features** | e.g., new screens, additional API endpoints |
+| **PATCH** | Backward-compatible **bug fixes or security updates** | e.g., crash fixes, performance optimizations |
+
+### Mobile-Store Requirements
+- **iOS**:  
+  - `CFBundleShortVersionString` → **MAJOR.MINOR.PATCH**  
+  - `CFBundleVersion` → **Build number** (must always increase)
+
+### Rules for Our Team
+1. **Starting point:** First public release is `v1.0.0`.
+2. **Increment guidelines:**
+   - **MAJOR**: Any breaking change or significant redesign.
+   - **MINOR**: Backward-compatible feature additions.
+   - **PATCH**: Backward-compatible fixes only.
+3. **Build number** (`CFBundleVersion` / `versionCode`) **must be incremented with every store submission**, even if the visible version stays the same.
+4. **Git tags:** Tag each release with the full version string, e.g. `v1.2.3`.
+5. **No skipped numbers:** Keep version numbers sequential.
+6. **Pre-releases:** Use suffixes like `-beta.1` or `-rc.1` for test builds.
+
+### Quick Examples
+- Add new payment method → **v1.1.0**
+- Fix login crash → **v1.1.1**
+- Full redesign / breaking changes → **v2.0.0**
+

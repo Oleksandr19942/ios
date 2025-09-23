@@ -46,8 +46,8 @@ struct SwitchProfileActionSheetContentView: View {
                     ScrollView {
                         ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
-                                guard user.id != userViewModel.activeAccount?.id else { return }
                                 Task {
+                                    guard user.id != userViewModel.activeAccount?.id else { return }
                                     userViewModel.switchAccount(selectedAccount: user)
                                     if let userID = userViewModel.activeAccount?.id {
                                         await userViewModel.fetchUserByID(userID)

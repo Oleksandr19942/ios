@@ -15,21 +15,36 @@ struct UserProfileItemView: View {
         HStack {
             VStack(alignment: .leading) {
                 HStack(spacing: 16) {
-                    let avatarImage = user.avatar?.toImage() ?? .avatarNotSet
-                    Image(uiImage: avatarImage)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 36, height: 36)
-                        .clipShape(Circle())
+                    if let avatarImage = user.avatar?.toImage() {
+                        Image(uiImage: avatarImage)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 36, height: 36)
+                            .clipShape(Circle())
+                    } else {
+                        ZStack {
+                            Circle()
+                                .fill(Color(.grey))
+                                .frame(width: 36, height: 36)
+                            
+                            Text(userViewModel.user?.initials ?? "")
+                                .foregroundColor(.grey153)
+                                .customFont(style: .bodyLRegular)
+                        }
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color.grey224, lineWidth: 1)
+                        )
+                    }
+                    
                     let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
                     Text(displayName)
                         .foregroundColor(Color.black)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLMediumTight)
                     
                     Spacer()
                     
-                    if user.id == userViewModel.activeAccount?.id ||
-                        user.id == UserDefaults.standard.string(forKey: "activeUserID") {
+                    if user.id == userViewModel.activeAccount?.id {
                         Image(.checkmarkSwitchAcc)
                             .resizable()
                             .frame(width: 20, height: 20)

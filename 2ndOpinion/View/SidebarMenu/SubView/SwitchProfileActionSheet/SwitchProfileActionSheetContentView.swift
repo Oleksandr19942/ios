@@ -8,29 +8,31 @@
 import SwiftUI
 
 struct SwitchProfileActionSheetContentView: View {
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @State private var showChildProfile = false
     @State private var showChatScreen = false
+    @State private var showSubscriptionSheet = false
     
     var dynamicHeight: CGFloat {
         let itemHeight: CGFloat = 60
-        let addChildHeight: CGFloat = 40
+        let addChildHeight: CGFloat = 45
         let headerHeight: CGFloat = 50
-        let padding: CGFloat = 40
+        let padding: CGFloat = 42
         let count = userViewModel.sortedAssociatedAccounts.count
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
     
-    private var canAddMoreChildren: Bool {
-        userViewModel.sortedAssociatedAccounts.count < 6
+    private var addChildAction: AddChildAction {
+        userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
     }
     
     var body: some View {
         VStack {
             Text("AccountsCenter".localized)
-                .customFont(style: TypographyStyle.bodyLMedium)
-                .padding(.vertical, 8)
+                .customFont(style: .bodyLExact)
+                .padding(.vertical, 12)
             
             ZStack {
                 if userViewModel.isLoading {
@@ -45,6 +47,7 @@ struct SwitchProfileActionSheetContentView: View {
                         ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
                                 Task {
+                                    guard user.id != userViewModel.activeAccount?.id else { return }
                                     userViewModel.switchAccount(selectedAccount: user)
                                     if let userID = userViewModel.activeAccount?.id {
                                         await userViewModel.fetchUserByID(userID)
@@ -57,32 +60,40 @@ struct SwitchProfileActionSheetContentView: View {
                             }) {
                                 UserProfileItemView(user: user, userViewModel: userViewModel)
                             }
-
+                            
                             if user.id != userViewModel.sortedAssociatedAccounts.last?.id {
                                 Divider()
                             }
                         }
-
+                        
                         Divider()
-
+                        
                         Button(action: {
-                            showChildProfile = true
+                            switch addChildAction {
+                            case .showChildProfile:
+                                showChildProfile = true
+                            case .showSubscriptionSheet:
+                                showSubscriptionSheet = true
+                            case .disableButton:
+                                break
+                            }
                         }) {
                             HStack(spacing: 16) {
                                 Image(.addChild)
                                     .resizable()
                                     .frame(width: 36, height: 36)
-                                    .opacity(canAddMoreChildren ? 1 : 0.3)
-
-                                Text(canAddMoreChildren ? "AddChildAccount".localized : "MaxChildrenLimit".localized)
-                                    .foregroundColor(canAddMoreChildren ? .black : .gray)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
+                                
+                                Text(userViewModel.addChildButtonText(subscriptionViewModel: subscriptionViewModel))
+                                    .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
+                                    .lineLimit(1)
+                                    .customFont(style: .bodyLMediumTight)
                                 Spacer()
                             }
                         }
                         .frame(height: 40)
                         .padding(.horizontal)
-                        .disabled(!canAddMoreChildren)
+                        .disabled(addChildAction == .disableButton)
                     }
                 }
             }
@@ -105,6 +116,10 @@ struct SwitchProfileActionSheetContentView: View {
         .fullScreenCover(isPresented: $showChatScreen) {
             ChatView()
         }
+        .sheet(isPresented: $showSubscriptionSheet) {
+            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                .presentationDragIndicator(.visible)
+        }
     }
 }
 
@@ -121,7 +136,7 @@ struct SwitchProfileActionSheetContentView: View {
 //        userViewModel.isLoading = false
 //        userViewModel.isProfileComplete = true
 //        userViewModel.user = UserDataModel(id: "1", displayName: "Alice Test")
-//        
+//
 //        return SwitchProfileActionSheetContentView()
 //            .environmentObject(userViewModel)
 //            .environmentObject(chatViewModel)

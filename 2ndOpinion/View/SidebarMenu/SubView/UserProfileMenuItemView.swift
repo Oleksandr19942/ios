@@ -14,7 +14,6 @@ struct UserProfileMenuItemView: View {
     let closeMenu: (Route) -> Void
     @Binding var showUserSelector: Bool
     @Binding var showUserProfileSheet: Bool
-    @State private var showSubscriptionSheet = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -79,11 +78,7 @@ struct UserProfileMenuItemView: View {
             }
 
             Button(action: {
-                if subscriptionViewModel.isPremiumUser {
-                    showUserSelector.toggle()
-                } else {
-                    showSubscriptionSheet.toggle()
-                }
+                showUserSelector.toggle()
             }) {
                 Text("SwitchAccount".localized)
                     .customFont(style: .buttonL)
@@ -98,10 +93,6 @@ struct UserProfileMenuItemView: View {
             .padding(.horizontal, 8)
             .sheet(isPresented: $showUserSelector) {
                 SwitchProfileActionSheetContentView()
-            }
-            .sheet(isPresented: $showSubscriptionSheet) {
-                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                    .presentationDragIndicator(.visible)
             }
         }
         .frame(height: 112)

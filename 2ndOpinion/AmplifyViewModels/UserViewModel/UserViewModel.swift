@@ -9,6 +9,12 @@ import Amplify
 import SwiftUI
 import Combine
 
+enum AddChildAction {
+    case showChildProfile
+    case showSubscriptionSheet
+    case disableButton
+}
+
 extension User: Identifiable {
     
 }
@@ -45,6 +51,41 @@ class UserViewModel: ObservableObject {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
         self.authManager = authManager
+    }
+    
+    func childAccountsCount() -> Int {
+        sortedAssociatedAccounts.filter { $0.accountType == .child }.count
+    }
+
+    func handleAddChildButton(subscriptionViewModel: SubscriptionViewModel) -> AddChildAction {
+        let childCount = childAccountsCount()
+
+        if subscriptionViewModel.isPremiumUser {
+            if childCount < 6 {
+                return .showChildProfile
+            } else {
+                return .disableButton
+            }
+        } else {
+            if childCount < 1 {
+                return .showChildProfile
+            } else {
+                return .showSubscriptionSheet
+            }
+        }
+    }
+    
+    func canAddMoreChildren(subscriptionViewModel: SubscriptionViewModel) -> Bool {
+        handleAddChildButton(subscriptionViewModel: subscriptionViewModel) != .disableButton
+    }
+
+    func addChildButtonText(subscriptionViewModel: SubscriptionViewModel) -> String {
+        switch handleAddChildButton(subscriptionViewModel: subscriptionViewModel) {
+        case .showChildProfile:
+            return "AddChildAccount".localized
+        case .showSubscriptionSheet, .disableButton:
+            return "MaxChildrenLimit".localized
+        }
     }
     
     var sortedAssociatedAccounts: [User] {

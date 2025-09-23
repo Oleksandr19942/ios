@@ -37,8 +37,9 @@ class ChatViewModel: ObservableObject {
     var onAnimationComplete: (() -> Void)?
     
     let repository: ChatMessageService
+    private let subscriptionManager = ChatSubscriptionManager()
     private let modelContext: ModelContext
-    
+
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
         let localCache = ChatMessageLocalCache(modelContext: modelContext)
@@ -48,6 +49,26 @@ class ChatViewModel: ObservableObject {
             localCache: localCache,
             modelContext: modelContext
         )
+        
+        subscriptionManager.onNewMessage = { [weak self] newMessage in
+            guard let self = self else { return }
+            Task { @MainActor in
+                let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
+                if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
+                    self.messagesData.append(chatDataMessage)
+                    print("✅ New message appended: \(chatDataMessage)")
+                }
+            }
+        }
+    }
+    
+    func startListening() {
+        guard let chatId = chat?.id else { return }
+        subscriptionManager.startListening(chatId: chatId)
+    }
+    
+    func stopListening() {
+        subscriptionManager.stopListening()
     }
     
     func toggleSelection(for message: ChatDataMessage) {

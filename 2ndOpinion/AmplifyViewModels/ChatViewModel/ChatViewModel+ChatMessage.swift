@@ -14,9 +14,8 @@ extension ChatViewModel {
         isLoadingMessages = true
         errorMessage = nil
         do {
-            let newDataMessage = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
-            messagesData.append(newDataMessage)
-            print("✅ Message sent successfully: \(newDataMessage)")
+            let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
+            print("✅ Message sent successfully")
         } catch {
             print("❌ Failed to send message: \(error.localizedDescription)")
             errorMessage = error.localizedDescription

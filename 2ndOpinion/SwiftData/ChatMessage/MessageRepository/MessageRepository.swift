@@ -36,11 +36,8 @@ final class MessageRepository: ChatMessageService {
                      message: String?,
                      userId: String,
                      files: [String]? = nil,
-                     medicalRecords: [String]? = nil) async throws -> ChatDataMessage {
-        let sent = try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
-        let dataModel = ChatDataMessage(chatMessage: sent)
-        try await localCache.saveMessages([dataModel])
-        return dataModel
+                     medicalRecords: [String]? = nil) async throws  {
+        try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
     }
     
     func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage {

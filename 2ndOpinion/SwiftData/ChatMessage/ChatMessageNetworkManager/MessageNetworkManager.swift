@@ -13,8 +13,8 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                      message: String?,
                      userId: String,
                      files: [String]? = nil,
-                     medicalRecords: [String]? = nil) async throws -> ChatMessage {
-
+                     medicalRecords: [String]? = nil) async throws  {
+        
         let document = """
         query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
@@ -52,28 +52,14 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         if let medicalRecords = medicalRecords {
             variables["medicalRecords"] = medicalRecords
         }
-
-        struct Response: Codable {
-            let sendMessage: ChatMessage?
-        }
-
-        let request = GraphQLRequest<Response>(
+        
+        let request = GraphQLRequest<JSONValue>(
             document: document,
             variables: variables,
-            responseType: Response.self
+            responseType: JSONValue.self
         )
-
-        let result = try await Amplify.API.query(request: request)
-        switch result {
-        case .success(let response):
-            if let msg = response.sendMessage {
-                return msg
-            } else {
-                throw APIError.unknown("Server returned nil sendMessage", RecoverySuggestion("No recovery available"))
-            }
-        case .failure(let apiError):
-            throw apiError
-        }
+        
+        _ = try await Amplify.API.mutate(request: request)
     }
     
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatMessage], nextToken: String?) {

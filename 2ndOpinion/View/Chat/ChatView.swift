@@ -177,6 +177,10 @@ struct ChatView: View {
             )
             .task {
                 await userViewModel.loadAssociatedAccountsAndChat()
+                chatViewModel.startListening()
+            }
+            .onDisappear {
+                chatViewModel.stopListening()
             }
             .onChange(of: searchText) { newValue in
                 if let chatId = chatViewModel.chat?.id {
@@ -212,19 +216,6 @@ struct ChatView: View {
 
         let filesToSend = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { CustomDataFilesType(link: $0) }
         let currentDate = Date()
-
-        let newMessage = ChatDataMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            userId: userId,
-            content: messageToSend,
-            medicalRecords: selectedMedicalIds,
-            isUser: true,
-            files: filesToSend,
-            updatedAt: currentDate
-        )
-        
-        chatViewModel.messagesData.append(newMessage)
         
         Task {
             await chatViewModel.sendMessage(
@@ -235,21 +226,6 @@ struct ChatView: View {
                 medicalRecords: selectedMedicalIds
             )
         }
-
-        
-        //        await withTaskGroup(of: Void.self) { group in
-        //            group.addTask(priority: .background) {
-        //                print("Background task started")
-        //                await chatViewModel.sendMessage(
-        //                    chatId: chatId,
-        //                    message: currentMessageText,
-        //                    userId: userId,
-        //                    files: uploadedFileUrls
-        //                )
-        //                print("Background task completed")
-        //            }
-        //        }
-        
         fileUploadViewModel.uploadedFileUrl.removeAll()
     }
 }

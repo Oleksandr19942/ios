@@ -9,5 +9,5 @@ import Foundation
 
 protocol ChatMessageNetworkService {
     func fetchMessages(forChatId chatId: String, limit: Int, nextToken: String?) async throws -> (messages: [ChatMessage], nextToken: String?)
-    func sendMessage(chatId: String, message: String?, userId: String, files: [String]?, medicalRecords: [String]?) async throws -> ChatMessage
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]?, medicalRecords: [String]?) async throws 
 }

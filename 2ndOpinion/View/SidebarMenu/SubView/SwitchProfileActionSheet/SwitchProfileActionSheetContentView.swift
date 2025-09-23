@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct SwitchProfileActionSheetContentView: View {
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @State private var showChildProfile = false
     @State private var showChatScreen = false
+    @State private var showSubscriptionSheet = false
     
     var dynamicHeight: CGFloat {
         let itemHeight: CGFloat = 60
@@ -20,10 +22,6 @@ struct SwitchProfileActionSheetContentView: View {
         let padding: CGFloat = 40
         let count = userViewModel.sortedAssociatedAccounts.count
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
-    }
-    
-    private var canAddMoreChildren: Bool {
-        userViewModel.sortedAssociatedAccounts.count < 6
     }
     
     var body: some View {
@@ -57,32 +55,40 @@ struct SwitchProfileActionSheetContentView: View {
                             }) {
                                 UserProfileItemView(user: user, userViewModel: userViewModel)
                             }
-
+                            
                             if user.id != userViewModel.sortedAssociatedAccounts.last?.id {
                                 Divider()
                             }
                         }
-
+                        
                         Divider()
-
+                        
                         Button(action: {
-                            showChildProfile = true
+                            let action = userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
+                            switch action {
+                            case .showChildProfile:
+                                showChildProfile = true
+                            case .showSubscriptionSheet:
+                                showSubscriptionSheet = true
+                            case .disableButton:
+                                break
+                            }
                         }) {
                             HStack(spacing: 16) {
                                 Image(.addChild)
                                     .resizable()
                                     .frame(width: 36, height: 36)
-                                    .opacity(canAddMoreChildren ? 1 : 0.3)
-
-                                Text(canAddMoreChildren ? "AddChildAccount".localized : "MaxChildrenLimit".localized)
-                                    .foregroundColor(canAddMoreChildren ? .black : .gray)
+                                    .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
+                                
+                                Text(userViewModel.addChildButtonText(subscriptionViewModel: subscriptionViewModel))
+                                    .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                 Spacer()
                             }
                         }
                         .frame(height: 40)
                         .padding(.horizontal)
-                        .disabled(!canAddMoreChildren)
+                        .disabled(userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel) == .disableButton)
                     }
                 }
             }
@@ -105,6 +111,10 @@ struct SwitchProfileActionSheetContentView: View {
         .fullScreenCover(isPresented: $showChatScreen) {
             ChatView()
         }
+        .sheet(isPresented: $showSubscriptionSheet) {
+            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                .presentationDragIndicator(.visible)
+        }
     }
 }
 
@@ -121,7 +131,7 @@ struct SwitchProfileActionSheetContentView: View {
 //        userViewModel.isLoading = false
 //        userViewModel.isProfileComplete = true
 //        userViewModel.user = UserDataModel(id: "1", displayName: "Alice Test")
-//        
+//
 //        return SwitchProfileActionSheetContentView()
 //            .environmentObject(userViewModel)
 //            .environmentObject(chatViewModel)

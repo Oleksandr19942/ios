@@ -17,9 +17,9 @@ struct SwitchProfileActionSheetContentView: View {
     
     var dynamicHeight: CGFloat {
         let itemHeight: CGFloat = 60
-        let addChildHeight: CGFloat = 40
+        let addChildHeight: CGFloat = 45
         let headerHeight: CGFloat = 50
-        let padding: CGFloat = 40
+        let padding: CGFloat = 42
         let count = userViewModel.sortedAssociatedAccounts.count
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
@@ -86,6 +86,7 @@ struct SwitchProfileActionSheetContentView: View {
                                 
                                 Text(userViewModel.addChildButtonText(subscriptionViewModel: subscriptionViewModel))
                                     .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
+                                    .lineLimit(1)
                                     .customFont(style: .bodyLMediumTight)
                                 Spacer()
                             }

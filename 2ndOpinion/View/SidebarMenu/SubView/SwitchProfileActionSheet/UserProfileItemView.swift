@@ -44,8 +44,7 @@ struct UserProfileItemView: View {
                     
                     Spacer()
                     
-                    if user.id == userViewModel.activeAccount?.id ||
-                        user.id == UserDefaults.standard.string(forKey: "activeUserID") {
+                    if user.id == userViewModel.activeAccount?.id {
                         Image(.checkmarkSwitchAcc)
                             .resizable()
                             .frame(width: 20, height: 20)

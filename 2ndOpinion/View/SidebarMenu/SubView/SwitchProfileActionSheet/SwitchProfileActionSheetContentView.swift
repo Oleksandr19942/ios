@@ -24,11 +24,15 @@ struct SwitchProfileActionSheetContentView: View {
         return CGFloat(count) * itemHeight + addChildHeight + headerHeight + padding
     }
     
+    private var addChildAction: AddChildAction {
+        userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
+    }
+    
     var body: some View {
         VStack {
             Text("AccountsCenter".localized)
-                .customFont(style: TypographyStyle.bodyLMedium)
-                .padding(.vertical, 8)
+                .customFont(style: .bodyLExact)
+                .padding(.vertical, 12)
             
             ZStack {
                 if userViewModel.isLoading {
@@ -42,6 +46,7 @@ struct SwitchProfileActionSheetContentView: View {
                     ScrollView {
                         ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
+                                guard user.id != userViewModel.activeAccount?.id else { return }
                                 Task {
                                     userViewModel.switchAccount(selectedAccount: user)
                                     if let userID = userViewModel.activeAccount?.id {
@@ -64,8 +69,7 @@ struct SwitchProfileActionSheetContentView: View {
                         Divider()
                         
                         Button(action: {
-                            let action = userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
-                            switch action {
+                            switch addChildAction {
                             case .showChildProfile:
                                 showChildProfile = true
                             case .showSubscriptionSheet:
@@ -82,13 +86,13 @@ struct SwitchProfileActionSheetContentView: View {
                                 
                                 Text(userViewModel.addChildButtonText(subscriptionViewModel: subscriptionViewModel))
                                     .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLMediumTight)
                                 Spacer()
                             }
                         }
                         .frame(height: 40)
                         .padding(.horizontal)
-                        .disabled(userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel) == .disableButton)
+                        .disabled(addChildAction == .disableButton)
                     }
                 }
             }

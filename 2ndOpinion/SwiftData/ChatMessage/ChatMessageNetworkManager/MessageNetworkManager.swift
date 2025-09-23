@@ -19,23 +19,6 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
             id
-            chatId
-            content
-            isUser
-            likeStatus
-            isBookmarked
-            createdAt
-            updatedAt
-            owner
-            medicalRecords
-            links
-            files {
-              link
-              name
-              thumbnail
-              avatar
-              type
-            }
           }
         }
         """

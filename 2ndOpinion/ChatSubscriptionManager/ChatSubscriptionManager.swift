@@ -15,6 +15,8 @@ class ChatSubscriptionManager {
     private var isSubscribing = false
     private var shouldStop = false
     
+    private let reconnectionDelay: UInt64 = 1_000_000_000
+    
     var onNewMessage: ((ChatMessage) -> Void)?
     
     func startListening(chatId: String) {
@@ -44,7 +46,6 @@ class ChatSubscriptionManager {
                                 }
                             case .failure(let error):
                                 print("❌ Subscription error: \(error)")
-                                break
                             }
                         }
                     }
@@ -53,7 +54,7 @@ class ChatSubscriptionManager {
                 }
 
                 if !shouldStop {
-                    try? await Task.sleep(nanoseconds: 1_000_000_000) 
+                    try? await Task.sleep(nanoseconds: reconnectionDelay)
                 }
             }
             isSubscribing = false
@@ -67,4 +68,3 @@ class ChatSubscriptionManager {
         isSubscribing = false
     }
 }
-

@@ -52,8 +52,10 @@ extension UserViewModel {
                     self.errorMessage = "No associated accounts found."
                 } else {
                     print("Accounts fetched successfully: \(users)")
-                    self.associatedAccounts.removeAll()
-                    self.associatedAccounts.append(contentsOf: users)
+                    self.associatedAccounts = Array(users)
+                    if activeAccount == nil {
+                        activeAccount = sortedAssociatedAccounts.first
+                    }
                 }
             case .failure(let error):
                 print("Failed to fetch accounts: \(error)")
@@ -69,6 +71,7 @@ extension UserViewModel {
         
         isLoading = false
     }
+
     
     func switchAccount(selectedAccount: User) {
         self.activeAccount = selectedAccount

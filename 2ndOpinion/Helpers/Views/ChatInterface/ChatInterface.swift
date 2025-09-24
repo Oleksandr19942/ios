@@ -67,14 +67,21 @@ struct ChatInterface: View {
                                     }
                             }
                         )
-                        if !isSavedMessages && (chatViewModel.isLoadingMessages || chatViewModel.isLoadingFirstMessages || summeryViewModel.isLoading) {
+                        if !isSavedMessages {
                             HStack {
-                                CustomProgressView()
-                                    .padding()
+                                if chatViewModel.isLoadingMessages || summeryViewModel.isLoading {
+                                    ShimmerTextView()
+                                        .frame(height: 40)
+                                        .id("shimmerLoading")
+                                } else if chatViewModel.isLoadingFirstMessages {
+                                    CustomProgressView()
+                                        .padding(.vertical)
+                                        .id("progressLoading")
+                                }
+
                                 Spacer()
                             }
                             .padding(.leading, 8)
-                            .id("loadingIndicator")
                         }
                     }
                     .defaultScrollAnchor(.bottom)

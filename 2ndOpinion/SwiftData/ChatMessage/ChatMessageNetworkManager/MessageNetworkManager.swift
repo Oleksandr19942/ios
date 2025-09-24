@@ -16,12 +16,12 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                      medicalRecords: [String]? = nil) async throws  {
         
         let document = """
-        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
-            id
-          }
-        }
-        """
+         query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
+           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
+             id
+           }
+         }
+         """
         var variables: [String: Any] = [
             "chatId": chatId,
             "userId": userId

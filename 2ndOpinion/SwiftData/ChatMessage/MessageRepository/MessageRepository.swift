@@ -32,13 +32,9 @@ final class MessageRepository: ChatMessageService {
         }
     }
     
-    func sendMessage(chatId: String,
-                     message: String?,
-                     userId: String,
-                     files: [String]? = nil,
-                     medicalRecords: [String]? = nil) async throws  {
-        try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
-    }
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil) async throws {
+         try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
+     }
     
     func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage {
         var tempMessage = message

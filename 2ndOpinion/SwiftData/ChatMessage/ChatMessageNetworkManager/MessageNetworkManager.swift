@@ -13,46 +13,36 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                      message: String?,
                      userId: String,
                      files: [String]? = nil,
-                     medicalRecords: [String]? = nil) async throws -> String {
-
+                     medicalRecords: [String]? = nil) async throws  {
+        
         let document = """
-        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
-            id
-          }
-        }
-        """
-
+         query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
+           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
+             id
+           }
+         }
+         """
         var variables: [String: Any] = [
             "chatId": chatId,
             "userId": userId
         ]
-        if let message = message { variables["message"] = message }
-        if let files = files { variables["files"] = files }
-        if let medicalRecords = medicalRecords { variables["medicalRecords"] = medicalRecords }
-
+        if let message = message {
+            variables["message"] = message
+        }
+        if let files = files {
+            variables["files"] = files
+        }
+        if let medicalRecords = medicalRecords {
+            variables["medicalRecords"] = medicalRecords
+        }
+        
         let request = GraphQLRequest<JSONValue>(
             document: document,
             variables: variables,
             responseType: JSONValue.self
         )
-
-        let result = try await Amplify.API.mutate(request: request)
-
-        switch result {
-        case .success(let jsonValue):
-            // Тепер розбираємо JSONValue
-            guard case let .object(data) = jsonValue,
-                  let sendMessageValue = data["sendMessage"],
-                  case let .object(sendMessageData) = sendMessageValue,
-                  let idValue = sendMessageData["id"],
-                  case let .string(id) = idValue else {
-                throw NSError(domain: "SendMessageError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid response"])
-            }
-            return id
-        case .failure(let error):
-            throw error
-        }
+        
+        _ = try await Amplify.API.mutate(request: request)
     }
     
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatMessage], nextToken: String?) {

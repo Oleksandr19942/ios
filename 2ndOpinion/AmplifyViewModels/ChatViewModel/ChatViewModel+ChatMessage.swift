@@ -20,7 +20,6 @@ extension ChatViewModel {
             print("❌ Failed to send message: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
         }
-        isLoadingMessages = false
     }
 
     func fetchMessagesForChat(chatId: String, limit: Int = 30, reset: Bool = false) async {

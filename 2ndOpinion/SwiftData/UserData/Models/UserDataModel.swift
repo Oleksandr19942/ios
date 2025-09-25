@@ -8,11 +8,6 @@
 import SwiftData
 import Foundation
 
-enum UserAccountTypeData: String, Codable, CaseIterable {
-    case main
-    case child
-}
-
 @Model
 final class UserDataModel: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String

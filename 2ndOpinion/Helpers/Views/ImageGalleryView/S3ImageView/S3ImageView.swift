@@ -98,6 +98,13 @@ struct S3ImageView: View {
                 }
             } else if mediaLoaderViewModel.isLoading {
                 CustomProgressView()
+                    .padding(.leading)
+            } else {
+                Image(.icPdf)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .padding(.leading, 8)
             }
         }
     }

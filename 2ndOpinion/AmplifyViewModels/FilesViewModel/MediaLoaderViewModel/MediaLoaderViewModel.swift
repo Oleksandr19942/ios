@@ -13,11 +13,15 @@ class MediaLoaderViewModel: ObservableObject {
     @Published var pdfData: Data?
     @Published var isLoading: Bool = false
     @Published var fileSize: Int?
+    @Published var isFailed: Bool = false
     let fileKey: String?
+    
+    private let loadTimeout: TimeInterval = 5
     
     init(fileUrl: String) {
         self.fileKey = Self.extractFileKey(from: fileUrl)
         self.fileSize = nil
+        self.isFailed = false
         loadFile()
     }
     
@@ -26,11 +30,13 @@ class MediaLoaderViewModel: ObservableObject {
         self.image = localImage
         self.isLoading = false
         self.fileSize = nil
+        self.isFailed = false
     }
     
     init(localURL: URL) {
         self.fileKey = nil
         self.fileSize = nil
+        self.isFailed = false
         loadLocalFile(from: localURL)
     }
     
@@ -47,10 +53,18 @@ class MediaLoaderViewModel: ObservableObject {
     func loadFile() {
         guard let fileKey = fileKey else { return }
         
-        Task {
-            await MainActor.run {
-                self.isLoading = true
+        isFailed = false
+        isLoading = true
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + loadTimeout) { [weak self] in
+            guard let self = self else { return }
+            if self.image == nil && self.pdfData == nil {
+                self.isLoading = false
+                self.isFailed = true
             }
+        }
+        
+        Task {
             do {
                 let options = StorageDownloadDataRequest.Options(accessLevel: .guest)
                 if fileKey.lowercased().hasSuffix(".jpg") || fileKey.lowercased().hasSuffix(".jpeg") || fileKey.lowercased().hasSuffix(".png") {
@@ -60,6 +74,7 @@ class MediaLoaderViewModel: ObservableObject {
                             self.image = uiImage
                             self.fileSize = data.count
                             self.isLoading = false
+                            self.isFailed = false
                         }
                     }
                 } else if fileKey.lowercased().hasSuffix(".pdf") {
@@ -68,13 +83,14 @@ class MediaLoaderViewModel: ObservableObject {
                         self.pdfData = data
                         self.fileSize = data.count
                         self.isLoading = false
+                        self.isFailed = true 
                     }
-//                    print("PDF file downloaded with size: \(data.count) bytes.")
                 }
             } catch {
                 print("Failed to load file: \(error)")
                 await MainActor.run {
                     self.isLoading = false
+                    self.isFailed = true
                 }
             }
         }

@@ -47,10 +47,11 @@ struct UserProfile: View {
                         )
                     }
                     .textCase(nil)
-                    
-                    SubscriptionRowView()
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                    if user.accountType != .child {
+                        SubscriptionRowView()
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    }
                     
                     Section {
                         UserDetailRowView(
@@ -158,20 +159,22 @@ struct UserProfile: View {
                     }
                     
                     Section {
-                        UserDetailRowView(
-                            label: "Smoking".localized,
-                            value: userViewModel.user?.smoking ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .smoking
-                        }
-                        
-                        UserDetailRowView(
-                            label: "AlcoholConsumption".localized,
-                            value: userViewModel.user?.alcohol ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .alcohol
+                        if user.accountType != .child {
+                            UserDetailRowView(
+                                label: "Smoking".localized,
+                                value: userViewModel.user?.smoking ?? "",
+                                isNavigatable: true
+                            ) {
+                                selectedType = .smoking
+                            }
+                            
+                            UserDetailRowView(
+                                label: "AlcoholConsumption".localized,
+                                value: userViewModel.user?.alcohol ?? "",
+                                isNavigatable: true
+                            ) {
+                                selectedType = .alcohol
+                            }
                         }
                         
                         UserDetailRowView(
@@ -224,51 +227,54 @@ struct UserProfile: View {
                         }
                         .padding(.leading, -16)
                     }
-                    
-                    Section {
-                        UserDetailRowView(
-                            label: "AppleHealth".localized,
-                            value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized,
-                            valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
-                            isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
-                            onRowTap: {
-                                if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
-                                    navigateToAppleHealthSync = true
+                    if user.accountType != .child {
+                        Section {
+                            UserDetailRowView(
+                                label: "AppleHealth".localized,
+                                value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized,
+                                valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
+                                isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
+                                onRowTap: {
+                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
+                                        navigateToAppleHealthSync = true
+                                    }
                                 }
+                            )
+                            UserDetailRowView(
+                                label: SelectionType.language.localizedTitle,
+                                value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
+                                isNavigatable: true
+                            ) {
+                                selectedType = .language
                             }
-                        )
-                        UserDetailRowView(
-                            label: SelectionType.language.localizedTitle,
-                            value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
-                            isNavigatable: true
-                        ) {
-                            selectedType = .language
+                            
+                            
+                        } header: {
+                            HStack {
+                                Text("Settings".localized)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                            }
+                            .padding(.leading, -16)
                         }
-                        
-                        
-                    } header: {
-                        HStack {
-                            Text("Settings".localized)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
-                        }
-                        .padding(.leading, -16)
                     }
                     
                     SupportSectionView()
                         .environmentObject(websiteViewModel)
-                    UserDetailRowView(label: "LogOut".localized, onRowTap: logOutTapped)
-                        .buttonStyle(BorderlessButtonStyle())
-                        .confirmationDialog(
-                            "LogOutConfirmationTitle".localized,
-                            isPresented: $showLogOutModal,
-                            titleVisibility: .visible
-                        ) {
-                            Button("LogOutButton".localized, role: .destructive) {
-                                confirmLogOut()
+                    if user.accountType != .child {
+                        UserDetailRowView(label: "LogOut".localized, onRowTap: logOutTapped)
+                            .buttonStyle(BorderlessButtonStyle())
+                            .confirmationDialog(
+                                "LogOutConfirmationTitle".localized,
+                                isPresented: $showLogOutModal,
+                                titleVisibility: .visible
+                            ) {
+                                Button("LogOutButton".localized, role: .destructive) {
+                                    confirmLogOut()
+                                }
+                                Button("CancelButton".localized, role: .cancel) { }
                             }
-                            Button("CancelButton".localized, role: .cancel) { }
-                        }
+                    }
                     UserDetailRowView(
                         label: "DeleteProfile".localized,
                         labelColor: Color(hex: "#FF3B2F"),
@@ -453,17 +459,32 @@ struct UserProfile: View {
     }
     
     private func confirmDeleteProfile() {
-        Task {
-            await userViewModel.deleteUser()
-            await AuthManager().signOut() {
-                chatViewModel.clearChatData()
-                healthKitManager.reset()
-                userViewModel.isProfileComplete = false
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                openLogIn = true
+        Task { @MainActor in
+            let amplifyUser = user.toAmplifyUser()
+            if user.accountType == .child {
+                await userViewModel.deleteUser(user: amplifyUser)
+                if let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) {
+                    userViewModel.switchAccount(selectedAccount: mainAccount)
+                    if let userID = userViewModel.activeAccount?.id {
+                        await userViewModel.fetchUserByID(userID)
+                    }
+                    await MainActor.run {
+                        chatViewModel.clearChatData()
+                    }
+                }
+                userViewModel.openUserProfile = false
+            } else {
+                await userViewModel.deleteUser(user: amplifyUser)
+                await AuthManager().signOut() {
+                    chatViewModel.clearChatData()
+                    healthKitManager.reset()
+                    userViewModel.isProfileComplete = false
+                }
+
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    openLogIn = true
+                }
             }
         }
     }
-
 }

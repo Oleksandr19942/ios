@@ -266,7 +266,7 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
-        
+        let now = Date()
         Task {
             let initialMessages = [
                 ChatMessage(
@@ -276,7 +276,7 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    createdAt: Temporal.DateTime.now(),
+                    createdAt: Temporal.DateTime(now),
                     owner: nil,
                     updatedAt: Temporal.DateTime.now()
                 ),
@@ -287,9 +287,9 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    createdAt: Temporal.DateTime.now(),
+                    createdAt: Temporal.DateTime(now.addingTimeInterval(0.001)),
                     owner: nil,
-                    updatedAt: Temporal.DateTime.now()
+                    updatedAt: Temporal.DateTime(now.addingTimeInterval(0.001))
                 ),
                 ChatMessage(
                     id: UUID().uuidString,
@@ -298,9 +298,9 @@ class ChatViewModel: ObservableObject {
                     isUser: false,
                     likeStatus: nil,
                     isBookmarked: nil,
-                    createdAt: Temporal.DateTime.now(),
+                    createdAt: Temporal.DateTime(now.addingTimeInterval(0.002)),
                     owner: nil,
-                    updatedAt: Temporal.DateTime.now()
+                    updatedAt: Temporal.DateTime(now.addingTimeInterval(0.002))
                 )
             ]
             
@@ -357,6 +357,7 @@ class ChatViewModel: ObservableObject {
         messages.removeAll()
         messagesData.removeAll()
         bookmarkedMessages.removeAll()
+        bookmarkedMessagesData.removeAll()
 //        onAnimationComplete = nil
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }

@@ -38,13 +38,17 @@ extension UserViewModel {
     func profile() async {
         isLoading = true
         errorMessage = nil
+        defer { isLoading = false }
+
         do {
             let users = try await userRepository.fetchUsers()
-            self.user = users.first
+            if let mainUser = users.first(where: { $0.accountType == .main }) {
+                self.user = mainUser
+            }
+            self.openUserProfile = false
         } catch {
             self.errorMessage = "Failed to fetch user: \(error)"
         }
-        isLoading = false
     }
     
     func fetchUserByID(_ userID: String) async {

@@ -4,6 +4,7 @@ import Foundation
 
 public struct DataFromFile: Model {
   public let id: String
+  public var userId: String?
   public var name: String?
   public var structuredInformation: String?
   public var description: String?
@@ -22,6 +23,7 @@ public struct DataFromFile: Model {
   public var informationType: String?
   
   public init(id: String = UUID().uuidString,
+      userId: String? = nil,
       name: String? = nil,
       structuredInformation: String? = nil,
       description: String? = nil,
@@ -39,6 +41,7 @@ public struct DataFromFile: Model {
       stage: String? = nil,
       informationType: String? = nil) {
       self.id = id
+      self.userId = userId
       self.name = name
       self.structuredInformation = structuredInformation
       self.description = description

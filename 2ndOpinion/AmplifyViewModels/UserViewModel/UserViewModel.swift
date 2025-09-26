@@ -255,4 +255,11 @@ class UserViewModel: ObservableObject {
     func saveActiveAccountToStorage(userID: String) {
         UserDefaults.standard.set(userID, forKey: activeUserKey)
     }
+    
+    func clearUserData() {
+        user = nil
+        activeAccount = nil
+        associatedAccounts.removeAll()
+        openUserProfile = false
+    }
 }

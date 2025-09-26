@@ -52,11 +52,11 @@ struct SwitchProfileActionSheetContentView: View {
                                     if let userID = userViewModel.activeAccount?.id {
                                         await userViewModel.fetchUserByID(userID)
                                         await MainActor.run {
+                                            chatViewModel.clearChatData()
                                             showChatScreen = true
                                         }
                                     }
                                 }
-                                chatViewModel.clearChatData()
                             }) {
                                 UserProfileItemView(user: user, userViewModel: userViewModel)
                             }

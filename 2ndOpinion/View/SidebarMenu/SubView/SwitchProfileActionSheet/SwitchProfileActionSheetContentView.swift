@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SwitchProfileActionSheetContentView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
@@ -53,6 +54,7 @@ struct SwitchProfileActionSheetContentView: View {
                                         await userViewModel.fetchUserByID(userID)
                                         await MainActor.run {
                                             chatViewModel.clearChatData()
+                                            chatViewModel.stopListening()
                                             showChatScreen = true
                                         }
                                     }
@@ -123,24 +125,30 @@ struct SwitchProfileActionSheetContentView: View {
     }
 }
 
-//#Preview {
-//    @MainActor
-//    func makePreview() -> some View {
-//        let mockRepository = MockUserRepository()
-//        let chatViewModel = ChatViewModel()
-//        let userViewModel = UserViewModel(userRepository: mockRepository, chatViewModel: chatViewModel)
-//        userViewModel.associatedAccounts = [
-//            User(id: "1", displayName: "Alice Test"),
-//            User(id: "2", displayName: "Bob Test")
-//        ]
-//        userViewModel.isLoading = false
-//        userViewModel.isProfileComplete = true
-//        userViewModel.user = UserDataModel(id: "1", displayName: "Alice Test")
-//
-//        return SwitchProfileActionSheetContentView()
-//            .environmentObject(userViewModel)
-//            .environmentObject(chatViewModel)
-//    }
-//
-//    return makePreview()
-//}
+#Preview {
+    @MainActor
+    func makePreview() -> some View {
+        let mockRepository = MockUserRepository()
+        let container = try! ModelContainer(for: ChatDataMessage.self)
+        let context = ModelContext(container)
+        let chatViewModel = ChatViewModel(modelContext: context)
+        let subscriptionViewModel = SubscriptionViewModel()
+        let userViewModel = UserViewModel(userRepository: mockRepository,
+                                          chatViewModel: chatViewModel)
+
+        userViewModel.associatedAccounts = [
+            User(id: "1", displayName: "Alice Test"),
+            User(id: "2", displayName: "Bob Test")
+        ]
+        userViewModel.isLoading = false
+        userViewModel.isProfileComplete = true
+        userViewModel.user = UserDataModel(id: "1", displayName: "Alice Test")
+
+        return SwitchProfileActionSheetContentView()
+            .environmentObject(userViewModel)
+            .environmentObject(chatViewModel)
+            .environmentObject(subscriptionViewModel)
+    }
+
+    return makePreview()
+}

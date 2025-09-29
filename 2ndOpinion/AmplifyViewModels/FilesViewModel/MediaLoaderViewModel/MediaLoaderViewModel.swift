@@ -83,7 +83,7 @@ class MediaLoaderViewModel: ObservableObject {
                         self.pdfData = data
                         self.fileSize = data.count
                         self.isLoading = false
-                        self.isFailed = true 
+                        self.isFailed = false
                     }
                 }
             } catch {

@@ -10,28 +10,20 @@ import Foundation
 
 @MainActor
 extension UserViewModel {
-    func deleteUser() async {
+    func deleteUser(user: User) async {
         isLoading = true
         errorMessage = nil
-
-        let customQuery = """
-        query DeleteUser {
-          deleteUser
-        }
-        """
-        let request = GraphQLRequest<String>(
-            document: customQuery,
-            responseType: String.self
-        )
-
+        
         do {
-            let result = try await Amplify.API.query(request: request)
+            let request = GraphQLRequest<User>.delete(user)
+            let result = try await Amplify.API.mutate(request: request)
+            
             switch result {
-            case .success(let response):
-                print("Delete user successful: \(response)")
-            case .failure(let apiError):
-                print("Failed to delete user: \(apiError)")
-                self.errorMessage = "Failed to delete user: \(apiError)"
+            case .success(let deletedUser):
+                print("Delete user successful: \(deletedUser)")
+            case .failure(let error):
+                print("Failed to delete user: \(error)")
+                self.errorMessage = "Failed to delete user: \(error)"
             }
         } catch let apiError as APIError {
             print("API error while deleting user: \(apiError)")
@@ -40,20 +32,23 @@ extension UserViewModel {
             print("Unexpected error: \(error)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-
         isLoading = false
     }
         
     func profile() async {
         isLoading = true
         errorMessage = nil
+        defer { isLoading = false }
+
         do {
             let users = try await userRepository.fetchUsers()
-            self.user = users.first
+            if let mainUser = users.first(where: { $0.accountType == .main }) {
+                self.user = mainUser
+            }
+            self.openUserProfile = false
         } catch {
             self.errorMessage = "Failed to fetch user: \(error)"
         }
-        isLoading = false
     }
     
     func fetchUserByID(_ userID: String) async {

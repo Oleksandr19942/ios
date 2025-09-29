@@ -38,6 +38,7 @@ class UserViewModel: ObservableObject {
     @Published var height: String = ""
     @Published var weight: String = ""
     @Published var showAlert: Bool = false
+    @Published var openUserProfile = false
         
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
@@ -253,5 +254,12 @@ class UserViewModel: ObservableObject {
     
     func saveActiveAccountToStorage(userID: String) {
         UserDefaults.standard.set(userID, forKey: activeUserKey)
+    }
+    
+    func clearUserData() {
+        user = nil
+        activeAccount = nil
+        associatedAccounts.removeAll()
+        openUserProfile = false
     }
 }

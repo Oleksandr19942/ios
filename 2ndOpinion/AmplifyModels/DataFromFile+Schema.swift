@@ -6,6 +6,7 @@ extension DataFromFile {
   // MARK: - CodingKeys 
    public enum CodingKeys: String, ModelKey {
     case id
+    case userId
     case name
     case structuredInformation
     case description
@@ -46,6 +47,7 @@ extension DataFromFile {
     
     model.fields(
       .field(dataFromFile.id, is: .required, ofType: .string),
+      .field(dataFromFile.userId, is: .optional, ofType: .string),
       .field(dataFromFile.name, is: .optional, ofType: .string),
       .field(dataFromFile.structuredInformation, is: .optional, ofType: .string),
       .field(dataFromFile.description, is: .optional, ofType: .string),
@@ -76,6 +78,9 @@ extension DataFromFile: ModelIdentifiable {
 extension ModelPath where ModelType == DataFromFile {
   public var id: FieldPath<String>   {
       string("id") 
+    }
+  public var userId: FieldPath<String>   {
+      string("userId") 
     }
   public var name: FieldPath<String>   {
       string("name") 

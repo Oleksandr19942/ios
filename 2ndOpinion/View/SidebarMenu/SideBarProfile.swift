@@ -16,7 +16,6 @@ struct SideBarProfile: View {
     var user: UserDataModel
     var closeMenu: (Route) -> Void
     @Binding var selectedItem: Route
-    @State private var openUserProfile = false
     @State private var showUserSelector = false
     @State private var showChildProfile = false
     @State private var showChatScreen = false
@@ -77,14 +76,14 @@ struct SideBarProfile: View {
                 userViewModel: userViewModel,
                 closeMenu: closeMenu,
                 showUserSelector: $showUserSelector,
-                showUserProfileSheet: $openUserProfile
+                showUserProfileSheet: $userViewModel.openUserProfile
             )
             .padding(.bottom, 50)
             .padding(.top)
         }
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
-        .sheet(isPresented: $openUserProfile, onDismiss: {
+        .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
             subscriptionViewModel.showSubscriptionSheet = false
         }) {
             if let user = userViewModel.user {

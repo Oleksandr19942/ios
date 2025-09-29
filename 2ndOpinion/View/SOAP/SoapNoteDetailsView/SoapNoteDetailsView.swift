@@ -175,7 +175,6 @@ struct SoapNoteDetailsView: View {
                         KeyValueView(input: value, title: key.capitalized)
                     }
                 }
-                DividerSection()
             }
 
             if let comments = summery.additionalComments?.compactMap({ $0 }).filter({ summeryViewModel.hasValidData($0) }),

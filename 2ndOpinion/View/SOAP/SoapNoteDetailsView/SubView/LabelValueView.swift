@@ -15,7 +15,7 @@ struct LabelValueView: View {
         HStack {
             Text(label)
                 .foregroundColor(.gray)
-                .frame(width: 120, alignment: .leading)
+                .frame(width: 100, alignment: .leading)
             Text(value)
                 .foregroundColor(.black)
         }

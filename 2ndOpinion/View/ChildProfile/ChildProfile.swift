@@ -11,6 +11,7 @@ struct ChildProfile: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var languageManager: LanguageManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.presentationMode) var presentationMode
     
@@ -108,7 +109,8 @@ struct ChildProfile: View {
                         lastName: lastName,
                         gender: gender,
                         birthday: birthday,
-                        accountType: .child
+                        language: languageManager.currentLanguage,
+                        accountType: .child 
                     )
                     let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
                     if isSuccess, let createdUserID = userViewModel.activeAccount?.id {

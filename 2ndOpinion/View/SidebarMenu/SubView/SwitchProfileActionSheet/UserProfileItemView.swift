@@ -27,7 +27,7 @@ struct UserProfileItemView: View {
                                 .fill(Color(.grey))
                                 .frame(width: 36, height: 36)
                             
-                            Text(userViewModel.user?.initials ?? "")
+                            Text(user.initials)
                                 .foregroundColor(.grey153)
                                 .customFont(style: .bodyLRegular)
                         }

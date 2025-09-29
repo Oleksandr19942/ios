@@ -10,7 +10,44 @@ import Foundation
 
 @MainActor
 extension UserViewModel {
-    func deleteUser(user: User) async {
+    func deleteMainUser() async {
+        isLoading = true
+        errorMessage = nil
+
+        let customQuery = """
+        query DeleteUser {
+          deleteUser
+        }
+        """
+        let request = GraphQLRequest<String>(
+            document: customQuery,
+            responseType: String.self
+        )
+
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let response):
+                print("Delete user successful: \(response)")
+                await AuthManager().signOut() {
+                    self.navigateToLoginView = true
+                }
+            case .failure(let apiError):
+                print("Failed to delete user: \(apiError)")
+                self.errorMessage = "Failed to delete user: \(apiError)"
+            }
+        } catch let apiError as APIError {
+            print("API error while deleting user: \(apiError)")
+            self.errorMessage = "Unable to delete user: \(apiError.errorDescription)"
+        } catch {
+            print("Unexpected error: \(error)")
+            self.errorMessage = "An unexpected error occurred. Please try again."
+        }
+
+        isLoading = false
+    }
+    
+    func deleteChildUser(user: User) async {
         isLoading = true
         errorMessage = nil
         

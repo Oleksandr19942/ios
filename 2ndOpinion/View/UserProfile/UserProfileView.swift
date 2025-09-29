@@ -462,7 +462,7 @@ struct UserProfile: View {
         Task { @MainActor in
             let amplifyUser = user.toAmplifyUser()
             if user.accountType == .child {
-                await userViewModel.deleteUser(user: amplifyUser)
+                await userViewModel.deleteChildUser(user: amplifyUser)
                 if let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) {
                     userViewModel.switchAccount(selectedAccount: mainAccount)
                     if let userID = userViewModel.activeAccount?.id {
@@ -474,7 +474,7 @@ struct UserProfile: View {
                 }
                 userViewModel.openUserProfile = false
             } else {
-                await userViewModel.deleteUser(user: amplifyUser)
+                await userViewModel.deleteMainUser()
                 await AuthManager().signOut() {
                     chatViewModel.clearChatData()
                     healthKitManager.reset()

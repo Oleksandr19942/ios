@@ -41,7 +41,7 @@ struct SavedMessagesView: View {
                         NavigationBarView(isSearching: $isSearchActive,
                                           searchText: $searchText,
                                           showMenu: $openSavedMessages,
-                                          focuseField: .constant(false),
+                                          focusedField: .constant(false),
                                           showVoiceChatHeader: .constant(false),
                                           title: "Notes".localized,
                                           showButtonSaveChat: false,

@@ -19,7 +19,6 @@ struct ChatView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Environment(\.modelContext) private var modelContext
 
-    
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
@@ -28,16 +27,15 @@ struct ChatView: View {
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var isAnimating: Bool = false
-    @State private var focuseField = false
     @State private var showOptions = false
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
     @State private var showVoiceChatHeader = false
-
-    @FocusState private var searchFieldIsFocused: Bool
-    @FocusState private var focuseField1: Bool
     @State private var activeScreen: Route = .chat
     @State private var navigationPath = NavigationPath()
+
+    @FocusState private var searchFieldIsFocused: Bool
+    @FocusState private var focusedField: Bool
 
     var body: some View {
         ZStack {
@@ -48,7 +46,7 @@ struct ChatView: View {
                 cornerRadius: 0,
                 onSwipeLeft: {
                     hideKeyboard()
-                    focuseField1 = false
+                    focusedField = false
                 },
                 showMenu: $showMenu
             ) { _ in
@@ -136,9 +134,9 @@ struct ChatView: View {
                     isSearching: $isSearchActive,
                     searchText: $searchText,
                     showMenu: $showMenu,
-                    focuseField: .constant(false),
+                    focusedField: .constant(false),
                     showVoiceChatHeader: $showVoiceChatHeader,
-                    focuseFieldKeabord: _focuseField1,
+                    focusedFieldKeabord: _focusedField,
                     title: chatViewModel.isSelectingMessages
                         ? (chatViewModel.selectedMessageIDs.isEmpty
                             ? "Select message".localized

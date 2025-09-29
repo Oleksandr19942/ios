@@ -19,7 +19,7 @@ struct ChatInterface: View {
     @Binding var showPhotoPicker: Bool
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
-    @FocusState private var focuseField1: Bool
+    @FocusState private var focusedField: Bool
     @Binding var isAnimating: Bool
     
     var messages: [ChatDataMessage]
@@ -152,7 +152,7 @@ struct ChatInterface: View {
                             showPhotoPicker: $showPhotoPicker,
                             selectedFiles: $selectedDocumentURLs,
                             selectedImages: $selectedImages,
-                            isFocused: $focuseField1,
+                            isFocused: $focusedField,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessageAction() },
@@ -185,7 +185,24 @@ struct ChatInterface: View {
                     })
                 }
             }
-            
+            .onChange(of: chatViewModel.shouldFocusAfterInitialMessages) {
+                if chatViewModel.shouldFocusAfterInitialMessages {
+                    Task { @MainActor in
+                        focusedField = true
+                        chatViewModel.shouldFocusAfterInitialMessages = false
+                    }
+                }
+            }
+            .onChange(of: chatViewModel.isLoadingPagination) {
+                if !chatViewModel.isLoadingPagination {
+                    if chatViewModel.messagesData.count > 0 {
+                        Task { @MainActor in
+                            focusedField = true
+                        }
+                    }
+                }
+            }
+        
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
                 .onChange(of: isShowingToast) { newValue in
                     if newValue {

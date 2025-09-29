@@ -12,9 +12,9 @@ struct NavigationBarView: View {
     @Binding var isSearching: Bool
     @Binding var searchText: String
     @Binding var showMenu: Bool
-    @Binding var focuseField: Bool
+    @Binding var focusedField: Bool
     @Binding var showVoiceChatHeader: Bool
-    @FocusState var focuseFieldKeabord: Bool
+    @FocusState var focusedFieldKeabord: Bool
     
     let title: String
     let showButtonSaveChat: Bool
@@ -33,8 +33,8 @@ struct NavigationBarView: View {
             HStack {
                 if !showCancelButton {
                     Button(action: {
-                        focuseFieldKeabord = false
-                        focuseField = false
+                        focusedFieldKeabord = false
+                        focusedField = false
                         hideKeyboard()
                         openSideBar?()
                         showMenu.toggle()
@@ -78,7 +78,7 @@ struct NavigationBarView: View {
                 .onTapGesture {
                     if isSearchNextToTitle && !showCancelButton {
                         isSearching.toggle()
-                        focuseField = isSearching
+                        focusedField = isSearching
                         if !isSearching {
                             searchText = ""
                         }
@@ -115,7 +115,7 @@ struct NavigationBarView: View {
         if !showCancelButton {
             Button(action: {
                 isSearching.toggle()
-                focuseField = isSearching
+                focusedField = isSearching
                 if !isSearching {
                     searchText = ""
                 }

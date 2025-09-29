@@ -32,6 +32,7 @@ class ChatViewModel: ObservableObject {
     @Published var openMedicalRecordsView = false
     @Published var openSavedMessages = false
     @Published var isSelectingMessages = false
+    @Published var shouldFocusAfterInitialMessages: Bool = false
     @Published var selectedMessageIDs: [String] = []
     
     var onAnimationComplete: (() -> Void)?
@@ -304,24 +305,31 @@ class ChatViewModel: ObservableObject {
                 )
             ]
             
-            for message in initialMessages {
-                await addMessageWithAnimation(message)
-                await saveMessageToDatabase(message)
-            }
+            for (index, message) in initialMessages.enumerated() {
+                  let isLast = index == initialMessages.count - 1
+                  await addMessageWithAnimation(message, isLast: isLast)
+                  await saveMessageToDatabase(message)
+              }
         }
     }
     
     @MainActor
-    private func addMessageWithAnimation(_ message: ChatMessage) async {
+    private func addMessageWithAnimation(_ message: ChatMessage, isLast: Bool = false) async {
         let dataMessage = ChatDataMessage(chatMessage: message)
         messagesData.append(dataMessage)
+        
         await withCheckedContinuation { continuation in
             var hasResumed = false
-
             onAnimationComplete = {
                 if !hasResumed {
                     hasResumed = true
                     continuation.resume()
+                    
+                    if isLast {
+                        Task { @MainActor in
+                            self.shouldFocusAfterInitialMessages = true
+                        }
+                    }
                 }
             }
         }

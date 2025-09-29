@@ -19,7 +19,7 @@ struct ChatInterface: View {
     @Binding var showPhotoPicker: Bool
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
-    @FocusState private var focuseField: Bool
+    @FocusState private var focusedField: Bool
     @Binding var isAnimating: Bool
     
     var messages: [ChatDataMessage]
@@ -152,7 +152,7 @@ struct ChatInterface: View {
                             showPhotoPicker: $showPhotoPicker,
                             selectedFiles: $selectedDocumentURLs,
                             selectedImages: $selectedImages,
-                            isFocused: $focuseField,
+                            isFocused: $focusedField,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessageAction() },
@@ -188,7 +188,7 @@ struct ChatInterface: View {
             .onChange(of: chatViewModel.shouldFocusAfterInitialMessages) {
                 if chatViewModel.shouldFocusAfterInitialMessages {
                     Task { @MainActor in
-                        focuseField = true
+                        focusedField = true
                         chatViewModel.shouldFocusAfterInitialMessages = false
                     }
                 }
@@ -197,7 +197,7 @@ struct ChatInterface: View {
                 if !chatViewModel.isLoadingPagination {
                     if chatViewModel.messagesData.count > 0 {
                         Task { @MainActor in
-                            focuseField = true
+                            focusedField = true
                         }
                     }
                 }

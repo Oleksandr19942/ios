@@ -35,7 +35,7 @@ struct ChatView: View {
     @State private var navigationPath = NavigationPath()
 
     @FocusState private var searchFieldIsFocused: Bool
-    @FocusState private var focuseField: Bool
+    @FocusState private var focusedField: Bool
 
     var body: some View {
         ZStack {
@@ -46,7 +46,7 @@ struct ChatView: View {
                 cornerRadius: 0,
                 onSwipeLeft: {
                     hideKeyboard()
-                    focuseField = false
+                    focusedField = false
                 },
                 showMenu: $showMenu
             ) { _ in
@@ -134,9 +134,9 @@ struct ChatView: View {
                     isSearching: $isSearchActive,
                     searchText: $searchText,
                     showMenu: $showMenu,
-                    focuseField: .constant(false),
+                    focusedField: .constant(false),
                     showVoiceChatHeader: $showVoiceChatHeader,
-                    focuseFieldKeabord: _focuseField,
+                    focusedFieldKeabord: _focusedField,
                     title: chatViewModel.isSelectingMessages
                         ? (chatViewModel.selectedMessageIDs.isEmpty
                             ? "Select message".localized

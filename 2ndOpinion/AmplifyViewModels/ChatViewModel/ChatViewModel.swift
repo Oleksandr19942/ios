@@ -32,8 +32,8 @@ class ChatViewModel: ObservableObject {
     @Published var openMedicalRecordsView = false
     @Published var openSavedMessages = false
     @Published var isSelectingMessages = false
-    @Published var shouldFocusAfterInitialMessages: Bool = false
     @Published var selectedMessageIDs: [String] = []
+    @Published var showMenu: Bool = false
     
     var onAnimationComplete: (() -> Void)?
     
@@ -55,15 +55,21 @@ class ChatViewModel: ObservableObject {
             guard let self = self else { return }
             Task { @MainActor in
                 let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
+                if chatDataMessage.isUser {
+                    print("⚠️ Ignored user message from subscription: \(chatDataMessage.id)")
+                    return
+                }
+
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
                     self.messagesData.append(chatDataMessage)
                     print("✅ New message appended: \(chatDataMessage)")
-                    if self.isLoadingMessages && !chatDataMessage.isUser {
+                    if self.isLoadingMessages {
                         self.isLoadingMessages = false
                     }
                 }
             }
         }
+
     }
     
     func startListening() {
@@ -267,6 +273,7 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
             return
         }
+        
         let now = Date()
         Task {
             let initialMessages = [
@@ -305,16 +312,19 @@ class ChatViewModel: ObservableObject {
                 )
             ]
             
-            for (index, message) in initialMessages.enumerated() {
-                  let isLast = index == initialMessages.count - 1
-                  await addMessageWithAnimation(message, isLast: isLast)
-                  await saveMessageToDatabase(message)
-              }
+            for message in initialMessages {
+                await addMessageWithAnimation(message)
+                await saveMessageToDatabase(message)
+            }
+            
+            if let chatId = chat?.id {
+                await fetchMessagesForChat(chatId: chatId)
+            }
         }
     }
-    
+
     @MainActor
-    private func addMessageWithAnimation(_ message: ChatMessage, isLast: Bool = false) async {
+    private func addMessageWithAnimation(_ message: ChatMessage) async {
         let dataMessage = ChatDataMessage(chatMessage: message)
         messagesData.append(dataMessage)
         
@@ -324,12 +334,6 @@ class ChatViewModel: ObservableObject {
                 if !hasResumed {
                     hasResumed = true
                     continuation.resume()
-                    
-                    if isLast {
-                        Task { @MainActor in
-                            self.shouldFocusAfterInitialMessages = true
-                        }
-                    }
                 }
             }
         }

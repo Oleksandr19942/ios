@@ -465,14 +465,25 @@ struct UserProfile: View {
                 await userViewModel.deleteChildUser(user: amplifyUser)
                 if let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) {
                     userViewModel.switchAccount(selectedAccount: mainAccount)
+                    
                     if let userID = userViewModel.activeAccount?.id {
                         await userViewModel.fetchUserByID(userID)
-                    }
-                    await MainActor.run {
-                        chatViewModel.clearChatData()
+                        
+                        await MainActor.run {
+                            chatViewModel.clearChatData()
+                            chatViewModel.stopListening()
+                        }
+                        await chatViewModel.getChatByUserID(userID)
+                        if let chat = chatViewModel.chat {
+                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+                            await MainActor.run {
+                                chatViewModel.startListening()
+                            }
+                        }
                     }
                 }
                 userViewModel.openUserProfile = false
+                chatViewModel.showMenu = false
             } else {
                 await userViewModel.deleteMainUser()
                 await AuthManager().signOut() {

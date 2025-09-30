@@ -8,6 +8,11 @@
 import SwiftUI
 import Amplify
 
+enum ChatFocusField: Hashable {
+    case message
+    case savedMessages
+}
+
 struct ChatInterface: View {
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @ObservedObject var chatViewModel: ChatViewModel
@@ -19,8 +24,9 @@ struct ChatInterface: View {
     @Binding var showPhotoPicker: Bool
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
-    @FocusState private var focusedField: Bool
     @Binding var isAnimating: Bool
+    
+    @FocusState private var focusedField: ChatFocusField?
     
     var messages: [ChatDataMessage]
     var savedItems: [SavedItem]
@@ -152,7 +158,7 @@ struct ChatInterface: View {
                             showPhotoPicker: $showPhotoPicker,
                             selectedFiles: $selectedDocumentURLs,
                             selectedImages: $selectedImages,
-                            isFocused: $focusedField,
+                            focusedField: $focusedField,
                             isSearchActive: isSearchActive,
                             isAnimating: isAnimating,
                             sendMessage: { await sendMessageAction() },
@@ -165,6 +171,17 @@ struct ChatInterface: View {
                                 }
                             }
                         )
+                        .onChange(of: chatViewModel.isLoadingPagination) { _ in
+                            guard !chatViewModel.isLoadingPagination else { return }
+                            if chatViewModel.messagesData.count <= 0 {
+                                focusedField = nil
+                            } else {
+                                Task { @MainActor in
+                                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                                    focusedField = .message
+                                }
+                            }
+                        }
                     }
                     SummariesBottomBar(onButtonTap: {
                         Task {
@@ -183,23 +200,6 @@ struct ChatInterface: View {
                             }
                         }
                     })
-                }
-            }
-            .onChange(of: chatViewModel.shouldFocusAfterInitialMessages) {
-                if chatViewModel.shouldFocusAfterInitialMessages {
-                    Task { @MainActor in
-                        focusedField = true
-                        chatViewModel.shouldFocusAfterInitialMessages = false
-                    }
-                }
-            }
-            .onChange(of: chatViewModel.isLoadingPagination) {
-                if !chatViewModel.isLoadingPagination {
-                    if chatViewModel.messagesData.count > 0 {
-                        Task { @MainActor in
-                            focusedField = true
-                        }
-                    }
                 }
             }
         

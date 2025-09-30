@@ -48,13 +48,13 @@ struct SwitchProfileActionSheetContentView: View {
                         ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
                                 Task {
-                                    guard user.id != userViewModel.activeAccount?.id else { return }
                                     userViewModel.switchAccount(selectedAccount: user)
                                     if let userID = userViewModel.activeAccount?.id {
                                         await userViewModel.fetchUserByID(userID)
                                         await MainActor.run {
                                             chatViewModel.clearChatData()
                                             chatViewModel.stopListening()
+                                            chatViewModel.showMenu = false 
                                             showChatScreen = true
                                         }
                                     }

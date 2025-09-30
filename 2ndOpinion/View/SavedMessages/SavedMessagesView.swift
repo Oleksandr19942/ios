@@ -21,7 +21,7 @@ struct SavedMessagesView: View {
     @State private var isSearching = false
     @State private var isSearchActive = false
     
-    @FocusState private var searchFieldIsFocused: Bool
+    @FocusState private var focusedField: ChatFocusField?
     
     var body: some View {
         NavigationStack {
@@ -31,10 +31,10 @@ struct SavedMessagesView: View {
                         SearchBarView(searchText: $searchText,
                                       isSearching: $isSearching,
                                       isSearchActive: $isSearchActive)
-                        .focused($searchFieldIsFocused)
+                        .focused($focusedField, equals: .savedMessages)
                         .onAppear {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                searchFieldIsFocused = true
+                                focusedField = .savedMessages
                             }
                         }
                     } else {
@@ -67,6 +67,9 @@ struct SavedMessagesView: View {
                                 onAdd: nil
                             )
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .onTapGesture {
+                                self.hideKeyboard()
+                            }
                             
                             MessageInputView(
                                 messageText: $messageText,
@@ -75,7 +78,7 @@ struct SavedMessagesView: View {
                                 showPhotoPicker: .constant(false),
                                 selectedFiles: .constant([]),
                                 selectedImages: .constant([]),
-                                isFocused: $searchFieldIsFocused,
+                                focusedField: $focusedField,
                                 isSearchActive: false,
                                 isAnimating: false,
                                 sendMessage: {

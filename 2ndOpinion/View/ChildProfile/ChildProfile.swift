@@ -119,8 +119,10 @@ struct ChildProfile: View {
                             userViewModel.switchAccount(selectedAccount: newAccount)
                             await userViewModel.fetchUserByID(createdUserID)
                             await MainActor.run {
+                                chatViewModel.showMenu = false 
                                 showChatScreen = true
                                 chatViewModel.clearChatData()
+                                chatViewModel.stopListening()
                             }
                         } else {
                             print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")

@@ -21,7 +21,7 @@ struct MessageInputView: View {
     @Binding var selectedFiles: [URL]
     @Binding var selectedImages: [UIImage]
     
-    var isFocused: FocusState<Bool>.Binding
+    var focusedField: FocusState<ChatFocusField?>.Binding
     let isSearchActive: Bool
     let isAnimating: Bool
     let sendMessage: () async -> Void
@@ -60,7 +60,7 @@ struct MessageInputView: View {
                     selectedFiles: $selectedFiles,
                     selectedImages: $selectedImages,
                     imageTempFileURLs: $imageTempFileURLs,
-                    isFocused: isFocused,
+                    focusedField: focusedField,
                     isSearchActive: isSearchActive
                 )
                 

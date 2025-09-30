@@ -199,35 +199,6 @@ struct HighlightedText: View {
         }
         RunLoop.current.add(timer, forMode: .common)
     }
-    
-    private enum FileItem: Hashable {
-        case image(file: CustomDataFilesType, url: String)
-        case pdf(file: CustomDataFilesType)
-        
-        func hash(into hasher: inout Hasher) {
-            switch self {
-            case .image(let file, let url):
-                hasher.combine("image")
-                hasher.combine(url)
-                hasher.combine(file.link)
-            case .pdf(let file):
-                hasher.combine("pdf")
-                hasher.combine(file.link)
-                hasher.combine(file.avatar)
-            }
-        }
-        
-        static func ==(lhs: FileItem, rhs: FileItem) -> Bool {
-            switch (lhs, rhs) {
-            case (.image(_, let lhsURL), .image(_, let rhsURL)):
-                return lhsURL == rhsURL
-            case (.pdf(let lhsFile), .pdf(let rhsFile)):
-                return lhsFile.link == rhsFile.link && lhsFile.avatar == rhsFile.avatar
-            default:
-                return false
-            }
-        }
-    }
 
     private var orderedFileItems: [FileItem] {
         guard let files = files else { return [] }

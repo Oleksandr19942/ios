@@ -23,7 +23,6 @@ struct ChatView: View {
     @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
     @State private var searchText = ""
-    @State private var showMenu: Bool = false
     @State private var isSearchActive = false
     @State private var isSearching = false
     @State private var isAnimating: Bool = false
@@ -48,7 +47,7 @@ struct ChatView: View {
                     hideKeyboard()
                     focusedField = false
                 },
-                showMenu: $showMenu
+                showMenu: $chatViewModel.showMenu
             ) { _ in
                 NavigationStack(path: $navigationPath) {
                     currentScreen
@@ -63,7 +62,7 @@ struct ChatView: View {
                         user: user,
                         closeMenu: { navigationTo in
                             withAnimation {
-                                showMenu = false
+                                chatViewModel.showMenu = false
                             }
                             activeScreen = navigationTo
                         },
@@ -92,22 +91,22 @@ struct ChatView: View {
         case .savedMessages:
             SavedMessagesView(
                 openSavedMessages: .constant(false),
-                openSideBar: { showMenu = true }
+                openSideBar: { chatViewModel.showMenu = true }
             )
         case .medicalRecords:
             MedicalRecordsView(
                 openMedecalRecordsView: .constant(false),
-                openSideBar: { showMenu = true },
+                openSideBar: { chatViewModel.showMenu = true },
                 onExploreAIComplete: {
                     activeScreen = .chat
                 }
             )
         case .sources:
             SourcesView(
-                openSideBar: { showMenu = true }
+                openSideBar: { chatViewModel.showMenu = true }
             )
         case .soapNotes:
-            SoapNotesView(openSideBar: { showMenu = true })
+            SoapNotesView(openSideBar: { chatViewModel.showMenu = true })
         default:
             EmptyView()
         }
@@ -133,7 +132,7 @@ struct ChatView: View {
                 NavigationBarView(
                     isSearching: $isSearchActive,
                     searchText: $searchText,
-                    showMenu: $showMenu,
+                    showMenu: $chatViewModel.showMenu,
                     focusedField: .constant(false),
                     showVoiceChatHeader: $showVoiceChatHeader,
                     focusedFieldKeabord: _focusedField,
@@ -201,20 +200,42 @@ struct ChatView: View {
         }
 
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        await MainActor.run { messageText = "" }
+        DispatchQueue.main.async {
+            messageText = ""
+        }
 
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let messageToSend = currentMessageText.isEmpty ? nil : currentMessageText
+        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
         let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
 
-        guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
+        if messageToSend == nil &&
+           uploadedFileUrls.isEmpty &&
+           medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
             print("No message or files to send")
             return
         }
 
-        let filesToSend = uploadedFileUrls.isEmpty ? nil : uploadedFileUrls.map { CustomDataFilesType(link: $0) }
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+            ? nil
+            : uploadedFileUrls.map { customFilesType(link: $0) }
+
         let currentDate = Date()
-        
+
+        let localMessage = ChatDataMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            userId: userId,
+            content: messageToSend,
+            medicalRecords: selectedMedicalIds,
+            isUser: true,
+            likeStatus: nil,
+            isBookmarked: false,
+            createdAt: currentDate,
+            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
+            links: nil
+        )
+        chatViewModel.messagesData.append(localMessage)
+
         Task {
             await chatViewModel.sendMessage(
                 chatId: chatId,
@@ -224,6 +245,7 @@ struct ChatView: View {
                 medicalRecords: selectedMedicalIds
             )
         }
+
         fileUploadViewModel.uploadedFileUrl.removeAll()
     }
 }

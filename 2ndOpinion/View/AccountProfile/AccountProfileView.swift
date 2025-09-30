@@ -10,6 +10,7 @@ import SwiftUI
 struct AccountProfileView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     
     @State private var navigateToEditName = false
@@ -135,6 +136,7 @@ struct AccountProfileView: View {
                 Button(action: {
                     Task {
                         navigateToChat = true
+                        chatViewModel.showMenu = false
                     }
                 }) {
                     Text("confirm".localized)

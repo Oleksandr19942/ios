@@ -15,7 +15,7 @@ struct CustomTextField: View {
     @Binding var selectedFiles: [URL]
     @Binding var selectedImages: [UIImage]
     @Binding var imageTempFileURLs: [URL]
-    var isFocused: FocusState<Bool>.Binding
+    var focusedField: FocusState<ChatFocusField?>.Binding
     let isSearchActive: Bool
     
     @State private var orderedItems: [MediaItem] = []
@@ -74,12 +74,12 @@ struct CustomTextField: View {
                 .padding(.vertical, messageText.count > 30 ? 8 : 0)
                 .frame(minHeight: 40)
                 .lineLimit(1...10)
-                .focused(isFocused, equals: true)
+                .focused(focusedField, equals: .message)
                 .background(Color.grey242)
                 .cornerRadius(12)
                 .disabled(isSearchActive)
-                .onChange(of: isFocused.wrappedValue) { isFocused in
-                    if isFocused {
+                .onChange(of: focusedField.wrappedValue) { field in
+                    if field == .message {
                         showOptions = false
                     }
                 }

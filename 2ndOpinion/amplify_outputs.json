@@ -194,6 +194,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "language": {
+              "name": "language",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "accountType": {
               "name": "accountType",
               "isArray": false,
@@ -228,6 +235,13 @@
               "name": "additionalInfo",
               "isArray": false,
               "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "test": {
+              "name": "test",
+              "isArray": false,
+              "type": "Boolean",
               "isRequired": false,
               "attributes": []
             },
@@ -492,6 +506,13 @@
               "type": {
                 "nonModel": "customSummaryInChatType"
               },
+              "isRequired": false,
+              "attributes": []
+            },
+            "originalId": {
+              "name": "originalId",
+              "isArray": false,
+              "type": "String",
               "isRequired": false,
               "attributes": []
             },
@@ -929,6 +950,13 @@
               "isArray": false,
               "type": "ID",
               "isRequired": true,
+              "attributes": []
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
               "attributes": []
             },
             "name": {
@@ -1743,6 +1771,12 @@
               "type": "String",
               "isRequired": false,
               "isArrayNullable": true
+            },
+            "originalId": {
+              "name": "originalId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
             }
           }
         },
@@ -1890,12 +1924,24 @@
               "name": "chatId",
               "isArray": false,
               "type": "String",
-              "isRequired": true
+              "isRequired": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
             },
             "limit": {
               "name": "limit",
               "isArray": false,
               "type": "Int",
+              "isRequired": false
+            },
+            "type": {
+              "name": "type",
+              "isArray": false,
+              "type": "String",
               "isRequired": false
             }
           }

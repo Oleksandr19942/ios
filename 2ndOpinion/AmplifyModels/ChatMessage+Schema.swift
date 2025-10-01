@@ -18,6 +18,7 @@ extension ChatMessage {
     case links
     case medication
     case summary
+    case originalId
     case owner
     case updatedAt
   }
@@ -56,6 +57,7 @@ extension ChatMessage {
       .field(chatMessage.links, is: .optional, ofType: .embeddedCollection(of: String.self)),
       .field(chatMessage.medication, is: .optional, ofType: .embeddedCollection(of: String.self)),
       .field(chatMessage.summary, is: .optional, ofType: .embedded(type: customSummaryInChatType.self)),
+      .field(chatMessage.originalId, is: .optional, ofType: .string),
       .field(chatMessage.owner, is: .optional, ofType: .string),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -102,6 +104,9 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var medication: FieldPath<String>   {
       string("medication") 
+    }
+  public var originalId: FieldPath<String>   {
+      string("originalId") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

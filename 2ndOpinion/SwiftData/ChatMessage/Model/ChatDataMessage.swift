@@ -22,6 +22,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
     var links: [String]?
     var medication: [String]?
     var summary: CustomDataSummaryInChatType?
+    var originalId: String?
     var owner: String?
     var updatedAt: Date?
 
@@ -39,6 +40,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
         links: [String]? = nil,
         medication: [String]? = nil,
         summary: CustomDataSummaryInChatType? = nil,
+        originalId: String? = nil,
         owner: String? = nil,
         updatedAt: Date? = nil
     ) {
@@ -55,6 +57,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
         self.links = links
         self.medication = medication
         self.summary = summary
+        self.originalId = originalId
         self.owner = owner
         self.updatedAt = updatedAt
     }
@@ -152,6 +155,7 @@ extension ChatDataMessage {
                     createdAt: $0.createdAt?.foundationDate
                 )
             },
+            originalId: chatMessage.originalId,
             owner: chatMessage.owner,
             updatedAt: chatMessage.updatedAt?.foundationDate
         )
@@ -188,6 +192,7 @@ extension ChatDataMessage {
                     createdAt: s.createdAt?.temporalDateTime
                 )
             },
+            originalId: originalId,
             owner: owner,
             updatedAt: updatedAt?.temporalDateTime
         )

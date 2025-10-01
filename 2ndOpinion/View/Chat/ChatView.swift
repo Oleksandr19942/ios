@@ -218,7 +218,7 @@ struct ChatView: View {
         let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
             ? nil
             : uploadedFileUrls.map { customFilesType(link: $0) }
-
+        let originalId = UUID().uuidString
         let currentDate = Date()
 
         let localMessage = ChatDataMessage(
@@ -226,13 +226,14 @@ struct ChatView: View {
             chatId: chatId,
             userId: userId,
             content: messageToSend,
-//            medicalRecords: selectedMedicalIds,
+            medicalRecords: selectedMedicalIds,
             isUser: true,
             likeStatus: nil,
             isBookmarked: false,
             createdAt: currentDate,
 //            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
-            links: nil
+            links: nil,
+            originalId: originalId
         )
         chatViewModel.messagesData.append(localMessage)
 
@@ -242,7 +243,8 @@ struct ChatView: View {
                 message: currentMessageText,
                 userId: userId,
                 files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls,
-                medicalRecords: selectedMedicalIds
+                medicalRecords: selectedMedicalIds,
+                originalId: originalId
             )
         }
         fileUploadViewModel.uploadedFileUrl.removeAll()

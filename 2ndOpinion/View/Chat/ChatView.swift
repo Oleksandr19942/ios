@@ -226,12 +226,12 @@ struct ChatView: View {
             chatId: chatId,
             userId: userId,
             content: messageToSend,
-            medicalRecords: selectedMedicalIds,
+//            medicalRecords: selectedMedicalIds,
             isUser: true,
             likeStatus: nil,
             isBookmarked: false,
             createdAt: currentDate,
-            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
+//            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
             links: nil
         )
         chatViewModel.messagesData.append(localMessage)
@@ -245,7 +245,6 @@ struct ChatView: View {
                 medicalRecords: selectedMedicalIds
             )
         }
-
         fileUploadViewModel.uploadedFileUrl.removeAll()
     }
 }

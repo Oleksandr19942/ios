@@ -70,9 +70,6 @@ class ChatViewModel: ObservableObject {
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
                     self.messagesData.append(chatDataMessage)
                     print("✅ New message appended: \(chatDataMessage.id)")
-                    if self.isLoadingMessages {
-                        self.isLoadingMessages = false
-                    }
                 }
             }
         }

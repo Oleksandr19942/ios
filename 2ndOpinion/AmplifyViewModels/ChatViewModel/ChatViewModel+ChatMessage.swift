@@ -10,11 +10,11 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil) async {
+    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil, originalId: String? = nil) async {
         isLoadingMessages = true
         errorMessage = nil
         do {
-            let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords)
+            let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
             print("✅ Message sent successfully")
         } catch {
             print("❌ Failed to send message: \(error.localizedDescription)")

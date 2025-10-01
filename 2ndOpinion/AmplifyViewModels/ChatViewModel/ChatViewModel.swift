@@ -55,21 +55,18 @@ class ChatViewModel: ObservableObject {
             guard let self = self else { return }
             Task { @MainActor in
                 let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
-                if chatDataMessage.isUser {
-                    print("⚠️ Ignored user message from subscription: \(chatDataMessage.id)")
+                if chatDataMessage.isUser == true,
+                   let originalId = chatDataMessage.originalId,
+                   let index = self.messagesData.firstIndex(where: { $0.originalId == originalId }) {
+                    self.messagesData[index] = chatDataMessage
                     return
                 }
-
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
                     self.messagesData.append(chatDataMessage)
-                    print("✅ New message appended: \(chatDataMessage)")
-                    if self.isLoadingMessages {
-                        self.isLoadingMessages = false
-                    }
+                    self.isLoadingMessages = false
                 }
             }
         }
-
     }
     
     func startListening() {

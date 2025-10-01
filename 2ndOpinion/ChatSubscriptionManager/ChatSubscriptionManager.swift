@@ -14,10 +14,14 @@ class ChatSubscriptionManager {
     private var subscription: AmplifyAsyncThrowingSequence<GraphQLSubscriptionEvent<ChatMessage>>?
     private var isSubscribing = false
     private var shouldStop = false
-    
     private let reconnectionDelay: UInt64 = 1_000_000_000
+    private var pendingOriginalIds: [String: String] = [:]
     
     var onNewMessage: ((ChatMessage) -> Void)?
+    
+    func trackOriginalId(for messageId: String, originalId: String) {
+        pendingOriginalIds[messageId] = originalId
+    }
     
     func startListening(chatId: String) {
         guard !isSubscribing else { return }
@@ -31,19 +35,24 @@ class ChatSubscriptionManager {
                         request: .subscription(of: ChatMessage.self, type: .onCreate)
                     )
                     guard let subscription = subscription else { return }
-
+                    
                     for try await event in subscription {
                         if shouldStop { break }
-
+                        
                         switch event {
                         case .connection(let state):
                             print("🔌 Subscription connection state: \(state)")
                         case .data(let result):
                             switch result {
-                            case .success(let newMessage):
-                                if newMessage.chatId == chatId {
-                                    onNewMessage?(newMessage)
+                            case .success(var newMessage):
+                                guard newMessage.chatId == chatId else { continue }
+                                if newMessage.isUser == true,
+                                   newMessage.originalId == nil,
+                                   let originalId = pendingOriginalIds[newMessage.id] {
+                                    newMessage.originalId = originalId
+                                    pendingOriginalIds.removeValue(forKey: newMessage.id)
                                 }
+                                onNewMessage?(newMessage)
                             case .failure(let error):
                                 print("❌ Subscription error: \(error)")
                             }
@@ -52,7 +61,7 @@ class ChatSubscriptionManager {
                 } catch {
                     print("Subscription ended with error: \(error)")
                 }
-
+                
                 if !shouldStop {
                     try? await Task.sleep(nanoseconds: reconnectionDelay)
                 }
@@ -68,3 +77,4 @@ class ChatSubscriptionManager {
         isSubscribing = false
     }
 }
+

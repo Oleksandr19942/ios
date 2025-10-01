@@ -9,39 +9,36 @@ import Amplify
 import Foundation
 
 final class MessageNetworkManager: ChatMessageNetworkService {
-    func sendMessage(chatId: String,
-                     message: String?,
-                     userId: String,
-                     files: [String]? = nil,
-                     medicalRecords: [String]? = nil) async throws  {
-        
+    func sendMessage(
+        chatId: String,
+        message: String?,
+        userId: String,
+        files: [String]? = nil,
+        medicalRecords: [String]? = nil,
+        originalId: String? = nil) async throws {
+            
         let document = """
-         query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String]) {
-           sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords) {
-             id
-           }
-         }
-         """
+        query SendMessage($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String], $originalId: String) {
+          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords, originalId: $originalId) {
+            id
+          }
+        }
+        """
+
         var variables: [String: Any] = [
             "chatId": chatId,
             "userId": userId
         ]
-        if let message = message {
-            variables["message"] = message
-        }
-        if let files = files {
-            variables["files"] = files
-        }
-        if let medicalRecords = medicalRecords {
-            variables["medicalRecords"] = medicalRecords
-        }
-        
+        if let message = message { variables["message"] = message }
+        if let files = files { variables["files"] = files }
+        if let medicalRecords = medicalRecords { variables["medicalRecords"] = medicalRecords }
+        if let originalId = originalId { variables["originalId"] = originalId }
+            
         let request = GraphQLRequest<JSONValue>(
             document: document,
             variables: variables,
             responseType: JSONValue.self
         )
-        
         _ = try await Amplify.API.mutate(request: request)
     }
     
@@ -76,6 +73,7 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                         title
                         createdAt
                     }
+                    originalId
                 }
                 nextToken
             }

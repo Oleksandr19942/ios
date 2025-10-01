@@ -55,9 +55,16 @@ class ChatViewModel: ObservableObject {
             guard let self = self else { return }
             Task { @MainActor in
                 let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
-                if let index = self.messagesData.firstIndex(where: { $0.isUser && $0.content == chatDataMessage.content }) {
+                if let index = self.messagesData.firstIndex(where: {
+                    $0.isUser &&
+                    $0.chatId == chatDataMessage.chatId &&
+                    $0.userId == chatDataMessage.userId &&
+                    $0.content == chatDataMessage.content &&
+                    abs(($0.createdAt?.timeIntervalSince1970 ?? 0) -
+                        (chatDataMessage.createdAt?.timeIntervalSince1970 ?? 0)) < 2
+                }) {
                     self.messagesData[index] = chatDataMessage
-                    print("🔄 User message updated from server: \(chatDataMessage.id)")
+                    print("🔄 Local user message replaced with server message: \(chatDataMessage.id)")
                     return
                 }
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {

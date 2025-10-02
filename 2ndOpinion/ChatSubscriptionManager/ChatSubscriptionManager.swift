@@ -46,20 +46,30 @@ class ChatSubscriptionManager {
                             switch result {
                             case .success(var newMessage):
                                 guard newMessage.chatId == chatId else { continue }
-                                if newMessage.isUser == true,
-                                   newMessage.originalId == nil,
-                                   let originalId = pendingOriginalIds[newMessage.id] {
-                                    newMessage.originalId = originalId
-                                    pendingOriginalIds.removeValue(forKey: newMessage.id)
+                                if let isUser = newMessage.isUser, isUser {
+                                    if newMessage.originalId == nil,
+                                       let originalId = pendingOriginalIds[newMessage.id] {
+                                        newMessage.originalId = originalId
+                                        pendingOriginalIds.removeValue(forKey: newMessage.id)
+                                        print("✅ Assigned originalId \(originalId) to user message \(newMessage.id)")
+                                    }
+                                    
+                                    guard newMessage.originalId != nil else {
+                                        print("⏳ Skipping user message \(newMessage.id) until originalId arrives")
+                                        continue
+                                    }
                                 }
+                                
+                                print("📩 Received message originalId: \(String(describing: newMessage.originalId)) | id: \(newMessage.id)")
                                 onNewMessage?(newMessage)
+                                
                             case .failure(let error):
                                 print("❌ Subscription error: \(error)")
                             }
                         }
                     }
                 } catch {
-                    print("Subscription ended with error: \(error)")
+                    print("⚠️ Subscription ended with error: \(error)")
                 }
                 
                 if !shouldStop {
@@ -67,6 +77,7 @@ class ChatSubscriptionManager {
                 }
             }
             isSubscribing = false
+            print("🛑 Subscription stopped")
         }
     }
     

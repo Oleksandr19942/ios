@@ -231,7 +231,7 @@ struct ChatView: View {
             likeStatus: nil,
             isBookmarked: false,
             createdAt: currentDate,
-//            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
+            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
             links: nil,
             originalId: originalId
         )

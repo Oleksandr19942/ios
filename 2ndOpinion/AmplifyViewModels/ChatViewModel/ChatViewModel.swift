@@ -87,13 +87,11 @@ class ChatViewModel: ObservableObject {
     }
     
     func endBackgroundTaskSafely(taskID: inout UIBackgroundTaskIdentifier, isTaskEnded: inout Bool, queue: DispatchQueue) {
-        var ended = false
-        queue.sync { ended = isTaskEnded }
-        
-        if !ended {
+        queue.sync {
+            guard !isTaskEnded else { return }
             UIApplication.shared.endBackgroundTask(taskID)
             taskID = .invalid
-            queue.sync { isTaskEnded = true }
+            isTaskEnded = true
         }
     }
     

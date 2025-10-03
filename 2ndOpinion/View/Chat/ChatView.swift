@@ -242,26 +242,12 @@ struct ChatView: View {
         let isTaskEndedQueue = DispatchQueue(label: "com.2ndOpinion.isTaskEndedQueue")
 
         taskID = UIApplication.shared.beginBackgroundTask(withName: "SendMessage") {
-            var ended = false
-            isTaskEndedQueue.sync { ended = isTaskEnded }
-            
-            if !ended {
-                UIApplication.shared.endBackgroundTask(taskID)
-                taskID = .invalid
-                isTaskEndedQueue.sync { isTaskEnded = true }
-            }
+            chatViewModel.endBackgroundTaskSafely(taskID: &taskID, isTaskEnded: &isTaskEnded, queue: isTaskEndedQueue)
         }
 
         Task { @MainActor in
             defer {
-                var ended = false
-                isTaskEndedQueue.sync { ended = isTaskEnded }
-                
-                if !ended {
-                    UIApplication.shared.endBackgroundTask(taskID)
-                    taskID = .invalid
-                    isTaskEndedQueue.sync { isTaskEnded = true }
-                }
+                chatViewModel.endBackgroundTaskSafely(taskID: &taskID, isTaskEnded: &isTaskEnded, queue: isTaskEndedQueue)
             }
 
             await chatViewModel.sendMessage(

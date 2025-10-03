@@ -86,6 +86,17 @@ class ChatViewModel: ObservableObject {
         }
     }
     
+    func endBackgroundTaskSafely(taskID: inout UIBackgroundTaskIdentifier, isTaskEnded: inout Bool, queue: DispatchQueue) {
+        var ended = false
+        queue.sync { ended = isTaskEnded }
+        
+        if !ended {
+            UIApplication.shared.endBackgroundTask(taskID)
+            taskID = .invalid
+            queue.sync { isTaskEnded = true }
+        }
+    }
+    
     func getChatByUserID(_ userID: String) async {
         let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic != "Saved Messages")
         

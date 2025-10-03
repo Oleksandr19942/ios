@@ -236,8 +236,18 @@ struct ChatView: View {
             originalId: originalId
         )
         chatViewModel.messagesData.append(localMessage)
+        
+        var taskID: UIBackgroundTaskIdentifier = .invalid
+        taskID = UIApplication.shared.beginBackgroundTask(withName: "SendMessage") {
+            UIApplication.shared.endBackgroundTask(taskID)
+            taskID = .invalid
+        }
+        Task { @MainActor in
+            defer {
+                UIApplication.shared.endBackgroundTask(taskID)
+                taskID = .invalid
+            }
 
-        Task {
             await chatViewModel.sendMessage(
                 chatId: chatId,
                 message: currentMessageText,

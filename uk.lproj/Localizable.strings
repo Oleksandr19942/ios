@@ -317,6 +317,12 @@
 "Sources" = "Джерела";
 
 // MARK: SOAP
+"Summary generation" = "Підсумування";
+"Summary unavailable" = "Підбиття підсумків недоступне";
+"Information for summary" = "Дані для підсумку";
+
+"To generate a summary, please start a conversation and share your complaints." = "Щоб згенерувати підсумки, почніть розмову та поділіться своїми скаргами.";
+"Select the messages you’d like to include in your summary." = "Виберіть повідомлення, які ви хочете включити до підсумку.";
 "no_summaries" = "Підсумки відсутні";
 "no_summaries_subtitle" = "Підсумки формуються після оцінки ваших симптомів і містять огляд стану здоровʼя, спостереження та поради";
 "start_symptom_assessment" = "Почати оцінку симптомів";

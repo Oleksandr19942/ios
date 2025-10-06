@@ -17,6 +17,7 @@ struct ChatView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @Environment(\.modelContext) private var modelContext
 
     @State private var selectedDocumentURLs: [URL] = []
@@ -37,7 +38,7 @@ struct ChatView: View {
     @FocusState private var focusedField: Bool
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
@@ -46,6 +47,7 @@ struct ChatView: View {
                 onSwipeLeft: {
                     hideKeyboard()
                     focusedField = false
+                    summeryViewModel.hideSummaryPopups()
                 },
                 showMenu: $chatViewModel.showMenu
             ) { _ in
@@ -73,6 +75,34 @@ struct ChatView: View {
             background: {
                 Rectangle()
                     .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
+            }
+            
+            if summeryViewModel.showSummaryPopupUnavailable {
+                SummaryPopOpView(style: .unavailable, isShown: $summeryViewModel.showSummaryPopupUnavailable)
+            }
+            
+            if summeryViewModel.showSummaryPopupInformation {
+                SummaryPopOpView(style: .information, isShown: $summeryViewModel.showSummaryPopupInformation)
+            }
+            
+            if chatViewModel.isSelectingMessages {
+                GenerateSummaryButton(isEnabled: chatViewModel.selectedMessageIDs.count >= 3, action: {
+                    Task {
+                        do {
+                            withAnimation {
+                                chatViewModel.isSelectingMessages = false
+                            }
+                            if let chatId = chatViewModel.chat?.id {
+                                let selectedIDs = chatViewModel.selectedMessageIDs
+                                try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
+                                await chatViewModel.fetchMessagesForChat(chatId: chatId)
+                            }
+                            chatViewModel.selectedMessageIDs.removeAll()
+                        } catch {
+                            print("❌ Summary fetch failed:", error.localizedDescription)
+                        }
+                    }
+                })
             }
         }
     }
@@ -137,10 +167,8 @@ struct ChatView: View {
                     showVoiceChatHeader: $showVoiceChatHeader,
                     focusedFieldKeabord: _focusedField,
                     title: chatViewModel.isSelectingMessages
-                        ? (chatViewModel.selectedMessageIDs.isEmpty
-                            ? "Select message".localized
-                            : String(format: "%d Selected".localized, chatViewModel.selectedMessageIDs.count))
-                        : "2ND Opinion".localized,
+                            ? "Summary generation".localized
+                            : "2ND Opinion".localized,
                     showButtonSaveChat: false,
                     showCallButton: false,
                     isSearchNextToTitle: true,
@@ -148,7 +176,20 @@ struct ChatView: View {
                     onCancelSelect: {
                         chatViewModel.isSelectingMessages = false
                         chatViewModel.selectedMessageIDs.removeAll()
-                    }
+                    },
+                    onGenerateSummary: {
+                        if chatViewModel.messagesData.count < 6 {
+                            withAnimation {
+                                summeryViewModel.showSummaryPopupUnavailable = true
+                            }
+                        } else {
+                            withAnimation {
+                                chatViewModel.isSelectingMessages = true
+                                summeryViewModel.showInformationPopupOnce()
+                            }
+                        }
+                    },
+                    showGenerateSummaryButton: true
                 )
                 Spacer()
             }

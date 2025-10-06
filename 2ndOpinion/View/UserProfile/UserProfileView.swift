@@ -98,21 +98,22 @@ struct UserProfile: View {
                             label: "Height".localized,
                             value: Binding(
                                 get: {
-                                    if let h = Int(userViewModel.height), h > 0 {
-                                        return String(h)
+                                    if !userViewModel.height.isEmpty {
+                                        return userViewModel.height
                                     } else {
                                         return healthKitManager.height > 0 ? String(healthKitManager.height) : ""
                                     }
                                 },
                                 set: { newValue in
                                     DispatchQueue.main.async {
-                                        userViewModel.height = newValue.isEmpty ? "" : newValue
+                                        userViewModel.height = newValue
                                     }
                                 }
                             ),
                             onDone: {
-                                if let updatedUser = userViewModel.user {
-                                    updatedUser.height = userViewModel.height
+                                if var updatedUser = userViewModel.user {
+                                    let normalizedHeight = userViewModel.height.replacingOccurrences(of: ",", with: ".")
+                                    updatedUser.height = normalizedHeight
                                     Task { await userViewModel.updateUser(user: updatedUser) }
                                 }
                             }
@@ -122,26 +123,27 @@ struct UserProfile: View {
                             label: "Weight".localized,
                             value: Binding(
                                 get: {
-                                    if let w = Int(userViewModel.weight), w > 0 {
-                                        return String(w)
+                                    if !userViewModel.weight.isEmpty {
+                                        return userViewModel.weight
                                     } else {
                                         return healthKitManager.weight > 0 ? String(healthKitManager.weight) : ""
                                     }
                                 },
                                 set: { newValue in
                                     DispatchQueue.main.async {
-                                        userViewModel.weight = newValue.isEmpty ? "" : newValue
+                                        userViewModel.weight = newValue
                                     }
                                 }
                             ),
                             onDone: {
-                                if let updatedUser = userViewModel.user {
-                                    updatedUser.weight = userViewModel.weight
+                                if var updatedUser = userViewModel.user {
+                                    let normalizedWeight = userViewModel.weight.replacingOccurrences(of: ",", with: ".")
+                                    updatedUser.weight = normalizedWeight
                                     Task { await userViewModel.updateUser(user: updatedUser) }
                                 }
                             }
                         )
-                        
+
                         UserDetailRowView(
                             label: "Ethnicity".localized,
                             value: userViewModel.user?.ethnicity ?? "",

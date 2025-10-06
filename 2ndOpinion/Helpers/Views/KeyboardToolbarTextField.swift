@@ -17,7 +17,7 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
         let textField = UITextField()
         textField.placeholder = placeholder
         textField.textColor = textColor
-        textField.keyboardType = .phonePad
+        textField.keyboardType = .decimalPad
         textField.textAlignment = .right
         textField.delegate = context.coordinator
         textField.inputAccessoryView = context.coordinator.createToolbar()
@@ -41,6 +41,21 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
 
         func textFieldDidChangeSelection(_ textField: UITextField) {
             parent.text = textField.text ?? ""
+        }
+        
+        func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+            let allowedCharacters = CharacterSet(charactersIn: "0123456789.,")
+            guard string.rangeOfCharacter(from: allowedCharacters.inverted) == nil else { return false }
+
+            let currentText = textField.text ?? ""
+            guard let stringRange = Range(range, in: currentText) else { return false }
+            let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+            if let separatorRange = updatedText.rangeOfCharacter(from: CharacterSet(charactersIn: ".,")) {
+                let fractionPart = updatedText[separatorRange.upperBound...]
+                return fractionPart.count <= 2
+            }
+
+            return true
         }
 
         func createToolbar() -> UIToolbar {

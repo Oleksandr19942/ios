@@ -48,7 +48,8 @@ struct SavedMessagesView: View {
                                           showCallButton: false,
                                           isSearchNextToTitle: false,
                                           openSideBar: { openSideBar?() },
-                                          hideSearchButton: chatViewModel.savedItems.isEmpty
+                                          hideSearchButton: chatViewModel.savedItems.isEmpty,
+                                          showGenerateSummaryButton: false
                         )
                     }
                 }

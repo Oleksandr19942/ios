@@ -9,6 +9,7 @@ import SwiftUI
 
 struct NavigationBarView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var isSearching: Bool
     @Binding var searchText: String
     @Binding var showMenu: Bool
@@ -23,7 +24,9 @@ struct NavigationBarView: View {
     var openSideBar: (() -> Void)?
     var showCancelButton: Bool = false
     var onCancelSelect: (() -> Void)? = nil
+    var onGenerateSummary: (() -> Void)? = nil
     var hideSearchButton: Bool = false
+    var showGenerateSummaryButton: Bool = true
     
     @State private var isPresentingVoiceChat = false
     @State private var showSubscriptionSheet = false
@@ -61,15 +64,28 @@ struct NavigationBarView: View {
                     Button("Cancel".localized) {
                         onCancelSelect?()
                     }
+                    .customFont(style: .bodyLMediumTight)
                     .foregroundColor(.blue43)
                     .padding(.trailing)
+                }
+                if showGenerateSummaryButton && !showCancelButton  {
+                    generateSummaryButton
                 }
             }
             .overlay(
                 HStack {
-                    Text(title)
-                        .customFont(style: TypographyStyle.buttonL)
-                        .padding(.leading, isSearchNextToTitle ? 36 : 0)
+                    VStack(spacing: 2) {
+                        Text(title)
+                            .customFont(style: TypographyStyle.buttonL)
+                            .padding(.leading, title == "2ND Opinion".localized ? 36 : 0)
+                        if title == "Summary generation".localized && chatViewModel.isSelectingMessages {
+                            Text(chatViewModel.selectedMessageIDs.isEmpty
+                                 ? "Select message".localized
+                                 : String(format: "%d Selected".localized, chatViewModel.selectedMessageIDs.count))
+                            .customFont(style: .bodySMedium)
+                            .foregroundColor(Color.black.opacity(0.56))
+                        }
+                    }
                     if isSearchNextToTitle {
                         searchButton
                     }
@@ -142,6 +158,16 @@ struct NavigationBarView: View {
             }
         }) {
             Image(.call)
+                .padding(.trailing)
+                .frame(width: 36, height: 36)
+        }
+    }
+    
+    private var generateSummaryButton: some View {
+        Button(action: {
+            onGenerateSummary?()
+        }) {
+            Image(.appBarGs)
                 .padding(.trailing)
                 .frame(width: 36, height: 36)
         }

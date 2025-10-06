@@ -183,23 +183,6 @@ struct ChatInterface: View {
                             }
                         }
                     }
-                    SummariesBottomBar(onButtonTap: {
-                        Task {
-                            do {
-                                withAnimation {
-                                    chatViewModel.isSelectingMessages = false
-                                }
-                                if let chatId = chatViewModel.chat?.id {
-                                    let selectedIDs = chatViewModel.selectedMessageIDs
-                                    try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
-                                    await chatViewModel.fetchMessagesForChat(chatId: chatId)
-                                }
-                                chatViewModel.selectedMessageIDs.removeAll()
-                            } catch {
-                                print("❌ Summary fetch failed:", error.localizedDescription)
-                            }
-                        }
-                    })
                 }
             }
         
@@ -353,6 +336,7 @@ struct ChatInterface: View {
     private func assistantMessageView(for message: ChatDataMessage, scrollProxy: ScrollViewProxy) -> some View {
         HStack(alignment: .center) {
             MessageSelectionButton(message: message)
+                .padding(.trailing, -8)
             VStack(alignment: .leading) {
                 HighlightedText(
                     message: message.content ?? "",messageId: message.id,

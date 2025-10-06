@@ -317,6 +317,12 @@
 "Sources" = "Sources";
 
 // MARK: SOAP
+"Summary generation" = "Summary generation";
+"Summary unavailable" = "Summary unavailable";
+"Information for summary" = "Information for summary";
+
+"To generate a summary, please start a conversation and share your complaints." = "To generate a summary, please start a conversation and share your complaints.";
+"Select the messages you’d like to include in your summary." = "Select the messages you’d like to include in your summary.";
 "no_summaries" = "No summaries yet.";
 "no_summaries_subtitle" = "Summary is a report generated after symptom assessment. It provides a health overview, key findings, and suggests helpful actions.";
 "start_symptom_assessment" = "Start symptom assessment";

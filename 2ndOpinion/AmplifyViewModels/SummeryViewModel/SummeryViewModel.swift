@@ -25,9 +25,29 @@ class SummeryViewModel: ObservableObject {
     @Published var isSearchActive = false
     @Published var selectedSummary: SummeryInChat? = nil
     @Published var isShowingDetailsSheet: Bool = false
+    @Published var showSummaryPopupUnavailable = false
+    @Published var showSummaryPopupInformation = false
 
     private let store = AnimatedSummaryStore()
     private var animating: Set<String> = []
+    private let summaryInfoPopupKey = "hasShownSummaryInfoPopup"
+    
+    func showInformationPopupOnce() {
+        let hasShown = UserDefaults.standard.bool(forKey: summaryInfoPopupKey)
+        if !hasShown {
+            showSummaryPopupInformation = true
+        }
+    }
+    
+    func dismissSummaryInformationPopup() {
+        showSummaryPopupInformation = false
+        UserDefaults.standard.set(true, forKey: summaryInfoPopupKey)
+    }
+    
+    func hideSummaryPopups() {
+        showSummaryPopupUnavailable = false
+        showSummaryPopupInformation = false
+    }
     
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
         dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)

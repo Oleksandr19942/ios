@@ -11,6 +11,7 @@ struct ScrollToBottomButtonView: View {
     let scrollAction: () -> Void
     let showScrollButton: Bool
     let isSearchActive: Bool
+    let isSelectingMessages: Bool
 
     var body: some View {
         Group {
@@ -24,7 +25,7 @@ struct ScrollToBottomButtonView: View {
                         .resizable()
                         .frame(width: 36, height: 36)
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, isSelectingMessages ? 60 : 20)
                 .frame(maxWidth: .infinity)
                 .opacity(showScrollButton ? 1 : 0)
             }

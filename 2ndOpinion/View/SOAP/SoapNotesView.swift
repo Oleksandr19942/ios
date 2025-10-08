@@ -17,43 +17,62 @@ struct SoapNotesView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Button(action: { openSideBar() }) {
-                    Image(.menu)
-                        .frame(width: 36, height: 36)
+            if summeryViewModel.isSearchActive {
+                SearchBarView(
+                    searchText: $summeryViewModel.searchText,
+                    isSearching: $summeryViewModel.isSearching,
+                    isSearchActive: $summeryViewModel.isSearchActive,
+                    showCancelButton: true,
+                    backgroundColor: Color.white,
+                    placeholderText: "search.placeholder".localized,
+                    cornerRadius: 16
+                )
+                .focused($isSearchFocused)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        isSearchFocused = true
+                    }
                 }
-                Spacer()
+                .onChange(of: summeryViewModel.searchText) {
+                    Task {
+                        if let user = userViewModel.user {
+                            await summeryViewModel.searchSummeryInChat(
+                                userId: user.id,
+                                query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
+                                limit: nil
+                            )
+                        }
+                    }
+                }
+            } else {
+                HStack {
+                    Button(action: { openSideBar() }) {
+                        Image(.menu)
+                            .frame(width: 36, height: 36)
+                    }
+                    
+                    Spacer()
+                    
+                    if !summeryViewModel.allSummaries.isEmpty {
+                        Button(action: {
+                            withAnimation(.spring()) {
+                                summeryViewModel.isSearchActive = true
+                            }
+                        }) {
+                            Image(.search)
+                                .padding(.trailing)
+                                .frame(width: 36, height: 36)
+                        }
+                    }
+                }
+                .padding(.leading, 8)
+                .frame(height: 40)
+                .overlay(
+                    Text("summaries.title".localized)
+                        .customFont(style: .buttonL),
+                    alignment: .center
+                )
             }
-            .padding(.leading, 8)
-            .frame(height: 40)
-            .overlay(
-                Text("summaries.title".localized)
-                    .customFont(style: .buttonL)
-                ,
-                alignment: .center
-            )
-            
-            //            SearchBarView(
-            //                searchText: $summeryViewModel.searchText,
-            //                isSearching: $summeryViewModel.isSearching,
-            //                isSearchActive: $summeryViewModel.isSearchActive,
-            //                showCancelButton: false,
-            //                backgroundColor: Color.grey,
-            //                placeholderText: "search.placeholder".localized,
-            //                cornerRadius: 16
-            //            )
-            //            .focused($isSearchFocused)
-            //            .onChange(of: summeryViewModel.searchText) {
-            //                Task {
-            //                    if let user = userViewModel.user {
-            //                        await summeryViewModel.searchSummeryInChat(
-            //                            userId: user.id,
-            //                            query: summeryViewModel.searchText.isEmpty ? nil : summeryViewModel.searchText,
-            //                            limit: nil
-            //                        )
-            //                    }
-            //                }
-            //            }
             
             if summeryViewModel.isLoading {
                 VStack {

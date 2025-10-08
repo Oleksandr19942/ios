@@ -10,7 +10,6 @@ import Amplify
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
-    @Environment(NetworkMonitor.self) private var networkMonitor
 
     var body: some View {
         ZStack {
@@ -31,11 +30,6 @@ struct ContentView: View {
             }
             .onAppear {
                 Task { await userViewModel.loadUserProfile() }
-            }
-            .overlay {
-                if !networkMonitor.isConnected {
-                    NetworkErrorLabel()
-                }
             }
         }
     }

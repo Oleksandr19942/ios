@@ -10,6 +10,7 @@ import SwiftUI
 struct NavigationBarView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @Binding var isSearching: Bool
     @Binding var searchText: String
     @Binding var showMenu: Bool
@@ -63,6 +64,7 @@ struct NavigationBarView: View {
                 if showCancelButton {
                     Button("Cancel".localized) {
                         onCancelSelect?()
+                        summeryViewModel.showSummaryPopupInformation = false
                     }
                     .customFont(style: .bodyLMediumTight)
                     .foregroundColor(.blue43)

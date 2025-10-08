@@ -12,7 +12,14 @@
 "chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
 "chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
 
+
+//MARK: ErrorsView
+"Retry" = "Retry";
+"Something went wrong" = "Something went wrong";
+"An error occurred during processing. Please try again." = "An error occurred during processing. Please try again.";
+
 //MARK: CustomProgress
+"Sending" = "Sending";
 "Searching" = "Searching";
 "Analyzing" = "Analyzing";
 "Composing" = "Composing";
@@ -287,6 +294,8 @@
 
 //MARK: NETWORK
 "NoInternetConnection" = "No Internet Connection";
+"Connection failed" = "Connection failed";
+"You’re offline. Check your Internet connection." = "You’re offline. Check your Internet connection.";
 
 //MARK: SAVEDMESSAGES
 "Back" = "Back";

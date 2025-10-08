@@ -12,13 +12,53 @@ import Amplify
 extension ChatViewModel {
     func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil, originalId: String? = nil) async {
         isLoadingMessages = true
+        isSendingMessage = true
         errorMessage = nil
         do {
             let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
             print("✅ Message sent successfully")
+        } catch let apiError as APIError {
+            switch apiError {
+            case .networkError(let description, _, _):
+                print("🌐 Network error: \(description)")
+                errorMessage = "Network connection failed. Please check your Internet."
+                showConnectionFailedView = true
+            case .httpStatusError(let statusCode, _):
+                print("🚫 HTTP error with status code: \(statusCode)")
+                errorMessage = "Server error (\(statusCode)). Please try again."
+                showHTTPErrorView = true
+            case .unknown(let description, _, _):
+                print("❓ Unknown error: \(description)")
+                errorMessage = description
+                
+            case .invalidConfiguration(let description, _, _):
+                print("⚙️ Invalid configuration: \(description)")
+                errorMessage = description
+                
+            case .invalidURL(let description, _, _):
+                print("🔗 Invalid URL: \(description)")
+                errorMessage = description
+                
+            case .operationError(let description, _, _):
+                print("⚙️ Operation error: \(description)")
+                errorMessage = description
+                
+            case .pluginError(let amplifyError):
+                print("🧩 Plugin error: \(amplifyError)")
+                errorMessage = amplifyError.errorDescription
+                
+            @unknown default:
+                print("⚠️ Unhandled APIError: \(apiError)")
+                errorMessage = "Unexpected API error occurred."
+            }
+            
+            isLoadingMessages = false
+            isSendingMessage = false
         } catch {
-            print("❌ Failed to send message: \(error.localizedDescription)")
+            print("❌ General error: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
+            isLoadingMessages = false
+            isSendingMessage = false
         }
     }
 

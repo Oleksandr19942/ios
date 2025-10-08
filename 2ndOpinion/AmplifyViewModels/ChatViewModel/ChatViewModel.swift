@@ -31,9 +31,17 @@ class ChatViewModel: ObservableObject {
     @Published var isSendingMessage = false
     @Published var openMedicalRecordsView = false
     @Published var openSavedMessages = false
-    @Published var isSelectingMessages = false
+    @Published var isSelectingMessages = false {
+        didSet {
+            if isSelectingMessages && selectedMessageIDs.isEmpty {
+                selectedMessageIDs = messagesData.map { $0.id }
+            }
+        }
+    }
     @Published var selectedMessageIDs: [String] = []
     @Published var showMenu: Bool = false
+    @Published var showConnectionFailedView = false
+    @Published var showHTTPErrorView = false
     
     var onAnimationComplete: (() -> Void)?
     
@@ -59,6 +67,7 @@ class ChatViewModel: ObservableObject {
                    let originalId = chatDataMessage.originalId,
                    let index = self.messagesData.firstIndex(where: { $0.originalId == originalId }) {
                     self.messagesData[index] = chatDataMessage
+                    self.isSendingMessage = false
                     return
                 }
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {

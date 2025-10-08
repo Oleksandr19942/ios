@@ -14,7 +14,9 @@ enum ChatFocusField: Hashable {
 }
 
 struct ChatInterface: View {
+    @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     var isSearchActive: Bool
@@ -63,6 +65,28 @@ struct ChatInterface: View {
                                     messageView(for: message, scrollProxy: scrollViewProxy)
                                 }
                             }
+                            if chatViewModel.showHTTPErrorView {
+                                ErrorsView(
+                                    image: .connectionsFailed,
+                                    title: "Something went wrong".localized,
+                                    subtitle: "An error occurred during processing. Please try again.".localized,
+                                    showRetryButton: true,
+                                    retryAction: {
+                                        Task {
+                                            await retryLastMessage()
+                                        }
+                                    }
+                                )
+                            } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
+                                ErrorsView(
+                                    image: .connectionsFailed,
+                                    title: "Connection failed".localized,
+                                    subtitle: "You’re offline. Check your Internet connection.".localized
+                                )
+                                .onAppear {
+                                    focusedField = nil
+                                }
+                            }
                         }
                         .background(
                             GeometryReader { geometry in
@@ -76,7 +100,7 @@ struct ChatInterface: View {
                         if !isSavedMessages {
                             HStack {
                                 if chatViewModel.isLoadingMessages || summeryViewModel.isLoading {
-                                    ShimmerTextView()
+                                    ShimmerTextView(isSendingMessage: $chatViewModel.isSendingMessage)
                                         .frame(height: 40)
                                         .id("shimmerLoading")
                                 } else if chatViewModel.isLoadingFirstMessages {
@@ -84,7 +108,7 @@ struct ChatInterface: View {
                                         .padding(.vertical)
                                         .id("progressLoading")
                                 }
-
+                                
                                 Spacer()
                             }
                             .padding(.leading, 8)
@@ -137,7 +161,8 @@ struct ChatInterface: View {
                                 showScrollButton = false
                             },
                             showScrollButton: showScrollButton,
-                            isSearchActive: isSearchActive
+                            isSearchActive: isSearchActive,
+                            isSelectingMessages: chatViewModel.isSelectingMessages
                         ),
                         alignment: .bottom
                     )
@@ -185,7 +210,7 @@ struct ChatInterface: View {
                     }
                 }
             }
-        
+            
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
                 .onChange(of: isShowingToast) { newValue in
                     if newValue {
@@ -284,7 +309,7 @@ struct ChatInterface: View {
                             },
                             onBookmarkToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateBookmark(for: updatedMessage)
+                                    await chatViewModel.updateBookmark(for: updatedMessage)
                                 }
                                 toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
@@ -294,7 +319,7 @@ struct ChatInterface: View {
                             },
                             onLikeToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateLike(for: updatedMessage)
+                                    await chatViewModel.updateLike(for: updatedMessage)
                                 }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
@@ -302,7 +327,7 @@ struct ChatInterface: View {
                             },
                             onDislikeToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateDislike(for: updatedMessage)
+                                    await chatViewModel.updateDislike(for: updatedMessage)
                                 }
                                 
                                 toastMessage = "Thank you for your feedback!".localized
@@ -312,7 +337,6 @@ struct ChatInterface: View {
                             showLikeDislikeButtons: true,
                             onSelectMessage: {
                                 chatViewModel.isSelectingMessages = true
-                                chatViewModel.toggleSelection(for: message)
                             }
                         )
                     }
@@ -386,7 +410,7 @@ struct ChatInterface: View {
                             },
                             onBookmarkToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateBookmark(for: updatedMessage)
+                                    await chatViewModel.updateBookmark(for: updatedMessage)
                                 }
                                 toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
@@ -396,7 +420,7 @@ struct ChatInterface: View {
                             },
                             onLikeToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateLike(for: updatedMessage)
+                                    await chatViewModel.updateLike(for: updatedMessage)
                                 }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedback
@@ -404,7 +428,7 @@ struct ChatInterface: View {
                             },
                             onDislikeToggle: { updatedMessage in
                                 Task {
-                                  await chatViewModel.updateDislike(for: updatedMessage)
+                                    await chatViewModel.updateDislike(for: updatedMessage)
                                 }
                                 toastMessage = "Thank you for your feedback!".localized
                                 toastType = .feedbackNegative
@@ -413,7 +437,6 @@ struct ChatInterface: View {
                             showLikeDislikeButtons: true,
                             onSelectMessage: {
                                 chatViewModel.isSelectingMessages = true
-                                chatViewModel.toggleSelection(for: message)
                             }
                         )
                     }
@@ -507,5 +530,28 @@ struct ChatInterface: View {
                 scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
+    }
+    
+    private func retryLastMessage() async {
+        guard let chatId = chatViewModel.chat?.id,
+              let userId = userViewModel.user?.id,
+              let messageToRetry = chatViewModel.messagesData.last else {
+            return
+        }
+        
+        await MainActor.run {
+            chatViewModel.showHTTPErrorView = false
+        }
+        
+        let filesToSend: [String]? = messageToRetry.files?.compactMap { $0.link }
+        
+        await chatViewModel.sendMessage(
+            chatId: chatId,
+            message: messageToRetry.content,
+            userId: userId,
+            files: filesToSend,
+            medicalRecords: messageToRetry.medicalRecords,
+            originalId: messageToRetry.originalId
+        )
     }
 }

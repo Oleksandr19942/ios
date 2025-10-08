@@ -18,6 +18,7 @@ struct ChatView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
     @State private var selectedDocumentURLs: [URL] = []
@@ -229,6 +230,11 @@ struct ChatView: View {
             }
             .onChange(of: isSearchActive) { newValue in
                 searchFieldIsFocused = newValue
+            }
+            .onChange(of: networkMonitor.isConnected) {
+                if networkMonitor.isConnected {
+                    chatViewModel.startListening()
+                }
             }
         }
     }

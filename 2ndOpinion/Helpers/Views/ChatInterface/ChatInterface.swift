@@ -77,6 +77,18 @@ struct ChatInterface: View {
                                         }
                                     }
                                 )
+                            } else if chatViewModel.showConnectionFailedView {
+                                ErrorsView(
+                                    image: .connectionsFailed,
+                                    title: "Something went wrong".localized,
+                                    subtitle: "An error occurred during processing. Please try again.".localized,
+                                    showRetryButton: true,
+                                    retryAction: {
+                                        Task {
+                                            await retryLastMessage()
+                                        }
+                                    }
+                                )
                             } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
                                 ErrorsView(
                                     image: .connectionsFailed,
@@ -541,6 +553,7 @@ struct ChatInterface: View {
         
         await MainActor.run {
             chatViewModel.showHTTPErrorView = false
+            chatViewModel.showConnectionFailedView = false
         }
         
         let filesToSend: [String]? = messageToRetry.files?.compactMap { $0.link }

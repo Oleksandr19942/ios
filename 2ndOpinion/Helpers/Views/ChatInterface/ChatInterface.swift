@@ -66,29 +66,21 @@ struct ChatInterface: View {
                                 }
                             }
                             if chatViewModel.showHTTPErrorView {
-                                ErrorsView(
-                                    image: .connectionsFailed,
-                                    title: "Something went wrong".localized,
-                                    subtitle: "An error occurred during processing. Please try again.".localized,
-                                    showRetryButton: true,
-                                    retryAction: {
-                                        Task {
-                                            await retryLastMessage()
-                                        }
+                                ErrorsMessageView {
+                                    Task {
+                                        await retryLastMessage()
                                     }
-                                )
+                                } deleteMessage: {
+                                    chatViewModel.deleteLastUserMessage()
+                                }
                             } else if chatViewModel.showConnectionFailedView {
-                                ErrorsView(
-                                    image: .connectionsFailed,
-                                    title: "Something went wrong".localized,
-                                    subtitle: "An error occurred during processing. Please try again.".localized,
-                                    showRetryButton: true,
-                                    retryAction: {
-                                        Task {
-                                            await retryLastMessage()
-                                        }
+                                ErrorsMessageView {
+                                    Task {
+                                        await retryLastMessage()
                                     }
-                                )
+                                } deleteMessage: {
+                                    chatViewModel.deleteLastUserMessage()
+                                }
                             } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
                                 ErrorsView(
                                     image: .connectionsFailed,
@@ -279,7 +271,8 @@ struct ChatInterface: View {
             VStack(alignment: .trailing) {
                 HighlightedText(
                     message: message.content ?? "",
-                    messageId: "", searchText: searchText,
+                    messageId: message.id,
+                    searchText: searchText,
                     isUser: true,
                     isLastMessage: false,
                     files: message.files,

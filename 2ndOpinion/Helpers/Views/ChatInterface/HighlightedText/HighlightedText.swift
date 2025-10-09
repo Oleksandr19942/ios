@@ -11,6 +11,7 @@ struct HighlightedText: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     let message: String?
     let messageId: String
     let searchText: String
@@ -45,14 +46,21 @@ struct HighlightedText: View {
     var body: some View {
         VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
-                Group {
+                VStack(alignment: .leading, spacing: 4) { 
                     if isLastMessage && !isUser && !isSavedMessages {
                         Text(currentAnimatedAttributedString)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                     } else {
                         Text(fullHighlightedText)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                     }
+                    if isUser,
+                       let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),
+                       lastUserMessage.id == messageId {
+                        MessageSendErrorView()
+                            .environmentObject(chatViewModel)
+                    }
+
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)

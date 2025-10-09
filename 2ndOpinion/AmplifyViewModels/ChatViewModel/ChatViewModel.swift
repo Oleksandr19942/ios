@@ -78,6 +78,16 @@ class ChatViewModel: ObservableObject {
         }
     }
     
+    func deleteLastUserMessage() {
+        if let lastUserMessage = messagesData.last(where: { $0.isUser }) {
+            withAnimation {
+                messagesData.removeAll(where: { $0.id == lastUserMessage.id })
+                showHTTPErrorView = false
+                showConnectionFailedView = false
+            }
+        }
+    }
+    
     func startListening() {
         guard let chatId = chat?.id else { return }
         subscriptionManager.startListening(chatId: chatId)

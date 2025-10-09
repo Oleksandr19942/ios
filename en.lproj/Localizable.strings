@@ -17,6 +17,8 @@
 "Retry" = "Retry";
 "Something went wrong" = "Something went wrong";
 "An error occurred during processing. Please try again." = "An error occurred during processing. Please try again.";
+"Failed to send." = "Failed to send.";
+"retry" = "Retry";
 
 //MARK: CustomProgress
 "Sending" = "Sending";

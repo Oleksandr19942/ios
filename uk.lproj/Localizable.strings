@@ -16,6 +16,8 @@
 "Retry" = "Спробувати ще раз";
 "Something went wrong" = "Щось пішло не так";
 "An error occurred during processing. Please try again." = "Під час обробки сталася помилка. Спробуйте знову.";
+"Failed to send." = "Не вдалося надіслати.";
+"retry" = "Спробувати ще раз";
 
 
 //MARK: CustomProgress

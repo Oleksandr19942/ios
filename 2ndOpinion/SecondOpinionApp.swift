@@ -24,10 +24,10 @@ struct SecondOpinionApp: App {
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteViewModel = WebsiteViewModel()
     @StateObject private var languageManager = LanguageManager.shared
-    @State private var networkMonitor = NetworkMonitor()
     var appleHealth = HealthKitManager.shared
 
     private let modelContainer = UserDataModelContainer()
+    private let networkMonitor = NetworkMonitor()
 
     init() {
         let userNetworkService = UserNetworkManager()
@@ -37,7 +37,7 @@ struct SecondOpinionApp: App {
             localCache: userLocalCache,
             modelContext: modelContainer.container.mainContext
         )
-        let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext)
+        let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext, networkMonitor: networkMonitor)
         _chatViewModel = StateObject(wrappedValue: chatVM)
 
         let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM)

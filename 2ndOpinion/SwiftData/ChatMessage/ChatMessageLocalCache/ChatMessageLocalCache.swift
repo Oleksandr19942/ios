@@ -14,6 +14,37 @@ actor ChatMessageLocalCache {
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
     }
+    
+    func fetchChat(forUserId userId: String) throws -> ChatData? {
+        let descriptor = FetchDescriptor<ChatData>(
+            predicate: #Predicate { chat in
+                chat.userId == userId && (chat.topic == nil || chat.topic != "Saved Messages")
+            },
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        return try modelContext.fetch(descriptor).first
+    }
+    
+    func saveChat(_ chat: ChatData) async throws {
+        let chatId = chat.id
+
+        let fetchDescriptor = FetchDescriptor<ChatData>(
+            predicate: #Predicate { (existing: ChatData) -> Bool in
+                existing.id == chatId
+            }
+        )
+        if let existing = try modelContext.fetch(fetchDescriptor).first {
+            existing.topic = chat.topic
+            existing.userId = chat.userId
+            existing.createdAt = chat.createdAt
+            existing.owner = chat.owner
+            existing.updatedAt = chat.updatedAt
+        } else {
+            modelContext.insert(chat)
+        }
+
+        try modelContext.save()
+    }
 
     func fetchMessages(forChatId chatId: String) async throws -> [ChatDataMessage] {
         let descriptor = FetchDescriptor<ChatDataMessage>(
@@ -21,7 +52,6 @@ actor ChatMessageLocalCache {
             sortBy: [SortDescriptor(\.createdAt, order: .forward)]
         )
         let messages = try modelContext.fetch(descriptor)
-        print("🗂️ Отримано \(messages.count) повідомлень з локального кешу для chatId: \(chatId)")
         return messages
     }
     

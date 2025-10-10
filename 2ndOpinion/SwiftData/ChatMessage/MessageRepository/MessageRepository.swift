@@ -13,14 +13,53 @@ final class MessageRepository: ChatMessageService {
     private let networkService: ChatMessageNetworkService
     private let localCache: ChatMessageLocalCache
     private let modelContext: ModelContext
+    private let networkMonitor: NetworkMonitor
 
-    init(networkService: ChatMessageNetworkService, localCache: ChatMessageLocalCache, modelContext: ModelContext) {
+    init(
+        networkService: ChatMessageNetworkService,
+        localCache: ChatMessageLocalCache,
+        modelContext: ModelContext,
+        networkMonitor: NetworkMonitor
+    ) {
         self.networkService = networkService
         self.localCache = localCache
         self.modelContext = modelContext
+        self.networkMonitor = networkMonitor
     }
-
+    
+    func getChat(forUserId userId: String) async -> ChatData? {
+        if !networkMonitor.isConnected,
+           let cached = try? await localCache.fetchChat(forUserId: userId) {
+            return cached
+        }
+        
+        do {
+            if let chatFromAPI = try await networkService.fetchChat(forUserId: userId) {
+                let cachedChat = ChatData(
+                    id: chatFromAPI.id,
+                    topic: chatFromAPI.topic,
+                    userId: chatFromAPI.userId,
+                    createdAt: chatFromAPI.createdAt?.foundationDate,
+                    owner: chatFromAPI.owner,
+                    updatedAt: chatFromAPI.updatedAt?.foundationDate
+                )
+                
+                try await localCache.saveChat(cachedChat)
+                return cachedChat
+            }
+        } catch {
+            if let cached = try? await localCache.fetchChat(forUserId: userId) {
+                return cached
+            }
+        }
+        return nil
+    }
+    
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatDataMessage], nextToken: String?) {
+        if !networkMonitor.isConnected {
+            let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
+            return (messages: cachedMessages, nextToken: nil)
+        }
         do {
             let (networkMessages, nextToken) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
             let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }

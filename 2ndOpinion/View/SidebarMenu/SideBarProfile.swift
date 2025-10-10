@@ -104,8 +104,8 @@ struct SideBarProfile: View {
         let mockRepository = MockUserRepository()
         let container = try! ModelContainer(for: ChatDataMessage.self)
         let context = ModelContext(container)
-
-        let chatViewModel = ChatViewModel(modelContext: context)
+        let networkMonitor = NetworkMonitor()
+        let chatViewModel = ChatViewModel(modelContext: context, networkMonitor: networkMonitor)
         let subscriptionViewModel = SubscriptionViewModel()
         let userViewModel = UserViewModel(userRepository: mockRepository,
                                           chatViewModel: chatViewModel)

@@ -9,6 +9,20 @@ import Amplify
 import Foundation
 
 final class MessageNetworkManager: ChatMessageNetworkService {
+    func fetchChat(forUserId userId: String) async throws -> Chat? {
+        let request = GraphQLRequest<Chat>.list(
+            Chat.self,
+            where: Chat.keys.userId == userId && Chat.keys.topic != "Saved Messages"
+        )
+        let result = try await Amplify.API.query(request: request)
+        switch result {
+        case .success(let chats):
+            return chats.first
+        case .failure(let error):
+            throw error
+        }
+    }
+    
     func sendMessage(
         chatId: String,
         message: String?,

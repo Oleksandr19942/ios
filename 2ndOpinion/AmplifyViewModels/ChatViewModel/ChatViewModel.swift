@@ -11,7 +11,7 @@ import SwiftData
 
 @MainActor
 class ChatViewModel: ObservableObject {
-    @Published var chat: Chat?
+    @Published var chat: ChatData?
     @Published var savedMessagesChat: Chat?
     @Published var savedMessagesNote: [Note] = []
     @Published var allChats: [Chat] = []
@@ -49,14 +49,15 @@ class ChatViewModel: ObservableObject {
     private let subscriptionManager = ChatSubscriptionManager()
     private let modelContext: ModelContext
 
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
         self.modelContext = modelContext
         let localCache = ChatMessageLocalCache(modelContext: modelContext)
         let networkService = MessageNetworkManager()
         self.repository = MessageRepository(
             networkService: networkService,
             localCache: localCache,
-            modelContext: modelContext
+            modelContext: modelContext,
+            networkMonitor: networkMonitor
         )
         
         subscriptionManager.onNewMessage = { [weak self] newMessage in
@@ -114,37 +115,17 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    func getChatByUserID(_ userID: String) async {
-        let request = GraphQLRequest<Chat>.list(Chat.self, where: Chat.keys.userId == userID && Chat.keys.topic != "Saved Messages")
-        
+    func getChatByUserID(_ userId: String) async {
         isLoading = true
-        errorMessage = nil
-        
-        do {
-            let result = try await Amplify.API.query(request: request)
-            switch result {
-            case .success(let chatData):
-                if !chatData.isEmpty {
-                    print("Chat data fetched successfully for userID: \(userID)")
-                    self.chat = chatData.first
-                } else {
-                    print("No Chat data found for userID: \(userID)")
-                    self.errorMessage = "No Chat data found."
-                }
-            case .failure(let error):
-                print("Failed to fetch Chat data: \(error)")
-                self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
-            }
-        } catch let error as APIError {
-            print("Failed to fetch Chat data: \(error)")
-            self.errorMessage = "Failed to fetch Chat data: \(error.localizedDescription)"
-        } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+        defer { isLoading = false }
+
+        if let chat = await repository.getChat(forUserId: userId) {
+            self.chat = chat
+        } else {
+            errorMessage = "Chat not found"
         }
-        
-        isLoading = false
     }
+
     
     @MainActor
     func updateBookmarkSave(for message: ChatDataMessage) {
@@ -406,7 +387,7 @@ class ChatViewModel: ObservableObject {
             switch result {
             case .success(let createdChat):
                 print("Chat created successfully for userID: \(userID)")
-                self.chat = createdChat
+                self.chat = ChatData(from: createdChat)
             case .failure(let error):
                 print("Failed to create chat: \(error)")
                 self.errorMessage = "Failed to create chat: \(error.localizedDescription)"

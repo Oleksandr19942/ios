@@ -17,6 +17,10 @@ class ChatSubscriptionManager {
     private let reconnectionDelay: UInt64 = 1_000_000_000
     private var pendingOriginalIds: [String: String] = [:]
     
+    private var taskID: UIBackgroundTaskIdentifier = .invalid
+    private var isTaskEnded = false
+    private let isTaskEndedQueue = DispatchQueue(label: "com.2ndOpinion.subscriptionTaskQueue")
+    
     var onNewMessage: ((ChatMessage) -> Void)?
     
     func trackOriginalId(for messageId: String, originalId: String) {
@@ -28,7 +32,12 @@ class ChatSubscriptionManager {
         isSubscribing = true
         shouldStop = false
         
+        taskID = UIApplication.shared.beginBackgroundTask(withName: "ChatSubscription") {
+            self.endBackgroundTaskSafely()
+        }
+        
         Task {
+            defer { self.endBackgroundTaskSafely() }
             while !shouldStop {
                 do {
                     subscription = Amplify.API.subscribe(
@@ -86,6 +95,16 @@ class ChatSubscriptionManager {
         subscription?.cancel()
         subscription = nil
         isSubscribing = false
+    }
+    
+    private func endBackgroundTaskSafely() {
+        isTaskEndedQueue.sync {
+            guard !isTaskEnded else { return }
+            UIApplication.shared.endBackgroundTask(taskID)
+            taskID = .invalid
+            isTaskEnded = true
+            print("🧹 Background task ended safely")
+        }
     }
 }
 

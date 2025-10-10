@@ -15,30 +15,56 @@ extension SummeryViewModel {
         defer { isLoading = false }
         
         let document = """
-            query SearchSummeryInChat(
-                $userId: String!,
-                $query: String,
-                $limit: Int,
-                $from: AWSDateTime,
-                $to: AWSDateTime
+        query SearchSummeryInChat(
+            $userId: String!,
+            $query: String,
+            $limit: Int,
+            $from: AWSDateTime,
+            $to: AWSDateTime
+        ) {
+            searchSummeryInChat(
+                userId: $userId,
+                query: $query,
+                limit: $limit,
+                from: $from,
+                to: $to
             ) {
-                searchSummeryInChat(
-                    userId: $userId,
-                    query: $query,
-                    limit: $limit,
-                    from: $from,
-                    to: $to
-                ) {
-                    id
-                    chatId
-                    from
-                    to
-                    createdAt
-                    updatedAt
-                    owner
-                }
+                id
+                chatId
+                from
+                to
+                title
+                patientId
+                patientName
+                patientAge
+                patientGender
+                date
+                chiefComplaint
+                historyOfPresentIllness
+                pastMedicalHistory
+                medications
+                allergies
+                socialHistory
+                familyHistory
+                reviewOfSystems
+                additionalComments
+                vitals
+                labs
+                imaging
+                otherObjectiveData
+                summaryOfKeyFindings
+                primaryDiagnosis
+                differentialDiagnoses
+                referrals
+                nonPharmacologicInterventions
+                education
+                safety
+                createdAt
+                updatedAt
+                owner
             }
-            """
+        }
+        """
         
         var variables: [String: Any] = ["userId": userId]
         

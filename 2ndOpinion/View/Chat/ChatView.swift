@@ -233,7 +233,14 @@ struct ChatView: View {
             }
             .onChange(of: networkMonitor.isConnected) {
                 if networkMonitor.isConnected {
-                    chatViewModel.startListening()
+                    Task {
+                        do {
+                            await try userViewModel.loadAssociatedAccountsAndChat()
+                        } catch {
+                            print("Failed to load associated accounts and chat: \(error)")
+                        }
+                        chatViewModel.startListening()
+                    }
                 }
             }
         }

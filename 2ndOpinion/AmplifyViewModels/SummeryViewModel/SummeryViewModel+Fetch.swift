@@ -94,32 +94,6 @@ extension SummeryViewModel {
         }
     }
     
-    func fetchAllSummaries(chatId: String) async throws {
-        isLoading = true
-        defer { isLoading = false }
-        
-        do {
-            let result = try await Amplify.API.query(request: .list(
-                SummeryInChat.self,
-                where: SummeryInChat.keys.chatId == chatId
-            ))
-            
-            switch result {
-            case .success(let summaries):
-                DispatchQueue.main.async {
-                    self.allSummaries = summaries.elements
-                }
-                print("✅ Fetched summaries count: \(summaries.elements.count)")
-            case .failure(let error):
-                print("❌ GraphQL query error:", error)
-                throw error
-            }
-        } catch {
-            print("⚠️ Unexpected error:", error)
-            throw error
-        }
-    }
-    
     func fetchSummeryById(_ id: String) async throws -> SummeryInChat? {
         let result = try await Amplify.API.query(request: .get(SummeryInChat.self, byId: id))
         switch result {

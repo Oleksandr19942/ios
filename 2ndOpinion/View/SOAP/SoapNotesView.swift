@@ -141,11 +141,8 @@ struct SoapNotesView: View {
         .navigationBarHidden(true)
         .onAppear {
             Task {
-                do {
-                    try await summeryViewModel.fetchAllSummaries(chatId: chatViewModel.chat?.id ?? "")
-                } catch {
-                    print("❌ Error fetching summaries: \(error)")
-                }
+                guard let userId = userViewModel.user?.id else { return }
+                await summeryViewModel.searchSummeryInChat(userId: userId)
             }
         }
     }

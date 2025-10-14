@@ -26,9 +26,10 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
     @State private var progress: CGFloat = 0
     
     var body: some View {
-        GeometryReader {
-            let size = $0.size
-            let safeArea = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets ?? .zero
+        GeometryReader { geo in
+            let size = geo.size
+            let safeArea = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?
+                .keyWindow?.safeAreaInsets ?? .zero
             
             HStack(spacing: 0) {
                 GeometryReader { _ in
@@ -66,31 +67,48 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
             .offset(x: offsetX)
             .contentShape(.rect)
             .gesture(dragGesture)
+            .onChange(of: showMenu, initial: true) { _, newValue in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    if newValue {
+                        showSideBar()
+                    } else {
+                        reset()
+                    }
+                }
+            }
+            .onChange(of: sideMenuWidth) { newWidth in
+                withAnimation(.easeInOut(duration: 0.32)) {
+                    if showMenu {
+                        offsetX = newWidth
+                        lastOffsetX = offsetX
+                    } else {
+                        offsetX = min(offsetX, newWidth)
+                        lastOffsetX = min(lastOffsetX, newWidth)
+                    }
+                    calculateProgress()
+                }
+            }
+            .onAppear {
+                calculateProgress()
+            }
         }
         .background(background)
         .ignoresSafeArea()
-        .onChange(of: showMenu, initial: true) { oldValue, newValue in
-            withAnimation(.easeInOut(duration: 0.3)) {
-                if newValue {
-                    showSideBar()
-                } else {
-                    reset()
-                }
-            }
-        }
     }
     
     var dragGesture: some Gesture {
         DragGesture()
             .updating($isDragging) { _, out, _ in
                 out = true
-            }.onChanged { value in
+            }
+            .onChanged { value in
                 guard value.startLocation.x > 10 else { return }
                 
                 let translationX = isDragging ? max(min(value.translation.width + lastOffsetX, sideMenuWidth), 0) : 0
                 offsetX = translationX
                 calculateProgress()
-            }.onEnded { value in
+            }
+            .onEnded { value in
                 guard value.startLocation.x > 10 else { return }
                 
                 withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
@@ -122,7 +140,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
     }
     
     func calculateProgress() {
-        progress = max(min(offsetX / sideMenuWidth, 1), 0)
+        progress = max(min(offsetX / max(sideMenuWidth, 1), 1), 0)
     }
 }
 

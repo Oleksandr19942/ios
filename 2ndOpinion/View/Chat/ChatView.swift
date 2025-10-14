@@ -34,6 +34,8 @@ struct ChatView: View {
     @State private var showVoiceChatHeader = false
     @State private var activeScreen: Route = .chat
     @State private var navigationPath = NavigationPath()
+    @State private var showDeletePopup = false
+    @State private var selectedChatForDeletion: Chat?
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focusedField: Bool
@@ -43,7 +45,7 @@ struct ChatView: View {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
-                sideMenuWidth: 320,
+                sideMenuWidth: chatViewModel.expandSideBarToFullWidth ? UIScreen.main.bounds.width : 320,
                 cornerRadius: 0,
                 onSwipeLeft: {
                     hideKeyboard()
@@ -69,7 +71,13 @@ struct ChatView: View {
                             }
                             activeScreen = navigationTo
                         },
-                        selectedItem: $activeScreen
+                        selectedItem: $activeScreen,
+                        onRequestDeleteChat: { chat in
+                            selectedChatForDeletion = chat
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                                showDeletePopup = true
+                            }
+                        }
                     )
                 }
             }
@@ -104,6 +112,44 @@ struct ChatView: View {
                         }
                     }
                 })
+            }
+            if showDeletePopup {
+                Color.black.opacity(0.25)
+                    .ignoresSafeArea()
+                    .blur(radius: 2)
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            showDeletePopup = false
+                        }
+                    }
+                    .transition(.opacity)
+
+                VStack {
+                    Spacer()
+                    DeleteConfirmationPopup(
+                        onDelete: {
+                            guard let chatToDelete = selectedChatForDeletion,
+                                  let createdUserID = userViewModel.activeAccount?.id else { return }
+
+                            Task {
+                                await chatViewModel.deleteChatHandling(chatToDelete, createdUserID: createdUserID, userName: userViewModel.user?.displayableName)
+                            }
+
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                showDeletePopup = false
+                            }
+                        },
+                        onCancel: {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                showDeletePopup = false
+                            }
+                        }
+                    )
+
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .padding(.bottom, 40)
+                }
+                .ignoresSafeArea(edges: .bottom)
             }
         }
     }

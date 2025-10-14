@@ -42,6 +42,10 @@ class ChatViewModel: ObservableObject {
     @Published var showMenu: Bool = false
     @Published var showConnectionFailedView = false
     @Published var showHTTPErrorView = false
+    @Published var searchText = ""
+    @Published var isSearching = false
+    @Published var isSearchActive = false
+    @Published var expandSideBarToFullWidth: Bool = false
     
     var onAnimationComplete: (() -> Void)?
     
@@ -79,6 +83,15 @@ class ChatViewModel: ObservableObject {
         }
     }
     
+    func switchToChat(_ chat: Chat) async {
+        stopListening()
+        resetCurrentChat()
+        self.chat = ChatData(from: chat)
+        await fetchMessagesForChat(chatId: chat.id)
+        self.showMenu = false
+        startListening()
+    }
+
     func deleteLastUserMessage() {
         if let lastUserMessage = messagesData.last(where: { $0.isUser }) {
             withAnimation {
@@ -380,24 +393,11 @@ class ChatViewModel: ObservableObject {
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }
     
-    func createChat(for userID: String) async {
-        let newChat = Chat(userId: userID)
-        do {
-            let result = try await Amplify.API.mutate(request: .create(newChat))
-            switch result {
-            case .success(let createdChat):
-                print("Chat created successfully for userID: \(userID)")
-                self.chat = ChatData(from: createdChat)
-            case .failure(let error):
-                print("Failed to create chat: \(error)")
-                self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
-            }
-        } catch let error as APIError {
-            print("API error during chat creation: \(error.localizedDescription)")
-            self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
-        } catch {
-            print("Unexpected error during chat creation: \(error)")
-            self.errorMessage = "Unexpected error occurred."
-        }
+    func resetCurrentChat() {
+        chat = nil
+        messages.removeAll()
+        messagesData.removeAll()
+        bookmarkedMessages.removeAll()
+        bookmarkedMessagesData.removeAll()
     }
 }

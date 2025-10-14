@@ -351,6 +351,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            showOptions = false
             self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
@@ -452,6 +453,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            showOptions = false
             self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)

@@ -16,8 +16,12 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         )
         let result = try await Amplify.API.query(request: request)
         switch result {
-        case .success(let chats):
-            return chats.first
+        case .success(let chatsList):
+            let chatsArray = Array(chatsList) 
+            return chatsArray.sorted {
+                ($0.createdAt?.foundationDate ?? .distantPast) <
+                ($1.createdAt?.foundationDate ?? .distantPast)
+            }.last
         case .failure(let error):
             throw error
         }

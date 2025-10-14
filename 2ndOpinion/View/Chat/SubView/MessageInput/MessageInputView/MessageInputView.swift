@@ -13,6 +13,7 @@ struct MessageInputView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     
     @Binding var messageText: String
     @Binding var showOptions: Bool
@@ -96,7 +97,7 @@ struct MessageInputView: View {
                     } label: {
                         Image("send")
                     }
-                    .disabled(isAnimating || fileUploadViewModel.isUploading)
+                    .disabled(isAnimating || fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || totalFiles == 0)
                 }

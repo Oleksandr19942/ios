@@ -1,0 +1,60 @@
+//
+//  ChatViewModel+SearchChat.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 13.10.2025.
+//
+
+import Foundation
+import Amplify
+
+@MainActor
+extension ChatViewModel {
+    func searchChats(query: String? = nil, limit: Int? = 50) async throws {
+        isLoading = true
+        defer { isLoading = false }
+        errorMessage = nil
+
+        let document = """
+        query SearchChats($query: String, $limit: Int) {
+          searchChats(query: $query, limit: $limit) {
+            id
+            topic
+            userId
+            createdAt
+            updatedAt
+            owner
+          }
+        }
+        """
+
+        var variables: [String: Any] = [:]
+        if let query = query, !query.isEmpty { variables["query"] = query }
+        if let limit = limit { variables["limit"] = limit }
+
+        let request = GraphQLRequest<SearchChatsResponse>(
+            document: document,
+            variables: variables,
+            responseType: SearchChatsResponse.self
+        )
+
+        let result = try await Amplify.API.query(request: request)
+
+        switch result {
+        case .success(let response):
+            allChats = response.searchChats.sorted {
+                ($0.createdAt?.foundationDate ?? .distantPast) <
+                ($1.createdAt?.foundationDate ?? .distantPast)
+            }
+            
+            print("✅ Found \(response.searchChats.count) chats")
+        case .failure(let error):
+            throw error
+        }
+    }
+
+    struct SearchChatsResponse: Decodable {
+        let searchChats: [Chat]
+    }
+}
+

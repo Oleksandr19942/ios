@@ -21,7 +21,7 @@ struct SideBarMenuItemView: View {
             HStack(spacing: 12) {
                 Image(icon)
                 Text(title)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                 Spacer()
             }
             .padding(.horizontal, 8)

@@ -16,6 +16,8 @@ struct SearchBarView: View {
     private var backgroundColor: Color
     private var placeholderText: String
     private var cornerRadius: CGFloat
+    private var includeHorizontalPadding: Bool
+    private var onCancel: (() -> Void)?
 
     init(
         searchText: Binding<String>,
@@ -24,7 +26,9 @@ struct SearchBarView: View {
         showCancelButton: Bool = true,
         backgroundColor: Color = .white,
         placeholderText: String = "Search".localized,
-        cornerRadius: CGFloat = 0
+        cornerRadius: CGFloat = 0,
+        includeHorizontalPadding: Bool = true,
+        onCancel: (() -> Void)? = nil
     ) {
         self._searchText = searchText
         self._isSearching = isSearching
@@ -33,6 +37,8 @@ struct SearchBarView: View {
         self.backgroundColor = backgroundColor
         self.placeholderText = placeholderText
         self.cornerRadius = cornerRadius
+        self.includeHorizontalPadding = includeHorizontalPadding
+        self.onCancel = onCancel
     }
     
     var body: some View {
@@ -40,12 +46,12 @@ struct SearchBarView: View {
             HStack {
                 HStack {
                     Image(.searchOutline)
-                        .foregroundColor(.gray)
                         .padding(.leading, 8)
 
                     TextField(placeholderText, text: $searchText)
+                        .customFont(style: .bodyLRegular)
                         .textFieldStyle(PlainTextFieldStyle())
-                        .frame(height: 35)
+                        .frame(height: 36)
                         .background(Color.clear)
                         .foregroundColor(.black)
 
@@ -53,33 +59,38 @@ struct SearchBarView: View {
                         Button(action: {
                             searchText = ""
                         }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.gray)
-                                .padding(.trailing, 10)
+                            Image(.xmarkCircleFill)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 24, height: 24)
+                                .padding(.trailing, 8)
                         }
                     }
                 }
                 .frame(height: 40)
+                .frame(maxWidth: .infinity)
                 .background(backgroundColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(Color("grey242"), lineWidth: 1)
                 )
+                .cornerRadius(cornerRadius)
                 
                 if showCancelButton {
                     Button(action: {
                         isSearching = false
                         isSearchActive = false
                         searchText = ""
+                        onCancel?()
                     }) {
                         Text("Cancel".localized)
                             .foregroundColor(Color(hex: "#2B99D2"))
+                            .customFont(style: .buttonL)
                     }
                 }
             }
         }
-        .cornerRadius(cornerRadius)
-        .padding(.horizontal)
+        .padding(.horizontal, includeHorizontalPadding ? 16 : 0)
     }
 }
 

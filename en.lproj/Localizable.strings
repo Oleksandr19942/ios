@@ -12,6 +12,9 @@
 "chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
 "chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
 
+//MARK: PopUp
+"Delete conversation?" = "Delete conversation?";
+"This action can’t be undone. Are you sure you want to delete this conversation?" = "This action can’t be undone. Are you sure you want to delete this conversation?";
 
 //MARK: ErrorsView
 "Retry" = "Retry";
@@ -310,6 +313,7 @@
 
 
 //MARK: SIDEBAR
+"Rename" = "Rename";
 "AccountsCenter" = "Accounts Center";
 "AddChildAccount" = "Add Child Account";
 "MaxChildrenLimit" = "You can add up to 5 child profiles";

@@ -10,14 +10,14 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    func searchChats(query: String? = nil, limit: Int? = 50) async throws {
+    func searchChats(query: String? = nil, limit: Int? = 50, userId: String) async throws {
         isLoading = true
         defer { isLoading = false }
         errorMessage = nil
 
         let document = """
-        query SearchChats($query: String, $limit: Int) {
-          searchChats(query: $query, limit: $limit) {
+        query SearchChats($query: String, $limit: Int, $userId: String!) {
+          searchChats(query: $query, limit: $limit, userId: $userId) {
             id
             topic
             userId
@@ -28,7 +28,7 @@ extension ChatViewModel {
         }
         """
 
-        var variables: [String: Any] = [:]
+        var variables: [String: Any] = ["userId": userId]
         if let query = query, !query.isEmpty { variables["query"] = query }
         if let limit = limit { variables["limit"] = limit }
 

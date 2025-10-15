@@ -47,7 +47,9 @@ struct ChatListView: View {
             }
             .listStyle(.plain)
             .refreshable {
-                try? await chatViewModel.searchChats()
+                if let userId = userViewModel.user?.id {
+                    try? await chatViewModel.searchChats(userId: userId)
+                }
             }
         }
     }

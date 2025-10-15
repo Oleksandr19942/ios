@@ -1966,6 +1966,12 @@
               "isArray": false,
               "type": "Int",
               "isRequired": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
             }
           }
         },

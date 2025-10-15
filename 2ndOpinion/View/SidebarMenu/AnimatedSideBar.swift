@@ -31,40 +31,36 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
             let safeArea = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?
                 .keyWindow?.safeAreaInsets ?? .zero
             
-            HStack(spacing: 0) {
-                GeometryReader { _ in
-                    menuView(safeArea)
-                }
-                .frame(width: sideMenuWidth)
-                .contentShape(.rect)
+            ZStack(alignment: .leading) {
+                menuView(safeArea)
+                    .frame(width: sideMenuWidth)
+                    .offset(x: showMenu ? 0 : -sideMenuWidth * (1 - progress))
+                    .zIndex(0)
                 
-                GeometryReader { _ in
-                    content(safeArea)
-                }
-                .frame(width: size.width)
-                .overlay {
-                    if disableInteraction && progress > 0 {
-                        Rectangle()
-                            .fill(.black.opacity(progress * 0.5))
-                            .onTapGesture {
-                                withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
-                                    reset()
+                content(safeArea)
+                    .frame(width: size.width)
+                    .overlay {
+                        if disableInteraction && progress > 0 {
+                            Rectangle()
+                                .fill(.black.opacity(progress * 0.5))
+                                .onTapGesture {
+                                    withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
+                                        reset()
+                                    }
                                 }
-                            }
+                        }
                     }
-                }
-                .mask {
-                    RoundedRectangle(cornerRadius: progress * cornerRadius)
-                }
-                .scaleEffect(rotatesWhenExpands ? 1 - (progress * 0.1) : 1, anchor: .trailing)
-                .rotation3DEffect(
-                    .init(degrees: rotatesWhenExpands ? (progress * -15) : 0),
-                    axis: (x: 0.0, y: 1.0, z: 0.0)
-                )
+                    .mask {
+                        RoundedRectangle(cornerRadius: progress * cornerRadius)
+                    }
+                    .scaleEffect(rotatesWhenExpands ? 1 - (progress * 0.1) : 1, anchor: .trailing)
+                    .rotation3DEffect(
+                        .init(degrees: rotatesWhenExpands ? (progress * -15) : 0),
+                        axis: (x: 0, y: 1, z: 0)
+                    )
+                    .offset(x: offsetX)
             }
-            .frame(width: size.width + sideMenuWidth, height: size.height)
-            .offset(x: -sideMenuWidth)
-            .offset(x: offsetX)
+            .frame(width: size.width, height: size.height)
             .contentShape(.rect)
             .gesture(dragGesture)
             .onChange(of: showMenu, initial: true) { _, newValue in
@@ -147,7 +143,7 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
 #Preview {
     struct PreviewWrapper: View {
         @State private var showMenu = true
-
+        
         var body: some View {
             AnimatedSideBar(
                 rotatesWhenExpands: true,
@@ -181,6 +177,6 @@ struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: View {
             )
         }
     }
-
+    
     return PreviewWrapper()
 }

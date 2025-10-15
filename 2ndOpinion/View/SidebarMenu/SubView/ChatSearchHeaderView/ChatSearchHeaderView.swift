@@ -38,9 +38,12 @@ struct ChatSearchHeaderView: View {
             }
             .onChange(of: chatViewModel.searchText) {
                 Task {
-                    try? await chatViewModel.searchChats(
-                        query: chatViewModel.searchText.isEmpty ? nil : chatViewModel.searchText
-                    )
+                    if let userId = userViewModel.user?.id {
+                        try? await chatViewModel.searchChats(
+                            query: chatViewModel.searchText.isEmpty ? nil : chatViewModel.searchText,
+                            userId: userId
+                        )
+                    }
                 }
             }
 
@@ -66,6 +69,16 @@ struct ChatSearchHeaderView: View {
                 }
             }
         }
-        .padding(.top, 45)
+        .padding(.top, topPadding)
+    }
+    
+    private var topPadding: CGFloat {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first?.windows
+            .first
+
+        let safeAreaTop = window?.safeAreaInsets.top ?? 0
+        return 0 + safeAreaTop
     }
 }

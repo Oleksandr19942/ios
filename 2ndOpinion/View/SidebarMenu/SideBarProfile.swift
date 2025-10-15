@@ -85,7 +85,7 @@ struct SideBarProfile: View {
             }
         }
         .task {
-            try? await chatViewModel.searchChats()
+            try? await chatViewModel.searchChats(userId: user.id)
         }
         .padding(.horizontal, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))

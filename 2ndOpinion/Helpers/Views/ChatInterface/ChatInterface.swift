@@ -123,13 +123,13 @@ struct ChatInterface: View {
                         self.hideKeyboard()
                         showOptions = false
                     }
-                    .onChange(of: chatViewModel.isLoadingMessages) { _ in
+                    .onChange(of: chatViewModel.isLoadingMessages) {
                         guard !isSavedMessages else { return }
                         
-                        if chatViewModel.isLoadingMessages {
+                        if chatViewModel.isSendingMessage {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                                 withAnimation {
-                                    scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
+                                    scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
                                 }
                             }
                         }
@@ -200,16 +200,11 @@ struct ChatInterface: View {
                                 }
                             }
                         )
-                        .onChange(of: chatViewModel.isLoadingPagination) { _ in
-                            guard !chatViewModel.isLoadingPagination else { return }
-                            if chatViewModel.messagesData.count <= 0 {
-                                focusedField = nil
-                            } else {
-                                Task { @MainActor in
-                                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                                    focusedField = .message
-                                }
-                            }
+                        .onChange(of: chatViewModel.isLoadingPagination) {
+                            updateFocus()
+                        }
+                        .onChange(of: chatViewModel.showMenu) {
+                            updateFocus()
                         }
                     }
                 }
@@ -527,18 +522,6 @@ struct ChatInterface: View {
         }
     }
     
-    private func scrollToIndicator(_ scrollViewProxy: ScrollViewProxy) {
-        if chatViewModel.isLoadingMessages {
-            withAnimation {
-                scrollViewProxy.scrollTo("loadingIndicator", anchor: .center)
-            }
-        } else if let lastMessage = messages.last {
-            withAnimation {
-                scrollViewProxy.scrollTo(lastMessage.id, anchor: .bottom)
-            }
-        }
-    }
-    
     private func retryLastMessage() async {
         guard let chatId = chatViewModel.chat?.id,
               let userId = userViewModel.user?.id,
@@ -561,5 +544,19 @@ struct ChatInterface: View {
             medicalRecords: messageToRetry.medicalRecords,
             originalId: messageToRetry.originalId
         )
+    }
+    
+    private func updateFocus() {
+        if chatViewModel.showMenu {
+            focusedField = nil
+        } else if chatViewModel.isLoadingPagination {
+            focusedField = nil
+        } else if chatViewModel.messagesData.isEmpty {
+            focusedField = nil
+        } else {
+            Task { @MainActor in
+                focusedField = .message
+            }
+        }
     }
 }

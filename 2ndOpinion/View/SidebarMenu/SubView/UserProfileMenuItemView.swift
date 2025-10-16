@@ -9,11 +9,11 @@ import SwiftUI
 
 struct UserProfileMenuItemView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
     let user: UserDataModel
-    @ObservedObject var userViewModel: UserViewModel
     let closeMenu: (Route) -> Void
-    @Binding var showUserSelector: Bool
     @Binding var showUserProfileSheet: Bool
+    
 
     var body: some View {
         VStack(spacing: 8) {
@@ -78,7 +78,7 @@ struct UserProfileMenuItemView: View {
             }
 
             Button(action: {
-                showUserSelector.toggle()
+                userViewModel.showUserSelector = true
             }) {
                 Text("SwitchAccount".localized)
                     .customFont(style: .buttonL)
@@ -91,7 +91,7 @@ struct UserProfileMenuItemView: View {
                     )
             }
             .padding(.horizontal, 8)
-            .sheet(isPresented: $showUserSelector) {
+            .sheet(isPresented: $userViewModel.showUserSelector) {
                 SwitchProfileActionSheetContentView()
             }
         }
@@ -101,5 +101,8 @@ struct UserProfileMenuItemView: View {
                 .stroke(Color.grey224, lineWidth: 1)
                 .background(Color.white.cornerRadius(24))
         )
+        .padding(.bottom, 50)
+        .padding(.top)
+        .padding(.trailing, 16)
     }
 }

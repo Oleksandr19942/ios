@@ -18,7 +18,6 @@ struct ChildProfile: View {
     @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
     @State private var actions = ["Male".localized, "Female".localized, "Prefer not to say".localized]
-    @State private var showChatScreen = false
     
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var isKeyboardVisible = false
@@ -119,8 +118,8 @@ struct ChildProfile: View {
                             userViewModel.switchAccount(selectedAccount: newAccount)
                             await userViewModel.fetchUserByID(createdUserID)
                             await MainActor.run {
-                                chatViewModel.showMenu = false 
-                                showChatScreen = true
+                                chatViewModel.showMenu = false
+                                userViewModel.showUserSelector = false
                                 chatViewModel.clearChatData()
                                 chatViewModel.stopListening()
                             }
@@ -143,7 +142,7 @@ struct ChildProfile: View {
                     .padding(.bottom, 26)
             }
             .disabled(!isFormValid)
-            .fullScreenCover(isPresented: $showChatScreen) {
+            .fullScreenCover(isPresented: $userViewModel.showChatScreen) {
                 ChatView()
             }
         }

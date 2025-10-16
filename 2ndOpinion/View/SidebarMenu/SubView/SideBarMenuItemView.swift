@@ -30,6 +30,7 @@ struct SideBarMenuItemView: View {
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(isSelected ? Color(hex: "F5F5F5") : Color.white)
+                    .padding(.trailing, 16)
             )
             .contentShape(Rectangle())
         }

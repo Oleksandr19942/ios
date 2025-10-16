@@ -39,6 +39,8 @@ class UserViewModel: ObservableObject {
     @Published var weight: String = ""
     @Published var showAlert: Bool = false
     @Published var openUserProfile = false
+    @Published var showUserSelector = false
+    @Published var showChatScreen = false
         
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
@@ -137,6 +139,13 @@ class UserViewModel: ObservableObject {
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false
+        }
+    }
+    
+    func refreshChatData() {
+        Task {
+            await loadAssociatedAccountsAndChat()
+            chatViewModel.startListening()
         }
     }
     

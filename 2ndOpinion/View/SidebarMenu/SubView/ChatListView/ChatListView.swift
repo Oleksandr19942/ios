@@ -13,8 +13,8 @@ struct ChatListView: View {
     var onDeleteRequested: (Chat) -> Void
     
     var body: some View {
-        Group {
-            List(chatViewModel.allChats.reversed(), id: \.id) { chat in
+        LazyVStack(spacing: 0) {
+            ForEach(chatViewModel.allChats.reversed(), id: \.id) { chat in
                 Text(chat.topic ?? "No topic")
                     .lineLimit(1)
                     .customFont(style: .bodyLRegular)
@@ -24,10 +24,9 @@ struct ChatListView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 8)
                             .fill(chatViewModel.chat?.id == chat.id ? Color(hex: "F5F5F5") : Color.clear)
+                            .padding(.trailing, 16)
                     )
-                    .contentShape(
-                        RoundedRectangle(cornerRadius: 8)
-                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
                     .onTapGesture {
                         Task {
                             await chatViewModel.switchToChat(chat)
@@ -35,21 +34,11 @@ struct ChatListView: View {
                     }
                     .contextMenu {
                         EditChatView(
-                            onRename: {
-                                
-                            },
+                            onRename: {},
                             onDelete: { onDeleteRequested(chat) }
                         )
                     }
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-            .listStyle(.plain)
-            .refreshable {
-                if let userId = userViewModel.user?.id {
-                    try? await chatViewModel.searchChats(userId: userId)
-                }
+                    .padding(.vertical, 2)
             }
         }
     }

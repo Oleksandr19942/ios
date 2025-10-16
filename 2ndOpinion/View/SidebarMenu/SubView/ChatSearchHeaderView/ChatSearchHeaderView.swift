@@ -57,7 +57,6 @@ struct ChatSearchHeaderView: View {
                         let newTopic = "Chat \(currentCount + 1)"
                         await chatViewModel.createAndSetupChat(
                             for: createdUserID,
-                            userName: userViewModel.user?.displayableName,
                             topic: newTopic
                         )
                     }
@@ -70,6 +69,7 @@ struct ChatSearchHeaderView: View {
             }
         }
         .padding(.top, topPadding)
+        .padding(.trailing, 16)
     }
     
     private var topPadding: CGFloat {

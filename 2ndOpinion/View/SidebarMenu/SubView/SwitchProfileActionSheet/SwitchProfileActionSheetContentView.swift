@@ -13,7 +13,6 @@ struct SwitchProfileActionSheetContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @State private var showChildProfile = false
-    @State private var showChatScreen = false
     @State private var showSubscriptionSheet = false
     
     var dynamicHeight: CGFloat {
@@ -54,8 +53,9 @@ struct SwitchProfileActionSheetContentView: View {
                                         await MainActor.run {
                                             chatViewModel.clearChatData()
                                             chatViewModel.stopListening()
-                                            chatViewModel.showMenu = false 
-                                            showChatScreen = true
+                                            chatViewModel.showMenu = false
+                                            userViewModel.showUserSelector = false
+                                            userViewModel.activeAccount = nil
                                         }
                                     }
                                 }
@@ -115,7 +115,7 @@ struct SwitchProfileActionSheetContentView: View {
         .fullScreenCover(isPresented: $showChildProfile) {
             ChildProfile()
         }
-        .fullScreenCover(isPresented: $showChatScreen) {
+        .fullScreenCover(isPresented: $userViewModel.showChatScreen) {
             ChatView()
         }
         .sheet(isPresented: $showSubscriptionSheet) {

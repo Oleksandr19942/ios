@@ -11,16 +11,13 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    func createAndSetupChat(for userID: String, userName: String?, topic: String? = nil) async {
+    func createAndSetupChat(for userID: String, topic: String? = nil) async {
         showMenu = false
         resetCurrentChat()
         stopListening()
         await createChat(for: userID, topic: topic)
         guard let chat = chat else { return }
         await fetchMessagesForChat(chatId: chat.id)
-        if let userName = userName {
-            addInitialMessagesIfFirstLaunch(userName: userName)
-        }
         startListening()
     }
     
@@ -53,7 +50,6 @@ extension ChatViewModel {
     func deleteChat(
         _ chat: Chat,
         for userID: String? = nil,
-        userName: String? = nil,
         topic: String? = nil,
         shouldCreateNew: Bool = true
     ) async {
@@ -72,7 +68,7 @@ extension ChatViewModel {
                     allChats.remove(at: index)
                 }
                 if shouldCreateNew, let userID = userID {
-                    await createAndSetupChat(for: userID, userName: userName, topic: topic)
+                    await createAndSetupChat(for: userID, topic: topic)
                 }
             case .failure(let error):
                 print("❌ Failed to delete chat: \(error)")
@@ -87,12 +83,12 @@ extension ChatViewModel {
         }
     }
     
-    func deleteChatHandling(_ chat: Chat, createdUserID: String?, userName: String?) async {
+    func deleteChatHandling(_ chat: Chat, createdUserID: String?) async {
         let currentCount = allChats.count
         let newTopic = "Chat \(currentCount + 1)"
         
         if chat.id == self.chat?.id, let createdUserID {
-            await deleteChat(chat, for: createdUserID, userName: userName, topic: newTopic)
+            await deleteChat(chat, for: createdUserID, topic: newTopic)
         } else {
             await deleteChat(chat, shouldCreateNew: false)
         }

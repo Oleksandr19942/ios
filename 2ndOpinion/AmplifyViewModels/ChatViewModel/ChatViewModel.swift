@@ -49,6 +49,8 @@ class ChatViewModel: ObservableObject {
     
     var onAnimationComplete: (() -> Void)?
     
+    private let firstChatIdKey = "firstMessages"
+    
     let repository: ChatMessageService
     private let subscriptionManager = ChatSubscriptionManager()
     private let modelContext: ModelContext
@@ -81,6 +83,11 @@ class ChatViewModel: ObservableObject {
                 }
             }
         }
+    }
+    
+    private var firstChatId: String? {
+        get { UserDefaults.standard.string(forKey: firstChatIdKey) }
+        set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
     }
     
     func switchToChat(_ chat: Chat) async {
@@ -288,8 +295,16 @@ class ChatViewModel: ObservableObject {
     }
     
     func addInitialMessagesIfFirstLaunch(userName: String) {
-        guard chat != nil, messagesData.isEmpty else {
-            print("Messages already exist for chat ID: \(chat?.id ?? "N/A"). Skipping initial messages.")
+        guard let chat = chat else { return }
+        
+        if let firstChatId = firstChatId {
+            guard chat.id == firstChatId else { return }
+        } else {
+            firstChatId = chat.id
+        }
+        
+        guard messagesData.isEmpty else {
+            print("Messages already exist for chat ID: \(chat.id). Skipping initial messages.")
             return
         }
         
@@ -298,7 +313,7 @@ class ChatViewModel: ObservableObject {
             let initialMessages = [
                 ChatMessage(
                     id: UUID().uuidString,
-                    chatId: chat?.id ?? UUID().uuidString,
+                    chatId: chat.id,
                     content: String(format: "chat_welcome".localized, userName),
                     isUser: false,
                     likeStatus: nil,
@@ -309,7 +324,7 @@ class ChatViewModel: ObservableObject {
                 ),
                 ChatMessage(
                     id: UUID().uuidString,
-                    chatId: chat?.id ?? UUID().uuidString,
+                    chatId: chat.id,
                     content: "chat_disclaimer".localized,
                     isUser: false,
                     likeStatus: nil,
@@ -320,7 +335,7 @@ class ChatViewModel: ObservableObject {
                 ),
                 ChatMessage(
                     id: UUID().uuidString,
-                    chatId: chat?.id ?? UUID().uuidString,
+                    chatId: chat.id,
                     content: "chat_instruction".localized,
                     isUser: false,
                     likeStatus: nil,
@@ -336,9 +351,7 @@ class ChatViewModel: ObservableObject {
                 await saveMessageToDatabase(message)
             }
             
-            if let chatId = chat?.id {
-                await fetchMessagesForChat(chatId: chatId)
-            }
+            await fetchMessagesForChat(chatId: chat.id)
         }
     }
 

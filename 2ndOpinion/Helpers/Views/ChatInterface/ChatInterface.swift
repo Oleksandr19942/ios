@@ -209,6 +209,11 @@ struct ChatInterface: View {
                     }
                 }
             }
+            if !isSavedMessages {
+                if messages.isEmpty && !chatViewModel.isLoadingFirstMessages {
+                    EmptyStateChatView(isVisible: true)
+                }
+            }
             
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
                 .onChange(of: isShowingToast) { newValue in

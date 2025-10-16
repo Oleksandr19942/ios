@@ -132,7 +132,7 @@ struct ChatView: View {
                                   let createdUserID = userViewModel.activeAccount?.id else { return }
 
                             Task {
-                                await chatViewModel.deleteChatHandling(chatToDelete, createdUserID: createdUserID, userName: userViewModel.user?.displayableName)
+                                await chatViewModel.deleteChatHandling(chatToDelete, createdUserID: createdUserID)
                             }
 
                             withAnimation(.easeInOut(duration: 0.25)) {
@@ -260,10 +260,7 @@ struct ChatView: View {
                 },
                 showFileOptions: true
             )
-            .task {
-                await userViewModel.loadAssociatedAccountsAndChat()
-                chatViewModel.startListening()
-            }
+            .task { userViewModel.refreshChatData() }
             .onDisappear {
                 chatViewModel.stopListening()
             }
@@ -277,14 +274,10 @@ struct ChatView: View {
             .onChange(of: isSearchActive) { newValue in
                 searchFieldIsFocused = newValue
             }
-            .onChange(of: networkMonitor.isConnected) {
-                if networkMonitor.isConnected {
-                    Task {
-                        await userViewModel.loadAssociatedAccountsAndChat()
-                    }
-                    chatViewModel.startListening()
-                }
+            .onChange(of: networkMonitor.isConnected) { isConnected in
+                if isConnected { userViewModel.refreshChatData() }
             }
+            .onChange(of: userViewModel.user?.id) { userViewModel.refreshChatData() }
         }
     }
     

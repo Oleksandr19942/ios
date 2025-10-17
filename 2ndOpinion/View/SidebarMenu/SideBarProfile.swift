@@ -20,7 +20,12 @@ struct SideBarProfile: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ChatSearchHeaderView()
+            ChatSearchHeaderView {
+                withAnimation {
+                    chatViewModel.showMenu = false
+                }
+                selectedItem = .chat
+            }
             
             List {
                 if !chatViewModel.expandSideBarToFullWidth {
@@ -33,7 +38,7 @@ struct SideBarProfile: View {
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
-                    .padding(.top)
+                    .padding(.top, 8)
                     
                     SideBarMenuItemView(
                         icon: .sideBarNote,
@@ -110,6 +115,13 @@ struct SideBarProfile: View {
         .onChange(of: userViewModel.activeAccount?.id) {
             Task {
                 try? await chatViewModel.searchChats(userId: user.id)
+            }
+        }
+        .onChange(of: chatViewModel.showMenu) {
+            if chatViewModel.showMenu, let userId = userViewModel.user?.id {
+                Task {
+                    try? await chatViewModel.searchChats(userId: userId)
+                }
             }
         }
         .padding(.leading, 16)

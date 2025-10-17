@@ -307,9 +307,15 @@ class ChatViewModel: ObservableObject {
             print("Messages already exist for chat ID: \(chat.id). Skipping initial messages.")
             return
         }
+        isLoadingFirstMessages = true
         
         let now = Date()
         Task {
+            defer {
+                Task { @MainActor in
+                    self.isLoadingFirstMessages = false
+                }
+            }
             let initialMessages = [
                 ChatMessage(
                     id: UUID().uuidString,

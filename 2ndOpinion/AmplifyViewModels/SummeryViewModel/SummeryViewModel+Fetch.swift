@@ -95,6 +95,8 @@ extension SummeryViewModel {
     }
     
     func fetchSummeryById(_ id: String) async throws -> SummeryInChat? {
+        isLoading = true
+        defer { isLoading = false }
         let result = try await Amplify.API.query(request: .get(SummeryInChat.self, byId: id))
         switch result {
         case .success(let summary):

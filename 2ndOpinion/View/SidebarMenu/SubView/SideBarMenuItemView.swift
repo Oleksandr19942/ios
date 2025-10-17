@@ -35,5 +35,6 @@ struct SideBarMenuItemView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
+        .padding(.vertical, 4)
     }
 }

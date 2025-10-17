@@ -269,6 +269,5 @@ class UserViewModel: ObservableObject {
         user = nil
         activeAccount = nil
         associatedAccounts.removeAll()
-        openUserProfile = false
     }
 }

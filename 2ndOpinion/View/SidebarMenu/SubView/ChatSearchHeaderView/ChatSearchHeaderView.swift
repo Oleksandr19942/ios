@@ -11,6 +11,8 @@ struct ChatSearchHeaderView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @FocusState private var isSearchFocused: Bool
+    
+    var onNewChat: (() -> Void)?
 
     var body: some View {
         HStack {
@@ -49,16 +51,20 @@ struct ChatSearchHeaderView: View {
 
             if !chatViewModel.expandSideBarToFullWidth {
                 Button {
-                    Task {
-                        guard let createdUserID = userViewModel.activeAccount?.id else {
-                            return
+                    Task { @MainActor in
+                        guard let createdUserID = userViewModel.activeAccount?.id else { return }
+                        if !chatViewModel.messagesData.isEmpty {
+                            await chatViewModel.createAndSetupChat(
+                                for: createdUserID
+                            )
+                        } else {
+                            await chatViewModel.createAndSetupChat(
+                                for: createdUserID,
+                                onlyIfMessagesExist: true
+                            )
                         }
-                        let currentCount = chatViewModel.allChats.count
-                        let newTopic = "Chat \(currentCount + 1)"
-                        await chatViewModel.createAndSetupChat(
-                            for: createdUserID,
-                            topic: newTopic
-                        )
+
+                        onNewChat?()
                     }
                 } label: {
                     Image(.newChat)

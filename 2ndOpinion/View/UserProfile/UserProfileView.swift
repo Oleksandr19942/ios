@@ -491,6 +491,7 @@ struct UserProfile: View {
                 await AuthManager().signOut() {
                     chatViewModel.clearChatData()
                     healthKitManager.reset()
+                    userViewModel.clearUserData()
                     userViewModel.isProfileComplete = false
                 }
 

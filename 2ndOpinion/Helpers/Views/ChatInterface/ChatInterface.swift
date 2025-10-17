@@ -107,12 +107,7 @@ struct ChatInterface: View {
                                     ShimmerTextView(isSendingMessage: $chatViewModel.isSendingMessage)
                                         .frame(height: 40)
                                         .id("shimmerLoading")
-                                } else if chatViewModel.isLoadingFirstMessages {
-                                    CustomProgressView()
-                                        .padding(.vertical)
-                                        .id("progressLoading")
                                 }
-                                
                                 Spacer()
                             }
                             .padding(.leading, 8)
@@ -127,6 +122,17 @@ struct ChatInterface: View {
                         guard !isSavedMessages else { return }
                         
                         if chatViewModel.isSendingMessage {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                withAnimation {
+                                    scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
+                                }
+                            }
+                        }
+                    }
+                    .onChange(of: summeryViewModel.isLoading) {
+                        guard !isSavedMessages else { return }
+
+                        if summeryViewModel.isLoading {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                                 withAnimation {
                                     scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
@@ -210,7 +216,7 @@ struct ChatInterface: View {
                 }
             }
             if !isSavedMessages {
-                if messages.isEmpty && !chatViewModel.isLoadingFirstMessages {
+                if messages.isEmpty {
                     EmptyStateChatView(isVisible: true)
                 }
             }
@@ -555,9 +561,15 @@ struct ChatInterface: View {
         if chatViewModel.showMenu {
             focusedField = nil
         } else if chatViewModel.isLoadingPagination {
+            Task { @MainActor in
+                focusedField = .message
+            }
+        } else if chatViewModel.isLoadingFirstMessages {
             focusedField = nil
         } else if chatViewModel.messagesData.isEmpty {
-            focusedField = nil
+            Task { @MainActor in
+                focusedField = .message
+            }
         } else {
             Task { @MainActor in
                 focusedField = .message

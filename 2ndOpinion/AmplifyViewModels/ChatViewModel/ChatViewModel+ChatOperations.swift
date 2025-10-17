@@ -11,25 +11,31 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    func createAndSetupChat(for userID: String, topic: String? = nil) async {
+    func createAndSetupChat(for userID: String, onlyIfMessagesExist: Bool = false) async {
+        if onlyIfMessagesExist, messagesData.isEmpty {
+            if let existingChat = allChats.last {
+                chat = ChatData(from: existingChat)
+            }
+            return
+        }
+
         showMenu = false
         resetCurrentChat()
         stopListening()
-        await createChat(for: userID, topic: topic)
+        await createChat(for: userID)
         guard let chat = chat else { return }
         await fetchMessagesForChat(chatId: chat.id)
         startListening()
     }
     
-    func createChat(for userID: String, topic: String? = nil) async {
-        var newChat = Chat(userId: userID)
-        newChat.topic = topic
+    func createChat(for userID: String) async {
+        let newChat = Chat(userId: userID)
 
         do {
             let result = try await Amplify.API.mutate(request: .create(newChat))
             switch result {
             case .success(let createdChat):
-                print("Chat created successfully for userID: \(userID) with topic: \(topic ?? "none")")
+                print("Chat created successfully for userID: \(userID)")
                 self.chat = ChatData(from: createdChat)
                 DispatchQueue.main.async { [weak self] in
                     self?.allChats.append(createdChat)
@@ -68,7 +74,7 @@ extension ChatViewModel {
                     allChats.remove(at: index)
                 }
                 if shouldCreateNew, let userID = userID {
-                    await createAndSetupChat(for: userID, topic: topic)
+                    await createAndSetupChat(for: userID)
                 }
             case .failure(let error):
                 print("❌ Failed to delete chat: \(error)")

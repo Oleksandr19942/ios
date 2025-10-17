@@ -21,7 +21,7 @@ struct EditChatView: View {
 //                },
 //                foregroundColor: .primary
 //            )
-//            
+//            .frame(height: 44)
 //            
 //            Rectangle()
 //                .fill(Color(.grey242))
@@ -36,7 +36,9 @@ struct EditChatView: View {
                 },
                 foregroundColor: .primary
             )
+            .frame(height: 44)
         }
+        .frame(width: 250)
     }
 }
 

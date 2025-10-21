@@ -17,6 +17,7 @@ struct SideBarProfile: View {
     var closeMenu: (Route) -> Void
     @Binding var selectedItem: Route
     var onRequestDeleteChat: (Chat) -> Void
+    var onRequestRenameChat: (Chat) -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,8 +34,34 @@ struct SideBarProfile: View {
                         icon: .sideBarChat,
                         title: "Chat2NDOpinion".localized,
                         navigationTarget: .chat,
-                        closeMenu: closeMenu,
-                        isSelected: selectedItem == .chat
+                        closeMenu: { route in
+                            if let firstChat = chatViewModel.allChats.first,
+                               let selectedChat = chatViewModel.chat,
+                               firstChat.id == selectedChat.id {
+                                closeMenu(route)
+                            } else {
+                                guard let createdUserID = userViewModel.activeAccount?.id else { return }
+                                
+                                Task { @MainActor in
+                                    if !chatViewModel.messagesData.isEmpty {
+                                        await chatViewModel.createAndSetupChat(for: createdUserID)
+                                    } else {
+                                        await chatViewModel.createAndSetupChat(
+                                            for: createdUserID,
+                                            onlyIfMessagesExist: true
+                                        )
+                                    }
+                                    closeMenu(route)
+                                }
+                            }
+                        },
+                        isSelected: {
+                            if let firstChat = chatViewModel.allChats.first,
+                               let selectedChat = chatViewModel.chat {
+                                return firstChat.id == selectedChat.id && selectedItem == .chat
+                            }
+                            return false
+                        }()
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
@@ -79,6 +106,9 @@ struct SideBarProfile: View {
                     ChatListView(
                         onDeleteRequested: { chat in
                             onRequestDeleteChat(chat)
+                        },
+                        onRenameRequested: { chat in
+                            onRequestRenameChat(chat)
                         }
                     )
                     .listRowInsets(EdgeInsets())
@@ -86,16 +116,25 @@ struct SideBarProfile: View {
                     
                     
                 } else {
-                    ChatListView(onDeleteRequested: { chat in
-                        Task {
-                            await chatViewModel.deleteChatHandling(chat, createdUserID: userViewModel.activeAccount?.id)
+                    ChatListView(
+                        onDeleteRequested: { chat in
+                            onRequestDeleteChat(chat)
+                        },
+                        onRenameRequested: { chat in
+                            onRequestRenameChat(chat)
                         }
-                    })
+                    )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
+                    Color.clear
+                        .frame(height: UIScreen.main.bounds.height / 2)
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
                 }
             }
             .listStyle(.plain)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
             .refreshable {
                 if let userId = userViewModel.user?.id {
                     try? await chatViewModel.searchChats(userId: userId)
@@ -178,7 +217,8 @@ struct SideBarProfile: View {
                 user: mockUser,
                 closeMenu: closeMenuStub,
                 selectedItem: $selectedItem,
-                onRequestDeleteChat: { _ in }
+                onRequestDeleteChat: { _ in },
+                onRequestRenameChat: { _ in }
             )
         } background: {
             Color.gray.opacity(0.3)

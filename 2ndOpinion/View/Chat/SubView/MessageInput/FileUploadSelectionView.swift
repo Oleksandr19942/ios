@@ -61,9 +61,9 @@ struct FileUploadSelectionView: View {
                     }
                 }
                 .frame(width: 250)
+                .background(.white)
                 .cornerRadius(10)
-                .zIndex(1)
-                .shadow(color: Color.black.opacity(0.2), radius: 32, x: 0, y: 0)
+                .shadow(color: Color.black.opacity(0.6), radius: 30, x: 0, y: 0)
                 
                 Spacer()
             }

@@ -15,6 +15,9 @@
 //MARK: PopUp
 "Delete conversation?" = "Видалити розмову?";
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "Цю дію неможливо скасувати. Ви впевнені, що хочете видалити цю розмову?";
+"Rename conversation" = "Перейменувати чат";
+"Save changes" = "Зберегти зміни";
+"Enter new name" = "Введіть нове ім'я";
 
 //MARK: ErrorsView
 "Retry" = "Спробувати ще раз";

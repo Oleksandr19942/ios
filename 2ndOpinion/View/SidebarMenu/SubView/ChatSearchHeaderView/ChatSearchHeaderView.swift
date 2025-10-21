@@ -33,9 +33,9 @@ struct ChatSearchHeaderView: View {
                 }
             )
             .focused($isSearchFocused)
-            .onChange(of: isSearchFocused) {
+            .onChange(of: isSearchFocused) { focused in
                 withAnimation {
-                    chatViewModel.expandSideBarToFullWidth = isSearchFocused
+                    chatViewModel.expandSideBarToFullWidth = chatViewModel.forceFullWidthSidebar || focused
                 }
             }
             .onChange(of: chatViewModel.searchText) {

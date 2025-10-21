@@ -11,6 +11,7 @@ struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     var onDeleteRequested: (Chat) -> Void
+    var onRenameRequested: (Chat) -> Void
     
     var body: some View {
         ForEach(chatViewModel.allChats.reversed(), id: \.id) { chat in
@@ -34,7 +35,7 @@ struct ChatListView: View {
                 .padding(.vertical, 2)
                 .contextMenu {
                     EditChatView(
-                        onRename: {},
+                        onRename: { onRenameRequested(chat) },
                         onDelete: { onDeleteRequested(chat) }
                     )
                 }

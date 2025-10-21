@@ -99,4 +99,38 @@ extension ChatViewModel {
             await deleteChat(chat, shouldCreateNew: false)
         }
     }
+    
+    func updateChatTopic(chatId: String, newTopic: String) async {
+        guard let index = allChats.firstIndex(where: { $0.id == chatId }) else { return }
+        let oldTopic = allChats[index].topic
+        allChats[index].topic = newTopic
+        if chat?.id == chatId {
+            chat?.topic = newTopic
+        }
+
+        var chatToUpdate = allChats[index]
+        chatToUpdate.owner = nil
+        do {
+            let result = try await Amplify.API.mutate(request: .update(chatToUpdate))
+            switch result {
+            case .success(let chatFromBackend):
+                allChats[index].topic = chatFromBackend.topic ?? newTopic
+                if chat?.id == chatId {
+                    chat?.topic = chatFromBackend.topic ?? newTopic
+                }
+            case .failure(let error):
+                print("❌ Failed to update chat topic: \(error)")
+                allChats[index].topic = oldTopic
+                if chat?.id == chatId {
+                    chat?.topic = oldTopic
+                }
+            }
+        } catch {
+            print("❌ Unexpected error: \(error)")
+            allChats[index].topic = oldTopic
+            if chat?.id == chatId {
+                chat?.topic = oldTopic
+            }
+        }
+    }
 }

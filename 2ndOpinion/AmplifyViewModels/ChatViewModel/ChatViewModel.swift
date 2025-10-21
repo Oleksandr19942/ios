@@ -46,6 +46,7 @@ class ChatViewModel: ObservableObject {
     @Published var isSearching = false
     @Published var isSearchActive = false
     @Published var expandSideBarToFullWidth: Bool = false
+    @Published var forceFullWidthSidebar: Bool = false
     
     var onAnimationComplete: (() -> Void)?
     

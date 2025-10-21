@@ -36,6 +36,8 @@ struct ChatView: View {
     @State private var navigationPath = NavigationPath()
     @State private var showDeletePopup = false
     @State private var selectedChatForDeletion: Chat?
+    @State private var showRenamePopup = false
+    @State private var selectedChatForRename: Chat?
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focusedField: Bool
@@ -73,9 +75,18 @@ struct ChatView: View {
                         },
                         selectedItem: $activeScreen,
                         onRequestDeleteChat: { chat in
+                            hideKeyboard()
+                            chatViewModel.forceFullWidthSidebar = true
                             selectedChatForDeletion = chat
                             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                                 showDeletePopup = true
+                            }
+                        },
+                        onRequestRenameChat: { chat in
+                            selectedChatForRename = chat
+                            chatViewModel.forceFullWidthSidebar = true
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                                showRenamePopup = true
                             }
                         }
                     )
@@ -126,8 +137,13 @@ struct ChatView: View {
 
                 VStack {
                     Spacer()
-                    DeleteConfirmationPopup(
-                        onDelete: {
+                    ActionConfirmationPopup(
+                        type: .delete,
+                        title: "Delete conversation?".localized,
+                        message: "This action can’t be undone. Are you sure you want to delete this conversation?".localized,
+                        confirmTitle: "Delete".localized,
+                        confirmBackground: .backgroundRed,
+                        onConfirm: {_ in 
                             guard let chatToDelete = selectedChatForDeletion,
                                   let createdUserID = userViewModel.activeAccount?.id else { return }
 
@@ -138,16 +154,66 @@ struct ChatView: View {
                             withAnimation(.easeInOut(duration: 0.25)) {
                                 showDeletePopup = false
                             }
+                            chatViewModel.forceFullWidthSidebar = false
                         },
                         onCancel: {
                             withAnimation(.easeInOut(duration: 0.25)) {
                                 showDeletePopup = false
                             }
+                            chatViewModel.forceFullWidthSidebar = false
                         }
                     )
-
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .padding(.bottom, 40)
+                }
+                .ignoresSafeArea(edges: .bottom)
+            }
+            
+            if showRenamePopup {
+                Color.black.opacity(0.25)
+                    .ignoresSafeArea()
+                    .blur(radius: 2)
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            showRenamePopup = false
+                        }
+                    }
+                    .transition(.opacity)
+                
+                VStack {
+                    ActionConfirmationPopup(
+                        type: .rename,
+                        title: "Rename conversation".localized,
+                        message: nil,
+                        confirmTitle: "Save changes".localized,
+                        confirmBackground: .blue43,
+                        onConfirm: { newName in
+                            guard let chat = selectedChatForRename,
+                                  let newName = newName,
+                                  !newName.isEmpty else {
+                                withAnimation(.easeInOut(duration: 0.25)) {
+                                    showRenamePopup = false
+                                }
+                                chatViewModel.forceFullWidthSidebar = false
+                                return
+                            }
+                            
+                            Task {
+                                await chatViewModel.updateChatTopic(chatId: chat.id, newTopic: newName)
+                            }
+
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                showRenamePopup = false
+                            }
+                            chatViewModel.forceFullWidthSidebar = false
+                        },
+                        onCancel: {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                showRenamePopup = false
+                            }
+                            chatViewModel.forceFullWidthSidebar = false
+                        }
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 .ignoresSafeArea(edges: .bottom)
             }

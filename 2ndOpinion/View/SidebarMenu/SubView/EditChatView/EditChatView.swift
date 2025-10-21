@@ -13,19 +13,19 @@ struct EditChatView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-//            CustomMenuButton(
-//                title: "Rename".localized,
-//                icon: "renameChat",
-//                action: {
-//                    onRename?()
-//                },
-//                foregroundColor: .primary
-//            )
-//            .frame(height: 44)
-//            
-//            Rectangle()
-//                .fill(Color(.grey242))
-//                .frame(height: 1)
+            CustomMenuButton(
+                title: "Rename".localized,
+                icon: "renameChat",
+                action: {
+                    onRename?()
+                },
+                foregroundColor: .primary
+            )
+            .frame(height: 44)
+            
+            Rectangle()
+                .fill(Color(.grey242))
+                .frame(height: 1)
             
             
             CustomMenuButton(

@@ -11,6 +11,7 @@ struct NavigationBarView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
     @Binding var isSearching: Bool
     @Binding var searchText: String
     @Binding var showMenu: Bool
@@ -78,8 +79,19 @@ struct NavigationBarView: View {
                 HStack {
                     VStack(spacing: 2) {
                         Text(title)
-                            .customFont(style: TypographyStyle.buttonL)
+                            .customFont(style: .buttonL)
                             .padding(.leading, title == "2ND Opinion".localized ? 36 : 0)
+                        Text({
+                            switch userViewModel.user?.accountType {
+                            case .child:
+                                return "ChildAccount".localized
+                            case .main, .none:
+                                return "MainAccount".localized
+                            }
+                        }())
+                        .customFont(style: .bodyXSMedium)
+                        .foregroundColor(Color.black.opacity(0.56))
+                        .padding(.leading, title == "2ND Opinion".localized ? 36 : 0)
                         if title == "Summary generation".localized && chatViewModel.isSelectingMessages {
                             Text(chatViewModel.selectedMessageIDs.isEmpty
                                  ? "Select message".localized

@@ -56,6 +56,7 @@ struct SwitchProfileActionSheetContentView: View {
                                             chatViewModel.showMenu = false
                                             userViewModel.showUserSelector = false
                                             userViewModel.activeAccount = nil
+                                            userViewModel.stopUserSubscription()
                                         }
                                     }
                                 }

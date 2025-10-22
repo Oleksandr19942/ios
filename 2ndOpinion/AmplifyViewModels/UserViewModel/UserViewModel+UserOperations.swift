@@ -10,6 +10,17 @@ import Foundation
 
 @MainActor
 extension UserViewModel {
+    func fetchUserByID(_ userID: String) async {
+        isLoading = true
+        errorMessage = nil
+        do {
+            self.user = try await userRepository.fetchUserByID(userID)
+        } catch {
+            self.errorMessage = "Failed to fetch user: \(error)"
+        }
+        isLoading = false
+    }
+    
     func deleteMainUser() async {
         isLoading = true
         errorMessage = nil
@@ -86,17 +97,6 @@ extension UserViewModel {
         } catch {
             self.errorMessage = "Failed to fetch user: \(error)"
         }
-    }
-    
-    func fetchUserByID(_ userID: String) async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            self.user = try await userRepository.fetchUserByID(userID)
-        } catch {
-            self.errorMessage = "Failed to fetch user: \(error)"
-        }
-        isLoading = false
     }
     
     func updateUser(user: UserDataModel) async {

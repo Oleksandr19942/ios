@@ -49,11 +49,29 @@ class UserViewModel: ObservableObject {
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
     private let authManager: AuthManager
+    private let subscriptionManager = UserSubscriptionManager()
 
     init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
         self.authManager = authManager
+        
+        subscriptionManager.onUserUpdate = { [weak self] updatedUser in
+            guard let self = self else { return }
+            
+            let updatedDataModel = UserDataModel(user: updatedUser)
+            if self.user?.id == updatedDataModel.id {
+                self.user = updatedDataModel
+            }
+        }
+    }
+    
+    func startUserSubscription(for userID: String) {
+        subscriptionManager.startListening(userID: userID)
+    }
+
+    func stopUserSubscription() {
+        subscriptionManager.stopListening()
     }
     
     func childAccountsCount() -> Int {
@@ -146,6 +164,10 @@ class UserViewModel: ObservableObject {
         Task {
             await loadAssociatedAccountsAndChat()
             chatViewModel.startListening()
+            
+            if let userID = self.user?.id {
+                self.startUserSubscription(for: userID)
+            }
         }
     }
     

@@ -23,7 +23,12 @@ struct SupportSectionView: View {
                 open(urlString: Constants.privacy)
             }
         } header: {
-            Text("SupportAndLegalPolicies".localized)
+            HStack {
+                Text("SupportAndLegalPolicies".localized)
+                    .customFont(style: TypographyStyle.bodyLRegular)
+                Spacer()
+            }
+            .padding(.leading, -16)
         }
     }
 

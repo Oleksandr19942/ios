@@ -32,17 +32,26 @@ final class DefaultUserRepository: UserRepository {
     }
     
     func fetchUserByID(_ userID: String) async throws -> UserDataModel? {
+        do {
+            if let user = try await networkService.fetchUserByID(userID) {
+                let userDataModel = UserDataModel(user: user)
+                try await localCache.saveUser(userDataModel)
+                print("✅ Fetched user from network and updated cache: \(userDataModel.id)")
+                return userDataModel
+            } else {
+                print("⚠️ User not found on backend: \(userID)")
+                return nil
+            }
+        } catch {
+            print("⚠️ Network fetch failed: \(error.localizedDescription)")
+        }
+
         if let cachedUser = try await localCache.fetchUserByID(userID) {
+            print("ℹ️ Network unavailable, returning cached user: \(cachedUser.id)")
             return cachedUser
         }
-        
-        if let user = try await networkService.fetchUserByID(userID) {
-            let userDataModel = UserDataModel(user: user)
-            
-            try await localCache.saveUser(userDataModel)
-            return userDataModel
-        }
-        
+
+        print("⚠️ User not found anywhere: \(userID)")
         return nil
     }
     

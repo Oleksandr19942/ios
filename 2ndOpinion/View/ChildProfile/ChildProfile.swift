@@ -122,6 +122,7 @@ struct ChildProfile: View {
                                 userViewModel.showUserSelector = false
                                 chatViewModel.clearChatData()
                                 chatViewModel.stopListening()
+                                userViewModel.stopUserSubscription()
                             }
                         } else {
                             print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")

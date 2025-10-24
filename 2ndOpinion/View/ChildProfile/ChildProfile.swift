@@ -68,12 +68,9 @@ struct ChildProfile: View {
                         }
                     }
                     VStack {
-                        BirthdayPickerView(
+                        ChildBirthdayPickerView(
                             birthday: $birthday,
-                            isPickerVisible: $isBirthdayPickerVisible,
-                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                            isHealthDataAuthorized: isHealthDataAuthorized,
-                            isSpecialCase: true
+                            isPickerVisible: $isBirthdayPickerVisible
                         )
                     }
                     HStack {

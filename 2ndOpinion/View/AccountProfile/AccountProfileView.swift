@@ -122,7 +122,13 @@ struct AccountProfileView: View {
                     if !isBirthdayPickerVisible && isFormIncomplete {
                         VStack {
                             Spacer()
-                                .frame(height: 160)
+                                .frame(height: {
+                                     if #available(iOS 26, *) {
+                                         return 180
+                                     } else {
+                                         return 160
+                                     }
+                                 }())
                             Text(user.incompleteFieldsMessage)
                                 .customFont(style: .bodySRegular)
                                 .foregroundColor(Color(hex: "#FF3B2F"))

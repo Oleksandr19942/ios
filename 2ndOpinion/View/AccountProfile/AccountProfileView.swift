@@ -11,7 +11,9 @@ struct AccountProfileView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var pushManager: PushManager
     @Environment(NetworkMonitor.self) private var networkMonitor
+    @StateObject private var FCMTokenVM = FCMTokenViewModel()
     
     @State private var navigateToEditName = false
     @State private var navigateToSyncAppleHealth = false
@@ -107,6 +109,7 @@ struct AccountProfileView: View {
                         Task {
                             await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
                           }
+                        FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: user.id)
                         HealthKitSyncManager.shared.updateAllFromHealthKit(
                             healthKitWeight: Double(healthKitManager.weight),
                             healthKitHeight: Double(healthKitManager.height),

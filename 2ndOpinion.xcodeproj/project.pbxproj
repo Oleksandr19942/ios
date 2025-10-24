@@ -10,6 +10,12 @@
 		0E3BA59C2E546F7200FA72A6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0E3BA59B2E546F7200FA72A6 /* Localizable.strings */; };
 		0E3E3B772E83EDE400A21A26 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 0E3E3B762E83EDE400A21A26 /* Lottie */; };
 		0E67F4142D8ACBCD00F56E9A /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0E67F4132D8ACBCD00F56E9A /* WhisperKit */; };
+		0E9112C12EA910D500C4EC70 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112C02EA910D500C4EC70 /* FirebaseAnalytics */; };
+		0E9112C32EA910D500C4EC70 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112C22EA910D500C4EC70 /* FirebaseCore */; };
+		0E9112C52EA910D500C4EC70 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112C42EA910D500C4EC70 /* FirebaseCrashlytics */; };
+		0E9112C72EA910D500C4EC70 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112C62EA910D500C4EC70 /* FirebaseFirestore */; };
+		0E9112C92EA910D500C4EC70 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112C82EA910D500C4EC70 /* FirebaseMessaging */; };
+		0E9112CB2EA910D500C4EC70 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112CA2EA910D500C4EC70 /* FirebaseRemoteConfig */; };
 		0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */; };
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
@@ -44,12 +50,18 @@
 				8F68154C2C9239D200B66F05 /* Amplify in Frameworks */,
 				0E67F4142D8ACBCD00F56E9A /* WhisperKit in Frameworks */,
 				8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
+				0E9112C32EA910D500C4EC70 /* FirebaseCore in Frameworks */,
+				0E9112C72EA910D500C4EC70 /* FirebaseFirestore in Frameworks */,
+				0E9112C12EA910D500C4EC70 /* FirebaseAnalytics in Frameworks */,
 				8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */,
 				8F68154A2C9239D200B66F05 /* AWSS3StoragePlugin in Frameworks */,
+				0E9112CB2EA910D500C4EC70 /* FirebaseRemoteConfig in Frameworks */,
+				0E9112C92EA910D500C4EC70 /* FirebaseMessaging in Frameworks */,
 				0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */,
 				8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */,
 				8F6815462C9239D200B66F05 /* AWSDataStorePlugin in Frameworks */,
 				8F6815482C9239D200B66F05 /* AWSPluginsCore in Frameworks */,
+				0E9112C52EA910D500C4EC70 /* FirebaseCrashlytics in Frameworks */,
 				78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */,
 				0E3E3B772E83EDE400A21A26 /* Lottie in Frameworks */,
 			);
@@ -126,6 +138,12 @@
 				0E67F4132D8ACBCD00F56E9A /* WhisperKit */,
 				0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */,
 				0E3E3B762E83EDE400A21A26 /* Lottie */,
+				0E9112C02EA910D500C4EC70 /* FirebaseAnalytics */,
+				0E9112C22EA910D500C4EC70 /* FirebaseCore */,
+				0E9112C42EA910D500C4EC70 /* FirebaseCrashlytics */,
+				0E9112C62EA910D500C4EC70 /* FirebaseFirestore */,
+				0E9112C82EA910D500C4EC70 /* FirebaseMessaging */,
+				0E9112CA2EA910D500C4EC70 /* FirebaseRemoteConfig */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;
@@ -161,6 +179,7 @@
 				0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */,
 				0EC3EB7D2DEF320F009E3D28 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */,
 				0E3E3B752E83EDE400A21A26 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+				0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = 8FBA86562C0B5C39009A1D0B /* Products */;
 			projectDirPath = "";
@@ -477,6 +496,14 @@
 				kind = branch;
 			};
 		};
+		0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.4.0;
+			};
+		};
 		0EC3EB7D2DEF320F009E3D28 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/VasylynaS/CalendarDatePicker.git";
@@ -505,6 +532,36 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0E67F4122D8ACBCD00F56E9A /* XCRemoteSwiftPackageReference "WhisperKit" */;
 			productName = WhisperKit;
+		};
+		0E9112C02EA910D500C4EC70 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		0E9112C22EA910D500C4EC70 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		0E9112C42EA910D500C4EC70 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		0E9112C62EA910D500C4EC70 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		0E9112C82EA910D500C4EC70 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		0E9112CA2EA910D500C4EC70 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E9112BF2EA910D500C4EC70 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 		0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */ = {
 			isa = XCSwiftPackageProductDependency;

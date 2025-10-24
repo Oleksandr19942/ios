@@ -43,7 +43,7 @@ final class DefaultUserRepository: UserRepository {
                 return nil
             }
         } catch {
-            print("⚠️ Network fetch failed: \(error.localizedDescription)")
+            print("⚠️ Network fetch failed for user \(userID): \(error.localizedDescription)")
         }
 
         if let cachedUser = try await localCache.fetchUserByID(userID) {

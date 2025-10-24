@@ -13,7 +13,6 @@ struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
-//    @StateObject private var voiceChatViewModel: VoiceChatViewModel
     @StateObject private var chatViewModel: ChatViewModel
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListViewModel = LinkListViewModel()
@@ -24,6 +23,8 @@ struct SecondOpinionApp: App {
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteViewModel = WebsiteViewModel()
     @StateObject private var languageManager = LanguageManager.shared
+    @UIApplicationDelegateAdaptor(PushManager.self) var pushManager
+
     var appleHealth = HealthKitManager.shared
 
     private let modelContainer = UserDataModelContainer()
@@ -54,8 +55,6 @@ struct SecondOpinionApp: App {
             modelContext: modelContainer.container.mainContext
         )
         _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
-        
-//        _voiceChatViewModel = StateObject(wrappedValue: VoiceChatViewModel())
 
         AWSInitializer.shared.configureAmplfy()
         if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {
@@ -70,7 +69,6 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
-//                .environmentObject(voiceChatViewModel)
                 .environmentObject(linkListViewModel)
                 .environmentObject(medicalRecordsViewModel)
                 .environmentObject(createMedicalRecordViewModel)
@@ -82,6 +80,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(languageManager)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
+                .environmentObject(pushManager)
         }
     }
 }

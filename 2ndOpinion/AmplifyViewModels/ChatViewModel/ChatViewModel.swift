@@ -417,7 +417,5 @@ class ChatViewModel: ObservableObject {
         chat = nil
         messages.removeAll()
         messagesData.removeAll()
-        bookmarkedMessages.removeAll()
-        bookmarkedMessagesData.removeAll()
     }
 }

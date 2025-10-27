@@ -13,9 +13,6 @@ import Amplify
 extension ChatViewModel {
     func createAndSetupChat(for userID: String, onlyIfMessagesExist: Bool = false) async {
         if onlyIfMessagesExist, messagesData.isEmpty {
-            if let existingChat = allChats.last {
-                chat = ChatData(from: existingChat)
-            }
             return
         }
 
@@ -23,8 +20,6 @@ extension ChatViewModel {
         resetCurrentChat()
         stopListening()
         await createChat(for: userID)
-        guard let chat = chat else { return }
-        await fetchMessagesForChat(chatId: chat.id)
         startListening()
     }
     

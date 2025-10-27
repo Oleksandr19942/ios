@@ -104,25 +104,19 @@ struct SideBarProfile: View {
                     .listRowSeparator(.hidden)
 
                     ChatListView(
-                        onDeleteRequested: { chat in
-                            onRequestDeleteChat(chat)
-                        },
-                        onRenameRequested: { chat in
-                            onRequestRenameChat(chat)
-                        }
+                        selectedItem: selectedItem,
+                        onDeleteRequested: { chat in onRequestDeleteChat(chat) },
+                        onRenameRequested: { chat in onRequestRenameChat(chat) },
+                        onSelectChat: { _ in selectedItem = .chat }
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
-                    
-                    
                 } else {
                     ChatListView(
-                        onDeleteRequested: { chat in
-                            onRequestDeleteChat(chat)
-                        },
-                        onRenameRequested: { chat in
-                            onRequestRenameChat(chat)
-                        }
+                        selectedItem: selectedItem,
+                        onDeleteRequested: { chat in onRequestDeleteChat(chat) },
+                        onRenameRequested: { chat in onRequestRenameChat(chat) },
+                        onSelectChat: { _ in selectedItem = .chat }
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)

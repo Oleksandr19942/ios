@@ -100,8 +100,11 @@ extension SummeryViewModel {
             switch result {
             case .success(let response):
                 DispatchQueue.main.async {
-                    self.allSummaries = response.searchSummeryInChat ?? []
-                    print("✅ Synced: \(self.allSummaries.count) summaries")
+                    self.allSummaries = (response.searchSummeryInChat ?? []).sorted { lhs, rhs in
+                        let lhsDate = lhs.createdAt?.foundationDate ?? Date.distantPast
+                        let rhsDate = rhs.createdAt?.foundationDate ?? Date.distantPast
+                        return rhsDate < lhsDate
+                    }
                 }
             case .failure(let error):
                 print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")

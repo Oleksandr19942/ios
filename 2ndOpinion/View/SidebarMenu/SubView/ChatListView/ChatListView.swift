@@ -9,12 +9,14 @@ import SwiftUI
 
 struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
-    @EnvironmentObject var userViewModel: UserViewModel
+    var selectedItem: Route
     var onDeleteRequested: (Chat) -> Void
     var onRenameRequested: (Chat) -> Void
-    
+    var onSelectChat: (Chat) -> Void
+
     var body: some View {
         ForEach(chatViewModel.allChats.reversed(), id: \.id) { chat in
+            let isSelected = selectedItem == .chat && chatViewModel.chat?.id == chat.id
             Text(chat.topic ?? "No topic")
                 .lineLimit(1)
                 .customFont(style: .bodyLRegular)
@@ -23,13 +25,14 @@ struct ChatListView: View {
                 .padding(.horizontal)
                 .background(
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(chatViewModel.chat?.id == chat.id ? Color(hex: "F5F5F5") : Color.clear)
+                        .fill(isSelected ? Color(hex: "F5F5F5") : Color.clear)
                         .padding(.trailing, 16)
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 8))
                 .onTapGesture {
                     Task {
                         await chatViewModel.switchToChat(chat)
+                        onSelectChat(chat)
                     }
                 }
                 .padding(.vertical, 2)

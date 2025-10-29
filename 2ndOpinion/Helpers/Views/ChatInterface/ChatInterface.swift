@@ -103,7 +103,7 @@ struct ChatInterface: View {
                         )
                         if !isSavedMessages {
                             HStack {
-                                if chatViewModel.isLoadingMessages || summeryViewModel.isLoading {
+                                if chatViewModel.isLoadingMessages || summeryViewModel.isFetchingChatSummaries {
                                     ShimmerTextView(isSendingMessage: $chatViewModel.isSendingMessage)
                                         .frame(height: 40)
                                         .id("shimmerLoading")
@@ -129,10 +129,10 @@ struct ChatInterface: View {
                             }
                         }
                     }
-                    .onChange(of: summeryViewModel.isLoading) {
+                    .onChange(of: summeryViewModel.isFetchingChatSummaries) {
                         guard !isSavedMessages else { return }
 
-                        if summeryViewModel.isLoading {
+                        if summeryViewModel.isFetchingChatSummaries {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                                 withAnimation {
                                     scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)

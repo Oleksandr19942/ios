@@ -9,14 +9,12 @@ import SwiftUI
 import Amplify
 
 struct UserProfile: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @ObservedObject var languageManager = LanguageManager.shared
     @EnvironmentObject var websiteViewModel: WebsiteViewModel
-    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -24,7 +22,6 @@ struct UserProfile: View {
     @State private var navigateToEditName = false
     @State private var isHealthDataAuthorized = false
     @State private var activePicker: PickerType? = nil
-    @State private var isBirthdayPickerVisible: Bool = false
     @State private var navigateToAppleHealthSync = false
     @State private var navigateToMedications = false
     @State private var showUploadMenu = false
@@ -38,268 +35,272 @@ struct UserProfile: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                Form {
-                    Section { } header: {
-                        UserProfileHeaderView(
-                            selectedImage: $selectedImage,
-                            isShowingPhotoPicker: $showUploadMenu,
-                            user: user
-                        )
-                    }
-                    .textCase(nil)
-                    if user.accountType != .child {
-                        SubscriptionRowView()
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
-                    }
-                    
-                    Section {
-                        UserDetailRowView(
-                            label: "Name".localized,
-                            value: userViewModel.user?.displayableName ?? "",
-                            isNavigatable: true,
-                            onRowTap: {
-                                navigateToEditName = true
-                            }
-                        )
-                        
-                        VStack {
-                            BirthdayPickerView(
-                                birthday: $userViewModel.birthday,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .birthday },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .birthday : nil
-                                    }
-                                ),
-                                user: user,
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                VStack {
+                    UserProfileHeaderView()
+                    Form {
+                        Section { } header: {
+                            UserAvatarInfoView(
+                                selectedImage: $selectedImage,
+                                isShowingPhotoPicker: $showUploadMenu,
+                                user: user
                             )
                         }
-                        
-                        UserDetailRowView(
-                            label: "Gender".localized,
-                            value: userViewModel.user?.gender ?? healthKitManager.biologicalSex,
-                            isNavigatable: true
-                        ) {
-                            selectedType = .gender
-                        }
-                        
-                        UserDetailRowView(
-                            label: "BloodType".localized,
-                            value: userViewModel.user?.bloodType ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .bloodType
-                        }
-                        
-                        UserMetricRow(
-                            label: "Height".localized,
-                            value: Binding(
-                                get: {
-                                    if !userViewModel.height.isEmpty {
-                                        return userViewModel.height
-                                    } else {
-                                        return healthKitManager.height > 0 ? String(healthKitManager.height) : ""
-                                    }
-                                },
-                                set: { newValue in
-                                    DispatchQueue.main.async {
-                                        userViewModel.height = newValue
-                                    }
-                                }
-                            ),
-                            onDone: {
-                                if var updatedUser = userViewModel.user {
-                                    let normalizedHeight = userViewModel.height.replacingOccurrences(of: ",", with: ".")
-                                    updatedUser.height = normalizedHeight
-                                    Task { await userViewModel.updateUser(user: updatedUser) }
-                                }
-                            }
-                        )
-                        
-                        UserMetricRow(
-                            label: "Weight".localized,
-                            value: Binding(
-                                get: {
-                                    if !userViewModel.weight.isEmpty {
-                                        return userViewModel.weight
-                                    } else {
-                                        return healthKitManager.weight > 0 ? String(healthKitManager.weight) : ""
-                                    }
-                                },
-                                set: { newValue in
-                                    DispatchQueue.main.async {
-                                        userViewModel.weight = newValue
-                                    }
-                                }
-                            ),
-                            onDone: {
-                                if var updatedUser = userViewModel.user {
-                                    let normalizedWeight = userViewModel.weight.replacingOccurrences(of: ",", with: ".")
-                                    updatedUser.weight = normalizedWeight
-                                    Task { await userViewModel.updateUser(user: updatedUser) }
-                                }
-                            }
-                        )
-
-                        UserDetailRowView(
-                            label: "Ethnicity".localized,
-                            value: userViewModel.user?.ethnicity ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .ethnicity
-                        }
-                    } header: {
-                        HStack {
-                            Text("PersonalInformation".localized)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
-                        }
-                        .padding(.leading, -16)
-                    }
-                    
-                    Section {
+                        .textCase(nil)
                         if user.accountType != .child {
-                            UserDetailRowView(
-                                label: "Smoking".localized,
-                                value: userViewModel.user?.smoking ?? "",
-                                isNavigatable: true
-                            ) {
-                                selectedType = .smoking
-                            }
-                            
-                            UserDetailRowView(
-                                label: "AlcoholConsumption".localized,
-                                value: userViewModel.user?.alcohol ?? "",
-                                isNavigatable: true
-                            ) {
-                                selectedType = .alcohol
-                            }
+                            SubscriptionRowView()
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets())
                         }
                         
-                        UserDetailRowView(
-                            label: "Sleep".localized,
-                            value: userViewModel.user?.sleep ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .sleep
-                        }
-                        
-                        UserDetailRowView(
-                            label: "ActivityLevel".localized,
-                            value: userViewModel.user?.activity ?? "",
-                            isNavigatable: true
-                        ) {
-                            selectedType = .activity
-                        }
-                        
-                        UserDetailRowView(
-                            label: "Conditions".localized,
-                            value: userViewModel.user?.medicalConditions ?? "",
-                            isNavigatable: true,
-                            onRowTap: {
-                                selectedType = .conditions
-                            }
-                        )
-                        
-                        UserDetailRowView(
-                            label: "Medications".localized,
-                            value: userViewModel.user?.medications ?? "",
-                            isNavigatable: true,
-                            onRowTap: {
-                                navigateToMedications = true
-                            }
-                        )
-                        
-                        UserDetailRowView(
-                            label: "Allergies".localized,
-                            value: userViewModel.user?.allergies ?? "",
-                            isNavigatable: true,
-                            onRowTap: {
-                                selectedType = .allergies
-                            }
-                        )
-                    } header: {
-                        HStack {
-                            Text("HealthAndMedicalDetails".localized)
-                                .customFont(style: TypographyStyle.bodyLRegular)
-                            Spacer()
-                        }
-                        .padding(.leading, -16)
-                    }
-                    if user.accountType != .child {
                         Section {
                             UserDetailRowView(
-                                label: "AppleHealth".localized,
-                                value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized,
-                                valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
-                                isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
+                                label: "Name".localized,
+                                value: userViewModel.user?.displayableName ?? "",
+                                isNavigatable: true,
                                 onRowTap: {
-                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
-                                        navigateToAppleHealthSync = true
+                                    navigateToEditName = true
+                                }
+                            )
+                            
+                            VStack {
+                                BirthdayPickerView(
+                                    birthday: $userViewModel.birthday,
+                                    isPickerVisible: Binding(
+                                        get: { activePicker == .birthday },
+                                        set: { isVisible in
+                                            activePicker = isVisible ? .birthday : nil
+                                        }
+                                    ),
+                                    user: user,
+                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                                )
+                            }
+                            
+                            UserDetailRowView(
+                                label: "Gender".localized,
+                                value: userViewModel.user?.gender ?? healthKitManager.biologicalSex,
+                                isNavigatable: true
+                            ) {
+                                selectedType = .gender
+                            }
+                            
+                            UserDetailRowView(
+                                label: "BloodType".localized,
+                                value: userViewModel.user?.bloodType ?? "",
+                                isNavigatable: true
+                            ) {
+                                selectedType = .bloodType
+                            }
+                            
+                            UserMetricRow(
+                                label: "Height".localized,
+                                value: Binding(
+                                    get: {
+                                        if !userViewModel.height.isEmpty {
+                                            return userViewModel.height
+                                        } else {
+                                            return healthKitManager.height > 0 ? String(healthKitManager.height) : ""
+                                        }
+                                    },
+                                    set: { newValue in
+                                        DispatchQueue.main.async {
+                                            userViewModel.height = newValue
+                                        }
+                                    }
+                                ),
+                                onDone: {
+                                    if var updatedUser = userViewModel.user {
+                                        let normalizedHeight = userViewModel.height.replacingOccurrences(of: ",", with: ".")
+                                        updatedUser.height = normalizedHeight
+                                        Task { await userViewModel.updateUser(user: updatedUser) }
                                     }
                                 }
                             )
+                            
+                            UserMetricRow(
+                                label: "Weight".localized,
+                                value: Binding(
+                                    get: {
+                                        if !userViewModel.weight.isEmpty {
+                                            return userViewModel.weight
+                                        } else {
+                                            return healthKitManager.weight > 0 ? String(healthKitManager.weight) : ""
+                                        }
+                                    },
+                                    set: { newValue in
+                                        DispatchQueue.main.async {
+                                            userViewModel.weight = newValue
+                                        }
+                                    }
+                                ),
+                                onDone: {
+                                    if var updatedUser = userViewModel.user {
+                                        let normalizedWeight = userViewModel.weight.replacingOccurrences(of: ",", with: ".")
+                                        updatedUser.weight = normalizedWeight
+                                        Task { await userViewModel.updateUser(user: updatedUser) }
+                                    }
+                                }
+                            )
+                            
                             UserDetailRowView(
-                                label: SelectionType.language.localizedTitle,
-                                value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
+                                label: "Ethnicity".localized,
+                                value: userViewModel.user?.ethnicity ?? "",
                                 isNavigatable: true
                             ) {
-                                selectedType = .language
+                                selectedType = .ethnicity
                             }
-                            
-                            
                         } header: {
                             HStack {
-                                Text("Settings".localized)
+                                Text("PersonalInformation".localized)
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                 Spacer()
                             }
                             .padding(.leading, -16)
                         }
-                    }
-                    
-                    SupportSectionView()
-                        .environmentObject(websiteViewModel)
-                    if user.accountType != .child {
-                        UserDetailRowView(label: "LogOut".localized, onRowTap: logOutTapped)
-                            .buttonStyle(BorderlessButtonStyle())
-                            .confirmationDialog(
-                                "LogOutConfirmationTitle".localized,
-                                isPresented: $showLogOutModal,
-                                titleVisibility: .visible
-                            ) {
-                                Button("LogOutButton".localized, role: .destructive) {
-                                    confirmLogOut()
+                        
+                        Section {
+                            if user.accountType != .child {
+                                UserDetailRowView(
+                                    label: "Smoking".localized,
+                                    value: userViewModel.user?.smoking ?? "",
+                                    isNavigatable: true
+                                ) {
+                                    selectedType = .smoking
                                 }
-                                Button("CancelButton".localized, role: .cancel) { }
+                                
+                                UserDetailRowView(
+                                    label: "AlcoholConsumption".localized,
+                                    value: userViewModel.user?.alcohol ?? "",
+                                    isNavigatable: true
+                                ) {
+                                    selectedType = .alcohol
+                                }
                             }
-                    }
-                    UserDetailRowView(
-                        label: "DeleteProfile".localized,
-                        labelColor: Color(hex: "#FF3B2F"),
-                        onRowTap: deleteProfileTapped
-                    )
-                    .buttonStyle(BorderlessButtonStyle())
-                    .confirmationDialog(
-                        "DeleteProfileMessage".localized,
-                        isPresented: $showDeleteProfileModal,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Confirm".localized, role: .destructive) {
-                            confirmDeleteProfile()
+                            
+                            UserDetailRowView(
+                                label: "Sleep".localized,
+                                value: userViewModel.user?.sleep ?? "",
+                                isNavigatable: true
+                            ) {
+                                selectedType = .sleep
+                            }
+                            
+                            UserDetailRowView(
+                                label: "ActivityLevel".localized,
+                                value: userViewModel.user?.activity ?? "",
+                                isNavigatable: true
+                            ) {
+                                selectedType = .activity
+                            }
+                            
+                            UserDetailRowView(
+                                label: "Conditions".localized,
+                                value: userViewModel.user?.medicalConditions ?? "",
+                                isNavigatable: true,
+                                onRowTap: {
+                                    selectedType = .conditions
+                                }
+                            )
+                            
+                            UserDetailRowView(
+                                label: "Medications".localized,
+                                value: userViewModel.user?.medications ?? "",
+                                isNavigatable: true,
+                                onRowTap: {
+                                    navigateToMedications = true
+                                }
+                            )
+                            
+                            UserDetailRowView(
+                                label: "Allergies".localized,
+                                value: userViewModel.user?.allergies ?? "",
+                                isNavigatable: true,
+                                onRowTap: {
+                                    selectedType = .allergies
+                                }
+                            )
+                        } header: {
+                            HStack {
+                                Text("HealthAndMedicalDetails".localized)
+                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                Spacer()
+                            }
+                            .padding(.leading, -16)
                         }
-                        Button("Cancel".localized, role: .cancel) { }
-                    }
-                    
-                    Section {
-                        ProfileVersionView()
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
+                        if user.accountType != .child {
+                            Section {
+                                UserDetailRowView(
+                                    label: "AppleHealth".localized,
+                                    value: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized,
+                                    valueColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red,
+                                    isNavigatable: !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)),
+                                    onRowTap: {
+                                        if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
+                                            navigateToAppleHealthSync = true
+                                        }
+                                    }
+                                )
+                                UserDetailRowView(
+                                    label: SelectionType.language.localizedTitle,
+                                    value: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
+                                    isNavigatable: true
+                                ) {
+                                    selectedType = .language
+                                }
+                                
+                                
+                            } header: {
+                                HStack {
+                                    Text("Settings".localized)
+                                        .customFont(style: TypographyStyle.bodyLRegular)
+                                    Spacer()
+                                }
+                                .padding(.leading, -16)
+                            }
+                        }
+                        
+                        SupportSectionView()
+                            .environmentObject(websiteViewModel)
+                        if user.accountType != .child {
+                            UserDetailRowView(label: "LogOut".localized, onRowTap: logOutTapped)
+                                .buttonStyle(BorderlessButtonStyle())
+                                .confirmationDialog(
+                                    "LogOutConfirmationTitle".localized,
+                                    isPresented: $showLogOutModal,
+                                    titleVisibility: .visible
+                                ) {
+                                    Button("LogOutButton".localized, role: .destructive) {
+                                        confirmLogOut()
+                                    }
+                                    Button("CancelButton".localized, role: .cancel) { }
+                                }
+                        }
+                        UserDetailRowView(
+                            label: "DeleteProfile".localized,
+                            labelColor: Color(hex: "#FF3B2F"),
+                            onRowTap: deleteProfileTapped
+                        )
+                        .buttonStyle(BorderlessButtonStyle())
+                        .confirmationDialog(
+                            "DeleteProfileMessage".localized,
+                            isPresented: $showDeleteProfileModal,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Confirm".localized, role: .destructive) {
+                                confirmDeleteProfile()
+                            }
+                            Button("Cancel".localized, role: .cancel) { }
+                        }
+                        
+                        Section {
+                            ProfileVersionView()
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets())
+                        }
                     }
                 }
+                .background(Color(.systemGroupedBackground))
                 
                 if showUploadMenu {
                     VStack(spacing: 0) {
@@ -325,7 +326,7 @@ struct UserProfile: View {
                                         await userViewModel.removeUserAvatar()
                                     }
                                 },
-                                titleColor: .red
+                                titleColor: .backgroundRed
                             )
                         }
                     }
@@ -333,7 +334,7 @@ struct UserProfile: View {
                     .background(Color.white)
                     .cornerRadius(16)
                     .shadow(radius: 8)
-                    .padding(.top, 125)
+                    .padding(.top, 180)
                 }
                 
             }
@@ -358,27 +359,6 @@ struct UserProfile: View {
                 userViewModel.weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    VStack(spacing: 0) {
-                        Spacer().frame(height: 8)
-                        Text("Account".localized)
-                            .customFont(style: .bodyLExact)
-                    }
-                }
-                
-                ToolbarItem(placement: .navigationBarLeading) {
-                    VStack(spacing: 0) {
-                        Spacer().frame(height: 8)
-                        Button(action: { dismiss() }) {
-                            Image(.closeProfile)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 20, height: 20)
-                        }
-                    }
-                }
-            }
             .fullScreenCover(isPresented: $openLogIn) {
                 LoginView()
             }
@@ -494,7 +474,7 @@ struct UserProfile: View {
                     userViewModel.clearUserData()
                     userViewModel.isProfileComplete = false
                 }
-
+                
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                     openLogIn = true
                 }

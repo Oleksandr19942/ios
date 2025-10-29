@@ -13,6 +13,7 @@ struct ChatListView: View {
     var onDeleteRequested: (Chat) -> Void
     var onRenameRequested: (Chat) -> Void
     var onSelectChat: (Chat) -> Void
+    var isCompactPreview: Bool = false
 
     var body: some View {
         ForEach(chatViewModel.allChats.reversed(), id: \.id) { chat in
@@ -41,6 +42,19 @@ struct ChatListView: View {
                         onRename: { onRenameRequested(chat) },
                         onDelete: { onDeleteRequested(chat) }
                     )
+                } preview: {
+                    HStack {
+                        Text(chat.topic ?? "No topic")
+                            .lineLimit(1)
+                            .customFont(style: .bodyLRegular)
+                        Spacer()
+                    }
+                    .frame(
+                        width: isCompactPreview ? 300 : UIScreen.main.bounds.width - 32,
+                        height: 50
+                    )
+                    .padding(.horizontal)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
         }
     }

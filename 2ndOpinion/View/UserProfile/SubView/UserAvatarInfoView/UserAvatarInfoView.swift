@@ -1,5 +1,5 @@
 //
-//  UserProfileHeaderView.swift
+//  UserAvatarInfoView.swift
 //  2ndOpinion
 //
 //  Created by MacBook Pro 13 on 13.10.2024.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct UserProfileHeaderView: View {
+struct UserAvatarInfoView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool

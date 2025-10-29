@@ -86,12 +86,11 @@ extension UserDataModel {
             language: self.language,
             accountType: self.accountType,
             medicalConditions: self.medicalConditions,
-//            medications: self.medications,
             allergies: self.allergies,
-//            createdAt: self.createdAt,
+            createdAt: self.createdAt?.temporalDateTime,
             additionalInfo: self.additionalInfo,
-            owner: self.owner
-//            updatedAt: self.updatedAt
+            owner: self.owner,
+            updatedAt: self.updatedAt?.temporalDateTime
         )
     }
 }

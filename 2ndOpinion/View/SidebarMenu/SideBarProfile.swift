@@ -107,7 +107,8 @@ struct SideBarProfile: View {
                         selectedItem: selectedItem,
                         onDeleteRequested: { chat in onRequestDeleteChat(chat) },
                         onRenameRequested: { chat in onRequestRenameChat(chat) },
-                        onSelectChat: { _ in selectedItem = .chat }
+                        onSelectChat: { _ in selectedItem = .chat },
+                        isCompactPreview: true
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
@@ -116,7 +117,8 @@ struct SideBarProfile: View {
                         selectedItem: selectedItem,
                         onDeleteRequested: { chat in onRequestDeleteChat(chat) },
                         onRenameRequested: { chat in onRequestRenameChat(chat) },
-                        onSelectChat: { _ in selectedItem = .chat }
+                        onSelectChat: { _ in selectedItem = .chat },
+                        isCompactPreview: false
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)

@@ -10,6 +10,14 @@ import SwiftUI
 
 struct SubscriptionRowView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    private var cornerRadius: CGFloat {
+        if #available(iOS 26, *) {
+            return 30
+        } else {
+            return 12
+        }
+    }
+    
     var body: some View {
         if !subscriptionViewModel.isPremiumUser {
             HStack {
@@ -38,10 +46,10 @@ struct SubscriptionRowView: View {
             .frame(maxWidth: .infinity, minHeight: 68)
             .padding(.horizontal)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: cornerRadius)
                     .fill(Color.white)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: cornerRadius)
                             .strokeBorder(
                                 LinearGradient(
                                     gradient: Gradient(colors: [

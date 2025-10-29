@@ -64,10 +64,10 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         medicalConditions: String? = nil,
         medications: String? = nil,
         allergies: String? = nil,
-//        createdAt: Date? = nil,
+        createdAt: Date? = nil,
         additionalInfo: String? = nil,
-        owner: String? = nil
-//        updatedAt: Date? = nil
+        owner: String? = nil,
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -93,10 +93,10 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.medicalConditions = medicalConditions
         self.medications = medications
         self.allergies = allergies
-//        self.createdAt = createdAt
+        self.createdAt = createdAt
         self.additionalInfo = additionalInfo
         self.owner = owner
-//        self.updatedAt = updatedAt
+        self.updatedAt = updatedAt
     }
     
     convenience init(user: User) {
@@ -123,12 +123,11 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
             language: user.language,
             accountType: user.accountType,
             medicalConditions: user.medicalConditions,
-//            medications: user.medications,
             allergies: user.allergies,
-//            createdAt: user.createdAt,
+            createdAt: user.createdAt?.foundationDate,
             additionalInfo: user.additionalInfo,
-            owner: user.owner
-//            updatedAt: user.updatedAt
+            owner: user.owner,
+            updatedAt: user.updatedAt?.foundationDate
         )
     }
 
@@ -154,11 +153,10 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.language = user.language
         self.accountType = user.accountType
         self.medicalConditions = user.medicalConditions
-//        self.medications = user.medications
         self.allergies = user.allergies
-//        self.createdAt = user.createdAt
+        self.createdAt = user.createdAt?.foundationDate
         self.additionalInfo = user.additionalInfo
         self.owner = user.owner
-//        self.updatedAt = user.updatedAt
+        self.updatedAt = user.updatedAt?.foundationDate
     }
 }

@@ -13,6 +13,7 @@ import SwiftUI
 class SummeryViewModel: ObservableObject {
     @Published var allSummaries: [SummeryInChat] = []
     @Published var isLoading: Bool = false
+    @Published var isFetchingChatSummaries: Bool = false
     @Published var sharePDF: URL?
     @Published var isSubjectiveExpanded: Bool = true
     @Published var isObjectiveExpanded: Bool = false

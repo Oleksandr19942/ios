@@ -15,7 +15,6 @@ struct ChildProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.presentationMode) var presentationMode
     
-    @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
     @State private var actions = ["Male".localized, "Female".localized, "Prefer not to say".localized]
     
@@ -33,54 +32,50 @@ struct ChildProfile: View {
     
     var body: some View {
         VStack {
-            HStack {
-                Button("cancel".localized) {
-                    presentationMode.wrappedValue.dismiss()
+            ScrollView {
+                HStack {
+                    Button("cancel".localized) {
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                    .padding(.leading)
+                    .padding(.top)
+                    .foregroundColor(Color(hex: "#2B99D2"))
+                    Spacer()
                 }
-                .padding(.leading)
-                .padding(.top)
-                .foregroundColor(Color(hex: "#2B99D2"))
-                Spacer()
-            }
-            if !isKeyboardVisible {
-                ChildProfileHeaderView()
-            }
-            Form {
-                Section {
-                    HStack {
-                        ZStack(alignment: .leading) {
-                            if firstName.isEmpty {
-                                Text("child_first_name".localized)
-                                    .customFont(style: .bodyLRegular)
-                            }
-                            TextField("", text: $firstName)
-                                .foregroundColor(.black)
-                        }
-                    }
-                    HStack {
-                        ZStack(alignment: .leading) {
-                            if lastName.isEmpty {
-                                Text("child_last_name".localized)
-                                    .customFont(style: .bodyLRegular)
-                            }
-                            TextField("", text: $lastName)
-                                .foregroundColor(.black)
-                        }
-                    }
-                    VStack {
-                        ChildBirthdayPickerView(
-                            birthday: $birthday,
-                            isPickerVisible: $isBirthdayPickerVisible
-                        )
-                    }
+                if !isKeyboardVisible {
+                    ChildProfileHeaderView()
+                }
+                VStack(spacing: 0) {
+                    ProfileChildRow(title: "child_first_name".localized, text: $firstName)
+                        .clipShape(RoundedCorner(radius: 12, corners: [.topLeft, .topRight]))
+                    ProfileChildRow(title: "child_last_name".localized, text: $lastName)
+                    ChildBirthdayPickerView(
+                        birthday: $birthday,
+                        isPickerVisible: $isBirthdayPickerVisible
+                    )
+                    .animation(.default, value: isBirthdayPickerVisible)
+                    .padding(.horizontal, 16)
+                    .background(Color.white)
+                    Divider()
+                        .background(Color(.grey242))
+                    
                     HStack {
                         Text("gender".localized)
                             .customFont(style: .bodyLRegular)
                         Spacer()
-                        Text(gender.isEmpty ? "" : gender)
+                        Text(gender.isEmpty ? "Not set".localized : gender)
                             .customFont(style: .bodyLRegular)
                             .foregroundColor(.gray)
+                        
+                        if gender.isEmpty {
+                            Image(.arrowRightGray)
+                                .padding(.leading, 4)
+                        }
                     }
+                    .frame(height: 44)
+                    .padding(.horizontal, 16)
+                    .background(Color.white)
+                    .clipShape(RoundedCorner(radius: 12, corners: [.bottomLeft, .bottomRight]))
                     .contentShape(Rectangle())
                     .onTapGesture {
                         selectGender = true
@@ -93,10 +88,14 @@ struct ChildProfile: View {
                         )
                     }
                 }
-                .listRowBackground(Color("grey242"))
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color(.grey242))
+                )
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
             }
-            .background(Color.clear)
-            .scrollContentBackground(.hidden)
+            Spacer()
             
             Button(action: {
                 Task {
@@ -106,7 +105,7 @@ struct ChildProfile: View {
                         gender: gender,
                         birthday: birthday,
                         language: languageManager.currentLanguage,
-                        accountType: .child 
+                        accountType: .child
                     )
                     let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
                     if isSuccess, let createdUserID = userViewModel.activeAccount?.id {
@@ -133,7 +132,7 @@ struct ChildProfile: View {
                     .fontWeight(.semibold)
                     .frame(height: 48)
                     .frame(maxWidth: .infinity)
-                    .background(isFormValid ? Color(.blue43) : Color("grey242"))
+                    .background(isFormValid ? Color(.blue43) : Color.grey224)
                     .foregroundColor(.white)
                     .cornerRadius(12)
                     .padding(.horizontal, 24)
@@ -144,6 +143,7 @@ struct ChildProfile: View {
                 ChatView()
             }
         }
+        .background(Color(.systemGroupedBackground))
         .onAppear {
             addKeyboardObservers()
         }
@@ -185,4 +185,3 @@ struct ChildProfile: View {
         NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 }
-

@@ -142,7 +142,6 @@ extension MedicalRecordsViewModel {
             case .success(let deletedRecord):
                 print("🗑️ MedicalRecord deleted successfully: \(deletedRecord)")
                 searchResults.removeAll { $0.id == deletedRecord.id }
-                localRecords.removeAll { $0.id == deletedRecord.id }
                 
             case .failure(let error):
                 print("❌ Failed to delete MedicalRecord: \(error)")

@@ -54,7 +54,8 @@ struct NewMedicalRecordView: View {
                                 
                                 let success: Bool
                                 if let _ = createMedicalRecordViewModel.id {
-                                    success = await createMedicalRecordViewModel.updateRecord(with: allfiles)
+                                    success = await createMedicalRecordViewModel.updateRecord(with: allfiles, in: medicalRecordsViewModel)
+
                                 } else {
                                     success = await createMedicalRecordViewModel.createRecord(for: user.id, attachments: allfiles, in: medicalRecordsViewModel)
                                 }

@@ -320,7 +320,9 @@ struct ChatInterface: View {
                             },
                             onBookmarkToggle: { updatedMessage in
                                 Task {
-                                    await chatViewModel.updateBookmark(for: updatedMessage)
+                                    if let userID = userViewModel.user?.id {
+                                        await chatViewModel.updateBookmark(for: message, user: userID)
+                                    }
                                 }
                                 toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized
@@ -422,7 +424,9 @@ struct ChatInterface: View {
                             },
                             onBookmarkToggle: { updatedMessage in
                                 Task {
-                                    await chatViewModel.updateBookmark(for: updatedMessage)
+                                    if let userID = userViewModel.user?.id {
+                                        await chatViewModel.updateBookmark(for: message, user: userID)
+                                    }
                                 }
                                 toastMessage = (updatedMessage.isBookmarked)
                                 ? "Message removed.".localized

@@ -197,15 +197,20 @@ class ChatViewModel: ObservableObject {
     }
     
     @MainActor
-    func updateBookmark(for message: ChatDataMessage) async {
+    func updateBookmark(for message: ChatDataMessage, user userID: String) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
         messagesData[index].isBookmarked.toggle()
+
         print("➡️ updateBookmark: \(message.id), new isBookmarked = \(messagesData[index].isBookmarked)")
         do {
+            var chatMessage = messagesData[index].toChatMessage()
+            chatMessage.userId = userID
+
             let updated = try await repository.updateMessage(
-                message: messagesData[index].toChatMessage(),
+                message: chatMessage,
                 action: messagesData[index].isBookmarked ? .bookmark : .remove
             )
+
             messagesData[index] = updated
             print("✅ Bookmark updated and returned from backend: \(updated.isBookmarked)")
         } catch {
@@ -214,6 +219,7 @@ class ChatViewModel: ObservableObject {
             print("❌ Failed to update bookmark for \(message.id): \(error)")
         }
     }
+
 
     @MainActor
     func updateLike(for message: ChatDataMessage) async {

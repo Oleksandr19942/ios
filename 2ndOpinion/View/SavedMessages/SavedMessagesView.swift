@@ -143,16 +143,15 @@ struct SavedMessagesView: View {
             id: UUID().uuidString,
             userId: userViewModel.user?.id ?? "", 
             content: currentMessageText,
-            createdAt: Temporal.DateTime(currentDate),
             updatedAt: Temporal.DateTime(currentDate)
         )
         
         Task {
-            await chatViewModel.addSavedMessage(message: newNote)
-            await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
-            await MainActor.run {
-                messageText = ""
+            guard let userID = userViewModel.user?.id else {
+                return
             }
+            await chatViewModel.addSavedMessage(message: newNote, userID: userID)
+            await MainActor.run { messageText = "" }
         }
     }
 }

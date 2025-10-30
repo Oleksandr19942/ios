@@ -76,12 +76,8 @@ final class MessageRepository: ChatMessageService {
     }
     
     func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage {
-        var tempMessage = message
-        if let currentUser = try? await Amplify.Auth.getCurrentUser() {
-            tempMessage.userId = currentUser.userId
-        }
+        let result = try await Amplify.API.mutate(request: .update(message))
 
-        let result = try await Amplify.API.mutate(request: .update(tempMessage))
         let updatedMessage: ChatMessage
         switch result {
         case .success(let chatMessage):
@@ -95,7 +91,6 @@ final class MessageRepository: ChatMessageService {
         return updatedDataModel
     }
     
-    @MainActor
     func fetchSavedMessages(userID: String) async -> [SavedItem] {
         guard !userID.isEmpty else {
             print("❌ fetchSavedMessages: userID пустий")

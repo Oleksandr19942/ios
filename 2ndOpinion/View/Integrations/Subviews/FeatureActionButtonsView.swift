@@ -1,5 +1,5 @@
 //
-//  ActionButtonsAppleHealth.swift
+//  FeatureActionButtonsView.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 30.07.2025.
@@ -7,25 +7,27 @@
 
 import SwiftUI
 
-struct ActionButtonsAppleHealth: View {
-    var onSync: () -> Void
-    var onSkip: () -> Void
+struct FeatureActionButtonsView: View {
+    var primaryTitle: String
+    var secondaryTitle: String
+    var onPrimaryAction: () -> Void
+    var onSecondaryAction: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
-            Button(action: onSync) {
-                Text("connect_apple_health".localized)
-                    .customFont(style: TypographyStyle.buttonL)
+            Button(action: onPrimaryAction) {
+                Text(primaryTitle)
+                    .customFont(style: .buttonL)
                     .frame(maxWidth: .infinity, maxHeight: 44)
                     .background(Color("blue43"))
                     .foregroundColor(.white)
                     .cornerRadius(10)
             }
 
-            Button(action: onSkip) {
-                Text("SkipForNow".localized)
+            Button(action: onSecondaryAction) {
+                Text(secondaryTitle)
                     .foregroundColor(.black)
-                    .customFont(style: TypographyStyle.buttonL)
+                    .customFont(style: .buttonL)
                     .frame(maxWidth: .infinity, maxHeight: 44)
             }
             .overlay(
@@ -38,5 +40,10 @@ struct ActionButtonsAppleHealth: View {
 }
 
 #Preview {
-    ActionButtonsAppleHealth(onSync: {}, onSkip: {})
+    FeatureActionButtonsView(
+           primaryTitle: "Connect Apple Health",
+           secondaryTitle: "Skip for now",
+           onPrimaryAction: {},
+           onSecondaryAction: {}
+       )
 }

@@ -1,5 +1,5 @@
 //
-//  SyncAppleHealth.swift
+//  SyncAppleHealthView.swift
 //  2ndOpinion
 //
 //  Created by work on 04.07.2024.
@@ -20,12 +20,17 @@ struct SyncAppleHealthView: View {
     var body: some View {
         VStack {
             Spacer()
-            AppleHealthLogo()
-            AppleHealthDescription()
-            Spacer().frame(height: 140)
-            ActionButtonsAppleHealth(
-                onSync: authorizeAppleHealth,
-                onSkip: skipAction
+            FeatureIconView(imageName: "apple_health_logo")
+            FeatureDescriptionView(
+                title: "ConnectAppleHealth".localized,
+                subtitle: "AppleHealthAccessInfo".localized
+            )
+            Spacer()
+            FeatureActionButtonsView(
+                primaryTitle: "connect_apple_health".localized,
+                secondaryTitle: "SkipForNow".localized,
+                onPrimaryAction: authorizeAppleHealth,
+                onSecondaryAction: skipAction
             )
             Spacer().frame(height: 24)
         }

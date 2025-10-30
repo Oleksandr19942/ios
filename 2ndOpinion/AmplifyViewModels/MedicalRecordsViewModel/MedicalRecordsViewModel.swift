@@ -12,7 +12,6 @@ import Combine
 @MainActor
 final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchResults: [MedicalRecord] = []
-    @Published var localRecords: [MedicalRecord] = []
     @Published var selectedMedicalRecordIds: [String] = []
     @Published var activeFilters = ActiveFilters()
     @Published var isLoading = false
@@ -48,6 +47,21 @@ final class MedicalRecordsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
+    func clearRecords() {
+        searchResults.removeAll()
+        searchText = ""
+        isSearching = false
+        isSearchActive = false
+        errorMessage = nil
+        activeFilters = ActiveFilters()
+        selectedAttachments.removeAll()
+        notesFilter = nil
+        startDate = nil
+        endDate = nil
+        selectedSpecialty = ""
+        sortBy = nil
+    }
+    
     var selectedAttachmentsText: String? {
         let count = selectedAttachments.count
         return count > 0 ? "\(count)" : nil
@@ -81,15 +95,13 @@ final class MedicalRecordsViewModel: ObservableObject {
     }
     
     var allRecords: [MedicalRecord] {
-        let existingIDs = Set(searchResults.map { $0.id })
-        let filteredLocal = localRecords.filter { !existingIDs.contains($0.id) }
-        return filteredLocal + searchResults
+        searchResults
     }
     
     func upsertRecord(_ record: MedicalRecord) {
-        if let index = localRecords.firstIndex(where: { $0.id == record.id }) {
-            localRecords[index] = record
-        } else if !searchResults.contains(where: { $0.id == record.id }) {
+        if let index = searchResults.firstIndex(where: { $0.id == record.id }) {
+            searchResults[index] = record
+        } else {
             searchResults.insert(record, at: 0)
         }
     }
@@ -112,7 +124,6 @@ final class MedicalRecordsViewModel: ObservableObject {
     }
     
     func reset() {
-        localRecords = []
         searchResults = []
         selectedMedicalRecordIds = []
         activeFilters = ActiveFilters()

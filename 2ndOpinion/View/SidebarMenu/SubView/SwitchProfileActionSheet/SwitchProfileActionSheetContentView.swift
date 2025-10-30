@@ -12,6 +12,7 @@ struct SwitchProfileActionSheetContentView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @State private var showChildProfile = false
     @State private var showSubscriptionSheet = false
     
@@ -47,17 +48,28 @@ struct SwitchProfileActionSheetContentView: View {
                         ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
                             Button(action: {
                                 Task {
+                                    await MainActor.run {
+                                        chatViewModel.clearChatData()
+                                        chatViewModel.stopListening()
+                                        chatViewModel.showMenu = false
+                                        userViewModel.stopUserSubscription()
+                                        medicalRecordsViewModel.clearRecords()
+                                    }
                                     userViewModel.switchAccount(selectedAccount: user)
+                                    
+                                    await MainActor.run {
+                                        userViewModel.showUserSelector = false
+                                    }
                                     if let userID = userViewModel.activeAccount?.id {
                                         await userViewModel.fetchUserByID(userID)
-                                        await MainActor.run {
-                                            chatViewModel.clearChatData()
-                                            chatViewModel.stopListening()
-                                            chatViewModel.showMenu = false
-                                            userViewModel.showUserSelector = false
-                                            userViewModel.activeAccount = nil
-                                            userViewModel.stopUserSubscription()
-                                        }
+                                        
+                                        let savedItems = await chatViewModel.fetchSavedMessages(userID: userID)
+                                         await MainActor.run {
+                                             chatViewModel.savedItems = savedItems
+                                             chatViewModel.bookmarkedMessagesData = savedItems.compactMap {
+                                                 if case let .message(msg) = $0 { return msg } else { return nil }
+                                             }
+                                         }
                                     }
                                 }
                             }) {

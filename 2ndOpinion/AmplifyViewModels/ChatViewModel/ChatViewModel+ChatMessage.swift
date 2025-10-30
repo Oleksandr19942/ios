@@ -93,44 +93,48 @@ extension ChatViewModel {
         isLoadingPagination = false
     }
 
-    func fetchSavedMessages(userID: String) async {
-        guard !userID.isEmpty else { return }
+    func fetchSavedMessages(userID: String) async -> [SavedItem] {
+        guard !userID.isEmpty else { return [] }
+
         isLoading = true
         defer { isLoading = false }
 
         let items = await repository.fetchSavedMessages(userID: userID)
+
         self.savedItems = items
         self.bookmarkedMessagesData = items.compactMap {
             if case let .message(msg) = $0 { return msg } else { return nil }
         }
+        return items
     }
     
-    //TODO: replace chatID for proper id once you want to add a saved message
-    func addSavedMessage(message: Note) async {
+
+    func addSavedMessage(message: Note, userID: String) async {
         addSavedMessageIsLoading = true
         errorMessage = nil
         
         do {
-            let result = try await Amplify.API.mutate(request: .create(message))
+            var noteToSave = message
+            noteToSave.userId = userID
+
+            let result = try await Amplify.API.mutate(request: .create(noteToSave))
             switch result {
             case .success(let savedMessage):
-                DispatchQueue.main.async {
+                await MainActor.run {
                     self.savedMessagesNote.append(savedMessage)
+                    self.savedItems.append(.note(savedMessage))
                 }
-                print("Message created successfully: \(savedMessage)")
+                print("✅ Note created for user \(userID): \(savedMessage)")
             case .failure(let error):
-                print("Failed to create message: \(error)")
-                self.errorMessage = "Failed to create message: \(error)"
+                print("❌ Failed to create note: \(error)")
+                await MainActor.run { self.errorMessage = "Failed to create note: \(error)" }
             }
-        } catch let error as APIError {
-            print("Failed to create message: \(error)")
-            self.errorMessage = "Failed to create message: \(error)"
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            print("❌ Unexpected error: \(error)")
+            await MainActor.run { self.errorMessage = "Unexpected error: \(error)" }
         }
-        
-        addSavedMessageIsLoading = false
+
+        await MainActor.run { addSavedMessageIsLoading = false }
     }
     
     func removeSavedMessage(message: ChatMessage) async {

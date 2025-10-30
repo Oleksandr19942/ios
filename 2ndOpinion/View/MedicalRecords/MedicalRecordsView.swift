@@ -21,7 +21,6 @@ struct MedicalRecordsView: View {
     let isOpenedFromSheet: Bool
     
     @State private var isMenuVisible = false
-    @State private var sortBy: SortOption? = nil
     @State private var selectedRecord: MedicalRecord? = nil
     @State private var showToast = false
     @State private var selectedFile: String?
@@ -152,7 +151,7 @@ struct MedicalRecordsView: View {
                                                 }
 
                                                 
-                                                if let sortBy = sortBy {
+                                                if let sortBy = medicalRecordsViewModel.sortBy {
                                                     SortLabelView(file: file, sortBy: sortBy)
                                                 }
                                                 MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView,    onExploreAIComplete: onExploreAIComplete)
@@ -227,7 +226,7 @@ struct MedicalRecordsView: View {
                     }
                 }
                 .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
-                    MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter, sortBy: $sortBy)
+                    MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter)
                         .presentationDetents(isCompactHeight ? [] : [.fraction(0.75)])
                         .presentationDragIndicator(.visible)
                 }

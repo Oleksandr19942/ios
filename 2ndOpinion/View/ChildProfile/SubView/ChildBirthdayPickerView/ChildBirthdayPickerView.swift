@@ -28,14 +28,15 @@ struct ChildBirthdayPickerView: View {
         VStack {
             UserDetailRowView(
                 label: "DateOfBirth".localized,
-                value: birthday ?? "PleaseSpecify".localized,
-                rowBackgroundColor: Color("grey242"),
-                isNavigatable: true,
+                value: birthday ?? "Not set".localized,
+                rowBackgroundColor: Color.white,
+                isNavigatable: false,
                 onRowTap: {
                     originalBirthday = birthday
                     isPickerVisible.toggle()
                 }
             )
+            .frame(height: 44)
             
             if isPickerVisible {
                 VStack(spacing: 12) {
@@ -46,7 +47,7 @@ struct ChildBirthdayPickerView: View {
                             .foregroundColor(Color(hex: "#2B99D2"))
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
-                            .background(Color.white)
+                            .background(Color(.grey242))
                             .cornerRadius(14)
                     }
                     .buttonStyle(.borderless)

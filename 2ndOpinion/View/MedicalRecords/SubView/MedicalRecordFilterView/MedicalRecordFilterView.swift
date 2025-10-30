@@ -11,7 +11,6 @@ struct MedicalRecordFilterView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var isPresented: Bool
-    @Binding var sortBy: SortOption?
     
     var body: some View {
         NavigationStack {
@@ -28,10 +27,10 @@ struct MedicalRecordFilterView: View {
                     
                     ForEach(SortOption.allCases, id: \.self) { option in
                         Button {
-                            if sortBy == option {
-                                sortBy = nil
+                            if medicalRecordsViewModel.sortBy == option {
+                                medicalRecordsViewModel.sortBy = nil
                             } else {
-                                sortBy = option
+                                medicalRecordsViewModel.sortBy = option
                             }
                         } label: {
                             HStack {
@@ -39,8 +38,8 @@ struct MedicalRecordFilterView: View {
                                     .customFont(style: TypographyStyle.bodyLRegular)
                                     .foregroundColor(.primary)
                                 Spacer()
-                                Image(systemName: sortBy == option ? "largecircle.fill.circle" : "circle")
-                                    .foregroundColor(sortBy == option ? .blue43 : .gray)
+                                Image(systemName: medicalRecordsViewModel.sortBy == option ? "largecircle.fill.circle" : "circle")
+                                    .foregroundColor(medicalRecordsViewModel.sortBy == option ? .blue43 : .gray)
                             }
                             .frame(height: 36)
                         }
@@ -107,7 +106,7 @@ struct MedicalRecordFilterView: View {
                         }()
                         
                         medicalRecordsViewModel.activeFilters = .init(
-                            sortBy: sortBy,
+                            sortBy: medicalRecordsViewModel.sortBy,
                             hasNotes: medicalRecordsViewModel.notesFilter,
                             hasAttachment: isAttachment,
                             startDate: medicalRecordsViewModel.startDate,
@@ -115,10 +114,10 @@ struct MedicalRecordFilterView: View {
                             specialty: medicalRecordsViewModel.selectedSpecialty
                         )
                         
-                        if sortBy != nil {
+                        if let sort = medicalRecordsViewModel.sortBy {
                             await medicalRecordsViewModel.fetchMedicalRecordsSorted(
                                 userId: user.id,
-                                sortBy: sortBy
+                                sortBy: sort
                             )
                         } else {
                             await medicalRecordsViewModel.searchMedicalRecords(
@@ -144,7 +143,6 @@ struct MedicalRecordFilterView: View {
 
 #Preview {
     MedicalRecordFilterView(
-        isPresented: .constant(true),
-        sortBy: .constant(SortOption.recordDate)
+        isPresented: .constant(true)
     )
 }

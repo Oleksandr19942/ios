@@ -12,6 +12,11 @@
 "chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
 "chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
 
+//MARK: SyncLocationView
+"Discover local care" = "Discover local care";
+"Share your location subtitle" = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
+"Share location" = "Share location";
+
 //MARK: PopUp
 "Delete conversation?" = "Delete conversation?";
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "This action can’t be undone. Are you sure you want to delete this conversation?";
@@ -422,8 +427,8 @@
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";
 "SkipForNow" = "Skip for now";
-"ConnectAppleHealth" = "Connect Apple Health";
-"AppleHealthAccessInfo" = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion.";
+"ConnectAppleHealth" = "Power your experience";
+"AppleHealthAccessInfo" = "Connect Apple Health to get accurate, data-driven insights that reflect your most recent health data.";
 "HealthDataAccessTitle" = "Health Data Access";
 "HealthDataAccessMessage" = "To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings.";
 "GoToSettings" = "Go to Settings";

@@ -72,7 +72,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
             switch result {
             case .success(let created):
                 print("✅ Created MedicalRecord: \(created)")
-                medicalRecordsViewModel.localRecords.insert(created, at: 0)
+                medicalRecordsViewModel.upsertRecord(created)
                 
                 if !created.id.isEmpty && !attachments.isEmpty {
                     let success = await self.addAttachments(to: created.id, files: attachments)
@@ -101,25 +101,22 @@ class CreateMedicalRecordViewModel: ObservableObject {
     }
     
     @MainActor
-    func updateRecord(with attachments: [String]) async -> Bool {
-        guard let id = id else {
-            return false
-        }
-
+    func updateRecord(with attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
+        guard let id = id else { return false }
         isSaving = true
         errorMessage = nil
 
         let fileObjects = attachments.map { fileId in
             customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
         }
-        
+
         let updatedRecord = MedicalRecord(
             id: id,
             title: title,
             reason: reason,
             specialty: specialty,
             notes: notes,
-            attachments: fileObjects, 
+            attachments: fileObjects,
             createdAt: Temporal.DateTime(selectedDate)
         )
 
@@ -129,6 +126,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
             switch result {
             case .success(let updated):
                 print("✅ Updated MedicalRecord: \(updated)")
+                medicalRecordsViewModel.upsertRecord(updated)
 
                 if !attachments.isEmpty {
                     let success = await addAttachments(to: id, files: attachments)

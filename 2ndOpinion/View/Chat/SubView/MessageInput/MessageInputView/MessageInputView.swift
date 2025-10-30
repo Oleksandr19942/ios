@@ -68,15 +68,16 @@ struct MessageInputView: View {
                 if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
                     Button {
                         Task {
-                            guard let user = userViewModel.user, let chat = chatViewModel.chat else { return }
+                            guard let user = userViewModel.user else { return }
                             let userId = user.id
-                            let chatId = chat.id
+                            let chatId = chatViewModel.chat?.id ?? ""
                             for fileURL in selectedFiles {
                                 fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
                             }
                             for tempFileURL in imageTempFileURLs {
                                 fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
                             }
+                            
                             try await withCheckedThrowingContinuation { continuation in
                                 Task {
                                     while fileUploadViewModel.isUploading {

@@ -15,9 +15,13 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     
     @Published var location: CLLocation?
     @Published var city: String?
+    @Published var country: String?
+    @Published var zip: String?
+    @Published var latitude: Double?
+    @Published var longitude: Double?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
     @Published var isLoading: Bool = false
-
+    var onLocationUpdated: ((CLLocation, String?, String?, String?) -> Void)?
     override init() {
         super.init()
         manager.delegate = self
@@ -25,10 +29,13 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     func requestLocation() {
         isLoading = true
-        if manager.authorizationStatus == .notDetermined {
+        switch manager.authorizationStatus {
+        case .notDetermined:
             manager.requestWhenInUseAuthorization()
-        } else if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
+        case .authorizedWhenInUse, .authorizedAlways:
             manager.requestLocation()
+        default:
+            isLoading = false
         }
     }
 
@@ -36,7 +43,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         authorizationStatus = status
         if status == .authorizedWhenInUse || status == .authorizedAlways {
             manager.requestLocation()
-        } else if status == .denied || status == .restricted {
+        } else {
             isLoading = false
         }
     }
@@ -47,21 +54,35 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
             return
         }
         location = loc
+        latitude = loc.coordinate.latitude
+        longitude = loc.coordinate.longitude
         
         geocoder.reverseGeocodeLocation(loc) { [weak self] placemarks, error in
-            DispatchQueue.main.async {
-                if let city = placemarks?.first?.locality {
-                    self?.city = city
-                } else {
-                    self?.city = nil
-                }
-                self?.isLoading = false
+            guard let self = self else { return }
+            guard let placemark = placemarks?.first else {
+                self.isLoading = false
+                return
             }
+            
+            self.city = placemark.locality
+            self.country = placemark.country
+            self.zip = placemark.postalCode
+            self.isLoading = false
+            
+            print("""
+                 📍 Reverse geocode results:
+                 City: \(self.city ?? "-")
+                 Country: \(self.country ?? "-")
+                 ZIP: \(self.zip ?? "-")
+                 Latitude: \(self.latitude ?? 0)
+                 Longitude: \(self.longitude ?? 0)
+                 """)
+            self.onLocationUpdated?(loc, self.city, self.country, self.zip)
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("Failed to get location:", error.localizedDescription)
+        print("❌ Failed to get location:", error.localizedDescription)
         isLoading = false
     }
 }

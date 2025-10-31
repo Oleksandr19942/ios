@@ -30,7 +30,7 @@ extension User {
     case allergies
     case createdAt
     case additionalInfo
-    case test
+    case location
     case owner
     case updatedAt
   }
@@ -79,7 +79,7 @@ extension User {
       .field(user.allergies, is: .optional, ofType: .string),
       .field(user.createdAt, is: .optional, ofType: .dateTime),
       .field(user.additionalInfo, is: .optional, ofType: .string),
-      .field(user.test, is: .optional, ofType: .bool),
+      .field(user.location, is: .optional, ofType: .embedded(type: Location.self)),
       .field(user.owner, is: .optional, ofType: .string),
       .field(user.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -165,9 +165,6 @@ extension ModelPath where ModelType == User {
     }
   public var additionalInfo: FieldPath<String>   {
       string("additionalInfo") 
-    }
-  public var test: FieldPath<Bool>   {
-      bool("test") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

@@ -11,7 +11,7 @@ struct SyncAppleHealthView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
-    @State private var navigateToChat = false
+    @State private var navigateToAccountProfile = false
     @State private var showHealthKitAlert = false
 
     var isFromProfile: Bool = false
@@ -36,7 +36,7 @@ struct SyncAppleHealthView: View {
         }
         .navigationBarBackButtonHidden(true)
         .padding()
-        .fullScreenCover(isPresented: $navigateToChat) {
+        .fullScreenCover(isPresented: $navigateToAccountProfile) {
             if let user = userViewModel.user {
                 AccountProfileView(user: user)
             }
@@ -73,7 +73,7 @@ struct SyncAppleHealthView: View {
         if isFromProfile {
             dismiss()
         } else {
-            navigateToChat = true
+            navigateToAccountProfile = true
         }
     }
 
@@ -82,7 +82,7 @@ struct SyncAppleHealthView: View {
         if isFromProfile {
             dismiss()
         } else {
-            navigateToChat = true
+            navigateToAccountProfile = true
         }
     }
 

@@ -28,7 +28,7 @@ public struct User: Model {
   public var allergies: String?
   public var createdAt: Temporal.DateTime?
   public var additionalInfo: String?
-  public var test: Bool?
+  public var location: Location?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
@@ -57,7 +57,7 @@ public struct User: Model {
       allergies: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
-      test: Bool? = nil,
+      location: Location? = nil,
       owner: String? = nil) {
     self.init(id: id,
       displayName: displayName,
@@ -84,7 +84,7 @@ public struct User: Model {
       allergies: allergies,
       createdAt: createdAt,
       additionalInfo: additionalInfo,
-      test: test,
+      location: location,
       owner: owner,
       updatedAt: nil)
   }
@@ -113,7 +113,7 @@ public struct User: Model {
       allergies: String? = nil,
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
-      test: Bool? = nil,
+      location: Location? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
@@ -141,7 +141,7 @@ public struct User: Model {
       self.allergies = allergies
       self.createdAt = createdAt
       self.additionalInfo = additionalInfo
-      self.test = test
+      self.location = location
       self.owner = owner
       self.updatedAt = updatedAt
   }

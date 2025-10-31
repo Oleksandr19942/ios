@@ -161,8 +161,8 @@ struct AccountProfileView: View {
                 .disabled(isFormIncomplete)
             }
             .background(Color.background)
-            .fullScreenCover(isPresented: $navigateToChat) {
-                ChatView()
+            .navigationDestination(isPresented: $navigateToChat) {
+                SyncLocationView(userViewModel: userViewModel)
             }
             .navigationDestination(isPresented: $navigateToEditName) {
                 EditNameView()

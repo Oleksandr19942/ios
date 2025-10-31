@@ -36,9 +36,10 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
     var allergies: String?
     var createdAt: Date?
     var additionalInfo: String?
+    var location: CustomDataLocation?
     var owner: String?
     var updatedAt: Date?
-
+    
     init(
         id: String = UUID().uuidString,
         displayName: String? = nil,
@@ -66,6 +67,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         allergies: String? = nil,
         createdAt: Date? = nil,
         additionalInfo: String? = nil,
+        location: CustomDataLocation? = nil,
         owner: String? = nil,
         updatedAt: Date? = nil
     ) {
@@ -95,6 +97,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.allergies = allergies
         self.createdAt = createdAt
         self.additionalInfo = additionalInfo
+        self.location = location
         self.owner = owner
         self.updatedAt = updatedAt
     }
@@ -126,11 +129,20 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
             allergies: user.allergies,
             createdAt: user.createdAt?.foundationDate,
             additionalInfo: user.additionalInfo,
+            location: user.location.map {
+                CustomDataLocation(
+                    country: $0.country,
+                    city: $0.city,
+                    zip: $0.zip,
+                    latitude: $0.latitude,
+                    longitude: $0.longitude
+                )
+            } ?? CustomDataLocation(),
             owner: user.owner,
             updatedAt: user.updatedAt?.foundationDate
         )
     }
-
+    
     func update(from user: User) {
         self.displayName = user.displayName
         self.firstName = user.firstName
@@ -159,4 +171,12 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.owner = user.owner
         self.updatedAt = user.updatedAt?.foundationDate
     }
+}
+
+struct CustomDataLocation: Codable {
+    var country: String?
+    var city: String?
+    var zip: String?
+    var latitude: Double?
+    var longitude: Double?
 }

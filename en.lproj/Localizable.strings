@@ -92,7 +92,7 @@
 
 //MARK: CHILDPROFILE
 "cancel" = "Cancel";
-"child_first_name" = "Child’s First Name";
+"child_first_name" = "Name";
 "child_last_name" = "Child’s Last Name";
 "gender" = "Gender";
 "gender_description" = "Select your gender assigned at birth.";

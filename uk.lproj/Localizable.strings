@@ -97,7 +97,7 @@
 
 //MARK: CHILDPROFILE
 "cancel" = "Скасувати";
-"child_first_name" = "Ім'я дитини";
+"child_first_name" = "Ім'я";
 "child_last_name" = "Прізвище дитини";
 "gender" = "Стать";
 "gender_description" = "Виберіть стать, яка була призначена при народженні.";

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ProfileChildRow: View {
     let title: String
-    @Binding var text: String
+    let text: String
     var placeholder: String = "Not set".localized
     var showDivider: Bool = true
 
@@ -19,14 +19,12 @@ struct ProfileChildRow: View {
                 Text(title)
                     .customFont(style: .bodyLRegular)
                 Spacer()
-                TextField("", text: $text, prompt: Text(placeholder).foregroundColor(.gray))
-                    .multilineTextAlignment(.trailing)
-                    .foregroundColor(.gray)
                 
-                if text.isEmpty {
-                     Image(.arrowRightGray)
-                         .padding(.leading, 4)
-                 }
+                Text(text.isEmpty ? placeholder : text)
+                    .foregroundColor(.gray)
+                    .multilineTextAlignment(.trailing)
+
+                if text.isEmpty { Image(.arrowRightGray) .padding(.leading, 4) }
             }
             .frame(height: 44)
             .padding(.horizontal, 16)

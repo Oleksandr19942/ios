@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct ChildProfile: View {
-    @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var languageManager: LanguageManager
@@ -23,136 +22,153 @@ struct ChildProfile: View {
     
     @State private var firstName: String = ""
     @State private var lastName: String = ""
+    @State private var middleName: String = ""
+    
     @State private var gender: String = ""
     @State private var birthday: String?
+    @State private var navigateToEditName = false
     
     var isFormValid: Bool {
         !firstName.isEmpty && !lastName.isEmpty && !gender.isEmpty && birthday != nil
     }
     
     var body: some View {
-        VStack {
-            ScrollView {
-                HStack {
-                    Button("cancel".localized) {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                    .padding(.leading)
-                    .padding(.top)
-                    .foregroundColor(Color(hex: "#2B99D2"))
-                    Spacer()
-                }
-                if !isKeyboardVisible {
-                    ChildProfileHeaderView()
-                }
-                VStack(spacing: 0) {
-                    ProfileChildRow(title: "child_first_name".localized, text: $firstName)
-                        .clipShape(RoundedCorner(radius: 12, corners: [.topLeft, .topRight]))
-                    ProfileChildRow(title: "child_last_name".localized, text: $lastName)
-                    ChildBirthdayPickerView(
-                        birthday: $birthday,
-                        isPickerVisible: $isBirthdayPickerVisible
-                    )
-                    .animation(.default, value: isBirthdayPickerVisible)
-                    .padding(.horizontal, 16)
-                    .background(Color.white)
-                    Divider()
-                        .background(Color(.grey242))
-                    
+        NavigationStack {
+            VStack {
+                ScrollView {
                     HStack {
-                        Text("gender".localized)
-                            .customFont(style: .bodyLRegular)
+                        Button("cancel".localized) {
+                            presentationMode.wrappedValue.dismiss()
+                        }
+                        .padding(.leading)
+                        .padding(.top)
+                        .foregroundColor(Color(hex: "#2B99D2"))
                         Spacer()
-                        Text(gender.isEmpty ? "Not set".localized : gender)
-                            .customFont(style: .bodyLRegular)
-                            .foregroundColor(.gray)
+                    }
+                    if !isKeyboardVisible {
+                        ChildProfileHeaderView()
+                    }
+                    VStack(spacing: 0) {
+                        ProfileChildRow(
+                            title: "child_first_name".localized,
+                            text: "\(firstName) \(lastName)".trimmingCharacters(in: .whitespaces)
+                        )
+                        .clipShape(RoundedCorner(radius: 12, corners: [.topLeft, .topRight]))
+                        .onTapGesture {
+                            navigateToEditName = true
+                        }
+                        ChildBirthdayPickerView(
+                            birthday: $birthday,
+                            isPickerVisible: $isBirthdayPickerVisible
+                        )
+                        .animation(.default, value: isBirthdayPickerVisible)
+                        .padding(.horizontal, 16)
+                        .background(Color.white)
+                        Divider()
+                            .background(Color(.grey242))
                         
-                        if gender.isEmpty {
-                            Image(.arrowRightGray)
-                                .padding(.leading, 4)
+                        HStack {
+                            Text("gender".localized)
+                                .customFont(style: .bodyLRegular)
+                            Spacer()
+                            Text(gender.isEmpty ? "Not set".localized : gender)
+                                .customFont(style: .bodyLRegular)
+                                .foregroundColor(.gray)
+                            
+                            if gender.isEmpty {
+                                Image(.arrowRightGray)
+                                    .padding(.leading, 4)
+                            }
+                        }
+                        .frame(height: 44)
+                        .padding(.horizontal, 16)
+                        .background(Color.white)
+                        .clipShape(RoundedCorner(radius: 12, corners: [.bottomLeft, .bottomRight]))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            selectGender = true
+                        }
+                        .actionSheet(isPresented: $selectGender) {
+                            ActionSheet(
+                                title: Text("gender".localized),
+                                message: Text("gender_description".localized),
+                                buttons: actionSheetButtons()
+                            )
                         }
                     }
-                    .frame(height: 44)
-                    .padding(.horizontal, 16)
-                    .background(Color.white)
-                    .clipShape(RoundedCorner(radius: 12, corners: [.bottomLeft, .bottomRight]))
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        selectGender = true
-                    }
-                    .actionSheet(isPresented: $selectGender) {
-                        ActionSheet(
-                            title: Text("gender".localized),
-                            message: Text("gender_description".localized),
-                            buttons: actionSheetButtons()
-                        )
-                    }
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(.grey242))
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
-            Spacer()
-            
-            Button(action: {
-                Task {
-                    let newAccount = User(
-                        firstName: firstName,
-                        lastName: lastName,
-                        gender: gender,
-                        birthday: birthday,
-                        language: languageManager.currentLanguage,
-                        accountType: .child
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color(.grey242))
                     )
-                    let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
-                    if isSuccess, let createdUserID = userViewModel.activeAccount?.id {
-                        await chatViewModel.createChat(for: createdUserID)
-                        if let newChat = chatViewModel.chat, newChat.userId == createdUserID {
-                            userViewModel.switchAccount(selectedAccount: newAccount)
-                            await userViewModel.fetchUserByID(createdUserID)
-                            await MainActor.run {
-                                chatViewModel.showMenu = false
-                                userViewModel.showUserSelector = false
-                                chatViewModel.clearChatData()
-                                chatViewModel.stopListening()
-                                userViewModel.stopUserSubscription()
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                }
+                Spacer()
+                
+                Button(action: {
+                    Task {
+                        let newAccount = User(
+                            firstName: firstName,
+                            lastName: lastName,
+                            gender: gender,
+                            birthday: birthday,
+                            language: languageManager.currentLanguage,
+                            accountType: .child
+                        )
+                        let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
+                        if isSuccess, let createdUserID = userViewModel.activeAccount?.id {
+                            await chatViewModel.createChat(for: createdUserID)
+                            if let newChat = chatViewModel.chat, newChat.userId == createdUserID {
+                                userViewModel.switchAccount(selectedAccount: newAccount)
+                                await userViewModel.fetchUserByID(createdUserID)
+                                await MainActor.run {
+                                    chatViewModel.showMenu = false
+                                    userViewModel.showUserSelector = false
+                                    chatViewModel.clearChatData()
+                                    chatViewModel.stopListening()
+                                    userViewModel.stopUserSubscription()
+                                }
+                            } else {
+                                print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")
                             }
                         } else {
-                            print("Failed to associate chat. Chat: \(String(describing: chatViewModel.chat)), Expected userID: \(createdUserID)")
+                            print("Failed to add associated account")
                         }
-                    } else {
-                        print("Failed to add associated account")
                     }
+                }) {
+                    Text("save".localized)
+                        .fontWeight(.semibold)
+                        .frame(height: 48)
+                        .frame(maxWidth: .infinity)
+                        .background(isFormValid ? Color(.blue43) : Color.grey224)
+                        .foregroundColor(.white)
+                        .cornerRadius(12)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 26)
                 }
-            }) {
-                Text("save".localized)
-                    .fontWeight(.semibold)
-                    .frame(height: 48)
-                    .frame(maxWidth: .infinity)
-                    .background(isFormValid ? Color(.blue43) : Color.grey224)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 26)
+                .disabled(!isFormValid)
+                .fullScreenCover(isPresented: $userViewModel.showChatScreen) {
+                    ChatView()
+                }
             }
-            .disabled(!isFormValid)
-            .fullScreenCover(isPresented: $userViewModel.showChatScreen) {
-                ChatView()
+            .background(Color(.systemGroupedBackground))
+            .navigationDestination(isPresented: $navigateToEditName) {
+                EditNameChildView(
+                    firstName: $firstName,
+                    middleName: $middleName,
+                    lastName: $lastName
+                )
             }
-        }
-        .background(Color(.systemGroupedBackground))
-        .onAppear {
-            addKeyboardObservers()
-        }
-        .onDisappear {
-            removeKeyboardObservers()
-        }
-        .overlay {
-            if !networkMonitor.isConnected {
-                NetworkErrorLabel()
+            .onAppear {
+                addKeyboardObservers()
+            }
+            .onDisappear {
+                removeKeyboardObservers()
+            }
+            .overlay {
+                if !networkMonitor.isConnected {
+                    NetworkErrorLabel()
+                }
             }
         }
     }

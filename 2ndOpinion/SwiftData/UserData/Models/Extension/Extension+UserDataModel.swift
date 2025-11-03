@@ -62,6 +62,7 @@ extension UserDataModel {
          !(birthday?.isEmpty ?? true) &&
          !(gender?.isEmpty ?? true)
      }
+    
     func toAmplifyUser() -> User {
         return User(
             id: self.id,
@@ -87,9 +88,16 @@ extension UserDataModel {
             accountType: self.accountType,
             medicalConditions: self.medicalConditions,
             allergies: self.allergies,
-            createdAt: self.createdAt?.temporalDateTime,
             additionalInfo: self.additionalInfo,
-            owner: self.owner,
+            location: self.location.map {
+                Location(
+                    country: $0.country,
+                    city: $0.city,
+                    zip: $0.zip,
+                    latitude: $0.latitude,
+                    longitude: $0.longitude
+                )
+            },
             updatedAt: self.updatedAt?.temporalDateTime
         )
     }

@@ -115,7 +115,6 @@ struct ChatView: View {
                             if let chatId = chatViewModel.chat?.id {
                                 let selectedIDs = chatViewModel.selectedMessageIDs
                                 try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
-                                await chatViewModel.fetchMessagesForChat(chatId: chatId)
                             }
                             chatViewModel.selectedMessageIDs.removeAll()
                         } catch {

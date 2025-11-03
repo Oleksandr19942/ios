@@ -100,15 +100,12 @@ extension UserViewModel {
     }
     
     func updateUser(user: UserDataModel) async {
-        guard let existingUser = self.user else { return }
+        guard let _ = self.user else { return }
         isLoading = true
         errorMessage = nil
-        
-        var updatedUser = user
-        updatedUser.owner = nil // Remove sensitive data if needed
-        
+
         do {
-            let updatedUserData = try await userRepository.updateUser(updatedUser)
+            let updatedUserData = try await userRepository.updateUser(user)
             self.user = updatedUserData
         } catch {
             self.errorMessage = "Failed to update user: \(error)"

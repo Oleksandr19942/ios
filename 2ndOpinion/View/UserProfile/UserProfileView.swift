@@ -454,13 +454,11 @@ struct UserProfile: View {
                         await MainActor.run {
                             chatViewModel.clearChatData()
                             chatViewModel.stopListening()
+                            userViewModel.stopUserSubscription()
                         }
                         await chatViewModel.getChatByUserID(userID)
                         if let chat = chatViewModel.chat {
                             await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                            await MainActor.run {
-                                chatViewModel.startListening()
-                            }
                         }
                     }
                 }

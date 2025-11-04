@@ -41,6 +41,15 @@ struct BirthdayPickerView: View {
                 isPickerVisible.toggle()
             }
         )
+        .onAppear {
+            if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
+                let formattedDate = dateFormatter.string(from: healthKitDate)
+                if birthday != formattedDate {
+                    birthday = formattedDate
+                    saveBirthday()
+                }
+            }
+        }
         
         if isPickerVisible {
             VStack {

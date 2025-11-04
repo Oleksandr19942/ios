@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ChildProfile: View {
+    @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var languageManager: LanguageManager
@@ -27,6 +28,7 @@ struct ChildProfile: View {
     @State private var gender: String = ""
     @State private var birthday: String?
     @State private var navigateToEditName = false
+    @State private var isLoading = false
     
     var isFormValid: Bool {
         !firstName.isEmpty && !lastName.isEmpty && !gender.isEmpty && birthday != nil
@@ -106,6 +108,7 @@ struct ChildProfile: View {
                 Spacer()
                 
                 Button(action: {
+                    isLoading = true
                     Task {
                         let parentLocation = userViewModel.activeAccount?.location ?? Location()
                         let newAccount = User(
@@ -126,6 +129,7 @@ struct ChildProfile: View {
                                 await MainActor.run {
                                     chatViewModel.showMenu = false
                                     userViewModel.showUserSelector = false
+                                    healthKitManager.reset()
                                     chatViewModel.clearChatData()
                                     chatViewModel.stopListening()
                                     userViewModel.stopUserSubscription()
@@ -136,6 +140,7 @@ struct ChildProfile: View {
                         } else {
                             print("Failed to add associated account")
                         }
+                        isLoading = false
                     }
                 }) {
                     Text("save".localized)
@@ -151,6 +156,15 @@ struct ChildProfile: View {
                 .disabled(!isFormValid)
                 .fullScreenCover(isPresented: $userViewModel.showChatScreen) {
                     ChatView()
+                }
+            }
+            .overlay {
+                if isLoading {
+                    ZStack {
+                        Color.black.opacity(0.4)
+                            .ignoresSafeArea()
+                        CustomProgressView()
+                    }
                 }
             }
             .background(Color(.systemGroupedBackground))

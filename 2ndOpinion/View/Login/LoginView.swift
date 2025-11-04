@@ -21,74 +21,23 @@ struct LoginView: View {
     var body: some View {
         ZStack {
             VStack {
-                Image("smallLogo")
-                    .frame(width: 80, height: 40)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top)
-                
-                GifImageView("2nd")
-                    .frame(width: 328, height: 320)
-                    .scaleEffect(0.8)
-                    .scaledToFit()
-                
-                Text("onboarding_title".localized)
-                    .customFont(style: TypographyStyle.h3Bold)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                
-                Text("onboarding_subtitle".localized)
-                    .foregroundColor(Color.black.opacity(0.56))
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, 8)
-                
+                OnboardingHeaderView()
                 Spacer()
-                VStack() {
-                    Button(action: {
-                        authType = .google
-                        continueWith(authType)
-                    }) {
-                        HStack {
-                            Image("googleLogo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 20, height: 20)
-                            Text("continue_with_google".localized)
-                                .foregroundColor(.black)
-                                .customFont(style: TypographyStyle.buttonL)
-                                .padding(.leading)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: 44)
-                        .background(.white)
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color(.grey224), lineWidth: 1)
+                VStack {
+                    AuthButtonView(
+                        imageName: "appleLogo",
+                        title: "continue_with_apple",
+                        authType: .apple,
+                        action: continueWith
                     )
-                    
+
                     Spacer().frame(height: 8)
-                    
-                    Button(action: {
-                        authType = .apple
-                        continueWith(authType)
-                    }) {
-                        HStack {
-                            Image("appleLogo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 25, height: 25)
-                            Text("continue_with_apple".localized)
-                                .foregroundColor(.black)
-                                .customFont(style: TypographyStyle.buttonL)
-                                .padding(.leading)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: 44)
-                        .background(.white)
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color(.grey224), lineWidth: 1)
+
+                    AuthButtonView(
+                        imageName: "googleLogo",
+                        title: "continue_with_google",
+                        authType: .google,
+                        action: continueWith
                     )
                 }
                 Spacer().frame(height: 16)
@@ -159,4 +108,3 @@ struct LoginView: View {
 #Preview {
     LoginView()
 }
-

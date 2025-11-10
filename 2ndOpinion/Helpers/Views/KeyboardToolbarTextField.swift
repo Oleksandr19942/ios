@@ -25,7 +25,11 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: UITextField, context: Context) {
-        uiView.text = text
+        if text == "0" || text.isEmpty {
+            uiView.text = ""
+        } else {
+            uiView.text = text
+        }
     }
 
     func makeCoordinator() -> Coordinator {
@@ -58,21 +62,13 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
             return true
         }
 
-        func createToolbar() -> UIToolbar {
-            let toolbar = UIToolbar()
-            toolbar.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 44 + 8)
-            
-            if #available(iOS 13.0, *) {
-                let appearance = UIToolbarAppearance()
-                appearance.configureWithTransparentBackground()
-                appearance.shadowColor = nil
-                toolbar.standardAppearance = appearance
-                toolbar.scrollEdgeAppearance = appearance
-            } else {
-                toolbar.setBackgroundImage(UIImage(), forToolbarPosition: .any, barMetrics: .default)
-                toolbar.backgroundColor = .clear
-            }
-            
+        func createToolbar() -> UIView {
+            let container = UIView()
+            container.backgroundColor = .clear
+            container.isOpaque = false
+            container.translatesAutoresizingMaskIntoConstraints = false
+            container.layoutMargins = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
+
             let button = UIButton(type: .system)
             button.setTitle("Done", for: .normal)
             button.setTitleColor(UIColor(named: "blue43"), for: .normal)
@@ -81,17 +77,20 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
             button.layer.cornerRadius = 12
             button.layer.borderWidth = 1
             button.layer.borderColor = UIColor(named: "grey224")?.cgColor
-            
-            let screenWidth = UIScreen.main.bounds.width
-            button.frame = CGRect(x: 0, y: 16, width: screenWidth - 32, height: 44)
-            
+            button.translatesAutoresizingMaskIntoConstraints = false
             button.addTarget(self, action: #selector(doneTapped), for: .touchUpInside)
-            
-            let customButtonItem = UIBarButtonItem(customView: button)
-            let spacer = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-            
-            toolbar.items = [spacer, customButtonItem, spacer]
-            return toolbar
+
+            container.addSubview(button)
+
+            NSLayoutConstraint.activate([
+                button.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
+                button.trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor),
+                button.topAnchor.constraint(equalTo: container.layoutMarginsGuide.topAnchor),
+                button.bottomAnchor.constraint(equalTo: container.layoutMarginsGuide.bottomAnchor),
+                button.heightAnchor.constraint(equalToConstant: 44)
+            ])
+
+            return container
         }
 
         @objc func doneTapped() {

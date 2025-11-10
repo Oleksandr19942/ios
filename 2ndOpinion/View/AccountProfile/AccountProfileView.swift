@@ -42,43 +42,41 @@ struct AccountProfileView: View {
     
     var body: some View {
         NavigationStack {
-            VStack {
-                Spacer().frame(height: 52)
-                
-                Text("account_information".localized)
-                    .customFont(style: TypographyStyle.h2Bold)
-                    .multilineTextAlignment(.center)
-                
-                Spacer().frame(height: 3)
-                
-                Text("verify_information".localized)
-                    .foregroundColor(Color.black.opacity(0.56))
-                    .customFont(style: TypographyStyle.bodyLRegular)
-                    .multilineTextAlignment(.center)
-                
-                ZStack(alignment: .topLeading) {
-                    Form {
-                        Section {
+            VStack() {
+                ScrollView {
+                    AccountHeaderView()
+                    UniversalSectionView {
+                        VStack(spacing: 0) {
                             HStack {
                                 Text("name".localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular16_20)
                                 Spacer()
                                 Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "please_specify".localized : (userViewModel.user?.displayName ?? ""))
+                                    .customFont(style: .bodyLRegular16_20)
                                     .foregroundColor(.gray)
                                 Image(.arrowRightGray)
                             }
+                            .padding(.horizontal, 16)
+                            .frame(height: 44)
+                            .contentShape(Rectangle())
                             .onTapGesture {
                                 navigateToEditName = true
                                 isBirthdayPickerVisible = false
                             }
+                            
+                            UniversalDivider()
                             HStack {
                                 Text("gender".localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular16_20)
                                 Spacer()
                                 Text(userViewModel.user?.gender ?? "please_specify".localized)
+                                    .customFont(style: .bodyLRegular16_20)
                                     .foregroundColor(.gray)
                                 Image(.arrowRightGray)
                             }
+                            .padding(.horizontal, 16)
+                            .frame(height: 44)
+                            .contentShape(Rectangle())
                             .onTapGesture {
                                 selectGender = true
                                 isBirthdayPickerVisible = false
@@ -90,25 +88,29 @@ struct AccountProfileView: View {
                                     buttons: actionSheetButtons()
                                 )
                             }
-                            VStack {
-                                BirthdayPickerView(
-                                    birthday: $birthday,
-                                    isPickerVisible: $isBirthdayPickerVisible,
-                                    user: user,
-                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                    isHealthDataAuthorized: isHealthDataAuthorized,
-                                    isSpecialCaseAccount: true
-                                )
-                            }
+                            
+                            UniversalDivider()
+                            
+                            BirthdayPickerView(
+                                birthday: $birthday,
+                                isPickerVisible: $isBirthdayPickerVisible,
+                                user: user,
+                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                isHealthDataAuthorized: isHealthDataAuthorized,
+                                isSpecialCaseAccount: true
+                            )
+                            .padding(.horizontal, 16)
+                            .frame(height: isBirthdayPickerVisible ? nil : 44)
+                            .animation(.easeInOut, value: isBirthdayPickerVisible)
                         }
                     }
-                    .scrollDisabled(!isBirthdayPickerVisible)
+                    .padding(.top, 16)
                     .onAppear {
                         isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         showAlert = true
                         Task {
                             await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
-                          }
+                        }
                         FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: user.id)
                         HealthKitSyncManager.shared.updateAllFromHealthKit(
                             healthKitWeight: Double(healthKitManager.weight),
@@ -121,26 +123,18 @@ struct AccountProfileView: View {
                             userViewModel: userViewModel
                         )
                     }
-                    
                     if !isBirthdayPickerVisible && isFormIncomplete {
-                        VStack {
-                            Spacer()
-                                .frame(height: {
-                                     if #available(iOS 26, *) {
-                                         return 180
-                                     } else {
-                                         return 160
-                                     }
-                                 }())
+                        HStack {
                             Text(user.incompleteFieldsMessage)
                                 .customFont(style: .bodySRegular)
                                 .foregroundColor(Color(hex: "#FF3B2F"))
                                 .font(.footnote)
-                                .padding(.horizontal, 28)
-                                .padding(.top)
+                                .padding(.horizontal, 16)
+                            Spacer()
                         }
                     }
                 }
+                Spacer()
                 
                 Button(action: {
                     Task {

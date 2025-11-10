@@ -40,8 +40,8 @@ extension UserViewModel {
             switch result {
             case .success(let response):
                 print("Delete user successful: \(response)")
-                await AuthManager().signOut() {
-                    self.navigateToLoginView = true
+                await AuthManager().signOut {
+                    print("SignOut completed after deletion")
                 }
             case .failure(let apiError):
                 print("Failed to delete user: \(apiError)")

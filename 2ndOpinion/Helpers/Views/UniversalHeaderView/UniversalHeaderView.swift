@@ -9,8 +9,12 @@ import SwiftUI
 
 struct UniversalHeaderView: View {
     var leftImage: String? = nil
+    var rightText: String? = nil
     var rightImage: String? = nil
     var title: String? = nil
+
+    var isRightDisabled: Bool = false
+    var activeRightColor: Color = .blue43
     
     var onLeftTap: (() -> Void)? = nil
     var onRightTap: (() -> Void)? = nil
@@ -25,24 +29,35 @@ struct UniversalHeaderView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 24, height: 24)
+                        .foregroundColor(.blue43)
                 }
             }
+            
             Spacer()
-            if let rightImage = rightImage {
-                Button(action: {
-                    onRightTap?()
-                }) {
+            
+            if let rightText = rightText {
+                Button(action: { onRightTap?() }) {
+                    Text(rightText)
+                        .customFont(style: .bodyLSemiCustom)
+                        .foregroundColor(isRightDisabled ? .gray : activeRightColor)
+                }
+                .disabled(isRightDisabled)
+            } else if let rightImage = rightImage {
+                Button(action: { onRightTap?() }) {
                     Image(rightImage)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 24, height: 24)
+                        .foregroundColor(isRightDisabled ? .gray : activeRightColor)
                 }
+                .disabled(isRightDisabled)
             }
         }
         .overlay {
             if let title = title {
                 Text(title)
                     .customFont(style: .bodyLSemiCustom)
+                    .foregroundColor(.primary)
             }
         }
         .padding(.horizontal)

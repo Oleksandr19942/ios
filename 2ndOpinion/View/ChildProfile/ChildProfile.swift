@@ -168,7 +168,7 @@ struct ChildProfile: View {
                     }
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.background)
             .navigationDestination(isPresented: $navigateToEditName) {
                 EditNameChildView(
                     firstName: $firstName,

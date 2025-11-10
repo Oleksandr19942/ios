@@ -18,59 +18,39 @@ struct EditNameChildView: View {
     @State private var initialFirstName: String = ""
     @State private var initialMiddleName: String = ""
     @State private var initialLastName: String = ""
-
+    
     var body: some View {
         ZStack {
-            Form {
-                Section {
-                    HStack {
-                        Text("First".localized)
-                        TextField("FirstNamePlaceholder".localized, text: $firstName)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.trailing)
-                            .foregroundColor(.gray)
-                    }
-                    HStack {
-                        Text("Middle".localized)
-                        TextField("OptionalPlaceholder".localized, text: $middleName)
-                            .multilineTextAlignment(.trailing)
-                            .foregroundColor(.gray)
-                    }
-                    HStack {
-                        Text("Last".localized)
-                        TextField("LastNamePlaceholder".localized, text: $lastName)
-                            .multilineTextAlignment(.trailing)
-                            .foregroundColor(.gray)
-                    }
-                }
-            }
-            .navigationTitle("NameTitle".localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: handleDismiss) {
-                        Image(.arrowLeft)
-                            .resizable()
-                            .scaledToFit()
-                            .foregroundColor(.blue43)
-                            .frame(width: 20, height: 20)
-                    }
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done".localized) {
+            VStack() {
+                UniversalHeaderView(
+                    leftImage: "arrow_left",
+                    rightText: "Done".localized,
+                    title: "NameTitle".localized,
+                    isRightDisabled: !hasUnsavedChanges(),
+                    activeRightColor: .blue43,
+                    onLeftTap: {
+                        handleDismiss()
+                    },
+                    onRightTap: {
                         presentationMode.wrappedValue.dismiss()
                     }
-                    .disabled(!hasUnsavedChanges())
-                    .foregroundColor(hasUnsavedChanges() ? .blue43 : .gray)
+                )
+                ScrollView {
+                    UniversalSectionView {
+                        EditableRowNameView(title: "First", placeholder: "FirstNamePlaceholder", text: $firstName)
+                        UniversalDivider()
+                        EditableRowNameView(title: "Middle", placeholder: "OptionalPlaceholder", text: $middleName)
+                        UniversalDivider()
+                        EditableRowNameView(title: "Last", placeholder: "LastNamePlaceholder", text: $lastName)
+                    }
+                    .onAppear {
+                        initialFirstName = firstName
+                        initialMiddleName = middleName
+                        initialLastName = lastName
+                    }
                 }
+           
             }
-            .navigationBarBackButtonHidden(true)
-            .onAppear {
-                initialFirstName = firstName
-                initialMiddleName = middleName
-                initialLastName = lastName
-            }
-            
             if showUnsavedChangesModal {
                 UnsavedChangesModalView(
                     onLeave: {
@@ -82,12 +62,14 @@ struct EditNameChildView: View {
                 )
             }
         }
+        .background(Color.background)
+        .navigationBarBackButtonHidden(true)
     }
     
     private func hasUnsavedChanges() -> Bool {
         return firstName != initialFirstName ||
-               middleName != initialMiddleName ||
-               lastName != initialLastName
+        middleName != initialMiddleName ||
+        lastName != initialLastName
     }
     
     private func handleDismiss() {

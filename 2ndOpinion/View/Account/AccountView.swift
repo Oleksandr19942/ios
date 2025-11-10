@@ -136,6 +136,13 @@ struct AccountView: View {
             
             Spacer()
         }
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                withAnimation(.easeInOut(duration: 0.1)) {
+                    hideKeyboard()
+                }
+            }
+        }
         .padding(.top, 8)
         .frame(height: 369)
         .background(Color.white)

@@ -45,7 +45,7 @@ class UserViewModel: ObservableObject {
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
     private var tempLastName: String = ""
-    private let activeUserKey = "activeUserID"
+    let activeUserKey = "activeUserID"
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
     private let authManager: AuthManager

@@ -201,6 +201,14 @@ struct UserProfile: View {
                     }
                     
                     if showUploadMenu {
+                        Color.black.opacity(0.001)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                showUploadMenu = false
+                            }
+                    }
+                    
+                    if showUploadMenu {
                         VStack(spacing: 0) {
                             MedicationMenuRowView(title: "AttachPhotos".localized, imageName: "ic_add_photo") {
                                 showUploadMenu = false
@@ -307,6 +315,7 @@ struct UserProfile: View {
                     MedicationsView()
                 }
             }
+            .background(Color.background)
         }
     }
     
@@ -316,39 +325,26 @@ struct UserProfile: View {
     
     private func confirmDeleteProfile() {
         Task { @MainActor in
+            guard user.accountType == .child else { return }
+
             let amplifyUser = user.toAmplifyUser()
-            if user.accountType == .child {
-                await userViewModel.deleteChildUser(user: amplifyUser)
-                if let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) {
-                    userViewModel.switchAccount(selectedAccount: mainAccount)
-                    
-                    if let userID = userViewModel.activeAccount?.id {
-                        await userViewModel.fetchUserByID(userID)
-                        
-                        await MainActor.run {
-                            navigationManager.showAccountView = false
-                            chatViewModel.clearChatData()
-                            chatViewModel.stopListening()
-                            userViewModel.stopUserSubscription()
-                        }
-                        await chatViewModel.getChatByUserID(userID)
-                        if let chat = chatViewModel.chat {
-                            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                        }
-                    }
-                }
-            } else {
-                await userViewModel.deleteMainUser()
-                await AuthManager().signOut() {
-                    chatViewModel.clearChatData()
-                    healthKitManager.reset()
-                    userViewModel.clearUserData()
-                    userViewModel.isProfileComplete = false
-                }
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    openLogIn = true
-                }
+            await userViewModel.deleteChildUser(user: amplifyUser)
+
+            guard let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) else { return }
+            userViewModel.switchAccount(selectedAccount: mainAccount)
+
+            guard let userID = userViewModel.activeAccount?.id else { return }
+            await userViewModel.fetchUserByID(userID)
+
+            navigationManager.showAccountView = false
+            userViewModel.openUserProfile = false
+            chatViewModel.clearChatData()
+            chatViewModel.stopListening()
+            userViewModel.stopUserSubscription()
+
+            await chatViewModel.getChatByUserID(userID)
+            if let chat = chatViewModel.chat {
+                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
             }
         }
     }

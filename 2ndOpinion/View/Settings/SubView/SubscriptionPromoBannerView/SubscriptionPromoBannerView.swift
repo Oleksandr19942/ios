@@ -9,33 +9,26 @@ import SwiftUI
 
 struct SubscriptionPromoBannerView: View {
     @EnvironmentObject var languageManager: LanguageManager
-    @Binding var showSubscriptionSheet: Bool
-    let isCompactHeight = UIScreen.main.bounds.height < 700
+    @State private var showSubscriptionSheet = false
 
     var body: some View {
-        VStack(spacing: isCompactHeight ? 8 : 16) {
-            Image(.sbProSb)
-                .resizable()
-                .scaledToFit()
-                .frame(width: isCompactHeight ? 24 : 32, height: isCompactHeight ? 24 : 32)
-
-            VStack(spacing: isCompactHeight ? 2 : 4) {
-                HStack(spacing: 0) {
-                    Text("Get2NDOpinion".localized)
-                        .customFont(style: .h5Bold)
-
-                    Text("Pro".localized)
-                        .customFont(style: .h5Bold)
+        VStack(alignment: .leading) {
+            HStack() {
+                Image(.sbProSb)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 32, height: 32)
+                
+                VStack(alignment: .leading ,spacing: 2) {
+                    Text("2ND Opinion Pro".localized)
+                        .customFont(style: .bodyLSemibold)
+                    
+                    Text("Unlock advanced capabilities.".localized)
+                        .customFont(style: .bodyMRegular)
                         .foregroundColor(Color(hex: "#2B99D2"))
+                    
                 }
-                .multilineTextAlignment(.center)
-
-                Text("GoBeyondLimits".localized)
-                    .multilineTextAlignment(.center)
-                    .customFont(style: .bodyMRegular)
-                    .foregroundColor(.gray)
             }
-
             Button(action: {
                 showSubscriptionSheet = true
             }) {
@@ -43,13 +36,15 @@ struct SubscriptionPromoBannerView: View {
                     .customFont(style: .buttonL)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: isCompactHeight ? 36 : 44)
+                    .frame(height: 44)
                     .background(Color(hex: "#2B99D2"))
                     .cornerRadius(12)
             }
+            Spacer()
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, isCompactHeight ? 12 : 16)
+        .padding(.top, 20)
+        .frame(height: 124)
         .background(
             Color.white
                 .cornerRadius(16)
@@ -69,6 +64,7 @@ struct SubscriptionPromoBannerView: View {
                     lineWidth: 1
                 )
         )
+        .padding(.horizontal, 16)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
                 .presentationDragIndicator(.visible)
@@ -76,3 +72,6 @@ struct SubscriptionPromoBannerView: View {
     }
 }
 
+#Preview {
+    SubscriptionPromoBannerView()
+}

@@ -1,0 +1,14 @@
+//
+//  NavigationManager.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 06.11.2025.
+//
+
+import SwiftUI
+
+class NavigationManager: ObservableObject {
+    @Published var showSettingsView: Bool = false
+    @Published var showAccountView: Bool = false
+    @Published var showChildProfile: Bool = false
+}

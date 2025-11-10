@@ -21,6 +21,7 @@ struct ProfileVersionView: View {
                 .customFont(style: .bodyLRegular)
                 .foregroundColor(.gray)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.top, 24)
     }
 }

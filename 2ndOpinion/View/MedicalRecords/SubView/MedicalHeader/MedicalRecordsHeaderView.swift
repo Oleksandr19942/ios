@@ -36,16 +36,14 @@ struct MedicalRecordsHeaderView: View {
                     }
                 }
                 .foregroundColor(.blue43)
-                .customFont(style: TypographyStyle.buttonL)
+                .customFont(style: .buttonL)
                 .padding(.leading)
             } else if showMenuButton {
                 Button(action: {
                     hideKeyboard()
                     openSideBar?()
                 }) {
-                    Image(.menu)
-                        .padding(.leading)
-                        .frame(width: 36, height: 36)
+                    UserAvatarView()
                 }
             } else {
                 BackButtonView(
@@ -70,7 +68,7 @@ struct MedicalRecordsHeaderView: View {
                     }
                     .foregroundColor(isSaveDisabled ? .gray : .blue43)
                     .disabled(isSaveDisabled)
-                    .customFont(style: TypographyStyle.buttonL)
+                    .customFont(style: .buttonL)
                     .padding(.trailing)
                 } else {
                     Button(action: {
@@ -82,7 +80,7 @@ struct MedicalRecordsHeaderView: View {
                                 Group {
                                     if activeFiltersCount > 0 {
                                         Text("\(activeFiltersCount)")
-                                            .customFont(style: TypographyStyle.bodyMRegular)
+                                            .customFont(style: .bodyMRegular)
                                             .foregroundColor(.white)
                                             .padding(5)
                                             .background(Color.blue43)
@@ -105,7 +103,7 @@ struct MedicalRecordsHeaderView: View {
         }
         .overlay(
             Text(title)
-                .customFont(style: TypographyStyle.buttonL)
+                .customFont(style: .bodyLSemiCustom)
                 .frame(maxWidth: .infinity, alignment: .center)
         )
         .frame(height: 40)

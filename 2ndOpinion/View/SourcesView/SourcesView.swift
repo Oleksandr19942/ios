@@ -18,8 +18,7 @@ struct SourcesView: View {
                     Button(action: {
                         openSideBar?()
                     }) {
-                        Image(.menu)
-                            .frame(width: 36, height: 36)
+                        UserAvatarView()
                     }
                     Spacer()
                 }

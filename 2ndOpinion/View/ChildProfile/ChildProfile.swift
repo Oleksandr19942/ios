@@ -12,6 +12,7 @@ struct ChildProfile: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.presentationMode) var presentationMode
     
@@ -42,11 +43,11 @@ struct ChildProfile: View {
                         Button("cancel".localized) {
                             presentationMode.wrappedValue.dismiss()
                         }
-                        .padding(.leading)
-                        .padding(.top)
                         .foregroundColor(Color(hex: "#2B99D2"))
                         Spacer()
                     }
+                    .padding(.leading)
+                    .padding(.top)
                     if !isKeyboardVisible {
                         ChildProfileHeaderView()
                     }
@@ -127,8 +128,8 @@ struct ChildProfile: View {
                                 userViewModel.switchAccount(selectedAccount: newAccount)
                                 await userViewModel.fetchUserByID(createdUserID)
                                 await MainActor.run {
-                                    chatViewModel.showMenu = false
-                                    userViewModel.showUserSelector = false
+                                    navigationManager.showAccountView = false
+                                    navigationManager.showChildProfile = false
                                     healthKitManager.reset()
                                     chatViewModel.clearChatData()
                                     chatViewModel.stopListening()

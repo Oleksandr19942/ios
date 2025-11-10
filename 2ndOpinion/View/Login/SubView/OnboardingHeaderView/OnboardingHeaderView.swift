@@ -22,13 +22,13 @@ struct OnboardingHeaderView: View {
                 .scaledToFit()
 
             Text("onboarding_title".localized)
-                .customFont(style: TypographyStyle.h3Bold)
+                .customFont(style: .h3Bold)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
 
             Text("onboarding_subtitle".localized)
                 .foregroundColor(Color.black.opacity(0.56))
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 8)

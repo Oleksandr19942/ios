@@ -7,6 +7,13 @@
 
 import SwiftUI
 
+extension String {
+    func truncatedUnicode(maxLength: Int) -> String {
+        return String(self.unicodeScalars.prefix(maxLength)) + (self.count > maxLength ? "..." : "")
+    }
+}
+
+
 struct NavigationBarView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -29,6 +36,17 @@ struct NavigationBarView: View {
     var onGenerateSummary: (() -> Void)? = nil
     var hideSearchButton: Bool = false
     var showGenerateSummaryButton: Bool = true
+    var useChatTopicAsTitle: Bool = false
+    var showSearchForTopicOnly: Bool = false
+    
+    private var shouldShowSearchButton: Bool {
+        if showSearchForTopicOnly {
+            return useChatTopicAsTitle &&
+                   chatViewModel.chat?.topic?.isEmpty == false
+        } else {
+            return isSearchNextToTitle
+        }
+    }
     
     @State private var isPresentingVoiceChat = false
     @State private var showSubscriptionSheet = false
@@ -47,9 +65,7 @@ struct NavigationBarView: View {
                         if showButtonSaveChat {
                             backButton
                         } else {
-                            Image(.menu)
-                                .padding(.leading)
-                                .frame(width: 36, height: 36)
+                            UserAvatarView()
                         }
                     }
                 }
@@ -78,20 +94,18 @@ struct NavigationBarView: View {
             .overlay(
                 HStack {
                     VStack(spacing: 2) {
-                        Text(title)
-                            .customFont(style: .buttonL)
-                            .padding(.leading, title == "2ND Opinion".localized ? 36 : 0)
-                        Text({
-                            switch userViewModel.user?.accountType {
-                            case .child:
-                                return "ChildAccount".localized
-                            case .main, .none:
-                                return "MainAccount".localized
-                            }
-                        }())
-                        .customFont(style: .bodyXSMedium)
-                        .foregroundColor(Color.black.opacity(0.56))
-                        .padding(.leading, title == "2ND Opinion".localized ? 36 : 0)
+                        if useChatTopicAsTitle,
+                             let topic = chatViewModel.chat?.topic,
+                             !topic.isEmpty {
+                            Text(topic.count > 15 ? "\(topic.prefix(15))..." : topic)
+                                  .customFont(style: .bodyLSemiCustom)
+                                  .padding(.leading, 36)
+                                  .lineLimit(1)
+                          } else {
+                              Text(title)
+                                  .customFont(style: .bodyLSemiCustom)
+                
+                          }
                         if title == "Summary generation".localized && chatViewModel.isSelectingMessages {
                             Text(chatViewModel.selectedMessageIDs.isEmpty
                                  ? "Select message".localized
@@ -100,7 +114,7 @@ struct NavigationBarView: View {
                             .foregroundColor(Color.black.opacity(0.56))
                         }
                     }
-                    if isSearchNextToTitle {
+                    if shouldShowSearchButton {
                         searchButton
                     }
                 }

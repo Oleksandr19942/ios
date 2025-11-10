@@ -29,7 +29,7 @@ struct MessageContextMenuView: View {
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("select".localized)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                 }
             }
             
@@ -42,7 +42,7 @@ struct MessageContextMenuView: View {
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("copy".localized)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                 }
             }
             
@@ -56,7 +56,7 @@ struct MessageContextMenuView: View {
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text(message.isBookmarked ?? false ? "remove".localized : "save".localized)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                 }
             }
             if showLikeDislikeButtons {
@@ -70,7 +70,7 @@ struct MessageContextMenuView: View {
                             .resizable()
                             .frame(width: 20, height: 20)
                         Text("good_response".localized)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                     }
                 }
                 
@@ -84,7 +84,7 @@ struct MessageContextMenuView: View {
                             .resizable()
                             .frame(width: 20, height: 20)
                         Text("bad_response".localized)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                     }
                 }
             }

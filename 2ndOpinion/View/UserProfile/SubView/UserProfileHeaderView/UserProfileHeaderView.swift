@@ -27,6 +27,7 @@ struct UserProfileHeaderView: View {
                 .customFont(style: .bodyLExact)
         )
         .padding(.top, 32)
+        .padding(.bottom, 16)
     }
 }
 

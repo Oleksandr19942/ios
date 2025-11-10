@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct EditNameView: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) var dismiss
     @EnvironmentObject var userViewModel: UserViewModel
     @State private var showUnsavedChangesModal = false
     
@@ -22,7 +22,7 @@ struct EditNameView: View {
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: userViewModel.firstName) { _ in
+                            .onChange(of: userViewModel.firstName) { 
                                 userViewModel.firstName = userViewModel.firstName.limit(32)
                             }
                     }
@@ -31,7 +31,7 @@ struct EditNameView: View {
                         TextField("OptionalPlaceholder".localized, text: $userViewModel.middleName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: userViewModel.middleName) { _ in
+                            .onChange(of: userViewModel.middleName) {
                                 userViewModel.middleName = userViewModel.middleName.limit(32)
                             }
                     }
@@ -40,7 +40,7 @@ struct EditNameView: View {
                         TextField("LastNamePlaceholder".localized, text: $userViewModel.lastName)
                             .multilineTextAlignment(.trailing)
                             .foregroundColor(.gray)
-                            .onChange(of: userViewModel.lastName) { _ in
+                            .onChange(of: userViewModel.lastName) {
                                 userViewModel.lastName = userViewModel.lastName.limit(32)
                             }
                     }
@@ -61,7 +61,7 @@ struct EditNameView: View {
                             showUnsavedChangesModal = true
                         } else {
                             userViewModel.resetToTemporaryValues()
-                            presentationMode.wrappedValue.dismiss()
+                            dismiss()
                         }
                     }) {
                         Image(.arrowLeft)
@@ -75,7 +75,7 @@ struct EditNameView: View {
                     Button("Done".localized) {
                         Task {
                             await userViewModel.saveUser()
-                            presentationMode.wrappedValue.dismiss()
+                            dismiss()
                         }
                     }
                     .disabled(!userViewModel.hasChanges || !userViewModel.isFormValid)
@@ -88,7 +88,7 @@ struct EditNameView: View {
                 UnsavedChangesModalView(
                     onLeave: {
                         userViewModel.resetToTemporaryValues()
-                        presentationMode.wrappedValue.dismiss()
+                        dismiss()
                     },
                     onStay: {
                         showUnsavedChangesModal = false

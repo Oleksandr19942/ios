@@ -18,6 +18,7 @@ struct ChatView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
@@ -43,7 +44,7 @@ struct ChatView: View {
     @FocusState private var focusedField: Bool
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: .top) {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
@@ -87,6 +88,11 @@ struct ChatView: View {
                             chatViewModel.forceFullWidthSidebar = true
                             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                                 showRenamePopup = true
+                            }
+                        },
+                        onAccountTap: { 
+                            withAnimation(.spring()) {
+                                navigationManager.showAccountView = true
                             }
                         }
                     )
@@ -216,6 +222,18 @@ struct ChatView: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
             }
+            if navigationManager.showAccountView {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        withAnimation(.spring()) {
+                            navigationManager.showAccountView = false
+                        }
+                    }
+                
+                AccountView(isPresented: $navigationManager.showAccountView)
+            }
         }
     }
 
@@ -280,7 +298,7 @@ struct ChatView: View {
                     focusedFieldKeabord: _focusedField,
                     title: chatViewModel.isSelectingMessages
                             ? "Summary generation".localized
-                            : "2ND Opinion".localized,
+                            : "new_chat".localized,
                     showButtonSaveChat: false,
                     showCallButton: false,
                     isSearchNextToTitle: true,
@@ -301,7 +319,9 @@ struct ChatView: View {
                             }
                         }
                     },
-                    showGenerateSummaryButton: true
+                    showGenerateSummaryButton: true,
+                    useChatTopicAsTitle: true,
+                    showSearchForTopicOnly: true
                 )
                 Spacer()
             }

@@ -47,8 +47,7 @@ struct SoapNotesView: View {
             } else {
                 HStack {
                     Button(action: { openSideBar() }) {
-                        Image(.menu)
-                            .frame(width: 36, height: 36)
+                        UserAvatarView()
                     }
                     
                     Spacer()
@@ -65,11 +64,10 @@ struct SoapNotesView: View {
                         }
                     }
                 }
-                .padding(.leading, 8)
                 .frame(height: 40)
                 .overlay(
                     Text("summaries.title".localized)
-                        .customFont(style: .buttonL),
+                        .customFont(style: .bodyLSemiCustom),
                     alignment: .center
                 )
             }

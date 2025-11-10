@@ -12,6 +12,15 @@
 "chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
 "chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
 
+//MARK: SETTINGS
+"ACCOUNT" = "ACCOUNT";
+"Email" = "Email";
+
+//MARK: ACCOUNT
+"Manage profile" = "Manage profile";
+"Log out" = "Log out";
+"AccountSettings" = "Settings";
+
 //MARK: SyncLocationView
 "Discover local care" = "Discover local care";
 "Share your location subtitle" = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
@@ -58,6 +67,7 @@
 "all_fields_missing" = "Please complete all required fields to continue.";
 
 //MARK: CHAT
+"new_chat" = "New chat";
 "message_placeholder" = "Message...";
 "attach_medical_record" = "Attach medical record";
 "attach_photos" = "Attach photos";
@@ -321,6 +331,7 @@
 
 
 //MARK: SIDEBAR
+"CONVERSATIONS" = "CONVERSATIONS";
 "Rename" = "Rename";
 "AccountsCenter" = "Accounts Center";
 "AddChildAccount" = "Add Child Account";
@@ -338,6 +349,7 @@
 "Summaries" = "Summaries";
 "MedicalRecords" = "Medical Records";
 "Sources" = "Sources";
+"Health profile" = "Health profile";
 
 // MARK: SOAP
 "Summary generation" = "Summary generation";
@@ -434,6 +446,7 @@
 "GoToSettings" = "Go to Settings";
 
 //MARK: USERPROFILE
+"CONNECTED_APPS" = "CONNECTED APPS";
 "DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
 "Confirm" = "Confirm";
 "CancelButton" = "Cancel";

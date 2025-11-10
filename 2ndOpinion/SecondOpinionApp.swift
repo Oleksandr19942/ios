@@ -22,6 +22,7 @@ struct SecondOpinionApp: App {
     @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteViewModel = WebsiteViewModel()
+    @StateObject private var navigationManager = NavigationManager()
     @StateObject private var languageManager = LanguageManager.shared
     @UIApplicationDelegateAdaptor(PushManager.self) var pushManager
 
@@ -78,6 +79,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(websiteViewModel)
                 .environmentObject(summeryViewModel)
                 .environmentObject(languageManager)
+                .environmentObject(navigationManager)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
                 .environmentObject(pushManager)

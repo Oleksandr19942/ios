@@ -12,8 +12,6 @@ struct ChatSearchHeaderView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @FocusState private var isSearchFocused: Bool
     
-    var onNewChat: (() -> Void)?
-
     var body: some View {
         HStack {
             SearchBarView(
@@ -33,9 +31,9 @@ struct ChatSearchHeaderView: View {
                 }
             )
             .focused($isSearchFocused)
-            .onChange(of: isSearchFocused) { focused in
-                withAnimation {
-                    chatViewModel.expandSideBarToFullWidth = chatViewModel.forceFullWidthSidebar || focused
+            .onAppear {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    isSearchFocused = true
                 }
             }
             .onChange(of: chatViewModel.searchText) {
@@ -48,43 +46,8 @@ struct ChatSearchHeaderView: View {
                     }
                 }
             }
-
-            if !chatViewModel.expandSideBarToFullWidth {
-                Button {
-                    Task { @MainActor in
-                        guard let createdUserID = userViewModel.activeAccount?.id else { return }
-                        if !chatViewModel.messagesData.isEmpty {
-                            await chatViewModel.createAndSetupChat(
-                                for: createdUserID
-                            )
-                        } else {
-                            await chatViewModel.createAndSetupChat(
-                                for: createdUserID,
-                                onlyIfMessagesExist: true
-                            )
-                        }
-
-                        onNewChat?()
-                    }
-                } label: {
-                    Image(.newChat)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 24)
-                }
-            }
         }
-        .padding(.top, topPadding)
+        .padding(.top, UIApplication.topSafeAreaInset)
         .padding(.trailing, 16)
-    }
-    
-    private var topPadding: CGFloat {
-        let window = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.windows
-            .first
-
-        let safeAreaTop = window?.safeAreaInsets.top ?? 0
-        return 0 + safeAreaTop
     }
 }

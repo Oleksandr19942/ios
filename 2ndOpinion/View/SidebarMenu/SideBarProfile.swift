@@ -18,42 +18,40 @@ struct SideBarProfile: View {
     @Binding var selectedItem: Route
     var onRequestDeleteChat: (Chat) -> Void
     var onRequestRenameChat: (Chat) -> Void
+    var onAccountTap: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ChatSearchHeaderView {
-                withAnimation {
-                    chatViewModel.showMenu = false
-                }
-                selectedItem = .chat
+            ZStack {
+                SideBarHeaderView(onAccountTap: onAccountTap)
+                    .opacity(chatViewModel.expandSideBarToFullWidth ? 0 : 1)
+                
+                ChatSearchHeaderView()
+                    .opacity(chatViewModel.expandSideBarToFullWidth ? 1 : 0)
             }
-            
+            .animation(.easeInOut(duration: 0.2), value: chatViewModel.expandSideBarToFullWidth)
+
+
             List {
                 if !chatViewModel.expandSideBarToFullWidth {
                     SideBarMenuItemView(
                         icon: .sideBarChat,
-                        title: "Chat2NDOpinion".localized,
+                        title: "new_chat".localized,
                         navigationTarget: .chat,
                         closeMenu: { route in
-                            if let firstChat = chatViewModel.allChats.first,
-                               let selectedChat = chatViewModel.chat,
-                               firstChat.id == selectedChat.id {
-                                closeMenu(route)
-                            } else {
-                                guard let createdUserID = userViewModel.activeAccount?.id else { return }
-                                
-                                Task { @MainActor in
-                                    if !chatViewModel.messagesData.isEmpty {
-                                        await chatViewModel.createAndSetupChat(for: createdUserID)
-                                    } else {
-                                        await chatViewModel.createAndSetupChat(
-                                            for: createdUserID,
-                                            onlyIfMessagesExist: true
-                                        )
-                                    }
-                                    closeMenu(route)
+                            guard let createdUserID = userViewModel.activeAccount?.id else { return }
+                            Task { @MainActor in
+                                if !chatViewModel.messagesData.isEmpty {
+                                    await chatViewModel.createAndSetupChat(for: createdUserID)
+                                } else {
+                                    await chatViewModel.createAndSetupChat(
+                                        for: createdUserID,
+                                        onlyIfMessagesExist: true
+                                    )
                                 }
+                                closeMenu(route)
                             }
+                            
                         },
                         isSelected: {
                             if let firstChat = chatViewModel.allChats.first,
@@ -76,6 +74,16 @@ struct SideBarProfile: View {
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
+                    
+//                    SideBarMenuItemView(
+//                        icon: .sideBarHealth,
+//                        title: "Health profile".localized,
+//                        navigationTarget: .health,
+//                        closeMenu: closeMenu,
+//                        isSelected: selectedItem == .health
+//                    )
+//                    .listRowInsets(EdgeInsets())
+//                    .listRowSeparator(.hidden)
                     
                     SideBarMenuItemView(
                         icon: .sideBarMr,
@@ -103,6 +111,10 @@ struct SideBarProfile: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
 
+                    Text("CONVERSATIONS".localized)
+                        .customFont(style: .bodyMMedium)
+                        .foregroundColor(Color.black.opacity(0.56))
+                        
                     ChatListView(
                         selectedItem: selectedItem,
                         onDeleteRequested: { chat in onRequestDeleteChat(chat) },
@@ -135,13 +147,6 @@ struct SideBarProfile: View {
                 if let userId = userViewModel.user?.id {
                     try? await chatViewModel.searchChats(userId: userId)
                 }
-            }
-            if !chatViewModel.expandSideBarToFullWidth {
-                UserProfileMenuItemView(
-                    user: user,
-                    closeMenu: closeMenu,
-                    showUserProfileSheet: $userViewModel.openUserProfile
-                )
             }
         }
         .task {
@@ -214,7 +219,8 @@ struct SideBarProfile: View {
                 closeMenu: closeMenuStub,
                 selectedItem: $selectedItem,
                 onRequestDeleteChat: { _ in },
-                onRequestRenameChat: { _ in }
+                onRequestRenameChat: { _ in },
+                onAccountTap: {}
             )
         } background: {
             Color.gray.opacity(0.3)

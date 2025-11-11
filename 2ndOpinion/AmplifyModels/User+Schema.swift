@@ -31,6 +31,7 @@ extension User {
     case createdAt
     case additionalInfo
     case location
+    case test
     case owner
     case updatedAt
   }
@@ -80,6 +81,7 @@ extension User {
       .field(user.createdAt, is: .optional, ofType: .dateTime),
       .field(user.additionalInfo, is: .optional, ofType: .string),
       .field(user.location, is: .optional, ofType: .embedded(type: Location.self)),
+      .field(user.test, is: .optional, ofType: .string),
       .field(user.owner, is: .optional, ofType: .string),
       .field(user.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -165,6 +167,9 @@ extension ModelPath where ModelType == User {
     }
   public var additionalInfo: FieldPath<String>   {
       string("additionalInfo") 
+    }
+  public var test: FieldPath<String>   {
+      string("test") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

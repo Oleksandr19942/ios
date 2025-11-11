@@ -16,7 +16,6 @@ struct AccountProfileView: View {
     @StateObject private var FCMTokenVM = FCMTokenViewModel()
     
     @State private var navigateToEditName = false
-    @State private var navigateToSyncAppleHealth = false
     @State private var navigateToChat = false
     @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
@@ -30,15 +29,6 @@ struct AccountProfileView: View {
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
     @State private var showAlert = true
-    var user: UserDataModel
-    
-    var isFormIncomplete: Bool {
-        user.birthday == nil ||
-        (user.gender ?? "").isEmpty ||
-        user.gender?.lowercased() == "not set" ||
-        user.displayName?.isEmpty == true ||
-        user.displayName?.lowercased() == "unknown"
-    }
     
     var body: some View {
         NavigationStack {
@@ -94,7 +84,7 @@ struct AccountProfileView: View {
                             BirthdayPickerView(
                                 birthday: $birthday,
                                 isPickerVisible: $isBirthdayPickerVisible,
-                                user: user,
+                                user: userViewModel.user,
                                 healthKitDateOfBirth: healthKitManager.dateOfBirth,
                                 isHealthDataAuthorized: isHealthDataAuthorized,
                                 isSpecialCaseAccount: true
@@ -111,7 +101,9 @@ struct AccountProfileView: View {
                         Task {
                             await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
                         }
-                        FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: user.id)
+                        if let userId = userViewModel.user?.id {
+                            FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: userId)
+                        }
                         HealthKitSyncManager.shared.updateAllFromHealthKit(
                             healthKitWeight: Double(healthKitManager.weight),
                             healthKitHeight: Double(healthKitManager.height),
@@ -123,9 +115,9 @@ struct AccountProfileView: View {
                             userViewModel: userViewModel
                         )
                     }
-                    if !isBirthdayPickerVisible && isFormIncomplete {
+                    if !isBirthdayPickerVisible && userViewModel.isFormIncomplete {
                         HStack {
-                            Text(user.incompleteFieldsMessage)
+                            Text(userViewModel.user?.incompleteFieldsMessage ?? "")
                                 .customFont(style: .bodySRegular)
                                 .foregroundColor(Color(hex: "#FF3B2F"))
                                 .font(.footnote)
@@ -146,13 +138,13 @@ struct AccountProfileView: View {
                         .customFont(style: .buttonL)
                         .frame(height: 48)
                         .frame(maxWidth: .infinity)
-                        .background(isFormIncomplete ? Color(.gray) : Color(.blue43))
+                        .background(userViewModel.isFormIncomplete ? Color(.gray) : Color(.blue43))
                         .foregroundColor(.white)
                         .cornerRadius(12)
                         .padding(.horizontal, 24)
                         .padding(.bottom, 26)
                 }
-                .disabled(isFormIncomplete)
+                .disabled(userViewModel.isFormIncomplete)
             }
             .background(Color.background)
             .navigationDestination(isPresented: $navigateToChat) {

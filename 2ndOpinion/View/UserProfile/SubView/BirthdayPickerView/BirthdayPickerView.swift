@@ -42,15 +42,6 @@ struct BirthdayPickerView: View {
             }
         )
         .frame(height: 44)
-        .onAppear {
-            if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
-                let formattedDate = dateFormatter.string(from: healthKitDate)
-                if birthday != formattedDate {
-                    birthday = formattedDate
-                    saveBirthday()
-                }
-            }
-        }
         
         if isPickerVisible {
             VStack {
@@ -121,13 +112,12 @@ struct BirthdayPickerView: View {
     }
     
     private func saveBirthday() {
-        guard let updatedBirthday = birthday, var updatedUser = userViewModel.user else { return }
-        updatedUser.birthday = updatedBirthday
+        guard let updatedBirthday = birthday, let user = userViewModel.user else { return }
+        user.birthday = updatedBirthday
         
         Task {
             do {
-                await userViewModel.updateUser(user: updatedUser)
-                userViewModel.user = updatedUser
+                await userViewModel.updateUser(user: user)
             } catch {
                 print("Failed to update user: \(error)")
             }
@@ -144,12 +134,18 @@ struct BirthdayPickerView: View {
         }
         
         if isHealthDataAuthorized, let healthKitDate = healthKitDateOfBirth {
+            let formatted = dateFormatter.string(from: healthKitDate)
             DispatchQueue.main.async {
-                birthday = dateFormatter.string(from: healthKitDate)
+                birthday = formatted
+                if let user = userViewModel.user {
+                    user.birthday = formatted
+                    Task {
+                        await userViewModel.updateUser(user: user)
+                    }
+                }
             }
-            return dateFormatter.string(from: healthKitDate)
+            return formatted
         }
-        
         return "PleaseSpecify".localized
     }
 }

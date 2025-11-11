@@ -37,9 +37,7 @@ struct SyncAppleHealthView: View {
         .navigationBarBackButtonHidden(true)
         .padding()
         .fullScreenCover(isPresented: $navigateToAccountProfile) {
-            if let user = userViewModel.user {
-                AccountProfileView(user: user)
-            }
+            AccountProfileView()
         }
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert

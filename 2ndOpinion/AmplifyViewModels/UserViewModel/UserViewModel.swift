@@ -292,4 +292,12 @@ class UserViewModel: ObservableObject {
         activeAccount = nil
         associatedAccounts.removeAll()
     }
+    
+    var isFormIncomplete: Bool {
+        user?.birthday == nil ||
+        (user?.gender ?? "").isEmpty ||
+        user?.gender?.lowercased() == "not set" ||
+        user?.displayName?.isEmpty == true ||
+        user?.displayName?.lowercased() == "unknown"
+    }
 }

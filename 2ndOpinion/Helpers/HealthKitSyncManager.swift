@@ -9,7 +9,6 @@ import SwiftUI
 
 class HealthKitSyncManager {
     static let shared = HealthKitSyncManager()
-    @EnvironmentObject var userViewModel: UserViewModel
     private init() {}
     
     func updateAllFromHealthKit(
@@ -23,30 +22,28 @@ class HealthKitSyncManager {
         userViewModel: UserViewModel
     ) {
         Task {
-            if isHealthDataAuthorized {
-                if shouldUpdateWeightFromHealthKit(healthKitWeight) {
-                    await saveWeightFromHealthKit(healthKitWeight, userViewModel)
-                }
-                if shouldUpdateHeightFromHealthKit(healthKitHeight) {
-                    await saveHeightFromHealthKit(healthKitHeight, userViewModel)
-                }
-                if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
-                    await saveBirthdayFromHealthKit(birthday, userViewModel)
-                }
-                if shouldUpdateGenderFromHealthKit(healthKitGender) {
-                    await saveGenderFromHealthKit(healthKitGender, userViewModel)
-                }
-                if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption) {
-                    await saveAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel)
-                }
-                if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
-                    await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
-                }
+            guard isHealthDataAuthorized else { return }
+
+            if shouldUpdateWeightFromHealthKit(healthKitWeight) {
+                await saveWeightFromHealthKit(healthKitWeight, userViewModel)
+            }
+            if shouldUpdateHeightFromHealthKit(healthKitHeight) {
+                await saveHeightFromHealthKit(healthKitHeight, userViewModel)
+            }
+            if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
+                await saveBirthdayFromHealthKit(birthday, userViewModel)
+            }
+            if shouldUpdateGenderFromHealthKit(healthKitGender) {
+                await saveGenderFromHealthKit(healthKitGender, userViewModel)
+            }
+            if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption) {
+                await saveAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel)
+            }
+            if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
+                await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
             }
         }
     }
-    
-    // MARK: - Перевірки
     
     private func shouldUpdateWeightFromHealthKit(_ weight: Double) -> Bool {
         let lastWeight = UserDefaults.standard.double(forKey: "lastHealthKitWeight")
@@ -74,60 +71,51 @@ class HealthKitSyncManager {
         return alcohol != lastAlcohol
     }
     
-    private func shouldUpdateActivityLevelFromHealthKit(_ alcohol: String) -> Bool {
-        let lastAlcohol = UserDefaults.standard.string(forKey: "lastHealthKitActivityLevel") ?? ""
-        return alcohol != lastAlcohol
+    private func shouldUpdateActivityLevelFromHealthKit(_ activityLevel: String) -> Bool {
+        let lastActivity = UserDefaults.standard.string(forKey: "lastHealthKitActivityLevel") ?? ""
+        return activityLevel != lastActivity
     }
     
-    
-    // MARK: - Збереження
-    
     private func saveWeightFromHealthKit(_ weight: Double, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            user.weight = "\(Int(weight)) kg"
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(weight, forKey: "lastHealthKitWeight")
-        }
+        guard let user = await userViewModel.user else { return }
+        user.weight = "\(Int(weight)) kg"
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(weight, forKey: "lastHealthKitWeight")
     }
     
     private func saveHeightFromHealthKit(_ height: Double, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            user.height = "\(Int(height)) cm"
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(height, forKey: "lastHealthKitHeight")
-        }
+        guard let user = await userViewModel.user else { return }
+        user.height = "\(Int(height)) cm"
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(height, forKey: "lastHealthKitHeight")
     }
     
     private func saveBirthdayFromHealthKit(_ birthday: Date, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
-            user.birthday = formattedBirthday
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(formattedBirthday, forKey: "lastHealthKitBirthday")
-        }
+        guard let user = await userViewModel.user else { return }
+        let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
+        user.birthday = formattedBirthday
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(formattedBirthday, forKey: "lastHealthKitBirthday")
     }
     
     private func saveGenderFromHealthKit(_ gender: String, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            user.gender = gender
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(gender, forKey: "lastHealthKitGender")
-        }
+        guard let user = await userViewModel.user else { return }
+        user.gender = gender
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(gender, forKey: "lastHealthKitGender")
     }
     
     private func saveAlcoholFromHealthKit(_ alcohol: String, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            user.alcohol = alcohol
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(alcohol, forKey: "lastHealthKitAlcohol")
-        }
+        guard let user = await userViewModel.user else { return }
+        user.alcohol = alcohol
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(alcohol, forKey: "lastHealthKitAlcohol")
     }
     
     private func saveActivityLevelFromHealthKit(_ activityLevel: String, _ userViewModel: UserViewModel) async {
-        if var user = userViewModel.user {
-            user.activity = activityLevel
-            await userViewModel.updateUser(user: user)
-            UserDefaults.standard.set(activityLevel, forKey: "lastHealthKitActivityLevel")
-        }
+        guard let user = await userViewModel.user else { return }
+        user.activity = activityLevel
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(activityLevel, forKey: "lastHealthKitActivityLevel")
     }
 }

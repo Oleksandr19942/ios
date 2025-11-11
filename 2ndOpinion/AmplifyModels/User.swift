@@ -29,6 +29,7 @@ public struct User: Model {
   public var createdAt: Temporal.DateTime?
   public var additionalInfo: String?
   public var location: Location?
+  public var test: String?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
@@ -58,6 +59,7 @@ public struct User: Model {
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
       location: Location? = nil,
+      test: String? = nil,
       owner: String? = nil) {
     self.init(id: id,
       displayName: displayName,
@@ -85,6 +87,7 @@ public struct User: Model {
       createdAt: createdAt,
       additionalInfo: additionalInfo,
       location: location,
+      test: test,
       owner: owner,
       updatedAt: nil)
   }
@@ -114,6 +117,7 @@ public struct User: Model {
       createdAt: Temporal.DateTime? = nil,
       additionalInfo: String? = nil,
       location: Location? = nil,
+      test: String? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
@@ -142,6 +146,7 @@ public struct User: Model {
       self.createdAt = createdAt
       self.additionalInfo = additionalInfo
       self.location = location
+      self.test = test
       self.owner = owner
       self.updatedAt = updatedAt
   }

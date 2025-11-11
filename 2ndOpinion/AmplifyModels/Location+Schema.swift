@@ -10,6 +10,7 @@ extension Location {
     case zip
     case latitude
     case longitude
+    case isSharingLocation
   }
   
   public static let keys = CodingKeys.self
@@ -26,7 +27,8 @@ extension Location {
       .field(location.city, is: .optional, ofType: .string),
       .field(location.zip, is: .optional, ofType: .string),
       .field(location.latitude, is: .optional, ofType: .double),
-      .field(location.longitude, is: .optional, ofType: .double)
+      .field(location.longitude, is: .optional, ofType: .double),
+      .field(location.isSharingLocation, is: .optional, ofType: .bool)
     )
     }
 }

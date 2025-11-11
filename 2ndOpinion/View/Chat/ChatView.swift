@@ -233,6 +233,8 @@ struct ChatView: View {
                     }
                 
                 AccountView(isPresented: $navigationManager.showAccountView)
+                    .opacity(navigationManager.showAccountView ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.45), value: navigationManager.showAccountView)
             }
         }
     }

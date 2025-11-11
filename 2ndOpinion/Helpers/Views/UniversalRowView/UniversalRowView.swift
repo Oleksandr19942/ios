@@ -31,7 +31,7 @@ struct UniversalRowView: View {
                     .lineLimit(1)
             }
             
-            if subtitle == nil || showImage {
+            if showImage {
                 Image(.arrowRightGray)
                     .frame(width: 20, height: 20)
             }

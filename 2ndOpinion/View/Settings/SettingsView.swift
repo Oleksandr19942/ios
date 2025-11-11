@@ -47,31 +47,33 @@ struct SettingsView: View {
                         SettingsSectionHeaderView(title: "SupportAndLegalPolicies".localized)
                         
                         UniversalSectionView {
-                            UniversalRowView(title: "HelpCenter".localized) {
+                            UniversalRowView(title: "HelpCenter".localized, showImage: true) {
                                 open(urlString: Constants.helpCenter)
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "TermsOfService".localized) {
+                            UniversalRowView(title: "TermsOfService".localized, showImage: true) {
                                 open(urlString: Constants.terms)
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "PrivacyPolicy".localized) {
+                            UniversalRowView(title: "PrivacyPolicy".localized, showImage: true) {
                                 open(urlString: Constants.privacy)
                             }
                         }
-                        UniversalSectionView {
-                            UniversalRowView(title: "Delete".localized, textColor: .backgroundRed) { deleteProfileTapped() }
-                                .buttonStyle(BorderlessButtonStyle())
-                                .confirmationDialog(
-                                    "DeleteProfileMessage".localized,
-                                    isPresented: $showDeleteProfileModal,
-                                    titleVisibility: .visible
-                                ) {
-                                    Button("Confirm".localized, role: .destructive) {
-                                        confirmDeleteProfile()
+                        if userViewModel.user?.accountType != .child {
+                            UniversalSectionView {
+                                UniversalRowView(title: "Delete".localized, textColor: .backgroundRed) { deleteProfileTapped() }
+                                    .buttonStyle(BorderlessButtonStyle())
+                                    .confirmationDialog(
+                                        "DeleteProfileMessage".localized,
+                                        isPresented: $showDeleteProfileModal,
+                                        titleVisibility: .visible
+                                    ) {
+                                        Button("Confirm".localized, role: .destructive) {
+                                            confirmDeleteProfile()
+                                        }
+                                        Button("Cancel".localized, role: .cancel) { }
                                     }
-                                    Button("Cancel".localized, role: .cancel) { }
-                                }
+                            }
                         }
                         
                         ProfileVersionView()

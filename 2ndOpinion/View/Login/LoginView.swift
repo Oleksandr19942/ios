@@ -17,6 +17,8 @@ struct LoginView: View {
     @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
     @State private var isLoading = false
+    
+    let onFinish: (OnboardingStep) -> Void
 
     var body: some View {
         ZStack {
@@ -81,7 +83,7 @@ struct LoginView: View {
                 
                 if let _ = user {
                     await userViewModel.profile()
-
+                    onFinish(.login)
                     if let loadedUser = userViewModel.user, loadedUser.isProfileComplete {
                         navigateToAccountInformation = false
                         navigateToChat = true
@@ -106,5 +108,5 @@ struct LoginView: View {
 }
 
 #Preview {
-    LoginView()
+    LoginView(onFinish: {_ in })
 }

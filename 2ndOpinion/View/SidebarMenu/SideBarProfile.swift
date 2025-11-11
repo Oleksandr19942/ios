@@ -169,10 +169,8 @@ struct SideBarProfile: View {
         .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
             subscriptionViewModel.showSubscriptionSheet = false
         }) {
-            if let user = userViewModel.user {
-                UserProfile(user: user)
-                    .presentationDragIndicator(.visible)
-            }
+            UserProfile()
+                .presentationDragIndicator(.visible)
         }
     }
 }

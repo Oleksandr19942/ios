@@ -15,8 +15,9 @@ struct AccountProfileView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @StateObject private var FCMTokenVM = FCMTokenViewModel()
     
+    var onFinish: ((OnboardingStep) -> Void)? = nil
+    
     @State private var navigateToEditName = false
-    @State private var navigateToChat = false
     @State private var isHealthDataAuthorized = false
     @State private var selectGender = false
     @State private var actions = [
@@ -130,8 +131,8 @@ struct AccountProfileView: View {
                 
                 Button(action: {
                     Task {
-                        navigateToChat = true
                         chatViewModel.showMenu = false
+                        onFinish?(.accountProfile)
                     }
                 }) {
                     Text("confirm".localized)
@@ -147,9 +148,6 @@ struct AccountProfileView: View {
                 .disabled(userViewModel.isFormIncomplete)
             }
             .background(Color.background)
-            .navigationDestination(isPresented: $navigateToChat) {
-                SyncLocationView(userViewModel: userViewModel)
-            }
             .navigationDestination(isPresented: $navigateToEditName) {
                 EditNameView()
             }

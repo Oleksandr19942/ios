@@ -159,17 +159,15 @@ struct AccountView: View {
         .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
             subscriptionViewModel.showSubscriptionSheet = false
         }) {
-            if let user = userViewModel.user {
-                UserProfile(user: user)
-                    .presentationDragIndicator(.visible)
-            }
+            UserProfile()
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $navigationManager.showSettingsView) {
             SettingsView()
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $openLogIn) {
-            LoginView()
+            LoginView(onFinish: {_ in })
         }
     }
     
@@ -186,6 +184,7 @@ struct AccountView: View {
     private func signOutAndNavigate() async {
         await AuthManager().signOut() {
             chatViewModel.clearChatData()
+            userViewModel.clearUserData()
             healthKitManager.reset()
             navigationManager.showAccountView = false
             userViewModel.isProfileComplete = false

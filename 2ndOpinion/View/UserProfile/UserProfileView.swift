@@ -28,8 +28,6 @@ struct UserProfile: View {
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
     
-    var user: UserDataModel
-    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -38,8 +36,7 @@ struct UserProfile: View {
                         UserProfileHeaderView()
                         UserAvatarInfoView(
                             selectedImage: $selectedImage,
-                            isShowingPhotoPicker: $showUploadMenu,
-                            user: user
+                            isShowingPhotoPicker: $showUploadMenu
                         )
                         SettingsSectionHeaderView(title:"PersonalInformation".localized)
                             .padding(.bottom, -8)
@@ -58,7 +55,7 @@ struct UserProfile: View {
                                         activePicker = isVisible ? .birthday : nil
                                     }
                                 ),
-                                user: user,
+                                user: userViewModel.user,
                                 healthKitDateOfBirth: healthKitManager.dateOfBirth,
                                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                             )
@@ -136,7 +133,7 @@ struct UserProfile: View {
                         SettingsSectionHeaderView(title:"HealthAndMedicalDetails".localized)
                             .padding(.bottom, -8)
                         UniversalSectionView {
-                            if user.accountType != .child {
+                            if userViewModel.user?.accountType != .child {
                                 UniversalRowView(title: "Smoking".localized, subtitle:userViewModel.user?.smoking ?? "title_not_set".localized, showImage: true) {
                                     selectedType = .smoking
                                 }
@@ -167,7 +164,7 @@ struct UserProfile: View {
                             }
                         }
                         
-                        if user.accountType != .child {
+                        if userViewModel.user?.accountType != .child {
                             SettingsSectionHeaderView(title: "CONNECTED_APPS".localized)
                                 .padding(.bottom, -8)
                             UniversalSectionView {
@@ -179,7 +176,7 @@ struct UserProfile: View {
                             }
                         }
                      
-                        if user.accountType == .child {
+                        if userViewModel.user?.accountType == .child {
                             UniversalSectionView {
                                 UniversalRowView(title: "DeleteProfile".localized, textColor:  Color(hex: "#FF3B2F")) {
                                     deleteProfileTapped()
@@ -219,7 +216,7 @@ struct UserProfile: View {
                                 showUploadMenu = false
                                 isShowingCamera = true
                             }
-                            if selectedImage != nil || user.avatar != nil {
+                            if selectedImage != nil || userViewModel.user?.avatar != nil {
                                 Divider()
                                 
                                 MedicationMenuRowView(
@@ -266,11 +263,11 @@ struct UserProfile: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .fullScreenCover(isPresented: $openLogIn) {
-                    LoginView()
+                    LoginView(onFinish: {_ in })
                 }
                 .navigationDestination(isPresented: $navigateToAppleHealthSync) {
-                    SyncAppleHealthView(isFromProfile: true) { didConnect in
-                        if didConnect {
+                    SyncAppleHealthView(isFromProfile: true) { step in
+                        if step == .accountProfile { 
                             healthKitManager.fetchAllData()
                             isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                             HealthKitSyncManager.shared.updateAllFromHealthKit(
@@ -296,9 +293,8 @@ struct UserProfile: View {
                     }
                     .edgesIgnoringSafeArea(.all)
                 }
-                .navigationDestination(isPresented: $navigateToEditName) {
+                .sheet(isPresented: $navigateToEditName) {
                     EditNameView()
-                        .environmentObject(userViewModel)
                         .presentationDragIndicator(.visible)
                 }
                 .navigationDestination(item: $selectedType) { type in
@@ -325,9 +321,9 @@ struct UserProfile: View {
     
     private func confirmDeleteProfile() {
         Task { @MainActor in
-            guard user.accountType == .child else { return }
+            guard userViewModel.user?.accountType == .child else { return }
 
-            let amplifyUser = user.toAmplifyUser()
+            guard let amplifyUser = userViewModel.user?.toAmplifyUser() else { return }
             await userViewModel.deleteChildUser(user: amplifyUser)
 
             guard let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) else { return }

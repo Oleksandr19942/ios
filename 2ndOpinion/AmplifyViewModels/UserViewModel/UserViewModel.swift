@@ -41,6 +41,8 @@ class UserViewModel: ObservableObject {
     @Published var openUserProfile = false
     @Published var showUserSelector = false
     @Published var showChatScreen = false
+    @Published var hasCompletedOnboarding: Bool = false
+    @Published var lastOnboardingStep: OnboardingStep? = .login
         
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
@@ -136,10 +138,9 @@ class UserViewModel: ObservableObject {
     func loadUserProfile() async {
         isProfileLoading = true
         defer { isProfileLoading = false }
-
+        
         do {
             let userId: String?
-            
             if let storedId = UserDefaults.standard.string(forKey: "activeUserID") {
                 userId = storedId
             } else {
@@ -148,15 +149,23 @@ class UserViewModel: ObservableObject {
             
             guard let id = userId else {
                 isProfileComplete = false
+                hasCompletedOnboarding = false
                 return
             }
-
             await fetchUserByID(id)
             isProfileComplete = (user != nil)
-            
+            if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
+               let step = OnboardingStep(rawValue: stepRaw) {
+                lastOnboardingStep = step
+                hasCompletedOnboarding = false
+            } else {
+                lastOnboardingStep = nil
+                hasCompletedOnboarding = isProfileComplete
+            }
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false
+            hasCompletedOnboarding = false
         }
     }
     

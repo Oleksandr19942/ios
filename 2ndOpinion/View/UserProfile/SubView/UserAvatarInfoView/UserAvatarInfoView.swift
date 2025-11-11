@@ -11,7 +11,6 @@ struct UserAvatarInfoView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
-    var user: UserDataModel
     
     var body: some View {
         VStack(spacing: 8) {
@@ -43,12 +42,12 @@ struct UserAvatarInfoView: View {
                 isShowingPhotoPicker.toggle()
             }
             
-            Text(user.displayableName)
+            Text(userViewModel.user?.displayableName ?? "")
                 .foregroundColor(.black)
                 .customFont(style: TypographyStyle.h2Semi)
             
             Text({
-                switch user.accountType {
+                switch userViewModel.user?.accountType {
                 case .child:
                     return "ChildAccount".localized
                 case .main, .none:

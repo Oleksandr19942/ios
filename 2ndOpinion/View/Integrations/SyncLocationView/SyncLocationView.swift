@@ -11,12 +11,12 @@ struct SyncLocationView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject private var locationManager = LocationManager()
     @StateObject private var syncLocationViewModel: SyncLocationViewModel
-    
-    @State private var navigateToChat = false
+    var onFinish: ((OnboardingStep) -> Void)? = nil
 
-    init(userViewModel: UserViewModel) {
-        _syncLocationViewModel = StateObject(wrappedValue: SyncLocationViewModel(userViewModel: userViewModel))
-    }
+    init(userViewModel: UserViewModel, onFinish: ((OnboardingStep) -> Void)? = nil) {
+         _syncLocationViewModel = StateObject(wrappedValue: SyncLocationViewModel(userViewModel: userViewModel))
+         self.onFinish = onFinish
+     }
 
     var body: some View {
         NavigationStack {
@@ -35,7 +35,6 @@ struct SyncLocationView: View {
                         onPrimaryAction: {
                             locationManager.onLocationUpdated = { loc, city, country, zip in
                                 Task { @MainActor in
-                                    navigateToChat = true
                                     await syncLocationViewModel.updateUserLocation(
                                         city: city,
                                         country: country,
@@ -44,11 +43,12 @@ struct SyncLocationView: View {
                                         longitude: loc.coordinate.longitude
                                     )
                                 }
+                                onFinish?(.location)
                             }
                             locationManager.requestLocation()
                         },
                         onSecondaryAction: {
-                            navigateToChat = true
+                            onFinish?(.location)
                         }
                     )
                     Spacer().frame(height: 24)
@@ -61,9 +61,6 @@ struct SyncLocationView: View {
                         .ignoresSafeArea()
                     CustomProgressView()
                 }
-            }
-            .fullScreenCover(isPresented: $navigateToChat) {
-                ChatView()
             }
         }
     }

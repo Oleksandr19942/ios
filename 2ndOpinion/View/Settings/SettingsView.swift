@@ -99,7 +99,7 @@ struct SettingsView: View {
                 }
             }
             .fullScreenCover(isPresented: $openLogIn) {
-                LoginView()
+                LoginView(onFinish: {_ in })
             }
             .overlay {
                 if isLoading {

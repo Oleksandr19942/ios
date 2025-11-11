@@ -11,11 +11,10 @@ struct SyncAppleHealthView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
-    @State private var navigateToAccountProfile = false
     @State private var showHealthKitAlert = false
 
     var isFromProfile: Bool = false
-    var onFinish: ((Bool) -> Void)? = nil
+    var onFinish: ((OnboardingStep) -> Void)? = nil
 
     var body: some View {
         VStack {
@@ -36,9 +35,6 @@ struct SyncAppleHealthView: View {
         }
         .navigationBarBackButtonHidden(true)
         .padding()
-        .fullScreenCover(isPresented: $navigateToAccountProfile) {
-            AccountProfileView()
-        }
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert
         }
@@ -67,21 +63,10 @@ struct SyncAppleHealthView: View {
     }
 
     private func proceedAfterAuthorization(success: Bool) {
-        onFinish?(success)
-        if isFromProfile {
-            dismiss()
-        } else {
-            navigateToAccountProfile = true
-        }
+        onFinish?(.appleHealth)
     }
-
     private func skipAction() {
-        onFinish?(false)
-        if isFromProfile {
-            dismiss()
-        } else {
-            navigateToAccountProfile = true
-        }
+        onFinish?(.appleHealth)
     }
 
     private var healthKitAlert: Alert {

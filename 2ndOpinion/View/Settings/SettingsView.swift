@@ -18,7 +18,6 @@ struct SettingsView: View {
     
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
-    @State private var openLogIn = false
     @State private var isLoading = false
     
     var body: some View {
@@ -98,9 +97,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            .fullScreenCover(isPresented: $openLogIn) {
-                LoginView(onFinish: {_ in })
-            }
             .overlay {
                 if isLoading {
                     ZStack {
@@ -134,12 +130,11 @@ struct SettingsView: View {
             userViewModel.isProfileComplete = false
             navigationManager.showSettingsView = false
             navigationManager.showAccountView = false
+            userViewModel.hasCompletedOnboarding = false
+            UserDefaults.standard.removeObject(forKey: "onboardingStep")
             UserDefaults.standard.removeObject(forKey: userViewModel.activeUserKey)
             isLoading = false
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                openLogIn = true
-            }
+            userViewModel.lastOnboardingStep = .login
         }
     }
 }

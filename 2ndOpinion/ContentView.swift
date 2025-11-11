@@ -8,53 +8,49 @@
 import SwiftUI
 import Amplify
 
-enum OnboardingStep: Int {
-    case login = 0
-    case appleHealth
-    case accountProfile
-    case location
-    case chat
-}
-
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
 
     var body: some View {
         ZStack {
-            if userViewModel.isProfileLoading {
+            if userViewModel.openLogIn {
+                LoginView(onFinish: { step in
+                    userViewModel.openLogIn = false
+                    userViewModel.lastOnboardingStep = step
+                    Task { await userViewModel.loadUserProfile() }
+                })
+            } else if userViewModel.isProfileLoading {
                 CustomProgressView()
                     .scaleEffect(2)
                     .padding(20)
                     .background(Color.white.opacity(0.7))
                     .cornerRadius(10)
-
             } else if userViewModel.isProfileComplete && userViewModel.hasCompletedOnboarding {
                 ChatView()
             } else {
-                Group {
-                    if let step = userViewModel.lastOnboardingStep {
-                        switch step {
-                        case .login:
-                            LoginView(onFinish: goToNextStep)
-                        case .appleHealth:
-                            SyncAppleHealthView(onFinish: goToNextStep)
-                        case .accountProfile:
-                            AccountProfileView(onFinish: goToNextStep)
-                        case .location:
-                            SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
-                        case .chat:
-                            ChatView()
-                        }
-                    } else {
+                if let step = userViewModel.lastOnboardingStep {
+                    switch step {
+                    case .login:
                         LoginView(onFinish: goToNextStep)
+                    case .appleHealth:
+                        SyncAppleHealthView(onFinish: goToNextStep)
+                    case .accountProfile:
+                        AccountProfileView(onFinish: goToNextStep)
+                    case .location:
+                        SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
+                    case .chat:
+                        ChatView()
                     }
+                } else {
+                    LoginView(onFinish: goToNextStep)
                 }
             }
         }
         .onAppear {
-            Task {
-                await userViewModel.loadUserProfile()
-            }
+            guard !userViewModel.openLogIn else { return }
+
+            Task { await userViewModel.loadUserProfile(skipOnboardingCheck: true) }
+
             if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
                let step = OnboardingStep(rawValue: stepRaw) {
                 userViewModel.lastOnboardingStep = step

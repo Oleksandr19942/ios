@@ -166,7 +166,7 @@ struct AccountView: View {
             SettingsView()
                 .presentationDragIndicator(.visible)
         }
-        .fullScreenCover(isPresented: $openLogIn) {
+        .fullScreenCover(isPresented: $userViewModel.openLogIn) {
             LoginView(onFinish: {_ in })
         }
     }
@@ -187,9 +187,9 @@ struct AccountView: View {
             userViewModel.clearUserData()
             healthKitManager.reset()
             navigationManager.showAccountView = false
-            userViewModel.isProfileComplete = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                openLogIn = true
+            
+            DispatchQueue.main.async {
+                userViewModel.openLogIn = true
             }
         }
     }

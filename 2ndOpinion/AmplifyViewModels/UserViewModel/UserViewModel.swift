@@ -43,6 +43,7 @@ class UserViewModel: ObservableObject {
     @Published var showChatScreen = false
     @Published var hasCompletedOnboarding: Bool = false
     @Published var lastOnboardingStep: OnboardingStep? = .login
+    @Published var openLogIn: Bool = false
         
     private var tempFirstName: String = ""
     private var tempMiddleName: String = ""
@@ -79,7 +80,7 @@ class UserViewModel: ObservableObject {
     func childAccountsCount() -> Int {
         sortedAssociatedAccounts.filter { $0.accountType == .child }.count
     }
-
+    
     func handleAddChildButton(subscriptionViewModel: SubscriptionViewModel) -> AddChildAction {
         let childCount = childAccountsCount()
 
@@ -135,10 +136,10 @@ class UserViewModel: ObservableObject {
         await updateUser(user: currentUser)
     }
     
-    func loadUserProfile() async {
+    func loadUserProfile(skipOnboardingCheck: Bool = false) async {
         isProfileLoading = true
         defer { isProfileLoading = false }
-        
+
         do {
             let userId: String?
             if let storedId = UserDefaults.standard.string(forKey: "activeUserID") {
@@ -146,28 +147,33 @@ class UserViewModel: ObservableObject {
             } else {
                 userId = await authManager.getSignedUserIdIfExist()
             }
-            
+
             guard let id = userId else {
                 isProfileComplete = false
-                hasCompletedOnboarding = false
+                if !skipOnboardingCheck { hasCompletedOnboarding = false }
                 return
             }
+
             await fetchUserByID(id)
             isProfileComplete = (user != nil)
-            if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
-               let step = OnboardingStep(rawValue: stepRaw) {
-                lastOnboardingStep = step
-                hasCompletedOnboarding = false
-            } else {
-                lastOnboardingStep = nil
-                hasCompletedOnboarding = isProfileComplete
+
+            if !skipOnboardingCheck {
+                if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
+                   let step = OnboardingStep(rawValue: stepRaw) {
+                    lastOnboardingStep = step
+                    hasCompletedOnboarding = false
+                } else {
+                    lastOnboardingStep = nil
+                    hasCompletedOnboarding = isProfileComplete
+                }
             }
         } catch {
             print("Error loading user profile: \(error.localizedDescription)")
             isProfileComplete = false
-            hasCompletedOnboarding = false
+            if !skipOnboardingCheck { hasCompletedOnboarding = false }
         }
     }
+
     
     func refreshChatData() {
         Task {

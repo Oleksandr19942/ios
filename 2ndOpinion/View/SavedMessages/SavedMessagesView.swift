@@ -111,6 +111,7 @@ struct SavedMessagesView: View {
                             showFileOptions: false
                         )
                         .transition(.opacity)
+                        .defaultScrollAnchor(.bottom)
                     }
                 }
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
@@ -141,7 +142,7 @@ struct SavedMessagesView: View {
         
         let newNote = Note(
             id: UUID().uuidString,
-            userId: userViewModel.user?.id ?? "", 
+            userId: userViewModel.user?.id ?? "",
             content: currentMessageText,
             updatedAt: Temporal.DateTime(currentDate)
         )

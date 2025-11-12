@@ -33,8 +33,6 @@ struct HighlightedText: View {
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
 
-    @AppStorage("lastAnimatedMessageID") private var lastAnimatedMessageID: String?
-
     private var cleanedMessage: String {
         guard let message = message else { return "" }
         var cleaned = message.replacingOccurrences(of: "\"", with: "")
@@ -46,7 +44,7 @@ struct HighlightedText: View {
     var body: some View {
         VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
-                VStack(alignment: .leading, spacing: 4) { 
+                VStack(alignment: .leading, spacing: 4) {
                     if isLastMessage && !isUser && !isSavedMessages {
                         Text(currentAnimatedAttributedString)
                             .customFont(style: .bodyLRegular)
@@ -134,10 +132,10 @@ struct HighlightedText: View {
         }
         .onAppear {
             prepareAttributedCharacters()
-            if !cleanedMessage.isEmpty,
-               isLastMessage && !isUser && !isSavedMessages {
-                if lastAnimatedMessageID != message {
-                    lastAnimatedMessageID = message
+            if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {
+                let chatId = chatViewModel.chat?.id ?? ""
+                if chatViewModel.lastAnimatedMessageIDs[chatId] != messageId {
+                    chatViewModel.setLastAnimatedMessageId(messageId, for: chatId)
                     animatedIndex = 0
                     animateCharacters()
                 } else {
@@ -155,7 +153,7 @@ struct HighlightedText: View {
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {
                 SoapNoteDetailsView(summery: selected)
-                    .padding(.top, 16) 
+                    .padding(.top, 16)
                     .environmentObject(summeryViewModel)
             }
         }
@@ -225,7 +223,7 @@ struct HighlightedText: View {
 //                let url = file.thumbnail ?? file.link ?? ""
 //                return .image(url)
 //            } else {
-//                return .pdf(file) 
+//                return .pdf(file)
 //            }
         }.sorted { item1, item2 in
             let url1: String = switch item1 {

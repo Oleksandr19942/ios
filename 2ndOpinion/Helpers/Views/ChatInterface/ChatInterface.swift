@@ -63,7 +63,14 @@ struct ChatInterface: View {
                             } else {
                                 ForEach(messages, id: \.id) { message in
                                     messageView(for: message, scrollProxy: scrollViewProxy)
+                                        .onAppear {
+                                            scrollToBottom(proxy: scrollViewProxy)
+                                        }
+                                        .onChange(of: messages.count) {
+                                            scrollToBottom(proxy: scrollViewProxy)
+                                        }
                                 }
+                               
                             }
                             if chatViewModel.showHTTPErrorView {
                                 ErrorsMessageView {
@@ -112,8 +119,8 @@ struct ChatInterface: View {
                             }
                             .padding(.leading, 8)
                         }
+                        Color.clear.frame(height: 1).id("bottomSpacer")
                     }
-                    .defaultScrollAnchor(.bottom)
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false
@@ -577,6 +584,14 @@ struct ChatInterface: View {
         } else {
             Task { @MainActor in
                 focusedField = .message
+            }
+        }
+    }
+    
+    private func scrollToBottom(proxy: ScrollViewProxy) {
+        DispatchQueue.main.async {
+            withAnimation {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
             }
         }
     }

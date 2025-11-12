@@ -47,11 +47,16 @@ class ChatViewModel: ObservableObject {
     @Published var isSearchActive = false
     @Published var expandSideBarToFullWidth: Bool = false
     @Published var forceFullWidthSidebar: Bool = false
+    @Published var lastAnimatedMessageIDs: [String: String] = [:] {
+          didSet {
+              saveAnimatedMessageIDs()
+          }
+      }
     
     var onAnimationComplete: (() -> Void)?
-    
+    private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"
-    
+    private let maxAnimatedChats = 50
     let repository: ChatMessageService
     private let subscriptionManager = ChatSubscriptionManager()
     private let modelContext: ModelContext
@@ -84,6 +89,30 @@ class ChatViewModel: ObservableObject {
                 }
             }
         }
+        loadAnimatedMessageIDs()
+    }
+    func setLastAnimatedMessageId(_ messageId: String, for chatId: String) {
+        lastAnimatedMessageIDs[chatId] = messageId
+        
+        if lastAnimatedMessageIDs.count > maxAnimatedChats {
+            let excess = lastAnimatedMessageIDs.count - maxAnimatedChats
+            let keysToRemove = lastAnimatedMessageIDs.keys.prefix(excess)
+            keysToRemove.forEach { lastAnimatedMessageIDs.removeValue(forKey: $0) }
+        }
+        
+        saveAnimatedMessageIDs()
+    }
+    
+    private func saveAnimatedMessageIDs() {
+        if let data = try? JSONEncoder().encode(lastAnimatedMessageIDs) {
+            UserDefaults.standard.set(data, forKey: animatedIDsKey)
+        }
+    }
+    
+    private func loadAnimatedMessageIDs() {
+        guard let data = UserDefaults.standard.data(forKey: animatedIDsKey),
+              let saved = try? JSONDecoder().decode([String: String].self, from: data) else { return }
+        lastAnimatedMessageIDs = saved
     }
     
     private var firstChatId: String? {

@@ -44,7 +44,7 @@ struct ChatView: View {
     @FocusState private var focusedField: Bool
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack(alignment: .bottom) {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
@@ -232,9 +232,14 @@ struct ChatView: View {
                         }
                     }
                 
-                AccountView(isPresented: $navigationManager.showAccountView)
-                    .opacity(navigationManager.showAccountView ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.45), value: navigationManager.showAccountView)
+                VStack {
+                    AccountView(isPresented: $navigationManager.showAccountView)
+                        .opacity(navigationManager.showAccountView ? 1 : 0)
+                        .animation(.easeInOut(duration: 0.45), value: navigationManager.showAccountView)
+                    
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
@@ -348,9 +353,6 @@ struct ChatView: View {
                 showFileOptions: true
             )
             .task { userViewModel.refreshChatData() }
-            .onDisappear {
-                chatViewModel.stopListening()
-            }
             .onChange(of: searchText) { newValue in
                 if let chatId = chatViewModel.chat?.id {
                     Task {

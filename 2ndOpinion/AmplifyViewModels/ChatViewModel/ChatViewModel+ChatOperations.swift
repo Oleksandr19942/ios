@@ -11,11 +11,19 @@ import Amplify
 
 @MainActor
 extension ChatViewModel {
-    func createAndSetupChat(for userID: String, onlyIfMessagesExist: Bool = false) async {
-        if onlyIfMessagesExist, messagesData.isEmpty {
+    func createAndSetupChat(for userID: String) async {
+        if let current = self.chat,
+           current.userId == userID,
+           messagesData.isEmpty {
             return
         }
 
+        if let existingEmptyChat = allChats.first(where: { chat in
+            chat.userId == userID && (chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        }) {
+            await switchToChat(existingEmptyChat)
+            return
+        }
         showMenu = false
         resetCurrentChat()
         stopListening()

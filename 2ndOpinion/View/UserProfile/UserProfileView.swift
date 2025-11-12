@@ -87,6 +87,7 @@ struct UserProfile: View {
                                         }
                                     }
                                 ),
+                                unit: "cm".localized,
                                 onDone: {
                                     if var updatedUser = userViewModel.user {
                                         let normalizedHeight = userViewModel.height.replacingOccurrences(of: ",", with: ".")
@@ -114,6 +115,7 @@ struct UserProfile: View {
                                         }
                                     }
                                 ),
+                                unit: "kg".localized,
                                 onDone: {
                                     if var updatedUser = userViewModel.user {
                                         let normalizedWeight = userViewModel.weight.replacingOccurrences(of: ",", with: ".")

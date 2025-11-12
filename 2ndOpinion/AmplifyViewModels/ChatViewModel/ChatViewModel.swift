@@ -92,6 +92,9 @@ class ChatViewModel: ObservableObject {
     }
     
     func switchToChat(_ chat: Chat) async {
+        if self.chat?.id == chat.id { return }
+        isSendingMessage = false
+        isLoadingMessages = false
         stopListening()
         resetCurrentChat()
         self.chat = ChatData(from: chat)

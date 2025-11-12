@@ -41,14 +41,7 @@ struct SideBarProfile: View {
                         closeMenu: { route in
                             guard let createdUserID = userViewModel.activeAccount?.id else { return }
                             Task { @MainActor in
-                                if !chatViewModel.messagesData.isEmpty {
-                                    await chatViewModel.createAndSetupChat(for: createdUserID)
-                                } else {
-                                    await chatViewModel.createAndSetupChat(
-                                        for: createdUserID,
-                                        onlyIfMessagesExist: true
-                                    )
-                                }
+                                await chatViewModel.createAndSetupChat(for: createdUserID)
                                 closeMenu(route)
                             }
                             

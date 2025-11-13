@@ -67,7 +67,7 @@ struct UserProfile: View {
                                 selectedType = .gender
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? healthKitManager.bloodType, showImage: true) {
                                 selectedType = .bloodType
                             }
                             UniversalDivider()
@@ -78,7 +78,7 @@ struct UserProfile: View {
                                         if !userViewModel.height.isEmpty {
                                             return userViewModel.height
                                         } else {
-                                            return healthKitManager.height > 0 ? String(healthKitManager.height) : ""
+                                            return String(healthKitManager.height)
                                         }
                                     },
                                     set: { newValue in
@@ -106,7 +106,7 @@ struct UserProfile: View {
                                         if !userViewModel.weight.isEmpty {
                                             return userViewModel.weight
                                         } else {
-                                            return healthKitManager.weight > 0 ? String(healthKitManager.weight) : ""
+                                            return String(healthKitManager.weight) 
                                         }
                                     },
                                     set: { newValue in
@@ -140,16 +140,16 @@ struct UserProfile: View {
                                     selectedType = .smoking
                                 }
                                 UniversalDivider()
-                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol ?? "title_not_set".localized, showImage: true) {
+                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol ?? healthKitManager.alcoholConsumptionType.displayString, showImage: true) {
                                     selectedType = .alcohol
                                 }
                                 UniversalDivider()
                             }
-                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep ?? healthKitManager.sleepLevel.description, showImage: true) {
                                 selectedType = .sleep
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity ?? healthKitManager.activityLevel.displayString, showImage: true) {
                                 selectedType = .activity
                             }
                             UniversalDivider()
@@ -198,6 +198,7 @@ struct UserProfile: View {
                         }
                         Spacer().frame(height: 32)
                     }
+
                     
                     if showUploadMenu {
                         Color.black.opacity(0.001)
@@ -257,6 +258,8 @@ struct UserProfile: View {
                         healthKitGender: healthKitManager.biologicalSex,
                         healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                         healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                        sleepHoursToday: healthKitManager.sleepLevel.description,
+                        bloodType: healthKitManager.bloodType,
                         isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                         userViewModel: userViewModel
                     )
@@ -279,6 +282,8 @@ struct UserProfile: View {
                                 healthKitGender: healthKitManager.biologicalSex,
                                 healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                                 healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                                sleepHoursToday: healthKitManager.sleepLevel.description,
+                                bloodType: healthKitManager.bloodType,
                                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                                 userViewModel: userViewModel
                             )

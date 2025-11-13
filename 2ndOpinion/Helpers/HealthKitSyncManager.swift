@@ -18,12 +18,14 @@ class HealthKitSyncManager {
         healthKitGender: String,
         healthKitAlcoholConsumption: String,
         healthKitActivityLevel: String,
+        sleepHoursToday: String,
+        bloodType: String = "",
         isHealthDataAuthorized: Bool,
         userViewModel: UserViewModel
     ) {
         Task {
             guard isHealthDataAuthorized else { return }
-
+            
             if shouldUpdateWeightFromHealthKit(healthKitWeight) {
                 await saveWeightFromHealthKit(healthKitWeight, userViewModel)
             }
@@ -41,6 +43,12 @@ class HealthKitSyncManager {
             }
             if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
                 await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
+            }
+            if shouldUpdateSleepHoursFromHealthKit(sleepHoursToday) {
+                await saveSleepHoursFromHealthKit(sleepHoursToday, userViewModel)
+            }
+            if shouldUpdateBloodTypeFromHealthKit(bloodType) {
+                await saveBloodTypeFromHealthKit(bloodType, userViewModel)
             }
         }
     }
@@ -76,16 +84,26 @@ class HealthKitSyncManager {
         return activityLevel != lastActivity
     }
     
+    private func shouldUpdateSleepHoursFromHealthKit(_ sleepHours: String) -> Bool {
+        let lastSleep = UserDefaults.standard.string(forKey: "lastHealthKitSleepHours")
+        return sleepHours != lastSleep
+    }
+    
+    private func shouldUpdateBloodTypeFromHealthKit(_ bloodType: String) -> Bool {
+        let lastBloodType = UserDefaults.standard.string(forKey: "lastHealthKitBloodType") ?? ""
+        return bloodType != lastBloodType
+    }
+    
     private func saveWeightFromHealthKit(_ weight: Double, _ userViewModel: UserViewModel) async {
         guard let user = await userViewModel.user else { return }
-        user.weight = "\(Int(weight)) kg"
+        user.weight = "\(Int(weight))"
         await userViewModel.updateUser(user: user)
         UserDefaults.standard.set(weight, forKey: "lastHealthKitWeight")
     }
     
     private func saveHeightFromHealthKit(_ height: Double, _ userViewModel: UserViewModel) async {
         guard let user = await userViewModel.user else { return }
-        user.height = "\(Int(height)) cm"
+        user.height = "\(Int(height))"
         await userViewModel.updateUser(user: user)
         UserDefaults.standard.set(height, forKey: "lastHealthKitHeight")
     }
@@ -117,5 +135,19 @@ class HealthKitSyncManager {
         user.activity = activityLevel
         await userViewModel.updateUser(user: user)
         UserDefaults.standard.set(activityLevel, forKey: "lastHealthKitActivityLevel")
+    }
+    
+    private func saveSleepHoursFromHealthKit(_ sleepLevelDescription: String, _ userViewModel: UserViewModel) async {
+        guard let user = await userViewModel.user else { return }
+        user.sleep = sleepLevelDescription
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(sleepLevelDescription, forKey: "lastHealthKitSleepHours")
+    }
+    
+    private func saveBloodTypeFromHealthKit(_ bloodType: String, _ userViewModel: UserViewModel) async {
+        guard let user = await userViewModel.user else { return }
+        user.bloodType = String(bloodType)
+        await userViewModel.updateUser(user: user)
+        UserDefaults.standard.set(bloodType, forKey: "lastHealthKitBloodType")
     }
 }

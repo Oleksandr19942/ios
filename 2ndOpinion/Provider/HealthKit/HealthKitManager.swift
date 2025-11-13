@@ -8,57 +8,9 @@
 import Foundation
 import HealthKit
 
-enum AlcoholConsumptionTypes: String {
-    case none = ""
-    case never = "Never"
-    case occasionally = "Occasionally"
-    case socially = "Socially"
-    case regularly = "Regularly"
-    case heavy = "Heavy"
-    
-    static func getTypeByValue(_ value: Double?) -> AlcoholConsumptionTypes {
-        guard let value = value else { return .none }
-        switch value {
-        case 0:
-            return .never
-        case 1...2:
-            return .occasionally
-        case 3...4:
-            return .socially
-        case 5...6:
-            return .regularly
-        case 7...:
-            return .heavy
-        default:
-            return .none
-        }
-    }
-}
-
-enum ActivityLevelTypes: String {
-    case none = ""
-    case sedentary = "Sedentary"
-    case active = "Active"
-    case veryActive = "Very active"
-    
-    static func getTypeByValue(_ value: Double?) -> ActivityLevelTypes {
-        guard let value = value else { return .none } 
-        switch value {
-        case 0..<5000:
-            return .sedentary
-        case 5000..<10000:
-            return .active
-        case 10000...:
-            return .veryActive
-        default:
-            return .none
-        }
-    }
-}
-
 class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
-    private let healthStore = HKHealthStore()
+    let healthStore = HKHealthStore()
 
     private init() {}
     
@@ -70,6 +22,11 @@ class HealthKitManager: ObservableObject {
     var stepCountSamples: [(startDate: Date, stepCount: Double)] = []
     var dateOfBirth: Date?
     var biologicalSex: String = ""
+    var bloodType: String = ""
+    var sleepLevel: SleepLevel {
+        SleepLevel.getLevel(for: sleepHoursToday)
+    }
+    var sleepHoursToday: Double = 0
     var weight: Int = 0
     var height: Int = 0
     var stepCountToday: Int = 0
@@ -132,16 +89,10 @@ class HealthKitManager: ObservableObject {
         readStepCountYesterday()
         readStepCountToday()
         readCalorieCountToday()
-        // MARK: Body measurements
-//        readHeight()
-//        readBodyMass()
-//        readBodyMassIndex()
-//        readLeanBodyMass()
-//        // MARK: Alcohol consumption / Mobility
         readBloodAlcoholContent()
         readNumberOfAlcoholicBeverages()
+        readSleepAnalysis()
         
-        print("DATA FETCHED: ")
         print("\(stepCountToday) steps today")
         print("\(caloriesBurnedToday) calories today")
         print("****************************************")
@@ -159,20 +110,17 @@ class HealthKitManager: ObservableObject {
     let allTypes: Set<HKObjectType> = [
         HKCharacteristicType(.biologicalSex),
         HKCharacteristicType(.dateOfBirth),
-        
+        HKCharacteristicType(.bloodType),
         HKQuantityType(.stepCount),
         HKQuantityType(.height),
         HKQuantityType(.bodyMass),
         HKQuantityType(.bloodAlcoholContent),
         HKQuantityType(.numberOfAlcoholicBeverages),
         HKQuantityType(.activeEnergyBurned),
+        HKCategoryType(.sleepAnalysis)
     ]
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
-//        guard isHealthKitActive else {
-//            print("❌ HealthKit profile has been deleted or is inactive.")
-//            return false
-//        }
         guard HKHealthStore.isHealthDataAvailable() else {
             print("❌ Health data is not available.")
             return false
@@ -206,120 +154,33 @@ class HealthKitManager: ObservableObject {
         return hasAtLeastOneAuthorized
     }
     
-    private func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
+    func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
         switch biologicalSex {
         case .female:
-            return "Female"
+            return "Female".localized
         case .male:
-            return "Male"
+            return "Male".localized
         case .other:
-            return "Other"
+            return "Other".localized
         case .notSet:
-            return "Not Set"
+            return "Not Set".localized
         @unknown default:
             fatalError("Unknown")
         }
     }
     
-    func readUserData() {
-        healthStore.requestAuthorization(toShare: [], read: allTypes) { (success, error) in
-            if success {
-                debugPrint("HealthKit authorized succeed.")
-                do {
-                    debugPrint("HealthStore is available...")
-
-                    // Biological Sex
-                    let bioSex = try self.healthStore.biologicalSex()
-                    self.biologicalSex = self.getBiologicalSexString(biologicalSex: bioSex.biologicalSex)
-                    debugPrint("\(bioSex)")
-
-                    // Date of Birth
-                    let birth = try self.healthStore.dateOfBirthComponents()
-                    self.dateOfBirth = birth.date ?? Date.now
-                    debugPrint(birth.date ?? Date.now)
-
-                    // Step Count
-                    let stepCountType = HKObjectType.quantityType(forIdentifier: .stepCount)!
-                    self.fetchHealthData(for: stepCountType) { (samples, error) in
-                        guard let samples = samples as? [HKQuantitySample], error == nil else {
-                            print(error!)
-                            return
-                        }
-
-                        let stepCountSamples = samples.map { sample -> (startDate: Date, stepCount: Double) in
-                            let stepCount = sample.quantity.doubleValue(for: .count())
-                            return (startDate: sample.startDate, stepCount: stepCount)
-                        }
-
-                        let totalSteps = stepCountSamples.reduce(0) { $0 + $1.stepCount }
-                        let averageSteps = totalSteps / Double(stepCountSamples.count)
-
-                        let activityLevel = ActivityLevelTypes.getTypeByValue(averageSteps)
-
-                        DispatchQueue.main.async {
-                            self.stepCountSamples = stepCountSamples
-                            self.isDataFetched = true
-
-                            print("Activity Level: \(stepCountSamples)")
-                            self.activityLevel = activityLevel
-                        }
-                    }
-
-                    // Height
-                    let heightSampleType = HKQuantityType.quantityType(forIdentifier: .height)!
-                    self.fetchHealthDataWithAnchor(for: heightSampleType) { (samples, error) in
-                        if let error = error {
-                            print("Error fetching height: \(error.localizedDescription)")
-                            return
-                        }
-
-                        guard let samples = samples, !samples.isEmpty else {
-                            print("No height samples found")
-                            return
-                        }
-
-                        let latestSample = samples.first!
-                        let height = latestSample.quantity.doubleValue(for: .meterUnit(with: .centi))
-                        print("Latest height: \(height) cm")
-
-                        DispatchQueue.main.async {
-                            self.height = Int(height)
-                            if self.height != 0 {
-                                self.isDataFetched = true
-                            }
-                        }
-                    }
-
-                    // Weight
-                    let weightSampleType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
-                    self.fetchHealthDataWithAnchor(for: weightSampleType) { (samples, error) in
-                        if let error = error {
-                            print("Error fetching weight: \(error.localizedDescription)")
-                            return
-                        }
-
-                        guard let samples = samples, !samples.isEmpty else {
-                            print("No weight samples found")
-                            return
-                        }
-
-                        let latestSample = samples.first!
-                        let weight = latestSample.quantity.doubleValue(for: .gramUnit(with: .kilo))
-                        print("Latest weight: \(weight) kg")
-
-                        DispatchQueue.main.async {
-                            self.weight = Int(weight)
-                            if self.weight != 0 {
-                                self.isDataFetched = true
-                            }
-                        }
-                    }
-                } catch(let error) {
-                    debugPrint(error)
-                }
-            } else {
-                debugPrint("HealthKit authorization failed: \(String(describing: error))")
-            }
+    func getBloodTypeString(_ bloodType: HKBloodType) -> String {
+        switch bloodType {
+        case .aPositive: return "A+"
+        case .aNegative: return "A−"
+        case .bPositive: return "B+"
+        case .bNegative: return "B−"
+        case .abPositive: return "AB+"
+        case .abNegative: return "AB−"
+        case .oPositive: return "O+"
+        case .oNegative: return "O−"
+        case .notSet: return "Not Set"
+        @unknown default: return "Unknown"
         }
     }
 
@@ -338,102 +199,6 @@ class HealthKitManager: ObservableObject {
             }
             completion(samples, nil)
         }
-        healthStore.execute(query)
-    }
-    
-    func readStepCountYesterday() {
-        guard let stepCountType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
-            return
-        }
-        
-        let calendar = Calendar.current
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: Date())
-        let startDate = calendar.startOfDay(for: yesterday!)
-        let endDate = calendar.startOfDay(for: Date())
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
-        
-        print("attempting to get step count from \(startDate)")
-        
-        let query = HKStatisticsQuery(
-            quantityType: stepCountType,
-            quantitySamplePredicate: predicate,
-            options: .cumulativeSum
-        ) {
-            _, result, error in
-            guard let result = result, let sum = result.sumQuantity() else {
-                print("failed to read step count: \(error?.localizedDescription ?? "UNKNOWN ERROR")")
-                return
-            }
-            
-            let steps = Int(sum.doubleValue(for: HKUnit.count()))
-            print("Fetched your steps yesterday: \(steps)")
-            self.stepCountYesterday = steps
-        }
-        healthStore.execute(query)
-    }
-    
-    func readStepCountToday() {
-        guard let stepCountType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
-            return
-        }
-        
-        let now = Date()
-        let startDate = Calendar.current.startOfDay(for: now)
-        let predicate = HKQuery.predicateForSamples(
-            withStart: startDate,
-            end: now,
-            options: .strictStartDate
-        )
-        
-        //    print("attempting to get step count from \(startDate)")
-        
-        let query = HKStatisticsQuery(
-            quantityType: stepCountType,
-            quantitySamplePredicate: predicate,
-            options: .cumulativeSum
-        ) {
-            _, result, error in
-            guard let result = result, let sum = result.sumQuantity() else {
-                print("failed to read step count: \(error?.localizedDescription ?? "UNKNOWN ERROR")")
-                return
-            }
-            
-            let steps = Int(sum.doubleValue(for: HKUnit.count()))
-            //      print("Fetched your steps today: \(steps)")
-            self.stepCountToday = steps
-        }
-        healthStore.execute(query)
-    }
-    
-    func readCalorieCountToday() {
-        guard let calorieType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned) else {
-            return
-        }
-        let now = Date()
-        let startDate = Calendar.current.startOfDay(for: now)
-        
-        let predicate = HKQuery.predicateForSamples(
-            withStart: startDate,
-            end: now,
-            options: .strictStartDate
-        )
-        
-        print("attempting to get calories burned from \(startDate)")
-        
-        let query = HKSampleQuery(sampleType: calorieType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, results, _ in
-            guard let samples = results as? [HKQuantitySample], let firstSample = samples.first else {
-                print("No calorie burn samples found.")
-                return
-            }
-            
-            // Retrieve the total calories burned for today
-            let totalCalories = samples.reduce(0.0) { $0 + $1.quantity.doubleValue(for: HKUnit.kilocalorie()) }
-            
-            // Process the total calories burned
-            //      print("Total calories burned today: \(totalCalories) kcal")
-            self.caloriesBurnedToday = Int(totalCalories)
-        }
-        
         healthStore.execute(query)
     }
     
@@ -458,6 +223,8 @@ class HealthKitManager: ObservableObject {
             self.stepCountSamples.removeAll()
             self.dateOfBirth = nil
             self.biologicalSex = ""
+            self.bloodType = ""
+            self.sleepHoursToday = 0
             self.weight = 0
             self.height = 0
             self.stepCountToday = 0

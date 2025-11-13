@@ -66,6 +66,8 @@ struct LoginView: View {
                 healthKitGender: healthKitManager.biologicalSex,
                 healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
                 healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                sleepHoursToday: healthKitManager.sleepLevel.description,
+                bloodType: healthKitManager.bloodType,
                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
                 userViewModel: userViewModel
             )

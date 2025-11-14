@@ -57,23 +57,6 @@ struct LoginView: View {
         .fullScreenCover(isPresented: $navigateToChat) {
             ChatView()
         }
-        .fullScreenCover(isPresented: $navigateToAccountInformation, onDismiss: {
-            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-            HealthKitSyncManager.shared.updateAllFromHealthKit(
-                healthKitWeight: Double(healthKitManager.weight),
-                healthKitHeight: Double(healthKitManager.height),
-                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                healthKitGender: healthKitManager.biologicalSex,
-                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                sleepHoursToday: healthKitManager.sleepLevel.description,
-                bloodType: healthKitManager.bloodType,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                userViewModel: userViewModel
-            )
-        }) {
-            SyncAppleHealthView()
-        }
     }
     
     private func continueWith(_ authType: AuthType) {

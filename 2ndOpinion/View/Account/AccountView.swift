@@ -45,6 +45,7 @@ struct AccountView: View {
                                 chatViewModel.stopListening()
                                 isPresented = false
                                 userViewModel.stopUserSubscription()
+                                userViewModel.clearUserData()
                                 medicalRecordsViewModel.clearRecords()
                             }
                             userViewModel.switchAccount(selectedAccount: user)

@@ -56,6 +56,7 @@ struct ChatInterface: View {
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
                         VStack {
+                            Spacer(minLength: 0)
                             if isSavedMessages {
                                 ForEach(savedItems, id: \.id) { item in
                                     messageView(for: item, scrollProxy: scrollViewProxy)
@@ -63,12 +64,7 @@ struct ChatInterface: View {
                             } else {
                                 ForEach(messages, id: \.id) { message in
                                     messageView(for: message, scrollProxy: scrollViewProxy)
-                                        .onAppear {
-                                            scrollToBottom(proxy: scrollViewProxy)
-                                        }
-                                        .onChange(of: messages.count) {
-                                            scrollToBottom(proxy: scrollViewProxy)
-                                        }
+                              
                                 }
                                
                             }
@@ -121,6 +117,11 @@ struct ChatInterface: View {
                         }
                         Color.clear.frame(height: 1).id("bottomSpacer")
                     }
+                    .onChange(of: messages.count) {
+                          withAnimation {
+                              scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
+                          }
+                      }
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false
@@ -266,8 +267,10 @@ struct ChatInterface: View {
         HStack {
             if message.isUser {
                 userMessageView(for: message)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 assistantMessageView(for: message, scrollProxy: scrollProxy)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .id(message.id)
@@ -298,6 +301,7 @@ struct ChatInterface: View {
                     showOptions: $showOptions
                 )
                 .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+                .padding(.leading, 40)
                 .cornerRadius(16)
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
@@ -476,7 +480,6 @@ struct ChatInterface: View {
                 chatViewModel.toggleSelection(for: message)
             }
         }
-        .padding(.trailing, 40)
         .padding(.top, 8)
     }
     
@@ -584,14 +587,6 @@ struct ChatInterface: View {
         } else {
             Task { @MainActor in
                 focusedField = .message
-            }
-        }
-    }
-    
-    private func scrollToBottom(proxy: ScrollViewProxy) {
-        DispatchQueue.main.async {
-            withAnimation {
-                proxy.scrollTo("bottomSpacer", anchor: .bottom)
             }
         }
     }

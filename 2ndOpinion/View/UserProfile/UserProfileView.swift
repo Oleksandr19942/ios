@@ -46,7 +46,7 @@ struct UserProfile: View {
                             }
                             UniversalDivider()
                             let isPickerVisible = activePicker == .birthday
-
+                            
                             BirthdayPickerView(
                                 birthday: $userViewModel.birthday,
                                 isPickerVisible: Binding(
@@ -56,18 +56,22 @@ struct UserProfile: View {
                                     }
                                 ),
                                 user: userViewModel.user,
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                healthKitDateOfBirth: userViewModel.activeAccount?.birthday.flatMap {
+                                    let formatter = DateFormatter()
+                                    formatter.dateFormat = "yyyy-MM-dd"
+                                    return formatter.date(from: $0)
+                                },
                                 isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                             )
                             .padding(.horizontal, 16)
                             .animation(.easeInOut, value: isPickerVisible)
-
+                            
                             UniversalDivider()
-                            UniversalRowView(title: "Gender".localized, subtitle: userViewModel.user?.gender ?? healthKitManager.biologicalSex ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Gender".localized, subtitle: userViewModel.activeAccount?.gender ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .gender
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? healthKitManager.bloodType, showImage: true) {
+                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.activeAccount?.BloodType ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .bloodType
                             }
                             UniversalDivider()
@@ -75,26 +79,28 @@ struct UserProfile: View {
                                 label: "Height".localized,
                                 value: Binding(
                                     get: {
-                                        if !userViewModel.height.isEmpty {
-                                            return userViewModel.height
-                                        } else {
-                                            return String(healthKitManager.height)
-                                        }
+                                        userViewModel.activeAccount?.height ?? "title_not_set".localized
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
-                                            userViewModel.height = newValue
+                                            if var user = userViewModel.user {
+                                                user.height = newValue
+                                                userViewModel.user = user
+                                            }
                                         }
                                     }
                                 ),
                                 unit: "cm".localized,
                                 onDone: {
-                                    if var updatedUser = userViewModel.user {
-                                        let normalizedHeight = userViewModel.height.replacingOccurrences(of: ",", with: ".")
-                                        updatedUser.height = normalizedHeight
-                                        Task { await userViewModel.updateUser(user: updatedUser) }
+                                    guard var updatedUser = userViewModel.user else { return }
+                                    
+                                    if let currentHeight = updatedUser.height {
+                                        updatedUser.height = currentHeight.replacingOccurrences(of: ",", with: ".")
                                     }
+                                    
+                                    Task { await userViewModel.updateUser(user: updatedUser) }
                                 }
+                                
                             )
                             .padding(.horizontal, 16)
                             .frame(height: 44)
@@ -103,24 +109,27 @@ struct UserProfile: View {
                                 label: "Weight".localized,
                                 value: Binding(
                                     get: {
-                                        if !userViewModel.weight.isEmpty {
-                                            return userViewModel.weight
-                                        } else {
-                                            return String(healthKitManager.weight) 
-                                        }
+                                        userViewModel.activeAccount?.weight ?? "title_not_set".localized
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
-                                            userViewModel.weight = newValue
+                                            if var user = userViewModel.user {
+                                                user.weight = newValue
+                                                userViewModel.user = user
+                                            }
                                         }
                                     }
                                 ),
                                 unit: "kg".localized,
                                 onDone: {
-                                    if var updatedUser = userViewModel.user {
-                                        let normalizedWeight = userViewModel.weight.replacingOccurrences(of: ",", with: ".")
-                                        updatedUser.weight = normalizedWeight
-                                        Task { await userViewModel.updateUser(user: updatedUser) }
+                                    guard var updatedUser = userViewModel.user else { return }
+                                    
+                                    if let currentWeight = updatedUser.weight {
+                                        updatedUser.weight = currentWeight.replacingOccurrences(of: ",", with: ".")
+                                    }
+                                    
+                                    Task {
+                                        await userViewModel.updateUser(user: updatedUser)
                                     }
                                 }
                             )
@@ -131,7 +140,7 @@ struct UserProfile: View {
                                 selectedType = .ethnicity
                             }
                         }
-
+                        
                         SettingsSectionHeaderView(title:"HealthAndMedicalDetails".localized)
                             .padding(.bottom, -8)
                         UniversalSectionView {
@@ -140,20 +149,20 @@ struct UserProfile: View {
                                     selectedType = .smoking
                                 }
                                 UniversalDivider()
-                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol ?? healthKitManager.alcoholConsumptionType.displayString, showImage: true) {
+                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol ?? "title_not_set".localized, showImage: true) {
                                     selectedType = .alcohol
                                 }
                                 UniversalDivider()
                             }
-                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep ?? healthKitManager.sleepLevel.description, showImage: true) {
+                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.activeAccount?.Sleep ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .sleep
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity ?? healthKitManager.activityLevel.displayString, showImage: true) {
+                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.activeAccount?.activity ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .activity
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.user?.medicalConditions ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.activeAccount?.medicalConditions ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .conditions
                             }
                             UniversalDivider()
@@ -166,18 +175,18 @@ struct UserProfile: View {
                             }
                         }
                         
-                        if userViewModel.user?.accountType != .child {
-                            SettingsSectionHeaderView(title: "CONNECTED_APPS".localized)
-                                .padding(.bottom, -8)
-                            UniversalSectionView {
-                                UniversalRowView(title: "AppleHealth".localized,subtitle: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized, subtitleColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red) {
-                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
-                                        navigateToAppleHealthSync = true
-                                    }
-                                }
-                            }
-                        }
-                     
+//                        if userViewModel.user?.accountType != .child {
+//                            SettingsSectionHeaderView(title: "CONNECTED_APPS".localized)
+//                                .padding(.bottom, -8)
+//                            UniversalSectionView {
+//                                UniversalRowView(title: "AppleHealth".localized,subtitle: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized, subtitleColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red) {
+//                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
+//                                        navigateToAppleHealthSync = true
+//                                    }
+//                                }
+//                            }
+//                        }
+                        
                         if userViewModel.user?.accountType == .child {
                             UniversalSectionView {
                                 UniversalRowView(title: "DeleteProfile".localized, textColor:  Color(hex: "#FF3B2F")) {
@@ -198,7 +207,7 @@ struct UserProfile: View {
                         }
                         Spacer().frame(height: 32)
                     }
-
+                    
                     
                     if showUploadMenu {
                         Color.black.opacity(0.001)
@@ -249,46 +258,32 @@ struct UserProfile: View {
                         NetworkErrorLabel()
                     }
                 }
-                .onAppear {
-                    isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                    HealthKitSyncManager.shared.updateAllFromHealthKit(
-                        healthKitWeight: Double(healthKitManager.weight),
-                        healthKitHeight: Double(healthKitManager.height),
-                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                        healthKitGender: healthKitManager.biologicalSex,
-                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                        sleepHoursToday: healthKitManager.sleepLevel.description,
-                        bloodType: healthKitManager.bloodType,
-                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                        userViewModel: userViewModel
-                    )
-                    userViewModel.height = userViewModel.user?.height ?? String(healthKitManager.height)
-                    userViewModel.weight = userViewModel.user?.weight ?? String(healthKitManager.weight)
-                }
                 .navigationBarTitleDisplayMode(.inline)
                 .fullScreenCover(isPresented: $openLogIn) {
                     LoginView(onFinish: {_ in })
                 }
-                .navigationDestination(isPresented: $navigateToAppleHealthSync) {
-                    SyncAppleHealthView(isFromProfile: true) { step in
-                        if step == .accountProfile { 
-                            healthKitManager.fetchAllData()
-                            isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            HealthKitSyncManager.shared.updateAllFromHealthKit(
-                                healthKitWeight: Double(healthKitManager.weight),
-                                healthKitHeight: Double(healthKitManager.height),
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                healthKitGender: healthKitManager.biologicalSex,
-                                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                                sleepHoursToday: healthKitManager.sleepLevel.description,
-                                bloodType: healthKitManager.bloodType,
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                                userViewModel: userViewModel
-                            )
+                .sheet(isPresented: $navigateToAppleHealthSync) {
+                    SyncAppleHealthView(
+                        isFromProfile: true,
+                        onProfileFinish: { didConnect in
+                            if didConnect {
+                                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                                HealthKitSyncManager.shared.updateAllFromHealthKit(
+                                    healthKitWeight: Double(healthKitManager.weight),
+                                    healthKitHeight: Double(healthKitManager.height),
+                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                    healthKitGender: healthKitManager.biologicalSex,
+                                    healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                                    healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                                    sleepHoursToday: healthKitManager.sleepLevel.description,
+                                    bloodType: healthKitManager.bloodType,
+                                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                                    userViewModel: userViewModel
+                                )
+                            }
                         }
-                    }
+                    )
+                    .environmentObject(userViewModel)
                 }
                 .sheet(isPresented: $isShowingPhotoPicker) {
                     PhotoPicker(selectedImage: $selectedImage)
@@ -329,22 +324,22 @@ struct UserProfile: View {
     private func confirmDeleteProfile() {
         Task { @MainActor in
             guard userViewModel.user?.accountType == .child else { return }
-
+            
             guard let amplifyUser = userViewModel.user?.toAmplifyUser() else { return }
             await userViewModel.deleteChildUser(user: amplifyUser)
-
+            
             guard let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) else { return }
             userViewModel.switchAccount(selectedAccount: mainAccount)
-
+            
             guard let userID = userViewModel.activeAccount?.id else { return }
             await userViewModel.fetchUserByID(userID)
-
+            
             navigationManager.showAccountView = false
             userViewModel.openUserProfile = false
             chatViewModel.clearChatData()
             chatViewModel.stopListening()
             userViewModel.stopUserSubscription()
-
+            
             await chatViewModel.getChatByUserID(userID)
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)

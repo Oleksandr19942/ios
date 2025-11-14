@@ -15,6 +15,9 @@ struct SyncAppleHealthView: View {
 
     var isFromProfile: Bool = false
     var onFinish: ((OnboardingStep) -> Void)? = nil
+    var onProfileFinish: ((Bool) -> Void)? = nil
+    
+    @State private var isLoading = false
 
     var body: some View {
         VStack {
@@ -38,10 +41,23 @@ struct SyncAppleHealthView: View {
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert
         }
+        .overlay {
+            if isFromProfile, isLoading {
+                ZStack {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+                    CustomProgressView()
+                }
+            }
+        }
+
     }
 
     private func authorizeAppleHealth() {
         print("🔄 Checking HealthKit authorization status...")
+        if isFromProfile {
+              isLoading = true
+          }
 
         if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
             print("✅ HealthKit access already granted.")
@@ -56,6 +72,7 @@ struct SyncAppleHealthView: View {
                     self.proceedAfterAuthorization(success: true)
                 } else {
                     print("❌ Authorization failed or partial.")
+                    self.isLoading = false
                     self.showHealthKitAlert = true
                 }
             }
@@ -63,10 +80,21 @@ struct SyncAppleHealthView: View {
     }
 
     private func proceedAfterAuthorization(success: Bool) {
-        onFinish?(.appleHealth)
+        if isFromProfile {
+            onProfileFinish?(success)
+            dismiss()
+        } else {
+            onFinish?(.appleHealth)
+        }
     }
+
     private func skipAction() {
-        onFinish?(.appleHealth)
+        if isFromProfile {
+            onProfileFinish?(false)
+            dismiss()
+        } else {
+            onFinish?(.appleHealth)
+        }
     }
 
     private var healthKitAlert: Alert {

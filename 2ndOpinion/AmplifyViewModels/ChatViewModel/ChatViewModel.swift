@@ -59,6 +59,8 @@ class ChatViewModel: ObservableObject {
     private let maxAnimatedChats = 50
     let repository: ChatMessageService
     private let subscriptionManager = ChatSubscriptionManager()
+    private let localCache: ChatMessageLocalCache
+
     private let modelContext: ModelContext
 
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
@@ -71,6 +73,7 @@ class ChatViewModel: ObservableObject {
             modelContext: modelContext,
             networkMonitor: networkMonitor
         )
+        self.localCache = localCache
         
         subscriptionManager.onNewMessage = { [weak self] newMessage in
             guard let self = self else { return }
@@ -81,11 +84,18 @@ class ChatViewModel: ObservableObject {
                    let index = self.messagesData.firstIndex(where: { $0.originalId == originalId }) {
                     self.messagesData[index] = chatDataMessage
                     self.isSendingMessage = false
+                    Task.detached {
+                        try? await self.localCache.saveMessages([chatDataMessage])
+                    }
+
                     return
                 }
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
                     self.messagesData.append(chatDataMessage)
                     self.isLoadingMessages = false
+                    Task.detached {
+                        try? await self.localCache.saveMessages([chatDataMessage])
+                    }
                 }
             }
         }
@@ -120,17 +130,29 @@ class ChatViewModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
     }
     
-    func switchToChat(_ chat: Chat) async {
-        if self.chat?.id == chat.id { return }
+    func switchToChat(_ chat: Chat, skip: Bool = true) async {
+        if skip && self.chat?.id == chat.id { return }
+
         isSendingMessage = false
         isLoadingMessages = false
         stopListening()
-        resetCurrentChat()
+
         self.chat = ChatData(from: chat)
-        await fetchMessagesForChat(chatId: chat.id)
+
+        do {
+            let cachedMessages = try await localCache.fetchMessages(forChatId: chat.id)
+            await MainActor.run {
+                self.messagesData = cachedMessages
+            }
+        } catch {
+            print("Failed to load cached messages:", error)
+            self.messages = []
+        }
+
         self.showMenu = false
         startListening()
     }
+
 
     func deleteLastUserMessage() {
         if let lastUserMessage = messagesData.last(where: { $0.isUser }) {

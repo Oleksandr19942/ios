@@ -183,8 +183,8 @@ struct HighlightedText: View {
         hasCalledCompletion = false
         showLinksButton = false
 
-        let batchSize = 3
-        let interval: TimeInterval = 0.035
+        let batchSize = 6
+        let interval: TimeInterval = 0.015
 
         var currentIndex = 0
         let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { timer in

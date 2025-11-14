@@ -8,6 +8,7 @@
 import Foundation
 import HealthKit
 
+@MainActor
 class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
     let healthStore = HKHealthStore()
@@ -15,8 +16,8 @@ class HealthKitManager: ObservableObject {
     private init() {}
     
     private var isHealthKitActive: Bool = true
-    var alcoholConsumptionType: AlcoholConsumptionTypes = .never
-    var activityLevel: ActivityLevelTypes = .sedentary
+    var alcoholConsumptionType: AlcoholConsumptionTypes = .none
+    var activityLevel: ActivityLevelTypes = .none
     var isDataFetched = false
     
     var stepCountSamples: [(startDate: Date, stepCount: Double)] = []
@@ -26,7 +27,7 @@ class HealthKitManager: ObservableObject {
     var sleepLevel: SleepLevel {
         SleepLevel.getLevel(for: sleepHoursToday)
     }
-    var sleepHoursToday: Double = 0
+    var sleepHoursToday: Double? = nil
     var weight: Int = 0
     var height: Int = 0
     var stepCountToday: Int = 0
@@ -219,7 +220,6 @@ class HealthKitManager: ObservableObject {
             self.isHealthKitActive = false
             self.alcoholConsumptionType = .none
             self.activityLevel = .none
-
             self.stepCountSamples.removeAll()
             self.dateOfBirth = nil
             self.biologicalSex = ""

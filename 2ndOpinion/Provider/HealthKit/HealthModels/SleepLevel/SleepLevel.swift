@@ -18,10 +18,9 @@ enum SleepLevel: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     
     static func getLevel(for hours: Double?) -> SleepLevel {
-        guard let hours = hours else { return .notSet }
-        
+        guard let hours = hours, hours > 0 else { return .notSet }
         switch hours {
-        case ..<5:
+        case 0..<5:
             return .insufficient
         case 5..<6.5:
             return .belowAverage
@@ -33,6 +32,7 @@ enum SleepLevel: String, CaseIterable, Identifiable {
             return .excessive
         }
     }
+    
     var description: String {
         switch self {
         case .notSet: return "Not Set"

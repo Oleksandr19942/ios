@@ -32,7 +32,7 @@ struct ChatListView: View {
                 .contentShape(RoundedRectangle(cornerRadius: 8))
                 .onTapGesture {
                     Task {
-                        await chatViewModel.switchToChat(chat)
+                        await chatViewModel.switchToChat(chat, skip: false)
                         onSelectChat(chat)
                     }
                 }

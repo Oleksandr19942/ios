@@ -182,53 +182,19 @@ class ChatViewModel: ObservableObject {
             errorMessage = "Chat not found"
         }
     }
-
     
-    @MainActor
     func updateBookmarkSave(for message: ChatDataMessage) {
-        if let dataIndex = messagesData.firstIndex(where: { $0.id == message.id }) {
-            toggleBookmark(in: &messagesData, at: dataIndex)
-            return
-        }
-        if let msgIndex = messages.firstIndex(where: { $0.id == message.id }) {
-            toggleBookmark(in: &messages, at: msgIndex)
-            return
-        }
-
-        print("⚠️ Message not found in messages or messagesData for ID: \(message.id)")
-    }
-
-    private func toggleBookmark<T>(in array: inout [T], at index: Int) {
-        if let item = array[index] as? ChatDataMessage {
-            item.isBookmarked.toggle()
-            array[index] = item as! T
-            print("🔖 Updated bookmark for ChatDataMessage \(item.id): \(item.isBookmarked)")
-            
-            if item.isBookmarked {
-                if !savedItems.contains(where: { if case .message(let m) = $0 { return m.id == item.id } else { return false } }) {
-                    savedItems.append(.message(item))
-                }
-                Task { await updateMessageInDatabase(item.toChatMessage(), action: .bookmark) }
-            } else {
-                savedItems.removeAll {
-                    if case .message(let m) = $0 { return m.id == item.id } else { return false }
-                }
-                Task { await updateMessageInDatabase(item.toChatMessage(), action: .remove) }
-            }
-        } else if var item = array[index] as? ChatMessage {
-            item.isBookmarked?.toggle()
-            array[index] = item as! T
-            print("🔖 Updated bookmark for ChatMessage \(item.id): \(item.isBookmarked ?? false)")
-            
-            if item.isBookmarked == true {
-                if !bookmarkedMessages.contains(where: { $0.id == item.id }) {
-                    bookmarkedMessages.append(item)
-                }
-                Task { await updateMessageInDatabase(item, action: .bookmark) }
-            } else {
-                bookmarkedMessages.removeAll { $0.id == item.id }
-                Task { await updateMessageInDatabase(item, action: .remove) }
-            }
+        if let index = savedItems.firstIndex(where: {
+            if case .message(let m) = $0 { return m.id == message.id } else { return false }
+        }) {
+            let item = message
+            item.isBookmarked = false
+            savedItems.remove(at: index)
+            print("❌ Removed bookmark for message \(item.id) from savedItems")
+    
+            Task { await updateMessageInDatabase(item.toChatMessage(), action: .remove) }
+        } else {
+            print("⚠️ Message not found in savedItems for ID: \(message.id)")
         }
     }
     

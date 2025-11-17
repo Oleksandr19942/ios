@@ -43,6 +43,7 @@ struct ChatInterface: View {
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
+    @State private var didAutoScroll = false
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -104,15 +105,21 @@ struct ChatInterface: View {
                         }
                         Color.clear.frame(height: 1).id("bottomSpacer")
                     }
+                    .onChange(of: chatViewModel.chat) { 
+                        didAutoScroll = false
+                    }
                     .onChange(of: messages.count) {
-                         if !chatViewModel.isLoadingPagination {
-                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                 withAnimation {
-                                     scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
-                                 }
-                             }
-                         }
-                     }
+                        guard !didAutoScroll else { return }
+                        guard !chatViewModel.isLoadingPagination else { return }
+
+                        didAutoScroll = true
+
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            withAnimation {
+                                scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
+                            }
+                        }
+                    }
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false

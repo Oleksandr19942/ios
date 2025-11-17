@@ -83,25 +83,16 @@ struct HighlightedText: View {
         VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    if isLastMessage && !isUser && !isSavedMessages {
+                    if (isLastMessage && !isUser && !isSavedMessages) || isVisibleOnScreen {
                         Text(HighlightedTextCacheManager.shared.getOrParse(
                             messageId: messageId,
-                            message: message ?? "",
+                            message: cleanedMessage,
                             searchText: searchText
                         ))
                         .customFont(style: .bodyLRegular)
                     } else {
-                        if isVisibleOnScreen {
-                            Text(HighlightedTextCacheManager.shared.getOrParse(
-                                messageId: messageId,
-                                message: message ?? "",
-                                searchText: searchText
-                            ))
+                        Text(fullHighlightedText)
                             .customFont(style: .bodyLRegular)
-                        } else {
-                            Text(fullHighlightedText)
-                                .customFont(style: .bodyLRegular)
-                        }
                     }
                     
                     if isUser,

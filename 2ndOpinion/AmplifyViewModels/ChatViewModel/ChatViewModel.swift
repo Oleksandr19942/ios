@@ -13,7 +13,6 @@ import SwiftData
 class ChatViewModel: ObservableObject {
     @Published var chat: ChatData?
     @Published var savedMessagesChat: Chat?
-    @Published var savedMessagesNote: [Note] = []
     @Published var allChats: [Chat] = []
     @Published var messages: [ChatMessage] = []
     @Published var messagesData: [ChatDataMessage] = []
@@ -452,6 +451,7 @@ class ChatViewModel: ObservableObject {
         messagesData.removeAll()
         bookmarkedMessages.removeAll()
         bookmarkedMessagesData.removeAll()
+        savedItems.removeAll()
 //        onAnimationComplete = nil
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }

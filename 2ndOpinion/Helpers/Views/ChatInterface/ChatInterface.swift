@@ -255,7 +255,6 @@ struct ChatInterface: View {
                 userMessageView(for: note, scrollProxy: scrollProxy)
             }
         }
-        .id(item.id)
         .padding(.leading, 4)
         .padding(.trailing, 16)
     }
@@ -487,7 +486,7 @@ struct ChatInterface: View {
         Spacer()
         VStack(alignment: .trailing) {
             HighlightedText(
-                message: note.content ?? "",messageId: "",
+                message: note.content ?? "", messageId: note.id,
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,

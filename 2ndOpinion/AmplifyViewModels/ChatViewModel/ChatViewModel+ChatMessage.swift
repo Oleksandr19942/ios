@@ -121,7 +121,6 @@ extension ChatViewModel {
             switch result {
             case .success(let savedMessage):
                 await MainActor.run {
-                    self.savedMessagesNote.append(savedMessage)
                     self.savedItems.append(.note(savedMessage))
                 }
                 print("✅ Note created for user \(userID): \(savedMessage)")

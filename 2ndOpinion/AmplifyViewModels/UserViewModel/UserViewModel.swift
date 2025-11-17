@@ -308,6 +308,11 @@ class UserViewModel: ObservableObject {
         associatedAccounts.removeAll()
     }
     
+    func clearUserActiveUser() {
+        user = nil
+        activeAccount = nil
+    }
+    
     var isFormIncomplete: Bool {
         user?.birthday == nil ||
         (user?.gender ?? "").isEmpty ||

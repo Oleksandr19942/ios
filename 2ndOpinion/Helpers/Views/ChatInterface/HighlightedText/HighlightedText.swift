@@ -32,13 +32,51 @@ struct HighlightedText: View {
     @State private var showLinksButton: Bool = false
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
+    @State private var isVisibleOnScreen = false
+    private let cleanedMessage: String
+    
+    init(
+        message: String?,
+        messageId: String,
+        searchText: String,
+        isUser: Bool,
+        isLastMessage: Bool,
+        files: [CustomDataFilesType?]?,
+        links: [String?]?,
+        medicalRecords: [String?]?,
+        onAnimationComplete: (() -> Void)?,
+        applyBackground: Bool,
+        isSavedMessages: Bool,
+        summary: CustomDataSummaryInChatType?,
+        isAnimating: Binding<Bool>,
+        showOptions: Binding<Bool>
+    ) {
+        self.message = message
+        self.messageId = messageId
+        self.searchText = searchText
+        self.isUser = isUser
+        self.isLastMessage = isLastMessage
+        self.files = files
+        self.links = links
+        self.medicalRecords = medicalRecords
+        self.summary = summary
+        self.applyBackground = applyBackground
+        self.isSavedMessages = isSavedMessages
+        self.onAnimationComplete = onAnimationComplete
 
-    private var cleanedMessage: String {
-        guard let message = message else { return "" }
-        var cleaned = message.replacingOccurrences(of: "\"", with: "")
-        cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression)
-        cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
-        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+        _isAnimating = isAnimating
+        _showOptions = showOptions
+
+        if let msg = message {
+            var cleaned = msg.replacingOccurrences(of: "\"", with: "")
+            cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression)
+            cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
+            self.cleanedMessage = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+        } else {
+            self.cleanedMessage = ""
+        }
+        self._attributedCharacters = State(initialValue: AttributedTextHelper.parseMarkdownLinks(from: self.cleanedMessage))
+        
     }
 
     var body: some View {
@@ -46,12 +84,26 @@ struct HighlightedText: View {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     if isLastMessage && !isUser && !isSavedMessages {
-                        Text(currentAnimatedAttributedString)
-                            .customFont(style: .bodyLRegular)
+                        Text(HighlightedTextCacheManager.shared.getOrParse(
+                            messageId: messageId,
+                            message: message ?? "",
+                            searchText: searchText
+                        ))
+                        .customFont(style: .bodyLRegular)
                     } else {
-                        Text(fullHighlightedText)
+                        if isVisibleOnScreen {
+                            Text(HighlightedTextCacheManager.shared.getOrParse(
+                                messageId: messageId,
+                                message: message ?? "",
+                                searchText: searchText
+                            ))
                             .customFont(style: .bodyLRegular)
+                        } else {
+                            Text(fullHighlightedText)
+                                .customFont(style: .bodyLRegular)
+                        }
                     }
+                    
                     if isUser,
                        let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),
                        lastUserMessage.id == messageId {
@@ -131,12 +183,14 @@ struct HighlightedText: View {
             }
         }
         .onAppear {
-            prepareAttributedCharacters()
+            withAnimation(.easeIn(duration: 0.15)) {
+                isVisibleOnScreen = true
+            }
             if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {
                 let chatId = chatViewModel.chat?.id ?? ""
                 if chatViewModel.lastAnimatedMessageIDs[chatId] != messageId {
-                    chatViewModel.setLastAnimatedMessageId(messageId, for: chatId)
                     animatedIndex = 0
+                    showLinksButton = false
                     animateCharacters()
                 } else {
                     animatedIndex = attributedCharacters.count
@@ -146,6 +200,7 @@ struct HighlightedText: View {
                 animatedIndex = attributedCharacters.count
                 showLinksButton = true
             }
+
             if cleanedMessage.count > 140 {
                 hideKeyboard()
             }
@@ -174,8 +229,14 @@ struct HighlightedText: View {
     }
 
     private func prepareAttributedCharacters() {
-        attributedCharacters = AttributedTextHelper.parseMarkdownLinks(from: cleanedMessage)
+        Task.detached {
+            let parsed = AttributedTextHelper.parseMarkdownLinks(from: cleanedMessage)
+            await MainActor.run {
+                self.attributedCharacters = parsed
+            }
+        }
     }
+
 
     private func animateCharacters() {
         animatedIndex = 0

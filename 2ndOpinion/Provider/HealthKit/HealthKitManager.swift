@@ -41,7 +41,9 @@ class HealthKitManager: ObservableObject {
                                      5: 0,
                                      6: 0,
                                      7: 0]
-    
+    var vo2MaxSamples: [(startDate: Date, vo2max: Double)] = []
+    var smokingStatus: [(startDate: Date, status: Int)] = []
+
     // MARK: Body measurements
     var heightSamples: [(startDate: Date, height: Double)] = []
     var bodyMassSamples: [(startDate: Date, bodyMass: Double)] = []
@@ -86,7 +88,7 @@ class HealthKitManager: ObservableObject {
         print("****************************************")
         print("Attempting to fetch all Data")
         readUserData()
-        
+        readVO2Max()
         readStepCountYesterday()
         readStepCountToday()
         readCalorieCountToday()
@@ -118,7 +120,8 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.bloodAlcoholContent),
         HKQuantityType(.numberOfAlcoholicBeverages),
         HKQuantityType(.activeEnergyBurned),
-        HKCategoryType(.sleepAnalysis)
+        HKCategoryType(.sleepAnalysis),
+        HKQuantityType(.vo2Max) 
     ]
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {

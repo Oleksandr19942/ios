@@ -27,6 +27,7 @@ struct UserProfile: View {
     @State private var isShowingCamera = false
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
+    @State private var isBirthdayPickerVisible: Bool = false
     
     var body: some View {
         NavigationStack {
@@ -45,26 +46,40 @@ struct UserProfile: View {
                                 navigateToEditName = true
                             }
                             UniversalDivider()
-                            let isPickerVisible = activePicker == .birthday
                             
-                            BirthdayPickerView(
-                                birthday: $userViewModel.birthday,
-                                isPickerVisible: Binding(
-                                    get: { activePicker == .birthday },
-                                    set: { isVisible in
-                                        activePicker = isVisible ? .birthday : nil
-                                    }
-                                ),
-                                user: userViewModel.user,
-                                healthKitDateOfBirth: userViewModel.activeAccount?.birthday.flatMap {
-                                    let formatter = DateFormatter()
-                                    formatter.dateFormat = "yyyy-MM-dd"
-                                    return formatter.date(from: $0)
-                                },
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                            )
-                            .padding(.horizontal, 16)
-                            .animation(.easeInOut, value: isPickerVisible)
+                            if userViewModel.user?.accountType == .child {
+                                ChildBirthdayPickerView(
+                                    birthday: Binding(
+                                        get: { userViewModel.user?.birthday ?? "title_not_set".localized},
+                                        set: { userViewModel.user?.birthday = $0 }
+                                    ),
+                                    isPickerVisible: $isBirthdayPickerVisible
+                                )
+                                .animation(.default, value: isBirthdayPickerVisible)
+                                .padding(.horizontal, 16)
+                            }
+                 
+                            if userViewModel.user?.accountType != .child {
+                                let isPickerVisible = activePicker == .birthday
+                                BirthdayPickerView(
+                                    birthday: $userViewModel.birthday,
+                                    isPickerVisible: Binding(
+                                        get: { activePicker == .birthday },
+                                        set: { isVisible in
+                                            activePicker = isVisible ? .birthday : nil
+                                        }
+                                    ),
+                                    user: userViewModel.user,
+                                    healthKitDateOfBirth: userViewModel.activeAccount?.birthday.flatMap {
+                                        let formatter = DateFormatter()
+                                        formatter.dateFormat = "yyyy-MM-dd"
+                                        return formatter.date(from: $0)
+                                    },
+                                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                                )
+                                .padding(.horizontal, 16)
+                                .animation(.easeInOut, value: isPickerVisible)
+                            }
                             
                             UniversalDivider()
                             UniversalRowView(title: "Gender".localized, subtitle: userViewModel.activeAccount?.gender ?? "title_not_set".localized, showImage: true) {
@@ -149,20 +164,20 @@ struct UserProfile: View {
                                     selectedType = .smoking
                                 }
                                 UniversalDivider()
-                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol ?? "title_not_set".localized, showImage: true) {
+                                UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol?.localized ?? "title_not_set".localized, showImage: true) {
                                     selectedType = .alcohol
                                 }
                                 UniversalDivider()
                             }
-                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.activeAccount?.Sleep ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.activeAccount?.Sleep?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .sleep
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.activeAccount?.activity ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.activeAccount?.activity?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .activity
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.activeAccount?.medicalConditions ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.activeAccount?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .conditions
                             }
                             UniversalDivider()
@@ -170,7 +185,7 @@ struct UserProfile: View {
                                 navigateToMedications = true
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "Allergies".localized, subtitle: userViewModel.user?.allergies ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Allergies".localized, subtitle: userViewModel.user?.allergies?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .allergies
                             }
                         }

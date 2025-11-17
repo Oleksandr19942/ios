@@ -86,7 +86,7 @@ struct LinksButtonView: View {
                     .presentationDetents([.fraction(0.5), .large])
                     .presentationDragIndicator(.visible)
             }
-            .padding(.leading)
+            .padding(.leading, 8)
         }
     }
 }

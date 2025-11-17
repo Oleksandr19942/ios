@@ -53,6 +53,7 @@ struct ChatView: View {
                 onSwipeLeft: {
                     hideKeyboard()
                     focusedField = false
+                    chatViewModel.isSelectingMessages = false
                     summeryViewModel.hideSummaryPopups()
                 },
                 showMenu: $chatViewModel.showMenu
@@ -117,6 +118,7 @@ struct ChatView: View {
                         do {
                             withAnimation {
                                 chatViewModel.isSelectingMessages = false
+                                summeryViewModel.showSummaryPopupInformation = false
                             }
                             if let chatId = chatViewModel.chat?.id {
                                 let selectedIDs = chatViewModel.selectedMessageIDs
@@ -317,10 +319,12 @@ struct ChatView: View {
                     onGenerateSummary: {
                         if chatViewModel.messagesData.count < 6 {
                             withAnimation {
+                                summeryViewModel.showSummaryPopupInformation = false
                                 summeryViewModel.showSummaryPopupUnavailable = true
                             }
                         } else {
                             withAnimation {
+                                summeryViewModel.showSummaryPopupUnavailable = false
                                 chatViewModel.isSelectingMessages = true
                                 summeryViewModel.showInformationPopupOnce()
                             }
@@ -398,7 +402,7 @@ struct ChatView: View {
             : uploadedFileUrls.map { customFilesType(link: $0) }
         let originalId = UUID().uuidString
         let currentDate = Date()
-
+        summeryViewModel.hideSummaryPopups()
         let localMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,

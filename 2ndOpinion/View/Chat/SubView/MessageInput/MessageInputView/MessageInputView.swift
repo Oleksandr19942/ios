@@ -50,6 +50,7 @@ struct MessageInputView: View {
                 if showOptionsFileButton {
                     Button {
                         showOptions.toggle()
+                        summeryViewModel.hideSummaryPopups()
                     } label: {
                         Image(showOptions ? .icAddFiles : .icAddFile)
                     }

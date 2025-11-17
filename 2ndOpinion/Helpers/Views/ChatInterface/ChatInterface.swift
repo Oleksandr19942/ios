@@ -55,8 +55,6 @@ struct ChatInterface: View {
                         }
                         ScrollOffsetView(offset: $scrollOffset)
                             .frame(height: 0)
-                        VStack {
-                            Spacer(minLength: 0)
                             if isSavedMessages {
                                 ForEach(savedItems, id: \.id) { item in
                                     messageView(for: item, scrollProxy: scrollViewProxy)
@@ -64,9 +62,8 @@ struct ChatInterface: View {
                             } else {
                                 ForEach(messages, id: \.id) { message in
                                     messageView(for: message, scrollProxy: scrollViewProxy)
-                              
+
                                 }
-                               
                             }
                             if chatViewModel.showHTTPErrorView {
                                 ErrorsMessageView {
@@ -94,16 +91,6 @@ struct ChatInterface: View {
                                     focusedField = nil
                                 }
                             }
-                        }
-                        .background(
-                            GeometryReader { geometry in
-                                Color.clear
-                                    .onChange(of: geometry.frame(in: .global).maxY) { maxY in
-                                        let screenHeight = UIScreen.main.bounds.height
-                                        showScrollButton = maxY > screenHeight
-                                    }
-                            }
-                        )
                         if !isSavedMessages {
                             HStack {
                                 if chatViewModel.isLoadingMessages || summeryViewModel.isFetchingChatSummaries {
@@ -118,10 +105,14 @@ struct ChatInterface: View {
                         Color.clear.frame(height: 1).id("bottomSpacer")
                     }
                     .onChange(of: messages.count) {
-                          withAnimation {
-                              scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
-                          }
-                      }
+                         if !chatViewModel.isLoadingPagination {
+                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                 withAnimation {
+                                     scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
+                                 }
+                             }
+                         }
+                     }
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false
@@ -258,7 +249,7 @@ struct ChatInterface: View {
             }
         }
         .id(item.id)
-        .padding(.leading, 8)
+        .padding(.leading, 4)
         .padding(.trailing, 16)
     }
     
@@ -274,7 +265,7 @@ struct ChatInterface: View {
             }
         }
         .id(message.id)
-        .padding(.leading, 8)
+        .padding(.leading, 4)
         .padding(.trailing, 16)
     }
     
@@ -293,7 +284,7 @@ struct ChatInterface: View {
                     isLastMessage: false,
                     files: message.files,
                     links: [],
-                    medicalRecords: message.medicalRecords,
+                    medicalRecords: message.medicalRecords, onAnimationComplete: {},
                     applyBackground: isSavedMessages ? false : true,
                     isSavedMessages: isSavedMessages,
                     summary: nil,
@@ -495,7 +486,7 @@ struct ChatInterface: View {
                 isLastMessage: false,
                 files: [],
                 links: [],
-                medicalRecords: [],
+                medicalRecords: [], onAnimationComplete: {},
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 summary: nil,

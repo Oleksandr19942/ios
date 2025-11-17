@@ -117,6 +117,10 @@ struct SideBarProfile: View {
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
+                    Color.clear
+                           .frame(height: 30) 
+                           .listRowInsets(EdgeInsets())
+                           .listRowSeparator(.hidden)
                 } else {
                     ChatListView(
                         selectedItem: selectedItem,

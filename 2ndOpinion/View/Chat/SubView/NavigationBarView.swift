@@ -59,6 +59,8 @@ struct NavigationBarView: View {
                         focusedFieldKeabord = false
                         focusedField = false
                         hideKeyboard()
+                        summeryViewModel.hideSummaryPopups()
+                        chatViewModel.isSelectingMessages = false
                         openSideBar?()
                         showMenu.toggle()
                     }) {
@@ -99,7 +101,7 @@ struct NavigationBarView: View {
                              !topic.isEmpty {
                             Text(topic.count > 15 ? "\(topic.prefix(15))..." : topic)
                                   .customFont(style: .bodyLSemiCustom)
-                                  .padding(.leading, 36)
+                                  .padding(.leading, chatViewModel.isSelectingMessages ? 0 : 36)
                                   .lineLimit(1)
                           } else {
                               Text(title)

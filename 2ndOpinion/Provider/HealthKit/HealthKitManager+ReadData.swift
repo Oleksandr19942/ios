@@ -9,6 +9,41 @@ import Foundation
 import HealthKit
 
 extension HealthKitManager {
+    func readVO2Max() {
+        guard let vo2Type = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
+            print("VO2 Max type not available")
+            return
+        }
+
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+
+        let query = HKSampleQuery(sampleType: vo2Type,
+                                  predicate: nil,
+                                  limit: HKObjectQueryNoLimit,
+                                  sortDescriptors: [sort]) { [weak self] _, results, error in
+            guard let samples = results as? [HKQuantitySample], error == nil else {
+                print("Error fetching VO2 Max: \(error?.localizedDescription ?? "Unknown error")")
+                return
+            }
+
+            let vo2Data = samples.map { sample in
+                (
+                    startDate: sample.startDate,
+                    vo2max: sample.quantity.doubleValue(for: HKUnit(from: "ml/kg*min"))
+                )
+            }
+
+            DispatchQueue.main.async {
+                self?.vo2MaxSamples = vo2Data
+                if let latest = vo2Data.first {
+                    print("VO2 Max latest: \(latest.vo2max)")
+                }
+            }
+        }
+
+        healthStore.execute(query)
+    }
+
     func readSleepAnalysis() {
         guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
             print("Sleep Analysis type not available")

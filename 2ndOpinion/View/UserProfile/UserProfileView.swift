@@ -51,7 +51,16 @@ struct UserProfile: View {
                                 ChildBirthdayPickerView(
                                     birthday: Binding(
                                         get: { userViewModel.user?.birthday ?? "title_not_set".localized},
-                                        set: { userViewModel.user?.birthday = $0 }
+                                        set: { newValue in
+                                            DispatchQueue.main.async {
+                                                guard var user = userViewModel.user else { return }
+                                                user.birthday = newValue
+                                                userViewModel.user = user
+                                                Task {
+                                                    await userViewModel.updateUser(user: user)
+                                                }
+                                            }
+                                        }
                                     ),
                                     isPickerVisible: $isBirthdayPickerVisible
                                 )

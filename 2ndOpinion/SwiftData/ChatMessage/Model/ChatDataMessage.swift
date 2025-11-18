@@ -7,6 +7,39 @@
 
 import SwiftData
 import Foundation
+
+extension CustomDataFilesType: Equatable {
+    static func == (lhs: CustomDataFilesType, rhs: CustomDataFilesType) -> Bool {
+        lhs.link == rhs.link &&
+        lhs.name == rhs.name &&
+        lhs.thumbnail == rhs.thumbnail &&
+        lhs.avatar == rhs.avatar &&
+        lhs.type == rhs.type &&
+        lhs.kind == rhs.kind
+    }
+}
+
+extension CustomDataSummaryInChatType: Equatable {
+    static func == (lhs: CustomDataSummaryInChatType, rhs: CustomDataSummaryInChatType) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.title == rhs.title &&
+        lhs.createdAt == rhs.createdAt
+    }
+}
+
+extension ChatDataMessage: Equatable {
+    static func == (lhs: ChatDataMessage, rhs: ChatDataMessage) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.content == rhs.content &&
+        lhs.isUser == rhs.isUser &&
+        lhs.files == rhs.files &&
+        lhs.links == rhs.links &&
+        lhs.medicalRecords == rhs.medicalRecords &&
+        lhs.summary == rhs.summary &&
+        lhs.isBookmarked == rhs.isBookmarked
+    }
+}
+
 @Model
 final class ChatDataMessage: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String

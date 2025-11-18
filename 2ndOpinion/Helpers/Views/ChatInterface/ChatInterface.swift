@@ -63,7 +63,7 @@ struct ChatInterface: View {
                             } else {
                                 ForEach(messages, id: \.id) { message in
                                     messageView(for: message, scrollProxy: scrollViewProxy)
-
+                                        .id(message.id)
                                 }
                             }
                             if chatViewModel.showHTTPErrorView {
@@ -115,9 +115,7 @@ struct ChatInterface: View {
                         didAutoScroll = true
 
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            withAnimation {
-                                scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
-                            }
+                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
                         }
                     }
                     .onTapGesture {
@@ -129,20 +127,16 @@ struct ChatInterface: View {
                         
                         if chatViewModel.isSendingMessage {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                withAnimation {
-                                    scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
-                                }
+                                scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
                             }
                         }
                     }
                     .onChange(of: summeryViewModel.isFetchingChatSummaries) {
                         guard !isSavedMessages else { return }
-
+                        
                         if summeryViewModel.isFetchingChatSummaries {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                withAnimation {
-                                    scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
-                                }
+                                scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
                             }
                         }
                     }
@@ -155,9 +149,7 @@ struct ChatInterface: View {
                         guard let index = index, !messages.isEmpty else { return }
                         let result = messages[index]
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            withAnimation {
-                                scrollViewProxy.scrollTo(result.id, anchor: .top)
-                            }
+                            scrollViewProxy.scrollTo(result.id, anchor: .top)
                         }
                     }
                     .overlay(
@@ -270,7 +262,6 @@ struct ChatInterface: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .id(message.id)
         .padding(.leading, 4)
         .padding(.trailing, 16)
     }

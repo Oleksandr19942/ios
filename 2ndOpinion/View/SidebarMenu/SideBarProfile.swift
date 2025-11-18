@@ -19,7 +19,7 @@ struct SideBarProfile: View {
     var onRequestDeleteChat: (Chat) -> Void
     var onRequestRenameChat: (Chat) -> Void
     var onAccountTap: () -> Void
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack {
@@ -157,6 +157,7 @@ struct SideBarProfile: View {
         .onChange(of: chatViewModel.showMenu) {
             if chatViewModel.showMenu, let userId = userViewModel.user?.id {
                 Task {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
                     try? await chatViewModel.searchChats(userId: userId)
                 }
             }

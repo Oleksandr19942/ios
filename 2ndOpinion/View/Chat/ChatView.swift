@@ -58,11 +58,13 @@ struct ChatView: View {
                 },
                 showMenu: $chatViewModel.showMenu
             ) { _ in
-                NavigationStack(path: $navigationPath) {
-                    currentScreen
-                        .navigationDestination(for: Route.self) { destination in
-                            screenView(for: destination)
-                        }
+                SideBarContentHost {
+                    NavigationStack(path: $navigationPath) {
+                        currentScreen
+                            .navigationDestination(for: Route.self) { destination in
+                                screenView(for: destination)
+                            }
+                    }
                 }
             }
             menuView: { _ in
@@ -70,9 +72,7 @@ struct ChatView: View {
                     SideBarProfile(
                         user: user,
                         closeMenu: { navigationTo in
-                            withAnimation {
                                 chatViewModel.showMenu = false
-                            }
                             activeScreen = navigationTo
                         },
                         selectedItem: $activeScreen,
@@ -103,147 +103,21 @@ struct ChatView: View {
                 Rectangle()
                     .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
             }
-            
-            if summeryViewModel.showSummaryPopupUnavailable {
-                SummaryPopOpView(style: .unavailable, isShown: $summeryViewModel.showSummaryPopupUnavailable)
-            }
-            
-            if summeryViewModel.showSummaryPopupInformation {
-                SummaryPopOpView(style: .information, isShown: $summeryViewModel.showSummaryPopupInformation)
-            }
-            
-            if chatViewModel.isSelectingMessages {
-                GenerateSummaryButton(isEnabled: chatViewModel.selectedMessageIDs.count >= 3, action: {
-                    Task {
-                        do {
-                            withAnimation {
-                                chatViewModel.isSelectingMessages = false
-                                summeryViewModel.showSummaryPopupInformation = false
-                            }
-                            if let chatId = chatViewModel.chat?.id {
-                                let selectedIDs = chatViewModel.selectedMessageIDs
-                                try await summeryViewModel.fetchSummeryInChat(chatId: chatId, messagesId: selectedIDs)
-                            }
-                            chatViewModel.selectedMessageIDs.removeAll()
-                        } catch {
-                            print("❌ Summary fetch failed:", error.localizedDescription)
-                        }
-                    }
-                })
-            }
-            if showDeletePopup {
-                Color.black.opacity(0.25)
-                    .ignoresSafeArea()
-                    .blur(radius: 2)
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            showDeletePopup = false
-                        }
-                    }
-                    .transition(.opacity)
-
-                VStack {
-                    Spacer()
-                    ActionConfirmationPopup(
-                        type: .delete,
-                        title: "Delete conversation?".localized,
-                        message: "This action can’t be undone. Are you sure you want to delete this conversation?".localized,
-                        confirmTitle: "Delete".localized,
-                        confirmBackground: .backgroundRed,
-                        onConfirm: {_ in 
-                            guard let chatToDelete = selectedChatForDeletion,
-                                  let createdUserID = userViewModel.activeAccount?.id else { return }
-
-                            Task {
-                                await chatViewModel.deleteChatHandling(chatToDelete, createdUserID: createdUserID)
-                            }
-
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                showDeletePopup = false
-                            }
-                            chatViewModel.forceFullWidthSidebar = false
-                        },
-                        onCancel: {
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                showDeletePopup = false
-                            }
-                            chatViewModel.forceFullWidthSidebar = false
-                        }
-                    )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                .ignoresSafeArea(edges: .bottom)
-            }
-            
-            if showRenamePopup {
-                Color.black.opacity(0.25)
-                    .ignoresSafeArea()
-                    .blur(radius: 2)
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            showRenamePopup = false
-                        }
-                    }
-                    .transition(.opacity)
-                
-                VStack {
-                    ActionConfirmationPopup(
-                        type: .rename,
-                        title: "Rename conversation".localized,
-                        message: nil,
-                        confirmTitle: "Save changes".localized,
-                        confirmBackground: .blue43,
-                        onConfirm: { newName in
-                            guard let chat = selectedChatForRename,
-                                  let newName = newName,
-                                  !newName.isEmpty else {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    showRenamePopup = false
-                                }
-                                chatViewModel.forceFullWidthSidebar = false
-                                return
-                            }
-                            
-                            Task {
-                                await chatViewModel.updateChatTopic(chatId: chat.id, newTopic: newName)
-                            }
-
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                showRenamePopup = false
-                            }
-                            chatViewModel.forceFullWidthSidebar = false
-                        },
-                        onCancel: {
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                showRenamePopup = false
-                            }
-                            chatViewModel.forceFullWidthSidebar = false
-                        }
-                    )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                .ignoresSafeArea(edges: .bottom)
-            }
-            if navigationManager.showAccountView {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                    .onTapGesture {
-                        withAnimation(.spring()) {
-                            navigationManager.showAccountView = false
-                        }
-                    }
-                
-                VStack {
-                    AccountView(isPresented: $navigationManager.showAccountView)
-                        .opacity(navigationManager.showAccountView ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.45), value: navigationManager.showAccountView)
-                    
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            overlaysLayer
         }
+    }
+    
+    @ViewBuilder
+    private var overlaysLayer: some View {
+        SummaryPopupsOverlay(summeryViewModel: summeryViewModel)
+        GenerateSummaryButtonOverlay(chatViewModel: chatViewModel, summeryViewModel: summeryViewModel)
+        DeletePopupOverlay(chatViewModel: chatViewModel, isShown: $showDeletePopup, selectedChat: selectedChatForDeletion, userId: userViewModel.activeAccount?.id) {
+            chatViewModel.forceFullWidthSidebar = false
+        }
+        RenamePopupOverlay(isShown: $showRenamePopup, selectedChat: selectedChatForRename, chatViewModel: chatViewModel) {
+            chatViewModel.forceFullWidthSidebar = false
+        }
+        AccountOverlayView(isShown: $navigationManager.showAccountView)
     }
 
     // MARK: - Active screen rendering

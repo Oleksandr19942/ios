@@ -79,7 +79,7 @@ struct UserProfile: View {
                                         }
                                     ),
                                     user: userViewModel.user,
-                                    healthKitDateOfBirth: userViewModel.activeAccount?.birthday.flatMap {
+                                    healthKitDateOfBirth: userViewModel.user?.birthday.flatMap {
                                         let formatter = DateFormatter()
                                         formatter.dateFormat = "yyyy-MM-dd"
                                         return formatter.date(from: $0)
@@ -91,11 +91,11 @@ struct UserProfile: View {
                             }
                             
                             UniversalDivider()
-                            UniversalRowView(title: "Gender".localized, subtitle: userViewModel.activeAccount?.gender ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Gender".localized, subtitle: userViewModel.user?.gender ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .gender
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.activeAccount?.BloodType ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .bloodType
                             }
                             UniversalDivider()
@@ -103,7 +103,7 @@ struct UserProfile: View {
                                 label: "Height".localized,
                                 value: Binding(
                                     get: {
-                                        userViewModel.activeAccount?.height ?? "title_not_set".localized
+                                        userViewModel.user?.height ?? ""
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
@@ -133,7 +133,7 @@ struct UserProfile: View {
                                 label: "Weight".localized,
                                 value: Binding(
                                     get: {
-                                        userViewModel.activeAccount?.weight ?? "title_not_set".localized
+                                        userViewModel.user?.weight ?? ""
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
@@ -178,15 +178,15 @@ struct UserProfile: View {
                                 }
                                 UniversalDivider()
                             }
-                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.activeAccount?.Sleep?.localized ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .sleep
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.activeAccount?.activity?.localized ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .activity
                             }
                             UniversalDivider()
-                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.activeAccount?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true) {
+                            UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.user?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true) {
                                 selectedType = .conditions
                             }
                             UniversalDivider()

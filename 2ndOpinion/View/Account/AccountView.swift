@@ -14,6 +14,7 @@ struct AccountView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @Environment(\.presentationMode) var presentationMode
     
@@ -47,6 +48,7 @@ struct AccountView: View {
                                 userViewModel.stopUserSubscription()
                                 userViewModel.clearUserActiveUser()
                                 medicalRecordsViewModel.clearRecords()
+                                summeryViewModel.allSummaries.removeAll()
                             }
                             userViewModel.switchAccount(selectedAccount: user)
                             

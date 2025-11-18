@@ -143,5 +143,11 @@ struct SoapNotesView: View {
                 await summeryViewModel.searchSummeryInChat(userId: userId)
             }
         }
+        .onChange(of: userViewModel.user) { newUser in
+            Task {
+                guard let userId = newUser?.id else { return }
+                await summeryViewModel.searchSummeryInChat(userId: userId)
+            }
+        }
     }
 }

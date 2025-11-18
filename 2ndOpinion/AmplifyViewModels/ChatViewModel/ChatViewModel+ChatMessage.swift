@@ -62,7 +62,7 @@ extension ChatViewModel {
         }
     }
 
-    func fetchMessagesForChat(chatId: String, limit: Int = 30, reset: Bool = false) async {
+    func fetchMessagesForChat(chatId: String, limit: Int = 300, reset: Bool = false) async {
         isLoadingPagination = true
         errorMessage = nil
 

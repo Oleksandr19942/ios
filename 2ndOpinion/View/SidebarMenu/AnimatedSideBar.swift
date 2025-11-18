@@ -13,87 +13,84 @@ public struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: 
     var sideMenuWidth: CGFloat = 200
     var cornerRadius: CGFloat = 25
     var onSwipeLeft: (() -> Void)?
-
+    
     @Binding var showMenu: Bool
-
+    
     @ViewBuilder var content: (UIEdgeInsets) -> Content
     @ViewBuilder var menuView: (UIEdgeInsets) -> MenuView
     @ViewBuilder var background: Background
-
+    
     @GestureState private var isDragging: Bool = false
     @State private var offsetX: CGFloat = 0
     @State private var lastOffsetX: CGFloat = 0
     @State private var progress: CGFloat = 0
     @State private var cachedSafeArea: UIEdgeInsets = .zero
-
+    
     public var body: some View {
-        GeometryReader { geo in
-            let size = geo.size
-
-            ZStack(alignment: .leading) {
-                menuView(cachedSafeArea)
-                    .frame(width: sideMenuWidth)
-                    .offset(x: showMenu ? 0 : -sideMenuWidth * (1 - progress))
-                    .zIndex(0)
-
-                content(cachedSafeArea)
-                    .frame(width: size.width)
-                    .overlay {
-                        if disableInteraction && progress > 0 {
-                            Rectangle()
-                                .fill(.black.opacity(progress * 0.5))
-                                .onTapGesture {
-                                    withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
-                                        reset()
-                                    }
+        ZStack(alignment: .leading) {
+            menuView(cachedSafeArea)
+                .frame(width: sideMenuWidth)
+                .offset(x: showMenu ? 0 : -sideMenuWidth * (1 - progress))
+                .zIndex(0)
+            
+            content(cachedSafeArea)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    if disableInteraction && progress > 0 {
+                        Rectangle()
+                            .fill(.black.opacity(progress * 0.5))
+                            .onTapGesture {
+                                withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
+                                    reset()
                                 }
-                        }
+                            }
                     }
-                    .mask {
-                        RoundedRectangle(cornerRadius: progress * cornerRadius)
-                    }
-                    .scaleEffect(rotatesWhenExpands ? 1 - (progress * 0.1) : 1, anchor: .trailing)
-                    .rotation3DEffect(
-                        .init(degrees: rotatesWhenExpands ? (progress * -15) : 0),
-                        axis: (x: 0, y: 1, z: 0)
-                    )
-                    .offset(x: offsetX)
+                }
+                .mask {
+                    RoundedRectangle(cornerRadius: progress * cornerRadius)
+                }
+                .scaleEffect(rotatesWhenExpands ? 1 - (progress * 0.1) : 1, anchor: .trailing)
+                .rotation3DEffect(
+                    .init(degrees: rotatesWhenExpands ? (progress * -15) : 0),
+                    axis: (x: 0, y: 1, z: 0)
+                )
+                .offset(x: offsetX)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .gesture(dragGesture)
+        .onAppear {
+            if cachedSafeArea == .zero {
+                cachedSafeArea = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?
+                    .keyWindow?.safeAreaInsets ?? .zero
             }
-            .frame(width: size.width, height: size.height)
-            .contentShape(.rect)
-            .gesture(dragGesture)
-            .onAppear {
-                if cachedSafeArea == .zero {
-                    cachedSafeArea = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets ?? .zero
+            calculateProgress()
+        }
+        .onChange(of: showMenu) { _, newValue in
+            withAnimation(.easeInOut(duration: 0.3)) {
+                if newValue {
+                    showSideBar()
+                } else {
+                    reset()
+                }
+            }
+        }
+        .onChange(of: sideMenuWidth) { newWidth in
+            withAnimation(.easeInOut(duration: 0.32)) {
+                if showMenu {
+                    offsetX = newWidth
+                    lastOffsetX = offsetX
+                } else {
+                    offsetX = min(offsetX, newWidth)
+                    lastOffsetX = min(lastOffsetX, newWidth)
                 }
                 calculateProgress()
-            }
-            .onChange(of: showMenu) { _, newValue in
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    if newValue {
-                        showSideBar()
-                    } else {
-                        reset()
-                    }
-                }
-            }
-            .onChange(of: sideMenuWidth) { newWidth in
-                withAnimation(.easeInOut(duration: 0.32)) {
-                    if showMenu {
-                        offsetX = newWidth
-                        lastOffsetX = offsetX
-                    } else {
-                        offsetX = min(offsetX, newWidth)
-                        lastOffsetX = min(lastOffsetX, newWidth)
-                    }
-                    calculateProgress()
-                }
             }
         }
         .background(background)
         .ignoresSafeArea()
     }
-
+    
     var dragGesture: some Gesture {
         DragGesture()
             .updating($isDragging) { _, out, _ in out = true }
@@ -117,21 +114,21 @@ public struct AnimatedSideBar<Content: View, MenuView: View, Background: View>: 
                 }
             }
     }
-
+    
     func showSideBar() {
         offsetX = sideMenuWidth
         lastOffsetX = offsetX
         showMenu = true
         calculateProgress()
     }
-
+    
     func reset() {
         offsetX = 0
         lastOffsetX = 0
         showMenu = false
         calculateProgress()
     }
-
+    
     func calculateProgress() {
         progress = max(min(offsetX / max(sideMenuWidth, 1), 1), 0)
     }

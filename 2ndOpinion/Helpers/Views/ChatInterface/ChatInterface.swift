@@ -37,8 +37,6 @@ struct ChatInterface: View {
     var showFileOptions: Bool
     
     @State private var showScrollButton = false
-    @State private var scrollOffset: CGFloat = 0
-    @State private var previousScrollOffset: CGFloat = 0
     @State private var selectedResultIndex: Int? = nil
     @State private var isShowingToast = false
     @State private var toastMessage = ""
@@ -54,44 +52,42 @@ struct ChatInterface: View {
                             CustomProgressView()
                                 .padding()
                         }
-                        ScrollOffsetView(offset: $scrollOffset)
-                            .frame(height: 0)
-                            if isSavedMessages {
-                                ForEach(savedItems, id: \.id) { item in
-                                    messageView(for: item, scrollProxy: scrollViewProxy)
-                                }
-                            } else {
-                                ForEach(messages, id: \.id) { message in
-                                    messageView(for: message, scrollProxy: scrollViewProxy)
-                                        .id(message.id)
-                                }
+                        if isSavedMessages {
+                            ForEach(savedItems, id: \.id) { item in
+                                messageView(for: item, scrollProxy: scrollViewProxy)
                             }
-                            if chatViewModel.showHTTPErrorView {
-                                ErrorsMessageView {
-                                    Task {
-                                        await retryLastMessage()
-                                    }
-                                } deleteMessage: {
-                                    chatViewModel.deleteLastUserMessage()
-                                }
-                            } else if chatViewModel.showConnectionFailedView {
-                                ErrorsMessageView {
-                                    Task {
-                                        await retryLastMessage()
-                                    }
-                                } deleteMessage: {
-                                    chatViewModel.deleteLastUserMessage()
-                                }
-                            } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
-                                ErrorsView(
-                                    image: .connectionsFailed,
-                                    title: "Connection failed".localized,
-                                    subtitle: "You’re offline. Check your Internet connection.".localized
-                                )
-                                .onAppear {
-                                    focusedField = nil
-                                }
+                        } else {
+                            ForEach(messages, id: \.id) { message in
+                                messageView(for: message, scrollProxy: scrollViewProxy)
+                                    .id(message.id)
                             }
+                        }
+                        if chatViewModel.showHTTPErrorView {
+                            ErrorsMessageView {
+                                Task {
+                                    await retryLastMessage()
+                                }
+                            } deleteMessage: {
+                                chatViewModel.deleteLastUserMessage()
+                            }
+                        } else if chatViewModel.showConnectionFailedView {
+                            ErrorsMessageView {
+                                Task {
+                                    await retryLastMessage()
+                                }
+                            } deleteMessage: {
+                                chatViewModel.deleteLastUserMessage()
+                            }
+                        } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
+                            ErrorsView(
+                                image: .connectionsFailed,
+                                title: "Connection failed".localized,
+                                subtitle: "You’re offline. Check your Internet connection.".localized
+                            )
+                            .onAppear {
+                                focusedField = nil
+                            }
+                        }
                         if !isSavedMessages {
                             HStack {
                                 if chatViewModel.isLoadingMessages || summeryViewModel.isFetchingChatSummaries {
@@ -105,15 +101,15 @@ struct ChatInterface: View {
                         }
                         Color.clear.frame(height: 1).id("bottomSpacer")
                     }
-                    .onChange(of: chatViewModel.chat) { 
+                    .onChange(of: chatViewModel.chat) {
                         didAutoScroll = false
                     }
                     .onChange(of: messages.count) {
                         guard !didAutoScroll else { return }
                         guard !chatViewModel.isLoadingPagination else { return }
-
+                        
                         didAutoScroll = true
-
+                        
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
                         }
@@ -138,11 +134,6 @@ struct ChatInterface: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                                 scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
                             }
-                        }
-                    }
-                    .onChange(of: scrollOffset) { newValue in
-                        if !isSavedMessages {
-                            handleScroll(newOffset: newValue)
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
@@ -515,24 +506,6 @@ struct ChatInterface: View {
         }
         .padding(.leading, isSavedMessages ? 60 : 0)
         .padding(.top, 8)
-    }
-    
-    // MARK: - Helper Functions
-    private func handleScroll(newOffset: CGFloat) {
-        if newOffset < 10 && previousScrollOffset > newOffset {
-            triggerPaginationIfNeeded()
-        }
-        previousScrollOffset = newOffset
-    }
-    
-    private func triggerPaginationIfNeeded() {
-        guard !chatViewModel.isLoadingPagination, chatViewModel.nextToken != nil else { return }
-        
-        Task {
-            await chatViewModel.fetchMessagesForChat(
-                chatId: chatViewModel.chat?.id ?? ""
-            )
-        }
     }
     
     private func retryLastMessage() async {

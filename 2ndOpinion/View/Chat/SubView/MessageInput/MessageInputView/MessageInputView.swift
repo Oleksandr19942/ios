@@ -101,7 +101,6 @@ struct MessageInputView: View {
                     }
                     .disabled(isAnimating || fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
                     .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.3), value: messageText.isEmpty || totalFiles == 0)
                 }
             }
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)

@@ -55,9 +55,10 @@ struct SyncAppleHealthView: View {
 
     private func authorizeAppleHealth() {
         print("🔄 Checking HealthKit authorization status...")
+        
         if isFromProfile {
-              isLoading = true
-          }
+            isLoading = true
+        }
 
         if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
             print("✅ HealthKit access already granted.")
@@ -65,7 +66,8 @@ struct SyncAppleHealthView: View {
             return
         }
 
-        healthKitManager.requestAuthorization { success in
+        Task {
+            let success = await healthKitManager.requestAuthorization()
             DispatchQueue.main.async {
                 if success, self.healthKitManager.isHealthDataAuthorized(for: self.healthKitManager.allTypes) {
                     print("✅ Authorization successful.")

@@ -199,17 +199,17 @@ struct UserProfile: View {
                             }
                         }
                         
-//                        if userViewModel.user?.accountType != .child {
-//                            SettingsSectionHeaderView(title: "CONNECTED_APPS".localized)
-//                                .padding(.bottom, -8)
-//                            UniversalSectionView {
-//                                UniversalRowView(title: "AppleHealth".localized,subtitle: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized, subtitleColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red) {
-//                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
-//                                        navigateToAppleHealthSync = true
-//                                    }
-//                                }
-//                            }
-//                        }
+                        if userViewModel.user?.accountType != .child {
+                            SettingsSectionHeaderView(title: "CONNECTED_APPS".localized)
+                                .padding(.bottom, -8)
+                            UniversalSectionView {
+                                UniversalRowView(title: "AppleHealth".localized,subtitle: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized, subtitleColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red) {
+                                    if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
+                                        navigateToAppleHealthSync = true
+                                    }
+                                }
+                            }
+                        }
                         
                         if userViewModel.user?.accountType == .child {
                             UniversalSectionView {
@@ -291,19 +291,20 @@ struct UserProfile: View {
                         isFromProfile: true,
                         onProfileFinish: { didConnect in
                             if didConnect {
-                                isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-                                HealthKitSyncManager.shared.updateAllFromHealthKit(
-                                    healthKitWeight: Double(healthKitManager.weight),
-                                    healthKitHeight: Double(healthKitManager.height),
-                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                    healthKitGender: healthKitManager.biologicalSex,
-                                    healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                                    healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                                    sleepHoursToday: healthKitManager.sleepLevel.description,
-                                    bloodType: healthKitManager.bloodType,
-                                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                                    userViewModel: userViewModel
-                                )
+                                Task {
+                                   await HealthKitSyncManager.shared.updateAllFromHealthKit(
+                                        healthKitWeight: Double(healthKitManager.weight),
+                                        healthKitHeight: Double(healthKitManager.height),
+                                        healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                        healthKitGender: healthKitManager.biologicalSex,
+                                        healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                                        healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                                        sleepHoursToday: healthKitManager.sleepLevel.description,
+                                        bloodType: healthKitManager.bloodType,
+                                        isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                                        userViewModel: userViewModel
+                                    )
+                                }
                             }
                         }
                     )

@@ -157,7 +157,7 @@ struct SideBarProfile: View {
         .onChange(of: chatViewModel.showMenu) {
             if chatViewModel.showMenu, let userId = userViewModel.user?.id {
                 Task {
-                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    try? await Task.sleep(nanoseconds: 1000_000_000)
                     try? await chatViewModel.searchChats(userId: userId)
                 }
             }

@@ -12,7 +12,7 @@ import HealthKit
 class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
     let healthStore = HKHealthStore()
-
+    
     private init() {}
     
     private var isHealthKitActive: Bool = true
@@ -43,7 +43,7 @@ class HealthKitManager: ObservableObject {
                                      7: 0]
     var vo2MaxSamples: [(startDate: Date, vo2max: Double)] = []
     var smokingStatus: [(startDate: Date, status: Int)] = []
-
+    
     // MARK: Body measurements
     var heightSamples: [(startDate: Date, height: Double)] = []
     var bodyMassSamples: [(startDate: Date, bodyMass: Double)] = []
@@ -59,47 +59,58 @@ class HealthKitManager: ObservableObject {
     var medications: [(startDate: Date, medication: String)] = []
     var allergies: [(startDate: Date, allergy: String)] = []
     
-    func requestAuthorization(completion: @escaping (Bool) -> Void) {
+    func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
             print("Health data is not available!")
-            completion(false)
-            return
+            return false
         }
-
-        healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
-            if let error = error {
-                print("Authorization error: \(error.localizedDescription)")
-                completion(false)
-                return
+        
+        do {
+            let success = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+                healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
+                    if let error = error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume(returning: success)
+                    }
+                }
             }
-
+            
+            
             if self.isHealthDataAuthorized(for: self.allTypes) {
                 print("Authorization successful.")
-                self.fetchAllData()
-                completion(true)
+                await self.fetchAllData()
+                return true
             } else {
                 print("Authorization denied or partial access granted.")
-                completion(false)
+                return false
             }
+            
+        } catch {
+            print("Authorization error: \(error.localizedDescription)")
+            return false
         }
     }
     
-    func fetchAllData() {
+    
+    func fetchAllData() async {
         print("****************************************")
         print("Attempting to fetch all Data")
-        readUserData()
-        readVO2Max()
-        readStepCountYesterday()
-        readStepCountToday()
-        readCalorieCountToday()
-        readBloodAlcoholContent()
-        readNumberOfAlcoholicBeverages()
-        readSleepAnalysis()
+        
+        await readUserData()
+        await readVO2Max()
+        await readStepCountYesterday()
+        await readStepCountToday()
+        await readCalorieCountToday()
+        await readBloodAlcoholContent()
+        await readNumberOfAlcoholicBeverages()
+        await readSleepAnalysis()
         
         print("\(stepCountToday) steps today")
         print("\(caloriesBurnedToday) calories today")
         print("****************************************")
     }
+    
     
     let allTypesForSharing: Set<HKSampleType> = [
         HKQuantityType.quantityType(forIdentifier: .stepCount)!,
@@ -121,7 +132,7 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.numberOfAlcoholicBeverages),
         HKQuantityType(.activeEnergyBurned),
         HKCategoryType(.sleepAnalysis),
-        HKQuantityType(.vo2Max) 
+        HKQuantityType(.vo2Max)
     ]
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
@@ -129,32 +140,32 @@ class HealthKitManager: ObservableObject {
             print("❌ Health data is not available.")
             return false
         }
-
+        
         var hasAtLeastOneAuthorized = false
         var deniedPermissions: [String] = []
-
+        
         for type in types {
             let status = healthStore.authorizationStatus(for: type)
-
+            
             switch status {
             case .notDetermined:
-//                print("\(type) - ❔ notDetermined")
+                //                print("\(type) - ❔ notDetermined")
                 deniedPermissions.append("\(type)")
             case .sharingDenied:
-//                print("\(type) - ❌ sharingDenied")
+                //                print("\(type) - ❌ sharingDenied")
                 deniedPermissions.append("\(type)")
             case .sharingAuthorized:
-//                print("\(type) - ✅ sharingAuthorized")
-                hasAtLeastOneAuthorized = true 
+                //                print("\(type) - ✅ sharingAuthorized")
+                hasAtLeastOneAuthorized = true
             @unknown default:
                 return false
             }
         }
-
+        
         if !deniedPermissions.isEmpty {
-//            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
+            //            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
         }
-
+        
         return hasAtLeastOneAuthorized
     }
     
@@ -187,7 +198,25 @@ class HealthKitManager: ObservableObject {
         @unknown default: return "Unknown"
         }
     }
-
+    
+    func fetchHealthDataAsync(for type: HKQuantityType) async throws -> [HKSample]? {
+        try await withCheckedThrowingContinuation { continuation in
+            fetchHealthData(for: type) { samples, error in
+                if let error = error { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: samples) }
+            }
+        }
+    }
+    
+    func fetchHealthDataWithAnchorAsync(for type: HKQuantityType) async throws -> [HKQuantitySample]? {
+        try await withCheckedThrowingContinuation { continuation in
+            fetchHealthDataWithAnchor(for: type) { samples, error in
+                if let error = error { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: samples) }
+            }
+        }
+    }
+    
     func fetchHealthDataWithAnchor(for sampleType: HKSampleType, completion: @escaping ([HKQuantitySample]?, Error?) -> Void) {
         let predicate = HKQuery.predicateForSamples(withStart: nil, end: nil, options: [])
         let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
@@ -233,12 +262,12 @@ class HealthKitManager: ObservableObject {
             self.stepCountToday = 0
             self.stepCountYesterday = 0
             self.caloriesBurnedToday = 0
-
+            
             self.heightSamples.removeAll()
             self.bodyMassSamples.removeAll()
             self.bodyMassIndexSamples.removeAll()
             self.leanBodyMassSamples.removeAll()
-
+            
             self.bloodAlcoholContentSamples.removeAll()
             self.numberOfAlcoholicBeveragesSamples.removeAll()
         }

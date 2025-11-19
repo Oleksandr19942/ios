@@ -36,12 +36,10 @@ struct ChatInterface: View {
     var sendMessageAction: () async -> Void
     var showFileOptions: Bool
     
-    @State private var showScrollButton = false
     @State private var selectedResultIndex: Int? = nil
     @State private var isShowingToast = false
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
-    @State private var didAutoScroll = false
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -101,39 +99,33 @@ struct ChatInterface: View {
                         }
                         Color.clear.frame(height: 1).id("bottomSpacer")
                     }
-                    .onChange(of: chatViewModel.chat) {
-                        didAutoScroll = false
-                    }
-                    .onChange(of: messages.count) {
-                        guard !didAutoScroll else { return }
-                        guard !chatViewModel.isLoadingPagination else { return }
-                        
-                        didAutoScroll = true
-                        
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
-                        }
-                    }
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false
                     }
-                    .onChange(of: chatViewModel.isLoadingMessages) {
-                        guard !isSavedMessages else { return }
-                        
-                        if chatViewModel.isSendingMessage {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
+                    .task {
+                          try? await Task.sleep(nanoseconds: 2000_000_000)
+                          if focusedField == .message {
+                              scrollAfterKeyboard(scrollViewProxy)
+                          }
+                      }
+                    .onChange(of: focusedField) { state in
+                        if state == .message {
+                            withAnimation(.easeOut(duration: 0.25)) {
+                                scrollAfterKeyboard(scrollViewProxy)
                             }
                         }
                     }
+                    .onChange(of: chatViewModel.isLoadingMessages) {
+                        guard chatViewModel.isSendingMessage else { return }
+                        scrollAfter(delay: 0.05) {
+                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
+                        }
+                    }
                     .onChange(of: summeryViewModel.isFetchingChatSummaries) {
-                        guard !isSavedMessages else { return }
-                        
-                        if summeryViewModel.isFetchingChatSummaries {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
-                            }
+                        guard summeryViewModel.isFetchingChatSummaries else { return }
+                        scrollAfter(delay: 0.05) {
+                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
@@ -143,67 +135,48 @@ struct ChatInterface: View {
                             scrollViewProxy.scrollTo(result.id, anchor: .top)
                         }
                     }
-                    .overlay(
-                        ScrollToBottomButtonView(
-                            scrollAction: {
-                                withAnimation {
-                                    if isSavedMessages {
-                                        if let lastId = savedItems.last?.id {
-                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
-                                        }
-                                    } else {
-                                        if let lastId = messages.last?.id {
-                                            scrollViewProxy.scrollTo(lastId, anchor: .bottom)
-                                        }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 0) {
+                        SearchResultsFooter(
+                            searchText: searchText,
+                            searchResults: chatViewModel.searchResults,
+                            selectedResultIndex: $selectedResultIndex
+                        )
+                        .contentShape(Rectangle())
+                        
+                        if !isSearchActive && !chatViewModel.isSelectingMessages {
+                            MessageInputView(
+                                messageText: $messageText,
+                                showOptions: $showOptions,
+                                isFilePickerPresented: $isFilePickerPresented,
+                                showPhotoPicker: $showPhotoPicker,
+                                selectedFiles: $selectedDocumentURLs,
+                                selectedImages: $selectedImages,
+                                focusedField: $focusedField,
+                                isSearchActive: isSearchActive,
+                                isAnimating: isAnimating,
+                                sendMessage: { await sendMessageAction() },
+                                showOptionsFileButton: showFileOptions,
+                                showToast: { message, type in
+                                    toastMessage = message
+                                    toastType = type
+                                    withAnimation {
+                                        isShowingToast = true
                                     }
                                 }
-                                showScrollButton = false
-                            },
-                            showScrollButton: showScrollButton,
-                            isSearchActive: isSearchActive,
-                            isSelectingMessages: chatViewModel.isSelectingMessages
-                        ),
-                        alignment: .bottom
-                    )
-                }
-                VStack(spacing: 0) {
-                    SearchResultsFooter(
-                        searchText: searchText,
-                        searchResults: chatViewModel.searchResults,
-                        selectedResultIndex: $selectedResultIndex
-                    )
-                    .contentShape(Rectangle())
-                    
-                    if !isSearchActive && !chatViewModel.isSelectingMessages {
-                        MessageInputView(
-                            messageText: $messageText,
-                            showOptions: $showOptions,
-                            isFilePickerPresented: $isFilePickerPresented,
-                            showPhotoPicker: $showPhotoPicker,
-                            selectedFiles: $selectedDocumentURLs,
-                            selectedImages: $selectedImages,
-                            focusedField: $focusedField,
-                            isSearchActive: isSearchActive,
-                            isAnimating: isAnimating,
-                            sendMessage: { await sendMessageAction() },
-                            showOptionsFileButton: showFileOptions,
-                            showToast: { message, type in
-                                toastMessage = message
-                                toastType = type
-                                withAnimation {
-                                    isShowingToast = true
-                                }
+                            )
+                            .onChange(of: chatViewModel.isLoadingPagination) {
+                                updateFocus()
                             }
-                        )
-                        .onChange(of: chatViewModel.isLoadingPagination) {
-                            updateFocus()
-                        }
-                        .onChange(of: chatViewModel.showMenu) {
-                            updateFocus()
+                            .onChange(of: chatViewModel.showMenu) {
+                                updateFocus()
+                            }
                         }
                     }
                 }
             }
+    
             if !isSavedMessages {
                 if messages.isEmpty {
                     EmptyStateChatView(isVisible: true)
@@ -549,6 +522,24 @@ struct ChatInterface: View {
             Task { @MainActor in
                 focusedField = .message
             }
+        }
+    }
+    
+    func scrollToBottom(_ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+        }
+    }
+
+    func scrollAfterKeyboard(_ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            scrollToBottom(proxy)
+        }
+    }
+
+    func scrollAfter(delay: Double, _ action: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                action()
         }
     }
 }

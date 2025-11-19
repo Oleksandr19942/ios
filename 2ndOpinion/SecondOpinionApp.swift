@@ -26,8 +26,6 @@ struct SecondOpinionApp: App {
     @StateObject private var languageManager = LanguageManager.shared
     @UIApplicationDelegateAdaptor(PushManager.self) var pushManager
 
-    var appleHealth = HealthKitManager.shared
-
     private let modelContainer = UserDataModelContainer()
     private let networkMonitor = NetworkMonitor()
 
@@ -58,9 +56,6 @@ struct SecondOpinionApp: App {
         _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
 
         AWSInitializer.shared.configureAmplfy()
-        if appleHealth.isHealthDataAuthorized(for: appleHealth.allTypes) {
-            appleHealth.fetchAllData()
-        }
     }
 
     var body: some Scene {

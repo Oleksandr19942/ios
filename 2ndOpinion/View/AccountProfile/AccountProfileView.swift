@@ -97,7 +97,6 @@ struct AccountProfileView: View {
                     }
                     .padding(.top, 16)
                     .onAppear {
-                        isHealthDataAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
                         showAlert = true
                         Task {
                             await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
@@ -105,18 +104,20 @@ struct AccountProfileView: View {
                         if let userId = userViewModel.user?.id {
                             FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: userId)
                         }
-                        HealthKitSyncManager.shared.updateAllFromHealthKit(
-                            healthKitWeight: Double(healthKitManager.weight),
-                            healthKitHeight: Double(healthKitManager.height),
-                            healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                            healthKitGender: healthKitManager.biologicalSex,
-                            healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                            healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                            sleepHoursToday: healthKitManager.sleepLevel.description,
-                            bloodType: healthKitManager.bloodType,
-                            isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                            userViewModel: userViewModel
-                        )
+                        Task {
+                            await HealthKitSyncManager.shared.updateAllFromHealthKit(
+                                healthKitWeight: Double(healthKitManager.weight),
+                                healthKitHeight: Double(healthKitManager.height),
+                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                healthKitGender: healthKitManager.biologicalSex,
+                                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
+                                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
+                                sleepHoursToday: healthKitManager.sleepLevel.description,
+                                bloodType: healthKitManager.bloodType,
+                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                                userViewModel: userViewModel
+                            )
+                        }
                     }
                     if !isBirthdayPickerVisible && userViewModel.isFormIncomplete {
                         HStack {

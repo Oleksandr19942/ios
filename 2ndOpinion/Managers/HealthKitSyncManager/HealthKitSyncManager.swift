@@ -23,34 +23,32 @@ class HealthKitSyncManager {
         bloodType: String = "",
         isHealthDataAuthorized: Bool,
         userViewModel: UserViewModel
-    ) {
-        Task {
-            guard isHealthDataAuthorized else { return }
-            
-            if shouldUpdateWeightFromHealthKit(healthKitWeight) {
-                await saveWeightFromHealthKit(healthKitWeight, userViewModel)
-            }
-            if shouldUpdateHeightFromHealthKit(healthKitHeight) {
-                await saveHeightFromHealthKit(healthKitHeight, userViewModel)
-            }
-            if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
-                await saveBirthdayFromHealthKit(birthday, userViewModel)
-            }
-            if shouldUpdateGenderFromHealthKit(healthKitGender) {
-                await saveGenderFromHealthKit(healthKitGender, userViewModel)
-            }
-            if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption) {
-                await saveAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel)
-            }
-            if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
-                await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
-            }
-            if shouldUpdateSleepHoursFromHealthKit(sleepHoursToday) {
-                await saveSleepHoursFromHealthKit(sleepHoursToday, userViewModel)
-            }
-            if shouldUpdateBloodTypeFromHealthKit(bloodType) {
-                await saveBloodTypeFromHealthKit(bloodType, userViewModel)
-            }
+    ) async {
+        guard isHealthDataAuthorized else { return }
+        
+        if shouldUpdateWeightFromHealthKit(healthKitWeight) {
+            await saveWeightFromHealthKit(healthKitWeight, userViewModel)
+        }
+        if shouldUpdateHeightFromHealthKit(healthKitHeight) {
+            await saveHeightFromHealthKit(healthKitHeight, userViewModel)
+        }
+        if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
+            await saveBirthdayFromHealthKit(birthday, userViewModel)
+        }
+        if shouldUpdateGenderFromHealthKit(healthKitGender) {
+            await saveGenderFromHealthKit(healthKitGender, userViewModel)
+        }
+        if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption) {
+            await saveAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel)
+        }
+        if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
+            await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
+        }
+        if shouldUpdateSleepHoursFromHealthKit(sleepHoursToday) {
+            await saveSleepHoursFromHealthKit(sleepHoursToday, userViewModel)
+        }
+        if shouldUpdateBloodTypeFromHealthKit(bloodType) {
+            await saveBloodTypeFromHealthKit(bloodType, userViewModel)
         }
     }
     

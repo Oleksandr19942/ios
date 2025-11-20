@@ -255,7 +255,7 @@ struct MedicalRecordsView: View {
             return
         }
         onExploreAIComplete?()
-        let newMessage = ChatMessage(
+        let newMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,
             userId: user.id,
@@ -264,7 +264,7 @@ struct MedicalRecordsView: View {
             isUser: true
         )
 
-        chatViewModel.messages.append(newMessage)
+        chatViewModel.messagesData.append(newMessage)
         openMedecalRecordsView = false
         medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
 

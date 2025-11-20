@@ -116,7 +116,7 @@ extension ChatViewModel {
         do {
             var noteToSave = message
             noteToSave.userId = userID
-
+            
             let result = try await Amplify.API.mutate(request: .create(noteToSave))
             switch result {
             case .success(let savedMessage):
@@ -132,8 +132,8 @@ extension ChatViewModel {
             print("❌ Unexpected error: \(error)")
             await MainActor.run { self.errorMessage = "Unexpected error: \(error)" }
         }
-
-        await MainActor.run { addSavedMessageIsLoading = false }
+        
+        addSavedMessageIsLoading = false
     }
     
     func removeSavedMessage(message: ChatMessage) async {

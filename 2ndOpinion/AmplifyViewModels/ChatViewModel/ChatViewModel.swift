@@ -14,9 +14,7 @@ class ChatViewModel: ObservableObject {
     @Published var chat: ChatData?
     @Published var savedMessagesChat: Chat?
     @Published var allChats: [Chat] = []
-    @Published var messages: [ChatMessage] = []
     @Published var messagesData: [ChatDataMessage] = []
-    @Published var bookmarkedMessages: [ChatMessage] = []
     @Published var bookmarkedMessagesData: [ChatDataMessage] = []
     @Published var searchResults: [ChatMessage] = []
     @Published var savedItems: [SavedItem] = []
@@ -124,7 +122,7 @@ class ChatViewModel: ObservableObject {
     
     func switchToChat(_ chat: Chat, skip: Bool = true) async {
         if skip && self.chat?.id == chat.id { return }
-
+        UserDefaults.standard.lastActiveChatId = chat.id
         isSendingMessage = false
         isLoadingMessages = false
         stopListening()
@@ -134,7 +132,18 @@ class ChatViewModel: ObservableObject {
         self.showMenu = false
         startListening()
     }
+    
+    func restoreLastActiveChat() async {
+        if let lastChatId = UserDefaults.standard.lastActiveChatId,
+           let chat = allChats.first(where: { $0.id == lastChatId }) {
+            await switchToChat(chat, skip: false)
+            return
+        }
 
+        if let first = allChats.last {
+            await switchToChat(first, skip: false)
+        }
+    }
 
     func deleteLastUserMessage() {
         if let lastUserMessage = messagesData.last(where: { $0.isUser }) {
@@ -413,9 +422,7 @@ class ChatViewModel: ObservableObject {
         chat = nil
         savedMessagesChat = nil
         allChats.removeAll()
-        messages.removeAll()
         messagesData.removeAll()
-        bookmarkedMessages.removeAll()
         bookmarkedMessagesData.removeAll()
         savedItems.removeAll()
 //        onAnimationComplete = nil
@@ -423,8 +430,7 @@ class ChatViewModel: ObservableObject {
     }
     
     func resetCurrentChat() {
-        chat = nil
-        messages.removeAll()
         messagesData.removeAll()
+        nextToken = nil
     }
 }

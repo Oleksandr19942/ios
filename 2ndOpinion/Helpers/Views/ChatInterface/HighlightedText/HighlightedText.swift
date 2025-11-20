@@ -219,15 +219,6 @@ struct HighlightedText: View {
         return full
     }
 
-    private func prepareAttributedCharacters() {
-        Task.detached {
-            let parsed = AttributedTextHelper.parseMarkdownLinks(from: cleanedMessage)
-            await MainActor.run {
-                self.attributedCharacters = parsed
-            }
-        }
-    }
-
 
     private func animateCharacters() {
         animatedIndex = 0

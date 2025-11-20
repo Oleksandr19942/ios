@@ -35,8 +35,6 @@ class UserViewModel: ObservableObject {
     @Published var middleName: String = ""
     @Published var lastName: String = ""
     @Published var birthday: String?
-    @Published var height: String = ""
-    @Published var weight: String = ""
     @Published var showAlert: Bool = false
     @Published var openUserProfile = false
     @Published var showUserSelector = false
@@ -190,7 +188,7 @@ class UserViewModel: ObservableObject {
         await fetchAssociatedAccounts()
         if let user = user {
             await chatViewModel.getChatByUserID(user.id)
-
+            await chatViewModel.restoreLastActiveChat()
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)
                 chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)

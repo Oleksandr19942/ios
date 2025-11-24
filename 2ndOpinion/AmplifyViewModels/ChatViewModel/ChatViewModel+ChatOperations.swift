@@ -18,7 +18,7 @@ extension ChatViewModel {
             return
         }
 
-        if let existingEmptyChat = allChats.first(where: { chat in
+        if let existingEmptyChat = chats.first(where: { chat in
             chat.userId == userID && (chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         }) {
             await switchToChat(existingEmptyChat)
@@ -39,10 +39,8 @@ extension ChatViewModel {
             switch result {
             case .success(let createdChat):
                 print("Chat created successfully for userID: \(userID)")
-                self.chat = ChatData(from: createdChat)
-                DispatchQueue.main.async { [weak self] in
-                    self?.allChats.append(createdChat)
-                }
+                let newChatData = ChatData(from: createdChat)
+                self.chat = newChatData
             case .failure(let error):
                 print("Failed to create chat: \(error)")
                 self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
@@ -56,25 +54,28 @@ extension ChatViewModel {
         }
     }
     
-    func deleteChat(
-        _ chat: Chat,
-        for userID: String? = nil,
-        topic: String? = nil,
-        shouldCreateNew: Bool = true
-    ) async {
+    func deleteChat(_ chat: ChatData, for userID: String? = nil, shouldCreateNew: Bool = true) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
 
         do {
-            let request = GraphQLRequest<Chat>.delete(chat)
+            let chatForAPI = Chat(
+                     id: chat.id,
+                     topic: chat.topic,
+                     userId: chat.userId,
+                     createdAt: chat.createdAt?.temporalDateTime,
+                     owner: chat.owner,
+                     updatedAt: chat.updatedAt?.temporalDateTime)
+            
+            let request = GraphQLRequest<Chat>.delete(chatForAPI)
             let result = try await Amplify.API.mutate(request: request)
 
             switch result {
             case .success(let deletedChat):
                 print("✅ Chat deleted successfully: \(deletedChat)")
-                if let index = allChats.firstIndex(where: { $0.id == chat.id }) {
-                    allChats.remove(at: index)
+                if let index = chats.firstIndex(where: { $0.id == chat.id }) {
+                    chats.remove(at: index)
                 }
                 if shouldCreateNew, let userID = userID {
                     await createAndSetupChat(for: userID)
@@ -92,45 +93,49 @@ extension ChatViewModel {
         }
     }
     
-    func deleteChatHandling(_ chat: Chat, createdUserID: String?) async {
-        let currentCount = allChats.count
-        let newTopic = "Chat \(currentCount + 1)"
-        
+    func deleteChatHandling(_ chat: ChatData, createdUserID: String?) async {
         if chat.id == self.chat?.id, let createdUserID {
-            await deleteChat(chat, for: createdUserID, topic: newTopic)
+            await deleteChat(chat, for: createdUserID)
         } else {
             await deleteChat(chat, shouldCreateNew: false)
         }
     }
     
     func updateChatTopic(chatId: String, newTopic: String) async {
-        guard let index = allChats.firstIndex(where: { $0.id == chatId }) else { return }
-        let oldTopic = allChats[index].topic
-        allChats[index].topic = newTopic
+        guard let index = chats.firstIndex(where: { $0.id == chatId }) else { return }
+        let oldTopic = chats[index].topic
+        chats[index].topic = newTopic
         if chat?.id == chatId {
             chat?.topic = newTopic
         }
-
-        var chatToUpdate = allChats[index]
+        var chatToUpdate = Chat(
+            id: chats[index].id,
+            topic: chats[index].topic,
+            userId: chats[index].userId,
+            createdAt: chats[index].createdAt?.temporalDateTime,
+            owner: chats[index].owner,
+            updatedAt: chats[index].updatedAt?.temporalDateTime
+        )
         chatToUpdate.owner = nil
+
         do {
             let result = try await Amplify.API.mutate(request: .update(chatToUpdate))
             switch result {
             case .success(let chatFromBackend):
-                allChats[index].topic = chatFromBackend.topic ?? newTopic
+                chats[index].topic = chatFromBackend.topic ?? newTopic
                 if chat?.id == chatId {
                     chat?.topic = chatFromBackend.topic ?? newTopic
                 }
             case .failure(let error):
                 print("❌ Failed to update chat topic: \(error)")
-                allChats[index].topic = oldTopic
+                chats[index].topic = oldTopic
                 if chat?.id == chatId {
                     chat?.topic = oldTopic
                 }
             }
         } catch {
             print("❌ Unexpected error: \(error)")
-            allChats[index].topic = oldTopic
+            chats[index].topic = oldTopic
             if chat?.id == chatId {
                 chat?.topic = oldTopic
             }

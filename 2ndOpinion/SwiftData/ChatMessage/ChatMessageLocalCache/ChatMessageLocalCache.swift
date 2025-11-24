@@ -15,14 +15,16 @@ actor ChatMessageLocalCache {
         self.modelContext = modelContext
     }
     
-    func fetchChat(forUserId userId: String) throws -> ChatData? {
+    func fetchChats(forUserId userId: String) throws -> [ChatData] {
         let descriptor = FetchDescriptor<ChatData>(
             predicate: #Predicate { chat in
-                chat.userId == userId && (chat.topic == nil || chat.topic != "Saved Messages")
+                chat.userId == userId &&
+                (chat.topic == nil || chat.topic != "Saved Messages")
             },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
-        return try modelContext.fetch(descriptor).first
+
+        return try modelContext.fetch(descriptor)
     }
     
     func saveChat(_ chat: ChatData) async throws {

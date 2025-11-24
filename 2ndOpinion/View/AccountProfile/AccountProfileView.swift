@@ -97,7 +97,6 @@ struct AccountProfileView: View {
                     }
                     .padding(.top, 16)
                     .onAppear {
-                        showAlert = true
                         Task {
                             await userViewModel.updateLanguage(LanguageManager.shared.currentLanguage)
                         }
@@ -151,6 +150,11 @@ struct AccountProfileView: View {
                 .disabled(userViewModel.isFormIncomplete)
             }
             .background(Color.background)
+            .onChange(of: userViewModel.user) { user in
+                if let user = user, user.birthday == nil {
+                    showAlert = true
+                }
+            }
             .navigationDestination(isPresented: $navigateToEditName) {
                 EditNameView()
             }

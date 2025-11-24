@@ -52,7 +52,7 @@ struct UserProfileItemView: View {
                 }
             }
         }
-        .padding(.top, 8)
         .padding(.horizontal, 16)
+        .frame(height: 40)
     }
 }

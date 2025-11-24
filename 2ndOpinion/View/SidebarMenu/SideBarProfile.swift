@@ -10,14 +10,14 @@ import SwiftUI
 import SwiftData
 
 struct SideBarProfile: View {
-    @EnvironmentObject var userViewModel: UserViewModel
-    @EnvironmentObject var chatViewModel: ChatViewModel
+    @ObservedObject var userViewModel: UserViewModel
+    @ObservedObject var chatViewModel: ChatViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     var user: UserDataModel
     var closeMenu: (Route) -> Void
     @Binding var selectedItem: Route
-    var onRequestDeleteChat: (Chat) -> Void
-    var onRequestRenameChat: (Chat) -> Void
+    var onRequestDeleteChat: (ChatData) -> Void
+    var onRequestRenameChat: (ChatData) -> Void
     var onAccountTap: () -> Void
 
     var body: some View {
@@ -47,13 +47,14 @@ struct SideBarProfile: View {
                             
                         },
                         isSelected: {
-                            if let firstChat = chatViewModel.allChats.first,
+                            if let firstChat = chatViewModel.chats.last,
                                let selectedChat = chatViewModel.chat {
                                 return firstChat.id == selectedChat.id && selectedItem == .chat
                             }
                             return false
                         }()
                     )
+                    .equatable()
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .padding(.top, 8)
@@ -65,6 +66,7 @@ struct SideBarProfile: View {
                         closeMenu: closeMenu,
                         isSelected: selectedItem == .savedMessages
                     )
+                    .equatable()
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     
@@ -85,6 +87,7 @@ struct SideBarProfile: View {
                         closeMenu: closeMenu,
                         isSelected: selectedItem == .medicalRecords
                     )
+                    .equatable()
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     
@@ -96,6 +99,7 @@ struct SideBarProfile: View {
                             closeMenu: closeMenu,
                             isSelected: selectedItem == .soapNotes
                         )
+                        .equatable()
                         Rectangle()
                             .fill(Color.grey242)
                             .frame(height: 1)
@@ -142,24 +146,17 @@ struct SideBarProfile: View {
             .listRowSeparator(.hidden)
             .refreshable {
                 if let userId = userViewModel.user?.id {
-                    try? await chatViewModel.searchChats(userId: userId)
+                    await chatViewModel.fetchChats(userId)
                 }
             }
         }
         .task {
-            try? await chatViewModel.searchChats(userId: user.id)
+            await chatViewModel.fetchChats(user.id)
         }
-        .onChange(of: userViewModel.activeAccount?.id) {
-            Task {
-                try? await chatViewModel.searchChats(userId: user.id)
-            }
-        }
-        .onChange(of: chatViewModel.showMenu) {
-            if chatViewModel.showMenu, let userId = userViewModel.user?.id {
-                Task {
-                    try? await Task.sleep(nanoseconds: 1000_000_000)
-                    try? await chatViewModel.searchChats(userId: userId)
-                }
+        .task(id: chatViewModel.showMenu) {
+            if chatViewModel.showMenu {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                await chatViewModel.fetchChats(user.id)
             }
         }
         .padding(.leading, 16)
@@ -211,6 +208,8 @@ struct SideBarProfile: View {
             Color.white.opacity(0.1)
         } menuView: { _ in
             SideBarProfile(
+                userViewModel: userViewModel,
+                chatViewModel: chatViewModel,
                 user: mockUser,
                 closeMenu: closeMenuStub,
                 selectedItem: $selectedItem,

@@ -365,7 +365,7 @@ struct UserProfile: View {
             chatViewModel.stopListening()
             userViewModel.stopUserSubscription()
             
-            await chatViewModel.getChatByUserID(userID)
+            await chatViewModel.fetchChats(userID)
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)
             }

@@ -9,19 +9,22 @@ import Amplify
 import Foundation
 
 final class MessageNetworkManager: ChatMessageNetworkService {
-    func fetchChat(forUserId userId: String) async throws -> Chat? {
+    func fetchChats(forUserId userId: String) async throws -> [Chat] {
         let request = GraphQLRequest<Chat>.list(
             Chat.self,
             where: Chat.keys.userId == userId && Chat.keys.topic != "Saved Messages"
         )
+        
         let result = try await Amplify.API.query(request: request)
+        
         switch result {
         case .success(let chatsList):
-            let chatsArray = Array(chatsList) 
+            let chatsArray = Array(chatsList)
+            print("📥 API: fetched \(chatsArray.count) chats for user \(userId)")
             return chatsArray.sorted {
-                ($0.createdAt?.foundationDate ?? .distantPast) <
-                ($1.createdAt?.foundationDate ?? .distantPast)
-            }.last
+                ($0.createdAt?.foundationDate ?? .distantPast) >
+                    ($1.createdAt?.foundationDate ?? .distantPast)
+            }
         case .failure(let error):
             throw error
         }

@@ -42,9 +42,9 @@ extension ChatViewModel {
 
         switch result {
         case .success(let response):
-            allChats = response.searchChats.sorted {
-                ($0.createdAt?.foundationDate ?? .distantPast) <
-                ($1.createdAt?.foundationDate ?? .distantPast)
+            let chatDataArray = response.searchChats.map { ChatData(from: $0) }
+            chats = chatDataArray.sorted {
+                ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast)
             }
             
             print("✅ Found \(response.searchChats.count) chats")

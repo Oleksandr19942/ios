@@ -27,32 +27,35 @@ final class MessageRepository: ChatMessageService {
         self.networkMonitor = networkMonitor
     }
     
-    func getChat(forUserId userId: String) async -> ChatData? {
+    func fetchChats(forUserId userId: String) async -> [ChatData] {
         if !networkMonitor.isConnected,
-           let cached = try? await localCache.fetchChat(forUserId: userId) {
+           let cached = try? await localCache.fetchChats(forUserId: userId) {
             return cached
         }
-        
         do {
-            if let chatFromAPI = try await networkService.fetchChat(forUserId: userId) {
-                let cachedChat = ChatData(
-                    id: chatFromAPI.id,
-                    topic: chatFromAPI.topic,
-                    userId: chatFromAPI.userId,
-                    createdAt: chatFromAPI.createdAt?.foundationDate,
-                    owner: chatFromAPI.owner,
-                    updatedAt: chatFromAPI.updatedAt?.foundationDate
+            let chatsFromAPI = try await networkService.fetchChats(forUserId: userId)
+            let localChats: [ChatData] = chatsFromAPI.map { chat in
+                ChatData(
+                    id: chat.id,
+                    topic: chat.topic,
+                    userId: chat.userId,
+                    createdAt: chat.createdAt?.foundationDate,
+                    owner: chat.owner,
+                    updatedAt: chat.updatedAt?.foundationDate
                 )
-                
-                try await localCache.saveChat(cachedChat)
-                return cachedChat
             }
+            for chat in localChats {
+                try await localCache.saveChat(chat)
+            }
+            
+            return localChats
+            
         } catch {
-            if let cached = try? await localCache.fetchChat(forUserId: userId) {
+            if let cached = try? await localCache.fetchChats(forUserId: userId) {
                 return cached
             }
         }
-        return nil
+        return []
     }
     
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatDataMessage], nextToken: String?) {

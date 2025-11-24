@@ -36,9 +36,9 @@ struct ChatView: View {
     @State private var activeScreen: Route = .chat
     @State private var navigationPath = NavigationPath()
     @State private var showDeletePopup = false
-    @State private var selectedChatForDeletion: Chat?
+    @State private var selectedChatForDeletion: ChatData?
     @State private var showRenamePopup = false
-    @State private var selectedChatForRename: Chat?
+    @State private var selectedChatForRename: ChatData?
 
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focusedField: Bool
@@ -70,6 +70,8 @@ struct ChatView: View {
             menuView: { _ in
                 if let user = userViewModel.user {
                     SideBarProfile(
+                        userViewModel: userViewModel,
+                        chatViewModel: chatViewModel,
                         user: user,
                         closeMenu: { navigationTo in
                                 chatViewModel.showMenu = false

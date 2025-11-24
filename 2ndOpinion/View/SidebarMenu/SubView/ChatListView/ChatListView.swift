@@ -10,14 +10,16 @@ import SwiftUI
 struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     var selectedItem: Route
-    var onDeleteRequested: (Chat) -> Void
-    var onRenameRequested: (Chat) -> Void
-    var onSelectChat: (Chat) -> Void
+    var onDeleteRequested: (ChatData) -> Void
+    var onRenameRequested: (ChatData) -> Void
+    var onSelectChat: (ChatData) -> Void
     var isCompactPreview: Bool = false
 
     var body: some View {
-        ForEach(chatViewModel.allChats.reversed(), id: \.id) { chat in
-            let isSelected = selectedItem == .chat && chatViewModel.chat?.id == chat.id
+        ForEach(chatViewModel.chats, id: \.id) { chat in
+            let isSelected = selectedItem == .chat &&
+                chatViewModel.chat?.id == chat.id
+            
             Text(chat.topic ?? "No topic")
                 .lineLimit(1)
                 .customFont(style: .bodyLRegular)
@@ -26,7 +28,7 @@ struct ChatListView: View {
                 .padding(.horizontal)
                 .background(
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(isSelected ? Color(hex: "F5F5F5") : Color.clear)
+                        .fill(isSelected ? Color(hex: "F5F5F5") : .clear)
                         .padding(.trailing, 16)
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 8))
@@ -59,4 +61,3 @@ struct ChatListView: View {
         }
     }
 }
-

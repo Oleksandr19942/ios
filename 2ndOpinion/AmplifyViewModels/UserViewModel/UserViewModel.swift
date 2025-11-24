@@ -81,9 +81,8 @@ class UserViewModel: ObservableObject {
     
     func handleAddChildButton(subscriptionViewModel: SubscriptionViewModel) -> AddChildAction {
         let childCount = childAccountsCount()
-
         if subscriptionViewModel.isPremiumUser {
-            if childCount < 6 {
+            if childCount < 5 {
                 return .showChildProfile
             } else {
                 return .disableButton
@@ -187,7 +186,7 @@ class UserViewModel: ObservableObject {
     func loadAssociatedAccountsAndChat() async {
         await fetchAssociatedAccounts()
         if let user = user {
-            await chatViewModel.getChatByUserID(user.id)
+            await chatViewModel.fetchChats(user.id)
             await chatViewModel.restoreLastActiveChat()
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)

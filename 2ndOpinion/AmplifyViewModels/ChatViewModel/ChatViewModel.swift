@@ -12,8 +12,8 @@ import SwiftData
 @MainActor
 class ChatViewModel: ObservableObject {
     @Published var chat: ChatData?
+    @Published var chats: [ChatData] = []
     @Published var savedMessagesChat: Chat?
-    @Published var allChats: [Chat] = []
     @Published var messagesData: [ChatDataMessage] = []
     @Published var bookmarkedMessagesData: [ChatDataMessage] = []
     @Published var searchResults: [ChatMessage] = []
@@ -120,27 +120,27 @@ class ChatViewModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
     }
     
-    func switchToChat(_ chat: Chat, skip: Bool = true) async {
+    func switchToChat(_ chat: ChatData, skip: Bool = true) async {
         if skip && self.chat?.id == chat.id { return }
         UserDefaults.standard.lastActiveChatId = chat.id
+        self.chat = chat
         isSendingMessage = false
         isLoadingMessages = false
         stopListening()
         resetCurrentChat()
-        self.chat = ChatData(from: chat)
         await fetchMessagesForChat(chatId: chat.id)
-        self.showMenu = false
         startListening()
+        self.showMenu = false
     }
     
     func restoreLastActiveChat() async {
         if let lastChatId = UserDefaults.standard.lastActiveChatId,
-           let chat = allChats.first(where: { $0.id == lastChatId }) {
+           let chat = chats.first(where: { $0.id == lastChatId }) {
             await switchToChat(chat, skip: false)
             return
         }
 
-        if let first = allChats.last {
+        if let first = chats.first {
             await switchToChat(first, skip: false)
         }
     }
@@ -181,12 +181,12 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    func getChatByUserID(_ userId: String) async {
+    func fetchChats(_ userId: String) async {
         isLoading = true
         defer { isLoading = false }
-
-        if let chat = await repository.getChat(forUserId: userId) {
-            self.chat = chat
+        let fetchedChats = await repository.fetchChats(forUserId: userId)
+        if !fetchedChats.isEmpty {
+            self.chats = fetchedChats
         } else {
             errorMessage = "Chat not found"
         }
@@ -421,7 +421,7 @@ class ChatViewModel: ObservableObject {
     func clearChatData() {
         chat = nil
         savedMessagesChat = nil
-        allChats.removeAll()
+        chats.removeAll()
         messagesData.removeAll()
         bookmarkedMessagesData.removeAll()
         savedItems.removeAll()

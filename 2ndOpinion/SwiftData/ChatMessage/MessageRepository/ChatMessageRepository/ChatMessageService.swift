@@ -12,5 +12,5 @@ protocol ChatMessageService {
     func sendMessage(chatId: String, message: String?, userId: String, files: [String]?, medicalRecords: [String]?, originalId: String?) async throws
     func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage
     func fetchSavedMessages(userID: String) async -> [SavedItem]
-    func getChat(forUserId userId: String) async -> ChatData?
+    func fetchChats(forUserId userId: String) async -> [ChatData]
 }

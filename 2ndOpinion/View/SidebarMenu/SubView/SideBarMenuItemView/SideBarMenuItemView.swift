@@ -7,12 +7,19 @@
 
 import SwiftUI
 
-struct SideBarMenuItemView: View {
+struct SideBarMenuItemView: View, Equatable {
     let icon: ImageResource
     let title: String
     let navigationTarget: Route
     let closeMenu: (Route) -> Void
     let isSelected: Bool
+
+    static func == (lhs: SideBarMenuItemView, rhs: SideBarMenuItemView) -> Bool {
+        return lhs.icon == rhs.icon &&
+               lhs.title == rhs.title &&
+               lhs.navigationTarget == rhs.navigationTarget &&
+               lhs.isSelected == rhs.isSelected
+    }
 
     var body: some View {
         Button(action: {
@@ -38,3 +45,4 @@ struct SideBarMenuItemView: View {
         .padding(.vertical, 4)
     }
 }
+

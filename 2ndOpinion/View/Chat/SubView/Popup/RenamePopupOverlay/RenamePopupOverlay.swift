@@ -9,7 +9,7 @@ import SwiftUI
 
 struct RenamePopupOverlay: View {
     @Binding var isShown: Bool
-    let selectedChat: Chat?
+    let selectedChat: ChatData?
     @ObservedObject var chatViewModel: ChatViewModel
     var onComplete: () -> Void
 

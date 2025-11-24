@@ -10,7 +10,7 @@ import SwiftUI
 struct DeletePopupOverlay: View {
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var isShown: Bool
-    let selectedChat: Chat?
+    let selectedChat: ChatData?
     let userId: String?
     var onComplete: () -> Void
 

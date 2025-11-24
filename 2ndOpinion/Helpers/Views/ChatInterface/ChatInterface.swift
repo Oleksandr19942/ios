@@ -220,6 +220,7 @@ struct ChatInterface: View {
         HStack {
             if message.isUser {
                 userMessageView(for: message)
+                    .padding(.leading, 40)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 assistantMessageView(for: message, scrollProxy: scrollProxy)
@@ -253,7 +254,6 @@ struct ChatInterface: View {
                     showOptions: $showOptions
                 )
                 .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
-                .padding(.leading, 40)
                 .cornerRadius(16)
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))

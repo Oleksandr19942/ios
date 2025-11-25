@@ -220,7 +220,6 @@ struct ChatInterface: View {
         HStack {
             if message.isUser {
                 userMessageView(for: message)
-                    .padding(.leading, 40)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 assistantMessageView(for: message, scrollProxy: scrollProxy)
@@ -319,6 +318,7 @@ struct ChatInterface: View {
                 }
                 MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
             }
+            .padding(.leading, 40)
         }
         .contentShape(Rectangle())
         .onTapGesture {

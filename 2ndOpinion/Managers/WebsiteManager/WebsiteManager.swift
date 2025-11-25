@@ -1,5 +1,5 @@
 //
-//  WebsiteViewModel.swift
+//  WebsiteManager.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 12.03.2025.
@@ -8,15 +8,7 @@
 import SwiftUI
 import WebKit
 
-struct Website: Identifiable {
-    let id = UUID()
-    let title: String
-    let url: String
-    let imageURL: String
-    var subtitle: String
-}
-
-class WebsiteViewModel: ObservableObject {
+class WebsiteManager: ObservableObject {
     @Published var selectedURL: URL? = nil
     @Published var isShowingSheet: Bool = false
     @Published var websites: [Website] = [

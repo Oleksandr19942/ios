@@ -67,7 +67,7 @@ struct SavedMessagesView: View {
                                 buttonTitle: nil,
                                 onAdd: nil
                             )
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.horizontal, 8)
                             .onTapGesture {
                                 self.hideKeyboard()
                             }

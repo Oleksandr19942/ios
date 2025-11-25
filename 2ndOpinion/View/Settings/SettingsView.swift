@@ -12,7 +12,7 @@ struct SettingsView: View {
     @ObservedObject var languageManager = LanguageManager.shared
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
-    @EnvironmentObject var websiteViewModel: WebsiteViewModel
+    @EnvironmentObject var websiteViewModel: WebsiteManager
     @EnvironmentObject var navigationManager: NavigationManager
     @Environment(\.dismiss) private var dismiss
     

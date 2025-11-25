@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SourcesView: View {
     var openSideBar: (() -> Void)?
-    @EnvironmentObject var viewModel: WebsiteViewModel
+    @EnvironmentObject var viewModel: WebsiteManager
     
     var body: some View {
         NavigationView {

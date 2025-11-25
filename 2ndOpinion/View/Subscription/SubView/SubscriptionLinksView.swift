@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SubscriptionLinksView: View {
-    @EnvironmentObject var websiteViewModel: WebsiteViewModel
+    @EnvironmentObject var websiteViewModel: WebsiteManager
     
     var body: some View {
         Text(attributedString)

@@ -29,7 +29,7 @@ struct AccountProfileView: View {
     @State private var birthday: String?
     @State private var gender = ""
     @State private var isBirthdayPickerVisible: Bool = false
-    @State private var showAlert = true
+    @State private var showAlert = false
     
     var body: some View {
         NavigationStack {

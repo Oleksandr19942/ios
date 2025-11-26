@@ -1,9 +1,9 @@
 {
   "auth": {
-    "user_pool_id": "eu-central-1_rdDuVgxBN",
-    "aws_region": "eu-central-1",
-    "user_pool_client_id": "7obucf2hcqmibgi76sli0poms1",
-    "identity_pool_id": "eu-central-1:7f423226-4f77-4172-8dfa-a9f35ce2004a",
+    "user_pool_id": "us-east-1_NgmwJfmK5",
+    "aws_region": "us-east-1",
+    "user_pool_client_id": "1tqtncge5a6f5t5pt2jj4ku9ve",
+    "identity_pool_id": "us-east-1:bda595ea-12f8-43e2-82e5-869255d82b22",
     "mfa_methods": [],
     "standard_required_attributes": [
       "email"
@@ -44,13 +44,13 @@
         "profile",
         "aws.cognito.signin.user.admin"
       ],
-      "domain": "f23c755f2fb1da768cb9.auth.eu-central-1.amazoncognito.com"
+      "domain": "auth.2ndopinions.ai"
     },
     "unauthenticated_identities_enabled": true
   },
   "data": {
-    "url": "https://zhmq7bhdprbkzepjnz7ntnhgla.appsync-api.eu-central-1.amazonaws.com/graphql",
-    "aws_region": "eu-central-1",
+    "url": "https://w2fbrfrl35g7bastedeznfulyi.appsync-api.us-east-1.amazonaws.com/graphql",
+    "aws_region": "us-east-1",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
     "authorization_types": [
       "AWS_IAM"
@@ -238,10 +238,19 @@
               "isRequired": false,
               "attributes": []
             },
+            "location": {
+              "name": "location",
+              "isArray": false,
+              "type": {
+                "nonModel": "Location"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
             "test": {
               "name": "test",
               "isArray": false,
-              "type": "Boolean",
+              "type": "String",
               "isRequired": false,
               "attributes": []
             },
@@ -1620,6 +1629,53 @@
         }
       },
       "nonModels": {
+        "Location": {
+          "name": "Location",
+          "fields": {
+            "country": {
+              "name": "country",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "city": {
+              "name": "city",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "zip": {
+              "name": "zip",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "latitude": {
+              "name": "latitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false,
+              "attributes": []
+            },
+            "longitude": {
+              "name": "longitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false,
+              "attributes": []
+            },
+            "isSharingLocation": {
+              "name": "isSharingLocation",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
         "customFilesType": {
           "name": "customFilesType",
           "fields": {
@@ -2134,6 +2190,32 @@
             }
           }
         },
+        "sendPushNotification": {
+          "name": "sendPushNotification",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "body": {
+              "name": "body",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        },
         "createSummaryInChat": {
           "name": "createSummaryInChat",
           "isArray": false,
@@ -2278,18 +2360,83 @@
               "isRequired": true
             }
           }
+        },
+        "updateUserLocation": {
+          "name": "updateUserLocation",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "location": {
+              "name": "location",
+              "isArray": false,
+              "type": {
+                "input": "LocationInput"
+              },
+              "isRequired": false
+            },
+            "ownerId": {
+              "name": "ownerId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        }
+      },
+      "inputs": {
+        "LocationInput": {
+          "name": "LocationInput",
+          "attributes": {
+            "country": {
+              "name": "country",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "city": {
+              "name": "city",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "zip": {
+              "name": "zip",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "latitude": {
+              "name": "latitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false
+            },
+            "longitude": {
+              "name": "longitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false
+            },
+            "isSharingLocation": {
+              "name": "isSharingLocation",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false
+            }
+          }
         }
       }
     }
   },
   "storage": {
-    "aws_region": "eu-central-1",
-    "bucket_name": "amplify-d3neyf1lni33u0-dev-br-assetsbucket5f3b285a-wx6laexz5h0c",
+    "aws_region": "us-east-1",
+    "bucket_name": "amplify-d125ycbunpoqco-main-b-assetsbucket5f3b285a-5c0dnz8d5icd",
     "buckets": [
       {
         "name": "assets",
-        "bucket_name": "amplify-d3neyf1lni33u0-dev-br-assetsbucket5f3b285a-wx6laexz5h0c",
-        "aws_region": "eu-central-1",
+        "bucket_name": "amplify-d125ycbunpoqco-main-b-assetsbucket5f3b285a-5c0dnz8d5icd",
+        "aws_region": "us-east-1",
         "paths": {
           "public/*": {
             "authenticated": [
@@ -2306,10 +2453,10 @@
   "version": "1.4",
   "custom": {
     "API": {
-      "myHttpApiamplifyd3neyf1lni33u0devbranchfd8c00140eapistack1C33CD2B": {
-        "endpoint": "https://0j7ngezvk6.execute-api.eu-central-1.amazonaws.com/",
-        "region": "eu-central-1",
-        "apiName": "myHttpApiamplifyd3neyf1lni33u0devbranchfd8c00140eapistack1C33CD2B"
+      "myHttpApiamplifyd125ycbunpoqcomainbranch242c2eda17apistack420E714A": {
+        "endpoint": "https://7rnb96yrrk.execute-api.us-east-1.amazonaws.com/",
+        "region": "us-east-1",
+        "apiName": "myHttpApiamplifyd125ycbunpoqcomainbranch242c2eda17apistack420E714A"
       }
     }
   }

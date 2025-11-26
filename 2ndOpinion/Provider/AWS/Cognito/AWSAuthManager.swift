@@ -26,12 +26,12 @@ class AWSInitializer {
             let storagePlugin = AWSS3StoragePlugin()
             try Amplify.add(plugin: storagePlugin)
             #if APP_DEV
-            // 2ndOpinionDev target
             try Amplify.configure(with: .resource(named: "amplify_outputs_dev"))
+            print("Initialized Amplify DEV")
             #else
             try Amplify.configure(with: .resource(named: "amplify_outputs_prod"))
+            print("Initialized Amplify PROD")
             #endif
-            print("Initialized Amplify")
         } catch {
             print("Unable to configure Amplify \(error)")
         }

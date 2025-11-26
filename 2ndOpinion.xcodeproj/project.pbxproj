@@ -19,6 +19,25 @@
 		0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */; };
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
+		8F4C23812ED65A32005401E6 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236A2ED65A32005401E6 /* AWSAPIPlugin */; };
+		8F4C23822ED65A32005401E6 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23702ED65A32005401E6 /* Amplify */; };
+		8F4C23832ED65A32005401E6 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23712ED65A32005401E6 /* WhisperKit */; };
+		8F4C23842ED65A32005401E6 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236C2ED65A32005401E6 /* AWSCognitoAuthPlugin */; };
+		8F4C23852ED65A32005401E6 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23792ED65A32005401E6 /* FirebaseCore */; };
+		8F4C23862ED65A32005401E6 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C237B2ED65A32005401E6 /* FirebaseFirestore */; };
+		8F4C23872ED65A32005401E6 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23772ED65A32005401E6 /* FirebaseAnalytics */; };
+		8F4C23882ED65A32005401E6 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23682ED65A32005401E6 /* AWSCognitoAuthPlugin */; };
+		8F4C23892ED65A32005401E6 /* AWSS3StoragePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236F2ED65A32005401E6 /* AWSS3StoragePlugin */; };
+		8F4C238A2ED65A32005401E6 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C237D2ED65A32005401E6 /* FirebaseRemoteConfig */; };
+		8F4C238B2ED65A32005401E6 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C237C2ED65A32005401E6 /* FirebaseMessaging */; };
+		8F4C238C2ED65A32005401E6 /* CalendarDatePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23732ED65A32005401E6 /* CalendarDatePicker */; };
+		8F4C238D2ED65A32005401E6 /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23692ED65A32005401E6 /* Amplify */; };
+		8F4C238E2ED65A32005401E6 /* AWSDataStorePlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236D2ED65A32005401E6 /* AWSDataStorePlugin */; };
+		8F4C238F2ED65A32005401E6 /* AWSPluginsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236E2ED65A32005401E6 /* AWSPluginsCore */; };
+		8F4C23902ED65A32005401E6 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C237A2ED65A32005401E6 /* FirebaseCrashlytics */; };
+		8F4C23912ED65A32005401E6 /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
+		8F4C23922ED65A32005401E6 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C23752ED65A32005401E6 /* Lottie */; };
+		8F4C23942ED65A32005401E6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0E3BA59B2E546F7200FA72A6 /* Localizable.strings */; };
 		8F68153D2C92396700B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13A2C82731700FC1F4B /* AWSCognitoAuthPlugin */; };
 		8F6815402C9239D200B66F05 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F68153F2C9239D200B66F05 /* AWSAPIPlugin */; };
 		8F6815442C9239D200B66F05 /* AWSCognitoAuthPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F6815432C9239D200B66F05 /* AWSCognitoAuthPlugin */; };
@@ -31,17 +50,60 @@
 /* Begin PBXFileReference section */
 		0E3BA59A2E546F7200FA72A6 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		0E3BA59D2E546F7600FA72A6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		8F4C23982ED65A32005401E6 /* 2ndOpinionDev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinionDev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.release.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.release.xcconfig"; sourceTree = "<group>"; };
 		CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_2ndOpinion.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-2ndOpinion.debug.xcconfig"; path = "Target Support Files/Pods-2ndOpinion/Pods-2ndOpinion.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8F4C23DD2ED667AD005401E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				amplify_outputs_dev.json,
+			);
+			target = 8FBA86542C0B5C39009A1D0B /* 2ndOpinion */;
+		};
+		8F4C25272ED66D67005401E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				amplify_outputs_prod.json,
+			);
+			target = 8F4C23672ED65A32005401E6 /* 2ndOpinionDev */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		B01A44272D4BB265002F570F /* 2ndOpinion */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = 2ndOpinion; sourceTree = "<group>"; };
+		B01A44272D4BB265002F570F /* 2ndOpinion */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (8F4C23DD2ED667AD005401E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 8F4C25272ED66D67005401E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = 2ndOpinion; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		8F4C23802ED65A32005401E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F4C23812ED65A32005401E6 /* AWSAPIPlugin in Frameworks */,
+				8F4C23822ED65A32005401E6 /* Amplify in Frameworks */,
+				8F4C23832ED65A32005401E6 /* WhisperKit in Frameworks */,
+				8F4C23842ED65A32005401E6 /* AWSCognitoAuthPlugin in Frameworks */,
+				8F4C23852ED65A32005401E6 /* FirebaseCore in Frameworks */,
+				8F4C23862ED65A32005401E6 /* FirebaseFirestore in Frameworks */,
+				8F4C23872ED65A32005401E6 /* FirebaseAnalytics in Frameworks */,
+				8F4C23882ED65A32005401E6 /* AWSCognitoAuthPlugin in Frameworks */,
+				8F4C23892ED65A32005401E6 /* AWSS3StoragePlugin in Frameworks */,
+				8F4C238A2ED65A32005401E6 /* FirebaseRemoteConfig in Frameworks */,
+				8F4C238B2ED65A32005401E6 /* FirebaseMessaging in Frameworks */,
+				8F4C238C2ED65A32005401E6 /* CalendarDatePicker in Frameworks */,
+				8F4C238D2ED65A32005401E6 /* Amplify in Frameworks */,
+				8F4C238E2ED65A32005401E6 /* AWSDataStorePlugin in Frameworks */,
+				8F4C238F2ED65A32005401E6 /* AWSPluginsCore in Frameworks */,
+				8F4C23902ED65A32005401E6 /* FirebaseCrashlytics in Frameworks */,
+				8F4C23912ED65A32005401E6 /* Pods_2ndOpinion.framework in Frameworks */,
+				8F4C23922ED65A32005401E6 /* Lottie in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8FBA86522C0B5C39009A1D0B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -102,6 +164,7 @@
 			isa = PBXGroup;
 			children = (
 				8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */,
+				8F4C23982ED65A32005401E6 /* 2ndOpinionDev.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -109,6 +172,46 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		8F4C23672ED65A32005401E6 /* 2ndOpinionDev */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8F4C23952ED65A32005401E6 /* Build configuration list for PBXNativeTarget "2ndOpinionDev" */;
+			buildPhases = (
+				8F4C237E2ED65A32005401E6 /* [CP] Check Pods Manifest.lock */,
+				8F4C237F2ED65A32005401E6 /* Sources */,
+				8F4C23802ED65A32005401E6 /* Frameworks */,
+				8F4C23932ED65A32005401E6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B01A44272D4BB265002F570F /* 2ndOpinion */,
+			);
+			name = 2ndOpinionDev;
+			packageProductDependencies = (
+				8F4C23682ED65A32005401E6 /* AWSCognitoAuthPlugin */,
+				8F4C23692ED65A32005401E6 /* Amplify */,
+				8F4C236A2ED65A32005401E6 /* AWSAPIPlugin */,
+				8F4C236C2ED65A32005401E6 /* AWSCognitoAuthPlugin */,
+				8F4C236D2ED65A32005401E6 /* AWSDataStorePlugin */,
+				8F4C236E2ED65A32005401E6 /* AWSPluginsCore */,
+				8F4C236F2ED65A32005401E6 /* AWSS3StoragePlugin */,
+				8F4C23702ED65A32005401E6 /* Amplify */,
+				8F4C23712ED65A32005401E6 /* WhisperKit */,
+				8F4C23732ED65A32005401E6 /* CalendarDatePicker */,
+				8F4C23752ED65A32005401E6 /* Lottie */,
+				8F4C23772ED65A32005401E6 /* FirebaseAnalytics */,
+				8F4C23792ED65A32005401E6 /* FirebaseCore */,
+				8F4C237A2ED65A32005401E6 /* FirebaseCrashlytics */,
+				8F4C237B2ED65A32005401E6 /* FirebaseFirestore */,
+				8F4C237C2ED65A32005401E6 /* FirebaseMessaging */,
+				8F4C237D2ED65A32005401E6 /* FirebaseRemoteConfig */,
+			);
+			productName = 2ndOpinion;
+			productReference = 8F4C23982ED65A32005401E6 /* 2ndOpinionDev.app */;
+			productType = "com.apple.product-type.application";
+		};
 		8FBA86542C0B5C39009A1D0B /* 2ndOpinion */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8FBA86652C0B5C3C009A1D0B /* Build configuration list for PBXNativeTarget "2ndOpinion" */;
@@ -186,11 +289,20 @@
 			projectRoot = "";
 			targets = (
 				8FBA86542C0B5C39009A1D0B /* 2ndOpinion */,
+				8F4C23672ED65A32005401E6 /* 2ndOpinionDev */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		8F4C23932ED65A32005401E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F4C23942ED65A32005401E6 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8FBA86532C0B5C39009A1D0B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -224,9 +336,38 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		8F4C237E2ED65A32005401E6 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-2ndOpinion-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		8F4C237F2ED65A32005401E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8FBA86512C0B5C39009A1D0B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -249,6 +390,100 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		8F4C23962ED65A32005401E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D505D6F3DCD321FDE413C988 /* Pods-2ndOpinion.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 163;
+				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
+				DEVELOPMENT_TEAM = AAZHPDPD2B;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "2ndOpinionDev-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion Dev";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.3.2;
+				OTHER_SWIFT_FLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinions.-ndOpinions.dev";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_DEV;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8F4C23972ED65A32005401E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 93E1E4F03D1DAB7A41B0B737 /* Pods-2ndOpinion.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = 2ndOpinion/2ndOpinion.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 163;
+				DEVELOPMENT_ASSET_PATHS = "\"2ndOpinion/Preview Content\"";
+				DEVELOPMENT_TEAM = AAZHPDPD2B;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "2ndOpinionDev-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "2ND Opinion Dev";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Allow camera access to take and send photos in chat\"";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.3.2;
+				OTHER_SWIFT_FLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.2ndopinions.-ndOpinions.dev";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_DEV;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		8FBA86632C0B5C3C009A1D0B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -461,6 +696,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		8F4C23952ED65A32005401E6 /* Build configuration list for PBXNativeTarget "2ndOpinionDev" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8F4C23962ED65A32005401E6 /* Debug */,
+				8F4C23972ED65A32005401E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		8FBA86502C0B5C39009A1D0B /* Build configuration list for PBXProject "2ndOpinion" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -512,6 +756,46 @@
 			requirement = {
 				branch = main;
 				kind = branch;
+			};
+		};
+		8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/aws-amplify/amplify-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.39.0;
+			};
+		};
+		8F4C23722ED65A32005401E6 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/WhisperKit";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+		8F4C23742ED65A32005401E6 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/VasylynaS/CalendarDatePicker.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+		8F4C23762ED65A32005401E6 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.2;
+			};
+		};
+		8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.4.0;
 			};
 		};
 		8F68153E2C9239D200B66F05 /* XCRemoteSwiftPackageReference "amplify-swift" */ = {
@@ -577,6 +861,89 @@
 		8F3EF13C2C82731700FC1F4B /* Amplify */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Amplify;
+		};
+		8F4C23682ED65A32005401E6 /* AWSCognitoAuthPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AWSCognitoAuthPlugin;
+		};
+		8F4C23692ED65A32005401E6 /* Amplify */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Amplify;
+		};
+		8F4C236A2ED65A32005401E6 /* AWSAPIPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSAPIPlugin;
+		};
+		8F4C236C2ED65A32005401E6 /* AWSCognitoAuthPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSCognitoAuthPlugin;
+		};
+		8F4C236D2ED65A32005401E6 /* AWSDataStorePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSDataStorePlugin;
+		};
+		8F4C236E2ED65A32005401E6 /* AWSPluginsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSPluginsCore;
+		};
+		8F4C236F2ED65A32005401E6 /* AWSS3StoragePlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = AWSS3StoragePlugin;
+		};
+		8F4C23702ED65A32005401E6 /* Amplify */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C236B2ED65A32005401E6 /* XCRemoteSwiftPackageReference "amplify-swift" */;
+			productName = Amplify;
+		};
+		8F4C23712ED65A32005401E6 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23722ED65A32005401E6 /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
+		8F4C23732ED65A32005401E6 /* CalendarDatePicker */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23742ED65A32005401E6 /* XCRemoteSwiftPackageReference "CalendarDatePicker" */;
+			productName = CalendarDatePicker;
+		};
+		8F4C23752ED65A32005401E6 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23762ED65A32005401E6 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
+		8F4C23772ED65A32005401E6 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		8F4C23792ED65A32005401E6 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		8F4C237A2ED65A32005401E6 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		8F4C237B2ED65A32005401E6 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		8F4C237C2ED65A32005401E6 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		8F4C237D2ED65A32005401E6 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F4C23782ED65A32005401E6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 		8F68153F2C9239D200B66F05 /* AWSAPIPlugin */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -238,10 +238,19 @@
               "isRequired": false,
               "attributes": []
             },
+            "location": {
+              "name": "location",
+              "isArray": false,
+              "type": {
+                "nonModel": "Location"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
             "test": {
               "name": "test",
               "isArray": false,
-              "type": "Boolean",
+              "type": "String",
               "isRequired": false,
               "attributes": []
             },
@@ -1620,6 +1629,53 @@
         }
       },
       "nonModels": {
+        "Location": {
+          "name": "Location",
+          "fields": {
+            "country": {
+              "name": "country",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "city": {
+              "name": "city",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "zip": {
+              "name": "zip",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "latitude": {
+              "name": "latitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false,
+              "attributes": []
+            },
+            "longitude": {
+              "name": "longitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false,
+              "attributes": []
+            },
+            "isSharingLocation": {
+              "name": "isSharingLocation",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
         "customFilesType": {
           "name": "customFilesType",
           "fields": {
@@ -1731,6 +1787,59 @@
           "type": {
             "model": "ChatMessage"
           },
+          "isRequired": false,
+          "arguments": {
+            "message": {
+              "name": "message",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "medicalRecords": {
+              "name": "medicalRecords",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "medication": {
+              "name": "medication",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "originalId": {
+              "name": "originalId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        },
+        "sendMessageV2": {
+          "name": "sendMessageV2",
+          "isArray": false,
+          "type": "String",
           "isRequired": false,
           "arguments": {
             "message": {
@@ -2044,6 +2153,33 @@
               "isRequired": false
             }
           }
+        },
+        "semanticSearch": {
+          "name": "semanticSearch",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "searchTypes": {
+              "name": "searchTypes",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            }
+          }
         }
       },
       "mutations": {
@@ -2134,12 +2270,83 @@
             }
           }
         },
+        "sendPushNotification": {
+          "name": "sendPushNotification",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "body": {
+              "name": "body",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        },
         "createSummaryInChat": {
           "name": "createSummaryInChat",
           "isArray": false,
           "type": {
             "model": "SummeryInChat"
           },
+          "isRequired": false,
+          "arguments": {
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "messageId": {
+              "name": "messageId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "from": {
+              "name": "from",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false
+            },
+            "to": {
+              "name": "to",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false
+            },
+            "messagesId": {
+              "name": "messagesId",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            },
+            "ownerId": {
+              "name": "ownerId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        },
+        "createSummaryInChatV2": {
+          "name": "createSummaryInChatV2",
+          "isArray": false,
+          "type": "String",
           "isRequired": false,
           "arguments": {
             "chatId": {
@@ -2276,6 +2483,65 @@
               "isArray": false,
               "type": "String",
               "isRequired": true
+            }
+          }
+        },
+        "updateUserLocation": {
+          "name": "updateUserLocation",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "location": {
+              "name": "location",
+              "isArray": false,
+              "type": {
+                "input": "LocationInput"
+              },
+              "isRequired": false
+            }
+          }
+        }
+      },
+      "inputs": {
+        "LocationInput": {
+          "name": "LocationInput",
+          "attributes": {
+            "country": {
+              "name": "country",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "city": {
+              "name": "city",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "zip": {
+              "name": "zip",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "latitude": {
+              "name": "latitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false
+            },
+            "longitude": {
+              "name": "longitude",
+              "isArray": false,
+              "type": "Float",
+              "isRequired": false
+            },
+            "isSharingLocation": {
+              "name": "isSharingLocation",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false
             }
           }
         }

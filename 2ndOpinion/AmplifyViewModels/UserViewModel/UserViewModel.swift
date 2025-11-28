@@ -186,6 +186,7 @@ class UserViewModel: ObservableObject {
     func loadAssociatedAccountsAndChat() async {
         await fetchAssociatedAccounts()
         if let user = user {
+            await chatViewModel.fetchChats(user.id)
             await chatViewModel.restoreLastActiveChat()
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)

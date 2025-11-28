@@ -22,8 +22,7 @@ final class HighlightedTextCacheManager: ObservableObject {
             return cached
         }
         
-        let parsed = AttributedTextHelper.parseMarkdownLinks(from: message)
-        var full = parsed.reduce(AttributedString(), +)
+        var full = StyledMarkdown.parse(message)
         
         if !searchText.isEmpty,
            let range = full.range(of: searchText, options: .caseInsensitive) {

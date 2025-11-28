@@ -9,9 +9,9 @@ import Foundation
 
 enum ActivityLevelTypes: String {
     case none = "Not Set"
-    case lowActivity = "Low activity"
+    case lowActivity = "Lightly active"
     case sedentary = "Sedentary"
-    case active = "Active"
+    case active = "Moderate active"
     case veryActive = "Very active"
     
     static func getTypeByValue(_ value: Double?) -> ActivityLevelTypes {
@@ -28,9 +28,9 @@ enum ActivityLevelTypes: String {
     var displayString: String {
         switch self {
         case .none:
-            return "Not Set"
+            return NSLocalizedString("Not Set", comment: "")
         default:
-            return self.rawValue
+            return NSLocalizedString(self.rawValue, comment: "")
         }
     }
 }

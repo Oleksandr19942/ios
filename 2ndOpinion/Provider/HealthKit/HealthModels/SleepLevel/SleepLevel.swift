@@ -34,13 +34,6 @@ enum SleepLevel: String, CaseIterable, Identifiable {
     }
     
     var description: String {
-        switch self {
-        case .notSet: return "Not Set"
-        case .insufficient: return "Insufficient"
-        case .belowAverage: return "Below average"
-        case .average: return "Average"
-        case .aboveAverage: return "Above average"
-        case .excessive: return "Excessive"
-        }
+        NSLocalizedString(self.rawValue, comment: "")
     }
 }

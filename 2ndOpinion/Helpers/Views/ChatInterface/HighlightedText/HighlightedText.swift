@@ -68,15 +68,10 @@ struct HighlightedText: View {
         _showOptions = showOptions
 
         if let msg = message {
-            var cleaned = msg.replacingOccurrences(of: "\"", with: "")
-            cleaned = cleaned.replacingOccurrences(of: "\\*\\*", with: "", options: .regularExpression)
-            cleaned = cleaned.replacingOccurrences(of: "#+", with: "", options: .regularExpression)
-            self.cleanedMessage = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.cleanedMessage = msg.trimmingCharacters(in: .whitespacesAndNewlines)
         } else {
             self.cleanedMessage = ""
         }
-        self._attributedCharacters = State(initialValue: AttributedTextHelper.parseMarkdownLinks(from: self.cleanedMessage))
-        
     }
 
     var body: some View {
@@ -84,11 +79,13 @@ struct HighlightedText: View {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     if (isLastMessage && !isUser && !isSavedMessages) || isVisibleOnScreen {
-                        Text(HighlightedTextCacheManager.shared.getOrParse(
-                            messageId: messageId,
-                            message: cleanedMessage,
-                            searchText: searchText
-                        ))
+                        Text(
+                            HighlightedTextCacheManager.shared.getOrParse(
+                                messageId: messageId,
+                                message: cleanedMessage,
+                                searchText: searchText
+                            )
+                        )
                         .customFont(style: .bodyLRegular)
                     } else {
                         Text(fullHighlightedText)

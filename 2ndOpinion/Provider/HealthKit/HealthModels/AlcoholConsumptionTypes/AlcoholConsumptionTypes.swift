@@ -34,9 +34,9 @@ enum AlcoholConsumptionTypes: String {
     }
     
     var displayString: String {
-        switch self {
-        case .none: return "Not Set"
-        default: return self.rawValue
-        }
-    }
+         switch self {
+         case .none: return NSLocalizedString("Not Set", comment: "")
+         default: return NSLocalizedString(self.rawValue, comment: "")
+         }
+     }
 }

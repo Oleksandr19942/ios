@@ -76,10 +76,14 @@ class ChatViewModel: ObservableObject {
             guard let self = self else { return }
             Task { @MainActor in
                 let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
-                if chatDataMessage.isUser == true,
+                if chatDataMessage.isUser,
                    let originalId = chatDataMessage.originalId,
                    let index = self.messagesData.firstIndex(where: { $0.originalId == originalId }) {
-                    self.messagesData[index] = chatDataMessage
+                    let existingMessage = self.messagesData[index]
+                    existingMessage.content = chatDataMessage.content
+                    existingMessage.medicalRecords = chatDataMessage.medicalRecords
+                    existingMessage.files = chatDataMessage.files
+                    existingMessage.summary = chatDataMessage.summary
                     self.isSendingMessage = false
                     return
                 }

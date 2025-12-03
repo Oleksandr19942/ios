@@ -1,9 +1,3 @@
-//
-//  _ndOpinionApp.swift
-//  2ndOpinion
-//
-//  Created by Oleksandr Matviishyn on 01.06.2024.
-//
 
 import SwiftUI
 import SwiftData
@@ -23,6 +17,7 @@ struct SecondOpinionApp: App {
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteManager = WebsiteManager()
     @StateObject private var navigationManager = NavigationManager()
+    @StateObject private var noteViewModel = NoteViewModel()
     @StateObject private var languageManager = LanguageManager.shared
     @UIApplicationDelegateAdaptor(PushManager.self) var pushManager
 
@@ -75,6 +70,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(summeryViewModel)
                 .environmentObject(languageManager)
                 .environmentObject(navigationManager)
+                .environmentObject(noteViewModel)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
                 .environmentObject(pushManager)

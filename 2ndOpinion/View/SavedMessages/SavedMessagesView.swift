@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
-    @StateObject private var noteViewModel = NoteViewModel()
+    @EnvironmentObject var noteViewModel: NoteViewModel
     @Binding var openSavedMessages: Bool
     var openSideBar: (() -> Void)?
     

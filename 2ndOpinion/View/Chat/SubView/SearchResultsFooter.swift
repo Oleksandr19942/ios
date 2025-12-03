@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SearchResultsFooter: View {
     var searchText: String
-    var searchResults: [ChatMessage]
+    var resultsCount: Int
     @Binding var selectedResultIndex: Int?
 
     var body: some View {
@@ -27,35 +27,40 @@ struct SearchResultsFooter: View {
                         .padding(.trailing, 8)
                         .padding(.leading, 16)
 
-                    if searchResults.isEmpty {
+                    if resultsCount == 0 {
                         Text("No results found".localized)
                             .foregroundColor(Color.black.opacity(0.6))
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
+
                     } else if let selectedIndex = selectedResultIndex {
-                        Text(String(format: "%d of %d".localized, selectedIndex + 1, searchResults.count))
+                        Text(String(format: "%d of %d".localized,
+                                    selectedIndex + 1, resultsCount))
                             .foregroundColor(Color.black.opacity(0.6))
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
+
                     } else {
-                        Text(String(format: "%d results found".localized, searchResults.count))
+                        Text(String(format: "%d results found".localized,
+                                    resultsCount))
                             .foregroundColor(Color.black.opacity(0.6))
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                     }
 
                     Spacer()
-                    if !searchResults.isEmpty {
+
+                    if resultsCount > 0 {
                         SearchNavigationView(
                             selectedResultIndex: $selectedResultIndex,
-                            searchResultsCount: searchResults.count,
+                            searchResultsCount: resultsCount,
                             onPrevious: {
-                                if let currentIndex = selectedResultIndex, currentIndex > 0 {
-                                    selectedResultIndex = currentIndex - 1
+                                if let current = selectedResultIndex, current > 0 {
+                                    selectedResultIndex = current - 1
                                 } else {
-                                    selectedResultIndex = searchResults.count - 1
+                                    selectedResultIndex = resultsCount - 1
                                 }
                             },
                             onNext: {
-                                if let currentIndex = selectedResultIndex, currentIndex < searchResults.count - 1 {
-                                    selectedResultIndex = currentIndex + 1
+                                if let current = selectedResultIndex, current < resultsCount - 1 {
+                                    selectedResultIndex = current + 1
                                 } else {
                                     selectedResultIndex = 0
                                 }
@@ -70,14 +75,11 @@ struct SearchResultsFooter: View {
     }
 }
 
+
 #Preview {
     SearchResultsFooter(
         searchText: "Test",
-        searchResults: [
-            ChatMessage(id: "1", chatId: "chat1", userId: "", content: "Hello"),
-            ChatMessage(id: "2", chatId: "chat1", userId: "", content: "How are you?")
-        ],
+        resultsCount: 10,
         selectedResultIndex: .constant(1)
     )
 }
-

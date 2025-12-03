@@ -16,6 +16,7 @@ enum ChatFocusField: Hashable {
 struct ChatInterface: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var noteViewModel: NoteViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
@@ -140,7 +141,9 @@ struct ChatInterface: View {
                     VStack(spacing: 0) {
                         SearchResultsFooter(
                             searchText: searchText,
-                            searchResults: chatViewModel.searchResults,
+                            resultsCount: isSavedMessages
+                                         ? noteViewModel.searchNoteResults.count
+                                         : chatViewModel.searchResults.count,
                             selectedResultIndex: $selectedResultIndex
                         )
                         .contentShape(Rectangle())

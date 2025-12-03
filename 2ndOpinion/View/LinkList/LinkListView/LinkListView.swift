@@ -8,15 +8,15 @@
 import SwiftUI
 
 struct LinkListView: View {
-    @EnvironmentObject private var linkListViewModel: LinkListViewModel
+    @EnvironmentObject private var linkListManager: LinkListManager
     let links: [String]
     let messageId: String 
     
     var body: some View {
         NavigationView {
             ScrollView {
-                ForEach(linkListViewModel.linksByMessage[messageId]?.indices ?? 0..<0, id: \.self) { index in
-                    if let metadata = linkListViewModel.linksByMessage[messageId]?[index],
+                ForEach(linkListManager.linksByMessage[messageId]?.indices ?? 0..<0, id: \.self) { index in
+                    if let metadata = linkListManager.linksByMessage[messageId]?[index],
                        let url = URL(string: metadata.url) {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -60,7 +60,7 @@ struct LinkListView: View {
                         }
                     }
                     
-                    if index < (linkListViewModel.linksByMessage[messageId]?.count ?? 1) - 1 {
+                    if index < (linkListManager.linksByMessage[messageId]?.count ?? 1) - 1 {
                         Divider()
                             .frame(height: 1)
                             .background(Color(hex: "#F2F2F2"))
@@ -72,7 +72,7 @@ struct LinkListView: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 print("🚀 LinkListView onAppear for messageId: \(messageId) at \(Date())")
-                linkListViewModel.setLinks(links, for: messageId)
+                linkListManager.setLinks(links, for: messageId)
             }
         }
     }

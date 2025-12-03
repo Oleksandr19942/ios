@@ -1,5 +1,5 @@
 //
-//  LinkListViewModel.swift
+//  LinkListManager.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 27.05.2025.
@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-class LinkListViewModel: ObservableObject {
+class LinkListManager: ObservableObject {
     @Published var linksByMessage: [String: [LinkMetadata]] = [:]
     @Published var isLoading: [String: Bool] = [:]
     private var isFetching: [String: Bool] = [:]
     private var metadataCache: [String: LinkMetadata] = [:]
 
     init() {
-        print("LinkListViewModel initialized at \(Date())")
+        print("LinkListManager initialized at \(Date())")
     }
 
     func setLinks(_ links: [String], for messageId: String) {

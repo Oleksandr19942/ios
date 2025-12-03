@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
+    @StateObject private var noteViewModel = NoteViewModel()
     @Binding var openSavedMessages: Bool
     var openSideBar: (() -> Void)?
     
@@ -55,10 +56,7 @@ struct SavedMessagesView: View {
                 }
                 
                 ZStack {
-                    if chatViewModel.isLoading {
-                        CustomProgressView()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else if chatViewModel.savedItems.isEmpty {
+                    if chatViewModel.savedItems.isEmpty {
                         VStack {
                             EmptyStatePlaceholderView(
                                 imageName: "emptyStateNT",
@@ -122,9 +120,9 @@ struct SavedMessagesView: View {
                 }
             }
             .onChange(of: searchText) { newValue in
-                if let chatId = chatViewModel.chat?.id {
+                if let userId = userViewModel.user?.id {
                     Task {
-                        await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
+                        await noteViewModel.searchNotes(query: newValue.isEmpty ? nil : newValue, userId: userId, limit: nil)
                     }
                 }
             }

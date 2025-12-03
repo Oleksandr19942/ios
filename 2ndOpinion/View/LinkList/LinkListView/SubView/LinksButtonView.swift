@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LinksButtonView: View {
-    @EnvironmentObject private var linkListViewModel: LinkListViewModel
+    @EnvironmentObject private var linkListManager: LinkListManager
     let links: [String?]
     let messageId: String
     @State private var showLinkSheet: Bool = false
@@ -26,7 +26,7 @@ struct LinksButtonView: View {
                         .customFont(style: TypographyStyle.bodyLRegular)
                     
                     HStack(spacing: overlapSpacing) {
-                        ForEach(linkListViewModel.linksByMessage[messageId] ?? [], id: \.id) { link in
+                        ForEach(linkListManager.linksByMessage[messageId] ?? [], id: \.id) { link in
                             if let imageUrl = link.imageUrl, let imageUrlObj = URL(string: imageUrl) {
                                 AsyncImage(url: imageUrlObj) { phase in
                                     switch phase {
@@ -74,7 +74,7 @@ struct LinksButtonView: View {
                 .padding(.horizontal, 16)
                 .contentShape(Rectangle())
                 .onAppear {
-                    linkListViewModel.setLinks(validLinks, for: messageId)
+                    linkListManager.setLinks(validLinks, for: messageId)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)

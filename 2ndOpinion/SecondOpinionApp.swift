@@ -15,7 +15,7 @@ struct SecondOpinionApp: App {
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var chatViewModel: ChatViewModel
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
-    @StateObject private var linkListViewModel = LinkListViewModel()
+    @StateObject private var linkListManager = LinkListManager()
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @StateObject private var summeryViewModel = SummeryViewModel()
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
@@ -65,7 +65,7 @@ struct SecondOpinionApp: App {
                 .environmentObject(chatViewModel)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
-                .environmentObject(linkListViewModel)
+                .environmentObject(linkListManager)
                 .environmentObject(medicalRecordsViewModel)
                 .environmentObject(createMedicalRecordViewModel)
                 .environmentObject(attachmentViewModel)

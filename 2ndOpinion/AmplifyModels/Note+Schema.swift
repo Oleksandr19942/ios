@@ -3,7 +3,7 @@ import Amplify
 import Foundation
 
 extension Note {
-  // MARK: - CodingKeys 
+  // MARK: - CodingKeys
    public enum CodingKeys: String, ModelKey {
     case id
     case userId
@@ -14,7 +14,7 @@ extension Note {
   }
   
   public static let keys = CodingKeys.self
-  //  MARK: - ModelSchema 
+  //  MARK: - ModelSchema
   
   public static let schema = defineSchema { model in
     let note = Note.keys
@@ -52,21 +52,21 @@ extension Note: ModelIdentifiable {
 }
 extension ModelPath where ModelType == Note {
   public var id: FieldPath<String>   {
-      string("id") 
+      string("id")
     }
   public var userId: FieldPath<String>   {
-      string("userId") 
+      string("userId")
     }
   public var content: FieldPath<String>   {
-      string("content") 
+      string("content")
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
-      datetime("createdAt") 
+      datetime("createdAt")
     }
   public var owner: FieldPath<String>   {
-      string("owner") 
+      string("owner")
     }
   public var updatedAt: FieldPath<Temporal.DateTime>   {
-      datetime("updatedAt") 
+      datetime("updatedAt")
     }
 }

@@ -28,7 +28,6 @@ struct HighlightedText: View {
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
     @State private var hasCalledCompletion = false
-    @State private var showLinkSheet: Bool = false
     @State private var showLinksButton: Bool = false
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
@@ -78,19 +77,14 @@ struct HighlightedText: View {
         VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    if (isLastMessage && !isUser && !isSavedMessages) || isVisibleOnScreen {
-                        Text(
-                            HighlightedTextCacheManager.shared.getOrParse(
-                                messageId: messageId,
-                                message: cleanedMessage,
-                                searchText: searchText
-                            )
+                    Text(
+                        HighlightedTextCacheManager.shared.getOrParse(
+                            messageId: messageId,
+                            message: cleanedMessage,
+                            searchText: searchText
                         )
-                        .customFont(style: .bodyLRegular)
-                    } else {
-                        Text(fullHighlightedText)
-                            .customFont(style: .bodyLRegular)
-                    }
+                    )
+                    .customFont(style: .bodyLRegular)
                     
                     if isUser,
                        let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),
@@ -206,16 +200,6 @@ struct HighlightedText: View {
         guard animatedIndex <= attributedCharacters.count else { return AttributedString() }
         return attributedCharacters.prefix(animatedIndex).reduce(AttributedString(), +)
     }
-
-    private var fullHighlightedText: AttributedString {
-        var full = attributedCharacters.reduce(AttributedString(), +)
-        if !searchText.isEmpty,
-           let range = full.range(of: searchText, options: .caseInsensitive) {
-            full[range].backgroundColor = Color(hex: "#EDB836")
-        }
-        return full
-    }
-
 
     private func animateCharacters() {
         animatedIndex = 0

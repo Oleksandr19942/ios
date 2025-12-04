@@ -233,12 +233,10 @@ struct ChatView: View {
                 showFileOptions: true
             )
             .task { userViewModel.refreshChatData() }
-            .onChange(of: searchText) { newValue in
-                if let chatId = chatViewModel.chat?.id {
-                    Task {
-                        await chatViewModel.searchChatMessages(chatId: chatId, query: newValue.isEmpty ? nil : newValue)
-                    }
-                }
+            .task(id: searchText) {
+                try? await Task.sleep(nanoseconds: 500 * 1_000_000)
+                guard !Task.isCancelled, let chatId = chatViewModel.chat?.id else { return }
+                await chatViewModel.searchChatMessages(chatId: chatId, query: searchText.isEmpty ? nil : searchText)
             }
             .onChange(of: isSearchActive) { newValue in
                 searchFieldIsFocused = newValue

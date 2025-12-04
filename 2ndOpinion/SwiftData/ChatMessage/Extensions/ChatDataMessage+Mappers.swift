@@ -74,7 +74,6 @@ extension ChatDataMessage {
                 )
             },
             originalId: originalId,
-            owner: owner,
             updatedAt: updatedAt?.temporalDateTime
         )
     }

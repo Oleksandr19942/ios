@@ -65,9 +65,14 @@ class NoteViewModel: ObservableObject {
             switch result {
             case .success(let response):
                 let notes = response.searchNotes ?? []
-                self.searchNoteResults = notes
+                if let q = query, !q.isEmpty {
+                    self.searchNoteResults = notes.filter { note in
+                        note.content?.lowercased().contains(q.lowercased()) ?? false
+                    }
+                } else {
+                    self.searchNoteResults = []
+                }
                 print("Found \(notes.count) notes.")
-                
             case .failure(let apiError):
                 self.errorMessage = "Error: \(apiError.localizedDescription)"
                 print("Search notes failed: \(apiError)")

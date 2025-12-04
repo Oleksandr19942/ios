@@ -8,11 +8,6 @@
 import SwiftUI
 import Amplify
 
-enum ChatFocusField: Hashable {
-    case message
-    case savedMessages
-}
-
 struct ChatInterface: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
@@ -130,10 +125,14 @@ struct ChatInterface: View {
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
-                        guard let index = index, !messages.isEmpty else { return }
-                        let result = messages[index]
+                        guard let index = index else { return }
+                        let results: [SearchResultIdentifiable] = isSavedMessages
+                            ? noteViewModel.searchNoteResults
+                            : chatViewModel.searchResults
+                        guard index < results.count else { return }
+                        let result = results[index]
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            scrollViewProxy.scrollTo(result.id, anchor: .top)
+                            scrollViewProxy.scrollTo(result.idForScroll, anchor: .top)
                         }
                     }
                 }

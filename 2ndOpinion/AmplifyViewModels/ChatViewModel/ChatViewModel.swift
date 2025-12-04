@@ -211,7 +211,6 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    @MainActor
     func updateBookmark(for message: ChatDataMessage, user userID: String) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
         messagesData[index].isBookmarked.toggle()
@@ -235,8 +234,6 @@ class ChatViewModel: ObservableObject {
         }
     }
 
-
-    @MainActor
     func updateLike(for message: ChatDataMessage) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
 
@@ -253,7 +250,6 @@ class ChatViewModel: ObservableObject {
         }
     }
 
-    @MainActor
     func updateDislike(for message: ChatDataMessage) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
 
@@ -280,9 +276,6 @@ class ChatViewModel: ObservableObject {
         } else {
             print("⚠️ No authenticated user found, cannot set userId")
         }
-        
-//        var tempMessage = message
-//        tempMessage.owner = nil
                 
         do {
             let result = try await Amplify.API.query(request: .update(tempMessage))

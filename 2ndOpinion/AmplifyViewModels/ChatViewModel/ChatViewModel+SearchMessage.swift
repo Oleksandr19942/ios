@@ -14,7 +14,7 @@ extension ChatViewModel {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
-
+        
         let searchQueryDocument = """
         query SearchChatMessages($chatId: String!, $query: String, $limit: Int) {
             searchChatMessages(chatId: $chatId, query: $query, limit: $limit) {
@@ -25,37 +25,38 @@ extension ChatViewModel {
             }
         }
         """
-
+        
         var variables: [String: Any] = ["chatId": chatId]
         if let query = query { variables["query"] = query }
         if let limit = limit { variables["limit"] = limit }
-
+        
         let request = GraphQLRequest<SearchChatMessagesResponse>(
             document: searchQueryDocument,
             variables: variables,
             responseType: SearchChatMessagesResponse.self
         )
-
+        
         do {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let response):
-                DispatchQueue.main.async {
-                    self.searchResults = response.searchChatMessages ?? []
+                let messages = response.searchChatMessages ?? []
+                if let q = query, !q.isEmpty {
+                    self.searchResults = messages.filter { message in
+                        message.content?.lowercased().contains(q.lowercased()) ?? false
+                    }
+                } else {
+                    self.searchResults = []
                 }
                 print("Search found \(self.searchResults.count) messages in chat.")
             case .failure(let apiError):
-                DispatchQueue.main.async {
-                    self.errorMessage = "Error: \(apiError.localizedDescription)"
-                    self.searchResults = []
-                }
+                self.errorMessage = "Error: \(apiError.localizedDescription)"
+                self.searchResults = []
                 print("Failed to fetch messages: \(apiError)")
             }
         } catch {
-            DispatchQueue.main.async {
-                self.errorMessage = "Unexpected error: \(error.localizedDescription)"
-                self.searchResults = []
-            }
+            self.errorMessage = "Unexpected error: \(error.localizedDescription)"
+            self.searchResults = []
             print("Unexpected error: \(error)")
         }
     }

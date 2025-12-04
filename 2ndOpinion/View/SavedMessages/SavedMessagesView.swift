@@ -119,12 +119,10 @@ struct SavedMessagesView: View {
                     await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
                 }
             }
-            .onChange(of: searchText) { newValue in
-                if let userId = userViewModel.user?.id {
-                    Task {
-                        await noteViewModel.searchNotes(query: newValue.isEmpty ? nil : newValue, userId: userId, limit: nil)
-                    }
-                }
+            .task(id: searchText) {
+                try? await Task.sleep(nanoseconds: 500 * 1_000_000)
+                guard !Task.isCancelled, let userId = userViewModel.user?.id else { return }
+                await noteViewModel.searchNotes(query: searchText.isEmpty ? nil : searchText, userId: userId, limit: nil)
             }
         }
     }

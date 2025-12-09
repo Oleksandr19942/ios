@@ -17,6 +17,7 @@
 "Email" = "Email";
 
 //MARK: ACCOUNT
+"PROFILES" = "PROFILES";
 "Manage profile" = "Manage profile";
 "Log out" = "Log out";
 "AccountSettings" = "Settings";

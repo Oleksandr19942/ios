@@ -17,6 +17,7 @@
 "Email" = "Пошта";
 
 //MARK: ACCOUNT
+"PROFILES" = "ПРОФІЛІ";
 "Manage profile" = "Керувати профілем";
 "Log out" = "Вийти";
 "AccountSettings" = "Налаштування";

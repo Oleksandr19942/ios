@@ -31,7 +31,7 @@ struct ChatInterface: View {
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void
     var showFileOptions: Bool
-    
+    @State private var showScrollToBottomButton = false
     @State private var selectedResultIndex: Int? = nil
     @State private var isShowingToast = false
     @State private var toastMessage = ""
@@ -93,18 +93,34 @@ struct ChatInterface: View {
                             }
                             .padding(.leading, 8)
                         }
-                        Color.clear.frame(height: 1).id("bottomSpacer")
+                        BottomSpacerTracker(id: "bottomSpacer") { contentMaxY in
+                            let scrollViewHeight = UIScreen.main.bounds.height
+                            let threshold: CGFloat = 100
+                            showScrollToBottomButton = contentMaxY > scrollViewHeight + threshold
+                        }
                     }
+                    .overlay(
+                        Group {
+                            if showScrollToBottomButton {
+                                ScrollToBottomButtonView(
+                                    scrollAction: { scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom) },
+                                    showScrollButton: true,
+                                    isSearchActive: isSearchActive,
+                                    isSelectingMessages: chatViewModel.isSelectingMessages
+                                )
+                            }
+                        }, alignment: .bottomTrailing
+                    )
                     .onTapGesture {
                         self.hideKeyboard()
                         showOptions = false
                     }
                     .task {
-                          try? await Task.sleep(nanoseconds: 2000_000_000)
-                          if focusedField == .message {
-                              scrollAfterKeyboard(scrollViewProxy)
-                          }
-                      }
+                        try? await Task.sleep(nanoseconds: 2000_000_000)
+                        if focusedField == .message {
+                            scrollAfterKeyboard(scrollViewProxy)
+                        }
+                    }
                     .onChange(of: focusedField) { state in
                         if state == .message {
                             withAnimation(.easeOut(duration: 0.25)) {
@@ -127,8 +143,8 @@ struct ChatInterface: View {
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index else { return }
                         let results: [SearchResultIdentifiable] = isSavedMessages
-                            ? noteViewModel.searchNoteResults
-                            : chatViewModel.searchResults
+                        ? noteViewModel.searchNoteResults
+                        : chatViewModel.searchResults
                         guard index < results.count else { return }
                         let result = results[index]
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
@@ -141,8 +157,8 @@ struct ChatInterface: View {
                         SearchResultsFooter(
                             searchText: searchText,
                             resultsCount: isSavedMessages
-                                         ? noteViewModel.searchNoteResults.count
-                                         : chatViewModel.searchResults.count,
+                            ? noteViewModel.searchNoteResults.count
+                            : chatViewModel.searchResults.count,
                             selectedResultIndex: $selectedResultIndex
                         )
                         .contentShape(Rectangle())
@@ -166,7 +182,8 @@ struct ChatInterface: View {
                                     withAnimation {
                                         isShowingToast = true
                                     }
-                                }
+                                },
+                                isSavedMessages: isSavedMessages
                             )
                             .onChange(of: chatViewModel.isLoadingPagination) {
                                 updateFocus()
@@ -178,7 +195,7 @@ struct ChatInterface: View {
                     }
                 }
             }
-    
+            
             if !isSavedMessages {
                 if messages.isEmpty {
                     EmptyStateChatView(isVisible: true)
@@ -529,19 +546,19 @@ struct ChatInterface: View {
     
     func scrollToBottom(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            proxy.scrollTo("bottomSpacer", anchor: .bottom)
         }
     }
-
+    
     func scrollAfterKeyboard(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             scrollToBottom(proxy)
         }
     }
-
+    
     func scrollAfter(delay: Double, _ action: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                action()
+            action()
         }
     }
 }

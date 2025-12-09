@@ -14,6 +14,7 @@ struct SavedMessagesView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var noteViewModel: NoteViewModel
+    @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @Binding var openSavedMessages: Bool
     var openSideBar: (() -> Void)?
     
@@ -21,6 +22,11 @@ struct SavedMessagesView: View {
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
+    @State private var isFilePickerPresented = false
+    @State private var showPhotoPicker = false
+    @State private var showOptions = false
+    @State private var selectedDocumentURLs: [URL] = []
+    @State private var selectedImages: [UIImage] = []
     
     @FocusState private var focusedField: ChatFocusField?
     
@@ -66,25 +72,28 @@ struct SavedMessagesView: View {
                                 onAdd: nil
                             )
                             .padding(.horizontal, 8)
+                            .contentShape(Rectangle())
                             .onTapGesture {
+                                showOptions = false
                                 self.hideKeyboard()
                             }
                             
                             MessageInputView(
                                 messageText: $messageText,
-                                showOptions: .constant(false),
-                                isFilePickerPresented: .constant(false),
-                                showPhotoPicker: .constant(false),
-                                selectedFiles: .constant([]),
-                                selectedImages: .constant([]),
+                                showOptions: $showOptions,
+                                isFilePickerPresented: $isFilePickerPresented,
+                                showPhotoPicker: $showPhotoPicker,
+                                selectedFiles: $selectedDocumentURLs,
+                                selectedImages: $selectedImages,
                                 focusedField: $focusedField,
                                 isSearchActive: false,
                                 isAnimating: false,
                                 sendMessage: {
                                     saveMessage()
                                 },
-                                showOptionsFileButton: false,
-                                showToast: { _, _ in }
+                                showOptionsFileButton: true,
+                                showToast: { _, _ in },
+                                isSavedMessages: true
                             )
                         }
                         .transition(.opacity.combined(with: .scale))
@@ -94,11 +103,11 @@ struct SavedMessagesView: View {
                             searchText: $searchText,
                             isSearchActive: isSearchActive,
                             messageText: $messageText,
-                            showOptions: .constant(false),
-                            isFilePickerPresented: .constant(false),
-                            showPhotoPicker: .constant(false),
-                            selectedDocumentURLs: .constant([]),
-                            selectedImages: .constant([]),
+                            showOptions: $showOptions,
+                            isFilePickerPresented: $isFilePickerPresented,
+                            showPhotoPicker: $showPhotoPicker,
+                            selectedDocumentURLs: $selectedDocumentURLs,
+                            selectedImages: $selectedImages,
                             isAnimating: .constant(false),
                             messages: [],
                             savedItems: chatViewModel.savedItems,
@@ -106,7 +115,7 @@ struct SavedMessagesView: View {
                             sendMessageAction: {
                                 saveMessage()
                             },
-                            showFileOptions: false
+                            showFileOptions: true
                         )
                         .transition(.opacity)
                         .defaultScrollAnchor(.bottom)
@@ -135,12 +144,17 @@ struct SavedMessagesView: View {
         
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let currentDate = Date()
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+            ? nil
+            : uploadedFileUrls.map { customFilesType(link: $0) }
         
         let newNote = Note(
             id: UUID().uuidString,
             userId: userViewModel.user?.id ?? "",
             content: currentMessageText,
             updatedAt: Temporal.DateTime(currentDate)
+//            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
         )
         
         Task {

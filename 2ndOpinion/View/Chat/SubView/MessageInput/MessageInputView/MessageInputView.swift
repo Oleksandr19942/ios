@@ -28,6 +28,7 @@ struct MessageInputView: View {
     let sendMessage: () async -> Void
     let showOptionsFileButton: Bool
     let showToast: (String, ToastType) -> Void
+    let isSavedMessages: Bool
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -141,10 +142,10 @@ struct MessageInputView: View {
                 isDocumentPickerPresented: $isFilePickerPresented,
                 showPhotoPicker: $showPhotoPicker,
                 showCamera: $showCamera,
-                showAttachMedicalRecord: .constant(true),
+                showAttachMedicalRecord: .constant(!isSavedMessages),
                 showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
-            .padding(.bottom, 170)
+            .padding(.bottom, isSavedMessages ? 140 : 170)
         )
         .sheet(isPresented: $showMedicalRecordsSheet) {
             MedicalRecordsView(

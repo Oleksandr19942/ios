@@ -55,8 +55,9 @@ struct EditUserProfileView: View {
             VStack {
                 UniversalHeaderView(
                     leftImage: "arrow_left",
-                    rightText: hasUnsavedChanges ? "Done".localized : nil,
+                    rightText: "Done".localized,
                     title: selectionType.localizedTitle,
+                    isRightDisabled: !hasUnsavedChanges,
                     onLeftTap: {
                         if hasUnsavedChanges {
                             showUnsavedChangesModal = true
@@ -115,9 +116,6 @@ struct EditUserProfileView: View {
                                     selectedValue = nil
                                 } else {
                                     selectedValue = option
-                                    if selectionType == .language {
-                                        LanguageManager.shared.currentLanguage = languageManager.displayLanguage(option)
-                                    }
                                 }
                             }
                             

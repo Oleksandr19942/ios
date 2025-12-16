@@ -18,6 +18,7 @@ public struct DataFromFile: Model {
   public var chatId: String?
   public var messageId: String?
   public var medicalRecordId: String?
+  public var noteId: String?
   public var isDeleted: Bool?
   public var stage: String?
   public var informationType: String?
@@ -37,6 +38,7 @@ public struct DataFromFile: Model {
       chatId: String? = nil,
       messageId: String? = nil,
       medicalRecordId: String? = nil,
+      noteId: String? = nil,
       isDeleted: Bool? = nil,
       stage: String? = nil,
       informationType: String? = nil) {
@@ -55,6 +57,7 @@ public struct DataFromFile: Model {
       self.chatId = chatId
       self.messageId = messageId
       self.medicalRecordId = medicalRecordId
+      self.noteId = noteId
       self.isDeleted = isDeleted
       self.stage = stage
       self.informationType = informationType

@@ -464,7 +464,20 @@ struct ChatInterface: View {
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
-                files: [],
+                files: note.files?.compactMap { file in
+                    guard let file = file else { return nil }
+                    return CustomDataFilesType(
+                        fileId: file.fileId,
+                        link: file.link,
+                        name: file.name,
+                        thumbnail: file.thumbnail,
+                        avatar: file.avatar,
+                        type: file.type,
+                        informationType: file.informationType,
+                        structuredInformation: file.structuredInformation,
+                        description: file.description
+                    )
+                },
                 links: [],
                 medicalRecords: [], onAnimationComplete: {},
                 applyBackground: isSavedMessages ? false : true,

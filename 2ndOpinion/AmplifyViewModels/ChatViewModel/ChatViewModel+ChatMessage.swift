@@ -108,34 +108,6 @@ extension ChatViewModel {
         return items
     }
     
-
-    func addSavedMessage(message: Note, userID: String) async {
-        addSavedMessageIsLoading = true
-        errorMessage = nil
-        
-        do {
-            var noteToSave = message
-            noteToSave.userId = userID
-            
-            let result = try await Amplify.API.mutate(request: .create(noteToSave))
-            switch result {
-            case .success(let savedMessage):
-                await MainActor.run {
-                    self.savedItems.append(.note(savedMessage))
-                }
-                print("✅ Note created for user \(userID): \(savedMessage)")
-            case .failure(let error):
-                print("❌ Failed to create note: \(error)")
-                await MainActor.run { self.errorMessage = "Failed to create note: \(error)" }
-            }
-        } catch {
-            print("❌ Unexpected error: \(error)")
-            await MainActor.run { self.errorMessage = "Unexpected error: \(error)" }
-        }
-        
-        addSavedMessageIsLoading = false
-    }
-    
     func removeSavedMessage(message: ChatMessage) async {
         isLoading = true
         errorMessage = nil

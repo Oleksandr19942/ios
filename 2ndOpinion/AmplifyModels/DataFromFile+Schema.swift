@@ -20,6 +20,7 @@ extension DataFromFile {
     case chatId
     case messageId
     case medicalRecordId
+    case noteId
     case isDeleted
     case stage
     case informationType
@@ -61,6 +62,7 @@ extension DataFromFile {
       .field(dataFromFile.chatId, is: .optional, ofType: .string),
       .field(dataFromFile.messageId, is: .optional, ofType: .string),
       .field(dataFromFile.medicalRecordId, is: .optional, ofType: .string),
+      .field(dataFromFile.noteId, is: .optional, ofType: .string),
       .field(dataFromFile.isDeleted, is: .optional, ofType: .bool),
       .field(dataFromFile.stage, is: .optional, ofType: .string),
       .field(dataFromFile.informationType, is: .optional, ofType: .string)
@@ -117,6 +119,9 @@ extension ModelPath where ModelType == DataFromFile {
     }
   public var medicalRecordId: FieldPath<String>   {
       string("medicalRecordId") 
+    }
+  public var noteId: FieldPath<String>   {
+      string("noteId") 
     }
   public var isDeleted: FieldPath<Bool>   {
       bool("isDeleted") 

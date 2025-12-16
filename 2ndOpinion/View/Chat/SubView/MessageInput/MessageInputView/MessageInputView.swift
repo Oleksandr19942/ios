@@ -90,12 +90,10 @@ struct MessageInputView: View {
                             }
                             
                             await sendMessage()
-                            withAnimation {
-                                selectedFiles.removeAll()
-                                selectedImages.removeAll()
-                                imageTempFileURLs.removeAll()
-                                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll() 
-                            }
+                            selectedFiles.removeAll()
+                            selectedImages.removeAll()
+                            imageTempFileURLs.removeAll()
+                            medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                         }
                     } label: {
                         Image("send")

@@ -764,6 +764,16 @@
               "isRequired": false,
               "attributes": []
             },
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": {
+                "nonModel": "customFilesType"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -1056,6 +1066,13 @@
             },
             "medicalRecordId": {
               "name": "medicalRecordId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "noteId": {
+              "name": "noteId",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -1778,6 +1795,124 @@
               "attributes": []
             }
           }
+        },
+        "UnifiedNoteType": {
+          "name": "UnifiedNoteType",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "content": {
+              "name": "content",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false,
+              "attributes": []
+            },
+            "isUser": {
+              "name": "isUser",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
+            "likeStatus": {
+              "name": "likeStatus",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false,
+              "attributes": []
+            },
+            "isBookmarked": {
+              "name": "isBookmarked",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": {
+                "nonModel": "customFilesType"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "links": {
+              "name": "links",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "medicalRecords": {
+              "name": "medicalRecords",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "medication": {
+              "name": "medication",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
+            "summary": {
+              "name": "summary",
+              "isArray": false,
+              "type": {
+                "nonModel": "customSummaryInChatType"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "originalId": {
+              "name": "originalId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
         }
       },
       "queries": {
@@ -1936,7 +2071,7 @@
           "name": "searchNotes",
           "isArray": true,
           "type": {
-            "model": "Note"
+            "nonModel": "UnifiedNoteType"
           },
           "isRequired": false,
           "isArrayNullable": true,
@@ -2501,6 +2636,41 @@
               "isRequired": false
             }
           }
+        },
+        "createNoteWithFiles": {
+          "name": "createNoteWithFiles",
+          "isArray": false,
+          "type": {
+            "model": "Note"
+          },
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "content": {
+              "name": "content",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": true
+            }
+          }
+        },
+        "syncToOpenSearch": {
+          "name": "syncToOpenSearch",
+          "isArray": false,
+          "type": "AWSJSON",
+          "isRequired": false
         }
       },
       "inputs": {

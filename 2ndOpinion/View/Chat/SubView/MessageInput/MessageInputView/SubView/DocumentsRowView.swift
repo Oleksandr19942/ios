@@ -9,7 +9,7 @@ import SwiftUI
 
 enum ActiveSheet: Identifiable {
     case fullScreen, local
-
+    
     var id: Int {
         switch self {
         case .fullScreen: return 1
@@ -36,7 +36,7 @@ struct DocumentsRowView: View {
     @State private var mediaLoaderViewModel: MediaLoaderViewModel?
     @State private var fileSize: Int?
     @State private var activeSheet: ActiveSheet?
-
+    
     init(file: CustomDataFilesType,
          showButton: Bool,
          colorBackground: Bool,
@@ -83,7 +83,7 @@ struct DocumentsRowView: View {
                         .frame(width: 48, height: 48)
                         .padding(.leading, 8)
                 }
-
+                
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file?.name ?? fileURL?.lastPathComponent ?? "")
                         .lineLimit(1)
@@ -94,21 +94,13 @@ struct DocumentsRowView: View {
                             .customFont(style: .bodyMRegular)
                             .foregroundColor(.gray)
                         
-//                        Text("•")
-//                            .customFont(style: TypographyStyle.bodySMedium)
-//                            .foregroundColor(.gray)
-//                            .padding(.horizontal, 2)
-//
-//                        Text("")
-//                            .customFont(style: TypographyStyle.bodySMedium)
-//                            .foregroundColor(.gray)
                     }
                 }
                 .padding(.leading, 4)
                 .padding(.vertical, 4)
-
+                
                 Spacer()
-
+                
                 if showButton {
                     VStack {
                         Button {
@@ -128,9 +120,9 @@ struct DocumentsRowView: View {
                         Spacer()
                     }
                     .padding(.top, 3)
-                    .frame(height: 60) 
+                    .frame(height: 60)
                     .padding(.trailing, 8)
-              
+                    
                 }
             }
             .frame(height: 60)
@@ -143,8 +135,8 @@ struct DocumentsRowView: View {
                     let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
                     if let url = url {
                         mediaLoaderViewModel = isLocal ?
-                            MediaLoaderViewModel(localURL: url) :
-                            MediaLoaderViewModel(fileUrl: url.absoluteString)
+                        MediaLoaderViewModel(localURL: url) :
+                        MediaLoaderViewModel(fileUrl: url.absoluteString)
                         activeSheet = isLocal ? .local : .fullScreen
                     }
                 }
@@ -153,11 +145,11 @@ struct DocumentsRowView: View {
                 let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
                 if let url = url, mediaLoaderViewModel == nil {
                     mediaLoaderViewModel = isLocal ?
-                        MediaLoaderViewModel(localURL: url) :
-                        MediaLoaderViewModel(fileUrl: url.absoluteString)
+                    MediaLoaderViewModel(localURL: url) :
+                    MediaLoaderViewModel(fileUrl: url.absoluteString)
                 }
             }
-
+            
             if fileUploadViewModel.isUploading {
                 ZStack {
                     ProgressView()
@@ -169,7 +161,7 @@ struct DocumentsRowView: View {
             if colorBackground {
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(  Color.grey224, lineWidth: 1)
- 
+                
             }
         }
         .sheet(item: $activeSheet) { _ in
@@ -183,7 +175,7 @@ struct DocumentsRowView: View {
             fileSize = newSize
         }
     }
-
+    
     private func fileSizeString() -> String {
         if let sizeInBytes = fileSize {
             let sizeInKB = Double(sizeInBytes) / 1024.0

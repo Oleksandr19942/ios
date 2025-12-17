@@ -116,7 +116,7 @@ struct HighlightedText: View {
                         switch item {
                         case .image(let file, let url):
                             ImageGalleryView(imageUrls: [url], file: file, showOptions: $showOptions)
-                                .frame(width: 270)
+                                .frame(width: 270, height: 270)
                         case .pdf(let file):
                             DocumentsRowView(
                                 file: file,

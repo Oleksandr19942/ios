@@ -33,8 +33,5 @@ struct ImageGalleryView: View {
             ImageViewFullScreen(fileUrl: url)
                 .presentationDragIndicator(.visible)
         }
-//        .fullScreenCover(item: $selectedImage) { url in
-//            ImageViewFullScreen(fileUrl: url)
-//        }
     }
 }

@@ -44,8 +44,8 @@ struct S3ImageView: View {
                     Image(uiImage: image)
                         .resizable()
                         .aspectRatio(image.size, contentMode: .fill)
-                        .frame(maxWidth: isFullScreen ? .infinity : maxWidth ?? 300,
-                               maxHeight: isFullScreen ? .infinity : maxHeight ?? 200)
+                        .frame(maxWidth: isFullScreen ? .infinity : maxWidth,
+                               maxHeight: isFullScreen ? .infinity : maxHeight)
                         .scaleEffect(scale)
                         .offset(offset)
                         .clipped()

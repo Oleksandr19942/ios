@@ -8,6 +8,7 @@
 import Foundation
 import HealthKit
 
+@MainActor
 extension HealthKitManager {
     func readBloodAlcoholContent() async {
         guard let bloodAlcoholContentType = HKObjectType.quantityType(forIdentifier: .bloodAlcoholContent) else {

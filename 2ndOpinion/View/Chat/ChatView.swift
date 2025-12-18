@@ -16,7 +16,6 @@ struct ChatView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
-    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor

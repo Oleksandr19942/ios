@@ -94,6 +94,8 @@ struct SavedMessagesView: View {
                             showToast: { _, _ in },
                             isSavedMessages: true
                         )
+                        .transition(.opacity)
+                        .defaultScrollAnchor(.bottomLeading)
                     }
                     .transition(.opacity.combined(with: .scale))
                 } else {

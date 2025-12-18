@@ -8,6 +8,7 @@
 import Foundation
 import HealthKit
 
+@MainActor
 extension HealthKitManager {
     func readVO2Max() async {
         guard let vo2Type = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {

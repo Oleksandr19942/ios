@@ -8,6 +8,7 @@ struct SecondOpinionApp: App {
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var chatViewModel: ChatViewModel
+    @StateObject private var appleHealthViewModel: AppleHealthViewModel
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListManager = LinkListManager()
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
@@ -37,7 +38,7 @@ struct SecondOpinionApp: App {
 
         let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM)
         _userViewModel = StateObject(wrappedValue: userVM)
-
+        _appleHealthViewModel = StateObject(wrappedValue: AppleHealthViewModel(userViewModel: userVM))
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userVM))
         _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userVM))
 
@@ -71,9 +72,13 @@ struct SecondOpinionApp: App {
                 .environmentObject(languageManager)
                 .environmentObject(navigationManager)
                 .environmentObject(noteViewModel)
+                .environmentObject(appleHealthViewModel)
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
                 .environmentObject(pushManager)
+                .task {
+                    await appleHealthViewModel.saveAppleHealthOncePerDay()
+                }
         }
     }
 }

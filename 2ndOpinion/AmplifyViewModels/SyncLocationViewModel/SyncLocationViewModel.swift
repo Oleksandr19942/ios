@@ -21,7 +21,6 @@ final class SyncLocationViewModel: ObservableObject {
         self.userViewModel = userViewModel
     }
 
-    @MainActor
     func updateUserLocation(
         city: String?,
         country: String? = nil,

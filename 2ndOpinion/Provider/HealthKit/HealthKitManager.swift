@@ -15,7 +15,7 @@ class HealthKitManager: ObservableObject {
     
     private init() {}
     
-    private var isHealthKitActive: Bool = true
+    var isHealthKitActive: Bool = false
     var alcoholConsumptionType: AlcoholConsumptionTypes = .none
     var activityLevel: ActivityLevelTypes = .none
     var isDataFetched = false
@@ -34,13 +34,6 @@ class HealthKitManager: ObservableObject {
     var stepCountYesterday: Int = 0
     
     var caloriesBurnedToday: Int = 0
-    var thisWeekSteps: [Int: Int] = [1: 0,
-                                     2: 0,
-                                     3: 0,
-                                     4: 0,
-                                     5: 0,
-                                     6: 0,
-                                     7: 0]
     var vo2MaxSamples: [(startDate: Date, vo2max: Double)] = []
     var smokingStatus: [(startDate: Date, status: Int)] = []
     
@@ -54,10 +47,50 @@ class HealthKitManager: ObservableObject {
     var bloodAlcoholContentSamples: [(startDate: Date, bloodAlcoholContent: Double)] = []
     var numberOfAlcoholicBeveragesSamples: [(startDate: Date, numberOfAlcoholicBeverages: Double)] = []
     
-    // MARK: Medical ID
-    var medicalConditions: [(startDate: Date, condition: String)] = []
-    var medications: [(startDate: Date, medication: String)] = []
-    var allergies: [(startDate: Date, allergy: String)] = []
+    // MARK: - Heart metrics
+    var heartRateSamples: [(date: Date, bpm: Double)] = []
+    var restingHeartRateSamples: [(date: Date, bpm: Double)] = []
+    var walkingHeartRateAverageSamples: [(date: Date, bpm: Double)] = []
+    var hrvSamples: [(date: Date, hrv: Double)] = []
+
+    // MARK: NEW - Activity energy
+    var activeEnergySamples: [(date: Date, kcal: Double)] = []
+    var basalEnergySamples: [(date: Date, kcal: Double)] = []
+    var distanceWalkingRunningSamples: [(date: Date, meters: Double)] = []
+    var exerciseTimeSamples: [(date: Date, minutes: Double)] = []
+
+    // MARK: NEW - Body composition
+    var bodyFatPercentageSamples: [(date: Date, percentage: Double)] = []
+    var dietaryWaterSamples: [(date: Date, ml: Double)] = []
+    var dietaryEnergyConsumedSamples: [(date: Date, kcal: Double)] = []
+    
+    // MARK: NEW - Heart / cardio
+    var oxygenSaturationSamples: [(date: Date, value: Double)] = []
+    var respiratoryRateSamples: [(date: Date, value: Double)] = []
+    
+    // MARK: NEW - Blood metrics
+    var electrocardiogramSamples: [HKElectrocardiogram] = []
+    var bodyTemperatureSamples: [(date: Date, celsius: Double)] = []
+    
+    // MARK: NEWM - Серцево-судинна система (OK)
+    var bloodPressureSamples: [(date: Date, systolic: Double, diastolic: Double)] = []
+    var heartRateVariabilitySDNN: [(date: Date, value: Double)] = []
+
+    // MARK: NEWM - Метаболізм та харчування (OK)
+    var fiberIntakeSamples: [(date: Date, grams: Double)] = []
+    var sodiumIntakeSamples: [(date: Date, mg: Double)] = []
+    var cholesterolIntakeSamples: [(date: Date, mg: Double)] = []
+
+    // MARK: NEWM - Тіло / склад (OK)
+    var waistCircumferenceSamples: [(date: Date, cm: Double)] = []
+
+    // MARK: NEWM - Лабораторні (OK)
+    var glucoseSamples: [(date: Date, mgdL: Double)] = []
+
+    // MARK: NEWM- Інші фізіологічні (OK, Apple Watch)
+    var skinTemperatureSamples: [(date: Date, celsius: Double)] = []
+    var standingHoursSamples: [(date: Date, hours: Double)] = []
+
     
     func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
@@ -66,7 +99,7 @@ class HealthKitManager: ObservableObject {
         }
         
         do {
-            let success = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+            _ = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
                 healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
                     if let error = error {
                         continuation.resume(throwing: error)
@@ -92,11 +125,8 @@ class HealthKitManager: ObservableObject {
         }
     }
     
-    
     func fetchAllData() async {
         print("****************************************")
-        print("Attempting to fetch all Data")
-        
         await readUserData()
         await readVO2Max()
         await readStepCountYesterday()
@@ -105,35 +135,97 @@ class HealthKitManager: ObservableObject {
         await readBloodAlcoholContent()
         await readNumberOfAlcoholicBeverages()
         await readSleepAnalysis()
+        await readHeartRate()
+        await readRestingHeartRate()
+        await readWalkingHeartRateAverage()
+        await readHRV()
+
+        await readActiveEnergy()
+        await readBasalEnergy()
+        await readDistanceWalkingRunning()
+        await readExerciseTime()
+
+        await readBodyFatPercentage()
+        await readLeanBodyMass()
         
-        print("\(stepCountToday) steps today")
-        print("\(caloriesBurnedToday) calories today")
+        await readOxygenSaturation()
+        await readRespiratoryRate()
+
+        await readDietaryWater()
+        await readDietaryEnergyConsumed()
+        
+        await readBodyTemperature()
+        await readElectrocardiogram()
+        
+        await readBloodPressure()
+        await readHRVSDNN()
+        await readFiberIntake()
+        await readSodiumIntake()
+        await readCholesterolIntake()
+        await readWaistCircumference()
+        await readSkinTemperature()
+        await readStandingHours()
         print("****************************************")
     }
-    
-    
+        
     let allTypesForSharing: Set<HKSampleType> = [
-        HKQuantityType.quantityType(forIdentifier: .stepCount)!,
-        HKQuantityType.quantityType(forIdentifier: .height)!,
-        HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
-        HKQuantityType.quantityType(forIdentifier: .bloodAlcoholContent)!,
-        HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
-        HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
-    ]
+         HKQuantityType.quantityType(forIdentifier: .stepCount)!,
+         HKQuantityType.quantityType(forIdentifier: .height)!,
+         HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
+         HKQuantityType.quantityType(forIdentifier: .bloodAlcoholContent)!,
+         HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
+         HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
+     ]
+
     
     let allTypes: Set<HKObjectType> = [
         HKCharacteristicType(.biologicalSex),
         HKCharacteristicType(.dateOfBirth),
         HKCharacteristicType(.bloodType),
+
         HKQuantityType(.stepCount),
+        HKQuantityType(.activeEnergyBurned),
+        HKQuantityType(.basalEnergyBurned),
+        HKQuantityType(.distanceWalkingRunning),
+        HKQuantityType(.appleExerciseTime),
+
+        HKQuantityType(.heartRate),
+        HKQuantityType(.restingHeartRate),
+        HKQuantityType(.walkingHeartRateAverage),
+        HKQuantityType(.heartRateVariabilitySDNN),
+        HKQuantityType(.vo2Max),
+
         HKQuantityType(.height),
         HKQuantityType(.bodyMass),
+        HKQuantityType(.bodyFatPercentage),
+        HKQuantityType(.leanBodyMass),
+
+        HKQuantityType(.dietaryWater),
+        HKQuantityType(.dietaryEnergyConsumed),
+
+        HKCategoryType(.sleepAnalysis),
+
         HKQuantityType(.bloodAlcoholContent),
         HKQuantityType(.numberOfAlcoholicBeverages),
-        HKQuantityType(.activeEnergyBurned),
-        HKCategoryType(.sleepAnalysis),
-        HKQuantityType(.vo2Max)
+        
+        HKQuantityType(.bodyTemperature),
+        HKObjectType.electrocardiogramType(),
+        
+        HKQuantityType(.bloodPressureSystolic),
+        HKQuantityType(.bloodPressureDiastolic),
+
+        HKQuantityType(.dietaryFiber),
+        HKQuantityType(.dietarySodium),
+        HKQuantityType(.dietaryCholesterol),
+
+        HKQuantityType(.waistCircumference),
+
+        HKQuantityType(.bloodGlucose),
+
+        HKQuantityType(.appleSleepingWristTemperature),
+        HKQuantityType(.appleStandTime)
     ]
+
     
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
@@ -149,13 +241,10 @@ class HealthKitManager: ObservableObject {
             
             switch status {
             case .notDetermined:
-                //                print("\(type) - ❔ notDetermined")
                 deniedPermissions.append("\(type)")
             case .sharingDenied:
-                //                print("\(type) - ❌ sharingDenied")
                 deniedPermissions.append("\(type)")
             case .sharingAuthorized:
-                //                print("\(type) - ✅ sharingAuthorized")
                 hasAtLeastOneAuthorized = true
             @unknown default:
                 return false
@@ -165,7 +254,7 @@ class HealthKitManager: ObservableObject {
         if !deniedPermissions.isEmpty {
             //            print("⚠️ These permissions were denied: \(deniedPermissions.joined(separator: ", "))")
         }
-        
+        isHealthKitActive = hasAtLeastOneAuthorized
         return hasAtLeastOneAuthorized
     }
     
@@ -247,29 +336,34 @@ class HealthKitManager: ObservableObject {
         healthStore.execute(query)
     }
     
-    func reset() {
-        DispatchQueue.main.async {
-            self.isHealthKitActive = false
-            self.alcoholConsumptionType = .none
-            self.activityLevel = .none
-            self.stepCountSamples.removeAll()
-            self.dateOfBirth = nil
-            self.biologicalSex = ""
-            self.bloodType = ""
-            self.sleepHoursToday = 0
-            self.weight = 0
-            self.height = 0
-            self.stepCountToday = 0
-            self.stepCountYesterday = 0
-            self.caloriesBurnedToday = 0
-            
-            self.heightSamples.removeAll()
-            self.bodyMassSamples.removeAll()
-            self.bodyMassIndexSamples.removeAll()
-            self.leanBodyMassSamples.removeAll()
-            
-            self.bloodAlcoholContentSamples.removeAll()
-            self.numberOfAlcoholicBeveragesSamples.removeAll()
+    func readQuantitySamples(
+        typeIdentifier: HKQuantityTypeIdentifier,
+        hkUnit: HKUnit,
+        assignTo: @escaping ([(Date, Double)]) -> Void
+    ) async {
+        guard let quantityType = HKQuantityType.quantityType(forIdentifier: typeIdentifier) else { return }
+
+        let predicate = HKQuery.predicateForSamples(
+            withStart: Calendar.current.date(byAdding: .day, value: -30, to: Date()),
+            end: Date(),
+            options: .strictEndDate
+        )
+
+        let query = HKSampleQuery(
+            sampleType: quantityType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { _, samples, error in
+            guard let samples = samples as? [HKQuantitySample], error == nil else { return }
+
+            let mapped = samples.map {
+                (date: $0.startDate, value: $0.quantity.doubleValue(for: hkUnit))
+            }
+
+            DispatchQueue.main.async { assignTo(mapped) }
         }
+
+        healthStore.execute(query)
     }
 }

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SyncAppleHealthView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitManager.shared
     @State private var showHealthKitAlert = false
@@ -82,6 +83,14 @@ struct SyncAppleHealthView: View {
     }
 
     private func proceedAfterAuthorization(success: Bool) {
+        if success,
+           healthKitManager.isHealthKitActive,
+           let userId = userViewModel.user?.id {
+
+            Task { @MainActor in
+                await appleHealthViewModel.saveAppleHealth()
+            }
+        }
         if isFromProfile {
             onProfileFinish?(success)
             dismiss()

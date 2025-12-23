@@ -76,8 +76,12 @@ struct SecondOpinionApp: App {
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
                 .environmentObject(pushManager)
-                .task {
-                    await appleHealthViewModel.saveAppleHealthOncePerDay()
+                .onChange(of: userViewModel.user?.id) { _, newValue in
+                    guard newValue != nil else { return }
+
+                    Task {
+                        await appleHealthViewModel.saveAppleHealthOncePerDay()
+                    }
                 }
         }
     }

@@ -13,7 +13,6 @@ private enum AppleHealthPolicy {
     static let lastSavedDateKey = "appleHealth.lastSavedDate"
 }
 
-
 @MainActor
 final class AppleHealthViewModel: ObservableObject {
     @Published var isSaving = false
@@ -33,14 +32,10 @@ final class AppleHealthViewModel: ObservableObject {
     
     func saveAppleHealth(
         isConnected: Bool? = nil
-    ) async {
-        guard let userId = userViewModel.user?.id else {
-            print("❌ User ID missing, cannot save Apple Health")
-            return
-        }
+    ) async -> Bool {
+        guard let userId = userViewModel.user?.id else { return false }
 
         let isConnectedValue = isConnected ?? healthManager.isHealthKitActive
-
         isSaving = true
         defer { isSaving = false }
 
@@ -48,24 +43,28 @@ final class AppleHealthViewModel: ObservableObject {
             let payload = buildPayload()
             let jsonData = try JSONEncoder.appleHealth.encode(payload)
             let jsonString = String(data: jsonData, encoding: .utf8)
+            
+            guard let ownerId = await getOwnerId() else {
+                errorMessage = "No logged in user"
+                return false
+            }
 
             let appleHealth = AppleHealth(
                 id: UUID().uuidString,
                 userId: userId,
                 isConnected: isConnectedValue,
-                data: jsonString
+                data: jsonString,
+                owner: ownerId
             )
 
-            _ = try await Amplify.API.mutate(
-                request: .create(appleHealth)
-            )
-
-            saveSuccess = true
+            _ = try await Amplify.API.mutate(request: .create(appleHealth))
             print("✅ Apple Health data saved")
+            return true
 
         } catch {
             errorMessage = error.localizedDescription
             print("❌ Failed to save Apple Health:", error)
+            return false
         }
     }
 
@@ -75,19 +74,22 @@ final class AppleHealthViewModel: ObservableObject {
         guard let user = userViewModel.user else { return }
         guard user.accountType == .main else { return }
 
-        let isConnectedValue = isConnected ?? healthManager.isHealthKitActive
         let defaults = UserDefaults.standard
-        let now = Date()
+        let today = Calendar.current.startOfDay(for: Date())
 
-        if let lastSaved = defaults.object(forKey: AppleHealthPolicy.lastSavedDateKey) as? Date,
-           Calendar.current.isDate(lastSaved, inSameDayAs: now) {
-            return
+        if let lastSaved = defaults.object(forKey: AppleHealthPolicy.lastSavedDateKey) as? Date {
+            let lastSavedDay = Calendar.current.startOfDay(for: lastSaved)
+            if lastSavedDay == today {
+                print("ℹ️ Apple Health already saved today")
+                return
+            }
         }
 
-        await saveAppleHealth(isConnected: isConnectedValue)
+        let success = await saveAppleHealth(isConnected: isConnected)
 
-        if saveSuccess {
-            defaults.set(now, forKey: AppleHealthPolicy.lastSavedDateKey)
+        if success {
+            defaults.set(today, forKey: AppleHealthPolicy.lastSavedDateKey)
+            print("📅 Apple Health saved for today")
         }
     }
 }

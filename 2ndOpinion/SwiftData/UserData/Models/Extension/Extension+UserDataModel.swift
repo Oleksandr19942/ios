@@ -88,6 +88,7 @@ extension UserDataModel {
             accountType: self.accountType,
             medicalConditions: self.medicalConditions,
             allergies: self.allergies,
+            createdAt: self.createdAt?.temporalDateTime,
             additionalInfo: self.additionalInfo,
             location: self.location.map {
                 Location(

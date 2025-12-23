@@ -13,6 +13,12 @@ extension MedicationInfoViewModel {
     func createMedicationForUser(_ userID: String) async {
         isLoading = true
         errorMessage = nil
+        
+        guard let ownerId = await getOwnerId() else {
+            errorMessage = "No logged in user"
+            isLoading = false
+            return
+        }
 
         let newMedication = Medication(
             userId: userID,
@@ -23,6 +29,7 @@ extension MedicationInfoViewModel {
             form: form,
             duration: duration,
             frequency: frequency,
+            owner: ownerId,
             updatedAt: Temporal.DateTime(startDate)
         )
 

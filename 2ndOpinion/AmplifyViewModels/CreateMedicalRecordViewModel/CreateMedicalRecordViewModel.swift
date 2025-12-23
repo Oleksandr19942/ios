@@ -47,10 +47,16 @@ class CreateMedicalRecordViewModel: ObservableObject {
         }
     }
 
-    @MainActor
     func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
         isSaving = true
         errorMessage = nil
+        
+        guard let ownerId = await getOwnerId() else {
+            print("No logged in user")
+            errorMessage = "No logged in user"
+            isSaving = false
+            return false
+        }
         
         let fileObjects = attachments.map { fileId in
             customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
@@ -63,7 +69,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
             specialty: specialty,
             notes: notes,
             attachments: fileObjects,
-            createdAt: Temporal.DateTime(selectedDate)
+            createdAt: Temporal.DateTime(selectedDate),
+            owner: ownerId
         )
         
         do {

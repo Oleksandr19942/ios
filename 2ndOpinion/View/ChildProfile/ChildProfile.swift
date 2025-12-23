@@ -112,14 +112,17 @@ struct ChildProfile: View {
                     isLoading = true
                     Task {
                         let parentLocation = userViewModel.activeAccount?.location ?? Location()
+                        let ownerId = await getOwnerId()
                         let newAccount = User(
                             firstName: firstName,
                             lastName: lastName,
+                            email: userViewModel.user?.email,
                             gender: gender,
                             birthday: birthday,
                             language: languageManager.currentLanguage,
                             accountType: .child,
-                            location: parentLocation
+                            location: parentLocation,
+                            owner: ownerId
                         )
                         let isSuccess = await userViewModel.addAssociatedAccount(account: newAccount)
                         if isSuccess, let createdUserID = userViewModel.activeAccount?.id {

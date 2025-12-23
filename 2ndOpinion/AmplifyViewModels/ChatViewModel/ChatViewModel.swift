@@ -331,6 +331,11 @@ class ChatViewModel: ObservableObject {
                     self.isLoadingFirstMessages = false
                 }
             }
+            
+            guard let ownerId = await getOwnerId() else {
+                print("No logged in user, skipping initial messages.")
+                return
+            }
             let initialMessages = [
                 ChatMessage(
                     id: UUID().uuidString,
@@ -340,7 +345,7 @@ class ChatViewModel: ObservableObject {
                     likeStatus: nil,
                     isBookmarked: nil,
                     createdAt: Temporal.DateTime(now),
-                    owner: nil,
+                    owner: ownerId,
                     updatedAt: Temporal.DateTime.now()
                 ),
                 ChatMessage(
@@ -351,7 +356,7 @@ class ChatViewModel: ObservableObject {
                     likeStatus: nil,
                     isBookmarked: nil,
                     createdAt: Temporal.DateTime(now.addingTimeInterval(0.001)),
-                    owner: nil,
+                    owner: ownerId,
                     updatedAt: Temporal.DateTime(now.addingTimeInterval(0.001))
                 ),
                 ChatMessage(
@@ -362,7 +367,7 @@ class ChatViewModel: ObservableObject {
                     likeStatus: nil,
                     isBookmarked: nil,
                     createdAt: Temporal.DateTime(now.addingTimeInterval(0.002)),
-                    owner: nil,
+                    owner: ownerId,
                     updatedAt: Temporal.DateTime(now.addingTimeInterval(0.002))
                 )
             ]
@@ -412,7 +417,6 @@ class ChatViewModel: ObservableObject {
             print("Unexpected error: \(error)")
             self.errorMessage = "Unexpected error occurred."
         }
-        
     }
     
     func clearChatData() {

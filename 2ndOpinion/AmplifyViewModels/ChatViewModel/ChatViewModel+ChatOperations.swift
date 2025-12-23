@@ -32,7 +32,13 @@ extension ChatViewModel {
     }
     
     func createChat(for userID: String) async {
-        let newChat = Chat(userId: userID)
+        guard let ownerId = await getOwnerId() else {
+            print("No logged in user")
+            self.errorMessage = "No logged in user"
+            return
+        }
+
+        let newChat = Chat(userId: userID, owner: ownerId)
 
         do {
             let result = try await Amplify.API.mutate(request: .create(newChat))

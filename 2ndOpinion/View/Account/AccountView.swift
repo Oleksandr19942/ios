@@ -20,7 +20,6 @@ struct AccountView: View {
     @Environment(\.presentationMode) var presentationMode
     
     @State private var showSubscriptionSheet = false
-    @State private var openLogIn = false
     @State private var showLogOutModal = false
     
     private var addChildAction: AddChildAction {
@@ -172,9 +171,6 @@ struct AccountView: View {
             SettingsView()
                 .presentationDragIndicator(.visible)
         }
-        .fullScreenCover(isPresented: $userViewModel.openLogIn) {
-            LoginView(onFinish: {_ in })
-        }
     }
     
     private func logOutTapped() {
@@ -193,10 +189,7 @@ struct AccountView: View {
             userViewModel.clearUserData()
             healthKitManager.reset()
             navigationManager.showAccountView = false
-            
-            DispatchQueue.main.async {
-                userViewModel.openLogIn = true
-            }
+            userViewModel.openLogIn = true
         }
     }
 }

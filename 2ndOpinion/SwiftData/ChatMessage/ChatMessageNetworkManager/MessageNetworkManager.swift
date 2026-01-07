@@ -38,11 +38,25 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         medicalRecords: [String]? = nil,
         originalId: String? = nil) async throws {
         let document = """
-        query sendMessageV2($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String], $originalId: String) {
-          sendMessage(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords, originalId: $originalId) {
-            id
-          }
-        }
+            query sendMessageV2(
+              $chatId: String!
+              $message: String
+              $userId: String!
+              $files: [String]
+              $medicalRecords: [String]
+              $medication: [String]
+              $originalId: String
+            ) {
+              sendMessageV2(
+                chatId: $chatId
+                message: $message
+                userId: $userId
+                files: $files
+                medicalRecords: $medicalRecords
+                medication: $medication
+                originalId: $originalId
+              )
+            }
         """
 
         var variables: [String: Any] = [

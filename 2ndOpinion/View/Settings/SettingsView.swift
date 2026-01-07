@@ -134,7 +134,7 @@ struct SettingsView: View {
             UserDefaults.standard.removeObject(forKey: "onboardingStep")
             UserDefaults.standard.removeObject(forKey: userViewModel.activeUserKey)
             isLoading = false
-            userViewModel.lastOnboardingStep = .login
+            userViewModel.openLogIn = true  
         }
     }
 }

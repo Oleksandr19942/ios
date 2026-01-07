@@ -17,64 +17,65 @@ struct ContentView: View {
                 LoginView(onFinish: { step in
                     userViewModel.openLogIn = false
                     userViewModel.lastOnboardingStep = step
-                    Task { await userViewModel.loadUserProfile() }
+                    Task {
+                        if let id = await userViewModel.authManager.getSignedUserIdIfExist() {
+                              await userViewModel.loadUserProfile(userId: id)
+                          }
+                      }
                 })
             } else if userViewModel.isProfileLoading {
                 CustomProgressView()
-                    .scaleEffect(2)
-                    .padding(20)
-                    .background(Color.white.opacity(0.7))
-                    .cornerRadius(10)
-            } else if userViewModel.isProfileComplete && userViewModel.hasCompletedOnboarding {
+            } else if userViewModel.isProfileComplete {
                 ChatView()
             } else {
-                if let step = userViewModel.lastOnboardingStep {
-                    switch step {
-                    case .login:
-                        LoginView(onFinish: goToNextStep)
-                    case .appleHealth:
-                        SyncAppleHealthView(onFinish: goToNextStep)
-                    case .accountProfile:
-                        AccountProfileView(onFinish: goToNextStep)
-                    case .location:
-                        SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
-                    case .chat:
-                        ChatView()
-                    }
-                } else {
-                    LoginView(onFinish: goToNextStep)
+                ZStack {
+                    onboardingFlow
+                        .id(userViewModel.lastOnboardingStep)
+                        .transition(userViewModel.lastOnboardingStep == .chat ? .identity : .pushFromRight)
                 }
+                .animation(userViewModel.lastOnboardingStep == .chat ? nil : .easeInOut(duration: 0.3), value: userViewModel.lastOnboardingStep)
             }
         }
         .onAppear {
-            guard !userViewModel.openLogIn else { return }
+            Task {
+                let authUserId = await userViewModel.authManager.getSignedUserIdIfExist()
 
-            Task { await userViewModel.loadUserProfile(skipOnboardingCheck: true) }
-
-            if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
-               let step = OnboardingStep(rawValue: stepRaw) {
-                userViewModel.lastOnboardingStep = step
-                userViewModel.hasCompletedOnboarding = false
-            } else {
-                userViewModel.lastOnboardingStep = .login
+                if let id = authUserId {
+                    userViewModel.openLogIn = false
+                    await userViewModel.loadUserProfile(
+                        userId: id,
+                        skipOnboardingCheck: false
+                    )
+                } else {
+                    userViewModel.openLogIn = true
+                }
             }
         }
     }
 
-    private func goToNextStep(_ completedStep: OnboardingStep) {
-        var nextStep: OnboardingStep?
-
-        switch completedStep {
+    @ViewBuilder
+    private var onboardingFlow: some View {
+        switch userViewModel.lastOnboardingStep ?? .login {
         case .login:
-            nextStep = .appleHealth
+            LoginView(onFinish: goToNextStep)
         case .appleHealth:
-            nextStep = .accountProfile
+            SyncAppleHealthView(onFinish: goToNextStep)
         case .accountProfile:
-            nextStep = .location
+            AccountProfileView(onFinish: goToNextStep)
         case .location:
-            nextStep = .chat
+            SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
-            nextStep = nil
+            ChatView()
+        }
+    }
+
+    private func goToNextStep(_ completedStep: OnboardingStep) {
+        let nextStep: OnboardingStep? = switch completedStep {
+        case .login: .appleHealth
+        case .appleHealth: .accountProfile
+        case .accountProfile: .location
+        case .location: .chat
+        case .chat: nil
         }
 
         if let step = nextStep {

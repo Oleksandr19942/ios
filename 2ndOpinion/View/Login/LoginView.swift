@@ -11,10 +11,6 @@ import AWSPluginsCore
 
 struct LoginView: View {
     @EnvironmentObject var userViewModel: UserViewModel
-    @StateObject var healthKitManager = HealthKitManager.shared
-    @State private var isHealthDataAuthorized = false
-    @State private var navigateToChat = false
-    @State private var navigateToAccountInformation = false
     @State private var authType: AuthType = .google
     @State private var isLoading = false
     
@@ -51,11 +47,7 @@ struct LoginView: View {
                 Color.black.opacity(0.25)
                     .ignoresSafeArea()
               CustomProgressView()
-                    .scaleEffect(1.5)
             }
-        }
-        .fullScreenCover(isPresented: $navigateToChat) {
-            ChatView()
         }
     }
     
@@ -65,19 +57,11 @@ struct LoginView: View {
         let completion: (User?) -> Void = { user in
             Task { @MainActor in
                 isLoading = false
-                
-                if let _ = user {
-                    await userViewModel.profile()
-                    onFinish(.login)
-                    if let loadedUser = userViewModel.user, loadedUser.isProfileComplete {
-                        navigateToAccountInformation = false
-                        navigateToChat = true
-                    } else {
-                        navigateToAccountInformation = true
-                    }
-                } else {
-                    print("Failed to sign in, user is nil")
+                guard user != nil else {
+                    return
                 }
+                await userViewModel.profile()
+                onFinish(.login)
             }
         }
         

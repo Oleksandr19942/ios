@@ -49,7 +49,7 @@ class UserViewModel: ObservableObject {
     let activeUserKey = "activeUserID"
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
-    private let authManager: AuthManager
+    let authManager: AuthManager
     private let subscriptionManager = UserSubscriptionManager()
 
     init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
@@ -133,44 +133,50 @@ class UserViewModel: ObservableObject {
         await updateUser(user: currentUser)
     }
     
-    func loadUserProfile(skipOnboardingCheck: Bool = false) async {
+    func loadUserProfile(
+        userId: String,
+        skipOnboardingCheck: Bool = false
+    ) async {
         isProfileLoading = true
         defer { isProfileLoading = false }
-
+        
         do {
-            let userId: String?
-            if let storedId = UserDefaults.standard.string(forKey: "activeUserID") {
-                userId = storedId
-            } else {
-                userId = await authManager.getSignedUserIdIfExist()
-            }
-
-            guard let id = userId else {
+            UserDefaults.standard.set(userId, forKey: "activeUserID")
+            await fetchUserByID(userId)
+            
+            guard let loadedUser = user else {
                 isProfileComplete = false
-                if !skipOnboardingCheck { hasCompletedOnboarding = false }
+                hasCompletedOnboarding = false
+                lastOnboardingStep = .appleHealth
                 return
             }
-
-            await fetchUserByID(id)
-            isProfileComplete = (user != nil)
-
-            if !skipOnboardingCheck {
+            
+            isProfileComplete = loadedUser.isProfileComplete
+            
+            if isProfileComplete {
+                hasCompletedOnboarding = true
+                lastOnboardingStep = .chat
+                UserDefaults.standard.removeObject(forKey: "onboardingStep")
+            } else if !skipOnboardingCheck {
                 if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
                    let step = OnboardingStep(rawValue: stepRaw) {
                     lastOnboardingStep = step
-                    hasCompletedOnboarding = false
                 } else {
-                    lastOnboardingStep = nil
-                    hasCompletedOnboarding = isProfileComplete
+                    lastOnboardingStep = .appleHealth
+                    UserDefaults.standard.set(
+                        OnboardingStep.appleHealth.rawValue,
+                        forKey: "onboardingStep"
+                    )
                 }
+                hasCompletedOnboarding = false
             }
         } catch {
-            print("Error loading user profile: \(error.localizedDescription)")
+            user = nil
             isProfileComplete = false
-            if !skipOnboardingCheck { hasCompletedOnboarding = false }
+            hasCompletedOnboarding = false
+            lastOnboardingStep = .appleHealth
         }
     }
-
     
     func refreshChatData() {
         Task {

@@ -70,16 +70,6 @@ struct SideBarProfile: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     
-//                    SideBarMenuItemView(
-//                        icon: .sideBarHealth,
-//                        title: "Health profile".localized,
-//                        navigationTarget: .health,
-//                        closeMenu: closeMenu,
-//                        isSelected: selectedItem == .health
-//                    )
-//                    .listRowInsets(EdgeInsets())
-//                    .listRowSeparator(.hidden)
-                    
                     SideBarMenuItemView(
                         icon: .sideBarMr,
                         title: "MedicalRecords".localized,
@@ -91,13 +81,24 @@ struct SideBarProfile: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     
+                    SideBarMenuItemView(
+                        icon: .sideBarSumaries,
+                        title: "summaries.title".localized,
+                        navigationTarget: .soapNotes,
+                        closeMenu: closeMenu,
+                        isSelected: selectedItem == .soapNotes
+                    )
+                    .equatable()
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    
                     VStack(spacing: 0) {
                         SideBarMenuItemView(
-                            icon: .sideBarSumaries,
-                            title: "summaries.title".localized,
-                            navigationTarget: .soapNotes,
+                            icon: .sideBarLibrary,
+                            title: "Library".localized,
+                            navigationTarget: .library,
                             closeMenu: closeMenu,
-                            isSelected: selectedItem == .soapNotes
+                            isSelected: selectedItem == .library
                         )
                         .equatable()
                         Rectangle()

@@ -350,6 +350,7 @@
 "Summaries" = "Summaries";
 "MedicalRecords" = "Medical Records";
 "Sources" = "Sources";
+"Library" = "Library";
 "Health profile" = "Health profile";
 
 // MARK: SOAP

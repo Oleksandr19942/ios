@@ -15,20 +15,36 @@ struct S3ImageView: View {
     private let maxWidth: CGFloat?
     private let maxHeight: CGFloat?
     private let isPreview: Bool
+    private let showsBackground: Bool
+    private let clipShapeEnabled: Bool
     
-    init(fileUrl: String? = nil, localURL: URL? = nil, isFullScreen: Bool = false, maxWidth: CGFloat? = nil, maxHeight: CGFloat? = nil, isPreview: Bool = false) {
+    init(
+        fileUrl: String? = nil,
+        localURL: URL? = nil,
+        isFullScreen: Bool = false,
+        maxWidth: CGFloat? = nil,
+        maxHeight: CGFloat? = nil,
+        isPreview: Bool = false,
+        showsBackground: Bool = true,
+        clipShapeEnabled: Bool = true
+    ) {
         if let fileUrl = fileUrl {
             _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: fileUrl))
-        } else if let localURL = localURL, let image = UIImage(contentsOfFile: localURL.path) {
+        } else if let localURL = localURL,
+                  let image = UIImage(contentsOfFile: localURL.path) {
             _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(localImage: image))
         } else {
             _mediaLoaderViewModel = StateObject(wrappedValue: MediaLoaderViewModel(fileUrl: ""))
         }
+
         self.isFullScreen = isFullScreen
         self.maxWidth = maxWidth
         self.maxHeight = maxHeight
         self.isPreview = isPreview
+        self.showsBackground = showsBackground
+        self.clipShapeEnabled = clipShapeEnabled
     }
+
     
     var body: some View {
         Group {
@@ -43,6 +59,7 @@ struct S3ImageView: View {
                 } else {
                     Image(uiImage: image)
                         .resizable()
+                        .scaledToFill()
                         .aspectRatio(image.size, contentMode: .fill)
                         .frame(maxWidth: isFullScreen ? .infinity : maxWidth,
                                maxHeight: isFullScreen ? .infinity : maxHeight)
@@ -87,9 +104,11 @@ struct S3ImageView: View {
                                     }
                                 )
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .if(clipShapeEnabled) { view in
+                            view.clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
                         .background {
-                            if !isFullScreen {
+                            if showsBackground && !isFullScreen {
                                 Color(hex: "EBF5FF")
                                     .cornerRadius(12)
                                     .padding(-8)
@@ -112,4 +131,16 @@ struct S3ImageView: View {
 
 #Preview {
     S3ImageView(fileUrl: "https://placekitten.com/300/300")
+}
+
+
+extension View {
+    @ViewBuilder
+    func `if`<Content: View>(_ condition: Bool, transform: (Self) -> Content) -> some View {
+        if condition {
+            transform(self)
+        } else {
+            self
+        }
+    }
 }

@@ -14,5 +14,6 @@ enum Route {
     case medicalRecords
     case sources
     case soapNotes
+    case library
     case health
 }

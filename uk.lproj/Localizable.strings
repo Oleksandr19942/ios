@@ -351,6 +351,7 @@
 "Summaries" = "Резюме";
 "MedicalRecords" = "Медична карта";
 "Sources" = "Джерела";
+"Library" = "Бібліотека";
 "Health profile" = "Профіль здоров'я";
 
 // MARK: SOAP

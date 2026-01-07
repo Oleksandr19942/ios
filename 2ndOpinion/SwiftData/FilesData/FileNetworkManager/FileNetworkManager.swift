@@ -9,11 +9,10 @@ import SwiftUI
 import Amplify
 
 final class FileNetworkManager: FileNetworkService {
-    func fetchFiles(byChatId chatId: String, query: String? = nil, limit: Int? = nil) async throws -> [DataFromFile] {
-        
+    func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [DataFromFile] {
         let customQuery = """
-        query SearchFiles($chatId: String!, $query: String, $limit: Int) {
-            searchFiles(chatId: $chatId, query: $query, limit: $limit) {
+        query SearchFiles($userId: String!, $query: String, $limit: Int) {
+            searchFiles(userId: $userId, query: $query, limit: $limit) {
                 id
                 name
                 structuredInformation
@@ -32,7 +31,7 @@ final class FileNetworkManager: FileNetworkService {
         }
         """
         
-        var variables: [String: Any] = ["chatId": chatId]
+        var variables: [String: Any] = ["userId": userId]
         if let query = query { variables["query"] = query }
         if let limit = limit { variables["limit"] = limit }
         

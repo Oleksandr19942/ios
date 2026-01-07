@@ -7,9 +7,8 @@
 
 import Amplify
 import Foundation
-import SwiftData
-import SwiftUI
 
+@MainActor
 class FileListViewModel: ObservableObject {
     @Published var files: [FileDataModel] = [] 
     @Published var isLoading: Bool = false
@@ -21,65 +20,35 @@ class FileListViewModel: ObservableObject {
         self.fileRepository = fileRepository
     }
     
-    func fetchFiles(byChatId chatId: String, query: String? = nil, limit: Int? = nil) async {
-        print("Fetching files for chatId: \(chatId)")
-        
-        await MainActor.run {
-            self.isLoading = true
-            self.errorMessage = nil
-        }
+    func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async {
+        self.isLoading = true
+        self.errorMessage = nil
+        defer { self.isLoading = false }
         
         do {
-            let fetchedFiles = try await fileRepository.fetchFiles(byChatId: chatId, query: query, limit: limit)
-            await MainActor.run {
-                print("Files before filtering: \(fetchedFiles.count)")
-                for file in fetchedFiles {
-                    print("File ID: \(file.id), isDeleted: \(String(describing: file.isDeleted))")
-                }
-                
-                self.files = fetchedFiles
-                
-                print("Files after filtering: \(self.files.count)")
-                for file in self.files {
-                    print("Filtered File ID: \(file.id), isDeleted: \(String(describing: file.isDeleted))")
-                }
-                
-                self.isLoading = false
-            }
+            let fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId, query: query, limit: limit)
+            self.files = Array(fetchedFiles.reversed())
+            print("Files after filtering: \(self.files.count)")
         } catch {
-            await MainActor.run {
-                self.isLoading = false
-                self.errorMessage = "Failed to fetch files: \(error.localizedDescription)"
-                print("Failed to fetch files: \(error.localizedDescription)")
-                print("Full error: \(error)")
-                if let underlyingError = (error as NSError).userInfo[NSUnderlyingErrorKey] as? Error {
-                    print("Underlying error: \(underlyingError)")
-                }
-            }
+            self.errorMessage = "Failed to fetch files: \(error.localizedDescription)"
+            print("Full error: \(error)")
         }
     }
     
     func deleteFile(fileId: String) async {
-        await MainActor.run {
-            self.isLoading = true
-            self.errorMessage = nil
-        }
+        self.isLoading = true
+        self.errorMessage = nil
+        defer { self.isLoading = false }
         
         do {
             try await fileRepository.deleteFile(fileId: fileId)
-            await MainActor.run {
-                if let index = self.files.firstIndex(where: { $0.id == fileId }) {
-                    self.files.remove(at: index)
-                }
-                self.isLoading = false
-                print("Successfully deleted file with id: \(fileId)")
+            if let index = self.files.firstIndex(where: { $0.id == fileId }) {
+                self.files.remove(at: index)
             }
+            print("Successfully deleted file with id: \(fileId)")
         } catch {
-            await MainActor.run {
-                self.isLoading = false
-                self.errorMessage = "Failed to delete file: \(error.localizedDescription)"
-                print("Failed to delete file: \(error.localizedDescription)")
-            }
+            self.errorMessage = "Failed to delete file: \(error.localizedDescription)"
+            print("Failed to delete file: \(error.localizedDescription)")
         }
     }
 }

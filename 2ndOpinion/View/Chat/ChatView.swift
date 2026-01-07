@@ -145,12 +145,10 @@ struct ChatView: View {
                     activeScreen = .chat
                 }
             )
-        case .sources:
-            SourcesView(
-                openSideBar: { chatViewModel.showMenu = true }
-            )
         case .soapNotes:
             SoapNotesView(openSideBar: { chatViewModel.showMenu = true })
+        case .library:
+            FilesView(openSideBar: { chatViewModel.showMenu = true })
         default:
             EmptyView()
         }

@@ -15,6 +15,7 @@ struct AccountView: View {
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var navigationManager: NavigationManager
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var fileListViewModel: FileListViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @Environment(\.presentationMode) var presentationMode
     
@@ -49,6 +50,7 @@ struct AccountView: View {
                             userViewModel.clearUserActiveUser()
                             medicalRecordsViewModel.clearRecords()
                             summeryViewModel.allSummaries.removeAll()
+                            fileListViewModel.files.removeAll()
                             UserDefaults.standard.lastActiveChatId = nil
                         }
                         userViewModel.switchAccount(selectedAccount: user)
@@ -71,6 +73,7 @@ struct AccountView: View {
                 }) {
                     UserProfileItemView(user: user, userViewModel: userViewModel)
                 }
+                .disabled(user.id == userViewModel.activeAccount?.id)
             }
             
             Button(action: {

@@ -11,28 +11,10 @@ import UniformTypeIdentifiers
 struct MessageContextMenuView: View {
     var message: ChatDataMessage
     var onCopy: () -> Void
-    var onBookmarkToggle: (ChatDataMessage) -> Void
-    var onLikeToggle: (ChatDataMessage) -> Void
-    var onDislikeToggle: (ChatDataMessage) -> Void
-    var showLikeDislikeButtons: Bool
-    var onSelectMessage: () -> Void
+    var onSave: (ChatDataMessage) -> Void
     
     var body: some View {
         Group {
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    onSelectMessage()
-                }
-            }) {
-                HStack {
-                    Image(.selectMessages)
-                        .resizable()
-                        .frame(width: 20, height: 20)
-                    Text("select".localized)
-                        .customFont(style: .bodyLRegular)
-                }
-            }
-            
             Button(action: {
                 UIPasteboard.general.string = message.content ?? ""
                 onCopy()
@@ -48,7 +30,7 @@ struct MessageContextMenuView: View {
             
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.3)) {
-                    onBookmarkToggle(message)
+                    onSave(message)
                 }
             }) {
                 HStack {
@@ -57,35 +39,6 @@ struct MessageContextMenuView: View {
                         .frame(width: 20, height: 20)
                     Text(message.isBookmarked ?? false ? "remove".localized : "save".localized)
                         .customFont(style: .bodyLRegular)
-                }
-            }
-            if showLikeDislikeButtons {
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        onLikeToggle(message)
-                    }
-                }) {
-                    HStack {
-                        Image(message.likeStatus == 1 ? "ic_liked" : "ic_like")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                        Text("good_response".localized)
-                            .customFont(style: .bodyLRegular)
-                    }
-                }
-                
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        onDislikeToggle(message)
-                    }
-                }) {
-                    HStack {
-                        Image(message.likeStatus == -1 ? "ic_disliked" : "ic_dislike")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                        Text("bad_response".localized)
-                            .customFont(style: .bodyLRegular)
-                    }
                 }
             }
         }

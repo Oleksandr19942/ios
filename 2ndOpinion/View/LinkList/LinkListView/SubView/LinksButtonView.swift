@@ -23,7 +23,7 @@ struct LinksButtonView: View {
                 HStack(alignment: .center, spacing: 8) {
                     Text("\(validLinks.count) source\(validLinks.count > 1 ? "s" : "")")
                         .foregroundColor(Color.black.opacity(0.6))
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                     
                     HStack(spacing: overlapSpacing) {
                         ForEach(linkListManager.linksByMessage[messageId] ?? [], id: \.id) { link in
@@ -70,7 +70,7 @@ struct LinksButtonView: View {
                         }
                     }
                 }
-                .frame(height: 36)
+                .frame(height: 32)
                 .padding(.horizontal, 16)
                 .contentShape(Rectangle())
                 .onAppear {
@@ -86,7 +86,7 @@ struct LinksButtonView: View {
                     .presentationDetents([.fraction(0.5), .large])
                     .presentationDragIndicator(.visible)
             }
-            .padding(.leading, 8)
+            .padding(.leading, 2)
         }
     }
 }

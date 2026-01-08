@@ -299,7 +299,7 @@ struct ChatInterface: View {
                                 toastType = .copy
                                 isShowingToast = true
                             },
-                            onBookmarkToggle: { updatedMessage in
+                            onSave: { updatedMessage in
                                 Task {
                                     if let userID = userViewModel.user?.id {
                                         await chatViewModel.updateBookmark(for: message, user: userID)
@@ -310,32 +310,10 @@ struct ChatInterface: View {
                                 : "Message saved.".localized
                                 toastType = .saved
                                 isShowingToast = true
-                            },
-                            onLikeToggle: { updatedMessage in
-                                Task {
-                                    await chatViewModel.updateLike(for: updatedMessage)
-                                }
-                                toastMessage = "Thank you for your feedback!".localized
-                                toastType = .feedback
-                                isShowingToast = true
-                            },
-                            onDislikeToggle: { updatedMessage in
-                                Task {
-                                    await chatViewModel.updateDislike(for: updatedMessage)
-                                }
-                                
-                                toastMessage = "Thank you for your feedback!".localized
-                                toastType = .feedbackNegative
-                                isShowingToast = true
-                            },
-                            showLikeDislikeButtons: true,
-                            onSelectMessage: {
-                                chatViewModel.isSelectingMessages = true
                             }
                         )
                     }
                 }
-                MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
             }
             .padding(.leading, 40)
         }
@@ -343,9 +321,6 @@ struct ChatInterface: View {
         .onTapGesture {
             showOptions = false
             self.hideKeyboard()
-            if chatViewModel.isSelectingMessages {
-                chatViewModel.toggleSelection(for: message)
-            }
         }
         .padding(.leading, isSavedMessages ? 60 : 0)
         .padding(.top, 8)
@@ -375,71 +350,54 @@ struct ChatInterface: View {
                     isSavedMessages: isSavedMessages,
                     summary: message.summary,
                     isAnimating: $isAnimating,
-                    showOptions: $showOptions
-                )
-                .cornerRadius(16)
-                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-                .contextMenu {
-                    if isSavedMessages {
-                        SavedMessagesContextMenu(
-                            item: message,
-                            onCopy: {
-                                toastMessage = "Text copied.".localized
-                                toastType = .copy
-                                isShowingToast = true
-                            },
-                            onRemove: { updatedMessage in
-                                chatViewModel.updateBookmarkSave(for: updatedMessage)
-                                toastMessage = "Removed from saved".localized
-                                toastType = .remove
-                                isShowingToast = true
-                            }
-                        )
-                    } else {
-                        MessageContextMenuView(
-                            message: message,
-                            onCopy: {
-                                toastMessage = "Text copied.".localized
-                                toastType = .copy
-                                isShowingToast = true
-                            },
-                            onBookmarkToggle: { updatedMessage in
-                                Task {
-                                    if let userID = userViewModel.user?.id {
-                                        await chatViewModel.updateBookmark(for: message, user: userID)
-                                    }
+                    showOptions: $showOptions,
+                    isBookmarked: message.isBookmarked,
+                    likeStatus: message.likeStatus ?? 0,
+                    onCopy: {
+                        UIPasteboard.general.string = message.content ?? ""
+                        toastMessage = "Text copied.".localized
+                        toastType = .copy
+                        isShowingToast = true
+                    },
+                    onSave: {
+                        if isSavedMessages {
+                            chatViewModel.updateBookmarkSave(for: message)
+                            toastMessage = "Removed from saved".localized
+                            toastType = .remove
+                            isShowingToast = true
+                        } else {
+                            Task {
+                                if let userID = userViewModel.user?.id {
+                                    await chatViewModel.updateBookmark(for: message, user: userID)
                                 }
-                                toastMessage = (updatedMessage.isBookmarked)
+                            }
+                            toastMessage = message.isBookmarked
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
-                                toastType = .saved
-                                isShowingToast = true
-                            },
-                            onLikeToggle: { updatedMessage in
-                                Task {
-                                    await chatViewModel.updateLike(for: updatedMessage)
-                                }
-                                toastMessage = "Thank you for your feedback!".localized
-                                toastType = .feedback
-                                isShowingToast = true
-                            },
-                            onDislikeToggle: { updatedMessage in
-                                Task {
-                                    await chatViewModel.updateDislike(for: updatedMessage)
-                                }
-                                toastMessage = "Thank you for your feedback!".localized
-                                toastType = .feedbackNegative
-                                isShowingToast = true
-                            },
-                            showLikeDislikeButtons: true,
-                            onSelectMessage: {
-                                chatViewModel.isSelectingMessages = true
-                            }
-                        )
+                            toastType = .saved
+                            isShowingToast = true
+                        }
+                    },
+                    onShare: {
+                        ShareHelper.shareText(message.content ?? "")
+                    },
+                    onLike: {
+                        Task {
+                            await chatViewModel.updateLike(for: message)
+                        }
+                        toastMessage = "Thank you for your feedback!".localized
+                        toastType = .feedback
+                        isShowingToast = true
+                    },
+                    onDislike: {
+                        Task {
+                            await chatViewModel.updateDislike(for: message)
+                        }
+                        toastMessage = "Thank you for your feedback!".localized
+                        toastType = .feedbackNegative
+                        isShowingToast = true
                     }
-                }
-                MessageStatusBarView(message: message, showSavedText: !isSavedMessages)
+                )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -447,9 +405,6 @@ struct ChatInterface: View {
         .onTapGesture {
             showOptions = false
             self.hideKeyboard()
-            if chatViewModel.isSelectingMessages {
-                chatViewModel.toggleSelection(for: message)
-            }
         }
         .padding(.top, 8)
     }

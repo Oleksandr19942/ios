@@ -24,6 +24,14 @@ struct HighlightedText: View {
     let applyBackground: Bool
     let isSavedMessages: Bool
     var summary: CustomDataSummaryInChatType?
+    var isBookmarked: Bool? = nil
+    var likeStatus: Int? = nil
+    
+    var onCopy: (() -> Void)?
+    var onSave: (() -> Void)?
+    var onShare: (() -> Void)?
+    var onLike: (() -> Void)?
+    var onDislike: (() -> Void)?
 
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
@@ -31,7 +39,6 @@ struct HighlightedText: View {
     @State private var showLinksButton: Bool = false
     @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
-    @State private var isVisibleOnScreen = false
     private let cleanedMessage: String
     
     init(
@@ -48,7 +55,14 @@ struct HighlightedText: View {
         isSavedMessages: Bool,
         summary: CustomDataSummaryInChatType?,
         isAnimating: Binding<Bool>,
-        showOptions: Binding<Bool>
+        showOptions: Binding<Bool>,
+        isBookmarked: Bool? = nil,
+        likeStatus: Int? = nil,
+        onCopy: (() -> Void)? = nil,
+        onSave: (() -> Void)? = nil,
+        onShare: (() -> Void)? = nil,
+        onLike: (() -> Void)? = nil,
+        onDislike: (() -> Void)? = nil
     ) {
         self.message = message
         self.messageId = messageId
@@ -62,10 +76,17 @@ struct HighlightedText: View {
         self.applyBackground = applyBackground
         self.isSavedMessages = isSavedMessages
         self.onAnimationComplete = onAnimationComplete
-
+        self.isBookmarked = isBookmarked
+        self.likeStatus = likeStatus
+        self.onCopy = onCopy
+        self.onSave = onSave
+        self.onShare = onShare
+        self.onLike = onLike
+        self.onDislike = onDislike
+        
         _isAnimating = isAnimating
         _showOptions = showOptions
-
+        
         if let msg = message {
             self.cleanedMessage = msg.trimmingCharacters(in: .whitespacesAndNewlines)
         } else {
@@ -134,8 +155,24 @@ struct HighlightedText: View {
                 .background(Color.white)
             }
             
-            if let links = links, showLinksButton {
-                LinksButtonView(links: links, messageId: messageId)
+            if !isUser {
+                HStack {
+                    AssistantMessageActionBar(
+                        onCopy: onCopy ?? {},
+                        onSave: onSave ?? {},
+                        onShare: onShare ?? {},
+                        onLike: onLike ?? {},
+                        onDislike: onDislike ?? {},
+                        isBookmarked: isBookmarked ?? false,
+                        likeStatus: likeStatus ?? 0
+                    )
+                    
+                    if let links = links, showLinksButton {
+                        LinksButtonView(links: links, messageId: messageId)
+                    }
+                    
+                    Spacer()
+                }
             }
             
             if let summary = summary {
@@ -165,9 +202,6 @@ struct HighlightedText: View {
             }
         }
         .onAppear {
-            withAnimation(.easeIn(duration: 0.15)) {
-                isVisibleOnScreen = true
-            }
             if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {
                 let chatId = chatViewModel.chat?.id ?? ""
                 if chatViewModel.lastAnimatedMessageIDs[chatId] != messageId {

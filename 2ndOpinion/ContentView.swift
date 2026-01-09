@@ -10,6 +10,7 @@ import Amplify
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
 
     var body: some View {
         ZStack {
@@ -28,12 +29,7 @@ struct ContentView: View {
             } else if userViewModel.isProfileComplete {
                 ChatView()
             } else {
-                ZStack {
-                    onboardingFlow
-                        .id(userViewModel.lastOnboardingStep)
-                        .transition(userViewModel.lastOnboardingStep == .chat ? .identity : .pushFromRight)
-                }
-                .animation(userViewModel.lastOnboardingStep == .chat ? nil : .easeInOut(duration: 0.3), value: userViewModel.lastOnboardingStep)
+                onboardingFlow
             }
         }
         .onAppear {
@@ -49,6 +45,7 @@ struct ContentView: View {
                 } else {
                     userViewModel.openLogIn = true
                 }
+                await appleHealthViewModel.saveAppleHealthOncePerDay()
             }
         }
     }

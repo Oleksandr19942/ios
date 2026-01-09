@@ -26,85 +26,78 @@ class HealthKitSyncManager {
     ) async {
         guard isHealthDataAuthorized else { return }
         
-        if shouldUpdateWeightFromHealthKit(healthKitWeight) {
+        if shouldUpdateWeightFromHealthKit(healthKitWeight, userViewModel) {
             await saveWeightFromHealthKit(healthKitWeight, userViewModel)
         }
-        if shouldUpdateHeightFromHealthKit(healthKitHeight) {
+        if shouldUpdateHeightFromHealthKit(healthKitHeight, userViewModel) {
             await saveHeightFromHealthKit(healthKitHeight, userViewModel)
         }
-        if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday) {
+        if let birthday = healthKitDateOfBirth, shouldUpdateBirthdayFromHealthKit(birthday, userViewModel) {
             await saveBirthdayFromHealthKit(birthday, userViewModel)
         }
-        if shouldUpdateGenderFromHealthKit(healthKitGender) {
+        if shouldUpdateGenderFromHealthKit(healthKitGender, userViewModel) {
             await saveGenderFromHealthKit(healthKitGender, userViewModel)
         }
-        if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption) {
+        if shouldUpdateAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel) {
             await saveAlcoholFromHealthKit(healthKitAlcoholConsumption, userViewModel)
         }
-        if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel) {
+        if shouldUpdateActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel) {
             await saveActivityLevelFromHealthKit(healthKitActivityLevel, userViewModel)
         }
-        if shouldUpdateSleepHoursFromHealthKit(sleepHoursToday) {
+        if shouldUpdateSleepHoursFromHealthKit(sleepHoursToday, userViewModel) {
             await saveSleepHoursFromHealthKit(sleepHoursToday, userViewModel)
         }
-        if shouldUpdateBloodTypeFromHealthKit(bloodType) {
+        if shouldUpdateBloodTypeFromHealthKit(bloodType, userViewModel) {
             await saveBloodTypeFromHealthKit(bloodType, userViewModel)
         }
     }
     
-    private func shouldUpdateWeightFromHealthKit(_ weight: Double) -> Bool {
-        let lastWeight = UserDefaults.standard.double(forKey: "lastHealthKitWeight")
-        return weight != lastWeight
+    private func shouldUpdateWeightFromHealthKit(_ weight: Double, _ userViewModel: UserViewModel) -> Bool {
+        guard let userWeight = userViewModel.user?.weight, let currentWeight = Double(userWeight) else { return true }
+        return weight != currentWeight
     }
     
-    private func shouldUpdateHeightFromHealthKit(_ height: Double) -> Bool {
-        let lastHeight = UserDefaults.standard.double(forKey: "lastHealthKitHeight")
-        return height != lastHeight
+    private func shouldUpdateHeightFromHealthKit(_ height: Double, _ userViewModel: UserViewModel) -> Bool {
+        guard let userHeight = userViewModel.user?.height, let currentHeight = Double(userHeight) else { return true }
+        return height != currentHeight
     }
     
-    private func shouldUpdateBirthdayFromHealthKit(_ birthday: Date) -> Bool {
-        let lastBirthday = UserDefaults.standard.string(forKey: "lastHealthKitBirthday") ?? ""
+    private func shouldUpdateBirthdayFromHealthKit(_ birthday: Date, _ userViewModel: UserViewModel) -> Bool {
+        guard let userBirthday = userViewModel.user?.birthday else { return true }
         let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
-        return formattedBirthday != lastBirthday
+        return formattedBirthday != userBirthday
     }
     
-    private func shouldUpdateGenderFromHealthKit(_ gender: String) -> Bool {
-        let lastGender = UserDefaults.standard.string(forKey: "lastHealthKitGender") ?? ""
-        return gender != lastGender
+    private func shouldUpdateGenderFromHealthKit(_ gender: String, _ userViewModel: UserViewModel) -> Bool {
+        return gender != userViewModel.user?.gender
     }
     
-    private func shouldUpdateAlcoholFromHealthKit(_ alcohol: String) -> Bool {
-        let lastAlcohol = UserDefaults.standard.string(forKey: "lastHealthKitAlcohol") ?? ""
-        return alcohol != lastAlcohol
+    private func shouldUpdateAlcoholFromHealthKit(_ alcohol: String, _ userViewModel: UserViewModel) -> Bool {
+        return alcohol != userViewModel.user?.alcohol
     }
     
-    private func shouldUpdateActivityLevelFromHealthKit(_ activityLevel: String) -> Bool {
-        let lastActivity = UserDefaults.standard.string(forKey: "lastHealthKitActivityLevel") ?? ""
-        return activityLevel != lastActivity
+    private func shouldUpdateActivityLevelFromHealthKit(_ activityLevel: String, _ userViewModel: UserViewModel) -> Bool {
+        return activityLevel != userViewModel.user?.activity
     }
     
-    private func shouldUpdateSleepHoursFromHealthKit(_ sleepHours: String) -> Bool {
-        let lastSleep = UserDefaults.standard.string(forKey: "lastHealthKitSleepHours")
-        return sleepHours != lastSleep
+    private func shouldUpdateSleepHoursFromHealthKit(_ sleepHours: String, _ userViewModel: UserViewModel) -> Bool {
+        return sleepHours != userViewModel.user?.sleep
     }
     
-    private func shouldUpdateBloodTypeFromHealthKit(_ bloodType: String) -> Bool {
-        let lastBloodType = UserDefaults.standard.string(forKey: "lastHealthKitBloodType") ?? ""
-        return bloodType != lastBloodType
+    private func shouldUpdateBloodTypeFromHealthKit(_ bloodType: String, _ userViewModel: UserViewModel) -> Bool {
+        return bloodType != userViewModel.user?.bloodType
     }
     
     private func saveWeightFromHealthKit(_ weight: Double, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.weight = "\(Int(weight))"
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(weight, forKey: "lastHealthKitWeight")
     }
     
     private func saveHeightFromHealthKit(_ height: Double, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.height = "\(Int(height))"
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(height, forKey: "lastHealthKitHeight")
     }
     
     private func saveBirthdayFromHealthKit(_ birthday: Date, _ userViewModel: UserViewModel) async {
@@ -112,41 +105,35 @@ class HealthKitSyncManager {
         let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
         user.birthday = formattedBirthday
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(formattedBirthday, forKey: "lastHealthKitBirthday")
     }
     
     private func saveGenderFromHealthKit(_ gender: String, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.gender = gender
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(gender, forKey: "lastHealthKitGender")
     }
     
     private func saveAlcoholFromHealthKit(_ alcohol: String, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.alcohol = alcohol
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(alcohol, forKey: "lastHealthKitAlcohol")
     }
     
     private func saveActivityLevelFromHealthKit(_ activityLevel: String, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.activity = activityLevel
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(activityLevel, forKey: "lastHealthKitActivityLevel")
     }
     
     private func saveSleepHoursFromHealthKit(_ sleepLevelDescription: String, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.sleep = sleepLevelDescription
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(sleepLevelDescription, forKey: "lastHealthKitSleepHours")
     }
     
     private func saveBloodTypeFromHealthKit(_ bloodType: String, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
         user.bloodType = String(bloodType)
         await userViewModel.updateUser(user: user)
-        UserDefaults.standard.set(bloodType, forKey: "lastHealthKitBloodType")
     }
 }

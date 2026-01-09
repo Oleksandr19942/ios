@@ -16,6 +16,7 @@ struct AnimatedActionButton: View {
 
     var body: some View {
         Button {
+            Haptic.light()
             triggerAnimation()
             action()
         } label: {

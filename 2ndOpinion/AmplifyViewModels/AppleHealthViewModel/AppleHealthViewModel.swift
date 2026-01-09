@@ -75,18 +75,18 @@ final class AppleHealthViewModel: ObservableObject {
         guard user.accountType == .main else { return }
 
         let defaults = UserDefaults.standard
-        let today = Calendar.current.startOfDay(for: Date())
+        let now = Date()
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
 
         if let lastSaved = defaults.object(forKey: AppleHealthPolicy.lastSavedDateKey) as? Date {
-            let lastSavedDay = Calendar.current.startOfDay(for: lastSaved)
+            let lastSavedDay = calendar.startOfDay(for: lastSaved)
             if lastSavedDay == today {
                 print("ℹ️ Apple Health already saved today")
                 return
             }
         }
-
         let success = await saveAppleHealth(isConnected: isConnected)
-
         if success {
             defaults.set(today, forKey: AppleHealthPolicy.lastSavedDateKey)
             print("📅 Apple Health saved for today")

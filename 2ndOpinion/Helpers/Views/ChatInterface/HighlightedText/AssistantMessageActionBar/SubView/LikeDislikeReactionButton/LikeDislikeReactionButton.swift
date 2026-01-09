@@ -13,7 +13,10 @@ struct LikeDislikeReactionButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            Haptic.light()
+            action()
+        } label: {
             Image(image)
                 .resizable()
                 .scaledToFit()

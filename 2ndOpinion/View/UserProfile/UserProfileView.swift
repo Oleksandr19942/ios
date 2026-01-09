@@ -283,6 +283,14 @@ struct UserProfile: View {
                     }
                 }
                 .navigationBarTitleDisplayMode(.inline)
+                .onAppear {
+                    Task {
+                        await HealthKitSyncManager.shared.updateAllFromHealthKitOncePerDay(
+                            healthKitManager: healthKitManager,
+                            userViewModel: userViewModel
+                        )
+                    }
+                }
                 .fullScreenCover(isPresented: $openLogIn) {
                     LoginView(onFinish: {_ in })
                 }

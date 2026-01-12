@@ -40,6 +40,14 @@ struct FilesView: View {
                 Spacer()
                 CustomProgressView()
                 Spacer()
+            } else if fileListViewModel.files.isEmpty {
+                EmptyStatePlaceholderView(
+                    imageName: "emptyStateNT",
+                    title: "library_empty_title".localized,
+                    subtitle: "library_empty_subtitle".localized,
+                    buttonTitle: nil,
+                    onAdd: nil
+                )
             } else {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 2) {

@@ -12,6 +12,10 @@
 "chat_disclaimer" = "While I’m not a real person or a licensed medical professional, I’m designed to offer reliable health guidance. Please note: I cannot diagnose medical conditions, assist with mental health issues, or help in emergencies. For those, reach out to a healthcare provider or emergency services.";
 "chat_instruction" = "To get started, simply type your questions as you would when chatting with a friend.";
 
+//MARK: FILES
+"library_empty_title" = "Your private file space";
+"library_empty_subtitle" = "Files you save will appear here and stay accessible anytime.";
+
 //MARK: SETTINGS
 "ACCOUNT" = "ACCOUNT";
 "Email" = "Email";

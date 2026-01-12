@@ -46,7 +46,7 @@ struct MessageInputView: View {
                 .frame(height: 1)
                 .edgesIgnoringSafeArea(.horizontal)
             
-            HStack() {
+            HStack(alignment: .bottom) {
                 if showOptionsFileButton {
                     MessageActionButton(imageName: showOptions ? .icAddFiles : .icAddFile, action: {
                         showOptions.toggle()

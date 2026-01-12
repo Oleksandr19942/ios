@@ -86,7 +86,6 @@ struct SavedMessagesView: View {
                             selectedImages: $selectedImages,
                             focusedField: $focusedField,
                             isSearchActive: false,
-                            isAnimating: false,
                             sendMessage: {
                                 saveMessage()
                             },
@@ -109,7 +108,6 @@ struct SavedMessagesView: View {
                         showPhotoPicker: $showPhotoPicker,
                         selectedDocumentURLs: $selectedDocumentURLs,
                         selectedImages: $selectedImages,
-                        isAnimating: .constant(false),
                         messages: [],
                         savedItems: chatViewModel.savedItems,
                         isSavedMessages: true,

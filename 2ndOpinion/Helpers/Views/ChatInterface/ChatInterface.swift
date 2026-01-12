@@ -22,7 +22,6 @@ struct ChatInterface: View {
     @Binding var showPhotoPicker: Bool
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
-    @Binding var isAnimating: Bool
     
     @FocusState private var focusedField: ChatFocusField?
     
@@ -173,7 +172,6 @@ struct ChatInterface: View {
                                 selectedImages: $selectedImages,
                                 focusedField: $focusedField,
                                 isSearchActive: isSearchActive,
-                                isAnimating: isAnimating,
                                 sendMessage: { await sendMessageAction() },
                                 showOptionsFileButton: showFileOptions,
                                 showToast: { message, type in
@@ -268,7 +266,6 @@ struct ChatInterface: View {
                     applyBackground: isSavedMessages ? false : true,
                     isSavedMessages: isSavedMessages,
                     summary: nil,
-                    isAnimating: $isAnimating,
                     showOptions: $showOptions
                 )
                 .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
@@ -349,7 +346,6 @@ struct ChatInterface: View {
                     applyBackground: false,
                     isSavedMessages: isSavedMessages,
                     summary: message.summary,
-                    isAnimating: $isAnimating,
                     showOptions: $showOptions,
                     isBookmarked: message.isBookmarked,
                     likeStatus: message.likeStatus ?? 0,
@@ -438,7 +434,6 @@ struct ChatInterface: View {
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
                 summary: nil,
-                isAnimating: $isAnimating,
                 showOptions: $showOptions
             )
             .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)

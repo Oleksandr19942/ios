@@ -37,7 +37,6 @@ struct HighlightedText: View {
     @State private var animatedIndex: Int = 0
     @State private var hasCalledCompletion = false
     @State private var showLinksButton: Bool = false
-    @Binding var isAnimating: Bool
     @Binding var showOptions: Bool
     private let cleanedMessage: String
     
@@ -54,7 +53,6 @@ struct HighlightedText: View {
         applyBackground: Bool,
         isSavedMessages: Bool,
         summary: CustomDataSummaryInChatType?,
-        isAnimating: Binding<Bool>,
         showOptions: Binding<Bool>,
         isBookmarked: Bool? = nil,
         likeStatus: Int? = nil,
@@ -83,8 +81,6 @@ struct HighlightedText: View {
         self.onShare = onShare
         self.onLike = onLike
         self.onDislike = onDislike
-        
-        _isAnimating = isAnimating
         _showOptions = showOptions
         
         if let msg = message {
@@ -155,26 +151,6 @@ struct HighlightedText: View {
                 .background(Color.white)
             }
             
-            if !isUser {
-                HStack {
-                    AssistantMessageActionBar(
-                        onCopy: onCopy ?? {},
-                        onSave: onSave ?? {},
-                        onShare: onShare ?? {},
-                        onLike: onLike ?? {},
-                        onDislike: onDislike ?? {},
-                        isBookmarked: isBookmarked ?? false,
-                        likeStatus: likeStatus ?? 0
-                    )
-                    
-                    if let links = links, showLinksButton {
-                        LinksButtonView(links: links, messageId: messageId)
-                    }
-                    
-                    Spacer()
-                }
-            }
-            
             if let summary = summary {
                 let id = summary.id
 
@@ -198,6 +174,26 @@ struct HighlightedText: View {
                             summeryViewModel.isShowingDetailsSheet = true
                         }
                     }
+                }
+            }
+            
+            if !isUser {
+                HStack {
+                    AssistantMessageActionBar(
+                        onCopy: onCopy ?? {},
+                        onSave: onSave ?? {},
+                        onShare: onShare ?? {},
+                        onLike: onLike ?? {},
+                        onDislike: onDislike ?? {},
+                        isBookmarked: isBookmarked ?? false,
+                        likeStatus: likeStatus ?? 0
+                    )
+                    
+                    if let links = links, showLinksButton {
+                        LinksButtonView(links: links, messageId: messageId)
+                    }
+                    
+                    Spacer()
                 }
             }
         }
@@ -237,7 +233,7 @@ struct HighlightedText: View {
 
     private func animateCharacters() {
         animatedIndex = 0
-        isAnimating = true
+        chatViewModel.isTextAnimating = true
         hasCalledCompletion = false
         showLinksButton = false
 
@@ -248,16 +244,24 @@ struct HighlightedText: View {
         let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { timer in
             if currentIndex < self.attributedCharacters.count {
                 let nextIndex = min(currentIndex + batchSize, self.attributedCharacters.count)
-                self.animatedIndex = nextIndex
+
+                Task { @MainActor in
+                    self.animatedIndex = nextIndex
+                }
+
                 currentIndex = nextIndex
             } else {
                 timer.invalidate()
+
                 if !self.hasCalledCompletion {
                     self.hasCalledCompletion = true
-                    self.isAnimating = false
-                    self.showLinksButton = true
-                    self.onAnimationComplete?()
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+
+                    Task { @MainActor in
+                        self.chatViewModel.isTextAnimating = false
+                        self.showLinksButton = true
+                        self.onAnimationComplete?()
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
                 }
             }
         }

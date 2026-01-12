@@ -49,7 +49,7 @@ class ChatViewModel: ObservableObject {
               saveAnimatedMessageIDs()
           }
       }
-    
+    @Published var isTextAnimating = false
     var onAnimationComplete: (() -> Void)?
     private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"
@@ -59,6 +59,10 @@ class ChatViewModel: ObservableObject {
     private let localCache: ChatMessageLocalCache
 
     private let modelContext: ModelContext
+    
+    var isMessageProcessing: Bool {
+         isTextAnimating || isSendingMessage || isLoadingMessages
+     }
 
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
         self.modelContext = modelContext
@@ -95,6 +99,7 @@ class ChatViewModel: ObservableObject {
         }
         loadAnimatedMessageIDs()
     }
+    
     func setLastAnimatedMessageId(_ messageId: String, for chatId: String) {
         lastAnimatedMessageIDs[chatId] = messageId
         
@@ -433,5 +438,11 @@ class ChatViewModel: ObservableObject {
     func resetCurrentChat() {
         messagesData.removeAll()
         nextToken = nil
+    }
+    
+    func cancelMessageProcessing() {
+        isTextAnimating = false
+        isSendingMessage = false
+        isLoadingMessages = false
     }
 }

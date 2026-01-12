@@ -24,7 +24,6 @@ struct MessageInputView: View {
     
     var focusedField: FocusState<ChatFocusField?>.Binding
     let isSearchActive: Bool
-    let isAnimating: Bool
     let sendMessage: () async -> Void
     let showOptionsFileButton: Bool
     let showToast: (String, ToastType) -> Void
@@ -41,20 +40,18 @@ struct MessageInputView: View {
     }
     
     var body: some View {
-        VStack(spacing: 8) {
+        VStack() {
             Rectangle()
                 .fill(Color.grey242)
                 .frame(height: 1)
                 .edgesIgnoringSafeArea(.horizontal)
             
-            HStack(alignment: .bottom) {
+            HStack() {
                 if showOptionsFileButton {
-                    Button {
+                    MessageActionButton(imageName: showOptions ? .icAddFiles : .icAddFile, action: {
                         showOptions.toggle()
                         summeryViewModel.hideSummaryPopups()
-                    } label: {
-                        Image(showOptions ? .icAddFiles : .icAddFile)
-                    }
+                    }).id(showOptions)
                 }
                 
                 CustomTextField(
@@ -67,8 +64,12 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive
                 )
                 
-                if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
-                    Button {
+                if chatViewModel.isMessageProcessing {
+                    MessageActionButton(imageName: .stopTextAnimating) {
+                        chatViewModel.cancelMessageProcessing()
+                    }
+                } else if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
+                    MessageActionButton(imageName: .send, action: {
                         Task {
                             guard let user = userViewModel.user else { return }
                             let userId = user.id
@@ -95,16 +96,12 @@ struct MessageInputView: View {
                             imageTempFileURLs.removeAll()
                             medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                         }
-                    } label: {
-                        Image("send")
-                    }
-                    .disabled(isAnimating || fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
-                    .transition(.opacity)
+                    },isDisabled: chatViewModel.isTextAnimating || fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
                 }
             }
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, 8)
         .background(Color.white)
         .fileImporter(
             isPresented: $isFilePickerPresented,

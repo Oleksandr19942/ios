@@ -27,7 +27,6 @@ struct ChatView: View {
     @State private var searchText = ""
     @State private var isSearchActive = false
     @State private var isSearching = false
-    @State private var isAnimating: Bool = false
     @State private var showOptions = false
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
@@ -220,7 +219,6 @@ struct ChatView: View {
                 showPhotoPicker: $showPhotoPicker,
                 selectedDocumentURLs: $selectedDocumentURLs,
                 selectedImages: $selectedImages,
-                isAnimating: $isAnimating,
                 messages: chatViewModel.messagesData,
                 savedItems: [],
                 isSavedMessages: false,

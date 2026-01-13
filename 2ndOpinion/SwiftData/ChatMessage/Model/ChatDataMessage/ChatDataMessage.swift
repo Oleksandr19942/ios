@@ -8,6 +8,15 @@
 import SwiftData
 import Foundation
 
+public struct CustomActionsTypeData: Codable {
+    var action: CustomActionsTypeActionData?
+}
+
+public enum CustomActionsTypeActionData: String, Codable {
+    case createNewUser
+    case createSummary
+}
+
 @Model
 final class ChatDataMessage: Identifiable, @unchecked Sendable {
     @Attribute(.unique) var id: String
@@ -25,6 +34,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
     var summary: CustomDataSummaryInChatType?
     var originalId: String?
     var owner: String?
+    var actions: [CustomActionsTypeData]?
     var updatedAt: Date?
 
     init(
@@ -43,6 +53,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
         summary: CustomDataSummaryInChatType? = nil,
         originalId: String? = nil,
         owner: String? = nil,
+        actions: [CustomActionsTypeData]? = nil,
         updatedAt: Date? = nil
     ) {
         self.id = id
@@ -60,6 +71,7 @@ final class ChatDataMessage: Identifiable, @unchecked Sendable {
         self.summary = summary
         self.originalId = originalId
         self.owner = owner
+        self.actions = actions
         self.updatedAt = updatedAt
     }
 }

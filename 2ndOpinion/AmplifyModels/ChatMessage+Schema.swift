@@ -20,6 +20,7 @@ extension ChatMessage {
     case summary
     case originalId
     case owner
+    case actions
     case updatedAt
   }
   
@@ -59,6 +60,7 @@ extension ChatMessage {
       .field(chatMessage.summary, is: .optional, ofType: .embedded(type: customSummaryInChatType.self)),
       .field(chatMessage.originalId, is: .optional, ofType: .string),
       .field(chatMessage.owner, is: .optional, ofType: .string),
+      .field(chatMessage.actions, is: .optional, ofType: .embeddedCollection(of: CustomActionsType.self)),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }

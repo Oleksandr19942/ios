@@ -18,6 +18,7 @@ public struct ChatMessage: Model {
   public var summary: customSummaryInChatType?
   public var originalId: String?
   public var owner: String?
+  public var actions: [CustomActionsType?]?
   public var updatedAt: Temporal.DateTime?
   
   public init(id: String = UUID().uuidString,
@@ -34,7 +35,8 @@ public struct ChatMessage: Model {
       medication: [String?]? = nil,
       summary: customSummaryInChatType? = nil,
       originalId: String? = nil,
-      owner: String? = nil) {
+      owner: String? = nil,
+      actions: [CustomActionsType?]? = nil) {
     self.init(id: id,
       chatId: chatId,
       userId: userId,
@@ -50,6 +52,7 @@ public struct ChatMessage: Model {
       summary: summary,
       originalId: originalId,
       owner: owner,
+      actions: actions,
       updatedAt: nil)
   }
   internal init(id: String = UUID().uuidString,
@@ -67,6 +70,7 @@ public struct ChatMessage: Model {
       summary: customSummaryInChatType? = nil,
       originalId: String? = nil,
       owner: String? = nil,
+      actions: [CustomActionsType?]? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
       self.chatId = chatId
@@ -83,6 +87,7 @@ public struct ChatMessage: Model {
       self.summary = summary
       self.originalId = originalId
       self.owner = owner
+      self.actions = actions
       self.updatedAt = updatedAt
   }
 }

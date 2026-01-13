@@ -152,7 +152,6 @@ struct AccountView: View {
         .padding(.horizontal)
         .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
             ChildProfile()
-                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)

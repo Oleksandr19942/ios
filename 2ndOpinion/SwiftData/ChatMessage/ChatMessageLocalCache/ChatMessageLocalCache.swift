@@ -74,6 +74,7 @@ actor ChatMessageLocalCache {
                 existing.links = message.links
                 existing.medicalRecords = message.medicalRecords
                 existing.summary = message.summary
+                existing.actions = message.actions
             } else {
                 modelContext.insert(message)
             }

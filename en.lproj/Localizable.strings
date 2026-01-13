@@ -72,6 +72,7 @@
 "all_fields_missing" = "Please complete all required fields to continue.";
 
 //MARK: CHAT
+"Create child account" = "Create child account";
 "new_chat" = "New chat";
 "message_placeholder" = "Message...";
 "attach_medical_record" = "Attach medical record";

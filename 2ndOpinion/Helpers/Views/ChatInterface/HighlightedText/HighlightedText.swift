@@ -12,6 +12,7 @@ struct HighlightedText: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     let message: String?
     let messageId: String
     let searchText: String
@@ -24,6 +25,7 @@ struct HighlightedText: View {
     let applyBackground: Bool
     let isSavedMessages: Bool
     var summary: CustomDataSummaryInChatType?
+    let actions: [CustomActionsTypeData]?
     var isBookmarked: Bool? = nil
     var likeStatus: Int? = nil
     
@@ -32,12 +34,13 @@ struct HighlightedText: View {
     var onShare: (() -> Void)?
     var onLike: (() -> Void)?
     var onDislike: (() -> Void)?
-
+    
     @State private var attributedCharacters: [AttributedString] = []
     @State private var animatedIndex: Int = 0
     @State private var hasCalledCompletion = false
     @State private var showLinksButton: Bool = false
     @Binding var showOptions: Bool
+    @State private var isVisibleOnScreen = false
     private let cleanedMessage: String
     
     init(
@@ -54,13 +57,14 @@ struct HighlightedText: View {
         isSavedMessages: Bool,
         summary: CustomDataSummaryInChatType?,
         showOptions: Binding<Bool>,
+        actions: [CustomActionsTypeData]? = nil,
         isBookmarked: Bool? = nil,
         likeStatus: Int? = nil,
         onCopy: (() -> Void)? = nil,
         onSave: (() -> Void)? = nil,
         onShare: (() -> Void)? = nil,
         onLike: (() -> Void)? = nil,
-        onDislike: (() -> Void)? = nil
+        onDislike: (() -> Void)? = nil,
     ) {
         self.message = message
         self.messageId = messageId
@@ -88,6 +92,7 @@ struct HighlightedText: View {
         } else {
             self.cleanedMessage = ""
         }
+        self.actions = actions
     }
 
     var body: some View {
@@ -196,6 +201,10 @@ struct HighlightedText: View {
                     Spacer()
                 }
             }
+            
+            if actions?.contains(where: { $0.action == .createNewUser }) == true {
+                CreateChildChatButton(action: { navigationManager.showChildProfile = true })
+            }
         }
         .onAppear {
             if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {
@@ -223,6 +232,9 @@ struct HighlightedText: View {
                     .padding(.top, 16)
                     .environmentObject(summeryViewModel)
             }
+        }
+        .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
+            ChildProfile()
         }
     }
 

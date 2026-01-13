@@ -74,6 +74,7 @@
 
 
 //MARK: CHAT
+"Create child account" = "Створити дитячий акаунт";
 "new_chat" = "Новий чат";
 "message_placeholder" = "Повідомлення...";
 "attach_medical_record" = "Додати медичний запис";

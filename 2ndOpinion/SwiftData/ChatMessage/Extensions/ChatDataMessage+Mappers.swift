@@ -40,6 +40,10 @@ extension ChatDataMessage {
             },
             originalId: chatMessage.originalId,
             owner: chatMessage.owner,
+            actions: chatMessage.actions?
+                .compactMap { $0?.action?.rawValue }
+                .compactMap { CustomActionsTypeActionData(rawValue: $0) }
+                .map { CustomActionsTypeData(action: $0) },
             updatedAt: chatMessage.updatedAt?.foundationDate
         )
     }

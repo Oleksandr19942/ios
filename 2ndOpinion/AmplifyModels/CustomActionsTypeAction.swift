@@ -1,0 +1,8 @@
+// swiftlint:disable all
+import Amplify
+import Foundation
+
+public enum CustomActionsTypeAction: String, EnumPersistable {
+  case createNewUser
+  case createSummary
+}

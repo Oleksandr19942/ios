@@ -38,24 +38,8 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         medicalRecords: [String]? = nil,
         originalId: String? = nil) async throws {
         let document = """
-            query sendMessageV2(
-              $chatId: String!
-              $message: String
-              $userId: String!
-              $files: [String]
-              $medicalRecords: [String]
-              $medication: [String]
-              $originalId: String
-            ) {
-              sendMessageV2(
-                chatId: $chatId
-                message: $message
-                userId: $userId
-                files: $files
-                medicalRecords: $medicalRecords
-                medication: $medication
-                originalId: $originalId
-              )
+            query sendMessageV2($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String], $originalId: String) {
+              sendMessageV2(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords, originalId: $originalId)
             }
         """
 
@@ -76,7 +60,7 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         _ = try await Amplify.API.mutate(request: request)
     }
     
-    func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatMessage], nextToken: String?) {
+    func fetchMessages(forChatId chatId: String, limit: Int = 300, nextToken: String? = nil) async throws -> (messages: [ChatMessage], nextToken: String?) {
         let operationName = "listChatMessageByChatIdAndCreatedAt"
         let tokenArgument = nextToken != nil ? ", nextToken: \"\(nextToken!)\"" : ""
         let document = """
@@ -108,6 +92,9 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                         createdAt
                     }
                     originalId
+                    actions {
+                      action
+                    }
                 }
                 nextToken
             }

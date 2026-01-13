@@ -532,6 +532,16 @@
               "isRequired": false,
               "attributes": []
             },
+            "actions": {
+              "name": "actions",
+              "isArray": true,
+              "type": {
+                "nonModel": "CustomActionsType"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": true
+            },
             "updatedAt": {
               "name": "updatedAt",
               "isArray": false,
@@ -1643,6 +1653,13 @@
             "document",
             "other"
           ]
+        },
+        "CustomActionsTypeAction": {
+          "name": "CustomActionsTypeAction",
+          "values": [
+            "createNewUser",
+            "createSummary"
+          ]
         }
       },
       "nonModels": {
@@ -1909,6 +1926,20 @@
               "name": "originalId",
               "isArray": false,
               "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
+        "CustomActionsType": {
+          "name": "CustomActionsType",
+          "fields": {
+            "action": {
+              "name": "action",
+              "isArray": false,
+              "type": {
+                "enum": "CustomActionsTypeAction"
+              },
               "isRequired": false,
               "attributes": []
             }

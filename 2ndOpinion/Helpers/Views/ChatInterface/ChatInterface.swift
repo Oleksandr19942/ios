@@ -44,7 +44,6 @@ struct ChatInterface: View {
                     ScrollView {
                         if !isSavedMessages && chatViewModel.isLoadingPagination {
                             CustomProgressView()
-                                .padding()
                         }
                         if isSavedMessages {
                             ForEach(savedItems, id: \.id) { item in
@@ -348,6 +347,7 @@ struct ChatInterface: View {
                     isSavedMessages: isSavedMessages,
                     summary: message.summary,
                     showOptions: $showOptions,
+                    actions: message.actions,
                     isBookmarked: message.isBookmarked,
                     likeStatus: message.likeStatus ?? 0,
                     onCopy: {
@@ -369,8 +369,8 @@ struct ChatInterface: View {
                                 }
                             }
                             toastMessage = message.isBookmarked
-                                ? "Message removed.".localized
-                                : "Message saved.".localized
+                            ? "Message removed.".localized
+                            : "Message saved.".localized
                             toastType = .saved
                             isShowingToast = true
                         }
@@ -489,25 +489,25 @@ struct ChatInterface: View {
     }
 
     private func updateFocus() {
-        if chatViewModel.showMenu { focusedField = nil
-            return
-        }
-        if chatViewModel.isLoadingFirstMessages { focusedField = nil
-            return
-        }
-        if !hasSetInitialFocus && !chatViewModel.messagesData.isEmpty {
+        if chatViewModel.showMenu {
+            focusedField = nil
+        } else if chatViewModel.isLoadingPagination {
             Task { @MainActor in
                 focusedField = .message
-                hasSetInitialFocus = true
             }
-            return
-        }
-        if !chatViewModel.showMenu && hasSetInitialFocus {
+        } else if chatViewModel.isLoadingFirstMessages {
+            focusedField = nil
+        } else if chatViewModel.messagesData.isEmpty {
+            Task { @MainActor in
+                focusedField = .message
+            }
+        } else {
             Task { @MainActor in
                 focusedField = .message
             }
         }
     }
+
     
     func scrollToBottom(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {

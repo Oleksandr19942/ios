@@ -11,6 +11,7 @@ struct ChatSearchHeaderView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
     @FocusState private var isSearchFocused: Bool
+    @State private var didFocusOnExpand = false
     
     var body: some View {
         HStack {
@@ -28,14 +29,10 @@ struct ChatSearchHeaderView: View {
                         chatViewModel.expandSideBarToFullWidth = false
                     }
                     isSearchFocused = false
+                    didFocusOnExpand = false
                 }
             )
             .focused($isSearchFocused)
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    isSearchFocused = true
-                }
-            }
             .onChange(of: chatViewModel.searchText) {
                 Task {
                     if let userId = userViewModel.user?.id {
@@ -49,5 +46,11 @@ struct ChatSearchHeaderView: View {
         }
         .padding(.top, UIApplication.topSafeAreaInset)
         .padding(.trailing, 16)
+        .onChange(of: chatViewModel.expandSideBarToFullWidth) {
+            if chatViewModel.expandSideBarToFullWidth && !didFocusOnExpand {
+                isSearchFocused = true
+                didFocusOnExpand = true
+            }
+        }
     }
 }

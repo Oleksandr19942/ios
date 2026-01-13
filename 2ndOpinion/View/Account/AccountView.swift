@@ -54,9 +54,6 @@ struct AccountView: View {
                         }
                         userViewModel.switchAccount(selectedAccount: user)
                         
-                        await MainActor.run {
-                            userViewModel.showUserSelector = false
-                        }
                         if let userID = userViewModel.activeAccount?.id {
                             await userViewModel.fetchUserByID(userID)
                             

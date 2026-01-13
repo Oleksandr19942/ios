@@ -90,7 +90,11 @@ class HealthKitManager: ObservableObject {
     // MARK: NEWM- Інші фізіологічні (OK, Apple Watch)
     var skinTemperatureSamples: [(date: Date, celsius: Double)] = []
     var standingHoursSamples: [(date: Date, hours: Double)] = []
-
+    
+    func canFetchHealthData() -> Bool {
+        HKHealthStore.isHealthDataAvailable()
+        && isHealthDataAuthorized(for: allTypes)
+    }
     
     func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {

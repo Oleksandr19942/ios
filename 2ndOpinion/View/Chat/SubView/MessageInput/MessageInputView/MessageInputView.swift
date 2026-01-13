@@ -64,7 +64,7 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive
                 )
                 
-                if chatViewModel.isMessageProcessing {
+                if chatViewModel.isMessageProcessing && !isSavedMessages {
                     MessageActionButton(imageName: .stopTextAnimating) {
                         chatViewModel.cancelMessageProcessing()
                     }

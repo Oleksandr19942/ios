@@ -37,7 +37,6 @@ class UserViewModel: ObservableObject {
     @Published var birthday: String?
     @Published var showAlert: Bool = false
     @Published var openUserProfile = false
-    @Published var showUserSelector = false
     @Published var showChatScreen = false
     @Published var hasCompletedOnboarding: Bool = false
     @Published var lastOnboardingStep: OnboardingStep? = .login

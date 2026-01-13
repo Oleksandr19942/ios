@@ -489,25 +489,25 @@ struct ChatInterface: View {
     }
 
     private func updateFocus() {
-        if chatViewModel.showMenu {
-            focusedField = nil
-        } else if chatViewModel.isLoadingPagination {
+        if chatViewModel.showMenu { focusedField = nil
+            return
+        }
+        if chatViewModel.isLoadingFirstMessages { focusedField = nil
+            return
+        }
+        if !hasSetInitialFocus && !chatViewModel.messagesData.isEmpty {
             Task { @MainActor in
                 focusedField = .message
+                hasSetInitialFocus = true
             }
-        } else if chatViewModel.isLoadingFirstMessages {
-            focusedField = nil
-        } else if chatViewModel.messagesData.isEmpty {
-            Task { @MainActor in
-                focusedField = .message
-            }
-        } else {
+            return
+        }
+        if !chatViewModel.showMenu && hasSetInitialFocus {
             Task { @MainActor in
                 focusedField = .message
             }
         }
     }
-
     
     func scrollToBottom(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {

@@ -21,10 +21,11 @@ struct ProfileChildRow: View {
                 Spacer()
                 
                 Text(text.isEmpty ? placeholder : text)
-                    .foregroundColor(.gray)
+                    .customFont(style: .bodyLRegular)
+                    .foregroundColor(text.isEmpty ? .gray : Color.black.opacity(0.56))
                     .multilineTextAlignment(.trailing)
 
-                if text.isEmpty { Image(.arrowRightGray) .padding(.leading, 4) }
+                Image(.arrowRightGray) .padding(.leading, 4) 
             }
             .frame(height: 44)
             .padding(.horizontal, 16)

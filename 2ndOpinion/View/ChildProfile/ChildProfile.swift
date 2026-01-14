@@ -76,12 +76,10 @@ struct ChildProfile: View {
                             Spacer()
                             Text(gender.isEmpty ? "Not set".localized : gender)
                                 .customFont(style: .bodyLRegular)
-                                .foregroundColor(.gray)
+                                .foregroundColor(gender.isEmpty ? .gray : Color.black.opacity(0.56))
                             
-                            if gender.isEmpty {
-                                Image(.arrowRightGray)
-                                    .padding(.leading, 4)
-                            }
+                            Image(.arrowRightGray)
+                                .padding(.leading, 4)
                         }
                         .frame(height: 44)
                         .padding(.horizontal, 16)

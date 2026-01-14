@@ -29,6 +29,9 @@ struct ChildBirthdayPickerView: View {
             UserDetailRowView(
                 label: "DateOfBirth".localized,
                 value: birthday ?? "Not set".localized,
+                valueColor: (birthday == nil || birthday?.isEmpty == true)
+                       ? .gray
+                       : Color.black.opacity(0.56),
                 rowBackgroundColor: Color.white,
                 isNavigatable: false,
                 onRowTap: {

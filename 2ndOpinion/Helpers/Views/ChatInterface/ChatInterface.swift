@@ -261,11 +261,9 @@ struct ChatInterface: View {
                     isUser: true,
                     isLastMessage: false,
                     files: message.files,
-                    links: [],
-                    medicalRecords: message.medicalRecords, onAnimationComplete: {},
+                    medicalRecords: message.medicalRecords,
                     applyBackground: isSavedMessages ? false : true,
                     isSavedMessages: isSavedMessages,
-                    summary: nil,
                     showOptions: $showOptions
                 )
                 .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
@@ -318,6 +316,9 @@ struct ChatInterface: View {
         .onTapGesture {
             showOptions = false
             self.hideKeyboard()
+            if chatViewModel.isSelectingMessages {
+                chatViewModel.toggleSelection(for: message)
+            }
         }
         .padding(.leading, isSavedMessages ? 60 : 0)
         .padding(.top, 8)
@@ -335,9 +336,7 @@ struct ChatInterface: View {
                     searchText: searchText,
                     isUser: false,
                     isLastMessage: messages.last?.id == message.id,
-                    files: [],
                     links: message.links,
-                    medicalRecords: [],
                     onAnimationComplete: {
                         if !isSavedMessages {
                             chatViewModel.onAnimationComplete?()
@@ -400,9 +399,12 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            showOptions = false
-            self.hideKeyboard()
-        }
+             showOptions = false
+             self.hideKeyboard()
+             if chatViewModel.isSelectingMessages {
+                 chatViewModel.toggleSelection(for: message)
+             }
+         }
         .padding(.top, 8)
     }
     
@@ -412,7 +414,8 @@ struct ChatInterface: View {
         Spacer()
         VStack(alignment: .trailing) {
             HighlightedText(
-                message: note.content ?? "", messageId: note.id,
+                message: note.content ?? "",
+                messageId: note.id,
                 searchText: searchText,
                 isUser: true,
                 isLastMessage: false,
@@ -430,11 +433,8 @@ struct ChatInterface: View {
                         description: file.description
                     )
                 },
-                links: [],
-                medicalRecords: [], onAnimationComplete: {},
                 applyBackground: isSavedMessages ? false : true,
                 isSavedMessages: isSavedMessages,
-                summary: nil,
                 showOptions: $showOptions
             )
             .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)

@@ -1,0 +1,65 @@
+//
+//  MessageContextActionsView.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 14.01.2026.
+//
+
+import SwiftUI
+
+struct MessageContextActionsView: View {
+
+    @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
+
+    let isUser: Bool
+    let messageId: String
+    let links: [String?]?
+    let showLinksButton: Bool
+    let actions: [CustomActionsTypeData]?
+
+    let onCopy: () -> Void
+    let onSave: () -> Void
+    let onShare: () -> Void
+    let onLike: () -> Void
+    let onDislike: () -> Void
+
+    let isBookmarked: Bool
+    let likeStatus: Int
+
+    var body: some View {
+        if !chatViewModel.isSelectingMessages {
+            VStack(alignment: .leading, spacing: 4) {
+
+                if !isUser {
+                    HStack {
+                        AssistantMessageActionBar(
+                            onCopy: onCopy,
+                            onSave: onSave,
+                            onShare: onShare,
+                            onLike: onLike,
+                            onDislike: onDislike,
+                            isBookmarked: isBookmarked,
+                            likeStatus: likeStatus
+                        )
+
+                        if let links = links, showLinksButton {
+                            LinksButtonView(
+                                links: links,
+                                messageId: messageId
+                            )
+                        }
+
+                        Spacer()
+                    }
+                }
+
+                if actions?.contains(where: { $0.action == .createNewUser }) == true {
+                    CreateChildChatButton {
+                        navigationManager.showChildProfile = true
+                    }
+                }
+            }
+        }
+    }
+}

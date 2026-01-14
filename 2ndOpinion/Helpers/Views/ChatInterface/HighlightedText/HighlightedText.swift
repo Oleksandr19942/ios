@@ -40,7 +40,6 @@ struct HighlightedText: View {
     @State private var hasCalledCompletion = false
     @State private var showLinksButton: Bool = false
     @Binding var showOptions: Bool
-    @State private var isVisibleOnScreen = false
     private let cleanedMessage: String
     
     init(
@@ -49,13 +48,13 @@ struct HighlightedText: View {
         searchText: String,
         isUser: Bool,
         isLastMessage: Bool,
-        files: [CustomDataFilesType?]?,
-        links: [String?]?,
-        medicalRecords: [String?]?,
-        onAnimationComplete: (() -> Void)?,
+        files: [CustomDataFilesType?]? = nil,
+        links: [String?]? = nil,
+        medicalRecords: [String?]? = nil,
+        onAnimationComplete: (() -> Void)? = nil,
         applyBackground: Bool,
         isSavedMessages: Bool,
-        summary: CustomDataSummaryInChatType?,
+        summary: CustomDataSummaryInChatType? = nil,
         showOptions: Binding<Bool>,
         actions: [CustomActionsTypeData]? = nil,
         isBookmarked: Bool? = nil,
@@ -64,7 +63,7 @@ struct HighlightedText: View {
         onSave: (() -> Void)? = nil,
         onShare: (() -> Void)? = nil,
         onLike: (() -> Void)? = nil,
-        onDislike: (() -> Void)? = nil,
+        onDislike: (() -> Void)? = nil
     ) {
         self.message = message
         self.messageId = messageId
@@ -182,29 +181,20 @@ struct HighlightedText: View {
                 }
             }
             
-            if !isUser {
-                HStack {
-                    AssistantMessageActionBar(
-                        onCopy: onCopy ?? {},
-                        onSave: onSave ?? {},
-                        onShare: onShare ?? {},
-                        onLike: onLike ?? {},
-                        onDislike: onDislike ?? {},
-                        isBookmarked: isBookmarked ?? false,
-                        likeStatus: likeStatus ?? 0
-                    )
-                    
-                    if let links = links, showLinksButton {
-                        LinksButtonView(links: links, messageId: messageId)
-                    }
-                    
-                    Spacer()
-                }
-            }
-            
-            if actions?.contains(where: { $0.action == .createNewUser }) == true {
-                CreateChildChatButton(action: { navigationManager.showChildProfile = true })
-            }
+            MessageContextActionsView(
+                isUser: isUser,
+                messageId: messageId,
+                links: links,
+                showLinksButton: showLinksButton,
+                actions: actions,
+                onCopy: onCopy ?? {},
+                onSave: onSave ?? {},
+                onShare: onShare ?? {},
+                onLike: onLike ?? {},
+                onDislike: onDislike ?? {},
+                isBookmarked: isBookmarked ?? false,
+                likeStatus: likeStatus ?? 0
+            )
         }
         .onAppear {
             if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {

@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension MedicationInfoViewModel {
@@ -53,11 +54,13 @@ extension MedicationInfoViewModel {
                 }
                 print("✅ searchMedication returned \(response.searchMedication.count) items")
             case .failure(let error):
-                print("❌ GraphQL error: \(error)")
                 self.errorMessage = "GraphQL error: \(error.errorDescription)"
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in fetchMedications: \(error.errorDescription)")
             }
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchMedications: \(error.localizedDescription)")
             self.errorMessage = "Unexpected error: \(error.localizedDescription)"
         }
 

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Amplify
+import FirebaseCrashlytics
 
 final class FileNetworkManager: FileNetworkService {
     func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [DataFromFile] {
@@ -50,11 +51,13 @@ final class FileNetworkManager: FileNetworkService {
                 print("✅ Successfully fetched \(filteredFiles.count) files (before filtering: \(files.count)).")
                 return filteredFiles
             case .failure(let error):
-                print("❌ Failed to fetch files: \(error.localizedDescription)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Error in fetchFiles(byUserId:): \(error.localizedDescription)")
                 throw error
             }
         } catch {
-            print("⚠️ Unexpected error while fetching files: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchFiles(byUserId:): \(error.localizedDescription)")
             throw error
         }
     }
@@ -82,11 +85,13 @@ final class FileNetworkManager: FileNetworkService {
             case .success:
                 print("✅ Successfully deleted file with id: \(fileId)")
             case .failure(let error):
-                print("❌ Failed to delete file: \(error.localizedDescription)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Error in deleteFile(fileId:): \(error.localizedDescription)")
                 throw error
             }
         } catch {
-            print("⚠️ Unexpected error while deleting file: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in deleteFile(fileId:): \(error.localizedDescription)")
             throw error
         }
     }

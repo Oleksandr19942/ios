@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
@@ -52,12 +53,14 @@ extension ChatViewModel {
             case .failure(let apiError):
                 self.errorMessage = "Error: \(apiError.localizedDescription)"
                 self.searchResults = []
-                print("Failed to fetch messages: \(apiError)")
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("GraphQL error in searchChatMessages: \(apiError.localizedDescription)")
             }
         } catch {
             self.errorMessage = "Unexpected error: \(error.localizedDescription)"
             self.searchResults = []
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in searchChatMessages: \(error.localizedDescription)")
         }
     }
 }

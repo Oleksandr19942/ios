@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 extension UserViewModel {
@@ -17,6 +18,8 @@ extension UserViewModel {
             self.user = try await userRepository.fetchUserByID(userID)
         } catch {
             self.errorMessage = "Failed to fetch user: \(error)"
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Error in fetchUserByID: \(error.localizedDescription)")
         }
         isLoading = false
     }
@@ -44,14 +47,17 @@ extension UserViewModel {
                     print("SignOut completed after deletion")
                 }
             case .failure(let apiError):
-                print("Failed to delete user: \(apiError)")
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("GraphQL error in deleteMainUser: \(apiError.localizedDescription)")
                 self.errorMessage = "Failed to delete user: \(apiError)"
             }
         } catch let apiError as APIError {
-            print("API error while deleting user: \(apiError)")
+            Crashlytics.crashlytics().record(error: apiError)
+            Crashlytics.crashlytics().log("APIError in deleteMainUser: \(apiError.localizedDescription)")
             self.errorMessage = "Unable to delete user: \(apiError.errorDescription)"
         } catch {
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in deleteMainUser: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
 
@@ -70,14 +76,17 @@ extension UserViewModel {
             case .success(let deletedUser):
                 print("Delete user successful: \(deletedUser)")
             case .failure(let error):
-                print("Failed to delete user: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in deleteChildUser: \(error.localizedDescription)")
                 self.errorMessage = "Failed to delete user: \(error)"
             }
         } catch let apiError as APIError {
-            print("API error while deleting user: \(apiError)")
+            Crashlytics.crashlytics().record(error: apiError)
+            Crashlytics.crashlytics().log("APIError in deleteChildUser: \(apiError.localizedDescription)")
             self.errorMessage = "Unable to delete user: \(apiError.errorDescription)"
         } catch {
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in deleteChildUser: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
         isLoading = false
@@ -96,6 +105,8 @@ extension UserViewModel {
             self.openUserProfile = false
         } catch {
             self.errorMessage = "Failed to fetch user: \(error)"
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Error in profile(): \(error.localizedDescription)")
         }
     }
     
@@ -109,6 +120,8 @@ extension UserViewModel {
             self.user = updatedUserData
         } catch {
             self.errorMessage = "Failed to update user: \(error)"
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Error in updateUser(): \(error.localizedDescription)")
         }
         isLoading = false
     }

@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
@@ -49,7 +50,8 @@ extension ChatViewModel {
             
             print("✅ Found \(response.searchChats.count) chats")
         case .failure(let error):
-            throw error
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("GraphQL error in searchChats: \(error.localizedDescription)")
         }
     }
 

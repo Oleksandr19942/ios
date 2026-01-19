@@ -8,6 +8,7 @@
 
 import Amplify
 import SwiftUI
+import FirebaseCrashlytics
 
 @MainActor
 class ChatSubscriptionManager {
@@ -73,12 +74,14 @@ class ChatSubscriptionManager {
                                 onNewMessage?(newMessage)
                                 
                             case .failure(let error):
-                                print("❌ Subscription error: \(error)")
+                                Crashlytics.crashlytics().record(error: error)
+                                Crashlytics.crashlytics().log("Error in subscription data event: \(error.localizedDescription)")
                             }
                         }
                     }
                 } catch {
-                    print("⚠️ Subscription ended with error: \(error)")
+                    Crashlytics.crashlytics().record(error: error)
+                    Crashlytics.crashlytics().log("Error in subscription loop: \(error.localizedDescription)")
                 }
                 
                 if !shouldStop {
@@ -86,7 +89,6 @@ class ChatSubscriptionManager {
                 }
             }
             isSubscribing = false
-            print("🛑 Subscription stopped")
         }
     }
     
@@ -103,7 +105,6 @@ class ChatSubscriptionManager {
             UIApplication.shared.endBackgroundTask(taskID)
             taskID = .invalid
             isTaskEnded = true
-            print("🧹 Background task ended safely")
         }
     }
 }

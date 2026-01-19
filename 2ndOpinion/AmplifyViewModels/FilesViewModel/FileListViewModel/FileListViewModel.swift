@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 class FileListViewModel: ObservableObject {
@@ -28,10 +29,12 @@ class FileListViewModel: ObservableObject {
         do {
             let fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId, query: query, limit: limit)
             self.files = Array(fetchedFiles.reversed())
-            print("Files after filtering: \(self.files.count)")
         } catch {
             self.errorMessage = "Failed to fetch files: \(error.localizedDescription)"
-            print("Full error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log(
+                "Error in fetchFiles (userId: \(userId)): \(error.localizedDescription)"
+            )
         }
     }
     
@@ -45,10 +48,12 @@ class FileListViewModel: ObservableObject {
             if let index = self.files.firstIndex(where: { $0.id == fileId }) {
                 self.files.remove(at: index)
             }
-            print("Successfully deleted file with id: \(fileId)")
         } catch {
             self.errorMessage = "Failed to delete file: \(error.localizedDescription)"
-            print("Failed to delete file: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log(
+                "Error in deleteFile (fileId: \(fileId)): \(error.localizedDescription)"
+            )
         }
     }
 }

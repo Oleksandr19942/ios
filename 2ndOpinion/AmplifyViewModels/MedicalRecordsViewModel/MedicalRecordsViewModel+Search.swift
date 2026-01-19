@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 extension MedicalRecordsViewModel {
@@ -101,22 +102,21 @@ extension MedicalRecordsViewModel {
                     upsertRecord(record)
                 }
                 print("✅ Synced: \(searchResults.count) records")
-            case .failure(let error):
-                print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
-                if let underlyingError = error.underlyingError {
-                    print("Underlying Error: \(underlyingError)")
-                }
-                DispatchQueue.main.async {
-                    self.errorMessage = error.errorDescription
-                    self.searchResults = []
-                }
-            }
-        } catch {
-            print("Unexpected Error: \(error.localizedDescription), details: \(error)")
-            DispatchQueue.main.async {
-                self.errorMessage = error.localizedDescription
+            case .failure(let apiError):
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log(
+                    "GraphQL error in searchMedicalRecords: \(apiError.errorDescription)"
+                )
+                self.errorMessage = apiError.errorDescription
                 self.searchResults = []
             }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log(
+                "Unexpected error in searchMedicalRecords: \(error.localizedDescription)"
+            )
+            self.errorMessage = error.localizedDescription
+            self.searchResults = []
         }
     }
 }

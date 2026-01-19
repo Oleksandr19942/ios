@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 final class MessageNetworkManager: ChatMessageNetworkService {
     func fetchChats(forUserId userId: String) async throws -> [Chat] {
@@ -26,6 +27,8 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                     ($1.createdAt?.foundationDate ?? .distantPast)
             }
         case .failure(let error):
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Error in fetchChats(forUserId:): \(error.localizedDescription)")
             throw error
         }
     }
@@ -121,6 +124,8 @@ final class MessageNetworkManager: ChatMessageNetworkService {
             let queryResponse = response.listChatMessageByChatIdAndCreatedAt
             return (messages: queryResponse.items, nextToken: queryResponse.nextToken)
         case .failure(let error):
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Error in fetchMessages(forChatId:): \(error.localizedDescription)")
             throw error
         }
     }

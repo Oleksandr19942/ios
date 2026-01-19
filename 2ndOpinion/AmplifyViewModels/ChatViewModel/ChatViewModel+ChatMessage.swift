@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
@@ -20,42 +21,29 @@ extension ChatViewModel {
         } catch let apiError as APIError {
             switch apiError {
             case .networkError(let description, _, _):
-                print("🌐 Network error: \(description)")
                 errorMessage = "Network connection failed. Please check your Internet."
                 showConnectionFailedView = true
             case .httpStatusError(let statusCode, _):
-                print("🚫 HTTP error with status code: \(statusCode)")
                 errorMessage = "Server error (\(statusCode)). Please try again."
                 showHTTPErrorView = true
             case .unknown(let description, _, _):
-                print("❓ Unknown error: \(description)")
                 errorMessage = description
-                
             case .invalidConfiguration(let description, _, _):
-                print("⚙️ Invalid configuration: \(description)")
                 errorMessage = description
-                
             case .invalidURL(let description, _, _):
-                print("🔗 Invalid URL: \(description)")
                 errorMessage = description
-                
             case .operationError(let description, _, _):
-                print("⚙️ Operation error: \(description)")
                 errorMessage = description
-                
             case .pluginError(let amplifyError):
-                print("🧩 Plugin error: \(amplifyError)")
                 errorMessage = amplifyError.errorDescription
-                
             @unknown default:
-                print("⚠️ Unhandled APIError: \(apiError)")
                 errorMessage = "Unexpected API error occurred."
             }
             
             isLoadingMessages = false
             isSendingMessage = false
         } catch {
-            print("❌ General error: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             isLoadingMessages = false
             isSendingMessage = false
@@ -86,7 +74,7 @@ extension ChatViewModel {
             print("✅ Завантажено \(fetchedMessages.count) повідомлень (разом: \(messagesData.count))")
 
         } catch {
-            print("❌ Не вдалося завантажити повідомлення: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
         }
 
@@ -118,17 +106,13 @@ extension ChatViewModel {
             case .success(let deletedMessage):
                 print("Message deleted successfully: \(deletedMessage)")
             case .failure(let error):
-                print("Failed to delete message: \(error)")
-                self.errorMessage = "Failed to delete message: \(error)"
+                Crashlytics.crashlytics().record(error: error)
             }
         } catch let error as APIError {
-            print("Failed to delete message: \(error)")
-            self.errorMessage = "Failed to delete message: \(error)"
+            Crashlytics.crashlytics().record(error: error)
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            Crashlytics.crashlytics().record(error: error)
         }
-        
         isLoading = false
     }
     
@@ -148,18 +132,13 @@ extension ChatViewModel {
                     return false
                 }
             case .failure(let error):
-                print("Failed to delete note: \(error)")
-                self.errorMessage = "Не вдалося видалити нотатку: \(error)"
+                Crashlytics.crashlytics().record(error: error)
             }
         } catch let error as APIError {
-            print("Failed to delete note: \(error)")
-            self.errorMessage = "Не вдалося видалити нотатку: \(error)"
+            Crashlytics.crashlytics().record(error: error)
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Сталася неочікувана помилка."
+            Crashlytics.crashlytics().record(error: error)
         }
-        
         isLoading = false
     }
-
 }

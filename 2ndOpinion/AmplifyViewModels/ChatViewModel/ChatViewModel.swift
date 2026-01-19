@@ -8,6 +8,7 @@
 import Amplify
 import SwiftUI
 import SwiftData
+import FirebaseCrashlytics
 
 @MainActor
 class ChatViewModel: ObservableObject {
@@ -289,15 +290,12 @@ class ChatViewModel: ObservableObject {
                 print("Message updated successfully in the database: \(updatedChatMessage)")
                 await self.handleAction(action, with: message)
             case .failure(let error):
-                print("Failed to update message: \(error)")
-                self.errorMessage = "Failed to update message: \(error.localizedDescription)"
+                Crashlytics.crashlytics().record(error: error)
             }
         } catch let error as APIError {
-            print("Failed to update message: \(error)")
-            self.errorMessage = "Failed to update message: \(error.localizedDescription)"
+            Crashlytics.crashlytics().record(error: error)
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            Crashlytics.crashlytics().record(error: error)
         }
         
         isLoading = false
@@ -412,15 +410,12 @@ class ChatViewModel: ObservableObject {
             case .success(let createdMessage):
                 print("Message added successfully to database: \(createdMessage)")
             case .failure(let error):
-                print("Failed to add message to database: \(error)")
-                self.errorMessage = "Failed to add message to database: \(error.localizedDescription)"
+                Crashlytics.crashlytics().record(error: error)
             }
         } catch let error as APIError {
-            print("Failed to add message to database: \(error)")
-            self.errorMessage = "Failed to add message to database: \(error.localizedDescription)"
+            Crashlytics.crashlytics().record(error: error)
         } catch {
-            print("Unexpected error: \(error)")
-            self.errorMessage = "Unexpected error occurred."
+            Crashlytics.crashlytics().record(error: error)
         }
     }
     

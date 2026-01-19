@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension SummeryViewModel {
@@ -85,11 +86,13 @@ extension SummeryViewModel {
                 print("✅ Created summary with id:", summary.id)
                 allSummaries.insert(summary, at: 0)
             case .failure(let error):
-                print("❌ GraphQL error:", error)
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in fetchSummeryInChat: \(error.localizedDescription)")
                 throw error
             }
         } catch {
-            print("⚠️ Unexpected error:", error)
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchSummeryInChat: \(error.localizedDescription)")
             throw error
         }
     }
@@ -102,7 +105,8 @@ extension SummeryViewModel {
         case .success(let summary):
             return summary
         case .failure(let error):
-            print("Failed to fetch summary:", error)
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to fetch summary by id \(id): \(error.localizedDescription)")
             return nil
         }
     }

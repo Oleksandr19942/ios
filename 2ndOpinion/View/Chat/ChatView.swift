@@ -10,6 +10,7 @@ import PhotosUI
 import Amplify
 import UniformTypeIdentifiers
 import FileProvider
+import FirebaseCrashlytics
 
 struct ChatView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel

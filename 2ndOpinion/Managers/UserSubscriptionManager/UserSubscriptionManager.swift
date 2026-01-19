@@ -7,6 +7,7 @@
 
 import Amplify
 import SwiftUI
+import FirebaseCrashlytics
 
 @MainActor
 class UserSubscriptionManager {
@@ -49,12 +50,14 @@ class UserSubscriptionManager {
                                 print("📩 Received updated user: \(updatedUser.id)")
                                 onUserUpdate?(updatedUser)
                             case .failure(let error):
-                                print("❌ User subscription error: \(error)")
+                                Crashlytics.crashlytics().record(error: error)
+                                Crashlytics.crashlytics().log("Error in UserSubscriptionManager subscription data: \(error.localizedDescription)")
                             }
                         }
                     }
                 } catch {
-                    print("⚠️ User subscription ended with error: \(error)")
+                    Crashlytics.crashlytics().record(error: error)
+                    Crashlytics.crashlytics().log("Error in UserSubscriptionManager subscription task: \(error.localizedDescription)")
                 }
 
                 if !shouldStop {
@@ -63,7 +66,6 @@ class UserSubscriptionManager {
             }
 
             isSubscribing = false
-            print("🛑 User subscription stopped")
         }
     }
 

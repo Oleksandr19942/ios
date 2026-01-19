@@ -8,6 +8,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
@@ -48,14 +49,14 @@ extension ChatViewModel {
                 let newChatData = ChatData(from: createdChat)
                 self.chat = newChatData
             case .failure(let error):
-                print("Failed to create chat: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
             }
         } catch let error as APIError {
-            print("API error during chat creation: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
         } catch {
-            print("Unexpected error during chat creation: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "Unexpected error occurred."
         }
     }
@@ -87,14 +88,14 @@ extension ChatViewModel {
                     await createAndSetupChat(for: userID)
                 }
             case .failure(let error):
-                print("❌ Failed to delete chat: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 self.errorMessage = "Failed to delete chat: \(error.errorDescription)"
             }
         } catch let apiError as APIError {
-            print("❌ API error while deleting chat: \(apiError)")
+            Crashlytics.crashlytics().record(error: apiError)
             self.errorMessage = "Unable to delete chat: \(apiError.errorDescription)"
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
     }
@@ -133,14 +134,14 @@ extension ChatViewModel {
                     chat?.topic = chatFromBackend.topic ?? newTopic
                 }
             case .failure(let error):
-                print("❌ Failed to update chat topic: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 chats[index].topic = oldTopic
                 if chat?.id == chatId {
                     chat?.topic = oldTopic
                 }
             }
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             chats[index].topic = oldTopic
             if chat?.id == chatId {
                 chat?.topic = oldTopic

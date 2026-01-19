@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
@@ -77,12 +78,14 @@ extension ChatViewModel {
 
 
             case .failure(let error):
-                print("❌ Failed to create note via custom mutation: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in addSavedMessage: \(error.localizedDescription)")
                 self.errorMessage = "Failed to create note: \(error)"
             }
 
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in addSavedMessage: \(error.localizedDescription)")
             self.errorMessage = "Unexpected error: \(error)"
         }
     }

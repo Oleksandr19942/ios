@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 final class SyncLocationViewModel: ObservableObject {
@@ -29,7 +30,7 @@ final class SyncLocationViewModel: ObservableObject {
         longitude: Double?
     ) async {
         guard let latitude = latitude, let longitude = longitude else {
-            print("❌ Missing coordinates")
+            Crashlytics.crashlytics().log("updateUserLocation failed: missing coordinates")
             return
         }
 
@@ -37,7 +38,7 @@ final class SyncLocationViewModel: ObservableObject {
         defer { isUpdating = false }
 
         guard let userDataModel = userViewModel.user else {
-            print("❌ User not found")
+            Crashlytics.crashlytics().log("updateUserLocation failed: user not found")
             return
         }
 
@@ -68,6 +69,8 @@ final class SyncLocationViewModel: ObservableObject {
         } catch {
             print("❌ Failed to update user location:", error)
             errorMessage = error.localizedDescription
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to update user location: \(error.localizedDescription)")
         }
     }
 }

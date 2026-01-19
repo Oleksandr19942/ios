@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 class CreateMedicalRecordViewModel: ObservableObject {
@@ -94,13 +95,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 return true
                 
             case .failure(let error):
-                print("❌ Create failed: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 isSaving = false
                 return false
             }
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             isSaving = false
             return false
@@ -145,13 +146,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 }
 
             case .failure(let error):
-                print("❌ Update failed: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 isSaving = false
                 return false
             }
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             isSaving = false
             return false
@@ -196,12 +197,12 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 print("✅ Attachments updated: \(updatedRecord.attachments ?? [])")
                 return true
             case .failure(let error):
-                print("❌ Failed to add attachments: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 return false
             }
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             return false
         }
@@ -236,14 +237,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 }
                 
             case .failure(let error):
-                print("❌ Failed to delete file: \(error.localizedDescription)")
-                print("Full error: \(error)")
+                Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 return false
             }
             
         } catch {
-            print("❌ Unexpected error while deleting file: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             return false
         }

@@ -8,6 +8,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 private enum AppleHealthPolicy {
     static let lastSavedDateKey = "appleHealth.lastSavedDate"
@@ -46,6 +47,7 @@ final class AppleHealthViewModel: ObservableObject {
             
             guard let ownerId = await getOwnerId() else {
                 errorMessage = "No logged in user"
+                Crashlytics.crashlytics().log("saveAppleHealth failed: no ownerId")
                 return false
             }
 
@@ -63,7 +65,8 @@ final class AppleHealthViewModel: ObservableObject {
 
         } catch {
             errorMessage = error.localizedDescription
-            print("❌ Failed to save Apple Health:", error)
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to save Apple Health: \(error.localizedDescription)")
             return false
         }
     }
@@ -82,14 +85,12 @@ final class AppleHealthViewModel: ObservableObject {
         if let lastSaved = defaults.object(forKey: AppleHealthPolicy.lastSavedDateKey) as? Date {
             let lastSavedDay = calendar.startOfDay(for: lastSaved)
             if lastSavedDay == today {
-                print("ℹ️ Apple Health already saved today")
                 return
             }
         }
         let success = await saveAppleHealth(isConnected: isConnected)
         if success {
             defaults.set(today, forKey: AppleHealthPolicy.lastSavedDateKey)
-            print("📅 Apple Health saved for today")
         }
     }
 }

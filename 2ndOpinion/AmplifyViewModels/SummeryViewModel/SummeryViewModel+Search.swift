@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension SummeryViewModel {
@@ -107,16 +108,15 @@ extension SummeryViewModel {
                     }
                 }
             case .failure(let error):
-                print("GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
-                if let underlyingError = error.underlyingError {
-                    print("Underlying Error: \(underlyingError)")
-                }
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL Error in searchSummeryInChat: \(error.localizedDescription)")
                 DispatchQueue.main.async {
                     self.allSummaries = []
                 }
             }
         } catch {
-            print("Unexpected Error: \(error.localizedDescription), details: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in searchSummeryInChat: \(error.localizedDescription)")
             DispatchQueue.main.async {
                 self.allSummaries = []
             }

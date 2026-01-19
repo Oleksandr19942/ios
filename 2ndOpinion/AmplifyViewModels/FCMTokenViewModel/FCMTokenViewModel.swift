@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 class FCMTokenViewModel: ObservableObject {
@@ -53,11 +54,17 @@ class FCMTokenViewModel: ObservableObject {
             switch result {
             case .success(let data):
                 print("✅ Device token set successfully: \(data)")
-            case .failure(let error):
-                print("❌ Failed to set device token: \(error)")
+            case .failure(let apiError):
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log(
+                    "GraphQL error in sendDeviceToken: \(apiError.errorDescription)"
+                )
             }
         } catch {
-            print("❌ Amplify mutation error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log(
+                "Unexpected error in sendDeviceToken: \(error.localizedDescription)"
+            )
         }
     }
 }

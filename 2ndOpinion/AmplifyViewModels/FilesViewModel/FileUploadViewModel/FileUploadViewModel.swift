@@ -37,7 +37,6 @@ class FileUploadViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     self.uploadError = StorageError.accessDenied("Cannot access file", "Check file permissions")
                     self.ongoingUploads -= 1
-                    print("Failed to access security-scoped resource: \(fileURL)")
                 }
                 return
             }
@@ -52,12 +51,10 @@ class FileUploadViewModel: ObservableObject {
                     try FileManager.default.removeItem(at: localFileURL)
                 }
                 try FileManager.default.copyItem(at: fileURL, to: localFileURL)
-                print("File copied to local URL: \(localFileURL)")
             } catch {
                 DispatchQueue.main.async {
                     self.uploadError = error
                     self.ongoingUploads -= 1
-                    print("Failed to copy file: \(error.localizedDescription)")
                 }
                 if isSecurityScoped {
                     fileURL.stopAccessingSecurityScopedResource()
@@ -95,7 +92,6 @@ class FileUploadViewModel: ObservableObject {
                         self.uploadedFileUrl.append(cleanUrl)
                         self.uploadedOrder.append(cleanUrl)
                         self.ongoingUploads -= 1
-                        print("Upload completed: \(cleanUrl.absoluteString)")
                     }
                 }
                 
@@ -107,7 +103,6 @@ class FileUploadViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     self.uploadError = error
                     self.ongoingUploads -= 1
-                    print("Upload failed: \(error.localizedDescription)")
                 }
                 if isSecurityScoped {
                     try? FileManager.default.removeItem(at: localFileURL)

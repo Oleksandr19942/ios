@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 extension MedicalRecordsViewModel {
@@ -54,6 +55,8 @@ extension MedicalRecordsViewModel {
 
             case .failure(let error):
                 print("❌ GraphQL Error: \(error.errorDescription)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in fetchMedicalRecordsSorted: \(error.errorDescription)")
                 DispatchQueue.main.async {
                     self.errorMessage = error.errorDescription
                     self.searchResults = []
@@ -61,6 +64,8 @@ extension MedicalRecordsViewModel {
             }
 
         } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchMedicalRecordsSorted: \(error.localizedDescription)")
             print("❌ Unexpected Error: \(error.localizedDescription)")
             DispatchQueue.main.async {
                 self.errorMessage = error.localizedDescription
@@ -119,12 +124,14 @@ extension MedicalRecordsViewModel {
                     print("⚠️ removeAllAttachmentsFromMedicalRecord returned no id or data")
                     return false
                 }
-            case .failure(let error):
-                print("❌ GraphQL Error: \(error.errorDescription), details: \(error.debugDescription)")
+            case .failure(let apiError):
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("GraphQL error in removeAllAttachments: \(apiError.errorDescription)")
                 return false
             }
         } catch {
-            print("❌ Unexpected Error: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in removeAllAttachments: \(error.localizedDescription)")
             return false
         }
     }
@@ -143,9 +150,10 @@ extension MedicalRecordsViewModel {
                 print("🗑️ MedicalRecord deleted successfully: \(deletedRecord)")
                 searchResults.removeAll { $0.id == deletedRecord.id }
                 
-            case .failure(let error):
-                print("❌ Failed to delete MedicalRecord: \(error)")
-                self.errorMessage = "Не вдалося видалити запис: \(error)"
+            case .failure(let apiError):
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("GraphQL error in removeMedicalRecord: \(apiError.errorDescription)")
+                self.errorMessage = "Не вдалося видалити запис: \(apiError.errorDescription)"
             }
             
         } catch let error as APIError {
@@ -153,7 +161,8 @@ extension MedicalRecordsViewModel {
             self.errorMessage = "Не вдалося видалити запис: \(error)"
             
         } catch {
-            print("❌ Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in removeMedicalRecord: \(error.localizedDescription)")
             self.errorMessage = "Сталася неочікувана помилка."
         }
 

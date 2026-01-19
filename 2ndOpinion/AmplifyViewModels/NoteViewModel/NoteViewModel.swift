@@ -7,6 +7,7 @@
 
 import Amplify
 import SwiftUI
+import FirebaseCrashlytics
 
 @MainActor
 class NoteViewModel: ObservableObject {
@@ -72,14 +73,15 @@ class NoteViewModel: ObservableObject {
                 } else {
                     self.searchNoteResults = []
                 }
-                print("Found \(notes.count) notes.")
             case .failure(let apiError):
                 self.errorMessage = "Error: \(apiError.localizedDescription)"
-                print("Search notes failed: \(apiError)")
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("Search notes failed: \(apiError.localizedDescription)")
             }
         } catch {
             self.errorMessage = "Unexpected error: \(error.localizedDescription)"
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in searchNotes: \(error.localizedDescription)")
         }
     }
 }

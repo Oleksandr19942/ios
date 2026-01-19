@@ -31,7 +31,7 @@ extension ChatMessage {
     let chatMessage = ChatMessage.keys
     
     model.authRules = [
-      rule(allow: .owner, ownerField: "owner", identityClaim: "cognito:username", provider: .userPools, operations: [.create, .update, .delete, .read])
+      rule(allow: .owner, ownerField: "owner", identityClaim: "sub", provider: .userPools, operations: [.create, .update, .delete, .read])
     ]
     
     model.listPluralName = "ChatMessages"

@@ -7,6 +7,7 @@
 
 import Amplify
 import Foundation
+import FirebaseCrashlytics
 
 @MainActor
 extension UserViewModel {
@@ -23,15 +24,18 @@ extension UserViewModel {
                 self.activeAccount = user
                 return true
             case .failure(let error):
-                print("Failed to create user: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in addAssociatedAccount: \(error.localizedDescription)")
                 self.errorMessage = "Failed to create user: \(error)"
             }
         } catch let error as APIError {
-            print("Failed to create user: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("API error in addAssociatedAccount: \(error.localizedDescription)")
             self.errorMessage = "Failed to create user: \(error)"
             
         } catch {
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in addAssociatedAccount:\(error.localizedDescription)")
             self.errorMessage = "Unexpected error occurred."
         }
         
@@ -58,14 +62,17 @@ extension UserViewModel {
                     }
                 }
             case .failure(let error):
-                print("Failed to fetch accounts: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in fetchAssociatedAccounts: \(error.localizedDescription)")
                 self.errorMessage = "Failed to fetch accounts: \(error)"
             }
         } catch let error as APIError {
-            print("API error while fetching accounts: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("APIError in fetchAssociatedAccounts: \(error.localizedDescription)")
             self.errorMessage = "Failed to fetch accounts: \(error)"
         } catch {
-            print("Unexpected error: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchAssociatedAccounts: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
         
@@ -92,14 +99,17 @@ extension UserViewModel {
                         self.errorMessage = "User data not found."
                     }
                 case .failure(let error):
-                    print("Failed to fetch data for user: \(error)")
+                    Crashlytics.crashlytics().record(error: error)
+                    Crashlytics.crashlytics().log("GraphQL error in switchAccount: \(error.localizedDescription)")
                     self.errorMessage = "Failed to load data for the selected account."
                 }
             } catch let error as APIError {
-                print("API error while switching accounts: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("APIError in switchAccount: \(error.localizedDescription)")
                 self.errorMessage = "API error: \(error.localizedDescription)"
             } catch {
-                print("Unexpected error: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Unexpected error in switchAccount: \(error.localizedDescription)")
                 self.errorMessage = "Unexpected error occurred."
             }
             

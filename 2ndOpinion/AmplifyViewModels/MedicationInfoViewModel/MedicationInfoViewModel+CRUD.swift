@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension MedicationInfoViewModel {
@@ -73,12 +74,14 @@ extension MedicationInfoViewModel {
                 medicationInfoList.append(createdMedication)
                 medicationInfo = createdMedication
             case .failure(let apiError):
-                print("❌ Failed to create medication: \(apiError)")
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("Failed to create medication: \(apiError.errorDescription)")
                 errorMessage = "API Error: \(apiError.errorDescription)"
             }
         } catch {
-            print("❌ Unexpected error during createMedication: \(error.localizedDescription)")
             errorMessage = "Unexpected error: \(error.localizedDescription)"
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error during createMedication: \(error.localizedDescription)")
         }
         isLoading = false
     }
@@ -99,12 +102,14 @@ extension MedicationInfoViewModel {
                 medicationInfo = medication
 
             case .failure(let apiError):
-                print("❌ Failed to update medication: \(apiError)")
+                Crashlytics.crashlytics().record(error: apiError)
+                Crashlytics.crashlytics().log("Failed to update medication: \(apiError.errorDescription)")
                 errorMessage = "API Error: \(apiError.errorDescription)"
             }
 
         } catch {
-            print("❌ Unexpected error during updateMedication: \(error.localizedDescription)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error during updateMedication: \(error.localizedDescription)")
             errorMessage = "Unexpected error: \(error.localizedDescription)"
         }
 
@@ -128,10 +133,14 @@ extension MedicationInfoViewModel {
             case .failure(let error):
                 print("❌ Failed to delete medication: \(error)")
                 errorMessage = "Failed to delete medication: \(error.errorDescription)"
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to delete medication: \(error.errorDescription)")
             }
         } catch {
             print("❌ Unexpected error: \(error.localizedDescription)")
             errorMessage = "Unexpected error: \(error.localizedDescription)"
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error during deleteMedication: \(error.localizedDescription)")
         }
 
         isLoading = false

@@ -7,17 +7,36 @@
 
 import SwiftUI
 
+enum CustomMenuMode {
+    case full
+    case editDelete
+    case deleteOnly
+}
+
 struct CustomMenuView: View {
     @Binding var isMenuVisible: Bool
-    let file: String?
     let onExploreAI: () -> Void
     let onDelete: () -> Void
     let onEdit: () -> Void
-    var showEditDelete: Bool = false
+    var mode: CustomMenuMode = .full
+    
+    init(
+        isMenuVisible: Binding<Bool>? = nil,
+        onExploreAI: @escaping () -> Void = {},
+        onDelete: @escaping () -> Void = {},
+        onEdit: @escaping () -> Void = {},
+        mode: CustomMenuMode = .full
+    ) {
+        self._isMenuVisible = isMenuVisible ?? .constant(false)
+        self.onExploreAI = onExploreAI
+        self.onDelete = onDelete
+        self.onEdit = onEdit
+        self.mode = mode
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if !showEditDelete {
+            if mode == .full {
                 CustomMenuButton(
                     title: "Explore with AI".localized,
                     icon: "contextMenuChat",
@@ -26,7 +45,6 @@ struct CustomMenuView: View {
                             isMenuVisible = false
                         }
                         onExploreAI()
-                        print("Explore tapped for \(file ?? "")")
                     },
                     foregroundColor: .primary
                 )
@@ -37,24 +55,25 @@ struct CustomMenuView: View {
                 .frame(height: 1)
             }
             
-            CustomMenuButton(
-                title: "Edit".localized,
-                icon: "contextMenuEdit",
-                action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isMenuVisible = false
-                    }
-                    onEdit() 
-                    print("Edit tapped for \(file ?? "")")
-                },
-                foregroundColor: .primary
-            )
+            if mode != .deleteOnly {
+                CustomMenuButton(
+                    title: "Edit".localized,
+                    icon: "contextMenuEdit",
+                    action: {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            isMenuVisible = false
+                        }
+                        onEdit()
+                    },
+                    foregroundColor: .primary
+                )
+                
+                Rectangle()
+                    .fill(Color(.grey242))
+                    .frame(height: 1)
+            }
             
-            Rectangle()
-                .fill(Color(.grey242))
-                .frame(height: 1)
-            
-            if !showEditDelete {
+            if mode == .full {
                 CustomMenuButton(
                     title: "Share".localized,
                     icon: "contextMenuShare",
@@ -63,7 +82,6 @@ struct CustomMenuView: View {
                             isMenuVisible = false
                         }
                         shareLink()
-                        print("Share tapped for \(file ?? "")")
                     },
                     foregroundColor: .primary
                 )
@@ -81,7 +99,6 @@ struct CustomMenuView: View {
                         isMenuVisible = false
                     }
                     onDelete()
-                    print("Delete tapped for \(file ?? "")")
                 },
                 foregroundColor: .red
             )
@@ -111,9 +128,5 @@ struct CustomMenuView: View {
 }
 
 #Preview {
-    CustomMenuView(
-        isMenuVisible: .constant(true),
-        file: "7a342596-e21c-4026-b35c-d3b44844a53f",
-        onExploreAI: {}, onDelete: {}, onEdit: {}
-    )
+    CustomMenuView()
 }

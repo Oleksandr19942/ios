@@ -123,8 +123,22 @@ struct SoapNotesView: View {
                                 RoundedRectangle(cornerRadius: 12)
                                     .strokeBorder(Color.grey224, lineWidth: 1)
                             )
-                            .padding(.top, 12)
+                            .contextMenu {
+                                 CustomMenuView(
+                                     onDelete: {
+                                         Task {
+                                             do {
+                                                 try await summeryViewModel.deleteSummary(summaryId: summary.id)
+                                             } catch {
+                                                 print("❌ Failed to delete summary:", error)
+                                             }
+                                         }
+                                     },
+                                     mode: .deleteOnly
+                                 )
+                             }
                         }
+                        .padding(.vertical, 6)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)

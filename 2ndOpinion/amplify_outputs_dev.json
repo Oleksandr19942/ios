@@ -2702,6 +2702,42 @@
           "isArray": false,
           "type": "AWSJSON",
           "isRequired": false
+        },
+        "migrateOwner": {
+          "name": "migrateOwner",
+          "isArray": false,
+          "type": "AWSJSON",
+          "isRequired": false
+        },
+        "deleteSummaryInChat": {
+          "name": "deleteSummaryInChat",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "summaryId": {
+              "name": "summaryId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "updateSummaryInChat": {
+          "name": "updateSummaryInChat",
+          "isArray": false,
+          "type": {
+            "model": "SummeryInChat"
+          },
+          "isRequired": false,
+          "arguments": {
+            "newSummary": {
+              "name": "newSummary",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
         }
       },
       "inputs": {

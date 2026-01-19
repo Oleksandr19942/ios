@@ -161,7 +161,6 @@ struct MedicalRecordsView: View {
                                                                 get: { selectedFile != nil },
                                                                 set: { if !$0 { selectedFile = nil } }
                                                             ),
-                                                            file: file.id,
                                                             onExploreAI: {
                                                                 Task {
                                                                     await handleExploreAI(fileIds: [file.id])

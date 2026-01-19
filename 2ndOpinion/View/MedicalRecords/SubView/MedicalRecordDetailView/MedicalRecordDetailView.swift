@@ -76,7 +76,6 @@ struct MedicalRecordDetailView: View {
                 VStack {
                     CustomMenuView(
                         isMenuVisible: $isCustomMenuVisible,
-                        file: file.id,
                         onExploreAI: {
                             presentationMode.wrappedValue.dismiss()
                             openMedecalRecordsView = false

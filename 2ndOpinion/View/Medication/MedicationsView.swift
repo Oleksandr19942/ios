@@ -31,9 +31,6 @@ struct MedicationsView: View {
                                 .onTapGesture { medicationInfoViewModel.openMedication(medication, mode: .view) }
                                 .contextMenu {
                                     CustomMenuView(
-                                        isMenuVisible: .constant(true),
-                                        file: medication.name,
-                                        onExploreAI: { print("Explore AI") },
                                         onDelete: {
                                             Task {
                                                 await medicationInfoViewModel.deleteMedication(medication)
@@ -42,7 +39,7 @@ struct MedicationsView: View {
                                         onEdit: {
                                             medicationInfoViewModel.openMedication(medication, mode: .edit)
                                         },
-                                        showEditDelete: true
+                                        mode: .editDelete
                                     )
                                 }
                                 .padding(.horizontal, 16)

@@ -14,6 +14,8 @@ final class MessageRepository: ChatMessageService {
     private let localCache: ChatMessageLocalCache
     private let modelContext: ModelContext
     private let networkMonitor: NetworkMonitor
+    
+    var onNewMessages: (([ChatDataMessage]) -> Void)?
 
     init(
         networkService: ChatMessageNetworkService,
@@ -59,19 +61,21 @@ final class MessageRepository: ChatMessageService {
     }
     
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatDataMessage], nextToken: String?) {
-        if !networkMonitor.isConnected {
-            let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
-            return (messages: cachedMessages, nextToken: nil)
+        let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
+        
+        if networkMonitor.isConnected {
+            Task { @MainActor in
+                do {
+                    let (networkMessages, _) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
+                    let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
+                    try await localCache.saveMessages(messageDataModels)
+                    onNewMessages?(messageDataModels)
+                } catch {
+                    print("⚠️ Network fetch failed: \(error)")
+                }
+            }
         }
-        do {
-            let (networkMessages, nextToken) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
-            let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
-            try await localCache.saveMessages(messageDataModels)
-            return (messages: messageDataModels, nextToken: nextToken)
-        } catch {
-            let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
-            return (messages: cachedMessages, nextToken: nil)
-        }
+        return (messages: cachedMessages, nextToken: nextToken)
     }
     
     func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil, originalId: String? = nil) async throws {

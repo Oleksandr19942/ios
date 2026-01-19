@@ -55,7 +55,7 @@ class ChatViewModel: ObservableObject {
     private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"
     private let maxAnimatedChats = 50
-    let repository: ChatMessageService
+    var repository: ChatMessageService
     private let subscriptionManager = ChatSubscriptionManager()
     private let localCache: ChatMessageLocalCache
 
@@ -98,6 +98,19 @@ class ChatViewModel: ObservableObject {
                 }
             }
         }
+        
+        repository.onNewMessages = { [weak self] (newMessages: [ChatDataMessage]) in
+            guard let self = self else { return }
+            Task { @MainActor in
+                let existingIDs = Set(self.messagesData.map { $0.id })
+                let filtered = newMessages.filter { !existingIDs.contains($0.id) }
+                guard !filtered.isEmpty else { return }
+
+                self.messagesData.append(contentsOf: filtered)
+                self.messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            }
+        }
+
         loadAnimatedMessageIDs()
     }
     
@@ -140,7 +153,9 @@ class ChatViewModel: ObservableObject {
         resetCurrentChat()
         await fetchMessagesForChat(chatId: chat.id)
         startListening()
-        self.showMenu = false
+        withAnimation(.easeInOut(duration: 0.5)) {
+            self.showMenu = false
+        }
     }
     
     func restoreLastActiveChat() async {

@@ -35,13 +35,16 @@ extension Font {
     static let buttonM = Font.system(size: 14, weight: .medium, design: .default)
 }
 
-struct TypographyStyle {
+struct TypographyStyle: Equatable {
     let font: Font
     let fontSize: CGFloat
     let lineHeight: CGFloat
     let letterSpacing: CGFloat
+    
+    var cacheKey: String {
+        "\(fontSize)-\(lineHeight)-\(letterSpacing)"
+    }
 }
-
 extension TypographyStyle {
     // Headlines
     static let h1Semi = TypographyStyle(font: .h1Semi, fontSize: 32, lineHeight: 40, letterSpacing: 0.5)

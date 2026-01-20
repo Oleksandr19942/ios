@@ -60,9 +60,6 @@ struct AccountView: View {
                             let savedItems = await chatViewModel.fetchSavedMessages(userID: userID)
                             await MainActor.run {
                                 chatViewModel.savedItems = savedItems
-                                chatViewModel.bookmarkedMessagesData = savedItems.compactMap {
-                                    if case let .message(msg) = $0 { return msg } else { return nil }
-                                }
                             }
                         }
                     }

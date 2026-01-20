@@ -75,7 +75,7 @@ extension ChatViewModel {
                     )
                     self.savedItems[index] = .note(updatedNote)
                 }
-
+                let _ = await fetchSavedMessages(userID: userID)
 
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)

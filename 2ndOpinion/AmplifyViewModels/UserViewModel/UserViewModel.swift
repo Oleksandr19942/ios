@@ -200,7 +200,6 @@ class UserViewModel: ObservableObject {
         }
     }
     
-    @MainActor
     func removeUserAvatar() async {
         guard let currentUser = self.user else { return }
 
@@ -274,7 +273,6 @@ class UserViewModel: ObservableObject {
         return components.joined(separator: " ")
     }
     
-    @MainActor
     func updateUserProfile(for type: SelectionType, value: String?) async {
         guard let updatedUser = user else { return }
         

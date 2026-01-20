@@ -98,14 +98,17 @@ struct HighlightedText: View {
         VStack(alignment: isUser ? .trailing : .leading) {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(
-                        HighlightedTextCacheManager.shared.getOrParse(
+                    SelectableTextView(
+                        attributedString: HighlightedTextCacheManager.shared.getOrParse(
                             messageId: messageId,
                             message: cleanedMessage,
-                            searchText: searchText
-                        )
+                            searchText: searchText,
+                            style: .bodyLRegular 
+                        ),
+                        style: .bodyLRegular,
+                        id: "\(messageId)_\(searchText)"
                     )
-                    .customFont(style: .bodyLRegular)
+                    .id("\(messageId)_\(searchText)")
                     
                     if isUser,
                        let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),

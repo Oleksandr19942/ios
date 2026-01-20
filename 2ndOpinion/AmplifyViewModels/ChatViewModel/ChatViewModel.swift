@@ -12,11 +12,11 @@ import FirebaseCrashlytics
 
 @MainActor
 class ChatViewModel: ObservableObject {
+    @Published var columnVisibility: NavigationSplitViewVisibility = .automatic
     @Published var chat: ChatData?
     @Published var chats: [ChatData] = []
     @Published var savedMessagesChat: Chat?
     @Published var messagesData: [ChatDataMessage] = []
-    @Published var bookmarkedMessagesData: [ChatDataMessage] = []
     @Published var searchResults: [ChatMessage] = []
     @Published var savedItems: [SavedItem] = []
     @Published var isLoading = false
@@ -439,7 +439,6 @@ class ChatViewModel: ObservableObject {
         savedMessagesChat = nil
         chats.removeAll()
         messagesData.removeAll()
-        bookmarkedMessagesData.removeAll()
         savedItems.removeAll()
 //        onAnimationComplete = nil
 //        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")

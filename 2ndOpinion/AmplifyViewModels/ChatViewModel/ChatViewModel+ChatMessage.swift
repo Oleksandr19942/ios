@@ -90,9 +90,6 @@ extension ChatViewModel {
         let items = await repository.fetchSavedMessages(userID: userID)
 
         self.savedItems = items
-        self.bookmarkedMessagesData = items.compactMap {
-            if case let .message(msg) = $0 { return msg } else { return nil }
-        }
         return items
     }
     

@@ -54,6 +54,7 @@ struct ChatView: View {
                     focusedField = false
                     chatViewModel.isSelectingMessages = false
                     summeryViewModel.hideSummaryPopups()
+                    isSearchActive = false
                 },
                 showMenu: $chatViewModel.showMenu
             ) { _ in

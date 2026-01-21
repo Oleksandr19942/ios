@@ -14,25 +14,25 @@ struct MedicalRecordDetailsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(file.title ?? "No title".localized)
-                .customFont(style: TypographyStyle.h3Semi)
+                .customFont(style: .h3Semi)
 
             if let createdAt = file.createdAt?.foundationDate {
                 HStack(spacing: 8) {
                     Text("Data of record".localized)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                         .foregroundColor(.gray)
                     Text(DateFormatterHelper.formattedDateLong(createdAt))
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                 }
             }
 
             if let specialty = file.specialty, !specialty.isEmpty {
                 HStack(spacing: 8) {
                     Text("Specialty".localized)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                         .foregroundColor(.gray)
                     Text(specialty)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                 }
             }
 
@@ -42,9 +42,9 @@ struct MedicalRecordDetailsView: View {
                     .frame(height: 1)
 
                 Text("Reason".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(reason)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
             }
 
             if let notes = file.notes, !notes.isEmpty {
@@ -53,9 +53,9 @@ struct MedicalRecordDetailsView: View {
                     .frame(height: 1)
 
                 Text("Notes".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
                 Text(notes)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
             }
 
             if let attachments = file.attachments?.compactMap({ $0 }), !attachments.isEmpty {
@@ -64,7 +64,7 @@ struct MedicalRecordDetailsView: View {
                     .frame(height: 1)
 
                 Text("Attachments".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
 
                 let columns = [
                     GridItem(.fixed(171), spacing: 16),

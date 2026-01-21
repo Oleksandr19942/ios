@@ -20,7 +20,7 @@ struct ConfirmationButtonView: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .customFont(style: TypographyStyle.bodyLMedium)
+                .customFont(style: .bodyLMedium)
                 .frame(height: 44)
                 .frame(maxWidth: .infinity)
                 .background(backgroundColor)

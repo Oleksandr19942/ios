@@ -13,7 +13,7 @@ struct DateHeaderView: View {
     var body: some View {
         HStack(alignment: .center) {
             Text(dateText)
-                .customFont(style: TypographyStyle.h3Semi)
+                .customFont(style: .h3Semi)
                 .foregroundStyle(Color.black)
             
             Rectangle()

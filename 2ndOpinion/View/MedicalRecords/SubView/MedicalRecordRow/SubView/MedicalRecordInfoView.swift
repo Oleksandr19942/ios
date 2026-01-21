@@ -13,7 +13,7 @@ struct MedicalRecordInfoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(file.title ?? "")
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .foregroundColor(Color.black)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -21,7 +21,7 @@ struct MedicalRecordInfoView: View {
             HStack(spacing: 4) {
                 Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt?.foundationDate))")
                     .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                 
                 Text("•")
                     .foregroundColor(Color(hex: "#999999"))
@@ -32,7 +32,7 @@ struct MedicalRecordInfoView: View {
                 
                 Text("\(Set(file.attachments?.compactMap { $0?.link ?? $0?.fileId } ?? []).count)")
                     .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                 
                 Spacer()
                 

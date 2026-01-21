@@ -14,7 +14,7 @@ struct ApplyButton: View {
     var body: some View {
         Button(action: action) {
             Text("Apply".localized)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .foregroundColor(isEnabled ? .white : .gray)
                 .frame(maxWidth: .infinity)
                 .padding()

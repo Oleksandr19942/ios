@@ -23,10 +23,10 @@ struct LinkListView: View {
                                 Text("\(index + 1).")
                                     .foregroundColor(.black)
                                     .lineLimit(1)
-                                    .customFont(style: TypographyStyle.bodyLMedium)
+                                    .customFont(style: .bodyLMedium)
                                 
                                 Text(metadata.title)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular)
                                     .foregroundColor(.black)
                                     .lineLimit(1)
                                     .truncationMode(.tail)
@@ -35,7 +35,7 @@ struct LinkListView: View {
                             
                             Text(metadata.description)
                                 .foregroundColor(Color(hex: "#999999"))
-                                .customFont(style: TypographyStyle.bodySRegular)
+                                .customFont(style: .bodySRegular)
                                 .lineLimit(2)
                             
                             if let imageUrl = metadata.imageUrl, let imageUrlObj = URL(string: imageUrl) {

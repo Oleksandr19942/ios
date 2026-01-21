@@ -14,14 +14,14 @@ struct FilterRowLabel: View {
     var body: some View {
         HStack {
             Text(text)
-                .customFont(style: TypographyStyle.bodyLMedium)
+                .customFont(style: .bodyLMedium)
                 .foregroundColor(.primary)
             
             Spacer()
             
             if let value = value, !value.isEmpty {
                 Text(value)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                     .foregroundColor(.gray)
                     .padding(.trailing, 8)
             }

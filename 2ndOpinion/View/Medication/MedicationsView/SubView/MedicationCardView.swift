@@ -21,16 +21,16 @@ struct MedicationCardView: View {
                 Image("medicalImage")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 44, height: 44)
+                    .frame(width: 48, height: 48)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(medication.name ?? "-")
-                    .customFont(style: TypographyStyle.bodyLMedium)
+                    .customFont(style: .bodyLMedium)
 
                 Text("\(medication.strength ?? "") \(medication.unit ?? "") · \(medication.frequency ?? "-")")
-                    .customFont(style: TypographyStyle.bodyMRegular)
+                    .customFont(style: .bodyMRegular)
                     .foregroundColor(.secondary)
             }
             .padding(.leading, 8)

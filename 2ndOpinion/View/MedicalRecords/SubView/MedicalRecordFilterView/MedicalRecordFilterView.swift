@@ -16,12 +16,12 @@ struct MedicalRecordFilterView: View {
         NavigationStack {
             VStack() {
                 Text("Sort & Filter".localized)
-                    .customFont(style: TypographyStyle.h5Bold)
+                    .customFont(style: .h5Bold)
                     .padding(.top)
                 
                 VStack() {
                     Text("Sort by".localized)
-                        .customFont(style: TypographyStyle.bodyLMedium)
+                        .customFont(style: .bodyLMedium)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 12)
                     
@@ -35,7 +35,7 @@ struct MedicalRecordFilterView: View {
                         } label: {
                             HStack {
                                 Text(option.rawValue.localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular)
                                     .foregroundColor(.primary)
                                 Spacer()
                                 Image(systemName: medicalRecordsViewModel.sortBy == option ? "largecircle.fill.circle" : "circle")

@@ -23,6 +23,7 @@ extension ChatMessage: ContextMenuItem {
 struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
     let item: Item
     let onCopy: () -> Void
+    let onEdit: ((Item) -> Void)?
     let onRemove: (Item) -> Void
     
     var body: some View {
@@ -39,6 +40,19 @@ struct SavedMessagesContextMenu<Item: ContextMenuItem>: View {
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Copy".localized)
+                }
+            }
+            
+            if let onEdit = onEdit, !item.contentText.isEmpty {
+                Button {
+                    onEdit(item)
+                } label: {
+                    HStack {
+                        Image(.editNote)
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                        Text("Edit".localized)
+                    }
                 }
             }
             

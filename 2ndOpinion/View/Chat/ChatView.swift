@@ -221,8 +221,6 @@ struct ChatView: View {
                 showPhotoPicker: $showPhotoPicker,
                 selectedDocumentURLs: $selectedDocumentURLs,
                 selectedImages: $selectedImages,
-                messages: chatViewModel.messagesData,
-                savedItems: [],
                 isSavedMessages: false,
                 sendMessageAction: {
                     await sendMessage()

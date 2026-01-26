@@ -7,14 +7,16 @@
 
 import Foundation
 
-enum SavedItem: Identifiable {
+enum SavedItem: Identifiable, Equatable {
     case message(ChatDataMessage)
     case note(Note)
 
     var id: String {
         switch self {
-        case .message(let msg): return "msg_\(msg.id)"
-        case .note(let note): return "note_\(note.id)"
+        case .message(let msg):
+            return "msg_\(msg.id)"
+        case .note(let note):
+            return "note_\(note.id)"
         }
     }
 
@@ -30,5 +32,9 @@ enum SavedItem: Identifiable {
         case .message(let msg): return msg.content ?? ""
         case .note(let note): return note.content ?? ""
         }
+    }
+
+    static func == (lhs: SavedItem, rhs: SavedItem) -> Bool {
+        lhs.id == rhs.id
     }
 }

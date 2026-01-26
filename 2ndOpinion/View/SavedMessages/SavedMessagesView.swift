@@ -108,8 +108,6 @@ struct SavedMessagesView: View {
                         showPhotoPicker: $showPhotoPicker,
                         selectedDocumentURLs: $selectedDocumentURLs,
                         selectedImages: $selectedImages,
-                        messages: [],
-                        savedItems: chatViewModel.savedItems,
                         isSavedMessages: true,
                         sendMessageAction: {
                             saveMessage()

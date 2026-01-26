@@ -40,7 +40,9 @@ struct HighlightedText: View {
     @State private var hasCalledCompletion = false
     @State private var showLinksButton: Bool = false
     @Binding var showOptions: Bool
-    private let cleanedMessage: String
+    private var cleanedMessage: String {
+        message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
     
     init(
         message: String?,
@@ -85,12 +87,6 @@ struct HighlightedText: View {
         self.onLike = onLike
         self.onDislike = onDislike
         _showOptions = showOptions
-        
-        if let msg = message {
-            self.cleanedMessage = msg.trimmingCharacters(in: .whitespacesAndNewlines)
-        } else {
-            self.cleanedMessage = ""
-        }
         self.actions = actions
     }
 
@@ -100,7 +96,7 @@ struct HighlightedText: View {
                 VStack(alignment: .leading, spacing: 4) {
                     SelectableTextView(
                         attributedString: HighlightedTextCacheManager.shared.getOrParse(
-                            messageId: messageId,
+                            messageId: "\(messageId)_\(cleanedMessage.hashValue)",
                             message: cleanedMessage,
                             searchText: searchText,
                             style: .bodyLRegular 
@@ -108,7 +104,7 @@ struct HighlightedText: View {
                         style: .bodyLRegular,
                         id: "\(messageId)_\(searchText)"
                     )
-                    .id("\(messageId)_\(searchText)")
+                    .id("\(messageId)_\(cleanedMessage)_\(searchText)")
                     
                     if isUser,
                        let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),

@@ -64,11 +64,17 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive
                 )
                 
-                if chatViewModel.isMessageProcessing && !isSavedMessages {
+                if chatViewModel.isEditingNote {
+                    MessageActionButton(imageName: .updateNote, action: {
+                        Task {
+                            await chatViewModel.finishEditing()
+                        }
+                    })
+                } else if chatViewModel.isMessageProcessing && !isSavedMessages {
                     MessageActionButton(imageName: .stopTextAnimating) {
                         chatViewModel.cancelMessageProcessing()
                     }
-                } else if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
+                } else if !messageText.isEmpty || !chatViewModel.isEditingNote || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
                     MessageActionButton(imageName: .send, action: {
                         Task {
                             guard let user = userViewModel.user else { return }

@@ -10,6 +10,7 @@ import SwiftUI
 struct CustomTextField: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject var chatViewModel: ChatViewModel
     @Binding var messageText: String
     @Binding var showOptions: Bool
     @Binding var selectedFiles: [URL]
@@ -19,56 +20,63 @@ struct CustomTextField: View {
     let isSearchActive: Bool
     
     @State private var orderedItems: [MediaItem] = []
-
+    
+    private var textFieldBinding: Binding<String> {
+        chatViewModel.isEditingNote
+        ? $chatViewModel.editNoteUser
+        : $messageText
+    }
+    
     var body: some View {
-            VStack {
-                if !orderedItems.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(orderedItems, id: \.self) { item in
-                                switch item {
-                                case .image(let image, let tempURL):
-                                    ImageRowView(
-                                        image: image,
-                                        tempURL: tempURL,
-                                        selectedImages: $selectedImages,
-                                        imageTempFileURLs: $imageTempFileURLs,
-                                        tempAttachments: .constant([])
-                                    )
-                                    .frame(height: 70)
-                                case .file(let fileURL):
-                                    DocumentsRowView(
-                                        fileURL: fileURL,
-                                        showButton: true,
-                                        colorBackground: true,
-                                        isLocal: true,
-                                        selectedFiles: $selectedFiles,
-                                        showOptions: .constant(false),
-                                        tempAttachments: .constant([])
-                                    )
-                                    .padding(.top, 4)
-                                case .medicalRecord(let record):
-                                    MedicalRecordRowView(
-                                        file: record,
-                                        customHeight: 64,
-                                        useSheet: true,
-                                        openMedecalRecordsView: .constant(false),
-                                        onDelete: {
-                                            if let index = medicalRecordsViewModel.selectedMedicalRecordIds.firstIndex(of: record.id) {
-                                                medicalRecordsViewModel.selectedMedicalRecordIds.remove(at: index)
-                                            }
+        VStack {
+            EditBannerView()
+            if !orderedItems.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(orderedItems, id: \.self) { item in
+                            switch item {
+                            case .image(let image, let tempURL):
+                                ImageRowView(
+                                    image: image,
+                                    tempURL: tempURL,
+                                    selectedImages: $selectedImages,
+                                    imageTempFileURLs: $imageTempFileURLs,
+                                    tempAttachments: .constant([])
+                                )
+                                .frame(height: 70)
+                            case .file(let fileURL):
+                                DocumentsRowView(
+                                    fileURL: fileURL,
+                                    showButton: true,
+                                    colorBackground: true,
+                                    isLocal: true,
+                                    selectedFiles: $selectedFiles,
+                                    showOptions: .constant(false),
+                                    tempAttachments: .constant([])
+                                )
+                                .padding(.top, 4)
+                            case .medicalRecord(let record):
+                                MedicalRecordRowView(
+                                    file: record,
+                                    customHeight: 64,
+                                    useSheet: true,
+                                    openMedecalRecordsView: .constant(false),
+                                    onDelete: {
+                                        if let index = medicalRecordsViewModel.selectedMedicalRecordIds.firstIndex(of: record.id) {
+                                            medicalRecordsViewModel.selectedMedicalRecordIds.remove(at: index)
                                         }
-                                    )
-                                    .padding(.top, 4)
-                                    .frame(width: 208)
-                                }
+                                    }
+                                )
+                                .padding(.top, 4)
+                                .frame(width: 208)
                             }
                         }
+                    }
                     .padding(.horizontal, 8)
                 }
             }
-
-            TextField("", text: $messageText, prompt: Text("message_placeholder".localized).foregroundStyle(.gray), axis: .vertical)
+            
+            TextField("", text: textFieldBinding, prompt: Text("message_placeholder".localized).foregroundStyle(.gray), axis: .vertical)
                 .textFieldStyle(PlainTextFieldStyle())
                 .padding(.horizontal)
                 .padding(.vertical, messageText.count > 30 ? 8 : 0)
@@ -87,7 +95,7 @@ struct CustomTextField: View {
         }
         .background(Color.grey242)
         .cornerRadius(12)
-        .onChange(of: selectedImages) { _ in
+        .onChange(of: selectedImages) {
             persistSelection()
             updateOrderedItems(
                 newImages: selectedImages,
@@ -95,7 +103,7 @@ struct CustomTextField: View {
                 newMedicalRecordIds: medicalRecordsViewModel.selectedMedicalRecordIds
             )
         }
-        .onChange(of: selectedFiles) { _ in
+        .onChange(of: selectedFiles) {
             persistSelection()
             updateOrderedItems(
                 newImages: selectedImages,

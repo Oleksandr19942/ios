@@ -12,13 +12,14 @@ import FirebaseCrashlytics
 
 @MainActor
 class ChatViewModel: ObservableObject {
-    @Published var columnVisibility: NavigationSplitViewVisibility = .automatic
     @Published var chat: ChatData?
     @Published var chats: [ChatData] = []
     @Published var savedMessagesChat: Chat?
     @Published var messagesData: [ChatDataMessage] = []
     @Published var searchResults: [ChatMessage] = []
     @Published var savedItems: [SavedItem] = []
+    @Published var editNoteUser: String = ""
+    @Published var editingItem: SavedItem?
     @Published var isLoading = false
     @Published var isLoadingMessages = false
     @Published var isLoadingPagination = false
@@ -60,10 +61,13 @@ class ChatViewModel: ObservableObject {
     private let localCache: ChatMessageLocalCache
 
     private let modelContext: ModelContext
+    var isEditingNote: Bool {
+        editingItem != nil
+    }
     
     var isMessageProcessing: Bool {
          isTextAnimating || isSendingMessage || isLoadingMessages
-     }
+    }
 
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
         self.modelContext = modelContext
@@ -141,21 +145,6 @@ class ChatViewModel: ObservableObject {
     private var firstChatId: String? {
         get { UserDefaults.standard.string(forKey: firstChatIdKey) }
         set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
-    }
-    
-    func switchToChat(_ chat: ChatData, skip: Bool = true) async {
-        if skip && self.chat?.id == chat.id { return }
-        UserDefaults.standard.lastActiveChatId = chat.id
-        self.chat = chat
-        isSendingMessage = false
-        isLoadingMessages = false
-        stopListening()
-        resetCurrentChat()
-        await fetchMessagesForChat(chatId: chat.id)
-        startListening()
-        withAnimation(.easeInOut(duration: 0.5)) {
-            self.showMenu = false
-        }
     }
     
     func restoreLastActiveChat() async {

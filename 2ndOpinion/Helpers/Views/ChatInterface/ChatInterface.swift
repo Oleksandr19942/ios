@@ -25,8 +25,6 @@ struct ChatInterface: View {
     
     @FocusState private var focusedField: ChatFocusField?
     
-    var messages: [ChatDataMessage]
-    var savedItems: [SavedItem]
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void
     var showFileOptions: Bool
@@ -46,11 +44,11 @@ struct ChatInterface: View {
                             CustomProgressView()
                         }
                         if isSavedMessages {
-                            ForEach(savedItems, id: \.id) { item in
+                            ForEach(chatViewModel.savedItems, id: \.id) { item in
                                 messageView(for: item, scrollProxy: scrollViewProxy)
                             }
                         } else {
-                            ForEach(messages, id: \.id) { message in
+                            ForEach(chatViewModel.messagesData, id: \.id) { message in
                                 messageView(for: message, scrollProxy: scrollViewProxy)
                                     .id(message.id)
                             }
@@ -195,7 +193,7 @@ struct ChatInterface: View {
             }
             
             if !isSavedMessages {
-                if messages.isEmpty {
+                if chatViewModel.messagesData.isEmpty {
                     EmptyStateChatView(isVisible: true)
                 }
             }
@@ -279,6 +277,9 @@ struct ChatInterface: View {
                                 toastType = .copy
                                 isShowingToast = true
                             },
+                            onEdit: { editedMessage in
+                                chatViewModel.startEditing(item: .message(message))
+                            },
                             onRemove: { updatedMessage in
                                 chatViewModel.updateBookmarkSave(for: updatedMessage)
                                 toastMessage = "Removed from saved".localized
@@ -335,7 +336,7 @@ struct ChatInterface: View {
                     message: message.content ?? "",messageId: message.id,
                     searchText: searchText,
                     isUser: false,
-                    isLastMessage: messages.last?.id == message.id,
+                    isLastMessage: chatViewModel.messagesData.last?.id == message.id,
                     links: message.links,
                     onAnimationComplete: {
                         if !isSavedMessages {
@@ -448,6 +449,9 @@ struct ChatInterface: View {
                         toastMessage = "Text copied.".localized
                         toastType = .copy
                         isShowingToast = true
+                    },
+                    onEdit: { note in
+                        chatViewModel.startEditing(item: .note(note))
                     },
                     onRemove: { note in
                         Task {

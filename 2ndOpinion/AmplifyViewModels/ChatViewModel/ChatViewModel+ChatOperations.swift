@@ -8,6 +8,7 @@
 
 import Foundation
 import Amplify
+import SwiftUI
 import FirebaseCrashlytics
 
 @MainActor
@@ -30,6 +31,21 @@ extension ChatViewModel {
         stopListening()
         await createChat(for: userID)
         startListening()
+    }
+    
+    func switchToChat(_ chat: ChatData, skip: Bool = true) async {
+        if skip && self.chat?.id == chat.id { return }
+        UserDefaults.standard.lastActiveChatId = chat.id
+        self.chat = chat
+        isSendingMessage = false
+        isLoadingMessages = false
+        stopListening()
+        resetCurrentChat()
+        await fetchMessagesForChat(chatId: chat.id)
+        startListening()
+        withAnimation(.easeInOut(duration: 0.5)) {
+            self.showMenu = false
+        }
     }
     
     func createChat(for userID: String) async {

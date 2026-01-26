@@ -16,7 +16,7 @@ final class HighlightedTextCacheManager: ObservableObject {
     private init() {}
     
     func getOrParse(messageId: String, message: String, searchText: String, style: TypographyStyle) -> NSAttributedString {
-        let cacheKey = "\(messageId)_\(searchText.lowercased())_\(style.cacheKey)"
+        let cacheKey = "\(messageId)_\(message.hashValue)_\(searchText.lowercased())_\(style.cacheKey)"
         
         if let cached = cache[cacheKey] {
             return cached
@@ -26,16 +26,13 @@ final class HighlightedTextCacheManager: ObservableObject {
         
         if searchText.count >= 3 {
             let pattern = "(?i)\(NSRegularExpression.escapedPattern(for: searchText))"
-            guard let regex = try? NSRegularExpression(pattern: pattern) else {
-                cache[cacheKey] = mutable
-                return mutable
-            }
-            
-            let text = mutable.string as NSString
-            let matches = regex.matches(in: mutable.string, options: [], range: NSRange(location: 0, length: text.length))
-            
-            for match in matches.reversed() {
-                mutable.addAttribute(.backgroundColor, value: UIColor.systemYellow, range: match.range)
+            if let regex = try? NSRegularExpression(pattern: pattern) {
+                let text = mutable.string as NSString
+                let matches = regex.matches(in: mutable.string, options: [], range: NSRange(location: 0, length: text.length))
+                
+                for match in matches.reversed() {
+                    mutable.addAttribute(.backgroundColor, value: UIColor.systemYellow, range: match.range)
+                }
             }
         }
         

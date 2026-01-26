@@ -154,9 +154,11 @@ struct SavedMessagesView: View {
             createdAt: Temporal.DateTime(currentDate)
         )
         self.chatViewModel.savedItems.append(.note(tempNote))
+        self.chatViewModel.lastSavedNoteId = tempNote.id
         Task {
             guard let userID = userViewModel.user?.id else { return }
             await chatViewModel.addSavedMessage(message: tempNote, userID: userID)
+            self.chatViewModel.lastSavedNoteId = nil
         }
     }
 }

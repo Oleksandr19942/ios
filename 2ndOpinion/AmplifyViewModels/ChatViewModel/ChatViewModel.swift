@@ -52,6 +52,8 @@ class ChatViewModel: ObservableObject {
           }
       }
     @Published var isTextAnimating = false
+    @Published var lastSavedNoteId: String?
+
     var onAnimationComplete: (() -> Void)?
     private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"

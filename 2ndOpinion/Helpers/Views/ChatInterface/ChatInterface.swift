@@ -409,59 +409,62 @@ struct ChatInterface: View {
         .padding(.top, 8)
     }
     
-    // MARK: - User Message View for Note
     @ViewBuilder
     private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
         Spacer()
         VStack(alignment: .trailing) {
-            HighlightedText(
-                message: note.content ?? "",
-                messageId: note.id,
-                searchText: searchText,
-                isUser: true,
-                isLastMessage: false,
-                files: note.files?.compactMap { file in
-                    guard let file = file else { return nil }
-                    return CustomDataFilesType(
-                        fileId: file.fileId,
-                        link: file.link,
-                        name: file.name,
-                        thumbnail: file.thumbnail,
-                        avatar: file.avatar,
-                        type: file.type,
-                        informationType: file.informationType,
-                        structuredInformation: file.structuredInformation,
-                        description: file.description
-                    )
-                },
-                applyBackground: isSavedMessages ? false : true,
-                isSavedMessages: isSavedMessages,
-                showOptions: $showOptions
-            )
-            .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
-            .cornerRadius(16)
-            .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
-            .contextMenu {
-                SavedMessagesContextMenu(
-                    item: note,
-                    onCopy: {
-                        toastMessage = "Text copied.".localized
-                        toastType = .copy
-                        isShowingToast = true
+            if chatViewModel.addSavedMessageIsLoading,
+               chatViewModel.lastSavedNoteId == note.id {
+                CustomProgressView()
+                    .padding(.top, 16)
+            } else {
+                HighlightedText(
+                    message: note.content ?? "",
+                    messageId: note.id,
+                    searchText: searchText,
+                    isUser: true,
+                    isLastMessage: false,
+                    files: note.files?.compactMap { file in
+                        guard let file = file else { return nil }
+                        return CustomDataFilesType(
+                            fileId: file.fileId,
+                            link: file.link,
+                            name: file.name,
+                            thumbnail: file.thumbnail,
+                            avatar: file.avatar,
+                            type: file.type,
+                            informationType: file.informationType,
+                            structuredInformation: file.structuredInformation,
+                            description: file.description
+                        )
                     },
-                    onEdit: { note in
-                        chatViewModel.startEditing(item: .note(note))
-                    },
-                    onRemove: { note in
-                        Task {
-                            await chatViewModel.removeNote(note)
-                        }
-                        toastMessage = "Removed from saved".localized
-                        toastType = .remove
-                        isShowingToast = true
-                    }
+                    applyBackground: isSavedMessages ? false : true,
+                    isSavedMessages: isSavedMessages,
+                    showOptions: $showOptions
                 )
+                .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+                .cornerRadius(16)
+                .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
+                .contextMenu {
+                    SavedMessagesContextMenu(
+                        item: note,
+                        onCopy: {
+                            toastMessage = "Text copied.".localized
+                            toastType = .copy
+                            isShowingToast = true
+                        },
+                        onEdit: { note in
+                            chatViewModel.startEditing(item: .note(note))
+                        },
+                        onRemove: { note in
+                            Task { await chatViewModel.removeNote(note) }
+                            toastMessage = "Removed from saved".localized
+                            toastType = .remove
+                            isShowingToast = true
+                        }
+                    )
+                }
             }
         }
         .padding(.leading, isSavedMessages ? 60 : 0)

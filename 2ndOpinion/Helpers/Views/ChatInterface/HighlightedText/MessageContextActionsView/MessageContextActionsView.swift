@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct MessageContextActionsView: View {
-
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var navigationManager: NavigationManager
 
@@ -26,6 +27,8 @@ struct MessageContextActionsView: View {
 
     let isBookmarked: Bool
     let likeStatus: Int
+    
+    @State private var showSubscriptionSheet = false
 
     var body: some View {
         if !chatViewModel.isSelectingMessages {
@@ -55,10 +58,30 @@ struct MessageContextActionsView: View {
                 }
 
                 if actions?.contains(where: { $0.action == .createNewUser }) == true {
-                    CreateChildChatButton {
-                        navigationManager.showChildProfile = true
+                    CreateChildChatButton(title: "Create child account".localized) {
+                        let action = userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
+                        switch action {
+                        case .showChildProfile:
+                            navigationManager.showChildProfile = true
+                        case .showSubscriptionSheet:
+                            showSubscriptionSheet = true
+                        case .disableButton:
+                            break
+                        }
                     }
                 }
+                
+                if actions?.contains(where: { $0.action == .changeUser }) == true {
+                    CreateChildChatButton(title: "SwitchAccount".localized) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            navigationManager.showAccountView = true
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $showSubscriptionSheet) {
+                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                    .presentationDragIndicator(.visible)
             }
         }
     }

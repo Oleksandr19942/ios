@@ -21,14 +21,14 @@ extension ChatViewModel {
         }
 
         if let existingEmptyChat = chats.first(where: { chat in
-            chat.userId == userID && (chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            chat.userId == userID &&
+            messagesData.filter { $0.chatId == chat.id }.isEmpty &&
+            (chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         }) {
             await switchToChat(existingEmptyChat)
             return
         }
-        showMenu = false
-        resetCurrentChat()
-        stopListening()
+        resetProcessingStateForNewChat()
         await createChat(for: userID)
         startListening()
     }
@@ -163,5 +163,14 @@ extension ChatViewModel {
                 chat?.topic = oldTopic
             }
         }
+    }
+    
+    private func resetProcessingStateForNewChat() {
+        isSendingMessage = false
+        isLoadingMessages = false
+        isTextAnimating = false
+        showMenu = false
+        resetCurrentChat()
+        stopListening()
     }
 }

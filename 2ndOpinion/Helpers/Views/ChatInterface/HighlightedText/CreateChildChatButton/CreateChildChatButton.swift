@@ -8,11 +8,12 @@
 import SwiftUI
 
 struct CreateChildChatButton: View {
+    let title: String
     let action: () -> Void
     
     var body: some View {
         Button(action: action) {
-            Text("Create child account".localized)
+            Text(title)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .customFont(style: .bodyLMediumTight)
@@ -27,5 +28,5 @@ struct CreateChildChatButton: View {
 }
 
 #Preview {
-    CreateChildChatButton(action: {})
+    CreateChildChatButton(title: "Test", action: {})
 }

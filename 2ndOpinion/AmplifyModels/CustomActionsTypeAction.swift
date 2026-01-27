@@ -5,4 +5,5 @@ import Foundation
 public enum CustomActionsTypeAction: String, EnumPersistable {
   case createNewUser
   case createSummary
+  case changeUser
 }

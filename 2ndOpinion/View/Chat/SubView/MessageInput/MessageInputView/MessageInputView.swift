@@ -74,7 +74,7 @@ struct MessageInputView: View {
                     MessageActionButton(imageName: .stopTextAnimating) {
                         chatViewModel.cancelMessageProcessing()
                     }
-                } else if !messageText.isEmpty || !chatViewModel.isEditingNote || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
+                } else if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
                     MessageActionButton(imageName: .send, action: {
                         Task {
                             guard let user = userViewModel.user else { return }

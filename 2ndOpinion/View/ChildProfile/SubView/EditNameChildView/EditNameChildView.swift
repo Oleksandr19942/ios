@@ -26,7 +26,7 @@ struct EditNameChildView: View {
                     leftImage: "arrow_left",
                     rightText: "Done".localized,
                     title: "NameTitle".localized,
-                    isRightDisabled: !hasUnsavedChanges(),
+                    isRightDisabled: !hasUnsavedChanges() || !isFormValid(),
                     activeRightColor: .blue43,
                     onLeftTap: {
                         handleDismiss()
@@ -54,6 +54,9 @@ struct EditNameChildView: View {
             if showUnsavedChangesModal {
                 UnsavedChangesModalView(
                     onLeave: {
+                        firstName = initialFirstName
+                        middleName = initialMiddleName
+                        lastName = initialLastName
                         presentationMode.wrappedValue.dismiss()
                     },
                     onStay: {
@@ -70,6 +73,11 @@ struct EditNameChildView: View {
         return firstName != initialFirstName ||
         middleName != initialMiddleName ||
         lastName != initialLastName
+    }
+    
+    private func isFormValid() -> Bool {
+        return !firstName.trimmingCharacters(in: .whitespaces).isEmpty &&
+               !lastName.trimmingCharacters(in: .whitespaces).isEmpty
     }
     
     private func handleDismiss() {

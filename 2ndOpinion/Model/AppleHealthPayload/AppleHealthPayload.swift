@@ -8,7 +8,6 @@
 import Foundation
 
 struct AppleHealthPayload: Codable {
-    // Heart
     let heartRate: [TimedValue]
     let restingHeartRate: [TimedValue]
     let walkingHeartRateAverage: [TimedValue]
@@ -37,6 +36,55 @@ struct AppleHealthPayload: Codable {
 
     let bodyTemperature: [TimedValue]
     let skinTemperature: [TimedValue]
+    
+    // Body metrics
+    let bodyMassIndex: [TimedValue]
+
+    // Nutrition
+    let dietaryProtein: [TimedValue]
+    let dietaryCarbohydrates: [TimedValue]
+    let dietarySugar: [TimedValue]
+    let dietaryFatTotal: [TimedValue]
+    let dietaryFatSaturated: [TimedValue]
+
+    // Activity / Fitness
+    let flightsClimbed: [TimedValue]
+    let distanceCycling: [TimedValue]
+    let pushCount: [TimedValue]
+    let swimmingStrokeCount: [TimedValue]
+
+    // Mindfulness / Sleep
+    let mindfulSession: [TimedValue]
+    
+    // MARK: - Nervous system / Tests
+    let electrodermalActivity: [TimedValue]
+    let sixMinuteWalkTestDistance: [TimedValue]
+    let peripheralPerfusionIndex: [TimedValue]
+
+    // MARK: - Respiratory
+    let forcedVitalCapacity: [TimedValue]
+    let forcedExpiratoryVolume1: [TimedValue]
+
+    // MARK: - Walking / Mobility
+    let walkingSpeed: [TimedValue]
+    let walkingStepLength: [TimedValue]
+    let walkingAsymmetryPercentage: [TimedValue]
+    let walkingDoubleSupportPercentage: [TimedValue]
+    let stairAscentSpeed: [TimedValue]
+    let stairDescentSpeed: [TimedValue]
+
+    // MARK: - Nutrition (Micronutrients)
+    let dietaryVitaminC: [TimedValue]
+    let dietaryVitaminD: [TimedValue]
+    let dietaryCalcium: [TimedValue]
+    let dietaryIron: [TimedValue]
+    let dietaryPotassium: [TimedValue]
+    let dietaryMagnesium: [TimedValue]
+
+    // MARK: - Audio Exposure
+    let environmentalAudioExposure: [TimedValue]
+    let headphoneAudioExposure: [TimedValue]
+
 }
 
 struct TimedValue: Codable {

@@ -496,23 +496,28 @@ struct ChatInterface: View {
     }
 
     private func updateFocus() {
-        if chatViewModel.showMenu { focusedField = nil
+        if chatViewModel.showMenu || chatViewModel.isLoadingFirstMessages {
+            focusedField = nil
             return
         }
-        if chatViewModel.isLoadingFirstMessages { focusedField = nil
+
+        if chatViewModel.messagesData.isEmpty {
+            Task { @MainActor in
+                focusedField = .message
+            }
             return
         }
-        if !hasSetInitialFocus && !chatViewModel.messagesData.isEmpty {
+
+        if !hasSetInitialFocus {
             Task { @MainActor in
                 focusedField = .message
                 hasSetInitialFocus = true
             }
             return
         }
-        if !chatViewModel.showMenu && hasSetInitialFocus {
-            Task { @MainActor in
-                focusedField = .message
-            }
+
+        Task { @MainActor in
+            focusedField = .message
         }
     }
     

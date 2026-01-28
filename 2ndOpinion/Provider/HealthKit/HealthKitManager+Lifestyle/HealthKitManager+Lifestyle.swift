@@ -1,8 +1,8 @@
 //
-//  HealthKitManager+Mobility.swift
+//  HealthKitManager+Lifestyle.swift
 //  2ndOpinion
 //
-//  Created by Nikandr on 26.06.2024.
+//  Created by Oleksandr Metelev on 28.01.2026.
 //
 
 import Foundation
@@ -35,7 +35,7 @@ extension HealthKitManager {
             }
         }
     }
-
+    
     func readNumberOfAlcoholicBeverages() async {
         await withCheckedContinuation { continuation in
             let type = HKObjectType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!
@@ -55,6 +55,26 @@ extension HealthKitManager {
                 
                 continuation.resume()
             }
+        }
+    }
+    
+    func readEnvironmentalAudioExposure() async {
+        await readQuantitySamples(
+            typeIdentifier: .environmentalAudioExposure,
+            hkUnit: .decibelAWeightedSoundPressureLevel()
+        ) { [weak self] result in
+            self?.environmentalAudioExposureSamples = result.map { ($0.0, $0.1) }
+            print("✅ EnvironmentalAudioExposure отримано (\(result.count))")
+        }
+    }
+    
+    func readHeadphoneAudioExposure() async {
+        await readQuantitySamples(
+            typeIdentifier: .headphoneAudioExposure,
+            hkUnit: .decibelAWeightedSoundPressureLevel()
+        ) { [weak self] result in
+            self?.headphoneAudioExposureSamples = result.map { ($0.0, $0.1) }
+            print("✅ HeadphoneAudioExposure отримано (\(result.count))")
         }
     }
 }

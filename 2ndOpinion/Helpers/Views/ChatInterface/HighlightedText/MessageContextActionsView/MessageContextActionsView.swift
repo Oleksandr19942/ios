@@ -57,24 +57,26 @@ struct MessageContextActionsView: View {
                     }
                 }
 
-                if actions?.contains(where: { $0.action == .createNewUser }) == true {
-                    CreateChildChatButton(title: "Create child account".localized) {
-                        let action = userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
-                        switch action {
-                        case .showChildProfile:
-                            navigationManager.showChildProfile = true
-                        case .showSubscriptionSheet:
-                            showSubscriptionSheet = true
-                        case .disableButton:
-                            break
+                if userViewModel.user?.accountType != .child {
+                    if actions?.contains(where: { $0.action == .createNewUser }) == true {
+                        CreateChildChatButton(title: "Create child account".localized) {
+                            let action = userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
+                            switch action {
+                            case .showChildProfile:
+                                navigationManager.showChildProfile = true
+                            case .showSubscriptionSheet:
+                                showSubscriptionSheet = true
+                            case .disableButton:
+                                break
+                            }
                         }
                     }
-                }
-                
-                if actions?.contains(where: { $0.action == .changeUser }) == true {
-                    CreateChildChatButton(title: "SwitchAccount".localized) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            navigationManager.showAccountView = true
+                    
+                    if actions?.contains(where: { $0.action == .changeUser }) == true {
+                        CreateChildChatButton(title: "SwitchAccount".localized) {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                navigationManager.showAccountView = true
+                            }
                         }
                     }
                 }

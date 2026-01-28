@@ -32,7 +32,7 @@ extension HealthKitSyncManager {
             if lastSavedDay == today { return }
         }
 
-        await healthKitManager.fetchAllData()
+        await healthKitManager.readAllHealthData()
         await updateAllFromHealthKit(
             healthKitWeight: Double(healthKitManager.weight),
             healthKitHeight: Double(healthKitManager.height),

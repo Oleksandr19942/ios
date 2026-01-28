@@ -29,7 +29,7 @@ struct UserAvatarInfoView: View {
                         
                         Text(userViewModel.user?.initials ?? "")
                             .foregroundColor(.grey153)
-                            .customFont(style: TypographyStyle.h1Regular)
+                            .customFont(style: .h1Regular)
                     }
                 }
                 
@@ -44,7 +44,9 @@ struct UserAvatarInfoView: View {
             
             Text(userViewModel.user?.displayableName ?? "")
                 .foregroundColor(.black)
-                .customFont(style: TypographyStyle.h2Semi)
+                .multilineTextAlignment(.center)
+                .customFont(style: .h2Semi)
+                .padding(.horizontal)
             
             Text({
                 switch userViewModel.user?.accountType {
@@ -54,10 +56,11 @@ struct UserAvatarInfoView: View {
                     return "MainAccount".localized
                 }
             }())
-            .customFont(style: TypographyStyle.bodyLRegular)
+            .customFont(style: .bodyLRegular)
             .foregroundColor(.gray)
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 16)
         .onChange(of: selectedImage) { newImage in
             if let newAvatar = newImage {
                 if let avatarString = newAvatar.toPngString() {

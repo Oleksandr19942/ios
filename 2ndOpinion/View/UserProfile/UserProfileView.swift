@@ -31,10 +31,10 @@ struct UserProfile: View {
     
     var body: some View {
         NavigationStack {
+            UserProfileHeaderView()
             ScrollView {
                 ZStack(alignment: .top) {
                     VStack(alignment: .leading) {
-                        UserProfileHeaderView()
                         UserAvatarInfoView(
                             selectedImage: $selectedImage,
                             isShowingPhotoPicker: $showUploadMenu
@@ -273,7 +273,7 @@ struct UserProfile: View {
                         .background(Color.white)
                         .cornerRadius(16)
                         .shadow(radius: 8)
-                        .padding(.top, 180)
+                        .padding(.top, 125)
                     }
                     
                 }

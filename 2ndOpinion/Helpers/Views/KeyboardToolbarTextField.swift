@@ -50,15 +50,26 @@ struct KeyboardToolbarTextField: UIViewRepresentable {
         func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
             let allowedCharacters = CharacterSet(charactersIn: "0123456789.,")
             guard string.rangeOfCharacter(from: allowedCharacters.inverted) == nil else { return false }
-
+            
             let currentText = textField.text ?? ""
             guard let stringRange = Range(range, in: currentText) else { return false }
             let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-            if let separatorRange = updatedText.rangeOfCharacter(from: CharacterSet(charactersIn: ".,")) {
-                let fractionPart = updatedText[separatorRange.upperBound...]
+            let separators = CharacterSet(charactersIn: ".,")
+            let components = updatedText.components(separatedBy: separators)
+            
+            let integerPart = components.first ?? ""
+            if integerPart.count > 3 {
+                return false
+            }
+            if components.count == 2 {
+                let fractionPart = components[1]
                 return fractionPart.count <= 2
             }
-
+            
+            if components.count > 2 {
+                return false
+            }
+            
             return true
         }
 

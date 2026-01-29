@@ -66,6 +66,7 @@ struct SelectionListView: View {
                     }
                 }
             }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
             .toolbar(.hidden, for: .navigationBar)
             .background(Color.background)
             .onAppear {

@@ -30,8 +30,8 @@ extension MedicationInfoViewModel {
             form: form,
             duration: duration,
             frequency: frequency,
-            owner: ownerId,
-            updatedAt: Temporal.DateTime(startDate)
+            startDate: startDate.map { Temporal.DateTime($0) },
+            owner: ownerId
         )
 
         await createMedication(newMedication: newMedication)
@@ -57,7 +57,7 @@ extension MedicationInfoViewModel {
             form: form,
             duration: duration,
             frequency: frequency,
-            updatedAt: Temporal.DateTime(startDate)
+            startDate: startDate.map { Temporal.DateTime($0) }
         )
 
         await updateMedication(updatedMedication)
@@ -71,7 +71,7 @@ extension MedicationInfoViewModel {
             let result = try await Amplify.API.mutate(request: .create(newMedication))
             switch result {
             case .success(let createdMedication):
-                medicationInfoList.append(createdMedication)
+                medicationInfoList.insert(createdMedication, at: 0)
                 medicationInfo = createdMedication
             case .failure(let apiError):
                 Crashlytics.crashlytics().record(error: apiError)
@@ -89,13 +89,11 @@ extension MedicationInfoViewModel {
     func updateMedication(_ updatedMedication: Medication) async {
         isLoading = true
         errorMessage = nil
-        print("🔄 Trying to update medication with id: \(updatedMedication.id)")
         do {
             let result = try await Amplify.API.mutate(request: .update(updatedMedication))
 
             switch result {
             case .success(let medication):
-                print("✅ Medication updated with id: \(medication.id)")
                 if let index = medicationInfoList.firstIndex(where: { $0.id == medication.id }) {
                     medicationInfoList[index] = medication
                 }
@@ -124,20 +122,17 @@ extension MedicationInfoViewModel {
             let result = try await Amplify.API.mutate(request: .delete(medication))
             switch result {
             case .success(let deletedMedication):
-                print("✅ Medication deleted successfully: \(deletedMedication)")
                 medicationInfoList.removeAll { $0.id == deletedMedication.id }
                 if medicationInfo?.id == deletedMedication.id {
                     medicationInfo = nil
                 }
 
             case .failure(let error):
-                print("❌ Failed to delete medication: \(error)")
                 errorMessage = "Failed to delete medication: \(error.errorDescription)"
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("Failed to delete medication: \(error.errorDescription)")
             }
         } catch {
-            print("❌ Unexpected error: \(error.localizedDescription)")
             errorMessage = "Unexpected error: \(error.localizedDescription)"
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Unexpected error during deleteMedication: \(error.localizedDescription)")

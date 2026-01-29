@@ -88,8 +88,6 @@ extension SummeryViewModel {
             variables["to"] = formatter.string(from: to)
         }
         
-        print("GraphQL Query Variables: \(variables)")
-        
         let request = GraphQLRequest<SearchSummeryInChatResponse>(
             document: document,
             variables: variables,

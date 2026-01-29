@@ -71,7 +71,6 @@ extension ChatViewModel {
                 messagesData.append(contentsOf: newMessages)
             }
             messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
-            print("✅ Завантажено \(fetchedMessages.count) повідомлень (разом: \(messagesData.count))")
 
         } catch {
             Crashlytics.crashlytics().record(error: error)

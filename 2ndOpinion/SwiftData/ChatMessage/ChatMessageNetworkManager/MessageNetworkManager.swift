@@ -21,7 +21,6 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         switch result {
         case .success(let chatsList):
             let chatsArray = Array(chatsList)
-            print("📥 API: fetched \(chatsArray.count) chats for user \(userId)")
             return chatsArray.sorted {
                 ($0.createdAt?.foundationDate ?? .distantPast) >
                     ($1.createdAt?.foundationDate ?? .distantPast)

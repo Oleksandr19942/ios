@@ -17,7 +17,6 @@ final class UserDataModelContainer {
             let schema = Schema([FileDataModel.self, UserDataModel.self, ChatDataMessage.self, ChatData.self])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
             self.container = try ModelContainer(for: schema, configurations: [configuration])
-            print("✅ Successfully created UserDataModelContainer with FileDataModel and UserDataModel")
         } catch {
             print("❌ Failed to create UserDataModelContainer: \(error)")
             fatalError("❌ Failed to create UserDataModelContainer: \(error)")

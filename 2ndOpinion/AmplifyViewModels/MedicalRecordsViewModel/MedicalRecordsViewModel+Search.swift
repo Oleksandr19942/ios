@@ -85,8 +85,6 @@ extension MedicalRecordsViewModel {
             variables["isAttachment"] = isAttachment
         }
         
-        print("GraphQL Query Variables: \(variables)")
-        
         let request = GraphQLRequest<SearchMedicalRecordsResponse>(
             document: document,
             variables: variables,
@@ -101,7 +99,6 @@ extension MedicalRecordsViewModel {
                 for record in fetched {
                     upsertRecord(record)
                 }
-                print("✅ Synced: \(searchResults.count) records")
             case .failure(let apiError):
                 Crashlytics.crashlytics().record(error: apiError)
                 Crashlytics.crashlytics().log(

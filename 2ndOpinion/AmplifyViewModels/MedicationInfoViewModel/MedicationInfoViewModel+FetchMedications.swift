@@ -25,7 +25,10 @@ extension MedicationInfoViewModel {
                     strength
                     unit
                     form
+                    duration
                     frequency
+                    startDate
+                    endDate
                     url
                     medicalRecord
                     createdAt
@@ -52,7 +55,6 @@ extension MedicationInfoViewModel {
                     }
                     return date0 > date1
                 }
-                print("✅ searchMedication returned \(response.searchMedication.count) items")
             case .failure(let error):
                 self.errorMessage = "GraphQL error: \(error.errorDescription)"
                 Crashlytics.crashlytics().record(error: error)

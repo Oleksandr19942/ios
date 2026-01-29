@@ -131,12 +131,16 @@ struct NewMedicationView: View {
                         formRow {
                             HStack {
                                 Text("Start Date".localized)
-                                    .customFont(style: TypographyStyle.bodyLRegular)
+                                    .customFont(style: .bodyLRegular)
                                 Spacer()
                                 HStack(spacing: 4) {
-                                    Text(DateFormatterHelper.formattedDateMedium(medicationInfoViewModel.startDate))
-                                        .foregroundColor(.gray)
-                                        .customFont(style: TypographyStyle.bodyLRegular)
+                                    Text(
+                                        DateFormatterHelper.formattedDateMedium(
+                                            medicationInfoViewModel.displayedStartDate
+                                        )
+                                    )
+                                    .foregroundColor(.gray)
+                                    .customFont(style: .bodyLRegular)
                                 }
                             }
                         }
@@ -150,10 +154,18 @@ struct NewMedicationView: View {
                         }
                         
                         
-                        if medicationInfoViewModel.showDatePicker {
+                        if medicationInfoViewModel.showDatePicker,
+                           medicationInfoViewModel.viewMode != .view {
                             DatePicker(
                                 "",
-                                selection: $medicationInfoViewModel.startDate,
+                                selection: Binding(
+                                    get: {
+                                        medicationInfoViewModel.startDate ?? Date()
+                                    },
+                                    set: {
+                                        medicationInfoViewModel.startDate = $0
+                                    }
+                                ),
                                 displayedComponents: .date
                             )
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
@@ -269,10 +281,10 @@ struct NewMedicationView: View {
     func textFieldRow(title: String, text: Binding<String>, keyboardType: UIKeyboardType = .default) -> some View {
         formRow {
             Text(title)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
             Spacer()
             TextField("Add \(title)", text: text)
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .keyboardType(keyboardType)
                 .multilineTextAlignment(.trailing)
         }
@@ -293,14 +305,14 @@ struct NewMedicationView: View {
             formRow {
                 Text(title)
                     .foregroundColor(.primary)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                 
                 Spacer()
                 
                 HStack(spacing: 4) {
                     Text(labelText.isEmpty ? "Not set".localized : labelText)
                         .foregroundColor(.gray)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                     
                     if medicationInfoViewModel.viewMode != .view {
                         Image(.arrowRightGray)
@@ -340,7 +352,6 @@ struct NewMedicationView: View {
         guard let fileURL = saveImageToTemporaryDirectory(image: image),
               let userId = userViewModel.user?.id,
               let chatId = chatViewModel.chat?.id else {
-            print("❌ Missing user/chat or failed to save image.")
             return
         }
         
@@ -365,7 +376,6 @@ struct NewMedicationView: View {
             try data.write(to: fileURL)
             return fileURL
         } catch {
-            print("❌ Failed to write image to file: \(error)")
             return nil
         }
     }

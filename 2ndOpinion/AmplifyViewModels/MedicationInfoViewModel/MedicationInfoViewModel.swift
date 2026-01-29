@@ -29,7 +29,7 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var showCamera: Bool = false
     @Published var showPhotoPicker: Bool = false
     @Published var showNewMedication: Bool = false
-    @Published var startDate: Date = Date()
+    @Published var startDate: Date?
     @Published var showDatePicker: Bool = false
     @Published var showUploadMenu = false
     
@@ -58,11 +58,20 @@ class MedicationInfoViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
+    var displayedStartDate: Date? {
+        switch viewMode {
+        case .view:
+            return medicationInfo?.startDate?.foundationDate
+        case .edit, .create:
+            return startDate
+        }
+    }
+    
     func hasUnsavedChanges() -> Bool {
         if viewMode == .create {
             return !name.isEmpty || !strength.isEmpty || !unit.isEmpty ||
                    !form.isEmpty || !frequency.isEmpty || !duration.isEmpty ||
-                   imageURL != nil || startDate != Date()
+                   imageURL != nil
         }
         
         guard let initial = medicationInfo else { return false }
@@ -73,11 +82,9 @@ class MedicationInfoViewModel: ObservableObject {
         let formChanged = form != (initial.form ?? "")
         let frequencyChanged = frequency != (initial.frequency ?? "")
         let durationChanged = duration != (initial.duration ?? "")
-        let startDateChanged = startDate != (initial.updatedAt?.foundationDate ?? Date.distantPast)
-        let imageChanged = imageURL != (initial.url ?? "")
 
         return nameChanged || strengthChanged || unitChanged || formChanged ||
-               frequencyChanged || durationChanged || startDateChanged || imageChanged
+               frequencyChanged || durationChanged
     }
 
     var isFormValid: Bool {
@@ -94,14 +101,14 @@ class MedicationInfoViewModel: ObservableObject {
     }
 
     func updateFields(from info: Medication) {
-        self.imageURL = info.url ?? ""
-        self.name = info.name ?? ""
-        self.strength = info.strength ?? ""
-        self.unit = info.unit ?? ""
-        self.form = info.form ?? ""
-        self.frequency = info.frequency ?? ""
-        self.duration = info.duration ?? ""
-        self.startDate = info.updatedAt?.foundationDate ?? Date()
+        imageURL = info.url
+        name = info.name ?? ""
+        strength = info.strength ?? ""
+        unit = info.unit ?? ""
+        form = info.form ?? ""
+        frequency = info.frequency ?? ""
+        duration = info.duration ?? ""
+        startDate = info.startDate?.foundationDate
     }
 
     func resetFields() {

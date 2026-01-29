@@ -25,7 +25,10 @@ extension MedicationInfoViewModel {
                strength
                unit
                form
+               duration
                frequency
+               startDate
+               endDate
              }
            }
         """
@@ -44,7 +47,6 @@ extension MedicationInfoViewModel {
                 let data = response.getMedicationInfo
                 self.medicationInfo = data
                 self.updateFields(from: data)
-                print("✅ Medication Info: \(data)")
             case .failure(let error):
                 self.errorMessage = "❌ API error: \(error.errorDescription)"
                 Crashlytics.crashlytics().record(error: error)

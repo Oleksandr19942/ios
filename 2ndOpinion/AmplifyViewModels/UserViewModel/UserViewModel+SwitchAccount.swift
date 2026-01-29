@@ -52,10 +52,8 @@ extension UserViewModel {
             switch result {
             case .success(let users):
                 if users.isEmpty {
-                    print("No associated accounts found.")
                     self.errorMessage = "No associated accounts found."
                 } else {
-                    print("Accounts fetched successfully: \(users)")
                     self.associatedAccounts = Array(users)
                     if activeAccount == nil {
                         activeAccount = sortedAssociatedAccounts.first

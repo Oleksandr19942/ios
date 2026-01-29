@@ -36,10 +36,8 @@ final class DefaultUserRepository: UserRepository {
             if let user = try await networkService.fetchUserByID(userID) {
                 let userDataModel = UserDataModel(user: user)
                 try await localCache.saveUser(userDataModel)
-                print("✅ Fetched user from network and updated cache: \(userDataModel.id)")
                 return userDataModel
             } else {
-                print("⚠️ User not found on backend: \(userID)")
                 return nil
             }
         } catch {
@@ -47,26 +45,18 @@ final class DefaultUserRepository: UserRepository {
         }
 
         if let cachedUser = try await localCache.fetchUserByID(userID) {
-            print("ℹ️ Network unavailable, returning cached user: \(cachedUser.id)")
             return cachedUser
         }
-
-        print("⚠️ User not found anywhere: \(userID)")
         return nil
     }
     
     func updateUser(_ user: UserDataModel) async throws -> UserDataModel {
         do {
-            print("Updating user on the server: \(user.id)")
-            
             let updateResult = try await Amplify.API.mutate(request: .update(user.toAmplifyUser()))
             
             if case .failure(let error) = updateResult {
-                print("Failed to update user on the server: \(error)")
                 throw error
             }
-            
-            print("User updated successfully on the server: \(user.id)")
             
             guard let fetchedUser = try await networkService.fetchUserByID(user.id) else {
                 throw NSError(domain: "User not found after update", code: 404)
@@ -80,7 +70,6 @@ final class DefaultUserRepository: UserRepository {
             
             return updatedUser
         } catch {
-            print("Error updating user: \(error.localizedDescription)")
             throw error
         }
     }

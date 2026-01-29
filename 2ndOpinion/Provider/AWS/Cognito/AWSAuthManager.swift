@@ -9,6 +9,7 @@ import Amplify
 import AWSCognitoAuthPlugin
 import AWSAPIPlugin
 import AWSS3StoragePlugin
+import AWSPluginsCore
 import SwiftUI
 
 enum AuthType: String {
@@ -155,6 +156,32 @@ extension AuthManager {
             return user.userId
         } catch {
             print("Failed to get current user: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    
+    func getValidatedUserIdIfExist() async -> String? {
+        do {
+            let session = try await Amplify.Auth.fetchAuthSession()
+            guard session.isSignedIn else {
+                print("User is not signed in")
+                return nil
+            }
+            
+            if let cognitoSession = session as? AuthCognitoTokensProvider {
+                do {
+                    _ = try cognitoSession.getCognitoTokens().get()
+                    let user = try await Amplify.Auth.getCurrentUser()
+                    return user.userId
+                } catch {
+                    print("Session expired or tokens invalid: \(error.localizedDescription)")
+                    return nil
+                }
+            }
+            
+            return nil
+        } catch {
+            print("Failed to fetch auth session: \(error.localizedDescription)")
             return nil
         }
     }

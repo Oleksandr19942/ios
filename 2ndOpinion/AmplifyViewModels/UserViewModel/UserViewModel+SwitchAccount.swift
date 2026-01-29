@@ -67,6 +67,9 @@ extension UserViewModel {
                 self.errorMessage = "Failed to fetch accounts: \(error)"
             }
         } catch let error as APIError {
+            await AuthManager().signOut {
+                self.openLogIn = true
+            }
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("APIError in fetchAssociatedAccounts: \(error.localizedDescription)")
             self.errorMessage = "Failed to fetch accounts: \(error)"

@@ -41,13 +41,4 @@ final class MockUserRepository: UserRepository {
             throw NSError(domain: "MockUserRepository", code: 404, userInfo: [NSLocalizedDescriptionKey: "User not found"])
         }
     }
-    
-    func fetchActiveAccount() async throws -> UserDataModel? {
-        guard let id = activeUserID else { return nil }
-        return try await fetchUserByID(id)
-    }
-    
-    func saveActiveAccount(userID: String) throws {
-        activeUserID = userID
-    }
 }

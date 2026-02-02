@@ -11,20 +11,15 @@ import Amplify
 final class UserNetworkManager: UserNetworkService {
     func fetchUsers() async throws -> [User] {
         do {
-            print("🔍 Fetching users from Amplify...")
-
             let result = try await Amplify.API.query(request: .list(User.self))
-
             switch result {
             case .success(let users):
                 print("✅ Successfully fetched \(users.elements.count) users.")
                 return users.elements
             case .failure(let error):
-                print("❌ Failed to fetch users: \(error.localizedDescription)")
                 throw error
             }
         } catch {
-            print("⚠️ Unexpected error while fetching users: \(error.localizedDescription)")
             throw error
         }
     }

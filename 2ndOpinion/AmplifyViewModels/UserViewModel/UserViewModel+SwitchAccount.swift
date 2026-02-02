@@ -56,7 +56,13 @@ extension UserViewModel {
                 } else {
                     self.associatedAccounts = Array(users)
                     if activeAccount == nil {
-                        activeAccount = sortedAssociatedAccounts.first
+                        if let savedUserID = loadActiveAccountFromStorage(),
+                           let savedAccount = self.associatedAccounts.first(where: { $0.id == savedUserID }) {
+                            activeAccount = savedAccount
+                            self.user = UserDataModel(user: savedAccount)
+                        } else {
+                            activeAccount = sortedAssociatedAccounts.first
+                        }
                     }
                 }
             case .failure(let error):
@@ -90,6 +96,7 @@ extension UserViewModel {
                 case .success(let user):
                     if let user = user {
                         self.activeAccount = user
+                        self.user = UserDataModel(user: user)
                         saveActiveAccountToStorage(userID: user.id)
                     } else {
                         self.errorMessage = "User data not found."

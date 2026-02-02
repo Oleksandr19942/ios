@@ -140,7 +140,6 @@ class UserViewModel: ObservableObject {
         defer { isProfileLoading = false }
         
         do {
-            UserDefaults.standard.set(userId, forKey: "activeUserID")
             await fetchUserByID(userId)
             
             guard let loadedUser = user else {
@@ -300,6 +299,10 @@ class UserViewModel: ObservableObject {
     
     func saveActiveAccountToStorage(userID: String) {
         UserDefaults.standard.set(userID, forKey: activeUserKey)
+    }
+    
+    func loadActiveAccountFromStorage() -> String? {
+        return UserDefaults.standard.string(forKey: activeUserKey)
     }
     
     func clearUserData() {

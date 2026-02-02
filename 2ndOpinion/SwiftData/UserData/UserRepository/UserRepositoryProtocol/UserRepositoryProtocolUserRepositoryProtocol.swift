@@ -12,6 +12,4 @@ protocol UserRepository {
     func fetchUsers() async throws -> [UserDataModel]
     func fetchUserByID(_ userID: String) async throws -> UserDataModel?
     func updateUser(_ user: UserDataModel) async throws -> UserDataModel
-    func fetchActiveAccount() async throws -> UserDataModel?
-    func saveActiveAccount(userID: String) throws
 }

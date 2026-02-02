@@ -64,9 +64,6 @@ final class DefaultUserRepository: UserRepository {
             let updatedUser = user
             updatedUser.update(from: fetchedUser)
             try await localCache.saveUser(updatedUser)
-            
-            print("User updated in cache: \(user.id)")
-            
             return updatedUser
         } catch {
             throw error

@@ -34,25 +34,7 @@ struct ContentView: View {
         }
         .onAppear {
             Task {
-                let localUserId = await userViewModel.authManager.getSignedUserIdIfExist()
-                guard localUserId != nil else {
-                    userViewModel.openLogIn = true
-                    return
-                }
-            
-                let validatedUserId = await userViewModel.authManager.getValidatedUserIdIfExist()
-                
-                if let id = validatedUserId {
-                    userViewModel.openLogIn = false
-                    await userViewModel.loadUserProfile(
-                        userId: id,
-                        skipOnboardingCheck: false
-                    )
-                } else {
-                    await userViewModel.authManager.signOut {
-                        userViewModel.openLogIn = true
-                    }
-                }
+                await userViewModel.validateSessionAndLoadProfile()
                 await appleHealthViewModel.saveAppleHealthOncePerDay()
             }
         }

@@ -35,7 +35,7 @@ struct SecondOpinionApp: App {
         let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext, networkMonitor: networkMonitor)
         _chatViewModel = StateObject(wrappedValue: chatVM)
 
-        let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM)
+        let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM, networkMonitor: networkMonitor)
         _userViewModel = StateObject(wrappedValue: userVM)
         _appleHealthViewModel = StateObject(wrappedValue: AppleHealthViewModel(userViewModel: userVM))
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userVM))

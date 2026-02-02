@@ -25,9 +25,11 @@ final class UserViewModelTests: XCTestCase {
         try await super.setUp()
         mockRepository = MockUserRepository()
         mockChatViewModel = MockChatViewModel()
+        let (chatVM, networkMonitor) = createRealChatViewModelForTests()
         sut = UserViewModel(
             userRepository: mockRepository,
-            chatViewModel: createRealChatViewModelForTests()
+            chatViewModel: chatVM,
+            networkMonitor: networkMonitor
         )
     }
     
@@ -40,11 +42,11 @@ final class UserViewModelTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createRealChatViewModelForTests() -> ChatViewModel {
+    private func createRealChatViewModelForTests() -> (ChatViewModel, NetworkMonitor) {
         let container = createInMemoryModelContainer()
         let context = container.mainContext
         let networkMonitor = NetworkMonitor()
-        return ChatViewModel(modelContext: context, networkMonitor: networkMonitor)
+        return (ChatViewModel(modelContext: context, networkMonitor: networkMonitor), networkMonitor)
     }
     
     // MARK: - Initialization Tests

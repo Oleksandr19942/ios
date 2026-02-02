@@ -171,10 +171,11 @@ extension AuthManager {
             if let cognitoSession = session as? AuthCognitoTokensProvider {
                 do {
                     _ = try cognitoSession.getCognitoTokens().get()
+                    _ = try await Amplify.Auth.fetchUserAttributes()
                     let user = try await Amplify.Auth.getCurrentUser()
                     return user.userId
                 } catch {
-                    print("Session expired or tokens invalid: \(error.localizedDescription)")
+                    print("Session expired or tokens invalid or user deleted: \(error.localizedDescription)")
                     return nil
                 }
             }

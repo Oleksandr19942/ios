@@ -24,9 +24,11 @@ final class AppleHealthViewModelTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         mockUserRepository = MockUserRepository()
+        let (chatVM, networkMonitor) = createChatViewModelForTests()
         mockUserViewModel = UserViewModel(
             userRepository: mockUserRepository,
-            chatViewModel: createChatViewModelForTests()
+            chatViewModel: chatVM,
+            networkMonitor: networkMonitor
         )
         sut = AppleHealthViewModel(userViewModel: mockUserViewModel)
     }
@@ -42,11 +44,11 @@ final class AppleHealthViewModelTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createChatViewModelForTests() -> ChatViewModel {
+    private func createChatViewModelForTests() -> (ChatViewModel, NetworkMonitor) {
         let container = createInMemoryModelContainer()
         let context = container.mainContext
         let networkMonitor = NetworkMonitor()
-        return ChatViewModel(modelContext: context, networkMonitor: networkMonitor)
+        return (ChatViewModel(modelContext: context, networkMonitor: networkMonitor), networkMonitor)
     }
     
     // MARK: - Initialization Tests

@@ -185,7 +185,8 @@ struct SideBarProfile: View {
         let chatViewModel = ChatViewModel(modelContext: context, networkMonitor: networkMonitor)
         let subscriptionViewModel = SubscriptionViewModel()
         let userViewModel = UserViewModel(userRepository: mockRepository,
-                                          chatViewModel: chatViewModel)
+                                          chatViewModel: chatViewModel,
+                                          networkMonitor: networkMonitor)
 
         let mockUser = UserDataModel(
             id: "123",

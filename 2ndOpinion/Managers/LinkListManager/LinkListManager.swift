@@ -13,9 +13,7 @@ class LinkListManager: ObservableObject {
     private var isFetching: [String: Bool] = [:]
     private var metadataCache: [String: LinkMetadata] = [:]
 
-    init() {
-        print("LinkListManager initialized at \(Date())")
-    }
+    init() {}
 
     func setLinks(_ links: [String], for messageId: String) {
         guard isFetching[messageId] != true else {
@@ -78,23 +76,62 @@ class LinkListManager: ObservableObject {
         }
         let urlString = metadata[index].url
         guard let url = URL(string: urlString.hasPrefix("http") ? urlString : "https://" + urlString) else {
+            updateMetadataWithFallback(index: index, messageId: messageId, urlString: urlString)
             completion()
             return
         }
 
-        let task = URLSession.shared.dataTask(with: url) { data, _, _ in
+        var request = URLRequest(url: url)
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 10
+
+        let task = URLSession.shared.dataTask(with: request) { data, response, error in
             defer { completion() }
 
-            guard let data = data, let html = String(data: data, encoding: .utf8) else { return }
+            if error != nil {
+                self.updateMetadataWithFallback(index: index, messageId: messageId, urlString: urlString)
+                return
+            }
+            
+            if let httpResponse = response as? HTTPURLResponse,
+               !(200...299).contains(httpResponse.statusCode) {
+                self.updateMetadataWithFallback(index: index, messageId: messageId, urlString: urlString)
+                return
+            }
+            
+            guard let data = data else {
+                self.updateMetadataWithFallback(index: index, messageId: messageId, urlString: urlString)
+                return
+            }
+            
+            let html = String(data: data, encoding: .utf8)
+                ?? String(data: data, encoding: .isoLatin1)
+                ?? String(data: data, encoding: .windowsCP1252)
+            
+            guard let htmlString = html else {
+                self.updateMetadataWithFallback(index: index, messageId: messageId, urlString: urlString)
+                return
+            }
 
-            let title = self.extractHTMLTagContent("title", from: html) ?? "We couldn't load the title"
-            let description = self.extractMetaContent(named: "description", from: html) ?? "We couldn't load the description"
-            let imageUrl = self.extractMetaContent(named: "og:image", from: html)
+            var title = self.extractHTMLTagContent("title", from: htmlString) 
+                ?? self.extractMetaContent(named: "og:title", from: htmlString)
+            
+            var description = self.extractMetaContent(named: "description", from: htmlString) 
+                ?? self.extractMetaContent(named: "og:description", from: htmlString)
+            
+            if self.isErrorPageContent(title) || self.isErrorPageContent(description) {
+                title = nil
+                description = nil
+            }
+            
+            let finalTitle = title ?? self.extractDomainName(from: urlString)
+            let finalDescription = description ?? urlString
+            let imageUrl = self.extractMetaContent(named: "og:image", from: htmlString)
 
             DispatchQueue.main.async {
                 guard index < (self.linksByMessage[messageId]?.count ?? 0) else { return }
-                self.linksByMessage[messageId]?[index].title = title
-                self.linksByMessage[messageId]?[index].description = description
+                self.linksByMessage[messageId]?[index].title = finalTitle
+                self.linksByMessage[messageId]?[index].description = finalDescription
                 self.linksByMessage[messageId]?[index].imageUrl = imageUrl
                 self.metadataCache[self.linksByMessage[messageId]![index].url] = self.linksByMessage[messageId]![index]
             }
@@ -102,25 +139,71 @@ class LinkListManager: ObservableObject {
 
         task.resume()
     }
+    
+    private func updateMetadataWithFallback(index: Int, messageId: String, urlString: String) {
+        DispatchQueue.main.async {
+            guard index < (self.linksByMessage[messageId]?.count ?? 0) else { return }
+            self.linksByMessage[messageId]?[index].title = self.extractDomainName(from: urlString)
+            self.linksByMessage[messageId]?[index].description = urlString
+            self.metadataCache[self.linksByMessage[messageId]![index].url] = self.linksByMessage[messageId]![index]
+        }
+    }
+    
+    private func extractDomainName(from urlString: String) -> String {
+        guard let url = URL(string: urlString), let host = url.host else {
+            return urlString
+        }
+        return host.replacingOccurrences(of: "www.", with: "").capitalized
+    }
+    
+    private func isErrorPageContent(_ text: String?) -> Bool {
+        guard let text = text?.lowercased() else { return false }
+        let errorIndicators = [
+            "page not found",
+            "not found",
+            "404",
+            "error",
+            "page doesn't exist",
+            "page does not exist",
+            "couldn't find",
+            "could not find",
+            "no longer available",
+            "has been removed",
+            "has been deleted",
+            "access denied",
+            "forbidden",
+            "unauthorized"
+        ]
+        return errorIndicators.contains { text.contains($0) }
+    }
 
     private func extractMetaContent(named name: String, from html: String) -> String? {
-        guard let range = html.range(of: "<meta name=\"\(name)\" content=\"") ??
-                          html.range(of: "<meta property=\"\(name)\" content=\"") else {
-            return nil
+        let patterns = [
+            #"<meta[^>]*(?:name|property)\s*=\s*[\"']\#(name)[\"'][^>]*content\s*=\s*[\"']([^\"']+)[\"']"#,
+            #"<meta[^>]*content\s*=\s*[\"']([^\"']+)[\"'][^>]*(?:name|property)\s*=\s*[\"']\#(name)[\"']"#
+        ]
+        
+        for pattern in patterns {
+            if let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+               let match = regex.firstMatch(in: html, options: [], range: NSRange(html.startIndex..., in: html)),
+               let range = Range(match.range(at: 1), in: html) {
+                let content = String(html[range])
+                if !content.isEmpty {
+                    return content
+                }
+            }
         }
-        let afterStart = html[range.upperBound...]
-        guard let endQuote = afterStart.range(of: "\"") else { return nil }
-        return String(afterStart[..<endQuote.lowerBound])
+        return nil
     }
 
     private func extractHTMLTagContent(_ tag: String, from html: String) -> String? {
-        guard let startRange = html.range(of: "<\(tag)>"),
-              let endRange = html.range(of: "</\(tag)>"),
-              startRange.upperBound <= endRange.lowerBound else {
-            return nil
+        let pattern = #"<\#(tag)[^>]*>([^<]+)</\#(tag)>"#
+        
+        if let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+           let match = regex.firstMatch(in: html, options: [], range: NSRange(html.startIndex..., in: html)),
+           let range = Range(match.range(at: 1), in: html) {
+            return String(html[range]).trimmingCharacters(in: .whitespacesAndNewlines)
         }
-
-        let contentRange = startRange.upperBound..<endRange.lowerBound
-        return String(html[contentRange])
+        return nil
     }
 }

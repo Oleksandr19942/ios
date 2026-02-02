@@ -49,11 +49,13 @@ class UserViewModel: ObservableObject {
     let userRepository: UserRepository
     let chatViewModel: ChatViewModel
     let authManager: AuthManager
+    let networkMonitor: NetworkMonitor
     private let subscriptionManager = UserSubscriptionManager()
 
-    init(userRepository: UserRepository, chatViewModel: ChatViewModel, authManager: AuthManager = AuthManager()) {
+    init(userRepository: UserRepository, chatViewModel: ChatViewModel, networkMonitor: NetworkMonitor, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
+        self.networkMonitor = networkMonitor
         self.authManager = authManager
         
         subscriptionManager.onUserUpdate = { [weak self] updatedUser in
@@ -314,6 +316,37 @@ class UserViewModel: ObservableObject {
     func clearUserActiveUser() {
         user = nil
         activeAccount = nil
+    }
+    
+    func validateSessionAndLoadProfile() async {
+        let localUserId = await authManager.getSignedUserIdIfExist()
+        guard let localId = localUserId else {
+            openLogIn = true
+            return
+        }
+        
+        guard networkMonitor.isConnected else {
+            openLogIn = false
+            await loadUserProfile(userId: localId, skipOnboardingCheck: false)
+            return
+        }
+        
+        let validatedUserId = await authManager.getValidatedUserIdIfExist()
+        
+        if let id = validatedUserId {
+            openLogIn = false
+            await loadUserProfile(
+                userId: id,
+                skipOnboardingCheck: false
+            )
+        } else {
+            await authManager.signOut {
+                self.hasCompletedOnboarding = false
+                self.lastOnboardingStep = .login
+                UserDefaults.standard.removeObject(forKey: "onboardingStep")
+                self.openLogIn = true
+            }
+        }
     }
     
     var isFormIncomplete: Bool {

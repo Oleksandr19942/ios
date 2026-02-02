@@ -65,9 +65,6 @@ extension UserViewModel {
                 self.errorMessage = "Failed to fetch accounts: \(error)"
             }
         } catch let error as APIError {
-            await AuthManager().signOut {
-                self.openLogIn = true
-            }
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("APIError in fetchAssociatedAccounts: \(error.localizedDescription)")
             self.errorMessage = "Failed to fetch accounts: \(error)"
@@ -94,9 +91,7 @@ extension UserViewModel {
                     if let user = user {
                         self.activeAccount = user
                         saveActiveAccountToStorage(userID: user.id)
-                        print("Data updated successfully for user: \(user)")
                     } else {
-                        print("User not found.")
                         self.errorMessage = "User data not found."
                     }
                 case .failure(let error):

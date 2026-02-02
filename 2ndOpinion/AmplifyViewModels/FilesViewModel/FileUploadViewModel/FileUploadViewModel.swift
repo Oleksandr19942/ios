@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 class FileUploadViewModel: ObservableObject {
     @Published var ongoingUploads = 0
@@ -100,6 +101,8 @@ class FileUploadViewModel: ObservableObject {
                 }
                 
             } catch {
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to upload file '\(normalizedFileName)': \(error.localizedDescription)")
                 DispatchQueue.main.async {
                     self.uploadError = error
                     self.ongoingUploads -= 1

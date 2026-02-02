@@ -8,13 +8,14 @@
 import SwiftData
 import Foundation
 
-actor ChatMessageLocalCache {
+@MainActor
+final class ChatMessageLocalCache {
     private let modelContext: ModelContext
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
     }
-    
+
     func fetchChats(forUserId userId: String) throws -> [ChatData] {
         let descriptor = FetchDescriptor<ChatData>(
             predicate: #Predicate { chat in

@@ -9,15 +9,14 @@ import SwiftData
 import SwiftUI
 import Amplify
 
+@MainActor
 final class DefaultUserRepository: UserRepository {
     private let networkService: UserNetworkService
     private let localCache: UserLocalCache
-    private let modelContext: ModelContext
-    
-    init(networkService: UserNetworkService, localCache: UserLocalCache, modelContext: ModelContext) {
+
+    init(networkService: UserNetworkService, localCache: UserLocalCache) {
         self.networkService = networkService
         self.localCache = localCache
-        self.modelContext = modelContext
     }
     
     func fetchUsers() async throws -> [UserDataModel] {
@@ -72,14 +71,6 @@ final class DefaultUserRepository: UserRepository {
         } catch {
             throw error
         }
-    }
-    
-    func saveUser(_ user: UserDataModel) async throws {
-        try await localCache.saveUser(user)
-        try await networkService.updateUser(user.toAmplifyUser())
-        
-        modelContext.insert(user)
-        try modelContext.save()
     }
     
     func fetchActiveAccount() async throws -> UserDataModel? {

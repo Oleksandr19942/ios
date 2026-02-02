@@ -8,7 +8,8 @@
 import SwiftData
 import Foundation
 
-actor UserLocalCache {
+@MainActor
+final class UserLocalCache {
     private let modelContext: ModelContext
 
     init(modelContext: ModelContext) {
@@ -26,13 +27,33 @@ actor UserLocalCache {
     }
 
     func saveUser(_ user: UserDataModel) async throws {
-        modelContext.insert(user)
+        let userId = user.id
+        let existing = try modelContext.fetch(FetchDescriptor<UserDataModel>(
+            predicate: #Predicate<UserDataModel> { $0.id == userId }
+        )).first
+        if let existing = existing {
+            if existing !== user {
+                existing.update(from: user)
+            }
+        } else {
+            modelContext.insert(user)
+        }
         try modelContext.save()
     }
 
     func saveUsers(_ users: [UserDataModel]) async throws {
         for user in users {
-            modelContext.insert(user)
+            let userId = user.id
+            let existing = try modelContext.fetch(FetchDescriptor<UserDataModel>(
+                predicate: #Predicate<UserDataModel> { $0.id == userId }
+            )).first
+            if let existing = existing {
+                if existing !== user {
+                    existing.update(from: user)
+                }
+            } else {
+                modelContext.insert(user)
+            }
         }
         try modelContext.save()
     }

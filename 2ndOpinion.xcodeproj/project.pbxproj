@@ -223,6 +223,7 @@
 				8F4C237F2ED65A32005401E6 /* Sources */,
 				8F4C23802ED65A32005401E6 /* Frameworks */,
 				8F4C23932ED65A32005401E6 /* Resources */,
+				0E658B172F1E36040005E393 /* Crashlytics dSYM */,
 			);
 			buildRules = (
 			);
@@ -398,9 +399,29 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"\"${SRCROOT}/2ndOpinion/GoogleService-Info.plist\"",
+				"${SRCROOT}/2ndOpinion/GoogleService-Info.plist",
 				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
 			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+		};
+		0E658B172F1E36040005E393 /* Crashlytics dSYM */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${SRCROOT}/2ndOpinion/GoogleService-Info.plist",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+			);
+			name = "Upload Crashlytics dSYM";
 			outputFileListPaths = (
 			);
 			outputPaths = (

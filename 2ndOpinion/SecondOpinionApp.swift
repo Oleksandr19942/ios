@@ -30,8 +30,7 @@ struct SecondOpinionApp: App {
         let userLocalCache = UserLocalCache(modelContext: modelContainer.container.mainContext)
         let userRepository = DefaultUserRepository(
             networkService: userNetworkService,
-            localCache: userLocalCache,
-            modelContext: modelContainer.container.mainContext
+            localCache: userLocalCache
         )
         let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext, networkMonitor: networkMonitor)
         _chatViewModel = StateObject(wrappedValue: chatVM)

@@ -50,11 +50,9 @@ extension MedicalRecordsViewModel {
 
                 DispatchQueue.main.async {
                     self.searchResults = sorted
-                    print("🔃 Fetched and sorted \(sorted.count) records")
                 }
 
             case .failure(let error):
-                print("❌ GraphQL Error: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("GraphQL error in fetchMedicalRecordsSorted: \(error.errorDescription)")
                 DispatchQueue.main.async {
@@ -66,7 +64,6 @@ extension MedicalRecordsViewModel {
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Unexpected error in fetchMedicalRecordsSorted: \(error.localizedDescription)")
-            print("❌ Unexpected Error: \(error.localizedDescription)")
             DispatchQueue.main.async {
                 self.errorMessage = error.localizedDescription
                 self.searchResults = []
@@ -118,10 +115,8 @@ extension MedicalRecordsViewModel {
             case .success(let jsonResponse):
                 if let data = try? jsonResponse.value(at: "removeAllAttachmentsFromMedicalRecord") as? JSONValue,
                    let id = try? data.value(at: "id") as? String {
-                    print("✅ All attachments removed from record \(id)")
                     return true
                 } else {
-                    print("⚠️ removeAllAttachmentsFromMedicalRecord returned no id or data")
                     return false
                 }
             case .failure(let apiError):
@@ -147,7 +142,6 @@ extension MedicalRecordsViewModel {
             
             switch result {
             case .success(let deletedRecord):
-                print("🗑️ MedicalRecord deleted successfully: \(deletedRecord)")
                 searchResults.removeAll { $0.id == deletedRecord.id }
                 
             case .failure(let apiError):
@@ -157,7 +151,8 @@ extension MedicalRecordsViewModel {
             }
             
         } catch let error as APIError {
-            print("❌ APIError during delete: \(error)")
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("APIError in removeMedicalRecord: \(error.localizedDescription)")
             self.errorMessage = "Не вдалося видалити запис: \(error)"
             
         } catch {

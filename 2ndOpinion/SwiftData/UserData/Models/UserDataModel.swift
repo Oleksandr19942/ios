@@ -171,6 +171,36 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.owner = user.owner
         self.updatedAt = user.updatedAt?.foundationDate
     }
+
+    func update(from other: UserDataModel) {
+        self.displayName = other.displayName
+        self.firstName = other.firstName
+        self.middleName = other.middleName
+        self.lastName = other.lastName
+        self.email = other.email
+        self.ageGroup = other.ageGroup
+        self.gender = other.gender
+        self.phone = other.phone
+        self.avatar = other.avatar
+        self.smoking = other.smoking
+        self.alcohol = other.alcohol
+        self.activity = other.activity
+        self.birthday = other.birthday
+        self.height = other.height
+        self.weight = other.weight
+        self.bloodType = other.bloodType
+        self.ethnicity = other.ethnicity
+        self.sleep = other.sleep
+        self.language = other.language
+        self.accountType = other.accountType
+        self.medicalConditions = other.medicalConditions
+        self.allergies = other.allergies
+        self.createdAt = other.createdAt
+        self.additionalInfo = other.additionalInfo
+        self.location = other.location
+        self.owner = other.owner
+        self.updatedAt = other.updatedAt
+    }
 }
 
 struct CustomDataLocation: Codable {

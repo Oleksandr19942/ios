@@ -9,10 +9,23 @@ import SwiftUI
 import PhotosUI
 import Amplify
 import UniformTypeIdentifiers
-import FileProvider
-import FirebaseCrashlytics
+
+// MARK: - Constants
+
+private enum ChatViewConstants {
+    static let sideBarWidth: CGFloat = 320
+    static let sideBarBackgroundColor = Color(red: 234/255, green: 234/255, blue: 234/255)
+    static let searchFocusDelay: TimeInterval = 0.1
+    static let searchDebounceNanoseconds: UInt64 = 500_000_000
+    static let minimumMessagesForSummary = 6
+}
+
+// MARK: - ChatView
 
 struct ChatView: View {
+    
+    // MARK: - Environment Objects
+    
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
@@ -22,6 +35,8 @@ struct ChatView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
+    // MARK: - State Properties
+    
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var messageText: String = ""
@@ -39,15 +54,19 @@ struct ChatView: View {
     @State private var showRenamePopup = false
     @State private var selectedChatForRename: ChatData?
 
+    // MARK: - Focus State
+    
     @FocusState private var searchFieldIsFocused: Bool
     @FocusState private var focusedField: Bool
 
+    // MARK: - Body
+    
     var body: some View {
         ZStack(alignment: .bottom) {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
-                sideMenuWidth: chatViewModel.expandSideBarToFullWidth ? UIScreen.main.bounds.width : 320,
+                sideMenuWidth: chatViewModel.expandSideBarToFullWidth ? UIScreen.main.bounds.width : ChatViewConstants.sideBarWidth,
                 cornerRadius: 0,
                 onSwipeLeft: {
                     hideKeyboard()
@@ -103,11 +122,13 @@ struct ChatView: View {
             }
             background: {
                 Rectangle()
-                    .fill(Color(red: 234/255, green: 234/255, blue: 234/255))
+                    .fill(ChatViewConstants.sideBarBackgroundColor)
             }
             overlaysLayer
         }
     }
+    
+    // MARK: - Overlay Views
     
     @ViewBuilder
     private var overlaysLayer: some View {
@@ -122,7 +143,8 @@ struct ChatView: View {
         AccountOverlayView(isShown: $navigationManager.showAccountView)
     }
 
-    // MARK: - Active screen rendering
+    // MARK: - Screen Navigation
+    
     @ViewBuilder
     private var currentScreen: some View {
         screenView(for: activeScreen)
@@ -156,6 +178,7 @@ struct ChatView: View {
     }
 
     // MARK: - Chat Screen
+    
     private var chatScreen: some View {
         VStack {
             if showVoiceChatHeader {
@@ -166,7 +189,7 @@ struct ChatView: View {
                 SearchBarView(searchText: $searchText, isSearching: .constant(false), isSearchActive: $isSearchActive)
                     .focused($searchFieldIsFocused)
                     .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + ChatViewConstants.searchFocusDelay) {
                             searchFieldIsFocused = true
                         }
                     }
@@ -191,7 +214,7 @@ struct ChatView: View {
                         chatViewModel.selectedMessageIDs.removeAll()
                     },
                     onGenerateSummary: {
-                        if chatViewModel.messagesData.count < 6 {
+                        if chatViewModel.messagesData.count < ChatViewConstants.minimumMessagesForSummary {
                             withAnimation {
                                 summeryViewModel.showSummaryPopupInformation = false
                                 summeryViewModel.showSummaryPopupUnavailable = true
@@ -229,40 +252,39 @@ struct ChatView: View {
             )
             .task { userViewModel.refreshChatData() }
             .task(id: searchText) {
-                try? await Task.sleep(nanoseconds: 500 * 1_000_000)
+                try? await Task.sleep(nanoseconds: ChatViewConstants.searchDebounceNanoseconds)
                 guard !Task.isCancelled, let chatId = chatViewModel.chat?.id else { return }
                 await chatViewModel.searchChatMessages(chatId: chatId, query: searchText.isEmpty ? nil : searchText)
             }
-            .onChange(of: isSearchActive) { newValue in
+            .onChange(of: isSearchActive) { _, newValue in
                 searchFieldIsFocused = newValue
             }
-            .onChange(of: networkMonitor.isConnected) { isConnected in
+            .onChange(of: networkMonitor.isConnected) { _, isConnected in
                 if isConnected { userViewModel.refreshChatData() }
             }
-            .onChange(of: userViewModel.user?.id) { userViewModel.refreshChatData() }
+            .onChange(of: userViewModel.user?.id) { _, _ in
+                userViewModel.refreshChatData()
+            }
         }
     }
     
+    // MARK: - Actions
+    
+    @MainActor
     private func sendMessage() async {
         guard let chatId = chatViewModel.chat?.id,
               let userId = userViewModel.user?.id else {
-            print("No chat selected or user ID is missing")
             return
         }
 
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        DispatchQueue.main.async {
-            messageText = ""
-        }
+        messageText = ""
 
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
         let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
 
-        if messageToSend == nil &&
-           uploadedFileUrls.isEmpty &&
-           medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
-            print("No message or files to send")
+        guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
             return
         }
 
@@ -313,6 +335,8 @@ struct ChatView: View {
         fileUploadViewModel.uploadedFileUrl.removeAll()
     }
 }
+
+// MARK: - Preview
 
 #Preview {
     ChatView()

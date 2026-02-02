@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Amplify
+import FirebaseCrashlytics
 
 class MediaLoaderViewModel: ObservableObject {
     @Published var image: UIImage?
@@ -87,7 +88,8 @@ class MediaLoaderViewModel: ObservableObject {
                     }
                 }
             } catch {
-                print("Failed to load file: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to load file with key '\(fileKey)': \(error.localizedDescription)")
                 await MainActor.run {
                     self.isLoading = false
                     self.isFailed = true
@@ -126,7 +128,8 @@ class MediaLoaderViewModel: ObservableObject {
                     }
                 }
             } catch {
-                print("Failed to load local file: \(error)")
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to load local file: \(error.localizedDescription)")
                 await MainActor.run {
                     self.isLoading = false
                 }

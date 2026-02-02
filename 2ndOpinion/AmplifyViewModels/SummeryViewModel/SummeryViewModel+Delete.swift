@@ -7,6 +7,7 @@
 
 import Foundation
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 extension SummeryViewModel {
@@ -40,10 +41,14 @@ extension SummeryViewModel {
 
                case .failure(let error):
                    print("❌ Failed to delete summary:", error)
+                   Crashlytics.crashlytics().record(error: error)
+                   Crashlytics.crashlytics().log("GraphQL error in deleteSummary: \(error.localizedDescription)")
                    throw error
                }
            } catch {
                print("⚠️ Unexpected delete error:", error)
+               Crashlytics.crashlytics().record(error: error)
+               Crashlytics.crashlytics().log("Unexpected error in deleteSummary: \(error.localizedDescription)")
                throw error
            }
        }

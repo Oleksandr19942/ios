@@ -16,7 +16,6 @@ extension HealthKitManager {
             hkUnit: .percent(),
             assignTo: { [weak self] result in
                 self?.bodyFatPercentageSamples = result.map { ($0.0, $0.1) }
-                print("✅ BodyFatPercentage дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -27,7 +26,6 @@ extension HealthKitManager {
             hkUnit: .gramUnit(with: .kilo),
             assignTo: { [weak self] result in
                 self?.leanBodyMassSamples = result.map { ($0.0, $0.1) }
-                print("✅ LeanBodyMass дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -38,7 +36,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count(),
             assignTo: { [weak self] result in
                 self?.bodyMassIndexSamples = result.map { ($0.0, $0.1) }
-                print("✅ BodyMassIndex отримано (\(result.count))")
             }
         )
     }
@@ -51,7 +48,6 @@ extension HealthKitManager {
                 self?.waistCircumferenceSamples = result.map {
                     (date: $0.0, cm: $0.1)
                 }
-                print("✅ Waist Circumference отримано (\(result.count))")
             }
         )
     }
@@ -62,7 +58,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.degreeCelsius(),
             assignTo: { [weak self] result in
                 self?.bodyTemperatureSamples = result.map { ($0.0, $0.1) }
-                print("✅ BodyTemperature data received (\(result.count) records)")
             }
         )
     }
@@ -73,7 +68,6 @@ extension HealthKitManager {
             hkUnit: .degreeCelsius()
         ) { [weak self] result in
             self?.skinTemperatureSamples = result
-            print("✅ Skin Temperature отримано (\(result.count))")
         }
     }
 }

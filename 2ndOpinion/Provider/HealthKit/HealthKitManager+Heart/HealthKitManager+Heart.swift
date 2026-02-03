@@ -16,7 +16,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count().unitDivided(by: HKUnit.minute()),
             assignTo: { [weak self] result in
                 self?.heartRateSamples = result.map { ($0.0, $0.1) }
-                print("✅ HeartRate дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -27,7 +26,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count().unitDivided(by: HKUnit.minute()),
             assignTo: { [weak self] result in
                 self?.restingHeartRateSamples = result.map { ($0.0, $0.1) }
-                print("✅ RestingHeartRate дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -38,7 +36,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count().unitDivided(by: HKUnit.minute()),
             assignTo: { [weak self] result in
                 self?.walkingHeartRateAverageSamples = result.map { ($0.0, $0.1) }
-                print("✅ WalkingHeartRateAverage дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -49,7 +46,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.secondUnit(with: .milli),
             assignTo: { [weak self] result in
                 self?.hrvSamples = result.map { ($0.0, $0.1) }
-                print("✅ HRV дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -60,7 +56,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.secondUnit(with: .milli)
         ) { [weak self] result in
             self?.heartRateVariabilitySDNN = result
-            print("✅ HRV SDNN отримано (\(result.count))")
         }
     }
     
@@ -87,7 +82,6 @@ extension HealthKitManager {
         }
 
         bloodPressureSamples = combined
-        print("✅ BloodPressure отримано (\(combined.count))")
     }
     
     func readOxygenSaturation() async {
@@ -96,7 +90,6 @@ extension HealthKitManager {
             hkUnit: .percent(),
             assignTo: { [weak self] result in
                 self?.oxygenSaturationSamples = result.map { ($0.0, $0.1) }
-                print("✅ OxygenSaturation дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -107,7 +100,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count().unitDivided(by: .minute()),
             assignTo: { [weak self] result in
                 self?.respiratoryRateSamples = result.map { ($0.0, $0.1) }
-                print("✅ RespiratoryRate дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -121,9 +113,8 @@ extension HealthKitManager {
         let query = HKSampleQuery(sampleType: ecgType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, error in
             guard let ecgSamples = samples as? [HKElectrocardiogram], error == nil else { return }
 
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 self.electrocardiogramSamples = ecgSamples
-                print("✅ Electrocardiogram data received (\(ecgSamples.count) records)")
             }
         }
 
@@ -136,7 +127,131 @@ extension HealthKitManager {
             hkUnit: .percent()
         ) { [weak self] result in
             self?.peripheralPerfusionIndexSamples = result.map { ($0.0, $0.1) }
-            print("✅ PeripheralPerfusionIndex отримано (\(result.count))")
         }
+    }
+    
+    // MARK: - NEW: Atrial Fibrillation Burden
+    
+    func readAtrialFibrillationBurden() async {
+        await readQuantitySamples(
+            typeIdentifier: .atrialFibrillationBurden,
+            hkUnit: .percent()
+        ) { [weak self] result in
+            self?.atrialFibrillationBurdenSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Heart Rate Events
+    
+    func readLowHeartRateEvents() async {
+        guard let eventType = HKObjectType.categoryType(forIdentifier: .lowHeartRateEvent) else { return }
+        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+        
+        let query = HKSampleQuery(
+            sampleType: eventType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            
+            let mapped = samples.map { ($0.startDate, $0.value) }
+            Task { @MainActor in
+                self?.lowHeartRateEvents = mapped
+            }
+        }
+        
+        healthStore.execute(query)
+    }
+    
+    func readHighHeartRateEvents() async {
+        guard let eventType = HKObjectType.categoryType(forIdentifier: .highHeartRateEvent) else { return }
+        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+        
+        let query = HKSampleQuery(
+            sampleType: eventType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            
+            let mapped = samples.map { ($0.startDate, $0.value) }
+            Task { @MainActor in
+                self?.highHeartRateEvents = mapped
+            }
+        }
+        
+        healthStore.execute(query)
+    }
+    
+    func readIrregularHeartRhythmEvents() async {
+        guard let eventType = HKObjectType.categoryType(forIdentifier: .irregularHeartRhythmEvent) else { return }
+        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+        
+        let query = HKSampleQuery(
+            sampleType: eventType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            
+            let mapped = samples.map { ($0.startDate, $0.value) }
+            Task { @MainActor in
+                self?.irregularHeartRhythmEvents = mapped
+            }
+        }
+        
+        healthStore.execute(query)
+    }
+    
+    func readLowCardioFitnessEvents() async {
+        guard let eventType = HKObjectType.categoryType(forIdentifier: .lowCardioFitnessEvent) else { return }
+        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+        
+        let query = HKSampleQuery(
+            sampleType: eventType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            
+            let mapped = samples.map { ($0.startDate, $0.value) }
+            Task { @MainActor in
+                self?.lowCardioFitnessEvents = mapped
+            }
+        }
+        
+        healthStore.execute(query)
     }
 }

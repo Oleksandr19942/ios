@@ -13,7 +13,6 @@ extension HealthKitManager {
     func readSleepAnalysis() async {
         await withCheckedContinuation { continuation in
             guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-                print("Sleep Analysis type not available")
                 continuation.resume(returning: 0)
                 return
             }
@@ -38,12 +37,10 @@ extension HealthKitManager {
                             totalSleep += sample.endDate.timeIntervalSince(sample.startDate)
                         }
                     }
-                } else {
-                    print("Failed to fetch sleep data: \(error?.localizedDescription ?? "Unknown error")")
                 }
                 
                 let hours = totalSleep / 3600
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     self?.sleepHoursToday = hours
                 }
                 
@@ -57,10 +54,12 @@ extension HealthKitManager {
     func readMindfulSession() async {
         guard let mindfulType = HKObjectType.categoryType(forIdentifier: .mindfulSession) else { return }
 
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
         let predicate = HKQuery.predicateForSamples(
-            withStart: Calendar.current.date(byAdding: .day, value: -30, to: Date()),
+            withStart: startOfDay,
             end: Date(),
-            options: .strictEndDate
+            options: .strictStartDate
         )
 
         let query = HKSampleQuery(
@@ -72,9 +71,8 @@ extension HealthKitManager {
             guard let samples = samples as? [HKCategorySample], error == nil else { return }
 
             let mapped = samples.map { ($0.startDate, $0.endDate.timeIntervalSince($0.startDate)/60) }
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 self?.mindfulSessionSamples = mapped
-                print("✅ MindfulSession отримано (\(mapped.count))")
             }
         }
 

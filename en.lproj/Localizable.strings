@@ -19,6 +19,7 @@
 //MARK: SETTINGS
 "ACCOUNT" = "ACCOUNT";
 "Email" = "Email";
+"Region" = "Region";
 
 //MARK: ACCOUNT
 "PROFILES" = "PROFILES";

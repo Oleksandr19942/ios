@@ -16,7 +16,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count(),
             assignTo: { [weak self] result in
                 self?.flightsClimbedSamples = result.map { ($0.0, $0.1) }
-                print("✅ FlightsClimbed отримано (\(result.count))")
             }
         )
     }
@@ -27,7 +26,6 @@ extension HealthKitManager {
             hkUnit: .meter(),
             assignTo: { [weak self] result in
                 self?.distanceCyclingSamples = result.map { ($0.0, $0.1) }
-                print("✅ DistanceCycling отримано (\(result.count))")
             }
         )
     }
@@ -38,7 +36,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count(),
             assignTo: { [weak self] result in
                 self?.pushCountSamples = result.map { ($0.0, $0.1) }
-                print("✅ PushCount отримано (\(result.count))")
             }
         )
     }
@@ -49,7 +46,6 @@ extension HealthKitManager {
             hkUnit: HKUnit.count(),
             assignTo: { [weak self] result in
                 self?.swimmingStrokeCountSamples = result.map { ($0.0, $0.1) }
-                print("✅ SwimmingStrokeCount отримано (\(result.count))")
             }
         )
     }
@@ -60,7 +56,6 @@ extension HealthKitManager {
             hkUnit: .meter()
         ) { [weak self] result in
             self?.sixMinuteWalkTestDistanceSamples = result.map { ($0.0, $0.1) }
-            print("✅ SixMinuteWalkTestDistance отримано (\(result.count))")
         }
     }
     
@@ -70,7 +65,6 @@ extension HealthKitManager {
             hkUnit: .meter().unitDivided(by: .second())
         ) { [weak self] result in
             self?.walkingSpeedSamples = result.map { ($0.0, $0.1) }
-            print("✅ WalkingSpeed отримано (\(result.count))")
         }
     }
 
@@ -80,7 +74,6 @@ extension HealthKitManager {
             hkUnit: .meter()
         ) { [weak self] result in
             self?.walkingStepLengthSamples = result.map { ($0.0, $0.1) }
-            print("✅ WalkingStepLength отримано (\(result.count))")
         }
     }
     
@@ -90,7 +83,6 @@ extension HealthKitManager {
             hkUnit: .percent()
         ) { [weak self] result in
             self?.walkingAsymmetryPercentageSamples = result.map { ($0.0, $0.1) }
-            print("✅ WalkingAsymmetryPercentage отримано (\(result.count))")
         }
     }
 
@@ -100,7 +92,6 @@ extension HealthKitManager {
             hkUnit: .percent()
         ) { [weak self] result in
             self?.walkingDoubleSupportPercentageSamples = result.map { ($0.0, $0.1) }
-            print("✅ WalkingDoubleSupportPercentage отримано (\(result.count))")
         }
     }
     
@@ -110,7 +101,6 @@ extension HealthKitManager {
             hkUnit: .meter().unitDivided(by: .second())
         ) { [weak self] result in
             self?.stairAscentSpeedSamples = result.map { ($0.0, $0.1) }
-            print("✅ StairAscentSpeed отримано (\(result.count))")
         }
     }
 
@@ -120,7 +110,66 @@ extension HealthKitManager {
             hkUnit: .meter().unitDivided(by: .second())
         ) { [weak self] result in
             self?.stairDescentSpeedSamples = result.map { ($0.0, $0.1) }
-            print("✅ StairDescentSpeed отримано (\(result.count))")
+        }
+    }
+    
+    // MARK: - NEW: Apple Walking Steadiness
+    
+    func readAppleWalkingSteadiness() async {
+        await readQuantitySamples(
+            typeIdentifier: .appleWalkingSteadiness,
+            hkUnit: .percent()
+        ) { [weak self] result in
+            self?.appleWalkingSteadinessSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Distance Sports
+    
+    func readDistanceSwimming() async {
+        await readQuantitySamples(
+            typeIdentifier: .distanceSwimming,
+            hkUnit: .meter()
+        ) { [weak self] result in
+            self?.distanceSwimmingSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readDistanceDownhillSnowSports() async {
+        await readQuantitySamples(
+            typeIdentifier: .distanceDownhillSnowSports,
+            hkUnit: .meter()
+        ) { [weak self] result in
+            self?.distanceDownhillSnowSportsSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readDistanceWheelchair() async {
+        await readQuantitySamples(
+            typeIdentifier: .distanceWheelchair,
+            hkUnit: .meter()
+        ) { [weak self] result in
+            self?.distanceWheelchairSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Underwater / Water
+    
+    func readUnderwaterDepth() async {
+        await readQuantitySamples(
+            typeIdentifier: .underwaterDepth,
+            hkUnit: .meter()
+        ) { [weak self] result in
+            self?.underwaterDepthSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readWaterTemperature() async {
+        await readQuantitySamples(
+            typeIdentifier: .waterTemperature,
+            hkUnit: .degreeCelsius()
+        ) { [weak self] result in
+            self?.waterTemperatureSamples = result.map { ($0.0, $0.1) }
         }
     }
 }

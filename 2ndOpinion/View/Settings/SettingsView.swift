@@ -41,6 +41,10 @@ struct SettingsView: View {
                             ) {
                                 selectedType = .language
                             }
+                            if let location = userViewModel.locationString {
+                                UniversalDivider()
+                                UniversalRowView(title: "Region".localized, subtitle: location) { }
+                            }
                         }
                         
                         SettingsSectionHeaderView(title: "SupportAndLegalPolicies".localized)

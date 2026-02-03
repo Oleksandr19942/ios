@@ -51,6 +51,11 @@ class UserViewModel: ObservableObject {
     let authManager: AuthManager
     let networkMonitor: NetworkMonitor
     private let subscriptionManager = UserSubscriptionManager()
+    
+    var locationString: String? {
+        let parts = [user?.location?.country, user?.location?.city].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
 
     init(userRepository: UserRepository, chatViewModel: ChatViewModel, networkMonitor: NetworkMonitor, authManager: AuthManager = AuthManager()) {
         self.userRepository = userRepository

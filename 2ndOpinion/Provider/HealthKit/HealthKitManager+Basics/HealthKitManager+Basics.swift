@@ -42,7 +42,6 @@ extension HealthKitManager {
             if let weightSamples = weightSamples, !weightSamples.isEmpty {
                 let latest = weightSamples.first!
                 let kg = latest.quantity.doubleValue(for: HKUnit.gramUnit(with: .kilo))
-                print("Latest weight sample: \(kg) kg")
                 weight = Int(kg)
             } else {
                 print("No weight samples found in HealthKit")
@@ -57,7 +56,6 @@ extension HealthKitManager {
     
     func readVO2Max() async {
         guard let vo2Type = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
-            print("VO2 Max type not available")
             return
         }
         
@@ -73,7 +71,6 @@ extension HealthKitManager {
                 defer { continuation.resume() }
                 
                 guard let samples = results as? [HKQuantitySample], error == nil else {
-                    print("Error fetching VO2 Max: \(error?.localizedDescription ?? "Unknown error")")
                     return
                 }
                 
@@ -87,7 +84,6 @@ extension HealthKitManager {
                 DispatchQueue.main.async {
                     self?.vo2MaxSamples = vo2Data
                     if let latest = vo2Data.first {
-                        print("VO2 Max latest: \(latest.vo2max)")
                     }
                 }
             }

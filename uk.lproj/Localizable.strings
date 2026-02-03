@@ -19,6 +19,7 @@
 //MARK: SETTINGS
 "ACCOUNT" = "АКАУНТ";
 "Email" = "Пошта";
+"Region" = "Регіон";
 
 //MARK: ACCOUNT
 "PROFILES" = "ПРОФІЛІ";

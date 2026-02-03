@@ -168,6 +168,15 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.allergies = user.allergies
         self.createdAt = user.createdAt?.foundationDate
         self.additionalInfo = user.additionalInfo
+        self.location = user.location.map {
+            CustomDataLocation(
+                country: $0.country,
+                city: $0.city,
+                zip: $0.zip,
+                latitude: $0.latitude,
+                longitude: $0.longitude
+            )
+        } ?? CustomDataLocation()
         self.owner = user.owner
         self.updatedAt = user.updatedAt?.foundationDate
     }

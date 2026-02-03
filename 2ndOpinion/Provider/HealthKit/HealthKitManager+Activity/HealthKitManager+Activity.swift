@@ -18,8 +18,6 @@ extension HealthKitManager {
             let startDate = Calendar.current.startOfDay(for: now)
             let predicate = HKQuery.predicateForSamples(withStart: startDate, end: now, options: .strictStartDate)
             
-            print("Attempting to get calories burned from \(startDate)")
-            
             let query = HKSampleQuery(
                 sampleType: calorieType,
                 predicate: predicate,
@@ -29,13 +27,12 @@ extension HealthKitManager {
                 defer { continuation.resume() }
                 
                 guard let samples = results as? [HKQuantitySample] else {
-                    print("No calorie burn samples found.")
                     return
                 }
                 
                 let totalCalories = samples.reduce(0.0) { $0 + $1.quantity.doubleValue(for: HKUnit.kilocalorie()) }
                 
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     self.caloriesBurnedToday = Int(totalCalories)
                 }
             }
@@ -60,12 +57,11 @@ extension HealthKitManager {
                 defer { continuation.resume() }
                 
                 guard let result = result, let sum = result.sumQuantity() else {
-                    print("Failed to read step count today: \(error?.localizedDescription ?? "UNKNOWN ERROR")")
                     return
                 }
                 
                 let steps = Int(sum.doubleValue(for: HKUnit.count()))
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     self.stepCountToday = steps
                 }
             }
@@ -84,8 +80,6 @@ extension HealthKitManager {
             let endDate = calendar.startOfDay(for: Date())
             let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
             
-            print("Attempting to get step count from \(startDate)")
-            
             let query = HKStatisticsQuery(
                 quantityType: stepCountType,
                 quantitySamplePredicate: predicate,
@@ -94,14 +88,12 @@ extension HealthKitManager {
                 defer { continuation.resume() }
                 
                 guard let result = result, let sum = result.sumQuantity() else {
-                    print("Failed to read step count yesterday: \(error?.localizedDescription ?? "UNKNOWN ERROR")")
                     return
                 }
                 
                 let steps = Int(sum.doubleValue(for: HKUnit.count()))
-                print("Fetched your steps yesterday: \(steps)")
                 
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     self.stepCountYesterday = steps
                 }
             }
@@ -116,7 +108,6 @@ extension HealthKitManager {
             hkUnit: .kilocalorie(),
             assignTo: { [weak self] result in
                 self?.activeEnergySamples = result.map { ($0.0, $0.1) }
-                print("✅ ActiveEnergy дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -127,7 +118,6 @@ extension HealthKitManager {
             hkUnit: .kilocalorie(),
             assignTo: { [weak self] result in
                 self?.basalEnergySamples = result.map { ($0.0, $0.1) }
-                print("✅ BasalEnergy дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -138,7 +128,6 @@ extension HealthKitManager {
             hkUnit: .meter(),
             assignTo: { [weak self] result in
                 self?.distanceWalkingRunningSamples = result.map { ($0.0, $0.1) }
-                print("✅ DistanceWalkingRunning дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -149,7 +138,6 @@ extension HealthKitManager {
             hkUnit: .minute(),
             assignTo: { [weak self] result in
                 self?.exerciseTimeSamples = result.map { ($0.0, $0.1) }
-                print("✅ ExerciseTime дані отримано (\(result.count) записів)")
             }
         )
     }
@@ -164,7 +152,6 @@ extension HealthKitManager {
             self?.standingHoursSamples = result.map {
                 ($0.0, $0.1 / 60.0)
             }
-            print("✅ Standing Hours отримано (\(result.count))")
         }
     }
     
@@ -174,8 +161,143 @@ extension HealthKitManager {
             hkUnit: .siemenUnit(with: .micro)
         ) { [weak self] result in
             self?.electrodermalActivitySamples = result.map { ($0.0, $0.1) }
-            print("✅ ElectrodermalActivity отримано (\(result.count))")
         }
     }
-
+    
+    // MARK: - NEW: Apple Move Time
+    
+    func readAppleMoveTime() async {
+        await readQuantitySamples(
+            typeIdentifier: .appleMoveTime,
+            hkUnit: .minute()
+        ) { [weak self] result in
+            self?.appleMoveTimeSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Running Metrics
+    
+    func readRunningSpeed() async {
+        await readQuantitySamples(
+            typeIdentifier: .runningSpeed,
+            hkUnit: .meter().unitDivided(by: .second())
+        ) { [weak self] result in
+            self?.runningSpeedSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readRunningPower() async {
+        await readQuantitySamples(
+            typeIdentifier: .runningPower,
+            hkUnit: .watt()
+        ) { [weak self] result in
+            self?.runningPowerSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readRunningStrideLength() async {
+        await readQuantitySamples(
+            typeIdentifier: .runningStrideLength,
+            hkUnit: .meter()
+        ) { [weak self] result in
+            self?.runningStrideLengthSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readRunningVerticalOscillation() async {
+        await readQuantitySamples(
+            typeIdentifier: .runningVerticalOscillation,
+            hkUnit: .meterUnit(with: .centi)
+        ) { [weak self] result in
+            self?.runningVerticalOscillationSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readRunningGroundContactTime() async {
+        await readQuantitySamples(
+            typeIdentifier: .runningGroundContactTime,
+            hkUnit: .secondUnit(with: .milli)
+        ) { [weak self] result in
+            self?.runningGroundContactTimeSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Cycling Metrics
+    
+    func readCyclingSpeed() async {
+        await readQuantitySamples(
+            typeIdentifier: .cyclingSpeed,
+            hkUnit: .meter().unitDivided(by: .second())
+        ) { [weak self] result in
+            self?.cyclingSpeedSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readCyclingPower() async {
+        await readQuantitySamples(
+            typeIdentifier: .cyclingPower,
+            hkUnit: .watt()
+        ) { [weak self] result in
+            self?.cyclingPowerSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readCyclingFunctionalThresholdPower() async {
+        await readQuantitySamples(
+            typeIdentifier: .cyclingFunctionalThresholdPower,
+            hkUnit: .watt()
+        ) { [weak self] result in
+            self?.cyclingFunctionalThresholdPowerSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    func readCyclingCadence() async {
+        await readQuantitySamples(
+            typeIdentifier: .cyclingCadence,
+            hkUnit: HKUnit.count().unitDivided(by: .minute())
+        ) { [weak self] result in
+            self?.cyclingCadenceSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Physical Effort
+    
+    func readPhysicalEffort() async {
+        await readQuantitySamples(
+            typeIdentifier: .physicalEffort,
+            hkUnit: HKUnit.kilocalorie().unitDivided(by: .hour()).unitDivided(by: .gramUnit(with: .kilo))
+        ) { [weak self] result in
+            self?.physicalEffortSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+    
+    // MARK: - NEW: Stand Hour
+    
+    func readAppleStandHour() async {
+        guard let standHourType = HKObjectType.categoryType(forIdentifier: .appleStandHour) else { return }
+        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+        
+        let query = HKSampleQuery(
+            sampleType: standHourType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            
+            let mapped = samples.map { ($0.startDate, $0.value) }
+            Task { @MainActor in
+                self?.appleStandHourSamples = mapped
+            }
+        }
+        
+        healthStore.execute(query)
+    }
 }

@@ -11,70 +11,180 @@ import HealthKit
 @MainActor
 extension HealthKitManager {
     func reset() {
+        // MARK: - Basic Info
         self.isHealthKitActive = false
+        self.isDataFetched = false
         self.alcoholConsumptionType = .none
         self.activityLevel = .none
-        self.stepCountSamples.removeAll()
         self.dateOfBirth = nil
         self.biologicalSex = ""
         self.bloodType = ""
-        self.sleepHoursToday = 0
         self.weight = 0
         self.height = 0
+        self.sleepHoursToday = 0
         self.stepCountToday = 0
         self.stepCountYesterday = 0
         self.caloriesBurnedToday = 0
+        
+        // MARK: - Characteristics
+        self.fitzpatrickSkinType = ""
+        self.wheelchairUse = false
+        
+        // MARK: - Steps / Activity
+        self.stepCountSamples.removeAll()
+        self.activeEnergySamples.removeAll()
+        self.basalEnergySamples.removeAll()
+        self.distanceWalkingRunningSamples.removeAll()
+        self.exerciseTimeSamples.removeAll()
+        self.appleMoveTimeSamples.removeAll()
+        self.flightsClimbedSamples.removeAll()
+        self.standingHoursSamples.removeAll()
+        self.appleStandHourSamples.removeAll()
+        self.physicalEffortSamples.removeAll()
+        
+        // MARK: - Heart
+        self.heartRateSamples.removeAll()
+        self.restingHeartRateSamples.removeAll()
+        self.walkingHeartRateAverageSamples.removeAll()
+        self.hrvSamples.removeAll()
+        self.heartRateVariabilitySDNN.removeAll()
+        self.vo2MaxSamples.removeAll()
+        self.bloodPressureSamples.removeAll()
+        self.oxygenSaturationSamples.removeAll()
+        self.respiratoryRateSamples.removeAll()
+        self.electrocardiogramSamples.removeAll()
+        self.peripheralPerfusionIndexSamples.removeAll()
+        self.atrialFibrillationBurdenSamples.removeAll()
+        self.lowHeartRateEvents.removeAll()
+        self.highHeartRateEvents.removeAll()
+        self.irregularHeartRhythmEvents.removeAll()
+        self.lowCardioFitnessEvents.removeAll()
+        
+        // MARK: - Body Measurements
         self.heightSamples.removeAll()
         self.bodyMassSamples.removeAll()
         self.bodyMassIndexSamples.removeAll()
         self.leanBodyMassSamples.removeAll()
         self.bodyFatPercentageSamples.removeAll()
-        self.heartRateSamples.removeAll()
-        self.restingHeartRateSamples.removeAll()
-        self.walkingHeartRateAverageSamples.removeAll()
-        self.hrvSamples.removeAll()
-        self.vo2MaxSamples.removeAll()
-        self.activeEnergySamples.removeAll()
-        self.basalEnergySamples.removeAll()
-        self.distanceWalkingRunningSamples.removeAll()
-        self.exerciseTimeSamples.removeAll()
-        self.dietaryWaterSamples.removeAll()
-        self.dietaryEnergyConsumedSamples.removeAll()
-        self.bloodAlcoholContentSamples.removeAll()
-        self.numberOfAlcoholicBeveragesSamples.removeAll()
-        self.oxygenSaturationSamples.removeAll()
-        self.respiratoryRateSamples.removeAll()
-        self.electrocardiogramSamples.removeAll()
+        self.waistCircumferenceSamples.removeAll()
         self.bodyTemperatureSamples.removeAll()
-        self.dietaryProteinSamples.removeAll()
-        self.dietaryCarbohydratesSamples.removeAll()
-        self.dietarySugarSamples.removeAll()
-        self.dietaryFatTotalSamples.removeAll()
-        self.dietaryFatSaturatedSamples.removeAll()
-        self.flightsClimbedSamples.removeAll()
-        self.distanceCyclingSamples.removeAll()
-        self.pushCountSamples.removeAll()
-        self.swimmingStrokeCountSamples.removeAll()
-        self.mindfulSessionSamples.removeAll()
-        self.electrodermalActivitySamples.removeAll()
-        self.sixMinuteWalkTestDistanceSamples.removeAll()
-        self.peripheralPerfusionIndexSamples.removeAll()
+        self.skinTemperatureSamples.removeAll()
+        
+        // MARK: - Respiratory
         self.forcedVitalCapacitySamples.removeAll()
         self.forcedExpiratoryVolume1Samples.removeAll()
-        self.sleepChangesSamples.removeAll()
+        self.peakExpiratoryFlowRateSamples.removeAll()
+        self.inhalerUsageSamples.removeAll()
+        
+        // MARK: - Lab / Blood
+        self.glucoseSamples.removeAll()
+        self.bloodAlcoholContentSamples.removeAll()
+        self.numberOfAlcoholicBeveragesSamples.removeAll()
+        self.insulinDeliverySamples.removeAll()
+        
+        // MARK: - Distance / Sports
+        self.distanceCyclingSamples.removeAll()
+        self.distanceSwimmingSamples.removeAll()
+        self.distanceDownhillSnowSportsSamples.removeAll()
+        self.distanceWheelchairSamples.removeAll()
+        self.swimmingStrokeCountSamples.removeAll()
+        self.pushCountSamples.removeAll()
+        self.underwaterDepthSamples.removeAll()
+        self.waterTemperatureSamples.removeAll()
+        
+        // MARK: - Running Metrics
+        self.runningSpeedSamples.removeAll()
+        self.runningPowerSamples.removeAll()
+        self.runningStrideLengthSamples.removeAll()
+        self.runningVerticalOscillationSamples.removeAll()
+        self.runningGroundContactTimeSamples.removeAll()
+        
+        // MARK: - Cycling Metrics
+        self.cyclingSpeedSamples.removeAll()
+        self.cyclingPowerSamples.removeAll()
+        self.cyclingFunctionalThresholdPowerSamples.removeAll()
+        self.cyclingCadenceSamples.removeAll()
+        
+        // MARK: - Walking / Mobility
         self.walkingSpeedSamples.removeAll()
         self.walkingStepLengthSamples.removeAll()
         self.walkingAsymmetryPercentageSamples.removeAll()
         self.walkingDoubleSupportPercentageSamples.removeAll()
         self.stairAscentSpeedSamples.removeAll()
         self.stairDescentSpeedSamples.removeAll()
+        self.sixMinuteWalkTestDistanceSamples.removeAll()
+        self.appleWalkingSteadinessSamples.removeAll()
+        
+        // MARK: - Sleep / Mindfulness
+        self.sleepChangesSamples.removeAll()
+        self.mindfulSessionSamples.removeAll()
+        
+        // MARK: - Nutrition (Macros)
+        self.dietaryWaterSamples.removeAll()
+        self.dietaryEnergyConsumedSamples.removeAll()
+        self.fiberIntakeSamples.removeAll()
+        self.sodiumIntakeSamples.removeAll()
+        self.cholesterolIntakeSamples.removeAll()
+        self.dietaryProteinSamples.removeAll()
+        self.dietaryCarbohydratesSamples.removeAll()
+        self.dietarySugarSamples.removeAll()
+        self.dietaryFatTotalSamples.removeAll()
+        self.dietaryFatSaturatedSamples.removeAll()
+        self.dietaryFatMonounsaturatedSamples.removeAll()
+        self.dietaryFatPolyunsaturatedSamples.removeAll()
+        self.dietaryCaffeineSamples.removeAll()
+        
+        // MARK: - Nutrition (Vitamins)
+        self.dietaryVitaminASamples.removeAll()
+        self.dietaryVitaminB6Samples.removeAll()
+        self.dietaryVitaminB12Samples.removeAll()
         self.dietaryVitaminCSamples.removeAll()
         self.dietaryVitaminDSamples.removeAll()
+        self.dietaryVitaminESamples.removeAll()
+        self.dietaryVitaminKSamples.removeAll()
+        self.dietaryThiaminSamples.removeAll()
+        self.dietaryRiboflavinSamples.removeAll()
+        self.dietaryNiacinSamples.removeAll()
+        self.dietaryFolateSamples.removeAll()
+        self.dietaryBiotinSamples.removeAll()
+        self.dietaryPantothenicAcidSamples.removeAll()
+        
+        // MARK: - Nutrition (Minerals)
         self.dietaryCalciumSamples.removeAll()
         self.dietaryIronSamples.removeAll()
         self.dietaryPotassiumSamples.removeAll()
         self.dietaryMagnesiumSamples.removeAll()
+        self.dietaryZincSamples.removeAll()
+        self.dietaryPhosphorusSamples.removeAll()
+        self.dietaryIodineSamples.removeAll()
+        self.dietarySeleniumSamples.removeAll()
+        self.dietaryCopperSamples.removeAll()
+        self.dietaryManganeseSamples.removeAll()
+        self.dietaryChromiumSamples.removeAll()
+        self.dietaryMolybdenumSamples.removeAll()
+        
+        // MARK: - Environment / Audio Exposure
         self.environmentalAudioExposureSamples.removeAll()
         self.headphoneAudioExposureSamples.removeAll()
+        self.uvExposureSamples.removeAll()
+        self.timeInDaylightSamples.removeAll()
+        
+        // MARK: - Nervous System
+        self.electrodermalActivitySamples.removeAll()
+        
+        // MARK: - Reproductive Health
+        self.menstrualFlowSamples.removeAll()
+        self.intermenstrualBleedingSamples.removeAll()
+        self.ovulationTestResultSamples.removeAll()
+        self.cervicalMucusQualitySamples.removeAll()
+        self.sexualActivitySamples.removeAll()
+        self.contraceptiveSamples.removeAll()
+        self.pregnancySamples.removeAll()
+        self.pregnancyTestResultSamples.removeAll()
+        self.lactationSamples.removeAll()
+        
+        // MARK: - Hygiene
+        self.toothbrushingEventSamples.removeAll()
+        self.handwashingEventSamples.removeAll()
     }
 }

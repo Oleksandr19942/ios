@@ -139,6 +139,101 @@ class HealthKitManager: ObservableObject {
     var environmentalAudioExposureSamples: [(date: Date, decibels: Double)] = []
     var headphoneAudioExposureSamples: [(date: Date, decibels: Double)] = []
 
+    // MARK: - Activity / Move Time
+    var appleMoveTimeSamples: [(date: Date, minutes: Double)] = []
+    
+    // MARK: - NEW: Heart Events
+    var atrialFibrillationBurdenSamples: [(date: Date, percentage: Double)] = []
+    var lowHeartRateEvents: [(date: Date, eventType: Int)] = []
+    var highHeartRateEvents: [(date: Date, eventType: Int)] = []
+    var irregularHeartRhythmEvents: [(date: Date, eventType: Int)] = []
+    var lowCardioFitnessEvents: [(date: Date, eventType: Int)] = []
+    
+    // MARK: - Respiratory
+    var peakExpiratoryFlowRateSamples: [(date: Date, litersPerMinute: Double)] = []
+    var inhalerUsageSamples: [(date: Date, count: Double)] = []
+    
+    // MARK: - Lab / Insulin
+    var insulinDeliverySamples: [(date: Date, units: Double)] = []
+    
+    // MARK: - Distance / Sports
+    var distanceSwimmingSamples: [(date: Date, meters: Double)] = []
+    var distanceDownhillSnowSportsSamples: [(date: Date, meters: Double)] = []
+    var distanceWheelchairSamples: [(date: Date, meters: Double)] = []
+    var underwaterDepthSamples: [(date: Date, meters: Double)] = []
+    var waterTemperatureSamples: [(date: Date, celsius: Double)] = []
+    
+    // MARK: - Running Metrics
+    var runningSpeedSamples: [(date: Date, metersPerSecond: Double)] = []
+    var runningPowerSamples: [(date: Date, watts: Double)] = []
+    var runningStrideLengthSamples: [(date: Date, meters: Double)] = []
+    var runningVerticalOscillationSamples: [(date: Date, centimeters: Double)] = []
+    var runningGroundContactTimeSamples: [(date: Date, milliseconds: Double)] = []
+    
+    // MARK: - Cycling Metrics
+    var cyclingSpeedSamples: [(date: Date, metersPerSecond: Double)] = []
+    var cyclingPowerSamples: [(date: Date, watts: Double)] = []
+    var cyclingFunctionalThresholdPowerSamples: [(date: Date, watts: Double)] = []
+    var cyclingCadenceSamples: [(date: Date, rpm: Double)] = []
+    
+    // MARK: - Walking Steadiness
+    var appleWalkingSteadinessSamples: [(date: Date, percentage: Double)] = []
+    
+    // MARK: - Nutrition (Fats)
+    var dietaryFatMonounsaturatedSamples: [(date: Date, grams: Double)] = []
+    var dietaryFatPolyunsaturatedSamples: [(date: Date, grams: Double)] = []
+    var dietaryCaffeineSamples: [(date: Date, milligrams: Double)] = []
+    
+    // MARK: - Nutrition (Vitamins)
+    var dietaryVitaminASamples: [(date: Date, micrograms: Double)] = []
+    var dietaryVitaminB6Samples: [(date: Date, milligrams: Double)] = []
+    var dietaryVitaminB12Samples: [(date: Date, micrograms: Double)] = []
+    var dietaryVitaminESamples: [(date: Date, milligrams: Double)] = []
+    var dietaryVitaminKSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryThiaminSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryRiboflavinSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryNiacinSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryFolateSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryBiotinSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryPantothenicAcidSamples: [(date: Date, milligrams: Double)] = []
+    
+    // MARK: - Nutrition (Minerals)
+    var dietaryZincSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryPhosphorusSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryIodineSamples: [(date: Date, micrograms: Double)] = []
+    var dietarySeleniumSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryCopperSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryManganeseSamples: [(date: Date, milligrams: Double)] = []
+    var dietaryChromiumSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryMolybdenumSamples: [(date: Date, micrograms: Double)] = []
+    
+    // MARK: - Environment / Exposure
+    var uvExposureSamples: [(date: Date, count: Double)] = []
+    var timeInDaylightSamples: [(date: Date, minutes: Double)] = []
+    
+    // MARK: - Physical Effort
+    var physicalEffortSamples: [(date: Date, kcalPerHourPerKg: Double)] = []
+    
+    // MARK: - Reproductive Health
+    var menstrualFlowSamples: [(date: Date, flowType: Int)] = []
+    var intermenstrualBleedingSamples: [(date: Date, eventType: Int)] = []
+    var ovulationTestResultSamples: [(date: Date, result: Int)] = []
+    var cervicalMucusQualitySamples: [(date: Date, quality: Int)] = []
+    var sexualActivitySamples: [(date: Date, protectionUsed: Int)] = []
+    var contraceptiveSamples: [(date: Date, contraceptiveType: Int)] = []
+    var pregnancySamples: [(date: Date, pregnancyType: Int)] = []
+    var pregnancyTestResultSamples: [(date: Date, result: Int)] = []
+    var lactationSamples: [(date: Date, eventType: Int)] = []
+    
+    // MARK: - Hygiene / Stand Hour
+    var toothbrushingEventSamples: [(date: Date, eventType: Int)] = []
+    var handwashingEventSamples: [(date: Date, duration: Double)] = []
+    var appleStandHourSamples: [(date: Date, stood: Int)] = []
+    
+    // MARK: - Characteristics
+    var fitzpatrickSkinType: String = ""
+    var wheelchairUse: Bool = false
+
 
     func canFetchHealthData() -> Bool {
         HKHealthStore.isHealthDataAvailable()
@@ -197,7 +292,10 @@ class HealthKitManager: ObservableObject {
                 { await self.readActiveEnergy() },
                 { await self.readBasalEnergy() },
                 { await self.readDistanceWalkingRunning() },
-                { await self.readExerciseTime() }
+                { await self.readExerciseTime() },
+                { await self.readAppleMoveTime() },
+                { await self.readAppleStandHour() },
+                { await self.readPhysicalEffort() }
             ]),
 
             // MARK: - Heart
@@ -209,7 +307,12 @@ class HealthKitManager: ObservableObject {
                 { await self.readHRVSDNN() },
                 { await self.readBloodPressure() },
                 { await self.readOxygenSaturation() },
-                { await self.readRespiratoryRate() }
+                { await self.readRespiratoryRate() },
+                { await self.readAtrialFibrillationBurden() },
+                { await self.readLowHeartRateEvents() },
+                { await self.readHighHeartRateEvents() },
+                { await self.readIrregularHeartRhythmEvents() },
+                { await self.readLowCardioFitnessEvents() }
             ]),
 
             // MARK: - Body
@@ -222,8 +325,8 @@ class HealthKitManager: ObservableObject {
                 { await self.readSkinTemperature() }
             ]),
 
-            // MARK: - Nutrition
-            ("Nutrition", [
+            // MARK: - Nutrition (Macros)
+            ("Nutrition Macros", [
                 { await self.readDietaryWater() },
                 { await self.readDietaryEnergyConsumed() },
                 { await self.readFiberIntake() },
@@ -234,35 +337,97 @@ class HealthKitManager: ObservableObject {
                 { await self.readDietarySugar() },
                 { await self.readDietaryFatTotal() },
                 { await self.readDietaryFatSaturated() },
+                { await self.readDietaryFatMonounsaturated() },
+                { await self.readDietaryFatPolyunsaturated() },
+                { await self.readDietaryCaffeine() }
+            ]),
+            
+            // MARK: - Nutrition (Vitamins)
+            ("Nutrition Vitamins", [
+                { await self.readDietaryVitaminA() },
+                { await self.readDietaryVitaminB6() },
+                { await self.readDietaryVitaminB12() },
                 { await self.readDietaryVitaminC() },
                 { await self.readDietaryVitaminD() },
+                { await self.readDietaryVitaminE() },
+                { await self.readDietaryVitaminK() },
+                { await self.readDietaryThiamin() },
+                { await self.readDietaryRiboflavin() },
+                { await self.readDietaryNiacin() },
+                { await self.readDietaryFolate() },
+                { await self.readDietaryBiotin() },
+                { await self.readDietaryPantothenicAcid() }
+            ]),
+            
+            // MARK: - Nutrition (Minerals)
+            ("Nutrition Minerals", [
                 { await self.readDietaryCalcium() },
                 { await self.readDietaryIron() },
                 { await self.readDietaryPotassium() },
-                { await self.readDietaryMagnesium() }
+                { await self.readDietaryMagnesium() },
+                { await self.readDietaryZinc() },
+                { await self.readDietaryPhosphorus() },
+                { await self.readDietaryIodine() },
+                { await self.readDietarySelenium() },
+                { await self.readDietaryCopper() },
+                { await self.readDietaryManganese() },
+                { await self.readDietaryChromium() },
+                { await self.readDietaryMolybdenum() }
             ]),
 
-            // MARK: - Alcohol / Lifestyle
-            ("Alcohol / Lifestyle", [
+            // MARK: - Alcohol / Lifestyle / Environment
+            ("Lifestyle / Environment", [
                 { await self.readBloodAlcoholContent() },
                 { await self.readNumberOfAlcoholicBeverages() },
                 { await self.readEnvironmentalAudioExposure() },
-                { await self.readHeadphoneAudioExposure() }
+                { await self.readHeadphoneAudioExposure() },
+                { await self.readUVExposure() },
+                { await self.readTimeInDaylight() },
+                { await self.readInsulinDelivery() },
+                { await self.readToothbrushingEvent() },
+                { await self.readHandwashingEvent() }
             ]),
 
-            // MARK: - Mobility / Tests
-            ("Mobility / Tests", [
+            // MARK: - Mobility / Walking
+            ("Mobility / Walking", [
                 { await self.readFlightsClimbed() },
-                { await self.readDistanceCycling() },
                 { await self.readPushCount() },
-                { await self.readSwimmingStrokeCount() },
                 { await self.readSixMinuteWalkTestDistance() },
                 { await self.readWalkingSpeed() },
                 { await self.readWalkingStepLength() },
                 { await self.readWalkingAsymmetryPercentage() },
                 { await self.readWalkingDoubleSupportPercentage() },
                 { await self.readStairAscentSpeed() },
-                { await self.readStairDescentSpeed() }
+                { await self.readStairDescentSpeed() },
+                { await self.readAppleWalkingSteadiness() }
+            ]),
+            
+            // MARK: - Running Metrics
+            ("Running Metrics", [
+                { await self.readRunningSpeed() },
+                { await self.readRunningPower() },
+                { await self.readRunningStrideLength() },
+                { await self.readRunningVerticalOscillation() },
+                { await self.readRunningGroundContactTime() }
+            ]),
+            
+            // MARK: - Cycling Metrics
+            ("Cycling Metrics", [
+                { await self.readDistanceCycling() },
+                { await self.readCyclingSpeed() },
+                { await self.readCyclingPower() },
+                { await self.readCyclingFunctionalThresholdPower() },
+                { await self.readCyclingCadence() }
+            ]),
+            
+            // MARK: - Swimming / Water Sports
+            ("Swimming / Water Sports", [
+                { await self.readSwimmingStrokeCount() },
+                { await self.readDistanceSwimming() },
+                { await self.readDistanceDownhillSnowSports() },
+                { await self.readDistanceWheelchair() },
+                { await self.readUnderwaterDepth() },
+                { await self.readWaterTemperature() }
             ]),
 
             // MARK: - Mindfulness / Sleep
@@ -280,13 +445,28 @@ class HealthKitManager: ObservableObject {
             // MARK: - Respiratory / Lung
             ("Respiratory / Lung", [
                 { await self.readForcedVitalCapacity() },
-                { await self.readForcedExpiratoryVolume1() }
+                { await self.readForcedExpiratoryVolume1() },
+                { await self.readPeakExpiratoryFlowRate() },
+                { await self.readInhalerUsage() }
             ]),
 
             // MARK: - Activity / Nervous system
             ("Activity / Nervous system", [
                 { await self.readStandingHours() },
                 { await self.readElectrodermalActivity() }
+            ]),
+            
+            // MARK: - Reproductive Health
+            ("Reproductive Health", [
+                { await self.readMenstrualFlow() },
+                { await self.readIntermenstrualBleeding() },
+                { await self.readOvulationTestResult() },
+                { await self.readCervicalMucusQuality() },
+                { await self.readSexualActivity() },
+                { await self.readContraceptive() },
+                { await self.readPregnancy() },
+                { await self.readPregnancyTestResult() },
+                { await self.readLactation() }
             ])
         ]
 
@@ -315,72 +495,170 @@ class HealthKitManager: ObservableObject {
      ]
 
     let allTypes: Set<HKObjectType> = [
+        // MARK: - Characteristics
         HKCharacteristicType(.biologicalSex),
         HKCharacteristicType(.dateOfBirth),
         HKCharacteristicType(.bloodType),
+        HKCharacteristicType(.fitzpatrickSkinType),
+        HKCharacteristicType(.wheelchairUse),
+        
+        // MARK: - Activity / Steps
         HKQuantityType(.stepCount),
         HKQuantityType(.activeEnergyBurned),
         HKQuantityType(.basalEnergyBurned),
         HKQuantityType(.distanceWalkingRunning),
         HKQuantityType(.appleExerciseTime),
+        HKQuantityType(.appleMoveTime),
+        HKQuantityType(.appleStandTime),
+        HKQuantityType(.flightsClimbed),
+        
+        // MARK: - Heart
         HKQuantityType(.heartRate),
         HKQuantityType(.restingHeartRate),
         HKQuantityType(.walkingHeartRateAverage),
         HKQuantityType(.heartRateVariabilitySDNN),
         HKQuantityType(.vo2Max),
+        HKQuantityType(.oxygenSaturation),
+        HKQuantityType(.bloodPressureSystolic),
+        HKQuantityType(.bloodPressureDiastolic),
+        HKQuantityType(.peripheralPerfusionIndex),
+        HKQuantityType(.atrialFibrillationBurden),
+        HKObjectType.electrocardiogramType(),
+        HKCategoryType(.lowHeartRateEvent),
+        HKCategoryType(.highHeartRateEvent),
+        HKCategoryType(.irregularHeartRhythmEvent),
+        HKCategoryType(.lowCardioFitnessEvent),
+        
+        // MARK: - Body Measurements
         HKQuantityType(.height),
         HKQuantityType(.bodyMass),
         HKQuantityType(.bodyFatPercentage),
         HKQuantityType(.leanBodyMass),
-        HKQuantityType(.dietaryWater),
-        HKQuantityType(.dietaryEnergyConsumed),
-        HKCategoryType(.sleepAnalysis),
-        HKQuantityType(.bloodAlcoholContent),
-        HKQuantityType(.numberOfAlcoholicBeverages),
-        HKQuantityType(.bodyTemperature),
-        HKObjectType.electrocardiogramType(),
-        HKQuantityType(.bloodPressureSystolic),
-        HKQuantityType(.bloodPressureDiastolic),
-        HKQuantityType(.dietaryFiber),
-        HKQuantityType(.dietarySodium),
-        HKQuantityType(.dietaryCholesterol),
-        HKQuantityType(.waistCircumference),
-        HKQuantityType(.bloodGlucose),
-        HKQuantityType(.appleSleepingWristTemperature),
-        HKQuantityType(.appleStandTime),
         HKQuantityType(.bodyMassIndex),
-        HKQuantityType(.dietaryProtein),
-        HKQuantityType(.dietaryCarbohydrates),
-        HKQuantityType(.dietarySugar),
-        HKQuantityType(.dietaryFatTotal),
-        HKQuantityType(.dietaryFatSaturated),
-        HKQuantityType(.oxygenSaturation),
+        HKQuantityType(.waistCircumference),
+        HKQuantityType(.bodyTemperature),
+        HKQuantityType(.appleSleepingWristTemperature),
+        
+        // MARK: - Respiratory
         HKQuantityType(.respiratoryRate),
-        HKQuantityType(.flightsClimbed),
-        HKQuantityType(.distanceCycling),
-        HKQuantityType(.pushCount),
-        HKQuantityType(.swimmingStrokeCount),
-        HKCategoryType(.mindfulSession),
-        HKQuantityType(.electrodermalActivity),
-        HKQuantityType(.sixMinuteWalkTestDistance),
-        HKQuantityType(.peripheralPerfusionIndex),
         HKQuantityType(.forcedVitalCapacity),
         HKQuantityType(.forcedExpiratoryVolume1),
-        HKCategoryType(.sleepChanges),
+        HKQuantityType(.peakExpiratoryFlowRate),
+        HKQuantityType(.inhalerUsage),
+        
+        // MARK: - Lab / Blood
+        HKQuantityType(.bloodGlucose),
+        HKQuantityType(.bloodAlcoholContent),
+        HKQuantityType(.numberOfAlcoholicBeverages),
+        HKQuantityType(.insulinDelivery),
+        
+        // MARK: - Distance / Sports
+        HKQuantityType(.distanceCycling),
+        HKQuantityType(.distanceSwimming),
+        HKQuantityType(.distanceDownhillSnowSports),
+        HKQuantityType(.distanceWheelchair),
+        HKQuantityType(.swimmingStrokeCount),
+        HKQuantityType(.pushCount),
+        HKQuantityType(.underwaterDepth),
+        HKQuantityType(.waterTemperature),
+        
+        // MARK: - Running Metrics
+        HKQuantityType(.runningSpeed),
+        HKQuantityType(.runningPower),
+        HKQuantityType(.runningStrideLength),
+        HKQuantityType(.runningVerticalOscillation),
+        HKQuantityType(.runningGroundContactTime),
+        
+        // MARK: - Cycling Metrics
+        HKQuantityType(.cyclingSpeed),
+        HKQuantityType(.cyclingPower),
+        HKQuantityType(.cyclingFunctionalThresholdPower),
+        HKQuantityType(.cyclingCadence),
+        
+        // MARK: - Walking / Mobility
         HKQuantityType(.walkingSpeed),
         HKQuantityType(.walkingStepLength),
         HKQuantityType(.walkingAsymmetryPercentage),
         HKQuantityType(.walkingDoubleSupportPercentage),
         HKQuantityType(.stairAscentSpeed),
         HKQuantityType(.stairDescentSpeed),
+        HKQuantityType(.sixMinuteWalkTestDistance),
+        HKQuantityType(.appleWalkingSteadiness),
+        
+        // MARK: - Sleep / Mindfulness
+        HKCategoryType(.sleepAnalysis),
+        HKCategoryType(.sleepChanges),
+        HKCategoryType(.mindfulSession),
+        
+        // MARK: - Nutrition (Macros)
+        HKQuantityType(.dietaryWater),
+        HKQuantityType(.dietaryEnergyConsumed),
+        HKQuantityType(.dietaryProtein),
+        HKQuantityType(.dietaryCarbohydrates),
+        HKQuantityType(.dietarySugar),
+        HKQuantityType(.dietaryFiber),
+        HKQuantityType(.dietaryFatTotal),
+        HKQuantityType(.dietaryFatSaturated),
+        HKQuantityType(.dietaryFatMonounsaturated),
+        HKQuantityType(.dietaryFatPolyunsaturated),
+        HKQuantityType(.dietaryCholesterol),
+        HKQuantityType(.dietarySodium),
+        HKQuantityType(.dietaryCaffeine),
+        
+        // MARK: - Nutrition (Vitamins)
+        HKQuantityType(.dietaryVitaminA),
+        HKQuantityType(.dietaryVitaminB6),
+        HKQuantityType(.dietaryVitaminB12),
         HKQuantityType(.dietaryVitaminC),
         HKQuantityType(.dietaryVitaminD),
+        HKQuantityType(.dietaryVitaminE),
+        HKQuantityType(.dietaryVitaminK),
+        HKQuantityType(.dietaryThiamin),
+        HKQuantityType(.dietaryRiboflavin),
+        HKQuantityType(.dietaryNiacin),
+        HKQuantityType(.dietaryFolate),
+        HKQuantityType(.dietaryBiotin),
+        HKQuantityType(.dietaryPantothenicAcid),
+        
+        // MARK: - Nutrition (Minerals)
         HKQuantityType(.dietaryCalcium),
         HKQuantityType(.dietaryIron),
-        HKQuantityType(.dietaryPotassium),
         HKQuantityType(.dietaryMagnesium),
+        HKQuantityType(.dietaryPotassium),
+        HKQuantityType(.dietaryZinc),
+        HKQuantityType(.dietaryPhosphorus),
+        HKQuantityType(.dietaryIodine),
+        HKQuantityType(.dietarySelenium),
+        HKQuantityType(.dietaryCopper),
+        HKQuantityType(.dietaryManganese),
+        HKQuantityType(.dietaryChromium),
+        HKQuantityType(.dietaryMolybdenum),
+        
+        // MARK: - Environment / Exposure
         HKQuantityType(.environmentalAudioExposure),
         HKQuantityType(.headphoneAudioExposure),
+        HKQuantityType(.uvExposure),
+        HKQuantityType(.timeInDaylight),
+        
+        // MARK: - Nervous System / Other
+        HKQuantityType(.electrodermalActivity),
+        HKQuantityType(.physicalEffort),
+        
+        // MARK: - Reproductive Health
+        HKCategoryType(.menstrualFlow),
+        HKCategoryType(.intermenstrualBleeding),
+        HKCategoryType(.ovulationTestResult),
+        HKCategoryType(.cervicalMucusQuality),
+        HKCategoryType(.sexualActivity),
+        HKCategoryType(.contraceptive),
+        HKCategoryType(.pregnancy),
+        HKCategoryType(.pregnancyTestResult),
+        HKCategoryType(.lactation),
+        
+        // MARK: - Hygiene / Other Categories
+        HKCategoryType(.toothbrushingEvent),
+        HKCategoryType(.handwashingEvent),
+        HKCategoryType(.appleStandHour),
     ]
 
     
@@ -509,7 +787,57 @@ class HealthKitManager: ObservableObject {
             .activeEnergyBurned,
             .basalEnergyBurned,
             .distanceWalkingRunning,
-            .appleExerciseTime
+            .appleExerciseTime,
+            .appleMoveTime,
+            .appleStandTime,
+            .flightsClimbed,
+            .distanceCycling,
+            .distanceSwimming,
+            .distanceDownhillSnowSports,
+            .distanceWheelchair,
+            .swimmingStrokeCount,
+            .pushCount,
+            .inhalerUsage,
+            .dietaryWater,
+            .dietaryEnergyConsumed,
+            .dietaryProtein,
+            .dietaryCarbohydrates,
+            .dietarySugar,
+            .dietaryFiber,
+            .dietaryFatTotal,
+            .dietaryFatSaturated,
+            .dietaryFatMonounsaturated,
+            .dietaryFatPolyunsaturated,
+            .dietaryCholesterol,
+            .dietarySodium,
+            .dietaryCaffeine,
+            .dietaryVitaminA,
+            .dietaryVitaminB6,
+            .dietaryVitaminB12,
+            .dietaryVitaminC,
+            .dietaryVitaminD,
+            .dietaryVitaminE,
+            .dietaryVitaminK,
+            .dietaryThiamin,
+            .dietaryRiboflavin,
+            .dietaryNiacin,
+            .dietaryFolate,
+            .dietaryBiotin,
+            .dietaryPantothenicAcid,
+            .dietaryCalcium,
+            .dietaryIron,
+            .dietaryMagnesium,
+            .dietaryPotassium,
+            .dietaryZinc,
+            .dietaryPhosphorus,
+            .dietaryIodine,
+            .dietarySelenium,
+            .dietaryCopper,
+            .dietaryManganese,
+            .dietaryChromium,
+            .dietaryMolybdenum,
+            .timeInDaylight,
+            .insulinDelivery
         ]
 
         let discreteTypes: Set<HKQuantityTypeIdentifier> = [
@@ -536,19 +864,35 @@ class HealthKitManager: ObservableObject {
             .walkingAsymmetryPercentage,
             .walkingDoubleSupportPercentage,
             .stairAscentSpeed,
-            .stairDescentSpeed
+            .stairDescentSpeed,
+            .atrialFibrillationBurden,
+            .peakExpiratoryFlowRate,
+            .forcedVitalCapacity,
+            .forcedExpiratoryVolume1,
+            .runningSpeed,
+            .runningPower,
+            .runningStrideLength,
+            .runningVerticalOscillation,
+            .runningGroundContactTime,
+            .cyclingSpeed,
+            .cyclingPower,
+            .cyclingFunctionalThresholdPower,
+            .cyclingCadence,
+            .appleWalkingSteadiness,
+            .physicalEffort,
+            .bloodAlcoholContent,
+            .numberOfAlcoholicBeverages
         ]
 
         let sampleOnlyTypes: Set<HKQuantityTypeIdentifier> = [
-            .flightsClimbed,
-            .pushCount,
-            .swimmingStrokeCount,
-            .distanceCycling,
             .sixMinuteWalkTestDistance,
             .electrodermalActivity,
             .peripheralPerfusionIndex,
-            .appleSleepingWristTemperature,
-            .environmentalAudioExposure
+            .environmentalAudioExposure,
+            .headphoneAudioExposure,
+            .uvExposure,
+            .underwaterDepth,
+            .waterTemperature
         ]
 
         if sampleOnlyTypes.contains(typeIdentifier) {

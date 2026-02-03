@@ -28,7 +28,7 @@ struct UserProfileItemView: View {
                                 .frame(width: 36, height: 36)
                             
                             Text(user.initials)
-                                .foregroundColor(.grey153)
+                                .foregroundColor(Color.black.opacity(0.56))
                                 .customFont(style: .bodyLRegular)
                         }
                         .overlay(
@@ -38,16 +38,22 @@ struct UserProfileItemView: View {
                     }
                     
                     let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
-                    Text(displayName)
-                        .foregroundColor(Color.black)
-                        .customFont(style: .bodyLMediumTight)
-                    
+                    VStack(alignment: .leading) {
+                        Text(displayName)
+                            .foregroundColor(Color.black)
+                            .customFont(style: .bodyLMedium)
+                        if let accountType = user.accountType, accountType == .main {
+                            Text("Main profile".localized)
+                                .customFont(style: .bodySRegular)
+                                .foregroundColor(Color.black.opacity(0.56))
+                        }
+                    }
                     Spacer()
                     
                     if user.id == userViewModel.user?.id {
                         Image(.checkmarkSwitchAcc)
                             .resizable()
-                            .frame(width: 20, height: 20)
+                            .frame(width: 24, height: 24)
                     }
                 }
             }

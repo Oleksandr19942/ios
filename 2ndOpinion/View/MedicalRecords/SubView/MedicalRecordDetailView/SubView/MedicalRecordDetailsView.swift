@@ -74,6 +74,7 @@ struct MedicalRecordDetailsView: View {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(attachments.indices, id: \.self) { index in
                         let attachment = attachments[index]
+                            // attachment.link after update pdf bugs
                         let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.fileId ?? "") ? attachment.fileId : nil)
 
                         if let imageUrl = previewUrl {

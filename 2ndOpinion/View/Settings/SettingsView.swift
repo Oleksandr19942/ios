@@ -14,6 +14,7 @@ struct SettingsView: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var websiteViewModel: WebsiteManager
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @Environment(\.dismiss) private var dismiss
     
     @State private var selectedType: SelectionType? = nil
@@ -34,6 +35,10 @@ struct SettingsView: View {
                         UniversalSectionView {
                             UniversalRowView(title: "Email".localized, subtitle: userViewModel.user?.email ?? "") { }
                             UniversalDivider()
+                            if subscriptionViewModel.isPremiumUser {
+                                UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro") { }
+                                UniversalDivider()
+                            }
                             UniversalRowView(
                                 title: SelectionType.language.localizedTitle,
                                 subtitle: LanguageManager.shared.displayLanguage(languageManager.currentLanguage),
@@ -138,7 +143,7 @@ struct SettingsView: View {
             UserDefaults.standard.removeObject(forKey: "onboardingStep")
             UserDefaults.standard.removeObject(forKey: userViewModel.activeUserKey)
             isLoading = false
-            userViewModel.openLogIn = true  
+            userViewModel.openLogIn = true
         }
     }
 }

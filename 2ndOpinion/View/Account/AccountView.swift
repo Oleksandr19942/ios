@@ -35,6 +35,7 @@ struct AccountView: View {
             })
             Text("PROFILES".localized)
                 .customFont(style: .bodyMMedium)
+                .foregroundColor(Color.black.opacity(0.56))
                 .padding(.leading, 16)
             
             
@@ -99,6 +100,7 @@ struct AccountView: View {
             
             Divider()
                 .padding(.horizontal)
+                .padding(.top, 8)
             
             AccountRowView(
                 icon: .accountMP,
@@ -132,7 +134,6 @@ struct AccountView: View {
                 }
                 Button("CancelButton".localized, role: .cancel) { }
             }
-            
             Spacer()
         }
         .onAppear {
@@ -143,7 +144,7 @@ struct AccountView: View {
             }
         }
         .padding(.top, 8)
-        .frame(height: 369 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
+        .frame(height: 358 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
         .background(Color.white)
         .cornerRadius(24)
         .padding(.horizontal)

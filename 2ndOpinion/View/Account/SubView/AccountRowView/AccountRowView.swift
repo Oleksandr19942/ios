@@ -22,13 +22,13 @@ struct AccountRowView: View {
                     .frame(width: iconSize.width, height: iconSize.height)
                 
                 Text(title)
-                    .customFont(style: .bodyLExact)
+                    .customFont(style: .bodyLMediumTight)
                     .foregroundColor(Color.black)
                 
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .customFont(style: .bodyLMedium)
-                        .foregroundColor(.grey153)
+                        .customFont(style: .bodyLMediumTight)
+                        .foregroundColor(Color.black.opacity(0.56))
                 }
                 
                 Spacer()

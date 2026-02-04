@@ -50,6 +50,7 @@ struct AccountView: View {
                             userViewModel.clearUserActiveUser()
                             medicalRecordsViewModel.clearRecords()
                             summeryViewModel.allSummaries.removeAll()
+                            summeryViewModel.isFetchingChatSummaries = false
                             fileListViewModel.files.removeAll()
                             UserDefaults.standard.lastActiveChatId = nil
                         }

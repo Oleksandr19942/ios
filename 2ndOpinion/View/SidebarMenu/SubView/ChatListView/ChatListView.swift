@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     var selectedItem: Route
     var onDeleteRequested: (ChatData) -> Void
     var onRenameRequested: (ChatData) -> Void
@@ -50,6 +51,7 @@ struct ChatListView: View {
             .onTapGesture {
                 Task {
                     await chatViewModel.switchToChat(chat, skip: false)
+                    summeryViewModel.isFetchingChatSummaries = false
                     onSelectChat(chat)
                 }
             }

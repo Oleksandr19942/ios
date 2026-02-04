@@ -82,4 +82,18 @@ final class ChatMessageLocalCache {
         }
         try modelContext.save()
     }
+    
+    func clearSummary(withId summaryId: String) async throws {
+        let fetchDescriptor = FetchDescriptor<ChatDataMessage>()
+        let allMessages = try modelContext.fetch(fetchDescriptor)
+
+        let messagesWithSummary = allMessages.filter { $0.summary?.id == summaryId }
+
+        guard !messagesWithSummary.isEmpty else { return }
+
+        for message in messagesWithSummary {
+            modelContext.delete(message)
+        }
+        try modelContext.save()
+    }
 }

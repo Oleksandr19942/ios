@@ -97,6 +97,46 @@ extension SummeryViewModel {
         }
     }
     
+    func fetchSummariesForUser(userId: String, limit: Int? = nil) async {
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            let result = try await Amplify.API.query(
+                request: .list(
+                    SummeryInChat.self,
+                    limit: limit
+                )
+            )
+            
+            switch result {
+            case .success(let paginatedList):
+                let summaries = paginatedList.elements
+                    .filter { $0.patientId == userId }
+                    .sorted { lhs, rhs in
+                        let lhsDate = lhs.createdAt?.foundationDate ?? .distantPast
+                        let rhsDate = rhs.createdAt?.foundationDate ?? .distantPast
+                        return rhsDate < lhsDate
+                    }
+                DispatchQueue.main.async {
+                    self.allSummaries = summaries
+                }
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to fetch summaries for user \(userId): \(error.localizedDescription)")
+                DispatchQueue.main.async {
+                    self.allSummaries = []
+                }
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchSummariesForUser: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                self.allSummaries = []
+            }
+        }
+    }
+    
     func fetchSummeryById(_ id: String) async throws -> SummeryInChat? {
         isLoading = true
         defer { isLoading = false }

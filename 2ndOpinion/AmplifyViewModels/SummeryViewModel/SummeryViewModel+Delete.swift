@@ -8,48 +8,53 @@
 import Foundation
 import Amplify
 import FirebaseCrashlytics
+import SwiftData
 
 @MainActor
 extension SummeryViewModel {
-    func deleteSummary(summaryId: String) async throws {
-           isLoading = true
-           defer { isLoading = false }
-
-           let mutation = """
-           mutation deleteSummaryInChat($summaryId: String!) {
-             deleteSummaryInChat(summaryId: $summaryId)
-           }
-           """
-
-           struct DeleteSummaryInChatResponse: Decodable {
-               let deleteSummaryInChat: String
-           }
-
-           let request = GraphQLRequest<DeleteSummaryInChatResponse>(
-               document: mutation,
-               variables: ["summaryId": summaryId],
-               responseType: DeleteSummaryInChatResponse.self
-           )
-
-           do {
-               let result = try await Amplify.API.mutate(request: request)
-
-               switch result {
-               case .success:
-                   allSummaries.removeAll { $0.id == summaryId }
-                   print("🗑️ Summary deleted:", summaryId)
-
-               case .failure(let error):
-                   print("❌ Failed to delete summary:", error)
-                   Crashlytics.crashlytics().record(error: error)
-                   Crashlytics.crashlytics().log("GraphQL error in deleteSummary: \(error.localizedDescription)")
-                   throw error
-               }
-           } catch {
-               print("⚠️ Unexpected delete error:", error)
-               Crashlytics.crashlytics().record(error: error)
-               Crashlytics.crashlytics().log("Unexpected error in deleteSummary: \(error.localizedDescription)")
-               throw error
-           }
-       }
+    func deleteSummary(summaryId: String, modelContext: ModelContext? = nil) async throws {
+        isLoading = true
+        defer { isLoading = false }
+        
+        let mutation = """
+        mutation deleteSummaryInChat($summaryId: String!) {
+          deleteSummaryInChat(summaryId: $summaryId)
+        }
+        """
+        
+        struct DeleteSummaryInChatResponse: Decodable {
+            let deleteSummaryInChat: String
+        }
+        
+        let request = GraphQLRequest<DeleteSummaryInChatResponse>(
+            document: mutation,
+            variables: ["summaryId": summaryId],
+            responseType: DeleteSummaryInChatResponse.self
+        )
+        
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            
+            switch result {
+            case .success:
+                allSummaries.removeAll { $0.id == summaryId }
+                
+                if let modelContext {
+                    let localCache = ChatMessageLocalCache(modelContext: modelContext)
+                    try await localCache.clearSummary(withId: summaryId)
+                }
+                
+            case .failure(let error):
+                print("❌ Failed to delete summary:", error)
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in deleteSummary: \(error.localizedDescription)")
+                throw error
+            }
+        } catch {
+            print("⚠️ Unexpected delete error:", error)
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in deleteSummary: \(error.localizedDescription)")
+            throw error
+        }
+    }
 }

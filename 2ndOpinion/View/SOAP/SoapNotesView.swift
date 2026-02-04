@@ -88,64 +88,54 @@ struct SoapNotesView: View {
                     onAdd: nil
                 )
             } else {
-                List {
-                    ForEach(summeryViewModel.allSummaries, id: \.id) { summary in
-                        ZStack {
-                            NavigationLink(destination: SoapNoteDetailsView(summery: summary)) {
-                                EmptyView()
-                            }
-                            .opacity(0)
-                            
-                            HStack {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(summary.title ?? "soap.note.default".localized)
-                                        .customFont(style: .bodyMRegular)
-                                        .lineLimit(1)
-                                        .foregroundColor(Color.black.opacity(0.56))
-                                        .truncationMode(.tail)
-                                    
-                                    Text(summary.chiefComplaint ?? "soap.note.default".localized)
-                                        .customFont(style: .bodyLMedium)
-                                        .lineLimit(1)
-                                        .truncationMode(.tail)
-                                    
-                                    Text(summeryViewModel.formattedDate(summary.from))
-                                        .customFont(style: .bodyMRegular)
-                                        .foregroundColor(Color.black.opacity(0.56))
-                                        .lineLimit(1)
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(summeryViewModel.allSummaries, id: \.id) { summary in
+                            NavigationLink {
+                                SoapNoteDetailsView(summery: summary)
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(summary.title ?? "soap.note.default".localized)
+                                            .customFont(style: .bodyMRegular)
+                                            .lineLimit(1)
+                                            .foregroundColor(Color.black.opacity(0.56))
+                                            .truncationMode(.tail)
+                                        
+                                        Text(summary.chiefComplaint ?? "soap.note.default".localized)
+                                            .customFont(style: .bodyLMedium)
+                                            .lineLimit(1)
+                                            .truncationMode(.tail)
+                                        
+                                        Text(summeryViewModel.formattedDate(summary.from))
+                                            .customFont(style: .bodyMRegular)
+                                            .foregroundColor(Color.black.opacity(0.56))
+                                            .lineLimit(1)
+                                    }
+                                    Spacer()
                                 }
-                                Spacer()
+                                .padding(.horizontal)
+                                .frame(height: 96)
+                                .background(Color.white)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.grey224, lineWidth: 1)
+                                )
+                                .contextMenu {
+                                    CustomMenuView(
+                                        onDelete: {
+                                            handleDelete(summaryId: summary.id)
+                                        },
+                                        mode: .deleteOnly
+                                    )
+                                }
                             }
-                            .padding(.horizontal)
-                            .frame(height: 96)
-                            .background(Color.white)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .strokeBorder(Color.grey224, lineWidth: 1)
-                            )
-                            .contextMenu {
-                                 CustomMenuView(
-                                     onDelete: {
-                                         Task {
-                                             do {
-                                                 try await summeryViewModel.deleteSummary(summaryId: summary.id)
-                                             } catch {
-                                                 print("❌ Failed to delete summary:", error)
-                                             }
-                                         }
-                                     },
-                                     mode: .deleteOnly
-                                 )
-                             }
+                            .buttonStyle(.plain)
                         }
-                        .padding(.vertical, 6)
-                        .listRowInsets(EdgeInsets())
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                     }
+                    .padding(.horizontal)
+                    .padding(.vertical, 6)
                 }
-                .listStyle(PlainListStyle())
-                .padding(.horizontal)
             }
             
             Spacer()
@@ -154,13 +144,28 @@ struct SoapNotesView: View {
         .onAppear {
             Task {
                 guard let userId = userViewModel.user?.id else { return }
-                await summeryViewModel.searchSummeryInChat(userId: userId)
+                await summeryViewModel.fetchSummariesForUser(userId: userId)
             }
         }
         .onChange(of: userViewModel.user) { newUser in
             Task {
                 guard let userId = newUser?.id else { return }
-                await summeryViewModel.searchSummeryInChat(userId: userId)
+                await summeryViewModel.fetchSummariesForUser(userId: userId)
+            }
+        }
+    }
+    
+    private func handleDelete(summaryId: String) {
+        Task {
+            do {
+                let context = chatViewModel.modelContext
+                try await summeryViewModel.deleteSummary(summaryId: summaryId, modelContext: context)
+                
+                await MainActor.run {
+                    chatViewModel.messagesData.removeAll { $0.summary?.id == summaryId }
+                }
+            } catch {
+                print("❌ Failed to delete summary:", error)
             }
         }
     }

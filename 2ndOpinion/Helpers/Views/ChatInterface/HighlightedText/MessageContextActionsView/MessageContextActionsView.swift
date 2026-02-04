@@ -71,12 +71,12 @@ struct MessageContextActionsView: View {
                             }
                         }
                     }
-                    
-                    if actions?.contains(where: { $0.action == .changeUser }) == true {
-                        CreateChildChatButton(title: "SwitchAccount".localized) {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                navigationManager.showAccountView = true
-                            }
+                }
+                
+                if actions?.contains(where: { $0.action == .changeUser }) == true {
+                    CreateChildChatButton(title: "SwitchAccount".localized) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            navigationManager.showAccountView = true
                         }
                     }
                 }

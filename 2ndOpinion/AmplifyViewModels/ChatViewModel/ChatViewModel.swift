@@ -62,7 +62,7 @@ class ChatViewModel: ObservableObject {
     private let subscriptionManager = ChatSubscriptionManager()
     private let localCache: ChatMessageLocalCache
 
-    private let modelContext: ModelContext
+    let modelContext: ModelContext
     var isEditingNote: Bool {
         editingItem != nil
     }

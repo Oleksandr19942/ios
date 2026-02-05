@@ -16,7 +16,21 @@ struct AssistantMessageActionBar: View {
     var isBookmarked: Bool = false
     var likeStatus: Int = 0
 
-    @State private var reaction: AssistantReaction = .none
+    @State private var reactionOverride: AssistantReaction? = nil
+
+    private var reaction: AssistantReaction {
+        reactionOverride ?? reactionFromStatus
+    }
+
+    private var reactionFromStatus: AssistantReaction {
+        if likeStatus == 1 {
+            return .like
+        }
+        if likeStatus == -1 {
+            return .dislike
+        }
+        return .none
+    }
 
     var body: some View {
         HStack(spacing: 2) {
@@ -40,10 +54,10 @@ struct AssistantMessageActionBar: View {
 
             if reaction != .dislike {
                 LikeDislikeReactionButton(
-                    image: likeStatus == 1 ? "ic_like_black_assistant_bar" : "ic_like_assistant_bar"
+                    image: reaction == .like ? "ic_like_black_assistant_bar" : "ic_like_assistant_bar"
                 ) {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        reaction = reaction == .like ? .none : .like
+                        reactionOverride = reaction == .like ? .some(.none) : .some(.like)
                     }
                     onLike()
                 }
@@ -51,17 +65,20 @@ struct AssistantMessageActionBar: View {
 
             if reaction != .like {
                 LikeDislikeReactionButton(
-                    image: likeStatus == -1 ? "ic_dislike_black_assistant_bar" : "ic_dislike_assistant_bar"
+                    image: reaction == .dislike ? "ic_dislike_black_assistant_bar" : "ic_dislike_assistant_bar"
                 ) {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        reaction = reaction == .dislike ? .none : .dislike
+                        reactionOverride = reaction == .dislike ? .some(.none) : .some(.dislike)
                     }
                     onDislike()
                 }
             }
         }
         .animation(.easeInOut(duration: 0.25), value: reaction)
-        .frame(width: 168, height: 32, alignment: .leading)
+        .onChange(of: likeStatus) {
+            reactionOverride = nil
+        }
+        .frame(height: 32, alignment: .leading)
         .padding(.leading, 8)
     }
 }

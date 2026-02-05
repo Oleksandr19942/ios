@@ -35,7 +35,7 @@ struct MessageContextActionsView: View {
             VStack(alignment: .leading, spacing: 4) {
 
                 if !isUser {
-                    HStack {
+                    HStack(spacing: 8) {
                         AssistantMessageActionBar(
                             onCopy: onCopy,
                             onSave: onSave,
@@ -51,10 +51,10 @@ struct MessageContextActionsView: View {
                                 links: links,
                                 messageId: messageId
                             )
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
                         }
-
-                        Spacer()
                     }
+                    .animation(.easeInOut(duration: 0.25), value: showLinksButton)
                 }
 
                 if userViewModel.user?.accountType != .child {

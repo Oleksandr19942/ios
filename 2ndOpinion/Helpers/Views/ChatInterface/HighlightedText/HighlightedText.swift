@@ -28,6 +28,7 @@ struct HighlightedText: View {
     let actions: [CustomActionsTypeData]?
     var isBookmarked: Bool? = nil
     var likeStatus: Int? = nil
+    var isTopPadding: Bool? = nil
     
     var onCopy: (() -> Void)?
     var onSave: (() -> Void)?
@@ -61,6 +62,7 @@ struct HighlightedText: View {
         actions: [CustomActionsTypeData]? = nil,
         isBookmarked: Bool? = nil,
         likeStatus: Int? = nil,
+        isTopPadding: Bool? = nil,
         onCopy: (() -> Void)? = nil,
         onSave: (() -> Void)? = nil,
         onShare: (() -> Void)? = nil,
@@ -81,6 +83,7 @@ struct HighlightedText: View {
         self.onAnimationComplete = onAnimationComplete
         self.isBookmarked = isBookmarked
         self.likeStatus = likeStatus
+        self.isTopPadding = isTopPadding
         self.onCopy = onCopy
         self.onSave = onSave
         self.onShare = onShare
@@ -194,6 +197,7 @@ struct HighlightedText: View {
                 isBookmarked: isBookmarked ?? false,
                 likeStatus: likeStatus ?? 0
             )
+            .padding(.top, (isTopPadding ?? false) ? -12 : 0)
         }
         .onAppear {
             if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {

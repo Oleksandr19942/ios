@@ -350,6 +350,7 @@ struct ChatInterface: View {
                     actions: message.actions,
                     isBookmarked: message.isBookmarked,
                     likeStatus: message.likeStatus ?? 0,
+                    isTopPadding: true,
                     onCopy: {
                         UIPasteboard.general.string = message.content ?? ""
                         toastMessage = "Text copied.".localized

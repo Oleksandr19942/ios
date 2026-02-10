@@ -120,11 +120,6 @@ struct SavedMessagesView: View {
             }
             .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
         }
-        .onAppear {
-            Task {
-                await chatViewModel.fetchSavedMessages(userID: userViewModel.user?.id ?? "")
-            }
-        }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)
             guard !Task.isCancelled, let userId = userViewModel.user?.id else { return }

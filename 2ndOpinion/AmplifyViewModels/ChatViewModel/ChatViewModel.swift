@@ -251,6 +251,17 @@ class ChatViewModel: ObservableObject {
                 action: .bookmark
             )
             messagesData[index] = updated
+            let newItem = SavedItem.message(updated)
+            let existsInSaved = savedItems.contains { item in
+                if case .message(let m) = item {
+                    return m.id == updated.id
+                }
+                return false
+            }
+            if !existsInSaved {
+                savedItems.append(newItem)
+                savedItems.sort { $0.timestamp < $1.timestamp }
+            }
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to save bookmark (chat). Error: \(error.localizedDescription)")
@@ -271,6 +282,12 @@ class ChatViewModel: ObservableObject {
                 action: .remove
             )
             messagesData[index] = updated
+            savedItems.removeAll { item in
+                if case .message(let m) = item {
+                    return m.id == message.id
+                }
+                return false
+            }
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to remove bookmark (chat). Error: \(error.localizedDescription)")

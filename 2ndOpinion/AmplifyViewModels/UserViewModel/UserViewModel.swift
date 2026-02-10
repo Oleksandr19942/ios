@@ -203,6 +203,7 @@ class UserViewModel: ObservableObject {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)
                 chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
             }
+            let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
         }
     }
     

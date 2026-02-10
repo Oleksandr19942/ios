@@ -22,6 +22,8 @@ struct SoapNotesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
+    @Environment(\.modelContext) private var modelContext
     @FocusState private var isSearchFocused: Bool
     @State private var summaryToNavigate: SummaryNavigationItem?
     
@@ -84,14 +86,7 @@ struct SoapNotesView: View {
                 )
             }
             
-            if summeryViewModel.isLoading {
-                VStack {
-                    Spacer()
-                    CustomProgressView()
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if summeryViewModel.allSummaries.isEmpty {
+            if summeryViewModel.allSummaries.isEmpty {
                 EmptyStatePlaceholderView(
                     imageName: "emptyStateSM",
                     title: "no_summaries".localized,
@@ -106,33 +101,42 @@ struct SoapNotesView: View {
                             Button {
                                 summaryToNavigate = SummaryNavigationItem(summary: summary, openInEditMode: false)
                             } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(summary.title ?? "soap.note.default".localized)
-                                            .customFont(style: .bodyMRegular)
-                                            .lineLimit(1)
-                                            .foregroundColor(Color.black.opacity(0.56))
-                                            .truncationMode(.tail)
-                                        
-                                        Text(summary.chiefComplaint ?? "soap.note.default".localized)
-                                            .customFont(style: .bodyLMedium)
-                                            .lineLimit(1)
-                                            .truncationMode(.tail)
-                                        
-                                        Text(summeryViewModel.formattedDate(summary.from))
-                                            .customFont(style: .bodyMRegular)
-                                            .foregroundColor(Color.black.opacity(0.56))
-                                            .lineLimit(1)
+                                ZStack {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 5) {
+                                            Text(summary.title ?? "soap.note.default".localized)
+                                                .customFont(style: .bodyMRegular)
+                                                .lineLimit(1)
+                                                .foregroundColor(Color.black.opacity(0.56))
+                                                .truncationMode(.tail)
+                                            
+                                            Text(summary.chiefComplaint ?? "soap.note.default".localized)
+                                                .customFont(style: .bodyLMedium)
+                                                .lineLimit(1)
+                                                .truncationMode(.tail)
+                                            
+                                            Text(summeryViewModel.formattedDate(summary.from))
+                                                .customFont(style: .bodyMRegular)
+                                                .foregroundColor(Color.black.opacity(0.56))
+                                                .lineLimit(1)
+                                        }
+                                        Spacer()
                                     }
-                                    Spacer()
+                                    .padding(.horizontal)
+                                    .frame(height: 96)
+                                    .background(Color.white)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(Color.grey224, lineWidth: 1)
+                                    )
+
+                                    if summeryViewModel.isDeletingSummary,
+                                       summeryViewModel.deletingSummaryId == summary.id {
+                                        Color.white.opacity(0.7)
+                                            .cornerRadius(12)
+                                        CustomProgressView()
+                                    }
                                 }
-                                .padding(.horizontal)
-                                .frame(height: 96)
-                                .background(Color.white)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.grey224, lineWidth: 1)
-                                )
                                 .contextMenu {
                                     CustomMenuView(
                                         onDelete: {
@@ -185,18 +189,15 @@ struct SoapNotesView: View {
             }
         }
         .navigationBarHidden(true)
-        .onAppear {
-            Task {
-                guard let userId = userViewModel.user?.id else { return }
-                summeryViewModel.startListening(userId: userId)
-                await summeryViewModel.fetchSummariesForUser(userId: userId)
-            }
-        }
         .onChange(of: userViewModel.user) { newUser in
             Task {
                 guard let userId = newUser?.id else { return }
                 summeryViewModel.startListening(userId: userId)
-                await summeryViewModel.fetchSummariesForUser(userId: userId)
+                await summeryViewModel.fetchSummariesForUser(
+                    userId: userId,
+                    modelContext: modelContext,
+                    networkMonitor: networkMonitor
+                )
             }
         }
     }

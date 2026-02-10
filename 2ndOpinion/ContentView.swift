@@ -7,10 +7,14 @@
 
 import SwiftUI
 import Amplify
+import SwiftData
 
 struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         ZStack {
@@ -36,6 +40,15 @@ struct ContentView: View {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()
                 await appleHealthViewModel.saveAppleHealthOncePerDay()
+                
+                 if let userId = userViewModel.user?.id {
+                     summeryViewModel.startListening(userId: userId)
+                     await summeryViewModel.fetchSummariesForUser(
+                         userId: userId,
+                         modelContext: modelContext,
+                         networkMonitor: networkMonitor
+                     )
+                 }
             }
         }
     }

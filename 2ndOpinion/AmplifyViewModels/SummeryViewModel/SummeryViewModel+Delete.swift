@@ -19,7 +19,11 @@ extension SummeryViewModel {
         onSuccess: (() -> Void)? = nil
     ) async throws {
         isDeletingSummary = true
-        defer { isDeletingSummary = false }
+        deletingSummaryId = summaryId
+        defer {
+            isDeletingSummary = false
+            deletingSummaryId = nil
+        }
 
         let mutation = """
         mutation deleteSummaryInChat($summaryId: String!) {
@@ -43,10 +47,14 @@ extension SummeryViewModel {
             switch result {
             case .success:
                 allSummaries.removeAll { $0.id == summaryId }
-                chatViewModel?.messagesData.removeAll { $0.summary?.id == summaryId }
+                if let chatViewModel {
+                    chatViewModel.messagesData.removeAll { $0.summary?.id == summaryId }
+                }
                 if let modelContext {
-                    let localCache = ChatMessageLocalCache(modelContext: modelContext)
-                    try await localCache.clearSummary(withId: summaryId)
+                    let summaryCache = SummaryLocalCache(modelContext: modelContext)
+                    try await summaryCache.deleteSummary(withId: summaryId)
+                    let chatCache = ChatMessageLocalCache(modelContext: modelContext)
+                    try await chatCache.clearSummary(withId: summaryId)
                 }
                 onSuccess?()
                 

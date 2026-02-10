@@ -8,10 +8,14 @@
 import Amplify
 import Foundation
 import FirebaseCrashlytics
+import SwiftData
 
 @MainActor
 extension SummeryViewModel {
-    func updateSummaryInChat(summary: SummeryInChat) async throws -> SummeryInChat {
+    func updateSummaryInChat(
+        summary: SummeryInChat,
+        modelContext: ModelContext? = nil
+    ) async throws -> SummeryInChat {
         isUpdateSummary = true
 
         let mutation = """
@@ -79,11 +83,14 @@ extension SummeryViewModel {
                 let updatedSummary = response.updateSummaryInChat
                 let refreshedSummary = try? await fetchSummeryById(updatedSummary.id)
                 let finalSummary = refreshedSummary ?? updatedSummary
-
                 if let index = allSummaries.firstIndex(where: { $0.id == finalSummary.id }) {
                     allSummaries[index] = finalSummary
                 } else {
                     allSummaries.insert(finalSummary, at: 0)
+                }
+                if let modelContext {
+                    let localCache = SummaryLocalCache(modelContext: modelContext)
+                    try? await localCache.upsertSummary(finalSummary)
                 }
 
                 return finalSummary

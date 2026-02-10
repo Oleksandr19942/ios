@@ -8,6 +8,7 @@
 import Foundation
 import Amplify
 import FirebaseCrashlytics
+import SwiftData
 
 @MainActor
 extension SummeryViewModel {
@@ -83,7 +84,6 @@ extension SummeryViewModel {
             switch result {
             case .success(let response):
                 let summary = response.createSummaryInChat
-                print("✅ Created summary with id:", summary.id)
                 allSummaries.insert(summary, at: 0)
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
@@ -97,9 +97,17 @@ extension SummeryViewModel {
         }
     }
     
-    func fetchSummariesForUser(userId: String, limit: Int? = nil) async {
+    func fetchSummariesForUser(userId: String, modelContext: ModelContext, networkMonitor: NetworkMonitor, limit: Int? = nil) async {
         isLoading = true
         defer { isLoading = false }
+        let localCache = SummaryLocalCache(modelContext: modelContext)
+        if let localSummaries = try? await localCache.fetchSummaries(forUserId: userId),
+           !localSummaries.isEmpty {
+            allSummaries = localSummaries
+        } else {
+            allSummaries = []
+        }
+        guard networkMonitor.isConnected else { return }
 
         do {
             let result = try await Amplify.API.query(
@@ -118,22 +126,18 @@ extension SummeryViewModel {
                         let rhsDate = rhs.createdAt?.foundationDate ?? .distantPast
                         return rhsDate < lhsDate
                     }
-                DispatchQueue.main.async {
-                    self.allSummaries = summaries
+                
+                allSummaries = summaries
+                Task {
+                    try? await localCache.saveSummaries(summaries)
                 }
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("Failed to fetch summaries for user \(userId): \(error.localizedDescription)")
-                DispatchQueue.main.async {
-                    self.allSummaries = []
-                }
             }
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Unexpected error in fetchSummariesForUser: \(error.localizedDescription)")
-            DispatchQueue.main.async {
-                self.allSummaries = []
-            }
         }
     }
     

@@ -23,6 +23,7 @@ class SummeryViewModel: ObservableObject {
     @Published var isShowingDetailsSheet: Bool = false
     @Published var showSummaryPopupUnavailable = false
     @Published var showSummaryPopupInformation = false
+    @Published var deletingSummaryId: String? = nil
 
     private let store = AnimatedSummaryStore()
     let api: GraphQLMutating

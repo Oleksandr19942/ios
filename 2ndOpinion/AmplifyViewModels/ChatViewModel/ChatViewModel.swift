@@ -208,49 +208,80 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    func updateBookmarkSave(for message: ChatDataMessage) {
+    func removeBookmark(for message: ChatDataMessage) {
         if let index = savedItems.firstIndex(where: {
             if case .message(let m) = $0 { return m.id == message.id } else { return false }
         }) {
             let item = message
             item.isBookmarked = false
             savedItems.remove(at: index)
-            print("❌ Removed bookmark for message \(item.id) from savedItems")
-    
-            Task { await updateMessageInDatabase(item.toChatMessage(), action: .remove) }
+            if let messagesIndex = messagesData.firstIndex(where: { $0.id == item.id }) {
+                messagesData[messagesIndex].isBookmarked = false
+            }
+            Task {
+                do {
+                    let updated = try await repository.updateMessage(
+                        message: item.toChatMessage(),
+                        action: .remove
+                    )
+
+                    if let messagesIndex = self.messagesData.firstIndex(where: { $0.id == updated.id }) {
+                        self.messagesData[messagesIndex] = updated
+                    }
+                } catch {
+                    Crashlytics.crashlytics().record(error: error)
+                    Crashlytics.crashlytics().log("Failed to remove bookmark (saved messages). Error: \(error.localizedDescription)")
+                    self.errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
+                }
+            }
         } else {
             print("⚠️ Message not found in savedItems for ID: \(message.id)")
         }
     }
     
-    func updateBookmark(for message: ChatDataMessage, user userID: String) async {
+    func saveBookmark(for message: ChatDataMessage, user userID: String) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
-        messagesData[index].isBookmarked.toggle()
-
-        print("➡️ updateBookmark: \(message.id), new isBookmarked = \(messagesData[index].isBookmarked)")
+        guard messagesData[index].isBookmarked == false else { return }
+        messagesData[index].isBookmarked = true
         do {
             var chatMessage = messagesData[index].toChatMessage()
             chatMessage.userId = userID
-
             let updated = try await repository.updateMessage(
                 message: chatMessage,
-                action: messagesData[index].isBookmarked ? .bookmark : .remove
+                action: .bookmark
             )
-
             messagesData[index] = updated
-            print("✅ Bookmark updated and returned from backend: \(updated.isBookmarked)")
         } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to save bookmark (chat). Error: \(error.localizedDescription)")
             errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
-            messagesData[index].isBookmarked.toggle()
-            print("❌ Failed to update bookmark for \(message.id): \(error)")
+            messagesData[index].isBookmarked = false
+        }
+    }
+
+    func removeBookmark(for message: ChatDataMessage, user userID: String) async {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
+        guard messagesData[index].isBookmarked == true else { return }
+        messagesData[index].isBookmarked = false
+        do {
+            var chatMessage = messagesData[index].toChatMessage()
+            chatMessage.userId = userID
+            let updated = try await repository.updateMessage(
+                message: chatMessage,
+                action: .remove
+            )
+            messagesData[index] = updated
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to remove bookmark (chat). Error: \(error.localizedDescription)")
+            errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
+            messagesData[index].isBookmarked = true
         }
     }
 
     func updateLike(for message: ChatDataMessage) async {
         guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
-
         messagesData[index].likeStatus = messagesData[index].likeStatus == 1 ? nil : 1
-
         do {
             let updated = try await repository.updateMessage(
                 message: messagesData[index].toChatMessage(),
@@ -258,6 +289,8 @@ class ChatViewModel: ObservableObject {
             )
             messagesData[index] = updated
         } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to update like. Error: \(error.localizedDescription)")
             errorMessage = "Failed to update like: \(error.localizedDescription)"
         }
     }
@@ -274,6 +307,8 @@ class ChatViewModel: ObservableObject {
             )
             messagesData[index] = updated
         } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to update dislike. Error: \(error.localizedDescription)")
             errorMessage = "Failed to update dislike: \(error.localizedDescription)"
         }
     }
@@ -293,15 +328,17 @@ class ChatViewModel: ObservableObject {
             let result = try await Amplify.API.query(request: .update(tempMessage))
             switch result {
             case .success(let updatedChatMessage):
-                print("Message updated successfully in the database: \(updatedChatMessage)")
                 await self.handleAction(action, with: message)
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to update message in database. Error: \(error)")
             }
         } catch let error as APIError {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to update message in database. APIError: \(error.errorDescription)")
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to update message in database. Error: \(error.localizedDescription)")
         }
         
         isLoading = false
@@ -417,11 +454,14 @@ class ChatViewModel: ObservableObject {
                 print("Message added successfully to database: \(createdMessage)")
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to save message to database. Error: \(error)")
             }
         } catch let error as APIError {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to save message to database. APIError: \(error.errorDescription)")
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to save message to database. Error: \(error.localizedDescription)")
         }
     }
     

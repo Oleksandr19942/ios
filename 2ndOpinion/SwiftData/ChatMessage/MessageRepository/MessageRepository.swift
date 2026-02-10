@@ -100,15 +100,11 @@ final class MessageRepository: ChatMessageService {
     
     func fetchSavedMessages(userID: String) async -> [SavedItem] {
         guard !userID.isEmpty else {
-            print("❌ fetchSavedMessages: userID пустий")
             return []
         }
 
         do {
-            let allLocalMessages = try await localCache.fetchMessages(forChatId: userID)
-            let localBookmarked = allLocalMessages.filter {
-                $0.isBookmarked && $0.userId == userID
-            }
+            let localBookmarked = try await localCache.fetchBookmarkedMessages(forUserId: userID)
 
             let bookmarkedMessagesRequest = GraphQLRequest<ChatMessage>.list(
                 ChatMessage.self,
@@ -121,9 +117,7 @@ final class MessageRepository: ChatMessageService {
             switch bookmarkedMessagesResult {
             case .success(let list):
                 remoteMessages = Array(list)
-                print("✅ Fetched \(remoteMessages.count) bookmarked messages from API")
             case .failure(let error):
-                print("❌ Failed to fetch bookmarked messages from API: \(error)")
                 remoteMessages = []
             }
 
@@ -139,7 +133,6 @@ final class MessageRepository: ChatMessageService {
             case .success(let list):
                 notes = Array(list)
             case .failure(let error):
-                print("❌ Failed to fetch notes: \(error)")
                 notes = []
             }
 
@@ -156,12 +149,10 @@ final class MessageRepository: ChatMessageService {
             }
 
             let allItems = (mappedLocal + mappedRemote + mappedNotes)
+                .deduped(by: \.id)
                 .sorted { $0.timestamp < $1.timestamp }
-
-            print("📌 Final saved items count: \(allItems.count)")
             return allItems
         } catch {
-            print("❌ Failed to fetch saved items: \(error)")
             return []
         }
     }

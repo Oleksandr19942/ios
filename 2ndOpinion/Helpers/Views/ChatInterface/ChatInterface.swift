@@ -281,7 +281,7 @@ struct ChatInterface: View {
                                 chatViewModel.startEditing(item: .message(message))
                             },
                             onRemove: { updatedMessage in
-                                chatViewModel.updateBookmarkSave(for: updatedMessage)
+                                chatViewModel.removeBookmark(for: updatedMessage)
                                 toastMessage = "Removed from saved".localized
                                 toastType = .remove
                                 isShowingToast = true
@@ -296,12 +296,17 @@ struct ChatInterface: View {
                                 isShowingToast = true
                             },
                             onSave: { updatedMessage in
+                                let isBookmarked = updatedMessage.isBookmarked
                                 Task {
                                     if let userID = userViewModel.user?.id {
-                                        await chatViewModel.updateBookmark(for: message, user: userID)
+                                        if isBookmarked {
+                                            await chatViewModel.removeBookmark(for: message, user: userID)
+                                        } else {
+                                            await chatViewModel.saveBookmark(for: message, user: userID)
+                                        }
                                     }
                                 }
-                                toastMessage = (updatedMessage.isBookmarked)
+                                toastMessage = isBookmarked
                                 ? "Message removed.".localized
                                 : "Message saved.".localized
                                 toastType = .saved
@@ -359,17 +364,22 @@ struct ChatInterface: View {
                     },
                     onSave: {
                         if isSavedMessages {
-                            chatViewModel.updateBookmarkSave(for: message)
+                            chatViewModel.removeBookmark(for: message)
                             toastMessage = "Removed from saved".localized
                             toastType = .remove
                             isShowingToast = true
                         } else {
+                            let isBookmarked = message.isBookmarked
                             Task {
                                 if let userID = userViewModel.user?.id {
-                                    await chatViewModel.updateBookmark(for: message, user: userID)
+                                    if isBookmarked {
+                                        await chatViewModel.removeBookmark(for: message, user: userID)
+                                    } else {
+                                        await chatViewModel.saveBookmark(for: message, user: userID)
+                                    }
                                 }
                             }
-                            toastMessage = message.isBookmarked
+                            toastMessage = isBookmarked
                             ? "Message removed.".localized
                             : "Message saved.".localized
                             toastType = .saved

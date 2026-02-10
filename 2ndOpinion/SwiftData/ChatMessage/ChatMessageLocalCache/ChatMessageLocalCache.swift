@@ -57,6 +57,17 @@ final class ChatMessageLocalCache {
         let messages = try modelContext.fetch(descriptor)
         return messages
     }
+
+    func fetchBookmarkedMessages(forUserId userId: String) async throws -> [ChatDataMessage] {
+        let descriptor = FetchDescriptor<ChatDataMessage>(
+            predicate: #Predicate { message in
+                message.isBookmarked == true && message.userId == userId
+            },
+            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+        )
+        let messages = try modelContext.fetch(descriptor)
+        return messages
+    }
     
     func saveMessages(_ messages: [ChatDataMessage]) async throws {
         for message in messages {

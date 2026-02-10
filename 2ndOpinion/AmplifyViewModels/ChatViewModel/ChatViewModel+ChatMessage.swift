@@ -19,6 +19,8 @@ extension ChatViewModel {
             let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
             print("✅ Message sent successfully")
         } catch let apiError as APIError {
+            Crashlytics.crashlytics().record(error: apiError)
+            Crashlytics.crashlytics().log("Failed to send message. APIError: \(apiError.errorDescription)")
             switch apiError {
             case .networkError(let description, _, _):
                 errorMessage = "Network connection failed. Please check your Internet."
@@ -44,6 +46,7 @@ extension ChatViewModel {
             isSendingMessage = false
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to send message. Error: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
             isLoadingMessages = false
             isSendingMessage = false
@@ -74,6 +77,7 @@ extension ChatViewModel {
 
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to fetch messages for chat. Error: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
         }
 
@@ -103,11 +107,14 @@ extension ChatViewModel {
                 print("Message deleted successfully: \(deletedMessage)")
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to remove saved message. Error: \(error)")
             }
         } catch let error as APIError {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to remove saved message. APIError: \(error.errorDescription)")
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to remove saved message. Error: \(error.localizedDescription)")
         }
         isLoading = false
     }
@@ -129,11 +136,14 @@ extension ChatViewModel {
                 }
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to remove note. Error: \(error)")
             }
         } catch let error as APIError {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to remove note. APIError: \(error.errorDescription)")
         } catch {
             Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to remove note. Error: \(error.localizedDescription)")
         }
         isLoading = false
     }

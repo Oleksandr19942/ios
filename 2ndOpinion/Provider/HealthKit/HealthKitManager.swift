@@ -483,6 +483,7 @@ class HealthKitManager: ObservableObject {
         }
 
         print("****************************************")
+        isDataFetched = true
     }
 
     let allTypesForSharing: Set<HKSampleType> = [

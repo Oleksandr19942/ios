@@ -60,7 +60,6 @@ final class AppleHealthViewModel: ObservableObject {
             )
 
             _ = try await Amplify.API.mutate(request: .create(appleHealth))
-            print("✅ Apple Health data saved")
             return true
 
         } catch {
@@ -76,7 +75,6 @@ final class AppleHealthViewModel: ObservableObject {
     ) async {
         guard let user = userViewModel.user else { return }
         guard user.accountType == .main else { return }
-
         let defaults = UserDefaults.standard
         let now = Date()
         let calendar = Calendar.current
@@ -88,6 +86,16 @@ final class AppleHealthViewModel: ObservableObject {
                 return
             }
         }
+
+        if healthManager.canFetchHealthData() {
+            if !healthManager.isDataFetched {
+                await healthManager.readAllHealthData()
+            }
+        } else {
+            errorMessage = "HealthKit access is not available or not authorized"
+            return
+        }
+
         let success = await saveAppleHealth(isConnected: isConnected)
         if success {
             defaults.set(today, forKey: AppleHealthPolicy.lastSavedDateKey)

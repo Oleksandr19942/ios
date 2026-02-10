@@ -55,14 +55,11 @@ struct SyncAppleHealthView: View {
     }
 
     private func authorizeAppleHealth() {
-        print("🔄 Checking HealthKit authorization status...")
-        
         if isFromProfile {
             isLoading = true
         }
 
         if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
-            print("✅ HealthKit access already granted.")
             proceedAfterAuthorization(success: true)
             return
         }

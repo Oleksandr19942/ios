@@ -10,39 +10,36 @@ import SwiftUI
 struct SoapChatView: View {
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     var summary: CustomDataSummaryInChatType?
-    @Binding var progress: CGFloat
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(summary?.title ??  "")
-                .customFont(style: TypographyStyle.bodyLMedium)
+            Text(summary?.title ?? "")
+                .lineLimit(1)
+                .foregroundColor(Color.black.opacity(0.56))
+                .truncationMode(.tail)
+                .customFont(style: .bodyMRegular)
             
-            HStack(spacing: 4) {
-                if let date = summary?.createdAt  {
-                    Text(date.formatted(date: .abbreviated, time: .omitted))
-                        .customFont(style: TypographyStyle.bodyMRegular)
-                        .foregroundColor(.gray)
-                }
-            }
+            Text(summary?.chiefComplaint ?? "soap.note.default".localized)
+                .customFont(style: .bodyLMedium)
+                .lineLimit(1)
+                .truncationMode(.tail)
             
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.gray.opacity(0.1))
-                    .frame(height: 6)
-                
-                Capsule()
-                    .fill(Color.black)
-                    .scaleEffect(x: progress, y: 1, anchor: .leading)
+            if let date = summary?.createdAt  {
+                Text(date.formatted(date: .abbreviated, time: .omitted))
+                    .lineLimit(1)
+                    .foregroundColor(Color.black.opacity(0.56))
+                    .truncationMode(.tail)
+                    .customFont(style: .bodyMRegular)
             }
         }
         .padding()
-        .frame(height: 78)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(height: 96, alignment: .topLeading)
         .background(Color.white)
-        .cornerRadius(12)
+        .cornerRadius(16)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.grey224, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.black.opacity(0.08), lineWidth: 1)
         )
     }
 }

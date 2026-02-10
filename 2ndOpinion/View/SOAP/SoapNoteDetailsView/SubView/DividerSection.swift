@@ -15,3 +15,7 @@ struct DividerSection: View {
             .padding(.vertical, 4)
     }
 }
+
+#Preview {
+    DividerSection()
+}

@@ -12,37 +12,43 @@ import SwiftData
 
 @MainActor
 extension SummeryViewModel {
-    func deleteSummary(summaryId: String, modelContext: ModelContext? = nil) async throws {
-        isLoading = true
-        defer { isLoading = false }
-        
+    func deleteSummary(
+        summaryId: String,
+        modelContext: ModelContext? = nil,
+        chatViewModel: ChatViewModel? = nil,
+        onSuccess: (() -> Void)? = nil
+    ) async throws {
+        isDeletingSummary = true
+        defer { isDeletingSummary = false }
+
         let mutation = """
         mutation deleteSummaryInChat($summaryId: String!) {
           deleteSummaryInChat(summaryId: $summaryId)
         }
         """
-        
+
         struct DeleteSummaryInChatResponse: Decodable {
             let deleteSummaryInChat: String
         }
-        
+
         let request = GraphQLRequest<DeleteSummaryInChatResponse>(
             document: mutation,
             variables: ["summaryId": summaryId],
             responseType: DeleteSummaryInChatResponse.self
         )
-        
+
         do {
             let result = try await Amplify.API.mutate(request: request)
-            
+
             switch result {
             case .success:
                 allSummaries.removeAll { $0.id == summaryId }
-                
+                chatViewModel?.messagesData.removeAll { $0.summary?.id == summaryId }
                 if let modelContext {
                     let localCache = ChatMessageLocalCache(modelContext: modelContext)
                     try await localCache.clearSummary(withId: summaryId)
                 }
+                onSuccess?()
                 
             case .failure(let error):
                 print("❌ Failed to delete summary:", error)

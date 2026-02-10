@@ -160,18 +160,8 @@ struct HighlightedText: View {
             if let summary = summary {
                 let id = summary.id
 
-                SoapChatView(
-                    summary: summary,
-                    progress: Binding(
-                        get: { summeryViewModel.progressByID[id] ?? 0.0 },
-                        set: { summeryViewModel.progressByID[id] = $0 }
-                    )
-                )
+                SoapChatView(summary: summary)
                 .padding(.all, 8)
-                .onAppear {
-                    summeryViewModel.prepareProgress(for: id)
-                    summeryViewModel.startProgress(for: id)
-                }
                 .onTapGesture {
                     let shortSummary = summary
                     Task {
@@ -221,9 +211,8 @@ struct HighlightedText: View {
         }
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {
-                SoapNoteDetailsView(summery: selected)
+                SoapNoteDetailsView(summery: selected, summeryViewModel: summeryViewModel, isSheetPresentation: true)
                     .padding(.top, 16)
-                    .environmentObject(summeryViewModel)
             }
         }
         .fullScreenCover(isPresented: $navigationManager.showChildProfile) {

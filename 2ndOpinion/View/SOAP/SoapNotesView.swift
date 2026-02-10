@@ -5,13 +5,25 @@
 //  Created by Oleksandr Metelev on 05.08.2025.
 //
 
+import FirebaseCrashlytics
 import SwiftUI
+
+private struct SummaryNavigationItem: Identifiable, Hashable {
+    let id: String
+    let openInEditMode: Bool
+    
+    init(summary: SummeryInChat, openInEditMode: Bool) {
+        self.id = summary.id
+        self.openInEditMode = openInEditMode
+    }
+}
 
 struct SoapNotesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @FocusState private var isSearchFocused: Bool
+    @State private var summaryToNavigate: SummaryNavigationItem?
     
     var openSideBar: () -> Void
     
@@ -91,8 +103,8 @@ struct SoapNotesView: View {
                 ScrollView {
                     LazyVStack(spacing: 12) {
                         ForEach(summeryViewModel.allSummaries, id: \.id) { summary in
-                            NavigationLink {
-                                SoapNoteDetailsView(summery: summary)
+                            Button {
+                                summaryToNavigate = SummaryNavigationItem(summary: summary, openInEditMode: false)
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 5) {
@@ -126,7 +138,10 @@ struct SoapNotesView: View {
                                         onDelete: {
                                             handleDelete(summaryId: summary.id)
                                         },
-                                        mode: .deleteOnly
+                                        onEdit: {
+                                            summaryToNavigate = SummaryNavigationItem(summary: summary, openInEditMode: true)
+                                        },
+                                        mode: .editDelete
                                     )
                                 }
                             }
@@ -140,16 +155,47 @@ struct SoapNotesView: View {
             
             Spacer()
         }
+        .navigationDestination(item: $summaryToNavigate) { item in
+            Group {
+                if let summary = summeryViewModel.allSummaries.first(where: { $0.id == item.id }) {
+                    SoapNoteDetailsView(
+                        summery: summary,
+                        summeryViewModel: summeryViewModel,
+                        openInEditMode: item.openInEditMode
+                    )
+                } else {
+                    ContentUnavailableView(
+                        "Summary not found".localized,
+                        systemImage: "doc.text.magnifyingglass",
+                        description: Text("The summary may have been deleted".localized)
+                    )
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Back".localized) {
+                                summaryToNavigate = nil
+                            }
+                        }
+                    }
+                }
+            }
+            .onDisappear {
+                DispatchQueue.main.async {
+                    summaryToNavigate = nil
+                }
+            }
+        }
         .navigationBarHidden(true)
         .onAppear {
             Task {
                 guard let userId = userViewModel.user?.id else { return }
+                summeryViewModel.startListening(userId: userId)
                 await summeryViewModel.fetchSummariesForUser(userId: userId)
             }
         }
         .onChange(of: userViewModel.user) { newUser in
             Task {
                 guard let userId = newUser?.id else { return }
+                summeryViewModel.startListening(userId: userId)
                 await summeryViewModel.fetchSummariesForUser(userId: userId)
             }
         }
@@ -157,16 +203,11 @@ struct SoapNotesView: View {
     
     private func handleDelete(summaryId: String) {
         Task {
-            do {
-                let context = chatViewModel.modelContext
-                try await summeryViewModel.deleteSummary(summaryId: summaryId, modelContext: context)
-                
-                await MainActor.run {
-                    chatViewModel.messagesData.removeAll { $0.summary?.id == summaryId }
-                }
-            } catch {
-                print("❌ Failed to delete summary:", error)
-            }
+            try await summeryViewModel.deleteSummary(
+                summaryId: summaryId,
+                modelContext: chatViewModel.modelContext,
+                chatViewModel: chatViewModel
+            )
         }
     }
 }

@@ -45,6 +45,7 @@ struct AccountView: View {
                         await MainActor.run {
                             chatViewModel.clearChatData()
                             chatViewModel.stopListening()
+                            summeryViewModel.stopListening()
                             isPresented = false
                             userViewModel.stopUserSubscription()
                             userViewModel.clearUserActiveUser()

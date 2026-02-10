@@ -265,6 +265,13 @@ struct ChatView: View {
             .onChange(of: userViewModel.user?.id) { _, _ in
                 userViewModel.refreshChatData()
             }
+            .onChange(of: userViewModel.user?.id) { _, newId in
+                if let id = newId {
+                    summeryViewModel.startListening(userId: id)
+                } else {
+                    summeryViewModel.stopListening()
+                }
+            }
         }
     }
     

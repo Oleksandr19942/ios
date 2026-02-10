@@ -13,6 +13,7 @@ struct ChildProfile: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.presentationMode) var presentationMode
     
@@ -134,6 +135,7 @@ struct ChildProfile: View {
                                     healthKitManager.reset()
                                     chatViewModel.clearChatData()
                                     chatViewModel.stopListening()
+                                    summeryViewModel.stopListening()
                                     userViewModel.stopUserSubscription()
                                 }
                             } else {

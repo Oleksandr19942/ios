@@ -15,6 +15,7 @@ struct SettingsView: View {
     @EnvironmentObject var websiteViewModel: WebsiteManager
     @EnvironmentObject var navigationManager: NavigationManager
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     @Environment(\.dismiss) private var dismiss
     
     @State private var selectedType: SelectionType? = nil
@@ -135,6 +136,7 @@ struct SettingsView: View {
             healthKitManager.reset()
             userViewModel.clearUserData()
             chatViewModel.stopListening()
+            summeryViewModel.stopListening()
             userViewModel.stopUserSubscription()
             userViewModel.isProfileComplete = false
             navigationManager.showSettingsView = false

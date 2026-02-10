@@ -38,6 +38,9 @@
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "This action can’t be undone. Are you sure you want to delete this conversation?";
 "Rename conversation" = "Rename conversation";
 "Save changes" = "Save changes";
+"Update" = "Update";
+"PDF" = "PDF";
+"Download as pdf" = "Download as PDF";
 "Enter new name" = "Enter new name";
 
 //MARK: ErrorsView
@@ -361,6 +364,8 @@
 "Health profile" = "Health profile";
 
 // MARK: SOAP
+"updating_summary" = "Updating summary";
+"deleting_summary" = "Deleting summary";
 "Summary generation" = "Summary generation";
 "Summary unavailable" = "Summary unavailable";
 "Information for summary" = "Information for summary";
@@ -379,6 +384,7 @@
 "Date: " = "Date ";
 "Name: " = "Name ";
 "Age: " = "Age ";
+"Age" = "Age";
 "Gender: " = "Gender ";
 "End day: " = "End day ";
 
@@ -406,6 +412,8 @@
 "Summary" = "Summary";
 "DifferentialDiagnoses" = "Differential Diagnoses";
 "No summaries available" = "No summaries available";
+"Summary not found" = "Summary not found";
+"The summary may have been deleted" = "The summary may have been deleted";
 
 "Referrals" = "Referrals";
 "Education" = "Education";

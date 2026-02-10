@@ -37,3 +37,7 @@ struct KeyValueView: View {
         .padding(.vertical, 4)
     }
 }
+
+#Preview {
+    KeyValueView(input: "Hello, world!", title: "Title")
+}

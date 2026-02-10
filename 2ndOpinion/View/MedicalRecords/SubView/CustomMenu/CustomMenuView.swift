@@ -11,6 +11,7 @@ enum CustomMenuMode {
     case full
     case editDelete
     case deleteOnly
+    case pdfEdit
 }
 
 struct CustomMenuView: View {
@@ -18,6 +19,7 @@ struct CustomMenuView: View {
     let onExploreAI: () -> Void
     let onDelete: () -> Void
     let onEdit: () -> Void
+    let onPdf: () -> Void
     var mode: CustomMenuMode = .full
     
     init(
@@ -25,52 +27,77 @@ struct CustomMenuView: View {
         onExploreAI: @escaping () -> Void = {},
         onDelete: @escaping () -> Void = {},
         onEdit: @escaping () -> Void = {},
+        onPdf: @escaping () -> Void = {},
         mode: CustomMenuMode = .full
     ) {
         self._isMenuVisible = isMenuVisible ?? .constant(false)
         self.onExploreAI = onExploreAI
         self.onDelete = onDelete
         self.onEdit = onEdit
+        self.onPdf = onPdf
         self.mode = mode
     }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if mode == .full {
+            if mode == .pdfEdit {
                 CustomMenuButton(
-                    title: "Explore with AI".localized,
-                    icon: "contextMenuChat",
+                    title: "Download as pdf".localized,
+                    icon: "contextMenuShare",
                     action: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isMenuVisible = false
-                        }
-                        onExploreAI()
+                        isMenuVisible = false
+                        onPdf()
                     },
                     foregroundColor: .primary
                 )
-           
-            
-            Rectangle()
-                .fill(Color(.grey242))
-                .frame(height: 1)
-            }
-            
-            if mode != .deleteOnly {
+
+                UniversalDivider()
+
                 CustomMenuButton(
                     title: "Edit".localized,
                     icon: "contextMenuEdit",
                     action: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isMenuVisible = false
-                        }
+                        isMenuVisible = false
                         onEdit()
                     },
                     foregroundColor: .primary
                 )
-                
-                Rectangle()
-                    .fill(Color(.grey242))
-                    .frame(height: 1)
+
+                UniversalDivider()
+
+                CustomMenuButton(
+                    title: "Delete".localized,
+                    icon: "contextMenuDelete",
+                    action: {
+                        isMenuVisible = false
+                        onDelete()
+                    },
+                    foregroundColor: .red
+                )
+            } else if mode == .full {
+                CustomMenuButton(
+                    title: "Explore with AI".localized,
+                    icon: "contextMenuChat",
+                    action: {
+                        isMenuVisible = false
+                        onExploreAI()
+                    },
+                    foregroundColor: .primary
+                )
+                UniversalDivider()
+            }
+            
+            if mode != .deleteOnly && mode != .pdfEdit {
+                CustomMenuButton(
+                    title: "Edit".localized,
+                    icon: "contextMenuEdit",
+                    action: {
+                        isMenuVisible = false
+                        onEdit()
+                    },
+                    foregroundColor: .primary
+                )
+                UniversalDivider()
             }
             
             if mode == .full {
@@ -78,30 +105,26 @@ struct CustomMenuView: View {
                     title: "Share".localized,
                     icon: "contextMenuShare",
                     action: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isMenuVisible = false
-                        }
+                        isMenuVisible = false
                         shareLink()
                     },
                     foregroundColor: .primary
                 )
                 
-                Rectangle()
-                    .fill(Color(.grey242))
-                    .frame(height: 1)
+                UniversalDivider()
             }
             
+            if mode != .pdfEdit {
             CustomMenuButton(
                 title: "Delete".localized,
                 icon: "contextMenuDelete",
                 action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isMenuVisible = false
-                    }
+                    isMenuVisible = false
                     onDelete()
                 },
                 foregroundColor: .red
             )
+            }
         }
         .frame(width: 250)
         .padding(.vertical, 8)

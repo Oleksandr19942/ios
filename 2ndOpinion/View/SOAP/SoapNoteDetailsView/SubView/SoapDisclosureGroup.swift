@@ -34,7 +34,7 @@ struct SoapDisclosureGroup<Content: View>: View {
             label: {
                 Text(title)
                     .foregroundColor(.black)
-                    .customFont(style: TypographyStyle.bodyLSemibold)
+                    .customFont(style: .bodyLSemibold)
                     .padding(.leading, 6)
             }
         )

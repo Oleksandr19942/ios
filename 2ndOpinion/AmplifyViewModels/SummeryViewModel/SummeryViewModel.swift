@@ -13,14 +13,9 @@ import SwiftUI
 class SummeryViewModel: ObservableObject {
     @Published var allSummaries: [SummeryInChat] = []
     @Published var isLoading: Bool = false
+    @Published var isDeletingSummary: Bool = false
+    @Published var isUpdateSummary: Bool = false
     @Published var isFetchingChatSummaries: Bool = false
-    @Published var sharePDF: URL?
-    @Published var isSubjectiveExpanded: Bool = true
-    @Published var isObjectiveExpanded: Bool = false
-    @Published var isAssessmentExpanded: Bool = false
-    @Published var isPlanExpanded: Bool = false
-    @Published var showShareSheet: Bool = false
-    @Published var progressByID: [String: CGFloat] = [:]
     @Published var searchText = ""
     @Published var isSearching = false
     @Published var isSearchActive = false
@@ -30,8 +25,40 @@ class SummeryViewModel: ObservableObject {
     @Published var showSummaryPopupInformation = false
 
     private let store = AnimatedSummaryStore()
+    let api: GraphQLMutating
+    private let subscriptionManager = SummerySubscriptionManager()
     private var animating: Set<String> = []
     private let summaryInfoPopupKey = "hasShownSummaryInfoPopup"
+
+    init(api: GraphQLMutating = AmplifyAPIClient()) {
+        self.api = api
+        subscriptionManager.onSummaryChange = { [weak self] summary in
+            guard let self = self else { return }
+            Task { @MainActor in
+                if let index = self.allSummaries.firstIndex(where: { $0.id == summary.id }) {
+                    self.allSummaries[index] = summary
+                } else {
+                    self.allSummaries.insert(summary, at: 0)
+                }
+
+                if let selected = self.selectedSummary, selected.id == summary.id {
+                    self.selectedSummary = summary
+                }
+                
+                if self.isUpdateSummary {
+                    self.isUpdateSummary = false
+                }
+            }
+        }
+    }
+
+    func startListening(userId: String) {
+        subscriptionManager.startListening(userId: userId)
+    }
+
+    func stopListening() {
+        subscriptionManager.stopListening()
+    }
     
     func showInformationPopupOnce() {
         let hasShown = UserDefaults.standard.bool(forKey: summaryInfoPopupKey)
@@ -116,31 +143,5 @@ class SummeryViewModel: ObservableObject {
             return !text.isEmpty && text != "{}"
         }
         return valid(summery.vitals) || valid(summery.labs) || valid(summery.imaging)
-    }
-    
-    func prepareProgress(for id: String) {
-        if store.contains(id) {
-            progressByID[id] = 1.0
-        } else if progressByID[id] == nil {
-            progressByID[id] = 0.0
-        }
-    }
-
-    func startProgress(for id: String, duration: Double = 8) {
-        guard !store.contains(id), !animating.contains(id) else {
-            progressByID[id] = 1.0
-            return
-        }
-
-        animating.insert(id)
-        store.mark(id)
-
-        withAnimation(.linear(duration: duration)) {
-            progressByID[id] = 1.0
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
-            self?.animating.remove(id)
-        }
     }
 }

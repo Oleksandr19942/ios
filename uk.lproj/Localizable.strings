@@ -38,6 +38,9 @@
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "Цю дію неможливо скасувати. Ви впевнені, що хочете видалити цю розмову?";
 "Rename conversation" = "Перейменувати чат";
 "Save changes" = "Зберегти зміни";
+"Update" = "Оновити";
+"PDF" = "PDF";
+"Download as pdf" = "Завантажити як PDF";
 "Enter new name" = "Введіть нове ім'я";
 
 //MARK: ErrorsView
@@ -362,6 +365,8 @@
 "Health profile" = "Профіль здоров'я";
 
 // MARK: SOAP
+"updating_summary" = "Оновлення самарі";
+"deleting_summary" = "Видалення підсумку";
 "Summary generation" = "Підсумування";
 "Summary unavailable" = "Підбиття підсумків недоступне";
 "Information for summary" = "Дані для підсумку";
@@ -380,6 +385,7 @@
 "Date: " = "Дата ";
 "Name: " = "Ім’я ";
 "Age: " = "Вік ";
+"Age" = "Вік";
 "Gender: " = "Стать ";
 "End day: " = "Дані з ";
 
@@ -407,6 +413,8 @@
 "Summary" = "Ключові висновки";
 "DifferentialDiagnoses" = "Диференційний діагноз";
 "No summaries available" = "Немає доступних підсумків";
+"Summary not found" = "Підсумок не знайдено";
+"The summary may have been deleted" = "Можливо, підсумок було видалено";
 
 "Referrals" = "Направлення";
 "Education" = "Освіта";

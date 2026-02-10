@@ -14,6 +14,7 @@ struct UserProfile: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var summeryViewModel: SummeryViewModel
     
     @State private var selectedImage: UIImage?
     @State private var isShowingPhotoPicker = false
@@ -371,6 +372,7 @@ struct UserProfile: View {
             userViewModel.openUserProfile = false
             chatViewModel.clearChatData()
             chatViewModel.stopListening()
+            summeryViewModel.stopListening()
             userViewModel.stopUserSubscription()
             
             await chatViewModel.fetchChats(userID)

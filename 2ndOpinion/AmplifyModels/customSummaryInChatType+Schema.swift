@@ -3,15 +3,16 @@ import Amplify
 import Foundation
 
 extension customSummaryInChatType {
-  // MARK: - CodingKeys 
+  // MARK: - CodingKeys
    public enum CodingKeys: String, ModelKey {
     case id
     case title
+    case chiefComplaint
     case createdAt
   }
   
   public static let keys = CodingKeys.self
-  //  MARK: - ModelSchema 
+  //  MARK: - ModelSchema
   
   public static let schema = defineSchema { model in
     let customSummaryInChatType = customSummaryInChatType.keys
@@ -22,6 +23,7 @@ extension customSummaryInChatType {
     model.fields(
       .field(customSummaryInChatType.id, is: .required, ofType: .string),
       .field(customSummaryInChatType.title, is: .optional, ofType: .string),
+      .field(customSummaryInChatType.chiefComplaint, is: .optional, ofType: .string),
       .field(customSummaryInChatType.createdAt, is: .optional, ofType: .dateTime)
     )
     }

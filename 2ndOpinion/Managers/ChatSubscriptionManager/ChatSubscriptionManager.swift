@@ -51,7 +51,7 @@ class ChatSubscriptionManager {
                         
                         switch event {
                         case .connection(let state):
-                            print("🔌 Subscription connection state: \(state)")
+                            print("🔌 Chat subscription connection state: \(state)")
                         case .data(let result):
                             switch result {
                             case .success(var newMessage):

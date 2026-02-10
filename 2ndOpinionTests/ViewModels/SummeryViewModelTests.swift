@@ -11,6 +11,10 @@ import Amplify
 
 @MainActor
 final class SummeryViewModelTests: XCTestCase {
+
+    private struct UpdateSummaryInChatResponse: Decodable {
+        let updateSummaryInChat: SummeryInChat
+    }
     
     // MARK: - Properties
     
@@ -34,12 +38,6 @@ final class SummeryViewModelTests: XCTestCase {
         XCTAssertTrue(sut.allSummaries.isEmpty)
         XCTAssertFalse(sut.isLoading)
         XCTAssertFalse(sut.isFetchingChatSummaries)
-        XCTAssertNil(sut.sharePDF)
-        XCTAssertTrue(sut.isSubjectiveExpanded)
-        XCTAssertFalse(sut.isObjectiveExpanded)
-        XCTAssertFalse(sut.isAssessmentExpanded)
-        XCTAssertFalse(sut.isPlanExpanded)
-        XCTAssertFalse(sut.showShareSheet)
         XCTAssertEqual(sut.searchText, "")
         XCTAssertFalse(sut.isSearching)
         XCTAssertFalse(sut.isSearchActive)
@@ -239,26 +237,6 @@ final class SummeryViewModelTests: XCTestCase {
         
         // Then
         XCTAssertTrue(result)
-    }
-    
-    // MARK: - Progress Management Tests
-    
-    func testStartProgress_SetsProgressToOne() {
-        // Given
-        let testID = "test-summary-id"
-        sut.prepareProgress(for: testID)
-        
-        // When
-        sut.startProgress(for: testID, duration: 0.1)
-        
-        // Then
-        // After starting, progress should eventually reach 1.0
-        let expectation = XCTestExpectation(description: "Progress should complete")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            XCTAssertEqual(self.sut.progressByID[testID], 1.0)
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
     }
     
     // MARK: - Popup Management Tests

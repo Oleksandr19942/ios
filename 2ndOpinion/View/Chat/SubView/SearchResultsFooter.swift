@@ -15,10 +15,7 @@ struct SearchResultsFooter: View {
     var body: some View {
         if !searchText.isEmpty {
             VStack(spacing: 0) {
-                Divider()
-                    .frame(height: 1)
-                    .background(Color(.grey242))
-
+                UniversalDivider()
                 HStack {
                     Image(.countSearch)
                         .resizable()

@@ -31,8 +31,7 @@ struct ProfileChildRow: View {
             .padding(.horizontal, 16)
 
             if showDivider {
-                Divider()
-                    .background(Color(.grey242))
+               UniversalDivider()  
             }
         }
         .background(Color.white)

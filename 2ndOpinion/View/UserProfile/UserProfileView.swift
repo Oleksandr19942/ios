@@ -248,13 +248,13 @@ struct UserProfile: View {
                                 showUploadMenu = false
                                 isShowingPhotoPicker = true
                             }
-                            Divider()
+                            UniversalDivider()
                             MedicationMenuRowView(title: "TakePhoto".localized, imageName: "ic_camera") {
                                 showUploadMenu = false
                                 isShowingCamera = true
                             }
                             if selectedImage != nil || userViewModel.user?.avatar != nil {
-                                Divider()
+                                UniversalDivider()
                                 
                                 MedicationMenuRowView(
                                     title: "RemovePhoto".localized,

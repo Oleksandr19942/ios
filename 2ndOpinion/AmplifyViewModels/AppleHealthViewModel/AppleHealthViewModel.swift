@@ -10,10 +10,6 @@ import Foundation
 import Amplify
 import FirebaseCrashlytics
 
-private enum AppleHealthPolicy {
-    static let lastSavedDateKey = "appleHealth.lastSavedDate"
-}
-
 @MainActor
 final class AppleHealthViewModel: ObservableObject {
     @Published var isSaving = false
@@ -70,23 +66,11 @@ final class AppleHealthViewModel: ObservableObject {
         }
     }
 
-    func saveAppleHealthOncePerDay(
+    func saveAppleHealthOnLaunch(
         isConnected: Bool? = nil
     ) async {
         guard let user = userViewModel.user else { return }
         guard user.accountType == .main else { return }
-        let defaults = UserDefaults.standard
-        let now = Date()
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-
-        if let lastSaved = defaults.object(forKey: AppleHealthPolicy.lastSavedDateKey) as? Date {
-            let lastSavedDay = calendar.startOfDay(for: lastSaved)
-            if lastSavedDay == today {
-                return
-            }
-        }
-
         if healthManager.canFetchHealthData() {
             if !healthManager.isDataFetched {
                 await healthManager.readAllHealthData()
@@ -96,9 +80,6 @@ final class AppleHealthViewModel: ObservableObject {
             return
         }
 
-        let success = await saveAppleHealth(isConnected: isConnected)
-        if success {
-            defaults.set(today, forKey: AppleHealthPolicy.lastSavedDateKey)
-        }
+        _ = await saveAppleHealth(isConnected: isConnected)
     }
 }

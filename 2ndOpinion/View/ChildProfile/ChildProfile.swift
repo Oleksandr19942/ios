@@ -68,8 +68,7 @@ struct ChildProfile: View {
                         .animation(.default, value: isBirthdayPickerVisible)
                         .padding(.horizontal, 16)
                         .background(Color.white)
-                        Divider()
-                            .background(Color(.grey242))
+                        UniversalDivider()
                         
                         HStack {
                             Text("gender".localized)
@@ -100,7 +99,7 @@ struct ChildProfile: View {
                     }
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color(.grey242))
+                            .stroke(Color(.grey242), lineWidth: 1)
                     )
                     .padding(.horizontal, 16)
                     .padding(.top, 16)

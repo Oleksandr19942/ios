@@ -31,17 +31,16 @@ struct MedicationCardView: View {
 
                 Text("\(medication.strength ?? "") \(medication.unit ?? "") · \(medication.frequency ?? "-")")
                     .customFont(style: .bodyMRegular)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Color.black.opacity(0.56))
             }
             .padding(.leading, 8)
             Spacer()
 
-//            Button(action: {
-//                onMenuTapped?()
-//            }) {
-//                Image(systemName: "ellipsis")
-//                    .foregroundColor(.gray)
-//            }
+            Image(.arrowRight)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 20, height: 20)
+            
         }
         .frame(height: 64)
         .padding(.horizontal, 16)

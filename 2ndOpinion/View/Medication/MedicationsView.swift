@@ -29,19 +29,6 @@ struct MedicationsView: View {
                         ForEach(medicationInfoViewModel.medicationInfoList, id: \.id) { medication in
                             MedicationCardView(medication: medication)
                                 .onTapGesture { medicationInfoViewModel.openMedication(medication, mode: .view) }
-                                .contextMenu {
-                                    CustomMenuView(
-                                        onDelete: {
-                                            Task {
-                                                await medicationInfoViewModel.deleteMedication(medication)
-                                            }
-                                        },
-                                        onEdit: {
-                                            medicationInfoViewModel.openMedication(medication, mode: .edit)
-                                        },
-                                        mode: .editDelete
-                                    )
-                                }
                                 .padding(.horizontal, 16)
                         }
                     }

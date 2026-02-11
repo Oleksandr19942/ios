@@ -39,7 +39,7 @@ struct ContentView: View {
         .onAppear {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()
-                await appleHealthViewModel.saveAppleHealthOncePerDay()
+                await appleHealthViewModel.saveAppleHealthOnLaunch()
                 
                  if let userId = userViewModel.user?.id {
                      summeryViewModel.startListening(userId: userId)

@@ -101,9 +101,8 @@ struct SideBarProfile: View {
                             isSelected: selectedItem == .library
                         )
                         .equatable()
-                        Rectangle()
-                            .fill(Color.grey242)
-                            .frame(height: 1)
+                        UniversalDivider()
+                            .padding(.trailing, 16)
                             .padding(.vertical, 8)
                     }
                     .listRowInsets(EdgeInsets())

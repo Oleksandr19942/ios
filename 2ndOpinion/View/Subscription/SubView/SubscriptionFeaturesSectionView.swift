@@ -22,7 +22,7 @@ struct SubscriptionFeaturesSectionView: View {
                     )
                     
                     if index != features.count - 1 {
-                        divider
+                        UniversalDivider()
                     }
                 }
             }
@@ -35,12 +35,6 @@ struct SubscriptionFeaturesSectionView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-    }
-
-    private var divider: some View {
-        Divider()
-            .background(Color.grey224)
-            .frame(height: 0.5)
     }
     
     private var features: [(imageName: String, title: String, subtitle: String?)] = [

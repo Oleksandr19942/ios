@@ -14,6 +14,7 @@ struct NewMedicationView: View {
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @State private var showUnsavedChangesModal = false
+    @State private var showHeaderMenu = false
     
     private var headerTitle: String {
         switch medicationInfoViewModel.viewMode {
@@ -29,16 +30,37 @@ struct NewMedicationView: View {
     private var showDoneButton: Bool {
         medicationInfoViewModel.viewMode != .view
     }
+
+    private var isDoneEnabled: Bool {
+        switch medicationInfoViewModel.viewMode {
+        case .create:
+            return medicationInfoViewModel.isFormValid
+        case .edit:
+            return medicationInfoViewModel.hasUnsavedChanges()
+        case .view:
+            return false
+        }
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
             VStack {
                 MedicationsHeaderView(title: headerTitle, showDone: showDoneButton,
                     onBack: {
-                    if medicationInfoViewModel.hasUnsavedChanges() {
-                        showUnsavedChangesModal = true
+                    if medicationInfoViewModel.viewMode == .edit {
+                        if medicationInfoViewModel.hasUnsavedChanges() {
+                            showUnsavedChangesModal = true
+                        } else {
+                            withAnimation(.easeInOut) {
+                                medicationInfoViewModel.viewMode = .view
+                            }
+                        }
                     } else {
-                        dismiss()
+                        if medicationInfoViewModel.hasUnsavedChanges() {
+                            showUnsavedChangesModal = true
+                        } else {
+                            dismiss()
+                        }
                     }
                    },
                    onDone: {
@@ -50,13 +72,24 @@ struct NewMedicationView: View {
                             await medicationInfoViewModel.createMedicationForUser(user.id)
                         case .edit:
                             await medicationInfoViewModel.updateMedicationForUser(user.id)
+                            await MainActor.run {
+                                withAnimation(.easeInOut) {
+                                    medicationInfoViewModel.viewMode = .view
+                                }
+                            }
+                            return
                         case .view:
                             break
                         }
 
                         dismiss()
                     }
-                },isFormValid: medicationInfoViewModel.isFormValid)
+                }, onMenu: medicationInfoViewModel.viewMode == .view ? {
+                    withAnimation(.easeInOut) {
+                        showHeaderMenu.toggle()
+                    }
+                } : nil,
+                isFormValid: isDoneEnabled)
                 
                 ScrollView(showsIndicators: false) {
                     MedicationImageSection(
@@ -69,12 +102,18 @@ struct NewMedicationView: View {
 
                     VStack(spacing: 0) {
                         textFieldRow(title: "Name".localized, text: $medicationInfoViewModel.name)
+                            .onChange(of: medicationInfoViewModel.name) { newValue in
+                                let filtered = newValue.removingEmojis()
+                                if filtered != newValue {
+                                    medicationInfoViewModel.name = filtered
+                                }
+                            }
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        Divider()
+                        UniversalDivider()
                         
                         textFieldRow(title: "Strength".localized, text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        Divider()
+                        UniversalDivider()
                     }
                     .cornerRadius(12)
                     .padding(.horizontal)
@@ -93,7 +132,7 @@ struct NewMedicationView: View {
                             )
                         }
                         .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        Divider()
+                        UniversalDivider()
                         
                         navigationLinkRow(
                             title: "Route of administration".localized,
@@ -110,7 +149,7 @@ struct NewMedicationView: View {
                             )
                         }
                         .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        Divider()
+                        UniversalDivider()
                         navigationLinkRow(
                             title: "Frequency of use".localized,
                             labelText: medicationInfoViewModel.frequency
@@ -126,7 +165,7 @@ struct NewMedicationView: View {
                             )
                         }
                         .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        Divider()
+                        UniversalDivider()
                         
                         formRow {
                             HStack {
@@ -176,7 +215,7 @@ struct NewMedicationView: View {
                             .background(Color.white)
                         }
                         
-                        Divider()
+                        UniversalDivider()
                         
                         navigationLinkRow(
                             title: "Duration".localized,
@@ -216,6 +255,51 @@ struct NewMedicationView: View {
             
             ImageScanView(medicationInfoViewModel: medicationInfoViewModel)
 
+            if showHeaderMenu {
+                Color.black.opacity(0.001)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation(.easeInOut) {
+                            showHeaderMenu = false
+                        }
+                    }
+            }
+
+            if showHeaderMenu {
+                VStack(alignment: .trailing, spacing: 0) {
+                    CustomMenuView(
+                        onDelete: {
+                            guard let medication = medicationInfoViewModel.medicationInfo else {
+                                withAnimation(.easeInOut) {
+                                    showHeaderMenu = false
+                                }
+                                return
+                            }
+
+                            withAnimation(.easeInOut) {
+                                showHeaderMenu = false
+                            }
+
+                            Task {
+                                await medicationInfoViewModel.deleteMedication(medication)
+                                dismiss()
+                            }
+                        },
+                        onEdit: {
+                            withAnimation(.easeInOut) {
+                                showHeaderMenu = false
+                            }
+                            medicationInfoViewModel.viewMode = .edit
+                        },
+                        mode: .editDelete
+                    )
+                }
+                .padding(.top, 72)
+                .padding(.trailing, 16)
+                .frame(maxWidth: .infinity, alignment: .topTrailing)
+                .zIndex(3)
+            }
+
             if medicationInfoViewModel.showUploadMenu {
                 VStack {
                     Spacer().frame(height: 135)
@@ -235,7 +319,7 @@ struct NewMedicationView: View {
                         medicationInfoViewModel.showUploadMenu = false
                     }
                     
-                    Divider()
+                    UniversalDivider()
                     
                     MedicationMenuRowView(title: "Take photo".localized, imageName: "ic_camera") {
                         medicationInfoViewModel.showCamera = true

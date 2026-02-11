@@ -13,14 +13,11 @@ struct MedicationsHeaderView: View {
     let onBack: () -> Void
     var onDone: (() -> Void)? = nil
     var onAdd: (() -> Void)? = nil
+    var onMenu: (() -> Void)? = nil
     var isFormValid: Bool = false
     
     var body: some View {
         VStack {
-//            RoundedRectangle(cornerRadius: 3)
-//                .fill(Color.grey224)
-//                .frame(width: 40, height: 5)
-//                .padding(.top, 8)
             HStack {
                 Button(action: onBack) {
                     Image(.arrowLeft)
@@ -28,7 +25,6 @@ struct MedicationsHeaderView: View {
                         .scaledToFit()
                         .frame(width: 20, height: 20)
                 }
-                
                 Spacer()
                 
                 if let onAdd = onAdd {
@@ -37,11 +33,18 @@ struct MedicationsHeaderView: View {
                             .foregroundColor(.blue43)
                     }
                 }
+
+                if let onMenu = onMenu {
+                    Button(action: onMenu) {
+                        Image(.addNewVisits)
+                            .frame(width: 24, height: 24)
+                    }
+                }
                 
                 if showDone, let onDone = onDone {
                     Button(action: onDone) {
                         Text("Done".localized)
-                            .customFont(style: TypographyStyle.bodyLRegular)
+                            .customFont(style: .bodyLRegular)
                             .foregroundColor(isFormValid ? .blue43 : .gray)
                     }
                     .disabled(!isFormValid)
@@ -51,15 +54,15 @@ struct MedicationsHeaderView: View {
             .padding(.top)
             .overlay(
                 Text(title)
-                    .customFont(style: TypographyStyle.buttonL)
+                    .customFont(style: .buttonL)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top)
             )
         }
-        .padding(.top, 8)
+        .padding(.top, 16)
     }
 }
 
 #Preview {
-    MedicationsHeaderView(title: "TEST", showDone: false, onBack: {}, onDone: {}, onAdd: {})
+    MedicationsHeaderView(title: "TEST", showDone: false, onBack: {}, onDone: {}, onAdd: {}, onMenu: {})
 }

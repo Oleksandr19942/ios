@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import PDFKit
 
 struct S3ImageView: View {
     @StateObject private var mediaLoaderViewModel: MediaLoaderViewModel
@@ -115,6 +116,25 @@ struct S3ImageView: View {
                             }
                         }
                 }
+            } else if let pdfData = mediaLoaderViewModel.pdfData,
+                      let pdfDocument = PDFDocument(data: pdfData),
+                      let page = pdfDocument.page(at: 0) {
+                Image(uiImage: page.thumbnail(of: CGSize(width: 512, height: 512), for: .mediaBox))
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: isFullScreen ? .infinity : maxWidth,
+                           maxHeight: isFullScreen ? .infinity : maxHeight)
+                    .clipped()
+                    .if(clipShapeEnabled) { view in
+                        view.clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .background {
+                        if showsBackground && !isFullScreen {
+                            Color(hex: "EBF5FF")
+                                .cornerRadius(12)
+                                .padding(-8)
+                        }
+                    }
             } else if mediaLoaderViewModel.isLoading {
                 CustomProgressView()
                     .padding(.leading)

@@ -49,7 +49,6 @@ extension ChatViewModel {
                 } else {
                     self.searchResults = []
                 }
-                print("Search found \(self.searchResults.count) messages in chat.")
             case .failure(let apiError):
                 self.errorMessage = "Error: \(apiError.localizedDescription)"
                 self.searchResults = []
@@ -62,6 +61,61 @@ extension ChatViewModel {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Unexpected error in searchChatMessages: \(error.localizedDescription)")
         }
+    }
+
+    func orderedSearchResultIds() -> [String] {
+        let searchResultIds = Set(searchResults.map { $0.idForScroll })
+        return messagesData
+            .map(\.id)
+            .filter { searchResultIds.contains($0) }
+    }
+
+    func orderedSavedSearchResultIds(noteResults: [UnifiedNoteType]) -> [String] {
+        let searchResultIds = Set(noteResults.map { $0.idForScroll })
+        return savedItems
+            .map { item in
+                switch item {
+                case .message(let message):
+                    return message.id
+                case .note(let note):
+                    return note.id
+                }
+            }
+            .filter { searchResultIds.contains($0) }
+    }
+
+    func searchResultScrollTargetId(
+        at index: Int,
+        isSavedMessages: Bool,
+        noteResults: [UnifiedNoteType]
+    ) -> String? {
+        let orderedIds = isSavedMessages
+            ? orderedSavedSearchResultIds(noteResults: noteResults)
+            : orderedSearchResultIds()
+        guard index >= 0, index < orderedIds.count else { return nil }
+        return orderedIds[index]
+    }
+
+    func canGoToPreviousSearchResult(selectedIndex: Int?) -> Bool {
+        guard let selectedIndex else { return false }
+        return selectedIndex > 0
+    }
+
+    func canGoToNextSearchResult(selectedIndex: Int?, resultsCount: Int) -> Bool {
+        guard let selectedIndex else { return false }
+        return selectedIndex < resultsCount - 1
+    }
+
+    func previousSearchResultIndex(current: Int?, resultsCount: Int) -> Int? {
+        guard resultsCount > 0 else { return nil }
+        guard let current else { return 0 }
+        return max(0, current - 1)
+    }
+
+    func nextSearchResultIndex(current: Int?, resultsCount: Int) -> Int? {
+        guard resultsCount > 0 else { return nil }
+        guard let current else { return resultsCount - 1 }
+        return min(resultsCount - 1, current + 1)
     }
 }
 

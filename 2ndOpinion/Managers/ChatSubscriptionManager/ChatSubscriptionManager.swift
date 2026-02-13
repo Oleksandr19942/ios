@@ -61,16 +61,12 @@ class ChatSubscriptionManager {
                                        let originalId = pendingOriginalIds[newMessage.id] {
                                         newMessage.originalId = originalId
                                         pendingOriginalIds.removeValue(forKey: newMessage.id)
-                                        print("✅ Assigned originalId \(originalId) to user message \(newMessage.id)")
                                     }
                                     
                                     guard newMessage.originalId != nil else {
-                                        print("⏳ Skipping user message \(newMessage.id) until originalId arrives")
                                         continue
                                     }
                                 }
-                                
-                                print("📩 Received message originalId: \(String(describing: newMessage.originalId)) | id: \(newMessage.id)")
                                 onNewMessage?(newMessage)
                                 
                             case .failure(let error):

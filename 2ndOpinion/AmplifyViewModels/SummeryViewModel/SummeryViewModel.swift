@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 
 @MainActor
-class SummeryViewModel: ObservableObject {
+class SummeryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     @Published var allSummaries: [SummeryInChat] = []
     @Published var isLoading: Bool = false
     @Published var isDeletingSummary: Bool = false

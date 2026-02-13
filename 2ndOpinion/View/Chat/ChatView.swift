@@ -29,6 +29,7 @@ struct ChatView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var navigationManager: NavigationManager
@@ -316,6 +317,15 @@ struct ChatView: View {
             originalId: originalId
         )
         chatViewModel.messagesData.append(localMessage)
+
+        if !uploadedFileUrls.isEmpty {
+            fileListViewModel.appendUploadedFiles(
+                urls: uploadedFileUrls,
+                userId: userId,
+                chatId: chatId,
+                createdAt: currentDate
+            )
+        }
         
         var taskID: UIBackgroundTaskIdentifier = .invalid
         var isTaskEnded = false

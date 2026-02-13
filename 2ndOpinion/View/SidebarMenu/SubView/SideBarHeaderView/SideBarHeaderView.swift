@@ -73,8 +73,8 @@ struct SideBarHeaderView: View {
         .contentShape(Rectangle())
         .padding(.top, UIApplication.topSafeAreaInset)
         .onTapGesture {
-            chatViewModel.showMenu = false
             onAccountTap()
+            chatViewModel.showMenu = false
         }
     }
 }

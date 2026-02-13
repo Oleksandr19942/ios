@@ -12,7 +12,7 @@ struct SecondOpinionApp: App {
     @StateObject private var fileUploadViewModel = FileUploadViewModel()
     @StateObject private var linkListManager = LinkListManager()
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
-    @StateObject private var summeryViewModel = SummeryViewModel()
+    @StateObject private var summeryViewModel: SummeryViewModel
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
     @StateObject private var attachmentViewModel = AttachmentViewModel()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
@@ -26,6 +26,9 @@ struct SecondOpinionApp: App {
     private let networkMonitor = NetworkMonitor()
 
     init() {
+        let summaryVM = SummeryViewModel()
+        _summeryViewModel = StateObject(wrappedValue: summaryVM)
+
         let userNetworkService = UserNetworkManager()
         let userLocalCache = UserLocalCache(modelContext: modelContainer.container.mainContext)
         let userRepository = DefaultUserRepository(
@@ -33,6 +36,7 @@ struct SecondOpinionApp: App {
             localCache: userLocalCache
         )
         let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext, networkMonitor: networkMonitor)
+        chatVM.summaryFetchingController = summaryVM
         _chatViewModel = StateObject(wrappedValue: chatVM)
 
         let userVM = UserViewModel(userRepository: userRepository, chatViewModel: chatVM, networkMonitor: networkMonitor)

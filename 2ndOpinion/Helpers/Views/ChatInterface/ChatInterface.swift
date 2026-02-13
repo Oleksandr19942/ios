@@ -12,6 +12,7 @@ struct ChatInterface: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var noteViewModel: NoteViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
@@ -46,6 +47,14 @@ struct ChatInterface: View {
                         if isSavedMessages {
                             ForEach(chatViewModel.savedItems, id: \.id) { item in
                                 messageView(for: item, scrollProxy: scrollViewProxy)
+                                    .id({
+                                        switch item {
+                                        case .message(let message):
+                                            return message.id
+                                        case .note(let note):
+                                            return note.id
+                                        }
+                                    }())
                             }
                         } else {
                             ForEach(chatViewModel.messagesData, id: \.id) { message in
@@ -109,8 +118,11 @@ struct ChatInterface: View {
                         }, alignment: .bottomTrailing
                     )
                     .onTapGesture {
-                        self.hideKeyboard()
-                        showOptions = false
+                        if showOptions {
+                            showOptions = false
+                        } else {
+                            self.hideKeyboard()
+                        }
                     }
                     .task {
                         try? await Task.sleep(nanoseconds: 2000_000_000)
@@ -134,29 +146,67 @@ struct ChatInterface: View {
                     .onChange(of: summeryViewModel.isFetchingChatSummaries) {
                         guard summeryViewModel.isFetchingChatSummaries else { return }
                         scrollAfter(delay: 0.05) {
-                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
+                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .center)
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index else { return }
-                        let results: [SearchResultIdentifiable] = isSavedMessages
-                        ? noteViewModel.searchNoteResults
-                        : chatViewModel.searchResults
-                        guard index < results.count else { return }
-                        let result = results[index]
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            scrollViewProxy.scrollTo(result.idForScroll, anchor: .top)
+                        guard let targetId = chatViewModel.searchResultScrollTargetId(
+                            at: index,
+                            isSavedMessages: isSavedMessages,
+                            noteResults: noteViewModel.searchNoteResults
+                        ) else { return }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            scrollViewProxy.scrollTo(targetId, anchor: .top)
+                        }
+                        DispatchQueue.main.async {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                scrollViewProxy.scrollTo(targetId, anchor: .top)
+                            }
+                        }
+                    }
+                    .onChange(of: orderedSearchResultIds()) { orderedIds in
+                        guard !searchText.isEmpty else {
+                            selectedResultIndex = nil
+                            return
+                        }
+                        guard !orderedIds.isEmpty else {
+                            selectedResultIndex = nil
+                            return
+                        }
+                        if let selectedResultIndex, selectedResultIndex >= orderedIds.count {
+                            self.selectedResultIndex = nil
                         }
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
+                        let orderedResultIds = orderedSearchResultIds()
                         SearchResultsFooter(
                             searchText: searchText,
-                            resultsCount: isSavedMessages
-                            ? noteViewModel.searchNoteResults.count
-                            : chatViewModel.searchResults.count,
-                            selectedResultIndex: $selectedResultIndex
+                            resultsCount: orderedResultIds.count,
+                            selectedResultIndex: $selectedResultIndex,
+                            onPrevious: {
+                                selectedResultIndex = chatViewModel.previousSearchResultIndex(
+                                    current: selectedResultIndex,
+                                    resultsCount: orderedResultIds.count
+                                )
+                            },
+                            onNext: {
+                                selectedResultIndex = chatViewModel.nextSearchResultIndex(
+                                    current: selectedResultIndex,
+                                    resultsCount: orderedResultIds.count
+                                )
+                            },
+                            canGoPrevious: selectedResultIndex == nil
+                                ? !orderedResultIds.isEmpty
+                                : chatViewModel.canGoToPreviousSearchResult(selectedIndex: selectedResultIndex),
+                            canGoNext: selectedResultIndex == nil
+                                ? !orderedResultIds.isEmpty
+                                : chatViewModel.canGoToNextSearchResult(
+                                    selectedIndex: selectedResultIndex,
+                                    resultsCount: orderedResultIds.count
+                                )
                         )
                         .contentShape(Rectangle())
                         
@@ -185,6 +235,15 @@ struct ChatInterface: View {
                                 updateFocus()
                             }
                             .onChange(of: chatViewModel.showMenu) {
+                                guard !navigationManager.showAccountView else { return }
+                                updateFocus()
+                            }
+                            .onChange(of: navigationManager.showAccountView) { isShown in
+                                if isShown {
+                                    focusedField = nil
+                                    return
+                                }
+                                guard !isSavedMessages, !isSearchActive, !chatViewModel.showMenu else { return }
                                 updateFocus()
                             }
                         }
@@ -320,8 +379,11 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            showOptions = false
-            self.hideKeyboard()
+            if showOptions {
+                showOptions = false
+            } else {
+                self.hideKeyboard()
+            }
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }
@@ -387,6 +449,24 @@ struct ChatInterface: View {
                         }
                     },
                     onShare: {
+                        if let summaryId = message.summary?.id {
+                            Task {
+                                if let fullSummary = try? await summeryViewModel.fetchSummeryById(summaryId) {
+                                    let pdfURL = await MainActor.run {
+                                        SoapSummaryPdfExporter.export(
+                                            summary: fullSummary,
+                                            summeryViewModel: summeryViewModel
+                                        )
+                                    }
+
+                                    guard let pdfURL else { return }
+                                    await MainActor.run {
+                                        ShareHelper.shareFileURL(pdfURL)
+                                    }
+                                }
+                            }
+                            return
+                        }
                         ShareHelper.shareText(message.content ?? "")
                     },
                     onLike: {
@@ -411,8 +491,11 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-             showOptions = false
-             self.hideKeyboard()
+             if showOptions {
+                 showOptions = false
+             } else {
+                 self.hideKeyboard()
+             }
              if chatViewModel.isSelectingMessages {
                  chatViewModel.toggleSelection(for: message)
              }
@@ -548,5 +631,13 @@ struct ChatInterface: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             action()
         }
+    }
+
+    private func orderedSearchResultIds() -> [String] {
+        if isSavedMessages {
+            return chatViewModel.orderedSavedSearchResultIds(noteResults: noteViewModel.searchNoteResults)
+        }
+
+        return chatViewModel.orderedSearchResultIds()
     }
 }

@@ -161,36 +161,13 @@ struct SoapNoteDetailsView: View {
     }
 
     private func exportPdf() {
-        if let pdfURL = pdfContent.exportAsPDF(filename: "SoapNote") {
+        if let pdfURL = SoapSummaryPdfExporter.export(
+            summary: viewModel.currentSummary,
+            summeryViewModel: viewModel.currentSummaryViewModel
+        ) {
             viewModel.sharePDF = pdfURL
             viewModel.showShareSheet = true
         }
-    }
-    
-    private var pdfContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SoapNoteView(summeryViewModel: viewModel.currentSummaryViewModel, summery: viewModel.currentSummary)
-            
-            SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: .constant(true)) {
-                subjectiveSection
-            }
-            if viewModel.hasObjectiveInfo(viewModel.currentSummary) {
-                SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: .constant(true)) {
-                    ObjectiveSectionView(summery: viewModel.currentSummary)
-                }
-            }
-            
-            SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: .constant(true)) {
-                AssessmentSectionView(summery: viewModel.currentSummary)
-            }
-            
-            SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: .constant(true)) {
-                PlanSectionView(summery: viewModel.currentSummary)
-            }
-            
-            DisclaimerText()
-        }
-        .padding()
     }
     
     private var subjectiveSection: some View {

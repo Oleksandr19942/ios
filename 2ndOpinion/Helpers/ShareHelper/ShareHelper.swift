@@ -12,11 +12,20 @@ struct ShareHelper {
     static func shareText(_ text: String) {
         guard !text.isEmpty else { return }
         let textToShare = "\(text)\n2ndOpinions.ai"
-        let activityVC = UIActivityViewController(activityItems: [textToShare], applicationActivities: nil)
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootVC = windowScene.windows.first?.rootViewController {
-            activityVC.popoverPresentationController?.sourceView = rootVC.view
-            rootVC.present(activityVC, animated: true)
+        present(activityItems: [textToShare])
+    }
+
+    static func shareFileURL(_ url: URL) {
+        present(activityItems: [url])
+    }
+
+    private static func present(activityItems: [Any]) {
+        let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootVC = windowScene.windows.first?.rootViewController else {
+            return
         }
+        activityVC.popoverPresentationController?.sourceView = rootVC.view
+        rootVC.present(activityVC, animated: true)
     }
 }

@@ -86,12 +86,19 @@ struct CustomTextField: View {
                 .background(Color.grey242)
                 .cornerRadius(12)
                 .disabled(isSearchActive)
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        showOptions = false
+                    }
+                )
                 .onChange(of: focusedField.wrappedValue) { field in
                     if field == .message {
                         showOptions = false
                     }
                 }
-            
+                .onChange(of: textFieldBinding.wrappedValue) { _ in
+                    showOptions = false
+                }
         }
         .background(Color.grey242)
         .cornerRadius(12)

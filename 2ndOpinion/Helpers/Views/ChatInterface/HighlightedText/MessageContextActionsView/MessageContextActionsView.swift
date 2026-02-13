@@ -18,6 +18,7 @@ struct MessageContextActionsView: View {
     let links: [String?]?
     let showLinksButton: Bool
     let actions: [CustomActionsTypeData]?
+    let showsCopyAction: Bool
 
     let onCopy: () -> Void
     let onSave: () -> Void
@@ -37,6 +38,7 @@ struct MessageContextActionsView: View {
                 if !isUser {
                     HStack(spacing: 8) {
                         AssistantMessageActionBar(
+                            showsCopyAction: showsCopyAction,
                             onCopy: onCopy,
                             onSave: onSave,
                             onShare: onShare,

@@ -13,6 +13,7 @@ struct ContentView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
+    @EnvironmentObject var fileListViewModel: FileListViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
@@ -42,6 +43,7 @@ struct ContentView: View {
                 await appleHealthViewModel.saveAppleHealthOnLaunch()
                 
                  if let userId = userViewModel.user?.id {
+                     await fileListViewModel.fetchFiles(byUserId: userId)
                      summeryViewModel.startListening(userId: userId)
                      await summeryViewModel.fetchSummariesForUser(
                          userId: userId,

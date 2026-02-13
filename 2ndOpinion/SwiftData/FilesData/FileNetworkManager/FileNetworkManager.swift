@@ -48,7 +48,6 @@ final class FileNetworkManager: FileNetworkService {
             switch result {
             case .success(let files):
                 let filteredFiles = files.filter { $0.isDeleted != true }
-                print("✅ Successfully fetched \(filteredFiles.count) files (before filtering: \(files.count)).")
                 return filteredFiles
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
@@ -63,16 +62,12 @@ final class FileNetworkManager: FileNetworkService {
     }
     
     func deleteFile(fileId: String) async throws {
-        print("🗑️ Deleting file with id: \(fileId)")
-        
         let mutation = """
         mutation DeleteFile($id: String!) {
             deleteFile(id: $id)
         }
         """
-        
         let variables: [String: Any] = ["id": fileId]
-        
         let request = GraphQLRequest<String>(
             document: mutation,
             variables: variables,

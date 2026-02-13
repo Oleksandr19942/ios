@@ -11,6 +11,11 @@ import SwiftData
 import FirebaseCrashlytics
 
 @MainActor
+protocol ChatSummaryFetchingControlling: AnyObject {
+    var isFetchingChatSummaries: Bool { get set }
+}
+
+@MainActor
 class ChatViewModel: ObservableObject {
     @Published var chat: ChatData?
     @Published var chats: [ChatData] = []
@@ -55,6 +60,7 @@ class ChatViewModel: ObservableObject {
     @Published var lastSavedNoteId: String?
 
     var onAnimationComplete: (() -> Void)?
+    weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"
     private let maxAnimatedChats = 50
@@ -95,11 +101,17 @@ class ChatViewModel: ObservableObject {
                     existingMessage.medicalRecords = chatDataMessage.medicalRecords
                     existingMessage.files = chatDataMessage.files
                     existingMessage.summary = chatDataMessage.summary
+                    if chatDataMessage.summary != nil {
+                        self.summaryFetchingController?.isFetchingChatSummaries = false
+                    }
                     self.isSendingMessage = false
                     return
                 }
                 if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
                     self.messagesData.append(chatDataMessage)
+                    if chatDataMessage.summary != nil {
+                        self.summaryFetchingController?.isFetchingChatSummaries = false
+                    }
                     self.isLoadingMessages = false
                 }
             }
@@ -382,7 +394,6 @@ class ChatViewModel: ObservableObject {
         }
         
         guard messagesData.isEmpty else {
-            print("Messages already exist for chat ID: \(chat.id). Skipping initial messages.")
             return
         }
         isLoadingFirstMessages = true

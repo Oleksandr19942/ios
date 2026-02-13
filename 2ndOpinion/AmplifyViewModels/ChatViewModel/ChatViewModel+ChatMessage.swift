@@ -17,7 +17,6 @@ extension ChatViewModel {
         errorMessage = nil
         do {
             let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
-            print("✅ Message sent successfully")
         } catch let apiError as APIError {
             Crashlytics.crashlytics().record(error: apiError)
             Crashlytics.crashlytics().log("Failed to send message. APIError: \(apiError.errorDescription)")

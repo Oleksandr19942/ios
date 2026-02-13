@@ -37,11 +37,13 @@ final class FileListViewModelTests: XCTestCase {
     private func createTestFile(
         id: String = UUID().uuidString,
         name: String = "test-file.pdf",
-        chatId: String = "chat-id"
+        chatId: String = "chat-id",
+        createdAt: Date? = nil
     ) -> FileDataModel {
         return FileDataModel(
             id: id,
             name: name,
+            createdAt: createdAt,
             chatId: chatId
         )
     }
@@ -73,18 +75,21 @@ final class FileListViewModelTests: XCTestCase {
         XCTAssertNil(sut.errorMessage)
     }
     
-    func testFetchFiles_ReversesOrder() async {
+    func testFetchFiles_SortsByNewestDateFirst() async {
         // Given
-        let file1 = createTestFile(id: "file-1", name: "first.pdf")
-        let file2 = createTestFile(id: "file-2", name: "second.pdf")
-        let file3 = createTestFile(id: "file-3", name: "third.pdf")
+        let oldest = Date(timeIntervalSince1970: 1_700_000_000)
+        let middle = Date(timeIntervalSince1970: 1_710_000_000)
+        let newest = Date(timeIntervalSince1970: 1_720_000_000)
+        let file1 = createTestFile(id: "file-1", name: "first.pdf", createdAt: oldest)
+        let file2 = createTestFile(id: "file-2", name: "second.pdf", createdAt: newest)
+        let file3 = createTestFile(id: "file-3", name: "third.pdf", createdAt: middle)
         mockFileRepository.files = [file1, file2, file3]
         
         // When
         await sut.fetchFiles(byUserId: "test-user-id")
         
-        // Then - order should be reversed
-        XCTAssertEqual(sut.files.first?.id, "file-3")
+        // Then - newest first
+        XCTAssertEqual(sut.files.first?.id, "file-2")
         XCTAssertEqual(sut.files.last?.id, "file-1")
     }
     

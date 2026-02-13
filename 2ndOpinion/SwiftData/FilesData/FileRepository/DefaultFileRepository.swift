@@ -23,18 +23,14 @@ final class DefaultFileRepository: FileRepository {
     func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [FileDataModel] {
         do {
             let cachedFiles = try await localCache.fetchFiles(byUserId: userId, query: query, limit: limit)
-            print("✅ Retrieved \(cachedFiles.count) files from SwiftData cache for userId: \(userId)")
-            
             if !cachedFiles.isEmpty {
                 Task {
                     await refreshCacheIfNeeded(byUserId: userId, query: query, limit: limit)
                 }
                 return cachedFiles
             }
-            
             return try await fetchAndCacheFromNetwork(byUserId: userId, query: query, limit: limit)
         } catch {
-            print("⚠️ Local cache error, falling back to network: \(error.localizedDescription)")
             return try await fetchAndCacheFromNetwork(byUserId: userId, query: query, limit: limit)
         }
     }
@@ -59,12 +55,9 @@ final class DefaultFileRepository: FileRepository {
         }
         do {
             try modelContext.save()
-            print("✅ Saved \(fileDataModels.count) files to SwiftData cache for userId: \(userId)")
         } catch {
             print("⚠️ Failed to save to SwiftData: \(error.localizedDescription)")
         }
-
-        print("✅ Fetched and cached \(fileDataModels.count) files from network for userId: \(userId)")
         return fileDataModels
     }
     
@@ -82,7 +75,6 @@ final class DefaultFileRepository: FileRepository {
             let latestNetworkDate = networkFiles.compactMap { $0.updatedAt?.foundationDate }.max()
             
             if let latestCached = latestCachedDate, let latestNetwork = latestNetworkDate, latestCached >= latestNetwork {
-                print("ℹ️ Cache is up-to-date for userId: \(userId)")
                 return
             }
             
@@ -98,23 +90,19 @@ final class DefaultFileRepository: FileRepository {
                 modelContext.insert(file)
             }
             try modelContext.save()
-            print("✅ Background refresh: updated \(fileDataModels.count) files in SwiftData cache for userId: \(userId)")
         } catch {
             print("⚠️ Background refresh failed: \(error.localizedDescription)")
         }
     }
     
     func deleteFile(fileId: String) async throws {
+        try await networkService.deleteFile(fileId: fileId)
         do {
-            try await networkService.deleteFile(fileId: fileId)
-            print("✅ File deleted from network: \(fileId)")
-            
             try await localCache.deleteFile(fileId: fileId)
-            print("✅ File deleted from local cache: \(fileId)")
+        } catch FileCacheError.fileNotFound {
+            return
         } catch {
-            print("⚠️ Error deleting file: \(error.localizedDescription)")
             throw error
         }
     }
 }
-

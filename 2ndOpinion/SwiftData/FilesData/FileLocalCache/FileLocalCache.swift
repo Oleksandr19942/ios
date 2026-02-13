@@ -16,41 +16,32 @@ actor FileLocalCache {
     }
 
     func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [FileDataModel] {
-        
         var predicate: Predicate<FileDataModel> = #Predicate { $0.userId == userId }
-        
         if let query = query, !query.isEmpty {
             predicate = #Predicate {
                 $0.userId == userId &&
                 ($0.name?.localizedStandardContains(query) ?? false)
             }
         }
-        
         var descriptor = FetchDescriptor<FileDataModel>(predicate: predicate)
-        
         if let limit = limit {
             descriptor.fetchLimit = limit
         }
         
         do {
             let fetchedFiles = try modelContext.fetch(descriptor)
-            print("Successfully fetched \(fetchedFiles.count) files from SwiftData for userId: \(userId)")
             return fetchedFiles
         } catch {
-            print("Failed to fetch files from SwiftData: \(error.localizedDescription)")
             throw error
         }
     }
 
     func deleteFile(fileId: String) async throws {
-        print("Deleting file with id: \(fileId)")
         let descriptor = FetchDescriptor<FileDataModel>(predicate: #Predicate { $0.id == fileId })
         if let fileToDelete = try modelContext.fetch(descriptor).first {
             modelContext.delete(fileToDelete)
             try modelContext.save()
-            print("Successfully deleted file with id: \(fileId)")
         } else {
-            print("File with id \(fileId) not found")
             throw FileCacheError.fileNotFound
         }
     }

@@ -44,6 +44,9 @@ struct HighlightedText: View {
     private var cleanedMessage: String {
         message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
+    private var isSummaryOnlyMessage: Bool {
+        summary != nil && cleanedMessage.isEmpty
+    }
     
     init(
         message: String?,
@@ -179,6 +182,7 @@ struct HighlightedText: View {
                 links: links,
                 showLinksButton: showLinksButton,
                 actions: actions,
+                showsCopyAction: !isSummaryOnlyMessage,
                 onCopy: onCopy ?? {},
                 onSave: onSave ?? {},
                 onShare: onShare ?? {},

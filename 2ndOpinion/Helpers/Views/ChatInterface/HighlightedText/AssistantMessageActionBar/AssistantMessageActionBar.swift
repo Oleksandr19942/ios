@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct AssistantMessageActionBar: View {
+    var showsCopyAction: Bool = true
     var onCopy: () -> Void
     var onSave: () -> Void
     var onShare: () -> Void
@@ -34,11 +35,13 @@ struct AssistantMessageActionBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            AnimatedActionButton(
-                defaultImage: "ic_copy_assistant_bar",
-                temporaryImage: "chek_mark_assistant_bar",
-                action: onCopy
-            )
+            if showsCopyAction {
+                AnimatedActionButton(
+                    defaultImage: "ic_copy_assistant_bar",
+                    temporaryImage: "chek_mark_assistant_bar",
+                    action: onCopy
+                )
+            }
 
             AnimatedActionButton(
                 defaultImage: isBookmarked ? "ic_save_black_assistant_bar" : "ic_save_assistant_bar",

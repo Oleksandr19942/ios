@@ -13,8 +13,8 @@ struct FilesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     var openSideBar: () -> Void
 
-    @State private var currentUserId: String?
     @State private var selectedFileUrl: String? = nil
+    @State private var deletingFileId: String?
 
     private let columns = [
         GridItem(.flexible(), spacing: 2),
@@ -36,11 +36,7 @@ struct FilesView: View {
                     .customFont(style: .bodyLSemiCustom),
                 alignment: .center
             )
-            if fileListViewModel.isLoading {
-                Spacer()
-                CustomProgressView()
-                Spacer()
-            } else if fileListViewModel.files.isEmpty {
+             if fileListViewModel.files.isEmpty {
                 EmptyStatePlaceholderView(
                     imageName: "emptyStateNT",
                     title: "library_empty_title".localized,
@@ -52,37 +48,50 @@ struct FilesView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 2) {
                         ForEach(fileListViewModel.files) { file in
-                            S3ImageView(
-                                fileUrl: file.path,
-                                maxWidth: 128, maxHeight: 128,
-                                showsBackground: false,
-                                clipShapeEnabled: false
-                            )
-                            .frame(width: 128, height: 128)
-                            .onTapGesture {
-                                selectedFileUrl = file.path
+                            ZStack {
+                                S3ImageView(
+                                    fileUrl: file.path,
+                                    maxWidth: 128, maxHeight: 128,
+                                    showsBackground: false,
+                                    clipShapeEnabled: false
+                                )
+                                .frame(width: 128, height: 128)
+                                .onTapGesture {
+                                    selectedFileUrl = file.path
+                                }
+                                .contextMenu {
+                                    CustomMenuView(
+                                        onDelete: {
+                                            Task {
+                                                deletingFileId = file.id
+                                                await fileListViewModel.deleteFile(fileId: file.id)
+                                                deletingFileId = nil
+                                            }
+                                        },
+                                        mode: .deleteOnly
+                                    )
+                                }
+
+                                if fileListViewModel.isDeleteFile && deletingFileId == file.id {
+                                    Color.white.opacity(0.7)
+                                    CustomProgressView()
+                                }
                             }
+                            .frame(width: 128, height: 128)
                         }
                     }
                 }
             }
         }
-        .task {
-            if let userId = userViewModel.user?.id {
-                currentUserId = userId
-                await fileListViewModel.fetchFiles(byUserId: userId)
-            }
-        }
-        .onChange(of: userViewModel.user?.id) {
-            guard let userId = userViewModel.user?.id, userId != currentUserId else { return }
-            currentUserId = userId
-            Task {
-                await fileListViewModel.fetchFiles(byUserId: userId)
-            }
-        }
         .sheet(item: $selectedFileUrl) { fileUrl in
             ImageViewFullScreen(fileUrl: fileUrl)
         }
+        .onChange(of: userViewModel.user?.id) {
+            Task {
+                if let userId = userViewModel.user?.id {
+                    await fileListViewModel.fetchFiles(byUserId: userId)
+                }
+            }
+        }
     }
 }
-

@@ -50,7 +50,6 @@ final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDel
     }
     
     private func updateToken(_ token: String) {
-        print("✅ FCM Token: \(token)")
         fcmToken = token
         handlersQueue.sync {
             pendingHandlers.forEach { $0(token) }

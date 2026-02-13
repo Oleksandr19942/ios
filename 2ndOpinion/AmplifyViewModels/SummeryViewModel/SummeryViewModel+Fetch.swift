@@ -14,7 +14,6 @@ import SwiftData
 extension SummeryViewModel {
     func fetchSummeryInChat(chatId: String, messagesId: [String]? = nil, from: Date? = nil, to: Date? = nil) async throws {
         isFetchingChatSummaries = true
-        defer { isFetchingChatSummaries = false }
         
         let mutation = """
         mutation createSummaryInChat($chatId: String!, $messagesId: [String], $from: AWSDateTime, $to: AWSDateTime) {

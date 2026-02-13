@@ -11,6 +11,10 @@ struct SearchResultsFooter: View {
     var searchText: String
     var resultsCount: Int
     @Binding var selectedResultIndex: Int?
+    var onPrevious: () -> Void
+    var onNext: () -> Void
+    var canGoPrevious: Bool
+    var canGoNext: Bool
 
     var body: some View {
         if !searchText.isEmpty {
@@ -48,20 +52,10 @@ struct SearchResultsFooter: View {
                         SearchNavigationView(
                             selectedResultIndex: $selectedResultIndex,
                             searchResultsCount: resultsCount,
-                            onPrevious: {
-                                if let current = selectedResultIndex, current > 0 {
-                                    selectedResultIndex = current - 1
-                                } else {
-                                    selectedResultIndex = resultsCount - 1
-                                }
-                            },
-                            onNext: {
-                                if let current = selectedResultIndex, current < resultsCount - 1 {
-                                    selectedResultIndex = current + 1
-                                } else {
-                                    selectedResultIndex = 0
-                                }
-                            }
+                            onPrevious: onPrevious,
+                            onNext: onNext,
+                            canGoPrevious: canGoPrevious,
+                            canGoNext: canGoNext
                         )
                     }
                 }
@@ -77,6 +71,10 @@ struct SearchResultsFooter: View {
     SearchResultsFooter(
         searchText: "Test",
         resultsCount: 10,
-        selectedResultIndex: .constant(1)
+        selectedResultIndex: .constant(1),
+        onPrevious: {},
+        onNext: {},
+        canGoPrevious: true,
+        canGoNext: true
     )
 }

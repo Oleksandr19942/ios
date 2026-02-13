@@ -117,12 +117,17 @@ struct ChatInterface: View {
                             }
                         }, alignment: .bottomTrailing
                     )
-                    .onTapGesture {
+                    .overlay {
                         if showOptions {
-                            showOptions = false
-                        } else {
-                            self.hideKeyboard()
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    showOptions = false
+                                }
                         }
+                    }
+                    .onTapGesture {
+                        self.hideKeyboard()
                     }
                     .task {
                         try? await Task.sleep(nanoseconds: 2000_000_000)
@@ -379,11 +384,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            if showOptions {
-                showOptions = false
-            } else {
-                self.hideKeyboard()
-            }
+            self.hideKeyboard()
             if chatViewModel.isSelectingMessages {
                 chatViewModel.toggleSelection(for: message)
             }
@@ -491,11 +492,7 @@ struct ChatInterface: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-             if showOptions {
-                 showOptions = false
-             } else {
-                 self.hideKeyboard()
-             }
+             self.hideKeyboard()
              if chatViewModel.isSelectingMessages {
                  chatViewModel.toggleSelection(for: message)
              }

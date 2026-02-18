@@ -364,4 +364,13 @@ extension HealthKitManager {
             self?.dietaryMolybdenumSamples = result.map { ($0.0, $0.1) }
         }
     }
+
+    func readDietaryChloride() async {
+        await readQuantitySamples(
+            typeIdentifier: .dietaryChloride,
+            hkUnit: .gramUnit(with: .milli)
+        ) { [weak self] result in
+            self?.dietaryChlorideSamples = result.map { (date: $0.0, milligrams: $0.1) }
+        }
+    }
 }

@@ -227,6 +227,15 @@ extension HealthKitManager {
         healthStore.execute(query)
     }
     
+    func readHeartRateRecoveryOneMinute() async {
+        await readQuantitySamples(
+            typeIdentifier: .heartRateRecoveryOneMinute,
+            hkUnit: HKUnit.count().unitDivided(by: .minute())
+        ) { [weak self] result in
+            self?.heartRateRecoveryOneMinuteSamples = result.map { ($0.0, bpm: $0.1) }
+        }
+    }
+
     func readLowCardioFitnessEvents() async {
         guard let eventType = HKObjectType.categoryType(forIdentifier: .lowCardioFitnessEvent) else { return }
         

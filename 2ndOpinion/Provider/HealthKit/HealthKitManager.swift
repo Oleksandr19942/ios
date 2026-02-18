@@ -89,6 +89,7 @@ class HealthKitManager: ObservableObject {
 
     // MARK: NEWM- Інші фізіологічні (OK, Apple Watch)
     var skinTemperatureSamples: [(date: Date, celsius: Double)] = []
+    var basalBodyTemperatureSamples: [(date: Date, celsius: Double)] = []
     var standingHoursSamples: [(date: Date, hours: Double)] = []
 
     // MARK: - Nutrition
@@ -100,6 +101,7 @@ class HealthKitManager: ObservableObject {
 
     // MARK: - Activity / Fitness
     var flightsClimbedSamples: [(date: Date, count: Double)] = []
+    var nikeFuelSamples: [(date: Date, count: Double)] = []
     var distanceCyclingSamples: [(date: Date, meters: Double)] = []
     var pushCountSamples: [(date: Date, count: Double)] = []
     var swimmingStrokeCountSamples: [(date: Date, count: Double)] = []
@@ -117,6 +119,7 @@ class HealthKitManager: ObservableObject {
     var forcedExpiratoryVolume1Samples: [(date: Date, liters: Double)] = []
 
     // MARK: - Sleep
+    var sleepAnalysisSamples: [(startDate: Date, endDate: Date, value: Int)] = []
     var sleepChangesSamples: [(startDate: Date, endDate: Date, value: Int)] = []
 
     // MARK: - Walking / Mobility
@@ -138,6 +141,9 @@ class HealthKitManager: ObservableObject {
     // MARK: - Audio Exposure
     var environmentalAudioExposureSamples: [(date: Date, decibels: Double)] = []
     var headphoneAudioExposureSamples: [(date: Date, decibels: Double)] = []
+    var environmentalSoundReductionSamples: [(date: Date, decibels: Double)] = []
+    var environmentalAudioExposureEventSamples: [(date: Date, value: Int)] = []
+    var headphoneAudioExposureEventSamples: [(date: Date, value: Int)] = []
 
     // MARK: - Activity / Move Time
     var appleMoveTimeSamples: [(date: Date, minutes: Double)] = []
@@ -148,6 +154,7 @@ class HealthKitManager: ObservableObject {
     var highHeartRateEvents: [(date: Date, eventType: Int)] = []
     var irregularHeartRhythmEvents: [(date: Date, eventType: Int)] = []
     var lowCardioFitnessEvents: [(date: Date, eventType: Int)] = []
+    var heartRateRecoveryOneMinuteSamples: [(date: Date, bpm: Double)] = []
     
     // MARK: - Respiratory
     var peakExpiratoryFlowRateSamples: [(date: Date, litersPerMinute: Double)] = []
@@ -178,6 +185,7 @@ class HealthKitManager: ObservableObject {
     
     // MARK: - Walking Steadiness
     var appleWalkingSteadinessSamples: [(date: Date, percentage: Double)] = []
+    var appleWalkingSteadinessEventSamples: [(date: Date, value: Int)] = []
     
     // MARK: - Nutrition (Fats)
     var dietaryFatMonounsaturatedSamples: [(date: Date, grams: Double)] = []
@@ -206,6 +214,7 @@ class HealthKitManager: ObservableObject {
     var dietaryManganeseSamples: [(date: Date, milligrams: Double)] = []
     var dietaryChromiumSamples: [(date: Date, micrograms: Double)] = []
     var dietaryMolybdenumSamples: [(date: Date, micrograms: Double)] = []
+    var dietaryChlorideSamples: [(date: Date, milligrams: Double)] = []
     
     // MARK: - Environment / Exposure
     var uvExposureSamples: [(date: Date, count: Double)] = []
@@ -224,6 +233,34 @@ class HealthKitManager: ObservableObject {
     var pregnancySamples: [(date: Date, pregnancyType: Int)] = []
     var pregnancyTestResultSamples: [(date: Date, result: Int)] = []
     var lactationSamples: [(date: Date, eventType: Int)] = []
+    var infrequentMenstrualCyclesSamples: [(date: Date, value: Int)] = []
+    var irregularMenstrualCyclesSamples: [(date: Date, value: Int)] = []
+    var progesteroneTestResultSamples: [(date: Date, result: Int)] = []
+    var persistentIntermenstrualBleedingSamples: [(date: Date, value: Int)] = []
+    var prolongedMenstrualPeriodsSamples: [(date: Date, value: Int)] = []
+
+    // MARK: - Symptoms
+    var numberOfTimesFallenSamples: [(date: Date, count: Double)] = []
+    var abdominalCrampsSamples: [(date: Date, severity: Int)] = []
+    var appetiteChangesSamples: [(date: Date, severity: Int)] = []
+    var bladderIncontinenceSamples: [(date: Date, severity: Int)] = []
+    var bloatingSamples: [(date: Date, severity: Int)] = []
+    var breastPainSamples: [(date: Date, severity: Int)] = []
+    var chestTightnessOrPainSamples: [(date: Date, severity: Int)] = []
+    var chillsSamples: [(date: Date, severity: Int)] = []
+    var constipationSamples: [(date: Date, severity: Int)] = []
+    var coughingSamples: [(date: Date, severity: Int)] = []
+    var diarrheaSamples: [(date: Date, severity: Int)] = []
+    var dizzinessSamples: [(date: Date, severity: Int)] = []
+    var faintingSamples: [(date: Date, severity: Int)] = []
+    var fatigueSamples: [(date: Date, severity: Int)] = []
+    var feverSamples: [(date: Date, severity: Int)] = []
+    var generalizedBodyAcheSamples: [(date: Date, severity: Int)] = []
+    var headacheSamples: [(date: Date, severity: Int)] = []
+    var heartburnSamples: [(date: Date, severity: Int)] = []
+    var shortnessOfBreathSamples: [(date: Date, severity: Int)] = []
+    var acneSamples: [(date: Date, severity: Int)] = []
+    var drySkinSamples: [(date: Date, severity: Int)] = []
     
     // MARK: - Hygiene / Stand Hour
     var toothbrushingEventSamples: [(date: Date, eventType: Int)] = []
@@ -274,8 +311,6 @@ class HealthKitManager: ObservableObject {
     }
 
     func readAllHealthData() async {
-        print("****************************************")
-
         let categories: [(String, [() async -> Void])] = [
 
             // MARK: - User / Basics
@@ -317,12 +352,15 @@ class HealthKitManager: ObservableObject {
 
             // MARK: - Body
             ("Body", [
+                { await self.readHeight() },
+                { await self.readBodyMass() },
                 { await self.readBodyFatPercentage() },
                 { await self.readLeanBodyMass() },
                 { await self.readBodyMassIndex() },
                 { await self.readWaistCircumference() },
                 { await self.readBodyTemperature() },
-                { await self.readSkinTemperature() }
+                { await self.readSkinTemperature() },
+                { await self.readBasalBodyTemperature() }
             ]),
 
             // MARK: - Nutrition (Macros)
@@ -372,26 +410,33 @@ class HealthKitManager: ObservableObject {
                 { await self.readDietaryCopper() },
                 { await self.readDietaryManganese() },
                 { await self.readDietaryChromium() },
-                { await self.readDietaryMolybdenum() }
+                { await self.readDietaryMolybdenum() },
+                { await self.readDietaryChloride() }
             ]),
 
             // MARK: - Alcohol / Lifestyle / Environment
             ("Lifestyle / Environment", [
                 { await self.readBloodAlcoholContent() },
                 { await self.readNumberOfAlcoholicBeverages() },
+                { await self.readNumberOfAlcoholicBeveragesSamples() },
                 { await self.readEnvironmentalAudioExposure() },
                 { await self.readHeadphoneAudioExposure() },
                 { await self.readUVExposure() },
                 { await self.readTimeInDaylight() },
                 { await self.readInsulinDelivery() },
                 { await self.readToothbrushingEvent() },
-                { await self.readHandwashingEvent() }
+                { await self.readHandwashingEvent() },
+                { await self.readEnvironmentalSoundReduction() },
+                { await self.readEnvironmentalAudioExposureEvent() },
+                { await self.readHeadphoneAudioExposureEvent() },
+                { await self.readNikeFuel() }
             ]),
 
             // MARK: - Mobility / Walking
             ("Mobility / Walking", [
                 { await self.readFlightsClimbed() },
                 { await self.readPushCount() },
+                { await self.readAppleWalkingSteadinessEvent() },
                 { await self.readSixMinuteWalkTestDistance() },
                 { await self.readWalkingSpeed() },
                 { await self.readWalkingStepLength() },
@@ -433,13 +478,15 @@ class HealthKitManager: ObservableObject {
             // MARK: - Mindfulness / Sleep
             ("Mindfulness / Sleep", [
                 { await self.readSleepAnalysis() },
+                { await self.readSleepChanges() },
                 { await self.readMindfulSession() }
             ]),
 
             // MARK: - Heart / Vitals
             ("Heart / Vitals", [
                 { await self.readElectrocardiogram() },
-                { await self.readPeripheralPerfusionIndex() }
+                { await self.readPeripheralPerfusionIndex() },
+                { await self.readHeartRateRecoveryOneMinute() }
             ]),
 
             // MARK: - Respiratory / Lung
@@ -466,23 +513,49 @@ class HealthKitManager: ObservableObject {
                 { await self.readContraceptive() },
                 { await self.readPregnancy() },
                 { await self.readPregnancyTestResult() },
-                { await self.readLactation() }
+                { await self.readLactation() },
+                { await self.readInfrequentMenstrualCycles() },
+                { await self.readIrregularMenstrualCycles() },
+                { await self.readProgesteroneTestResult() },
+                { await self.readPersistentIntermenstrualBleeding() },
+                { await self.readProlongedMenstrualPeriods() }
+            ]),
+
+            // MARK: - Symptoms
+            ("Symptoms", [
+                { await self.readNumberOfTimesFallen() },
+                { await self.readAcne() },
+                { await self.readDrySkin() },
+                { await self.readAbdominalCramps() },
+                { await self.readAppetiteChanges() },
+                { await self.readBladderIncontinence() },
+                { await self.readBloating() },
+                { await self.readBreastPain() },
+                { await self.readChestTightnessOrPain() },
+                { await self.readChills() },
+                { await self.readConstipation() },
+                { await self.readCoughing() },
+                { await self.readDiarrhea() },
+                { await self.readDizziness() },
+                { await self.readFainting() },
+                { await self.readFatigue() },
+                { await self.readFever() },
+                { await self.readGeneralizedBodyAche() },
+                { await self.readHeadache() },
+                { await self.readHeartburn() },
+                { await self.readShortnessOfBreath() }
             ])
         ]
 
-        // Виконуємо всі категорії через TaskGroup
-        for (categoryName, tasks) in categories {
+        for (_, tasks) in categories {
             await withTaskGroup(of: Void.self) { group in
                 for task in tasks {
                     group.addTask {
                         await task()
-                        print("✅ \(categoryName) task succeeded")
                     }
                 }
             }
         }
-
-        print("****************************************")
         isDataFetched = true
     }
 
@@ -512,6 +585,7 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.appleMoveTime),
         HKQuantityType(.appleStandTime),
         HKQuantityType(.flightsClimbed),
+        HKQuantityType(.nikeFuel),
         
         // MARK: - Heart
         HKQuantityType(.heartRate),
@@ -529,6 +603,7 @@ class HealthKitManager: ObservableObject {
         HKCategoryType(.highHeartRateEvent),
         HKCategoryType(.irregularHeartRhythmEvent),
         HKCategoryType(.lowCardioFitnessEvent),
+        HKQuantityType(.heartRateRecoveryOneMinute),
         
         // MARK: - Body Measurements
         HKQuantityType(.height),
@@ -539,6 +614,7 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.waistCircumference),
         HKQuantityType(.bodyTemperature),
         HKQuantityType(.appleSleepingWristTemperature),
+        HKQuantityType(.basalBodyTemperature),
         
         // MARK: - Respiratory
         HKQuantityType(.respiratoryRate),
@@ -585,6 +661,7 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.stairDescentSpeed),
         HKQuantityType(.sixMinuteWalkTestDistance),
         HKQuantityType(.appleWalkingSteadiness),
+        HKCategoryType(.appleWalkingSteadinessEvent),
         
         // MARK: - Sleep / Mindfulness
         HKCategoryType(.sleepAnalysis),
@@ -634,12 +711,16 @@ class HealthKitManager: ObservableObject {
         HKQuantityType(.dietaryManganese),
         HKQuantityType(.dietaryChromium),
         HKQuantityType(.dietaryMolybdenum),
+        HKQuantityType(.dietaryChloride),
         
         // MARK: - Environment / Exposure
         HKQuantityType(.environmentalAudioExposure),
         HKQuantityType(.headphoneAudioExposure),
+        HKQuantityType(.environmentalSoundReduction),
         HKQuantityType(.uvExposure),
         HKQuantityType(.timeInDaylight),
+        HKCategoryType(.environmentalAudioExposureEvent),
+        HKCategoryType(.headphoneAudioExposureEvent),
         
         // MARK: - Nervous System / Other
         HKQuantityType(.electrodermalActivity),
@@ -655,6 +736,34 @@ class HealthKitManager: ObservableObject {
         HKCategoryType(.pregnancy),
         HKCategoryType(.pregnancyTestResult),
         HKCategoryType(.lactation),
+        HKCategoryType(.infrequentMenstrualCycles),
+        HKCategoryType(.irregularMenstrualCycles),
+        HKCategoryType(.progesteroneTestResult),
+        HKCategoryType(.persistentIntermenstrualBleeding),
+        HKCategoryType(.prolongedMenstrualPeriods),
+
+        // MARK: - Symptoms
+        HKQuantityType(.numberOfTimesFallen),
+        HKCategoryType(.abdominalCramps),
+        HKCategoryType(.appetiteChanges),
+        HKCategoryType(.bladderIncontinence),
+        HKCategoryType(.bloating),
+        HKCategoryType(.breastPain),
+        HKCategoryType(.chestTightnessOrPain),
+        HKCategoryType(.chills),
+        HKCategoryType(.constipation),
+        HKCategoryType(.coughing),
+        HKCategoryType(.diarrhea),
+        HKCategoryType(.dizziness),
+        HKCategoryType(.fainting),
+        HKCategoryType(.fatigue),
+        HKCategoryType(.fever),
+        HKCategoryType(.generalizedBodyAche),
+        HKCategoryType(.headache),
+        HKCategoryType(.heartburn),
+        HKCategoryType(.shortnessOfBreath),
+        HKCategoryType(.acne),
+        HKCategoryType(.drySkin),
         
         // MARK: - Hygiene / Other Categories
         HKCategoryType(.toothbrushingEvent),
@@ -837,8 +946,12 @@ class HealthKitManager: ObservableObject {
             .dietaryManganese,
             .dietaryChromium,
             .dietaryMolybdenum,
+            .dietaryChloride,
             .timeInDaylight,
-            .insulinDelivery
+            .insulinDelivery,
+            .numberOfTimesFallen,
+            .nikeFuel,
+            .numberOfAlcoholicBeverages
         ]
 
         let discreteTypes: Set<HKQuantityTypeIdentifier> = [
@@ -882,7 +995,8 @@ class HealthKitManager: ObservableObject {
             .appleWalkingSteadiness,
             .physicalEffort,
             .bloodAlcoholContent,
-            .numberOfAlcoholicBeverages
+            .heartRateRecoveryOneMinute,
+            .basalBodyTemperature
         ]
 
         let sampleOnlyTypes: Set<HKQuantityTypeIdentifier> = [
@@ -893,7 +1007,8 @@ class HealthKitManager: ObservableObject {
             .headphoneAudioExposure,
             .uvExposure,
             .underwaterDepth,
-            .waterTemperature
+            .waterTemperature,
+            .environmentalSoundReduction
         ]
 
         if sampleOnlyTypes.contains(typeIdentifier) {

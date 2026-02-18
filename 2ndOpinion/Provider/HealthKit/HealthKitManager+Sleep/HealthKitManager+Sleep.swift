@@ -11,9 +11,9 @@ import HealthKit
 @MainActor
 extension HealthKitManager {
     func readSleepAnalysis() async {
-        await withCheckedContinuation { continuation in
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-                continuation.resume(returning: 0)
+                continuation.resume()
                 return
             }
             
@@ -29,26 +29,65 @@ extension HealthKitManager {
                                       limit: HKObjectQueryNoLimit,
                                       sortDescriptors: [sortDescriptor]) { [weak self] _, results, error in
                 var totalSleep: TimeInterval = 0
+                let categorySamples = (results as? [HKCategorySample]) ?? []
                 
-                if let results = results as? [HKCategorySample] {
-                    for sample in results {
-                        if sample.value == HKCategoryValueSleepAnalysis.asleep.rawValue ||
-                            sample.value == HKCategoryValueSleepAnalysis.inBed.rawValue {
-                            totalSleep += sample.endDate.timeIntervalSince(sample.startDate)
-                        }
+                for sample in categorySamples {
+                    let isAsleepState =
+                        sample.value == HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue ||
+                        sample.value == HKCategoryValueSleepAnalysis.asleepCore.rawValue ||
+                        sample.value == HKCategoryValueSleepAnalysis.asleepDeep.rawValue ||
+                        sample.value == HKCategoryValueSleepAnalysis.asleepREM.rawValue
+
+                    if isAsleepState || sample.value == HKCategoryValueSleepAnalysis.inBed.rawValue {
+                        totalSleep += sample.endDate.timeIntervalSince(sample.startDate)
                     }
                 }
                 
                 let hours = totalSleep / 3600
                 Task { @MainActor in
                     self?.sleepHoursToday = hours
+                    self?.sleepAnalysisSamples = categorySamples.map {
+                        (startDate: $0.startDate, endDate: $0.endDate, value: $0.value)
+                    }
                 }
                 
-                continuation.resume(returning: Int(hours))
+                continuation.resume()
             }
             
             healthStore.execute(query)
         }
+    }
+
+    func readSleepChanges() async {
+        guard let sleepChangesType = HKObjectType.categoryType(forIdentifier: .sleepChanges) else { return }
+
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+
+        let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+        let query = HKSampleQuery(
+            sampleType: sleepChangesType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: [sortDescriptor]
+        ) { [weak self] _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+
+            let mapped = samples.map {
+                (startDate: $0.startDate, endDate: $0.endDate, value: $0.value)
+            }
+
+            Task { @MainActor in
+                self?.sleepChangesSamples = mapped
+            }
+        }
+
+        healthStore.execute(query)
     }
     
     func readMindfulSession() async {

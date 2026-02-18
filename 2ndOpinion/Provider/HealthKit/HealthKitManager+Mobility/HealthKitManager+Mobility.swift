@@ -40,6 +40,16 @@ extension HealthKitManager {
         )
     }
 
+    func readNikeFuel() async {
+        await readQuantitySamples(
+            typeIdentifier: .nikeFuel,
+            hkUnit: .count(),
+            assignTo: { [weak self] result in
+                self?.nikeFuelSamples = result.map { (date: $0.0, count: $0.1) }
+            }
+        )
+    }
+
     func readSwimmingStrokeCount() async {
         await readQuantitySamples(
             typeIdentifier: .swimmingStrokeCount,

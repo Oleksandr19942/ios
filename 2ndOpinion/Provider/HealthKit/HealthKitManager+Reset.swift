@@ -38,6 +38,7 @@ extension HealthKitManager {
         self.exerciseTimeSamples.removeAll()
         self.appleMoveTimeSamples.removeAll()
         self.flightsClimbedSamples.removeAll()
+        self.nikeFuelSamples.removeAll()
         self.standingHoursSamples.removeAll()
         self.appleStandHourSamples.removeAll()
         self.physicalEffortSamples.removeAll()
@@ -59,6 +60,7 @@ extension HealthKitManager {
         self.highHeartRateEvents.removeAll()
         self.irregularHeartRhythmEvents.removeAll()
         self.lowCardioFitnessEvents.removeAll()
+        self.heartRateRecoveryOneMinuteSamples.removeAll()
         
         // MARK: - Body Measurements
         self.heightSamples.removeAll()
@@ -69,6 +71,7 @@ extension HealthKitManager {
         self.waistCircumferenceSamples.removeAll()
         self.bodyTemperatureSamples.removeAll()
         self.skinTemperatureSamples.removeAll()
+        self.basalBodyTemperatureSamples.removeAll()
         
         // MARK: - Respiratory
         self.forcedVitalCapacitySamples.removeAll()
@@ -114,8 +117,10 @@ extension HealthKitManager {
         self.stairDescentSpeedSamples.removeAll()
         self.sixMinuteWalkTestDistanceSamples.removeAll()
         self.appleWalkingSteadinessSamples.removeAll()
+        self.appleWalkingSteadinessEventSamples.removeAll()
         
         // MARK: - Sleep / Mindfulness
+        self.sleepAnalysisSamples.removeAll()
         self.sleepChangesSamples.removeAll()
         self.mindfulSessionSamples.removeAll()
         
@@ -162,12 +167,16 @@ extension HealthKitManager {
         self.dietaryManganeseSamples.removeAll()
         self.dietaryChromiumSamples.removeAll()
         self.dietaryMolybdenumSamples.removeAll()
+        self.dietaryChlorideSamples.removeAll()
         
         // MARK: - Environment / Audio Exposure
         self.environmentalAudioExposureSamples.removeAll()
         self.headphoneAudioExposureSamples.removeAll()
         self.uvExposureSamples.removeAll()
         self.timeInDaylightSamples.removeAll()
+        self.environmentalSoundReductionSamples.removeAll()
+        self.environmentalAudioExposureEventSamples.removeAll()
+        self.headphoneAudioExposureEventSamples.removeAll()
         
         // MARK: - Nervous System
         self.electrodermalActivitySamples.removeAll()
@@ -182,6 +191,34 @@ extension HealthKitManager {
         self.pregnancySamples.removeAll()
         self.pregnancyTestResultSamples.removeAll()
         self.lactationSamples.removeAll()
+        self.infrequentMenstrualCyclesSamples.removeAll()
+        self.irregularMenstrualCyclesSamples.removeAll()
+        self.progesteroneTestResultSamples.removeAll()
+        self.persistentIntermenstrualBleedingSamples.removeAll()
+        self.prolongedMenstrualPeriodsSamples.removeAll()
+
+        // MARK: - Symptoms
+        self.numberOfTimesFallenSamples.removeAll()
+        self.abdominalCrampsSamples.removeAll()
+        self.appetiteChangesSamples.removeAll()
+        self.bladderIncontinenceSamples.removeAll()
+        self.bloatingSamples.removeAll()
+        self.breastPainSamples.removeAll()
+        self.chestTightnessOrPainSamples.removeAll()
+        self.chillsSamples.removeAll()
+        self.constipationSamples.removeAll()
+        self.coughingSamples.removeAll()
+        self.diarrheaSamples.removeAll()
+        self.dizzinessSamples.removeAll()
+        self.faintingSamples.removeAll()
+        self.fatigueSamples.removeAll()
+        self.feverSamples.removeAll()
+        self.generalizedBodyAcheSamples.removeAll()
+        self.headacheSamples.removeAll()
+        self.heartburnSamples.removeAll()
+        self.shortnessOfBreathSamples.removeAll()
+        self.acneSamples.removeAll()
+        self.drySkinSamples.removeAll()
         
         // MARK: - Hygiene
         self.toothbrushingEventSamples.removeAll()

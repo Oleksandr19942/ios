@@ -16,16 +16,20 @@ struct AppleHealthPayload: Codable {
     let oxygenSaturation: [TimedValue]
     let respiratoryRate: [TimedValue]
     let vo2Max: [TimedValue]
+    let bloodPressureSystolic: [TimedValue]
+    let bloodPressureDiastolic: [TimedValue]
     let peripheralPerfusionIndex: [TimedValue]
     let atrialFibrillationBurden: [TimedValue]
     let lowHeartRateEvents: [TimedValue]
     let highHeartRateEvents: [TimedValue]
     let irregularHeartRhythmEvents: [TimedValue]
     let lowCardioFitnessEvents: [TimedValue]
+    let heartRateRecoveryOneMinute: [TimedValue]
 
     // MARK: - Activity
     let activeEnergy: [TimedValue]
     let basalEnergy: [TimedValue]
+    let stepCount: [TimedValue]
     let distanceWalkingRunning: [TimedValue]
     let exerciseTime: [TimedValue]
     let standingHours: [TimedValue]
@@ -34,17 +38,24 @@ struct AppleHealthPayload: Codable {
     let physicalEffort: [TimedValue]
     let flightsClimbed: [TimedValue]
     let pushCount: [TimedValue]
+    let nikeFuel: [TimedValue]
 
     // MARK: - Body
+    let height: [TimedValue]
+    let bodyMass: [TimedValue]
+    let leanBodyMass: [TimedValue]
     let bodyFatPercentage: [TimedValue]
     let waistCircumference: [TimedValue]
     let bodyMassIndex: [TimedValue]
     let bodyTemperature: [TimedValue]
     let skinTemperature: [TimedValue]
+    let basalBodyTemperature: [TimedValue]
 
     // MARK: - Lab / Blood
     let glucose: [TimedValue]
     let insulinDelivery: [TimedValue]
+    let bloodAlcoholContent: [TimedValue]
+    let numberOfAlcoholicBeverages: [TimedValue]
 
     // MARK: - Nutrition (Macros)
     let dietaryWater: [TimedValue]
@@ -89,6 +100,7 @@ struct AppleHealthPayload: Codable {
     let dietaryManganese: [TimedValue]
     let dietaryChromium: [TimedValue]
     let dietaryMolybdenum: [TimedValue]
+    let dietaryChloride: [TimedValue]
 
     // MARK: - Respiratory
     let forcedVitalCapacity: [TimedValue]
@@ -105,6 +117,7 @@ struct AppleHealthPayload: Codable {
     let stairDescentSpeed: [TimedValue]
     let sixMinuteWalkTestDistance: [TimedValue]
     let appleWalkingSteadiness: [TimedValue]
+    let appleWalkingSteadinessEvent: [TimedValue]
 
     // MARK: - Running Metrics
     let runningSpeed: [TimedValue]
@@ -129,6 +142,9 @@ struct AppleHealthPayload: Codable {
     let waterTemperature: [TimedValue]
 
     // MARK: - Mindfulness / Sleep
+    let sleepAnalysis: [TimedValue]
+    let sleepChanges: [TimedValue]
+    let sleepHoursToday: [TimedValue]
     let mindfulSession: [TimedValue]
 
     // MARK: - Nervous system / Tests
@@ -139,6 +155,9 @@ struct AppleHealthPayload: Codable {
     let headphoneAudioExposure: [TimedValue]
     let uvExposure: [TimedValue]
     let timeInDaylight: [TimedValue]
+    let environmentalSoundReduction: [TimedValue]
+    let environmentalAudioExposureEvent: [TimedValue]
+    let headphoneAudioExposureEvent: [TimedValue]
 
     // MARK: - Hygiene
     let toothbrushingEvent: [TimedValue]
@@ -154,6 +173,34 @@ struct AppleHealthPayload: Codable {
     let pregnancy: [TimedValue]
     let pregnancyTestResult: [TimedValue]
     let lactation: [TimedValue]
+    let infrequentMenstrualCycles: [TimedValue]
+    let irregularMenstrualCycles: [TimedValue]
+    let progesteroneTestResult: [TimedValue]
+    let persistentIntermenstrualBleeding: [TimedValue]
+    let prolongedMenstrualPeriods: [TimedValue]
+
+    // MARK: - Symptoms
+    let numberOfTimesFallen: [TimedValue]
+    let abdominalCramps: [TimedValue]
+    let appetiteChanges: [TimedValue]
+    let bladderIncontinence: [TimedValue]
+    let bloating: [TimedValue]
+    let breastPain: [TimedValue]
+    let chestTightnessOrPain: [TimedValue]
+    let chills: [TimedValue]
+    let constipation: [TimedValue]
+    let coughing: [TimedValue]
+    let diarrhea: [TimedValue]
+    let dizziness: [TimedValue]
+    let fainting: [TimedValue]
+    let fatigue: [TimedValue]
+    let fever: [TimedValue]
+    let generalizedBodyAche: [TimedValue]
+    let headache: [TimedValue]
+    let heartburn: [TimedValue]
+    let shortnessOfBreath: [TimedValue]
+    let acne: [TimedValue]
+    let drySkin: [TimedValue]
 }
 
 struct TimedValue: Codable {

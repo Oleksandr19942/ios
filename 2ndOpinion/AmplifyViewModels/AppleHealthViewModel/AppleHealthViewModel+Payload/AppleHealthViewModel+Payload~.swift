@@ -32,6 +32,12 @@ extension AppleHealthViewModel {
             vo2Max: healthManager.vo2MaxSamples.map {
                 TimedValue(date: $0.startDate, value: $0.vo2max)
             },
+            bloodPressureSystolic: healthManager.bloodPressureSamples.map {
+                TimedValue(date: $0.date, value: $0.systolic)
+            },
+            bloodPressureDiastolic: healthManager.bloodPressureSamples.map {
+                TimedValue(date: $0.date, value: $0.diastolic)
+            },
             peripheralPerfusionIndex: healthManager.peripheralPerfusionIndexSamples.map {
                 TimedValue(date: $0.date, value: $0.percentage)
             },
@@ -50,6 +56,9 @@ extension AppleHealthViewModel {
             lowCardioFitnessEvents: healthManager.lowCardioFitnessEvents.map {
                 TimedValue(date: $0.date, value: Double($0.eventType))
             },
+            heartRateRecoveryOneMinute: healthManager.heartRateRecoveryOneMinuteSamples.map {
+                TimedValue(date: $0.date, value: $0.bpm)
+            },
 
             // MARK: - Activity
             activeEnergy: healthManager.activeEnergySamples.map {
@@ -57,6 +66,9 @@ extension AppleHealthViewModel {
             },
             basalEnergy: healthManager.basalEnergySamples.map {
                 TimedValue(date: $0.date, value: $0.kcal)
+            },
+            stepCount: healthManager.stepCountSamples.map {
+                TimedValue(date: $0.startDate, value: $0.stepCount)
             },
             distanceWalkingRunning: healthManager.distanceWalkingRunningSamples.map {
                 TimedValue(date: $0.date, value: $0.meters)
@@ -82,8 +94,20 @@ extension AppleHealthViewModel {
             pushCount: healthManager.pushCountSamples.map {
                 TimedValue(date: $0.date, value: $0.count)
             },
+            nikeFuel: healthManager.nikeFuelSamples.map {
+                TimedValue(date: $0.date, value: $0.count)
+            },
 
             // MARK: - Body
+            height: healthManager.heightSamples.map {
+                TimedValue(date: $0.startDate, value: $0.height)
+            },
+            bodyMass: healthManager.bodyMassSamples.map {
+                TimedValue(date: $0.startDate, value: $0.bodyMass)
+            },
+            leanBodyMass: healthManager.leanBodyMassSamples.map {
+                TimedValue(date: $0.0, value: $0.1)
+            },
             bodyFatPercentage: healthManager.bodyFatPercentageSamples.map {
                 TimedValue(date: $0.date, value: $0.percentage)
             },
@@ -99,6 +123,9 @@ extension AppleHealthViewModel {
             skinTemperature: healthManager.skinTemperatureSamples.map {
                 TimedValue(date: $0.date, value: $0.celsius)
             },
+            basalBodyTemperature: healthManager.basalBodyTemperatureSamples.map {
+                TimedValue(date: $0.date, value: $0.celsius)
+            },
 
             // MARK: - Lab / Blood
             glucose: healthManager.glucoseSamples.map {
@@ -106,6 +133,12 @@ extension AppleHealthViewModel {
             },
             insulinDelivery: healthManager.insulinDeliverySamples.map {
                 TimedValue(date: $0.date, value: $0.units)
+            },
+            bloodAlcoholContent: healthManager.bloodAlcoholContentSamples.map {
+                TimedValue(date: $0.startDate, value: $0.bloodAlcoholContent)
+            },
+            numberOfAlcoholicBeverages: healthManager.numberOfAlcoholicBeveragesSamples.map {
+                TimedValue(date: $0.startDate, value: $0.numberOfAlcoholicBeverages)
             },
 
             // MARK: - Nutrition (Macros)
@@ -227,6 +260,9 @@ extension AppleHealthViewModel {
             dietaryMolybdenum: healthManager.dietaryMolybdenumSamples.map {
                 TimedValue(date: $0.date, value: $0.micrograms)
             },
+            dietaryChloride: healthManager.dietaryChlorideSamples.map {
+                TimedValue(date: $0.date, value: $0.milligrams)
+            },
 
             // MARK: - Respiratory
             forcedVitalCapacity: healthManager.forcedVitalCapacitySamples.map {
@@ -266,6 +302,9 @@ extension AppleHealthViewModel {
             },
             appleWalkingSteadiness: healthManager.appleWalkingSteadinessSamples.map {
                 TimedValue(date: $0.date, value: $0.percentage)
+            },
+            appleWalkingSteadinessEvent: healthManager.appleWalkingSteadinessEventSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
             },
 
             // MARK: - Running Metrics
@@ -323,6 +362,15 @@ extension AppleHealthViewModel {
             },
 
             // MARK: - Mindfulness / Sleep
+            sleepAnalysis: healthManager.sleepAnalysisSamples.map {
+                TimedValue(date: $0.startDate, value: Double($0.value))
+            },
+            sleepChanges: healthManager.sleepChangesSamples.map {
+                TimedValue(date: $0.startDate, value: Double($0.value))
+            },
+            sleepHoursToday: healthManager.sleepHoursToday.map {
+                [TimedValue(date: Date(), value: $0)]
+            } ?? [],
             mindfulSession: healthManager.mindfulSessionSamples.map {
                 TimedValue(date: $0.startDate, value: $0.duration)
             },
@@ -344,6 +392,15 @@ extension AppleHealthViewModel {
             },
             timeInDaylight: healthManager.timeInDaylightSamples.map {
                 TimedValue(date: $0.date, value: $0.minutes)
+            },
+            environmentalSoundReduction: healthManager.environmentalSoundReductionSamples.map {
+                TimedValue(date: $0.date, value: $0.decibels)
+            },
+            environmentalAudioExposureEvent: healthManager.environmentalAudioExposureEventSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
+            },
+            headphoneAudioExposureEvent: healthManager.headphoneAudioExposureEventSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
             },
 
             // MARK: - Hygiene
@@ -381,6 +438,86 @@ extension AppleHealthViewModel {
             },
             lactation: healthManager.lactationSamples.map {
                 TimedValue(date: $0.date, value: Double($0.eventType))
+            },
+            infrequentMenstrualCycles: healthManager.infrequentMenstrualCyclesSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
+            },
+            irregularMenstrualCycles: healthManager.irregularMenstrualCyclesSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
+            },
+            progesteroneTestResult: healthManager.progesteroneTestResultSamples.map {
+                TimedValue(date: $0.date, value: Double($0.result))
+            },
+            persistentIntermenstrualBleeding: healthManager.persistentIntermenstrualBleedingSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
+            },
+            prolongedMenstrualPeriods: healthManager.prolongedMenstrualPeriodsSamples.map {
+                TimedValue(date: $0.date, value: Double($0.value))
+            },
+
+            // MARK: - Symptoms
+            numberOfTimesFallen: healthManager.numberOfTimesFallenSamples.map {
+                TimedValue(date: $0.date, value: $0.count)
+            },
+            abdominalCramps: healthManager.abdominalCrampsSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            appetiteChanges: healthManager.appetiteChangesSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            bladderIncontinence: healthManager.bladderIncontinenceSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            bloating: healthManager.bloatingSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            breastPain: healthManager.breastPainSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            chestTightnessOrPain: healthManager.chestTightnessOrPainSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            chills: healthManager.chillsSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            constipation: healthManager.constipationSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            coughing: healthManager.coughingSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            diarrhea: healthManager.diarrheaSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            dizziness: healthManager.dizzinessSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            fainting: healthManager.faintingSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            fatigue: healthManager.fatigueSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            fever: healthManager.feverSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            generalizedBodyAche: healthManager.generalizedBodyAcheSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            headache: healthManager.headacheSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            heartburn: healthManager.heartburnSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            shortnessOfBreath: healthManager.shortnessOfBreathSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            acne: healthManager.acneSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
+            },
+            drySkin: healthManager.drySkinSamples.map {
+                TimedValue(date: $0.date, value: Double($0.severity))
             }
         )
     }

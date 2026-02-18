@@ -55,6 +55,15 @@ extension HealthKitManager {
             }
         }
     }
+
+    func readNumberOfAlcoholicBeveragesSamples() async {
+        await readQuantitySamples(
+            typeIdentifier: .numberOfAlcoholicBeverages,
+            hkUnit: .count()
+        ) { [weak self] result in
+            self?.numberOfAlcoholicBeveragesSamples = result.map { (startDate: $0.0, numberOfAlcoholicBeverages: $0.1) }
+        }
+    }
     
     func readEnvironmentalAudioExposure() async {
         await readQuantitySamples(
@@ -71,6 +80,15 @@ extension HealthKitManager {
             hkUnit: .decibelAWeightedSoundPressureLevel()
         ) { [weak self] result in
             self?.headphoneAudioExposureSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+
+    func readEnvironmentalSoundReduction() async {
+        await readQuantitySamples(
+            typeIdentifier: .environmentalSoundReduction,
+            hkUnit: .decibelAWeightedSoundPressureLevel()
+        ) { [weak self] result in
+            self?.environmentalSoundReductionSamples = result.map { (date: $0.0, decibels: $0.1) }
         }
     }
     
@@ -419,6 +437,96 @@ extension HealthKitManager {
             }
         }
         
+        healthStore.execute(query)
+    }
+
+    func readInfrequentMenstrualCycles() async { await readCategorySamples(.infrequentMenstrualCycles) { [weak self] in self?.infrequentMenstrualCyclesSamples = $0 } }
+    func readIrregularMenstrualCycles() async { await readCategorySamples(.irregularMenstrualCycles) { [weak self] in self?.irregularMenstrualCyclesSamples = $0 } }
+    func readProgesteroneTestResult() async { await readCategorySamples(.progesteroneTestResult) { [weak self] in self?.progesteroneTestResultSamples = $0.map { (date: $0.date, result: $0.value) } } }
+    func readPersistentIntermenstrualBleeding() async { await readCategorySamples(.persistentIntermenstrualBleeding) { [weak self] in self?.persistentIntermenstrualBleedingSamples = $0 } }
+    func readProlongedMenstrualPeriods() async { await readCategorySamples(.prolongedMenstrualPeriods) { [weak self] in self?.prolongedMenstrualPeriodsSamples = $0 } }
+    func readAppleWalkingSteadinessEvent() async { await readCategorySamples(.appleWalkingSteadinessEvent) { [weak self] in self?.appleWalkingSteadinessEventSamples = $0 } }
+    func readEnvironmentalAudioExposureEvent() async { await readCategorySamples(.environmentalAudioExposureEvent) { [weak self] in self?.environmentalAudioExposureEventSamples = $0 } }
+    func readHeadphoneAudioExposureEvent() async { await readCategorySamples(.headphoneAudioExposureEvent) { [weak self] in self?.headphoneAudioExposureEventSamples = $0 } }
+
+    // MARK: - Symptoms
+
+    func readNumberOfTimesFallen() async {
+        await readQuantitySamples(
+            typeIdentifier: .numberOfTimesFallen,
+            hkUnit: .count()
+        ) { [weak self] result in
+            self?.numberOfTimesFallenSamples = result.map { ($0.0, $0.1) }
+        }
+    }
+
+    func readAcne() async { await readSymptomCategory(.acne) { [weak self] in self?.acneSamples = $0 } }
+    func readDrySkin() async { await readSymptomCategory(.drySkin) { [weak self] in self?.drySkinSamples = $0 } }
+    func readAbdominalCramps() async { await readSymptomCategory(.abdominalCramps) { [weak self] in self?.abdominalCrampsSamples = $0 } }
+    func readAppetiteChanges() async { await readSymptomCategory(.appetiteChanges) { [weak self] in self?.appetiteChangesSamples = $0 } }
+    func readBladderIncontinence() async { await readSymptomCategory(.bladderIncontinence) { [weak self] in self?.bladderIncontinenceSamples = $0 } }
+    func readBloating() async { await readSymptomCategory(.bloating) { [weak self] in self?.bloatingSamples = $0 } }
+    func readBreastPain() async { await readSymptomCategory(.breastPain) { [weak self] in self?.breastPainSamples = $0 } }
+    func readChestTightnessOrPain() async { await readSymptomCategory(.chestTightnessOrPain) { [weak self] in self?.chestTightnessOrPainSamples = $0 } }
+    func readChills() async { await readSymptomCategory(.chills) { [weak self] in self?.chillsSamples = $0 } }
+    func readConstipation() async { await readSymptomCategory(.constipation) { [weak self] in self?.constipationSamples = $0 } }
+    func readCoughing() async { await readSymptomCategory(.coughing) { [weak self] in self?.coughingSamples = $0 } }
+    func readDiarrhea() async { await readSymptomCategory(.diarrhea) { [weak self] in self?.diarrheaSamples = $0 } }
+    func readDizziness() async { await readSymptomCategory(.dizziness) { [weak self] in self?.dizzinessSamples = $0 } }
+    func readFainting() async { await readSymptomCategory(.fainting) { [weak self] in self?.faintingSamples = $0 } }
+    func readFatigue() async { await readSymptomCategory(.fatigue) { [weak self] in self?.fatigueSamples = $0 } }
+    func readFever() async { await readSymptomCategory(.fever) { [weak self] in self?.feverSamples = $0 } }
+    func readGeneralizedBodyAche() async { await readSymptomCategory(.generalizedBodyAche) { [weak self] in self?.generalizedBodyAcheSamples = $0 } }
+    func readHeadache() async { await readSymptomCategory(.headache) { [weak self] in self?.headacheSamples = $0 } }
+    func readHeartburn() async { await readSymptomCategory(.heartburn) { [weak self] in self?.heartburnSamples = $0 } }
+    func readShortnessOfBreath() async { await readSymptomCategory(.shortnessOfBreath) { [weak self] in self?.shortnessOfBreathSamples = $0 } }
+
+    private func readCategorySamples(
+        _ identifier: HKCategoryTypeIdentifier,
+        assignTo: @escaping ([(date: Date, value: Int)]) -> Void
+    ) async {
+        guard let categoryType = HKObjectType.categoryType(forIdentifier: identifier) else { return }
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: Date(), options: .strictStartDate)
+        let query = HKSampleQuery(
+            sampleType: categoryType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            let mapped = samples.map { (date: $0.startDate, value: $0.value) }
+            DispatchQueue.main.async { assignTo(mapped) }
+        }
+        healthStore.execute(query)
+    }
+
+    private func readSymptomCategory(
+        _ identifier: HKCategoryTypeIdentifier,
+        assignTo: @escaping ([(date: Date, severity: Int)]) -> Void
+    ) async {
+        guard let categoryType = HKObjectType.categoryType(forIdentifier: identifier) else { return }
+
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startOfDay,
+            end: Date(),
+            options: .strictStartDate
+        )
+
+        let query = HKSampleQuery(
+            sampleType: categoryType,
+            predicate: predicate,
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: nil
+        ) { _, samples, error in
+            guard let samples = samples as? [HKCategorySample], error == nil else { return }
+            let mapped = samples.map { (date: $0.startDate, severity: $0.value) }
+            DispatchQueue.main.async { assignTo(mapped) }
+        }
+
         healthStore.execute(query)
     }
 }

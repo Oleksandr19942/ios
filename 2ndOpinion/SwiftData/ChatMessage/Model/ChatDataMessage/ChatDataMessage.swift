@@ -16,6 +16,7 @@ public enum CustomActionsTypeActionData: String, Codable {
     case createNewUser
     case createSummary
     case changeUser
+    case connectAppleHealth
 }
 
 @Model

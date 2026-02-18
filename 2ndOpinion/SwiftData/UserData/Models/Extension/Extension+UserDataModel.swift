@@ -99,6 +99,7 @@ extension UserDataModel {
                     longitude: $0.longitude
                 )
             },
+            isConnected: self.isConnected,
             updatedAt: self.updatedAt?.temporalDateTime
         )
     }

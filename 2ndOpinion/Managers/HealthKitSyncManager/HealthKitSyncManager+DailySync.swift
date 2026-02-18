@@ -43,6 +43,7 @@ extension HealthKitSyncManager {
             sleepHoursToday: healthKitManager.sleepLevel.description,
             bloodType: healthKitManager.bloodType,
             isHealthDataAuthorized: true,
+            isConnected: healthKitManager.isHealthKitActive,
             userViewModel: userViewModel
         )
         defaults.set(today, forKey: key)

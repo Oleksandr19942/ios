@@ -39,6 +39,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
     var location: CustomDataLocation?
     var owner: String?
     var updatedAt: Date?
+    var isConnected: Bool?
     
     init(
         id: String = UUID().uuidString,
@@ -69,7 +70,8 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         additionalInfo: String? = nil,
         location: CustomDataLocation? = nil,
         owner: String? = nil,
-        updatedAt: Date? = nil
+        updatedAt: Date? = nil,
+        isConnected: Bool? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -100,6 +102,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.location = location
         self.owner = owner
         self.updatedAt = updatedAt
+        self.isConnected = isConnected
     }
     
     convenience init(user: User) {
@@ -139,7 +142,8 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
                 )
             } ?? CustomDataLocation(),
             owner: user.owner,
-            updatedAt: user.updatedAt?.foundationDate
+            updatedAt: user.updatedAt?.foundationDate,
+            isConnected: user.isConnected
         )
     }
     
@@ -179,6 +183,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         } ?? CustomDataLocation()
         self.owner = user.owner
         self.updatedAt = user.updatedAt?.foundationDate
+        self.isConnected = user.isConnected
     }
 
     func update(from other: UserDataModel) {
@@ -209,6 +214,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.location = other.location
         self.owner = other.owner
         self.updatedAt = other.updatedAt
+        self.isConnected = other.isConnected
     }
 }
 

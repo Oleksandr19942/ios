@@ -12,6 +12,7 @@ struct MessageContextActionsView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
 
     let isUser: Bool
     let messageId: String
@@ -30,6 +31,7 @@ struct MessageContextActionsView: View {
     let likeStatus: Int
     
     @State private var showSubscriptionSheet = false
+    @State private var showAppleHealthSync = false
 
     var body: some View {
         if !chatViewModel.isSelectingMessages {
@@ -73,6 +75,11 @@ struct MessageContextActionsView: View {
                             }
                         }
                     }
+                    if actions?.contains(where: { $0.action == .connectAppleHealth }) == true {
+                        CreateChildChatButton(title: "connect_apple_health".localized) {
+                            showAppleHealthSync = true
+                        }
+                    }
                 }
                 
                 if actions?.contains(where: { $0.action == .changeUser }) == true {
@@ -86,6 +93,33 @@ struct MessageContextActionsView: View {
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionSheetView(showSheet: $showSubscriptionSheet)
                     .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showAppleHealthSync) {
+                SyncAppleHealthView(
+                    isFromProfile: true,
+                    onProfileFinish: { didConnect in
+                        if didConnect {
+                            let manager = HealthKitManager.shared
+                            Task {
+                                await HealthKitSyncManager.shared.updateAllFromHealthKit(
+                                    healthKitWeight: Double(manager.weight),
+                                    healthKitHeight: Double(manager.height),
+                                    healthKitDateOfBirth: manager.dateOfBirth,
+                                    healthKitGender: manager.biologicalSex,
+                                    healthKitAlcoholConsumption: manager.alcoholConsumptionType.rawValue,
+                                    healthKitActivityLevel: manager.activityLevel.rawValue,
+                                    sleepHoursToday: manager.sleepLevel.description,
+                                    bloodType: manager.bloodType,
+                                    isHealthDataAuthorized: manager.isHealthDataAuthorized(for: manager.allTypes),
+                                    isConnected: manager.isHealthKitActive,
+                                    userViewModel: userViewModel
+                                )
+                            }
+                        }
+                    }
+                )
+                .environmentObject(userViewModel)
+                .environmentObject(appleHealthViewModel)
             }
         }
     }

@@ -13,8 +13,16 @@ public struct SummeryInChat: Model {
   public var patientAge: Int?
   public var patientGender: String?
   public var date: Temporal.DateTime?
+  public var incomplete: Bool?
   public var chiefComplaint: String?
   public var historyOfPresentIllness: String?
+  public var locations: String?
+  public var sensaion: String?
+  public var timePattern: String?
+  public var saverity: String?
+  public var aggravatingFactors: String?
+  public var relievingFactors: String?
+  public var associatedSymptoms: String?
   public var pastMedicalHistory: [String?]?
   public var medications: [String?]?
   public var allergies: [String?]?
@@ -23,6 +31,12 @@ public struct SummeryInChat: Model {
   public var reviewOfSystems: String?
   public var additionalComments: [String?]?
   public var vitals: String?
+  public var bloodPressure: String?
+  public var heartRate: String?
+  public var raspiratoryRate: String?
+  public var bodyTemperature: String?
+  public var oxygenSaturation: String?
+  public var weight: String?
   public var labs: String?
   public var imaging: String?
   public var otherObjectiveData: String?
@@ -47,8 +61,16 @@ public struct SummeryInChat: Model {
       patientAge: Int? = nil,
       patientGender: String? = nil,
       date: Temporal.DateTime? = nil,
+      incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       historyOfPresentIllness: String? = nil,
+      locations: String? = nil,
+      sensaion: String? = nil,
+      timePattern: String? = nil,
+      saverity: String? = nil,
+      aggravatingFactors: String? = nil,
+      relievingFactors: String? = nil,
+      associatedSymptoms: String? = nil,
       pastMedicalHistory: [String?]? = nil,
       medications: [String?]? = nil,
       allergies: [String?]? = nil,
@@ -57,6 +79,12 @@ public struct SummeryInChat: Model {
       reviewOfSystems: String? = nil,
       additionalComments: [String?]? = nil,
       vitals: String? = nil,
+      bloodPressure: String? = nil,
+      heartRate: String? = nil,
+      raspiratoryRate: String? = nil,
+      bodyTemperature: String? = nil,
+      oxygenSaturation: String? = nil,
+      weight: String? = nil,
       labs: String? = nil,
       imaging: String? = nil,
       otherObjectiveData: String? = nil,
@@ -79,8 +107,16 @@ public struct SummeryInChat: Model {
       patientAge: patientAge,
       patientGender: patientGender,
       date: date,
+      incomplete: incomplete,
       chiefComplaint: chiefComplaint,
       historyOfPresentIllness: historyOfPresentIllness,
+      locations: locations,
+      sensaion: sensaion,
+      timePattern: timePattern,
+      saverity: saverity,
+      aggravatingFactors: aggravatingFactors,
+      relievingFactors: relievingFactors,
+      associatedSymptoms: associatedSymptoms,
       pastMedicalHistory: pastMedicalHistory,
       medications: medications,
       allergies: allergies,
@@ -89,6 +125,12 @@ public struct SummeryInChat: Model {
       reviewOfSystems: reviewOfSystems,
       additionalComments: additionalComments,
       vitals: vitals,
+      bloodPressure: bloodPressure,
+      heartRate: heartRate,
+      raspiratoryRate: raspiratoryRate,
+      bodyTemperature: bodyTemperature,
+      oxygenSaturation: oxygenSaturation,
+      weight: weight,
       labs: labs,
       imaging: imaging,
       otherObjectiveData: otherObjectiveData,
@@ -113,8 +155,16 @@ public struct SummeryInChat: Model {
       patientAge: Int? = nil,
       patientGender: String? = nil,
       date: Temporal.DateTime? = nil,
+      incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       historyOfPresentIllness: String? = nil,
+      locations: String? = nil,
+      sensaion: String? = nil,
+      timePattern: String? = nil,
+      saverity: String? = nil,
+      aggravatingFactors: String? = nil,
+      relievingFactors: String? = nil,
+      associatedSymptoms: String? = nil,
       pastMedicalHistory: [String?]? = nil,
       medications: [String?]? = nil,
       allergies: [String?]? = nil,
@@ -123,6 +173,12 @@ public struct SummeryInChat: Model {
       reviewOfSystems: String? = nil,
       additionalComments: [String?]? = nil,
       vitals: String? = nil,
+      bloodPressure: String? = nil,
+      heartRate: String? = nil,
+      raspiratoryRate: String? = nil,
+      bodyTemperature: String? = nil,
+      oxygenSaturation: String? = nil,
+      weight: String? = nil,
       labs: String? = nil,
       imaging: String? = nil,
       otherObjectiveData: String? = nil,
@@ -146,8 +202,16 @@ public struct SummeryInChat: Model {
       self.patientAge = patientAge
       self.patientGender = patientGender
       self.date = date
+      self.incomplete = incomplete
       self.chiefComplaint = chiefComplaint
       self.historyOfPresentIllness = historyOfPresentIllness
+      self.locations = locations
+      self.sensaion = sensaion
+      self.timePattern = timePattern
+      self.saverity = saverity
+      self.aggravatingFactors = aggravatingFactors
+      self.relievingFactors = relievingFactors
+      self.associatedSymptoms = associatedSymptoms
       self.pastMedicalHistory = pastMedicalHistory
       self.medications = medications
       self.allergies = allergies
@@ -156,6 +220,12 @@ public struct SummeryInChat: Model {
       self.reviewOfSystems = reviewOfSystems
       self.additionalComments = additionalComments
       self.vitals = vitals
+      self.bloodPressure = bloodPressure
+      self.heartRate = heartRate
+      self.raspiratoryRate = raspiratoryRate
+      self.bodyTemperature = bodyTemperature
+      self.oxygenSaturation = oxygenSaturation
+      self.weight = weight
       self.labs = labs
       self.imaging = imaging
       self.otherObjectiveData = otherObjectiveData

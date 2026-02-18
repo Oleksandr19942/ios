@@ -311,6 +311,7 @@ struct UserProfile: View {
                                         sleepHoursToday: healthKitManager.sleepLevel.description,
                                         bloodType: healthKitManager.bloodType,
                                         isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                                        isConnected: healthKitManager.isHealthKitActive,
                                         userViewModel: userViewModel
                                     )
                                 }

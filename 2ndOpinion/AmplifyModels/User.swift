@@ -30,6 +30,7 @@ public struct User: Model {
   public var additionalInfo: String?
   public var location: Location?
   public var test: String?
+  public var isConnected: Bool?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
   
@@ -60,6 +61,7 @@ public struct User: Model {
       additionalInfo: String? = nil,
       location: Location? = nil,
       test: String? = nil,
+      isConnected: Bool? = nil,
       owner: String? = nil) {
     self.init(id: id,
       displayName: displayName,
@@ -88,6 +90,7 @@ public struct User: Model {
       additionalInfo: additionalInfo,
       location: location,
       test: test,
+      isConnected: isConnected,
       owner: owner,
       updatedAt: nil)
   }
@@ -118,6 +121,7 @@ public struct User: Model {
       additionalInfo: String? = nil,
       location: Location? = nil,
       test: String? = nil,
+      isConnected: Bool? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
@@ -147,6 +151,7 @@ public struct User: Model {
       self.additionalInfo = additionalInfo
       self.location = location
       self.test = test
+      self.isConnected = isConnected
       self.owner = owner
       self.updatedAt = updatedAt
   }

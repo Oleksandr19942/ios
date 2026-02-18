@@ -22,6 +22,7 @@ class HealthKitSyncManager {
         sleepHoursToday: String,
         bloodType: String = "",
         isHealthDataAuthorized: Bool,
+        isConnected: Bool,
         userViewModel: UserViewModel
     ) async {
         guard isHealthDataAuthorized else { return }
@@ -49,6 +50,10 @@ class HealthKitSyncManager {
         }
         if shouldUpdateBloodTypeFromHealthKit(bloodType, userViewModel) {
             await saveBloodTypeFromHealthKit(bloodType, userViewModel)
+        }
+        if let user = userViewModel.user, user.isConnected != isConnected {
+            user.isConnected = isConnected
+            await userViewModel.updateUser(user: user)
         }
     }
     

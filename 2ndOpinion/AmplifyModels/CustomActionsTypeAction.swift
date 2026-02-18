@@ -6,4 +6,5 @@ public enum CustomActionsTypeAction: String, EnumPersistable {
   case createNewUser
   case createSummary
   case changeUser
+  case connectAppleHealth
 }

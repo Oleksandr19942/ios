@@ -371,6 +371,13 @@
 "Summary generation" = "Summary generation";
 "Summary unavailable" = "Summary unavailable";
 "Information for summary" = "Information for summary";
+"What can you edit?" = "What can you edit?";
+"Edit summary popup message" = "You can only modify the subjective details and some objective data.";
+"Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three." = "Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three.";
+"What are aggravating factors?" = "What are aggravating factors?";
+"Factors that triggers or worsens your symptoms, like movements, posture, activities, etc." = "Factors that triggers or worsens your symptoms, like movements, posture, activities, etc.";
+"What are relieving factors?" = "What are relieving factors?";
+"Factors that reduce or relieve your symptoms, like medications, treatments, posture, rest etc." = "Factors that reduce or relieve your symptoms, like medications, treatments, posture, rest etc.";
 
 "To generate a summary, please start a conversation and share your complaints." = "To generate a summary, please start a conversation and share your complaints.";
 "Select the messages you’d like to include in your summary." = "Select the messages you’d like to include in your summary.";
@@ -395,6 +402,20 @@
 "A: Assessment" = "Assessment";
 "P: Plan" = "Plan";
 
+"SUBJECTIVE" = "SUBJECTIVE";
+"OBJECTIVE" = "OBJECTIVE";
+
+"Chief complaint" = "Chief complaint";
+"Onset" = "Onset";
+"Location" = "Location";
+"Sensation" = "Sensation";
+"Time pattern" = "Time pattern";
+"Severity" = "Severity";
+"Aggravating factors" = "Aggravating factors";
+"Relieving factors" = "Relieving factors";
+"Associated symptoms" = "Associated symptoms";
+"Additional comments" = "Additional comments";
+
 "ChiefComplaint" = "Chief complaint";
 "HistoryOfPresentIllness" = "History of present illness";
 "PastMedicalHistory" = "Past medical/surgical history";
@@ -409,6 +430,13 @@
 "Vitals" = "Vitals";
 "LabResults" = "Lab Results";
 "Imaging" = "Imaging";
+
+"Blood pressure (BP)" = "Blood pressure (BP)";
+"Heart rate (HR)" = "Heart rate (HR)";
+"Respiratory rate (RR)" = "Respiratory rate (RR)";
+"Body temperature" = "Body temperature";
+"Oxygen saturation (O2 Sat)" = "Oxygen saturation (O2 Sat)";
+"Weight" = "Weight";
 
 "PrimaryDiagnosis" = "Primary Diagnosis";
 "Summary" = "Summary";

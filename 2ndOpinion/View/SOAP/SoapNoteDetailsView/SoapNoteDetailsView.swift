@@ -12,8 +12,9 @@ struct SoapNoteDetailsView: View {
     @EnvironmentObject private var chatViewModel: ChatViewModel
     @StateObject private var viewModel: SoapDetailsManager
     @State private var isHeaderMenuVisible = false
+    @State private var activeSummaryRoute: EditableSummaryRoute?
     private let isSheetPresentation: Bool
-    
+
     init(summery: SummeryInChat, summeryViewModel: SummeryViewModel, isSheetPresentation: Bool = false, openInEditMode: Bool = false) {
         _viewModel = StateObject(wrappedValue: SoapDetailsManager(summery: summery, summeryViewModel: summeryViewModel, openInEditMode: openInEditMode))
         self.isSheetPresentation = isSheetPresentation
@@ -38,21 +39,23 @@ struct SoapNoteDetailsView: View {
                     isEditing: viewModel.isEditingSummary,
                     hasUnsavedChanges: viewModel.hasUnsavedChanges,
                     onEdit: { viewModel.handleEditTap() },
+                    onMenuTap: { isHeaderMenuVisible.toggle() },
                     isSheetPresentation: isSheetPresentation,
                     isMenuVisible: $isHeaderMenuVisible
                 )
-                
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if !viewModel.isEditingSummary {
-                            SoapNoteView(summeryViewModel: viewModel.currentSummaryViewModel, summery: viewModel.currentSummary)
-                        }
-                        
+                    VStack(alignment: .leading, spacing: 16) {                        
                         if viewModel.isEditingSummary {
-                            editableContent
+                            SoapNoteEditableContentView(
+                                viewModel: viewModel,
+                                onEditChiefComplaint: { activeSummaryRoute = .chiefComplaint },
+                                onEditAggravatingFactors: { activeSummaryRoute = .aggravatingFactors },
+                                onEditRelievingFactors: { activeSummaryRoute = .relievingFactors },
+                                onEditAdditionalComments: { activeSummaryRoute = .additionalComments }
+                            )
                         } else {
                             let summaryForView = viewModel.currentSummary
-                            
+                            SoapNoteView(summeryViewModel: viewModel.currentSummaryViewModel, summery: viewModel.currentSummary)
                             if viewModel.hasSubjectiveInfo(summaryForView) {
                                 SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {
                                     subjectiveSection
@@ -80,9 +83,9 @@ struct SoapNoteDetailsView: View {
                             DisclaimerText()
                         }
                     }
-                    .padding()
                 }
             }
+            .background(Color.background)
             .blur(radius: (viewModel.isUpdateSummary || viewModel.currentSummaryViewModel.isDeletingSummary) ? 6 : 0)
             
             if viewModel.isUpdateSummary || viewModel.currentSummaryViewModel.isDeletingSummary {
@@ -110,9 +113,9 @@ struct SoapNoteDetailsView: View {
                     CustomMenuView(
                         isMenuVisible: $isHeaderMenuVisible,
                         onDelete: { handleDelete() },
-                        onEdit: { viewModel.handleEditTap() },
+//                        onEdit: { viewModel.handleEditTap() },
                         onPdf: exportPdf,
-                        mode: .pdfEdit
+                        mode: .pdfEditHeader
                     )
                     .padding(.trailing, 16)
                     Spacer()
@@ -137,18 +140,62 @@ struct SoapNoteDetailsView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .onAppear {
-            viewModel.syncEditingSummaryIfNeeded()
-            if viewModel.openInEditMode && !viewModel.isEditingSummary {
-                viewModel.handleEditTap()
+        .navigationDestination(item: $activeSummaryRoute) { route in
+            switch route {
+            case .chiefComplaint:
+                EditableSummaryFieldView(
+                    title: "Chief complaint".localized,
+                    text: Binding(
+                        get: { viewModel.editingSummary?.chiefComplaint ?? "" },
+                        set: { newValue in
+                            viewModel.updateEditingSummary { editable in
+                                editable.chiefComplaint = newValue
+                            }
+                        }
+                    )
+                )
+            case .aggravatingFactors:
+                EditableSummaryFieldView(
+                    title: "Aggravating factors".localized,
+                    text: Binding(
+                        get: { viewModel.editingAggravatingFactors ?? "" },
+                        set: { viewModel.editingAggravatingFactors = $0.isEmpty ? nil : $0 }
+                    ),
+                    popupStyle: StyleSummaryPopOpView.aggravatingFactorsInfo
+                )
+            case .relievingFactors:
+                EditableSummaryFieldView(
+                    title: "Relieving factors".localized,
+                    text: Binding(
+                        get: { viewModel.editingRelievingFactors ?? "" },
+                        set: { viewModel.editingRelievingFactors = $0.isEmpty ? nil : $0 }
+                    ),
+                    popupStyle: StyleSummaryPopOpView.relievingFactorsInfo
+                )
+            case .additionalComments:
+                EditableSummaryFieldView(
+                    title: "Additional comments".localized,
+                    text: Binding(
+                        get: {
+                            viewModel.editingSummary?.additionalComments?
+                                .compactMap { $0 }
+                                .filter { viewModel.hasValidData($0) }
+                                .joined(separator: "\n") ?? ""
+                        },
+                        set: { newValue in
+                            viewModel.updateEditingSummary { editable in
+                                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                                editable.additionalComments = trimmed.isEmpty
+                                    ? nil
+                                    : trimmed.split(separator: "\n").map { Optional(String($0)) }
+                            }
+                        }
+                    )
+                )
             }
         }
-        .onChange(of: viewModel.currentSummary.updatedAt) {
-            guard !viewModel.isEditingSummary else { return }
-            viewModel.syncEditingSummaryIfNeeded()
-        }
     }
-    
+
     private func handleDelete() {
         Task {
             try await viewModel.currentSummaryViewModel.deleteSummary(
@@ -264,108 +311,18 @@ struct SoapNoteDetailsView: View {
         }
     }
     
-    // MARK: - Editable layout
-    private var editableContent: some View {
-        Group {
-            if viewModel.editingSummary != nil {
-                VStack(alignment: .leading, spacing: 16) {
-                    Group {
-                        LabeledTextEditor(title: "Age".localized, text: viewModel.bindingInt(\.patientAge))
-                        LabeledTextEditor(title: "Gender".localized, text: viewModel.bindingString(\.patientGender))
-                    }
-                    
-                    if viewModel.hasSubjectiveInfo(viewModel.currentSummary) {
-                        Text("S: Subjective".localized)
-                            .customFont(style: .bodyLSemibold)
-                            .padding(.top, 8)
-                        Group {
-                            if viewModel.hasValue(viewModel.currentSummary.chiefComplaint) {
-                                LabeledTextEditor(title: "ChiefComplaint".localized, text: viewModel.bindingString(\.chiefComplaint))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.historyOfPresentIllness) {
-                                LabeledTextEditor(title: "HistoryOfPresentIllness".localized, text: viewModel.bindingString(\.historyOfPresentIllness))
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.pastMedicalHistory) {
-                                LabeledTextEditor(title: "PastMedicalHistory".localized, text: viewModel.bindingArray(\.pastMedicalHistory), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.medications) {
-                                LabeledTextEditor(title: "Medications".localized, text: viewModel.bindingArray(\.medications), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.allergies) {
-                                LabeledTextEditor(title: "Allergies".localized, text: viewModel.bindingArray(\.allergies), isList: true)
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.socialHistory) {
-                                LabeledTextEditor(title: "SocialHistory".localized, text: viewModel.bindingString(\.socialHistory))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.familyHistory) {
-                                LabeledTextEditor(title: "FamilyHistory".localized, text: viewModel.bindingString(\.familyHistory))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.reviewOfSystems) {
-                                LabeledTextEditor(title: "ReviewOfSystems".localized, text: viewModel.bindingString(\.reviewOfSystems))
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.additionalComments) {
-                                LabeledTextEditor(title: "AdditionalComments".localized, text: viewModel.bindingArray(\.additionalComments), isList: true)
-                            }
-                        }
-                    }
-                    
-                    if viewModel.hasObjectiveInfo(viewModel.currentSummary) {
-                        Text("O: Objective".localized)
-                            .customFont(style: .bodyLSemibold)
-                            .padding(.top, 8)
-                        Group {
-                            if viewModel.hasValue(viewModel.currentSummary.vitals) {
-                                LabeledTextEditor(title: "Vitals".localized, text: viewModel.bindingString(\.vitals))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.labs) {
-                                LabeledTextEditor(title: "LabResults".localized, text: viewModel.bindingString(\.labs))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.imaging) {
-                                LabeledTextEditor(title: "Imaging".localized, text: viewModel.bindingString(\.imaging))
-                            }
-                            if viewModel.hasValue(viewModel.currentSummary.otherObjectiveData) {
-                                LabeledTextEditor(title: "OtherObjectiveData".localized, text: viewModel.bindingString(\.otherObjectiveData))
-                            }
-                        }
-                    }
-                    
-                    if viewModel.hasAssessmentInfo(viewModel.currentSummary) {
-                        Text("A: Assessment".localized)
-                            .customFont(style: .bodyLSemibold)
-                            .padding(.top, 8)
-                        Group {
-                            if viewModel.hasValue(viewModel.currentSummary.primaryDiagnosis) {
-                                LabeledTextEditor(title: "PrimaryDiagnosis".localized, text: viewModel.bindingString(\.primaryDiagnosis))
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.summaryOfKeyFindings) {
-                                LabeledTextEditor(title: "Summary".localized, text: viewModel.bindingArray(\.summaryOfKeyFindings), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.differentialDiagnoses) {
-                                LabeledTextEditor(title: "DifferentialDiagnoses".localized, text: viewModel.bindingArray(\.differentialDiagnoses), isList: true)
-                            }
-                        }
-                    }
-                    
-                    if viewModel.hasPlanInfo(viewModel.currentSummary) {
-                        Text("P: Plan".localized)
-                            .customFont(style: .bodyLSemibold)
-                            .padding(.top, 8)
-                        Group {
-                            if viewModel.validArray(viewModel.currentSummary.referrals) {
-                                LabeledTextEditor(title: "Referrals".localized, text: viewModel.bindingArray(\.referrals), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.education) {
-                                LabeledTextEditor(title: "Education".localized, text: viewModel.bindingArray(\.education), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.nonPharmacologicInterventions) {
-                                LabeledTextEditor(title: "Interventions".localized, text: viewModel.bindingArray(\.nonPharmacologicInterventions), isList: true)
-                            }
-                            if viewModel.validArray(viewModel.currentSummary.safety) {
-                                LabeledTextEditor(title: "Safety".localized, text: viewModel.bindingArray(\.safety), isList: true)
-                            }
-                        }
-                    }
-                }
+    private enum EditableSummaryRoute: Identifiable {
+        case chiefComplaint
+        case aggravatingFactors
+        case relievingFactors
+        case additionalComments
+
+        var id: String {
+            switch self {
+            case .chiefComplaint: return "chiefComplaint"
+            case .aggravatingFactors: return "aggravatingFactors"
+            case .relievingFactors: return "relievingFactors"
+            case .additionalComments: return "additionalComments"
             }
         }
     }

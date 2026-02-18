@@ -7,13 +7,14 @@
 
 import SwiftUI
 
-enum Route {
+enum Route: Hashable, Codable {
     case chat
     case profile
     case savedMessages
     case medicalRecords
     case sources
     case soapNotes
+    case soapNoteDetails(id: String, openInEditMode: Bool)
     case library
     case health
 }

@@ -8,16 +8,6 @@
 import FirebaseCrashlytics
 import SwiftUI
 
-private struct SummaryNavigationItem: Identifiable, Hashable {
-    let id: String
-    let openInEditMode: Bool
-    
-    init(summary: SummeryInChat, openInEditMode: Bool) {
-        self.id = summary.id
-        self.openInEditMode = openInEditMode
-    }
-}
-
 struct SoapNotesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -25,9 +15,9 @@ struct SoapNotesView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
     @FocusState private var isSearchFocused: Bool
-    @State private var summaryToNavigate: SummaryNavigationItem?
     
     var openSideBar: () -> Void
+    var openDetails: (SummeryInChat, Bool) -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -99,7 +89,7 @@ struct SoapNotesView: View {
                     LazyVStack(spacing: 12) {
                         ForEach(summeryViewModel.allSummaries, id: \.id) { summary in
                             Button {
-                                summaryToNavigate = SummaryNavigationItem(summary: summary, openInEditMode: false)
+                                openDetails(summary, false)
                             } label: {
                                 ZStack {
                                     HStack {
@@ -137,17 +127,6 @@ struct SoapNotesView: View {
                                         CustomProgressView()
                                     }
                                 }
-                                .contextMenu {
-                                    CustomMenuView(
-                                        onDelete: {
-                                            handleDelete(summaryId: summary.id)
-                                        },
-                                        onEdit: {
-                                            summaryToNavigate = SummaryNavigationItem(summary: summary, openInEditMode: true)
-                                        },
-                                        mode: .editDelete
-                                    )
-                                }
                             }
                             .buttonStyle(.plain)
                         }
@@ -158,35 +137,6 @@ struct SoapNotesView: View {
             }
             
             Spacer()
-        }
-        .navigationDestination(item: $summaryToNavigate) { item in
-            Group {
-                if let summary = summeryViewModel.allSummaries.first(where: { $0.id == item.id }) {
-                    SoapNoteDetailsView(
-                        summery: summary,
-                        summeryViewModel: summeryViewModel,
-                        openInEditMode: item.openInEditMode
-                    )
-                } else {
-                    ContentUnavailableView(
-                        "Summary not found".localized,
-                        systemImage: "doc.text.magnifyingglass",
-                        description: Text("The summary may have been deleted".localized)
-                    )
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Back".localized) {
-                                summaryToNavigate = nil
-                            }
-                        }
-                    }
-                }
-            }
-            .onDisappear {
-                DispatchQueue.main.async {
-                    summaryToNavigate = nil
-                }
-            }
         }
         .navigationBarHidden(true)
         .onChange(of: userViewModel.user) { newUser in
@@ -199,16 +149,6 @@ struct SoapNotesView: View {
                     networkMonitor: networkMonitor
                 )
             }
-        }
-    }
-    
-    private func handleDelete(summaryId: String) {
-        Task {
-            try await summeryViewModel.deleteSummary(
-                summaryId: summaryId,
-                modelContext: chatViewModel.modelContext,
-                chatViewModel: chatViewModel
-            )
         }
     }
 }

@@ -13,6 +13,7 @@ struct SoapNoteHeaderView: View {
     let isEditing: Bool
     let hasUnsavedChanges: Bool
     let onEdit: () -> Void
+    let onMenuTap: () -> Void
     let isSheetPresentation: Bool
     @Binding var isMenuVisible: Bool
 
@@ -36,16 +37,12 @@ struct SoapNoteHeaderView: View {
             } else {
                 if isEditing {
                     Button(action: onEdit) {
-                        Text("Update".localized)
+                        Text("Done".localized)
                             .customFont(style: .buttonL)
                             .foregroundStyle(hasUnsavedChanges ? Color.blue43 : Color.black.opacity(0.56))
                     }
                 } else {
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isMenuVisible.toggle()
-                        }
-                    }) {
+                    Button(action: onMenuTap) {
                         Image(.addNewVisits)
                             .frame(width: 24, height: 24)
                             .frame(width: 36, height: 36)
@@ -67,6 +64,7 @@ struct SoapNoteHeaderView: View {
         isEditing: false,
         hasUnsavedChanges: false,
         onEdit: {},
+        onMenuTap: {},
         isSheetPresentation: false,
         isMenuVisible: .constant(false)
     )

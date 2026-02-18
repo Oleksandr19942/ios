@@ -1,5 +1,5 @@
 //
-//  SummaryView.swift
+//  SummaryPopOpView.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 03.10.2025.
@@ -29,9 +29,10 @@ struct SummaryPopOpView: View {
 
                 Button {
                     withAnimation {
-                        if style == .information {
+                        switch style {
+                        case .information:
                             summeryViewModel.dismissSummaryInformationPopup()
-                        } else {
+                        case .unavailable, .editSummary, .aggravatingFactorsInfo, .relievingFactorsInfo:
                             isShown = false
                         }
                     }
@@ -54,8 +55,13 @@ struct SummaryPopOpView: View {
         .frame(height: style.height)
         .background(Color(.backgroundPopUP))
         .cornerRadius(16)
-        .padding(.horizontal)
-        .padding(.bottom, style == .information ? 60 : 80)
+        .padding(.horizontal, (style == .aggravatingFactorsInfo || style == .relievingFactorsInfo) ? 0 : 16)
+        .padding(
+            .bottom,
+            style == .information
+                ? 60
+                : ((style == .editSummary || style == .aggravatingFactorsInfo || style == .relievingFactorsInfo) ? 0 : 80)
+        )
     }
 }
 

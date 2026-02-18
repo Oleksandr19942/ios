@@ -79,7 +79,12 @@ class SummeryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     }
     
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
-        dateTime.foundationDate.formatted(date: .abbreviated, time: .omitted)
+        guard let date = dateTime.foundationDate else { return "" }
+        
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateFormat = "EEE dd, yyyy"
+        return formatter.string(from: date)
     }
     
     func parseJSON(from text: String?) -> [String: String] {

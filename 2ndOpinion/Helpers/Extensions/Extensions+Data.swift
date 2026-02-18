@@ -26,3 +26,44 @@ extension Date {
         }
     }
 }
+
+extension Temporal.DateTime {
+    func formattedString() -> String {
+        let isoString = self.iso8601String
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        
+        guard let date = formatter.date(from: isoString) else {
+            return isoString
+        }
+        
+        let displayFormatter = DateFormatter()
+        displayFormatter.locale = Locale.current
+        displayFormatter.dateFormat = "MMM dd, yyyy 'at' hh:mm a"
+        return displayFormatter.string(from: date)
+    }
+    
+    func formattedDateString() -> String {
+        let isoString = self.iso8601String
+        let isoFormatter = ISO8601DateFormatter()
+        isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        
+        guard let date = isoFormatter.date(from: isoString) else {
+            return isoString
+        }
+        
+        let displayFormatter = DateFormatter()
+        displayFormatter.locale = Locale.current
+        displayFormatter.dateFormat = "EEE dd, yyyy"
+        return displayFormatter.string(from: date)
+    }
+}
+
+extension Temporal.DateTime {
+    var foundationDate: Date? {
+        let isoString = self.iso8601String
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: isoString)
+    }
+}

@@ -22,6 +22,8 @@ final class SoapDetailsManager: ObservableObject {
     @Published var baselineEditingSummary: SummeryInChat?
     @Published var isUpdateSummary: Bool = false
     @Published var showUnsavedChangesModal: Bool = false
+    @Published var editingAggravatingFactors: String?
+    @Published var editingRelievingFactors: String?
 
     var hasUnsavedChanges: Bool {
         guard let edit = editingSummary, let baseline = baselineEditingSummary else { return false }
@@ -60,16 +62,12 @@ final class SoapDetailsManager: ObservableObject {
         return summery
     }
 
-    func syncEditingSummaryIfNeeded() {
-        if !isEditingSummary {
-            editingSummary = makeEditingSummary(from: currentSummary)
-        }
-    }
-
     func cancelEditing() {
         guard isEditingSummary else { return }
         editingSummary = nil
         baselineEditingSummary = nil
+        editingAggravatingFactors = nil
+        editingRelievingFactors = nil
         isEditingSummary = false
         showUnsavedChangesModal = false
     }
@@ -135,43 +133,6 @@ final class SoapDetailsManager: ObservableObject {
         guard var editing = editingSummary else { return }
         update(&editing)
         editingSummary = editing
-    }
-
-    func bindingString(_ keyPath: WritableKeyPath<SummeryInChat, String?>) -> Binding<String> {
-        Binding(
-            get: { self.editingSummary?[keyPath: keyPath] ?? "" },
-            set: { newValue in
-                self.updateEditingSummary { $0[keyPath: keyPath] = newValue }
-            }
-        )
-    }
-
-    func bindingInt(_ keyPath: WritableKeyPath<SummeryInChat, Int?>) -> Binding<String> {
-        Binding(
-            get: {
-                if let value = self.editingSummary?[keyPath: keyPath] {
-                    return "\(value)"
-                }
-                return ""
-            },
-            set: { newValue in
-                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                self.updateEditingSummary { summary in
-                    summary[keyPath: keyPath] = trimmed.isEmpty ? nil : Int(trimmed)
-                }
-            }
-        )
-    }
-
-    func bindingArray(_ keyPath: WritableKeyPath<SummeryInChat, [String?]?>) -> Binding<String> {
-        Binding(
-            get: { self.joinOptionalArray(self.editingSummary?[keyPath: keyPath]) },
-            set: { newValue in
-                self.updateEditingSummary { summary in
-                    summary[keyPath: keyPath] = self.splitLinesToOptionalArray(newValue)
-                }
-            }
-        )
     }
 
     func hasPatientInfo(_ summary: SummeryInChat) -> Bool {

@@ -169,7 +169,26 @@ struct ChatView: View {
                 }
             )
         case .soapNotes:
-            SoapNotesView(openSideBar: { chatViewModel.showMenu = true })
+            SoapNotesView(
+                openSideBar: { chatViewModel.showMenu = true },
+                openDetails: { summary, openInEditMode in
+                    navigationPath.append(Route.soapNoteDetails(id: summary.id, openInEditMode: openInEditMode))
+                }
+            )
+        case .soapNoteDetails(let id, let openInEditMode):
+            if let summary = summeryViewModel.allSummaries.first(where: { $0.id == id }) {
+                SoapNoteDetailsView(
+                    summery: summary,
+                    summeryViewModel: summeryViewModel,
+                    openInEditMode: openInEditMode
+                )
+            } else {
+                ContentUnavailableView(
+                    "Summary not found".localized,
+                    systemImage: "doc.text.magnifyingglass",
+                    description: Text("The summary may have been deleted".localized)
+                )
+            }
         case .library:
             FilesView(openSideBar: { chatViewModel.showMenu = true })
         default:

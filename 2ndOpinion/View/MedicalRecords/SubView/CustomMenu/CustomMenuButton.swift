@@ -15,21 +15,23 @@ struct CustomMenuButton: View {
     
     var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: 12) {
+                Image(icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundColor(foregroundColor)
+                    .padding(.leading)
                 Text(title)
                     .customFont(style: .bodyLRegular)
                     .foregroundColor(foregroundColor)
-                Spacer()
-                Image(icon)
-                    .frame(width: 16, height: 16)
-                    .padding(.trailing, 8)
+                Spacer(minLength: 0)
             }
-            .padding(.vertical, 3)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain) 
-        .padding(.leading, 8)
+        .buttonStyle(.plain)
     }
 }
 

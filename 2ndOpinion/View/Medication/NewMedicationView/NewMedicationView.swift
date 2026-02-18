@@ -268,6 +268,7 @@ struct NewMedicationView: View {
             if showHeaderMenu {
                 VStack(alignment: .trailing, spacing: 0) {
                     CustomMenuView(
+                        isMenuVisible: $showHeaderMenu,
                         onDelete: {
                             guard let medication = medicationInfoViewModel.medicationInfo else {
                                 withAnimation(.easeInOut) {

@@ -12,6 +12,7 @@ enum CustomMenuMode {
     case editDelete
     case deleteOnly
     case pdfEdit
+    case pdfEditHeader
 }
 
 struct CustomMenuView: View {
@@ -39,39 +40,43 @@ struct CustomMenuView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             if mode == .pdfEdit {
                 CustomMenuButton(
-                    title: "Download as pdf".localized,
+                    title: "Share".localized,
                     icon: "contextMenuShare",
-                    action: {
-                        isMenuVisible = false
-                        onPdf()
-                    },
+                    action: { isMenuVisible = false; onPdf() },
                     foregroundColor: .primary
                 )
-
-                UniversalDivider()
-
                 CustomMenuButton(
                     title: "Edit".localized,
                     icon: "contextMenuEdit",
-                    action: {
-                        isMenuVisible = false
-                        onEdit()
-                    },
+                    action: { isMenuVisible = false; onEdit() },
                     foregroundColor: .primary
                 )
-
-                UniversalDivider()
-
                 CustomMenuButton(
                     title: "Delete".localized,
                     icon: "contextMenuDelete",
-                    action: {
-                        isMenuVisible = false
-                        onDelete()
-                    },
+                    action: { isMenuVisible = false; onDelete() },
+                    foregroundColor: .red
+                )
+            } else if mode == .pdfEditHeader {
+                CustomMenuButton(
+                    title: "Edit".localized,
+                    icon: "contextMenuEdit",
+                    action: { isMenuVisible = false; onEdit() },
+                    foregroundColor: .primary
+                )
+                CustomMenuButton(
+                    title: "Share".localized,
+                    icon: "contextMenuShare",
+                    action: { isMenuVisible = false; onPdf() },
+                    foregroundColor: .primary
+                )
+                CustomMenuButton(
+                    title: "Delete".localized,
+                    icon: "contextMenuDelete",
+                    action: { isMenuVisible = false; onDelete() },
                     foregroundColor: .red
                 )
             } else if mode == .full {
@@ -84,10 +89,9 @@ struct CustomMenuView: View {
                     },
                     foregroundColor: .primary
                 )
-                UniversalDivider()
             }
             
-            if mode != .deleteOnly && mode != .pdfEdit {
+            if mode != .deleteOnly && mode != .pdfEdit && mode != .pdfEditHeader {
                 CustomMenuButton(
                     title: "Edit".localized,
                     icon: "contextMenuEdit",
@@ -97,7 +101,6 @@ struct CustomMenuView: View {
                     },
                     foregroundColor: .primary
                 )
-                UniversalDivider()
             }
             
             if mode == .full {
@@ -110,11 +113,9 @@ struct CustomMenuView: View {
                     },
                     foregroundColor: .primary
                 )
-                
-                UniversalDivider()
             }
             
-            if mode != .pdfEdit {
+            if mode != .pdfEdit && mode != .pdfEditHeader {
             CustomMenuButton(
                 title: "Delete".localized,
                 icon: "contextMenuDelete",
@@ -127,10 +128,14 @@ struct CustomMenuView: View {
             }
         }
         .frame(width: 250)
-        .padding(.vertical, 8)
-        .background(Color(.systemBackground))
-        .cornerRadius(10)
-        .shadow(radius: 5)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 34)
+                .fill(.ultraThinMaterial)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 34))
+        .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
+        .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
     }
     
     private func shareLink() {

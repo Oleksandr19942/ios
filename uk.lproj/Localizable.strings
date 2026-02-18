@@ -372,6 +372,13 @@
 "Summary generation" = "Підсумування";
 "Summary unavailable" = "Підбиття підсумків недоступне";
 "Information for summary" = "Дані для підсумку";
+"What can you edit?" = "Що можна редагувати?";
+"Edit summary popup message" = "Ви можете змінювати лише суб'єктивні дані та частину об'єктивних даних.";
+"Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three." = "Використовуйте символ «;», щоб розділити кілька факторів. Приклад: фактор один; фактор два; фактор три.";
+"What are aggravating factors?" = "Що таке фактори, що погіршують стан?";
+"Factors that triggers or worsens your symptoms, like movements, posture, activities, etc." = "Фактори, які провокують або посилюють симптоми: рухи, певна поза, навантаження, активність тощо.";
+"What are relieving factors?" = "Що таке полегшуючі фактори?";
+"Factors that reduce or relieve your symptoms, like medications, treatments, posture, rest etc." = "Фактори, які зменшують або полегшують симптоми: ліки, лікувальні процедури, певна поза, відпочинок тощо.";
 
 "To generate a summary, please start a conversation and share your complaints." = "Щоб згенерувати підсумки, почніть розмову та поділіться своїми скаргами.";
 "Select the messages you’d like to include in your summary." = "Виберіть повідомлення, які ви хочете включити до підсумку.";
@@ -396,6 +403,20 @@
 "A: Assessment" = "Аналіз даних";
 "P: Plan" = "Подальші дії";
 
+"SUBJECTIVE" = "СУБʼЄКТИВНІ";
+"OBJECTIVE" = "ОБʼЄКТИВНІ";
+
+"Chief complaint" = "Основна скарга";
+"Onset" = "Початок симптомів";
+"Location" = "Локалізація";
+"Sensation" = "Відчуття";
+"Time pattern" = "Характер перебігу";
+"Severity" = "Інтенсивність";
+"Aggravating factors" = "Фактори, що погіршують стан";
+"Relieving factors" = "Фактори, що полегшують стан";
+"Associated symptoms" = "Супутні симптоми";
+"Additional comments" = "Додаткові коментарі";
+
 "ChiefComplaint" = "Основна скарга";
 "HistoryOfPresentIllness" = "Історія захворювання";
 "PastMedicalHistory" = "Попередні захворювання та операції";
@@ -410,6 +431,13 @@
 "Vitals" = "Життєві показники";
 "LabResults" = "Результати лабораторних досліджень";
 "Imaging" = "Обстеження (іміджинг)";
+
+"Blood pressure (BP)" = "Артеріальний тиск (АТ)";
+"Heart rate (HR)" = "Частота серцевих скорочень (ЧСС)";
+"Respiratory rate (RR)" = "Частота дихання (ЧД)";
+"Body temperature" = "Температура тіла";
+"Oxygen saturation (O2 Sat)" = "Сатурація киснем (SpO₂)";
+"Weight" = "Вага";
 
 "PrimaryDiagnosis" = "Первинний діагноз";
 "Summary" = "Ключові висновки";

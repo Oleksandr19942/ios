@@ -41,8 +41,9 @@ struct SoapDisclosureGroup<Content: View>: View {
         .padding(.leading, 12)
         .padding(.trailing)
         .padding(.vertical, 12)
-        .background(Color(.systemGray6))
+        .background(Color.black.opacity(0.04))
         .cornerRadius(16)
-        .tint(.gray)
+        .tint(Color.black.opacity(0.28))
+        .padding(.horizontal)
     }
 }

@@ -53,6 +53,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
         errorMessage = nil
         
         guard let ownerId = await getOwnerId() else {
+            Crashlytics.crashlytics().log("createRecord failed: no logged in user")
             print("No logged in user")
             errorMessage = "No logged in user"
             isSaving = false
@@ -95,12 +96,14 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 return true
                 
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to create medical record: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 isSaving = false
                 return false
             }
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in createRecord: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             isSaving = false
@@ -146,12 +149,14 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 }
 
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to update medical record: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 isSaving = false
                 return false
             }
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in updateRecord: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             isSaving = false
@@ -197,11 +202,13 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 print("✅ Attachments updated: \(updatedRecord.attachments ?? [])")
                 return true
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to add attachments: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 return false
             }
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in addAttachments: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             return false
@@ -232,17 +239,20 @@ class CreateMedicalRecordViewModel: ObservableObject {
                     print("✅ File deleted: \(result.deleteFile)")
                     return true
                 } else {
+                    Crashlytics.crashlytics().log("deleteAttachments warning: deleteFile returned empty string")
                     print("⚠️ deleteFile returned empty string")
                     return false
                 }
                 
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to delete attachment: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
                 return false
             }
             
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in deleteAttachments: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
             return false

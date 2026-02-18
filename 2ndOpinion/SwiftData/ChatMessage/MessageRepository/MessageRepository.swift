@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 import Amplify
+import FirebaseCrashlytics
 
 final class MessageRepository: ChatMessageService {
     private let networkService: ChatMessageNetworkService
@@ -53,6 +54,7 @@ final class MessageRepository: ChatMessageService {
             return localChats
             
         } catch {
+            Crashlytics.crashlytics().log("fetchChats network failed for user \(userId), fallback to cache: \(error.localizedDescription)")
             if let cached = try? await localCache.fetchChats(forUserId: userId) {
                 return cached
             }
@@ -71,7 +73,7 @@ final class MessageRepository: ChatMessageService {
                     try await localCache.saveMessages(messageDataModels)
                     onNewMessages?(messageDataModels)
                 } catch {
-                    print("⚠️ Network fetch failed: \(error)")
+                    Crashlytics.crashlytics().log("fetchMessages background sync failed for chat \(chatId): \(error.localizedDescription)")
                 }
             }
         }
@@ -118,6 +120,7 @@ final class MessageRepository: ChatMessageService {
             case .success(let list):
                 remoteMessages = Array(list)
             case .failure(let error):
+                Crashlytics.crashlytics().log("fetchSavedMessages bookmarks query failed for user \(userID): \(error.localizedDescription)")
                 remoteMessages = []
             }
 
@@ -133,6 +136,7 @@ final class MessageRepository: ChatMessageService {
             case .success(let list):
                 notes = Array(list)
             case .failure(let error):
+                Crashlytics.crashlytics().log("fetchSavedMessages notes query failed for user \(userID): \(error.localizedDescription)")
                 notes = []
             }
 
@@ -153,6 +157,7 @@ final class MessageRepository: ChatMessageService {
                 .sorted { $0.timestamp < $1.timestamp }
             return allItems
         } catch {
+            Crashlytics.crashlytics().log("fetchSavedMessages failed for user \(userID): \(error.localizedDescription)")
             return []
         }
     }

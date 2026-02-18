@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 import Amplify
+import FirebaseCrashlytics
 
 final class DefaultFileRepository: FileRepository {
     private let networkService: FileNetworkService
@@ -31,6 +32,7 @@ final class DefaultFileRepository: FileRepository {
             }
             return try await fetchAndCacheFromNetwork(byUserId: userId, query: query, limit: limit)
         } catch {
+            Crashlytics.crashlytics().log("fetchFiles local cache read failed for user \(userId), fallback to network: \(error.localizedDescription)")
             return try await fetchAndCacheFromNetwork(byUserId: userId, query: query, limit: limit)
         }
     }
@@ -47,7 +49,7 @@ final class DefaultFileRepository: FileRepository {
                 modelContext.delete(file)
             }
         } catch {
-            print("⚠️ Failed to delete old cache before saving: \(error.localizedDescription)")
+            Crashlytics.crashlytics().log("Failed to clear old file cache for user \(userId): \(error.localizedDescription)")
         }
 
         for file in fileDataModels {
@@ -56,7 +58,7 @@ final class DefaultFileRepository: FileRepository {
         do {
             try modelContext.save()
         } catch {
-            print("⚠️ Failed to save to SwiftData: \(error.localizedDescription)")
+            Crashlytics.crashlytics().log("Failed to save files to SwiftData for user \(userId): \(error.localizedDescription)")
         }
         return fileDataModels
     }
@@ -91,7 +93,7 @@ final class DefaultFileRepository: FileRepository {
             }
             try modelContext.save()
         } catch {
-            print("⚠️ Background refresh failed: \(error.localizedDescription)")
+            Crashlytics.crashlytics().log("Background file cache refresh failed for user \(userId): \(error.localizedDescription)")
         }
     }
     

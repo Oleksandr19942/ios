@@ -9,6 +9,7 @@ import SwiftUI
 import FirebaseCore
 import FirebaseMessaging
 import UserNotifications
+import FirebaseCrashlytics
 
 final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDelegate, UIApplicationDelegate {
     @Published var fcmToken: String?
@@ -32,6 +33,7 @@ final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDel
     func requestNotificationPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             guard granted else {
+                Crashlytics.crashlytics().log("Push permission denied")
                 print("⚠️ Push permission denied")
                 return
             }
@@ -46,6 +48,7 @@ final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDel
     }
     
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        Crashlytics.crashlytics().log("Failed to register for push notifications: \(error.localizedDescription)")
         print("❌ Failed to register for push notifications: \(error)")
     }
     
@@ -70,7 +73,10 @@ final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDel
 
 extension PushManager: MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        guard let token = fcmToken else { return }
+        guard let token = fcmToken else {
+            Crashlytics.crashlytics().log("Firebase Messaging returned nil FCM token")
+            return
+        }
         updateToken(token)
     }
 }

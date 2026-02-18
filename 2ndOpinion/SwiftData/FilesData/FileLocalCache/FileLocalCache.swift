@@ -7,6 +7,7 @@
 
 import SwiftData
 import Foundation
+import FirebaseCrashlytics
 
 actor FileLocalCache {
     private let modelContext: ModelContext
@@ -32,6 +33,7 @@ actor FileLocalCache {
             let fetchedFiles = try modelContext.fetch(descriptor)
             return fetchedFiles
         } catch {
+            Crashlytics.crashlytics().log("FileLocalCache.fetchFiles failed for user \(userId): \(error.localizedDescription)")
             throw error
         }
     }
@@ -42,6 +44,7 @@ actor FileLocalCache {
             modelContext.delete(fileToDelete)
             try modelContext.save()
         } else {
+            Crashlytics.crashlytics().log("FileLocalCache.deleteFile: file not found for id \(fileId)")
             throw FileCacheError.fileNotFound
         }
     }

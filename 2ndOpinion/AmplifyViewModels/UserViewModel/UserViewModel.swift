@@ -8,6 +8,7 @@
 import Amplify
 import SwiftUI
 import Combine
+import FirebaseCrashlytics
 
 enum AddChildAction {
     case showChildProfile
@@ -150,6 +151,7 @@ class UserViewModel: ObservableObject {
             await fetchUserByID(userId)
             
             guard let loadedUser = user else {
+                Crashlytics.crashlytics().log("loadUserProfile: user not found for id \(userId)")
                 isProfileComplete = false
                 hasCompletedOnboarding = false
                 lastOnboardingStep = .appleHealth
@@ -176,6 +178,7 @@ class UserViewModel: ObservableObject {
                 hasCompletedOnboarding = false
             }
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in loadUserProfile: \(error.localizedDescription)")
             user = nil
             isProfileComplete = false
             hasCompletedOnboarding = false

@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 import Amplify
+import FirebaseCrashlytics
 
 @MainActor
 final class DefaultUserRepository: UserRepository {
@@ -26,6 +27,7 @@ final class DefaultUserRepository: UserRepository {
             try await localCache.saveUsers(userDataModels)
             return userDataModels
         } catch {
+            Crashlytics.crashlytics().log("fetchUsers network failed, using local cache: \(error.localizedDescription)")
             return try await localCache.fetchUsers()
         }
     }
@@ -40,7 +42,7 @@ final class DefaultUserRepository: UserRepository {
                 return nil
             }
         } catch {
-            print("⚠️ Network fetch failed for user \(userID): \(error.localizedDescription)")
+            Crashlytics.crashlytics().log("fetchUserByID network failed for user \(userID): \(error.localizedDescription)")
         }
 
         if let cachedUser = try await localCache.fetchUserByID(userID) {
@@ -66,6 +68,7 @@ final class DefaultUserRepository: UserRepository {
             try await localCache.saveUser(updatedUser)
             return updatedUser
         } catch {
+            Crashlytics.crashlytics().log("updateUser failed for user \(user.id): \(error.localizedDescription)")
             throw error
         }
     }

@@ -50,6 +50,7 @@ extension ChatViewModel {
     
     func createChat(for userID: String) async {
         guard let ownerId = await getOwnerId() else {
+            Crashlytics.crashlytics().log("createChat failed: no logged in user")
             print("No logged in user")
             self.errorMessage = "No logged in user"
             return
@@ -65,13 +66,16 @@ extension ChatViewModel {
                 let newChatData = ChatData(from: createdChat)
                 self.chat = newChatData
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to create chat: \(error.localizedDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
             }
         } catch let error as APIError {
+            Crashlytics.crashlytics().log("APIError in createChat: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "Failed to create chat: \(error.localizedDescription)"
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in createChat: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "Unexpected error occurred."
         }
@@ -104,13 +108,16 @@ extension ChatViewModel {
                     await createAndSetupChat(for: userID)
                 }
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to delete chat: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 self.errorMessage = "Failed to delete chat: \(error.errorDescription)"
             }
         } catch let apiError as APIError {
+            Crashlytics.crashlytics().log("APIError in deleteChat: \(apiError.errorDescription)")
             Crashlytics.crashlytics().record(error: apiError)
             self.errorMessage = "Unable to delete chat: \(apiError.errorDescription)"
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in deleteChat: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
@@ -150,6 +157,7 @@ extension ChatViewModel {
                     chat?.topic = chatFromBackend.topic ?? newTopic
                 }
             case .failure(let error):
+                Crashlytics.crashlytics().log("Failed to update chat topic: \(error.localizedDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 chats[index].topic = oldTopic
                 if chat?.id == chatId {
@@ -157,6 +165,7 @@ extension ChatViewModel {
                 }
             }
         } catch {
+            Crashlytics.crashlytics().log("Unexpected error in updateChatTopic: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             chats[index].topic = oldTopic
             if chat?.id == chatId {

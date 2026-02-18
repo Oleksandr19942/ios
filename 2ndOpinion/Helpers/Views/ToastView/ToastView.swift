@@ -54,6 +54,8 @@ struct Toast: Identifiable {
 }
 
 struct ToastView: View {
+    @EnvironmentObject var navigationManager: NavigationManager
+    
     let toast: Toast
     @Binding var isShowing: Bool
     
@@ -75,6 +77,19 @@ struct ToastView: View {
                         .foregroundColor(.white)
                     
                     Spacer()
+                    
+                    if toast.type == .saved {
+                        Button {
+                            withAnimation {
+                                isShowing = false
+                            }
+                            navigationManager.navigate(to: .savedMessages)
+                        } label: {
+                            Text("View notes".localized)
+                                .customFont(style: .bodyMMedium)
+                                .foregroundColor(.white)
+                        }
+                    }
                 }
                 .padding()
                 .background(toast.type.backgroundColor)

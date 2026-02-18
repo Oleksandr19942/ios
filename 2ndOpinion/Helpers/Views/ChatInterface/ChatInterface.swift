@@ -263,9 +263,10 @@ struct ChatInterface: View {
             }
             
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
-                .onChange(of: isShowingToast) { newValue in
+                .onChange(of: isShowingToast) { _, newValue in
                     if newValue {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                        let delay: TimeInterval = toastType == .saved ? 3 : 2
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                             withAnimation {
                                 isShowingToast = false
                             }
@@ -372,8 +373,8 @@ struct ChatInterface: View {
                                 }
                                 toastMessage = isBookmarked
                                 ? "Message removed.".localized
-                                : "Message saved.".localized
-                                toastType = .saved
+                                : "Message saved to Notes.".localized
+                                toastType = isBookmarked ? .remove : .saved
                                 isShowingToast = true
                             }
                         )
@@ -444,8 +445,8 @@ struct ChatInterface: View {
                             }
                             toastMessage = isBookmarked
                             ? "Message removed.".localized
-                            : "Message saved.".localized
-                            toastType = .saved
+                            : "Message saved to Notes.".localized
+                            toastType = isBookmarked ? .remove : .saved
                             isShowingToast = true
                         }
                     },

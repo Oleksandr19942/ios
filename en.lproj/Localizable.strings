@@ -332,11 +332,13 @@
 "You’re offline. Check your Internet connection." = "You’re offline. Check your Internet connection.";
 
 //MARK: SAVEDMESSAGES
+"Message saved to Notes." = "Message saved to Notes.";
 "Back" = "Back";
 "NoSavedMessages" = "You don’t have any saved messages yet. When you come across important advice or helpful insights, just tap the save icon to keep them here for easy access later";
 "Copy" = "Copy";
 "Remove" = "Remove";
 "MyNotes" = "My Notes";
+"View notes" = "View notes";
 "your_private_space_title" = "Your private space for health notes.";
 "your_private_space_subtitle" = "Jot down doctor’s advice, upcoming questions, reminders, instructions, or any other health-related info you want to keep in mind.";
 

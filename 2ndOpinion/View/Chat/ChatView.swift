@@ -48,7 +48,6 @@ struct ChatView: View {
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
     @State private var showVoiceChatHeader = false
-    @State private var activeScreen: Route = .chat
     @State private var navigationPath = NavigationPath()
     @State private var showDeletePopup = false
     @State private var selectedChatForDeletion: ChatData?
@@ -94,10 +93,10 @@ struct ChatView: View {
                         chatViewModel: chatViewModel,
                         user: user,
                         closeMenu: { navigationTo in
-                                chatViewModel.showMenu = false
-                            activeScreen = navigationTo
+                            chatViewModel.showMenu = false
+                            navigationManager.navigate(to: navigationTo)
                         },
-                        selectedItem: $activeScreen,
+                        selectedItem: $navigationManager.activeRoute,
                         onRequestDeleteChat: { chat in
                             hideKeyboard()
                             chatViewModel.forceFullWidthSidebar = true
@@ -148,7 +147,7 @@ struct ChatView: View {
     
     @ViewBuilder
     private var currentScreen: some View {
-        screenView(for: activeScreen)
+        screenView(for: navigationManager.activeRoute)
     }
 
     @ViewBuilder
@@ -166,7 +165,7 @@ struct ChatView: View {
                 openMedecalRecordsView: .constant(false),
                 openSideBar: { chatViewModel.showMenu = true },
                 onExploreAIComplete: {
-                    activeScreen = .chat
+                    navigationManager.navigate(to: .chat)
                 }
             )
         case .soapNotes:

@@ -29,6 +29,7 @@ final class NavigationManagerTests: XCTestCase {
         XCTAssertFalse(sut.showSettingsView)
         XCTAssertFalse(sut.showAccountView)
         XCTAssertFalse(sut.showChildProfile)
+        XCTAssertEqual(sut.activeRoute, .chat)
     }
 
     // MARK: - Navigation State Tests
@@ -46,5 +47,10 @@ final class NavigationManagerTests: XCTestCase {
     func testShowChildProfile_CanBeSet() {
         sut.showChildProfile = true
         XCTAssertTrue(sut.showChildProfile)
+    }
+    
+    func testNavigate_ChangesActiveRoute() {
+        sut.navigate(to: .savedMessages)
+        XCTAssertEqual(sut.activeRoute, .savedMessages)
     }
 }

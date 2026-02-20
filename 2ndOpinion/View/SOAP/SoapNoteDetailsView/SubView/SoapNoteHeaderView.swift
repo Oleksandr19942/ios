@@ -12,10 +12,13 @@ struct SoapNoteHeaderView: View {
     let onPdf: () -> Void
     let isEditing: Bool
     let hasUnsavedChanges: Bool
+    let isUpdatingSummary: Bool
     let onEdit: () -> Void
     let onMenuTap: () -> Void
     let isSheetPresentation: Bool
     @Binding var isMenuVisible: Bool
+    var title: String?
+    var subtitle: String?
 
     var body: some View {
         HStack {
@@ -36,10 +39,13 @@ struct SoapNoteHeaderView: View {
                 }
             } else {
                 if isEditing {
-                    Button(action: onEdit) {
-                        Text("Done".localized)
-                            .customFont(style: .buttonL)
-                            .foregroundStyle(hasUnsavedChanges ? Color.blue43 : Color.black.opacity(0.56))
+                    if !isUpdatingSummary {
+                        Button(action: onEdit) {
+                            Text("Done".localized)
+                                .customFont(style: .buttonL)
+                                .foregroundStyle(hasUnsavedChanges ? Color.blue43 : Color.black.opacity(0.56))
+                        }
+                        .disabled(!hasUnsavedChanges)
                     }
                 } else {
                     Button(action: onMenuTap) {
@@ -48,6 +54,21 @@ struct SoapNoteHeaderView: View {
                             .frame(width: 36, height: 36)
                             .background(isMenuVisible ? Color(hex: "#F2F9FE") : Color.clear)
                             .clipShape(Circle())
+                    }
+                }
+            }
+        }
+        .overlay {
+            if let title = title {
+                VStack(spacing: 2) {
+                    Text(title)
+                        .customFont(style: .bodyLSemiCustom)
+                    if let subtitle = subtitle {
+                        Text(subtitle.isEmpty ? "-" : subtitle)
+                            .customFont(style: .bodySRegular)
+                            .foregroundStyle(Color.black.opacity(0.56))
+                            .lineLimit(1)
+                            .frame(maxWidth: 100)
                     }
                 }
             }
@@ -63,9 +84,12 @@ struct SoapNoteHeaderView: View {
         onPdf: {},
         isEditing: false,
         hasUnsavedChanges: false,
+        isUpdatingSummary: false,
         onEdit: {},
         onMenuTap: {},
         isSheetPresentation: false,
-        isMenuVisible: .constant(false)
+        isMenuVisible: .constant(false),
+        title: nil,
+        subtitle: nil
     )
 }

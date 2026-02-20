@@ -15,13 +15,16 @@ struct LabeledListSection: View {
     var body: some View {
         Group {
             Text(title)
-                .customFont(style: TypographyStyle.bodyLMedium)
+                .padding(.bottom, 8)
+                .customFont(style: .bodyLMedium)
             ForEach(items, id: \.self) {
                 Text("• \($0)")
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .padding(.bottom, 8)
+                    .customFont(style: .bodyLRegular)
             }
             if showsDivider {
                 DividerSection()
+                    .padding(.vertical, 8)
             }
         }
     }

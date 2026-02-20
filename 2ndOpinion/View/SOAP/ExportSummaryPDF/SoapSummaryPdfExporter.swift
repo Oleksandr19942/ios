@@ -33,7 +33,12 @@ private struct SoapSummaryPdfContent: View {
 
             if hasSubjectiveInfo(summary) {
                 SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: .constant(true)) {
-                    subjectiveSection
+                    SubjectiveSectionView(
+                        viewModel: SoapDetailsManager(
+                            summery: summary,
+                            summeryViewModel: summeryViewModel
+                        )
+                    )
                 }
             }
 
@@ -58,101 +63,6 @@ private struct SoapSummaryPdfContent: View {
             DisclaimerText()
         }
         .padding()
-    }
-
-    private var subjectiveSection: some View {
-        Group {
-            if let chief = summary.chiefComplaint, hasValidData(chief) {
-                Text("ChiefComplaint".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(chief)
-                    .customFont(style: .bodyMRegular)
-                DividerSection()
-            }
-
-            if let hpi = summary.historyOfPresentIllness, hasValidData(hpi) {
-                let parsed = parseJSON(from: hpi)
-                if parsed.isEmpty {
-                    KeyValueView(input: hpi, title: "HistoryOfPresentIllness".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-
-            if let pmh = summary.pastMedicalHistory?.compactMap({ $0 }).filter({ hasValidData($0) }),
-               !pmh.isEmpty {
-                Text("PastMedicalHistory".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(pmh.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-
-            if let meds = summary.medications?.compactMap({ $0 }).filter({ hasValidData($0) }),
-               !meds.isEmpty {
-                Text("Medications".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(meds.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-
-            if let allergies = summary.allergies?.compactMap({ $0 }).filter({ hasValidData($0) }),
-               !allergies.isEmpty {
-                Text("Allergies".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(allergies.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-
-            if let social = summary.socialHistory, hasValidData(social) {
-                let parsed = parseJSON(from: social)
-                if parsed.isEmpty {
-                    KeyValueView(input: social, title: "SocialHistory".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-
-            if let family = summary.familyHistory, hasValidData(family) {
-                let parsed = parseJSON(from: family)
-                if parsed.isEmpty {
-                    KeyValueView(input: family, title: "FamilyHistory".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-
-            if let ros = summary.reviewOfSystems, hasValidData(ros) {
-                let parsed = parseJSON(from: ros)
-                if parsed.isEmpty {
-                    KeyValueView(input: ros, title: "ReviewOfSystems".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-
-            if let comments = summary.additionalComments?.compactMap({ $0 }).filter({ hasValidData($0) }),
-               !comments.isEmpty {
-                Text("AdditionalComments".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(comments.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-            }
-        }
     }
 
     private func hasSubjectiveInfo(_ summary: SummeryInChat) -> Bool {

@@ -216,7 +216,6 @@ struct HighlightedText: View {
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {
                 SoapNoteDetailsView(summery: selected, summeryViewModel: summeryViewModel, isSheetPresentation: true)
-                    .padding(.top, 16)
             }
         }
         .fullScreenCover(isPresented: $navigationManager.showChildProfile) {

@@ -60,7 +60,7 @@
 "Generate summary" = "Generate summary";
 "Text copied." = "Text copied.";
 "Removed from saved" = "Removed from saved";
-"Message removed." = "Message removed.";
+"Message removed." = "Message removed from Notes.";
 "Message saved." = "Message saved.";
 "Thank you for your feedback!" = "Thank you for your feedback!";
 "Unsaved changes" = "Unsaved changes";
@@ -372,6 +372,7 @@
 "Summary unavailable" = "Summary unavailable";
 "Information for summary" = "Information for summary";
 "What can you edit?" = "What can you edit?";
+"Edit summary" = "Edit summary";
 "Edit summary popup message" = "You can only modify the subjective details and some objective data.";
 "Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three." = "Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three.";
 "What are aggravating factors?" = "What are aggravating factors?";
@@ -416,6 +417,153 @@
 "Associated symptoms" = "Associated symptoms";
 "Additional comments" = "Additional comments";
 
+"Save" = "Save";
+"onset.just_now" = "Just now";
+"onset.today" = "Today";
+"onset.yesterday" = "Yesterday";
+"onset.few_days_ago" = "A few days ago";
+"onset.week_ago" = "A week ago";
+"onset.few_weeks_ago" = "A few weeks ago";
+"onset.month_ago" = "A month ago";
+"onset.several_months_ago" = "Several months ago";
+"onset.more_than_year_ago" = "More than a year ago";
+"onset.not_sure" = "I'm not sure";
+"onset.specific_date" = "Specific date";
+
+"Onset & Sensation" = "Onset & Sensation";
+
+"sensation.sharp_stabbing" = "Sharp / stabbing";
+"sensation.dull_aching" = "Dull / aching";
+"sensation.throbbing" = "Throbbing";
+"sensation.burning" = "Burning";
+"sensation.shooting_electric" = "Shooting / electric / shock-like";
+"sensation.tingling_pins_needles" = "Tingling / pins and needles";
+"sensation.numb" = "Numb";
+"sensation.pressure_like" = "Pressure-like";
+"sensation.heavy" = "Heavy";
+"sensation.tender_to_touch" = "Tender to touch";
+"sensation.radiating" = "Radiating";
+"sensation.pulling" = "Pulling";
+"sensation.tearing" = "Tearing";
+"sensation.stiff" = "Stiff";
+"sensation.gnawing" = "Gnawing";
+"sensation.colicky" = "Colicky";
+"sensation.itching" = "Itching";
+
+"severity.mild" = "Mild";
+"severity.mild_subtitle" = "I can manage it";
+"severity.moderate" = "Moderate";
+"severity.moderate_subtitle" = "It bothers me and slows me down";
+"severity.severe" = "Severe";
+"severity.severe_subtitle" = "I can't do normal activities";
+"severity.very_severe" = "Very severe";
+"severity.very_severe_subtitle" = "I can't do anything";
+
+"PATTERN" = "PATTERN";
+"DURATION" = "DURATION";
+"FREQUENCY" = "FREQUENCY";
+
+"time_pattern.constant" = "Constant";
+"time_pattern.constant_subtitle" = "Never goes away";
+"time_pattern.intermittent" = "Intermittent";
+"time_pattern.intermittent_subtitle" = "Comes and goes";
+
+"time_duration.seconds" = "Seconds";
+"time_duration.minutes" = "Minutes";
+"time_duration.about_an_hour" = "About an hour";
+"time_duration.several_hours" = "Several hours";
+"time_duration.most_of_day" = "Most of the day / all day";
+"time_duration.overnight" = "Overnight";
+"time_duration.several_days" = "Several days";
+"time_duration.not_sure" = "I'm not sure";
+
+"time_frequency.once" = "Once";
+"time_frequency.several_times_per_day" = "Several times per day";
+"time_frequency.daily" = "Daily";
+"time_frequency.weekly" = "Weekly";
+"time_frequency.monthly" = "Monthly";
+"time_frequency.rarely" = "Rarely";
+"time_frequency.not_sure" = "I'm not sure";
+
+"location.section.head" = "HEAD";
+"location.section.chest" = "CHEST";
+"location.section.abdomen_back" = "ABDOMEN & BACK";
+"location.section.hips" = "HIPS";
+"location.section.shoulders_arms" = "SHOULDERS & ARMS";
+"location.section.legs_feet" = "LEGS & FEET";
+
+"location.forehead" = "Forehead";
+"location.right_side_of_head" = "Right side of head";
+"location.left_side_of_head" = "Left side of head";
+"location.back_of_head" = "Back of head";
+"location.top_of_head" = "Top of head";
+"location.around_the_eyes" = "Around the eyes";
+"location.behind_the_eyes" = "Behind the eyes";
+"location.nose" = "Nose";
+"location.cheek" = "Cheek";
+"location.tooth" = "Tooth";
+"location.mouth" = "Mouth";
+"location.throat" = "Throat";
+"location.chin" = "Chin";
+"location.whole_face_or_head" = "Whole face or head";
+
+"location.middle_of_chest" = "Middle of chest";
+"location.right_side_of_chest" = "Right side of chest";
+"location.left_side_of_chest" = "Left side of chest";
+"location.under_the_breast_bone" = "Under the breast bone";
+
+"location.upper_right_belly" = "Upper right belly";
+"location.upper_left_belly" = "Upper left belly";
+"location.lower_right_belly" = "Lower right belly";
+"location.lower_left_belly" = "Lower left belly";
+"location.middle_of_belly" = "Middle of belly";
+"location.around_the_belly_button" = "Around the belly button";
+"location.right_flank" = "Right flank";
+"location.left_flank" = "Left flank";
+"location.back" = "Back";
+"location.upper_right_back" = "Upper right back";
+"location.upper_left_back" = "Upper left back";
+"location.middle_right_back" = "Middle right back";
+"location.middle_left_back" = "Middle left back";
+"location.lower_right_back" = "Lower right back";
+"location.lower_left_back" = "Lower left back";
+"location.tailbone_area" = "Tailbone area";
+
+"location.groin" = "Groin";
+"location.sacral_area" = "Sacral area";
+
+"location.shoulder_right" = "Shoulder, right";
+"location.shoulder_left" = "Shoulder, left";
+"location.upper_arm_right" = "Upper arm, right";
+"location.upper_arm_left" = "Upper arm, left";
+"location.elbow_right" = "Elbow, right";
+"location.elbow_left" = "Elbow, left";
+"location.forearm_right" = "Forearm, right";
+"location.forearm_left" = "Forearm, left";
+"location.wrist_right" = "Wrist, right";
+"location.wrist_left" = "Wrist, left";
+"location.hand_right" = "Hand, right";
+"location.hand_left" = "Hand, left";
+"location.fingers_right" = "Fingers, right";
+"location.fingers_left" = "Fingers, left";
+
+"location.hip_right" = "Hip, right";
+"location.hip_left" = "Hip, left";
+"location.thigh_right" = "Thigh, right";
+"location.thigh_left" = "Thigh, left";
+"location.knee_right" = "Knee, right";
+"location.knee_left" = "Knee, left";
+"location.calf_right" = "Calf, right";
+"location.calf_left" = "Calf, left";
+"location.ankle_right" = "Ankle, right";
+"location.ankle_left" = "Ankle, left";
+"location.heel_right" = "Heel, right";
+"location.heel_left" = "Heel, left";
+"location.foot_right" = "Foot, right";
+"location.foot_left" = "Foot, left";
+"location.toes_right" = "Toes, right";
+"location.toes_left" = "Toes, left";
+
 "ChiefComplaint" = "Chief complaint";
 "HistoryOfPresentIllness" = "History of present illness";
 "PastMedicalHistory" = "Past medical/surgical history";
@@ -432,6 +580,18 @@
 "Imaging" = "Imaging";
 
 "Blood pressure (BP)" = "Blood pressure (BP)";
+"Blood pressure" = "Blood pressure";
+"Systolic" = "Systolic";
+"Diastolic" = "Diastolic";
+"blood_pressure.systolic_placeholder" = "e.g. 120";
+"blood_pressure.diastolic_placeholder" = "e.g. 80";
+
+"vital.heart_rate_placeholder" = "e.g. 72";
+"vital.respiratory_rate_placeholder" = "e.g. 16";
+"vital.body_temperature_placeholder" = "e.g. 36.6";
+"vital.oxygen_saturation_placeholder" = "e.g. 98";
+"vital.weight_placeholder" = "e.g. 70";
+
 "Heart rate (HR)" = "Heart rate (HR)";
 "Respiratory rate (RR)" = "Respiratory rate (RR)";
 "Body temperature" = "Body temperature";
@@ -448,7 +608,7 @@
 "Referrals" = "Referrals";
 "Education" = "Education";
 "Interventions" = "Interventions";
-
+"Summary of key findings" = "Summary of key findings";
 
 "DisclaimerText" = "2ND Opinion is an AI assistant, not a licensed doctor, does not practice medicine, and does not provide medical advice or care. Always discuss 2ND Opinion output with a doctor.";
 
@@ -510,6 +670,9 @@
 "PleaseSpecify" = "Please specify";
 "cm" = "cm";
 "kg" = "kg";
+" bpm" = " bpm";
+" brpm" = " brpm";
+" kg" = " kg";
 "lb" = "lb";
 "'" = "'";
 "\"" = "\"";

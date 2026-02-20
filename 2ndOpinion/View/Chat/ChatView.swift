@@ -141,6 +141,10 @@ struct ChatView: View {
             chatViewModel.forceFullWidthSidebar = false
         }
         AccountOverlayView(isShown: $navigationManager.showAccountView)
+        if summeryViewModel.isUpdateSummary {
+            SummaryUpdatingToastView(message:"updating_summary".localized)
+                .padding(.bottom, 52)
+        }
     }
 
     // MARK: - Screen Navigation
@@ -181,12 +185,6 @@ struct ChatView: View {
                     summery: summary,
                     summeryViewModel: summeryViewModel,
                     openInEditMode: openInEditMode
-                )
-            } else {
-                ContentUnavailableView(
-                    "Summary not found".localized,
-                    systemImage: "doc.text.magnifyingglass",
-                    description: Text("The summary may have been deleted".localized)
                 )
             }
         case .library:

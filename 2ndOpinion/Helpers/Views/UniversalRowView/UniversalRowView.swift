@@ -21,6 +21,7 @@ struct UniversalRowView: View {
                 .foregroundColor(textColor)
                 .customFont(style: .bodyLRegular16_20)
                 .lineLimit(1)
+                .layoutPriority(1)
             
             Spacer()
             

@@ -12,14 +12,19 @@ struct AssessmentSectionView: View {
     
     var body: some View {
         Group {
-            if let primary = summery.primaryDiagnosis, !primary.isEmpty {
-                Text("\("PrimaryDiagnosis".localized) \(primary)")
-                DividerSection()
-            }
-            
             if let summary = summery.summaryOfKeyFindings?.compactMap({ $0 }).filter({ !$0.isEmpty }),
                !summary.isEmpty {
-                LabeledListSection(title: "Summary".localized, items: summary, showsDivider: true)
+                LabeledListSection(title: "Summary of key findings".localized, items: summary, showsDivider: true)
+            }
+            
+            if let primary = summery.primaryDiagnosis, !primary.isEmpty {
+                Text("PrimaryDiagnosis".localized)
+                    .padding(.bottom, 4)
+                    .customFont(style: .bodyLMedium)
+                Text(primary)
+                    .customFont(style: .bodyLRegular)
+                DividerSection()
+                    .padding(.vertical, 8)
             }
             
             if let diffs = summery.differentialDiagnoses?.compactMap({ $0 }).filter({ !$0.isEmpty }),

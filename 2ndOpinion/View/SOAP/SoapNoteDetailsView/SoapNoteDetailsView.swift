@@ -13,6 +13,7 @@ struct SoapNoteDetailsView: View {
     @StateObject private var viewModel: SoapDetailsManager
     @State private var isHeaderMenuVisible = false
     @State private var activeSummaryRoute: EditableSummaryRoute?
+    @FocusState private var editingVital: VitalField?
     private let isSheetPresentation: Bool
 
     init(summery: SummeryInChat, summeryViewModel: SummeryViewModel, isSheetPresentation: Bool = false, openInEditMode: Bool = false) {
@@ -21,10 +22,23 @@ struct SoapNoteDetailsView: View {
     }
     
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 SoapNoteHeaderView(
                     onBack: {
+                        if viewModel.isUpdateSummary {
+                            if viewModel.isEditingSummary {
+                                viewModel.isEditingSummary = false
+                                return
+                            } else {
+                                dismiss()
+                                return
+                            }
+                        }
+                        if editingVital != nil {
+                            editingVital = nil
+                            return
+                        }
                         if viewModel.isEditingSummary {
                             if viewModel.hasUnsavedChanges {
                                 viewModel.showUnsavedChangesModal = true
@@ -38,27 +52,38 @@ struct SoapNoteDetailsView: View {
                     onPdf: { exportPdf() },
                     isEditing: viewModel.isEditingSummary,
                     hasUnsavedChanges: viewModel.hasUnsavedChanges,
+                    isUpdatingSummary: viewModel.isUpdateSummary,
                     onEdit: { viewModel.handleEditTap() },
                     onMenuTap: { isHeaderMenuVisible.toggle() },
                     isSheetPresentation: isSheetPresentation,
-                    isMenuVisible: $isHeaderMenuVisible
+                    isMenuVisible: $isHeaderMenuVisible,
+                    title: viewModel.isEditingSummary ? "Edit summary".localized : nil,
+                    subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.chiefComplaint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
                 )
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {                        
                         if viewModel.isEditingSummary {
                             SoapNoteEditableContentView(
                                 viewModel: viewModel,
+                                editingVital: $editingVital,
                                 onEditChiefComplaint: { activeSummaryRoute = .chiefComplaint },
+                                onEditOnset: { activeSummaryRoute = .onset },
+                                onEditLocation: { activeSummaryRoute = .location },
+                                onEditSensation: { activeSummaryRoute = .sensation },
+                                onEditSeverity: { activeSummaryRoute = .severity },
+                                onEditTimePattern: { activeSummaryRoute = .timePattern },
                                 onEditAggravatingFactors: { activeSummaryRoute = .aggravatingFactors },
                                 onEditRelievingFactors: { activeSummaryRoute = .relievingFactors },
-                                onEditAdditionalComments: { activeSummaryRoute = .additionalComments }
+                                onEditAssociatedSymptoms: { activeSummaryRoute = .associatedSymptoms },
+                                onEditAdditionalComments: { activeSummaryRoute = .additionalComments },
+                                onEditBloodPressure: { activeSummaryRoute = .bloodPressure }
                             )
                         } else {
                             let summaryForView = viewModel.currentSummary
                             SoapNoteView(summeryViewModel: viewModel.currentSummaryViewModel, summery: viewModel.currentSummary)
                             if viewModel.hasSubjectiveInfo(summaryForView) {
                                 SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {
-                                    subjectiveSection
+                                    SubjectiveSectionView(viewModel: viewModel)
                                 }
                             }
                             
@@ -84,20 +109,17 @@ struct SoapNoteDetailsView: View {
                         }
                     }
                 }
+                .padding(.top, 16)
             }
+            .padding(.top, isSheetPresentation ? 24 : 0)
             .background(Color.background)
-            .blur(radius: (viewModel.isUpdateSummary || viewModel.currentSummaryViewModel.isDeletingSummary) ? 6 : 0)
             
-            if viewModel.isUpdateSummary || viewModel.currentSummaryViewModel.isDeletingSummary {
-                Color.black.opacity(0.18)
-                    .ignoresSafeArea()
-                VStack(spacing: 8) {
-                    CustomProgressView()
-                    Text(viewModel.currentSummaryViewModel.isDeletingSummary ? "deleting_summary".localized : "updating_summary".localized)
-                        .customFont(style: .bodyLSemibold)
-                        .foregroundStyle(Color.blue43)
-                        .multilineTextAlignment(.center)
-                }
+            if viewModel.currentSummaryViewModel.isDeletingSummary {
+                SummaryUpdatingToastView(
+                    message: viewModel.currentSummaryViewModel.isDeletingSummary
+                        ? "deleting_summary".localized
+                        : "updating_summary".localized
+                )
             }
 
             if isHeaderMenuVisible && !isSheetPresentation {
@@ -113,7 +135,7 @@ struct SoapNoteDetailsView: View {
                     CustomMenuView(
                         isMenuVisible: $isHeaderMenuVisible,
                         onDelete: { handleDelete() },
-//                        onEdit: { viewModel.handleEditTap() },
+                        onEdit: { viewModel.handleEditTap() },
                         onPdf: exportPdf,
                         mode: .pdfEditHeader
                     )
@@ -158,8 +180,12 @@ struct SoapNoteDetailsView: View {
                 EditableSummaryFieldView(
                     title: "Aggravating factors".localized,
                     text: Binding(
-                        get: { viewModel.editingAggravatingFactors ?? "" },
-                        set: { viewModel.editingAggravatingFactors = $0.isEmpty ? nil : $0 }
+                        get: { viewModel.editingSummary?.aggravatingFactors ?? "" },
+                        set: { newValue in
+                            viewModel.updateEditingSummary { editable in
+                                editable.aggravatingFactors = newValue
+                            }
+                        }
                     ),
                     popupStyle: StyleSummaryPopOpView.aggravatingFactorsInfo
                 )
@@ -167,10 +193,27 @@ struct SoapNoteDetailsView: View {
                 EditableSummaryFieldView(
                     title: "Relieving factors".localized,
                     text: Binding(
-                        get: { viewModel.editingRelievingFactors ?? "" },
-                        set: { viewModel.editingRelievingFactors = $0.isEmpty ? nil : $0 }
+                        get: { viewModel.editingSummary?.relievingFactors ?? "" },
+                        set: { newValue in
+                            viewModel.updateEditingSummary { editable in
+                                editable.relievingFactors = newValue
+                            }
+                        }
                     ),
                     popupStyle: StyleSummaryPopOpView.relievingFactorsInfo
+                )
+            case .associatedSymptoms:
+                EditableSummaryFieldView(
+                    title: "Associated symptoms".localized,
+                    text: Binding(
+                        get: { viewModel.editingSummary?.associatedSymptoms ?? "" },
+                        set: { newValue in
+                            viewModel.updateEditingSummary { editable in
+                                editable.associatedSymptoms = newValue
+                            }
+                        }
+                    ),
+                    showFactorsHint: true
                 )
             case .additionalComments:
                 EditableSummaryFieldView(
@@ -191,6 +234,66 @@ struct SoapNoteDetailsView: View {
                             }
                         }
                     )
+                )
+            case .onset:
+                OptionsSelectionView(
+                    title: "Onset".localized,
+                    optionKeys: SoapSelectionOptions.onset,
+                    selectedOptionKeys: Binding(
+                        get: { viewModel.editingOnsetOptionKeys },
+                        set: { viewModel.editingOnsetOptionKeys = $0 }
+                    ),
+                    onSave: { }
+                )
+            case .sensation:
+                OptionsSelectionView(
+                    title: "Sensation".localized,
+                    optionKeys: SoapSelectionOptions.sensation,
+                    selectedOptionKeys: Binding(
+                        get: { viewModel.editingSensationOptionKeys },
+                        set: { viewModel.editingSensationOptionKeys = $0 }
+                    ),
+                    onSave: {
+                        viewModel.updateEditingSummary { editable in
+                            editable.sensaion = viewModel.editingSensationOptionKeys.sorted().joined(separator: ",")
+                        }
+                    }
+                )
+            case .timePattern:
+                TimePatternSelectionView(
+                    timePattern: Binding(
+                        get: { viewModel.editingSummary?.timePattern },
+                        set: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
+                    ),
+                    onSave: { }
+                )
+            case .severity:
+                SeveritySelectionView(
+                    selectedKey: Binding(
+                        get: { viewModel.editingSummary?.saverity },
+                        set: { new in viewModel.updateEditingSummary { $0.saverity = new } }
+                    ),
+                    onSave: { }
+                )
+            case .location:
+                LocationSelectionView(
+                    selectedOptionKeys: Binding(
+                        get: { viewModel.editingLocationOptionKeys },
+                        set: { viewModel.editingLocationOptionKeys = $0 }
+                    ),
+                    onSave: {
+                        viewModel.updateEditingSummary { editable in
+                            editable.locations = viewModel.editingLocationOptionKeys.sorted().joined(separator: ",")
+                        }
+                    }
+                )
+            case .bloodPressure:
+                BloodPressureEditView(
+                    bloodPressure: Binding(
+                        get: { viewModel.editingSummary?.bloodPressure },
+                        set: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
+                    ),
+                    onSave: { }
                 )
             }
         }
@@ -217,112 +320,32 @@ struct SoapNoteDetailsView: View {
         }
     }
     
-    private var subjectiveSection: some View {
-        Group {
-            if let chief = viewModel.currentSummary.chiefComplaint, viewModel.hasValidData(chief) {
-                Text("ChiefComplaint".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(chief)
-                    .customFont(style: .bodyMRegular)
-                DividerSection()
-            }
-            
-            if let hpi = viewModel.currentSummary.historyOfPresentIllness, viewModel.hasValidData(hpi) {
-                let parsed = viewModel.parseJSON(from: hpi)
-                if parsed.isEmpty {
-                    KeyValueView(input: hpi, title: "HistoryOfPresentIllness".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-            
-            if let pmh = viewModel.currentSummary.pastMedicalHistory?.compactMap({ $0 }).filter({ viewModel.hasValidData($0) }),
-               !pmh.isEmpty {
-                Text("PastMedicalHistory".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(pmh.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-            
-            if let meds = viewModel.currentSummary.medications?.compactMap({ $0 }).filter({ viewModel.hasValidData($0) }),
-               !meds.isEmpty {
-                Text("Medications".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(meds.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-            
-            if let allergies = viewModel.currentSummary.allergies?.compactMap({ $0 }).filter({ viewModel.hasValidData($0) }),
-               !allergies.isEmpty {
-                Text("Allergies".localized)
-                    .customFont(style: .bodyLMedium)
-                Text(allergies.joined(separator: "\n• "))
-                    .customFont(style: .bodyLRegular)
-                DividerSection()
-            }
-            
-            if let social = viewModel.currentSummary.socialHistory, viewModel.hasValidData(social) {
-                let parsed = viewModel.parseJSON(from: social)
-                if parsed.isEmpty {
-                    KeyValueView(input: social, title: "SocialHistory".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-            
-            if let family = viewModel.currentSummary.familyHistory, viewModel.hasValidData(family) {
-                let parsed = viewModel.parseJSON(from: family)
-                if parsed.isEmpty {
-                    KeyValueView(input: family, title: "FamilyHistory".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-                DividerSection()
-            }
-            
-            if let ros = viewModel.currentSummary.reviewOfSystems, viewModel.hasValidData(ros) {
-                let parsed = viewModel.parseJSON(from: ros)
-                if parsed.isEmpty {
-                    KeyValueView(input: ros, title: "ReviewOfSystems".localized)
-                } else {
-                    ForEach(parsed.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
-                        KeyValueView(input: value, title: key.capitalized)
-                    }
-                }
-            }
-            
-            if let comments = viewModel.currentSummary.additionalComments?.compactMap({ $0 }).filter({ viewModel.hasValidData($0) }),
-               !comments.isEmpty {
-                Text("AdditionalComments".localized)
-                    .customFont(style: TypographyStyle.bodyLMedium)
-                Text(comments.joined(separator: "\n• "))
-                    .customFont(style: TypographyStyle.bodyLRegular)
-            }
-        }
-    }
-    
     private enum EditableSummaryRoute: Identifiable {
         case chiefComplaint
+        case onset
+        case sensation
+        case severity
+        case timePattern
+        case location
         case aggravatingFactors
         case relievingFactors
+        case associatedSymptoms
         case additionalComments
+        case bloodPressure
 
         var id: String {
             switch self {
             case .chiefComplaint: return "chiefComplaint"
+            case .onset: return "onset"
+            case .sensation: return "sensation"
+            case .severity: return "severity"
+            case .timePattern: return "timePattern"
+            case .location: return "location"
             case .aggravatingFactors: return "aggravatingFactors"
             case .relievingFactors: return "relievingFactors"
+            case .associatedSymptoms: return "associatedSymptoms"
             case .additionalComments: return "additionalComments"
+            case .bloodPressure: return "bloodPressure"
             }
         }
     }

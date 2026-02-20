@@ -61,7 +61,7 @@
 "Generate summary" = "Підбити підсумок";
 "Text copied." = "Текст скопійовано.";
 "Removed from saved" = "Видалено з обраного";
-"Message removed." = "Повідомлення видалено.";
+"Message removed." = "Повідомлення видалено з Нотаток.";
 "Message saved." = "Повідомлення збережено.";
 "Thank you for your feedback!" = "Дякуємо за ваш відгук!";
 "Unsaved changes" = "Незбережені зміни";
@@ -373,6 +373,7 @@
 "Summary unavailable" = "Підбиття підсумків недоступне";
 "Information for summary" = "Дані для підсумку";
 "What can you edit?" = "Що можна редагувати?";
+"Edit summary" = "Редагувати саммарі";
 "Edit summary popup message" = "Ви можете змінювати лише суб'єктивні дані та частину об'єктивних даних.";
 "Use ';' symbol to separate multiple factors. Example: factor one; factor two; factor three." = "Використовуйте символ «;», щоб розділити кілька факторів. Приклад: фактор один; фактор два; фактор три.";
 "What are aggravating factors?" = "Що таке фактори, що погіршують стан?";
@@ -412,10 +413,157 @@
 "Sensation" = "Відчуття";
 "Time pattern" = "Характер перебігу";
 "Severity" = "Інтенсивність";
-"Aggravating factors" = "Фактори, що погіршують стан";
-"Relieving factors" = "Фактори, що полегшують стан";
+"Aggravating factors" = "Фактори погіршення";
+"Relieving factors" = "Фактори полегшення";
 "Associated symptoms" = "Супутні симптоми";
 "Additional comments" = "Додаткові коментарі";
+
+"Save" = "Зберегти";
+"onset.just_now" = "Щойно";
+"onset.today" = "Сьогодні";
+"onset.yesterday" = "Вчора";
+"onset.few_days_ago" = "Кілька днів тому";
+"onset.week_ago" = "Тиждень тому";
+"onset.few_weeks_ago" = "Кілька тижнів тому";
+"onset.month_ago" = "Місяць тому";
+"onset.several_months_ago" = "Кілька місяців тому";
+"onset.more_than_year_ago" = "Більше року тому";
+"onset.not_sure" = "Не впевнений/а";
+"onset.specific_date" = "Конкретна дата";
+
+"Onset & Sensation" = "Початок і відчуття";
+
+"sensation.sharp_stabbing" = "Гострий / колючий";
+"sensation.dull_aching" = "Тупий / ниючий";
+"sensation.throbbing" = "Пульсуючий";
+"sensation.burning" = "Пекучий";
+"sensation.shooting_electric" = "Стріляючий / електричний / подібний до шоку";
+"sensation.tingling_pins_needles" = "Поколювання / мурашки";
+"sensation.numb" = "Оніміння";
+"sensation.pressure_like" = "Тиск";
+"sensation.heavy" = "Важкий";
+"sensation.tender_to_touch" = "Болючий при дотику";
+"sensation.radiating" = "Іррадіюючий";
+"sensation.pulling" = "Тягнучий";
+"sensation.tearing" = "Рвучий";
+"sensation.stiff" = "Скутий";
+"sensation.gnawing" = "Гризучий";
+"sensation.colicky" = "Колікоподібний";
+"sensation.itching" = "Свербіж";
+
+"severity.mild" = "Легкий";
+"severity.mild_subtitle" = "Можу це контролювати";
+"severity.moderate" = "Помірний";
+"severity.moderate_subtitle" = "Заважає і сповільнює мене";
+"severity.severe" = "Важкий";
+"severity.severe_subtitle" = "Не можу виконувати звичні справи";
+"severity.very_severe" = "Дуже важкий";
+"severity.very_severe_subtitle" = "Не можу робити нічого";
+
+"PATTERN" = "ПАТЕРН";
+"DURATION" = "ТРИВАЛІСТЬ";
+"FREQUENCY" = "ЧАСТОТА";
+
+"time_pattern.constant" = "Постійний";
+"time_pattern.constant_subtitle" = "Ніколи не проходить";
+"time_pattern.intermittent" = "Переривчастий";
+"time_pattern.intermittent_subtitle" = "То з’являється, то зникає";
+
+"time_duration.seconds" = "Секунди";
+"time_duration.minutes" = "Хвилини";
+"time_duration.about_an_hour" = "Близько години";
+"time_duration.several_hours" = "Кілька годин";
+"time_duration.most_of_day" = "Більшу частину дня / цілий день";
+"time_duration.overnight" = "Вночі";
+"time_duration.several_days" = "Кілька днів";
+"time_duration.not_sure" = "Не впевнений/а";
+
+"time_frequency.once" = "Один раз";
+"time_frequency.several_times_per_day" = "Кілька разів на день";
+"time_frequency.daily" = "Щодня";
+"time_frequency.weekly" = "Щотижня";
+"time_frequency.monthly" = "Щомісяця";
+"time_frequency.rarely" = "Рідко";
+"time_frequency.not_sure" = "Не впевнений/а";
+
+"location.section.head" = "ГОЛОВА";
+"location.section.chest" = "ГРУДНА КЛІТКА";
+"location.section.abdomen_back" = "ЖИВІТ І СПИНА";
+"location.section.hips" = "СТЕГНА";
+"location.section.shoulders_arms" = "ПЛЕЧІ ТА РУКИ";
+"location.section.legs_feet" = "НОГИ ТА СТОПИ";
+
+"location.forehead" = "Чоло";
+"location.right_side_of_head" = "Права сторона голови";
+"location.left_side_of_head" = "Ліва сторона голови";
+"location.back_of_head" = "Потилиця";
+"location.top_of_head" = "Темінь";
+"location.around_the_eyes" = "Навколо очей";
+"location.behind_the_eyes" = "За очима";
+"location.nose" = "Ніс";
+"location.cheek" = "Щока";
+"location.tooth" = "Зуб";
+"location.mouth" = "Рот";
+"location.throat" = "Горло";
+"location.chin" = "Підборіддя";
+"location.whole_face_or_head" = "Все обличчя або голова";
+
+"location.middle_of_chest" = "Середина грудей";
+"location.right_side_of_chest" = "Права сторона грудей";
+"location.left_side_of_chest" = "Ліва сторона грудей";
+"location.under_the_breast_bone" = "Під грудиною";
+
+"location.upper_right_belly" = "Верхній правий живіт";
+"location.upper_left_belly" = "Верхній лівий живіт";
+"location.lower_right_belly" = "Нижній правий живіт";
+"location.lower_left_belly" = "Нижній лівий живіт";
+"location.middle_of_belly" = "Середина живота";
+"location.around_the_belly_button" = "Навколо пупка";
+"location.right_flank" = "Правий бок";
+"location.left_flank" = "Лівий бок";
+"location.back" = "Спина";
+"location.upper_right_back" = "Верхня права спина";
+"location.upper_left_back" = "Верхня ліва спина";
+"location.middle_right_back" = "Середина правої спини";
+"location.middle_left_back" = "Середина лівої спини";
+"location.lower_right_back" = "Нижня права спина";
+"location.lower_left_back" = "Нижня ліва спина";
+"location.tailbone_area" = "Ділянка копчика";
+
+"location.groin" = "Пах";
+"location.sacral_area" = "Крижова ділянка";
+
+"location.shoulder_right" = "Плече, праве";
+"location.shoulder_left" = "Плече, ліве";
+"location.upper_arm_right" = "Верхня частина руки, права";
+"location.upper_arm_left" = "Верхня частина руки, ліва";
+"location.elbow_right" = "Лікоть, правий";
+"location.elbow_left" = "Лікоть, лівий";
+"location.forearm_right" = "Передпліччя, праве";
+"location.forearm_left" = "Передпліччя, ліве";
+"location.wrist_right" = "Зап'ясток, правий";
+"location.wrist_left" = "Зап'ясток, лівий";
+"location.hand_right" = "Кисть, права";
+"location.hand_left" = "Кисть, ліва";
+"location.fingers_right" = "Пальці, праві";
+"location.fingers_left" = "Пальці, ліві";
+
+"location.hip_right" = "Стегно, праве";
+"location.hip_left" = "Стегно, ліве";
+"location.thigh_right" = "Стегно, праве";
+"location.thigh_left" = "Стегно, ліве";
+"location.knee_right" = "Коліно, праве";
+"location.knee_left" = "Коліно, ліве";
+"location.calf_right" = "Литка, права";
+"location.calf_left" = "Литка, ліва";
+"location.ankle_right" = "Щиколотка, права";
+"location.ankle_left" = "Щиколотка, ліва";
+"location.heel_right" = "П'ята, права";
+"location.heel_left" = "П'ята, ліва";
+"location.foot_right" = "Стопа, права";
+"location.foot_left" = "Стопа, ліва";
+"location.toes_right" = "Пальці ніг, праві";
+"location.toes_left" = "Пальці ніг, ліві";
 
 "ChiefComplaint" = "Основна скарга";
 "HistoryOfPresentIllness" = "Історія захворювання";
@@ -433,6 +581,18 @@
 "Imaging" = "Обстеження (іміджинг)";
 
 "Blood pressure (BP)" = "Артеріальний тиск (АТ)";
+"Blood pressure" = "Артеріальний тиск";
+"Systolic" = "Систолічний";
+"Diastolic" = "Діастолічний";
+"blood_pressure.systolic_placeholder" = "напр. 120";
+"blood_pressure.diastolic_placeholder" = "напр. 80";
+
+"vital.heart_rate_placeholder" = "напр. 72";
+"vital.respiratory_rate_placeholder" = "напр. 16";
+"vital.body_temperature_placeholder" = "напр. 36.6";
+"vital.oxygen_saturation_placeholder" = "напр. 98";
+"vital.weight_placeholder" = "напр. 70";
+
 "Heart rate (HR)" = "Частота серцевих скорочень (ЧСС)";
 "Respiratory rate (RR)" = "Частота дихання (ЧД)";
 "Body temperature" = "Температура тіла";
@@ -449,7 +609,7 @@
 "Referrals" = "Направлення";
 "Education" = "Освіта";
 "Interventions" = "Немедикаментозні методи лікування";
-
+"Summary of key findings" = "Підсумок основних результатів";
 
 "DisclaimerText" = "2ND Opinion - це AI-помічник, а не ліцензований лікар. Він не займається медичною практикою та не надає медикаментозних порад чи лікування. Завжди обговорюйте результати 2ND Opinion зі своїм лікарем";
 
@@ -512,6 +672,9 @@
 "PleaseSpecify" = "Будь ласка, вкажіть";
 "cm" = "см";
 "kg" = "кг";
+" bpm" = " уд/хв";
+" brpm" = " дих/хв";
+" kg" = " кг";
 "lb" = "фн";
 "'" = "'";
 "\"" = "\"";

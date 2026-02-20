@@ -31,8 +31,16 @@ extension SummeryViewModel {
             patientAge
             patientGender
             date
+            incomplete
             chiefComplaint
             historyOfPresentIllness
+            locations
+            sensaion
+            timePattern
+            saverity
+            aggravatingFactors
+            relievingFactors
+            associatedSymptoms
             pastMedicalHistory
             medications
             allergies
@@ -41,6 +49,12 @@ extension SummeryViewModel {
             reviewOfSystems
             additionalComments
             vitals
+            bloodPressure
+            heartRate
+            raspiratoryRate
+            bodyTemperature
+            oxygenSaturation
+            weight
             labs
             imaging
             otherObjectiveData
@@ -109,56 +123,29 @@ extension SummeryViewModel {
 
 private extension SummeryViewModel {
     func makeUpdateInput(from summary: SummeryInChat) -> [String: Any] {
-        func arrayOrNull(_ array: [String?]?) -> Any {
-            guard let array else { return NSNull() }
-            return array.compactMap { $0 }
-        }
-        
         func stringOrNull(_ value: String?) -> Any {
             value ?? NSNull()
         }
-        
-        func intOrNull(_ value: Int?) -> Any {
-            value ?? NSNull()
-        }
-        
-        func dateTimeOrNull(_ value: Temporal.DateTime?) -> Any {
-            value?.iso8601String ?? NSNull()
-        }
-        
+
         return [
             "id": summary.id,
             "chatId": summary.chatId,
-            "from": summary.from.iso8601String,
-            "to": summary.to.iso8601String,
-            "title": (summary.title?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
-                ? summary.title!
-                : "SOAP note",
             "patientId": stringOrNull(summary.patientId),
-            "patientName": stringOrNull(summary.patientName),
-            "patientAge": intOrNull(summary.patientAge),
-            "patientGender": stringOrNull(summary.patientGender),
-            "date": dateTimeOrNull(summary.date),
             "chiefComplaint": stringOrNull(summary.chiefComplaint),
-            "historyOfPresentIllness": stringOrNull(summary.historyOfPresentIllness),
-            "pastMedicalHistory": arrayOrNull(summary.pastMedicalHistory),
-            "medications": arrayOrNull(summary.medications),
-            "allergies": arrayOrNull(summary.allergies),
-            "socialHistory": stringOrNull(summary.socialHistory),
-            "familyHistory": stringOrNull(summary.familyHistory),
-            "reviewOfSystems": stringOrNull(summary.reviewOfSystems),
-            "additionalComments": arrayOrNull(summary.additionalComments),
-            "vitals": stringOrNull(summary.vitals),
-            "labs": stringOrNull(summary.labs),
-            "imaging": stringOrNull(summary.imaging),
-            "otherObjectiveData": stringOrNull(summary.otherObjectiveData),
-            "summaryOfKeyFindings": arrayOrNull(summary.summaryOfKeyFindings),
-            "primaryDiagnosis": stringOrNull(summary.primaryDiagnosis),
-            "differentialDiagnoses": arrayOrNull(summary.differentialDiagnoses),
-            "referrals": arrayOrNull(summary.referrals),
-            "nonPharmacologicInterventions": arrayOrNull(summary.nonPharmacologicInterventions),
-            "education": arrayOrNull(summary.education),
-            "safety": arrayOrNull(summary.safety)
+            "locations": stringOrNull(summary.locations),
+            "sensaion": stringOrNull(summary.sensaion),
+            "timePattern": stringOrNull(summary.timePattern),
+            "saverity": stringOrNull(summary.saverity),
+            "aggravatingFactors": stringOrNull(summary.aggravatingFactors),
+            "relievingFactors": stringOrNull(summary.relievingFactors),
+            "associatedSymptoms": stringOrNull(summary.associatedSymptoms),
+            "additionalComments": summary.additionalComments?.compactMap { $0 } ?? [],
+            "bloodPressure": stringOrNull(summary.bloodPressure),
+            "heartRate": stringOrNull(summary.heartRate),
+            "raspiratoryRate": stringOrNull(summary.raspiratoryRate),
+            "bodyTemperature": stringOrNull(summary.bodyTemperature),
+            "oxygenSaturation": stringOrNull(summary.oxygenSaturation),
+            "weight": stringOrNull(summary.weight)
         ]
     }
 }

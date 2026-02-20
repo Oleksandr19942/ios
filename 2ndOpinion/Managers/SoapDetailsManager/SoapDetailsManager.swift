@@ -22,8 +22,9 @@ final class SoapDetailsManager: ObservableObject {
     @Published var baselineEditingSummary: SummeryInChat?
     @Published var isUpdateSummary: Bool = false
     @Published var showUnsavedChangesModal: Bool = false
-    @Published var editingAggravatingFactors: String?
-    @Published var editingRelievingFactors: String?
+    @Published var editingOnsetOptionKeys: Set<String> = []
+    @Published var editingSensationOptionKeys: Set<String> = []
+    @Published var editingLocationOptionKeys: Set<String> = []
 
     var hasUnsavedChanges: Bool {
         guard let edit = editingSummary, let baseline = baselineEditingSummary else { return false }
@@ -66,8 +67,9 @@ final class SoapDetailsManager: ObservableObject {
         guard isEditingSummary else { return }
         editingSummary = nil
         baselineEditingSummary = nil
-        editingAggravatingFactors = nil
-        editingRelievingFactors = nil
+        editingOnsetOptionKeys = []
+        editingSensationOptionKeys = []
+        editingLocationOptionKeys = []
         isEditingSummary = false
         showUnsavedChangesModal = false
     }
@@ -79,54 +81,53 @@ final class SoapDetailsManager: ObservableObject {
                     guard var updated = editingSummary else {
                         return
                     }
-
-                    let titleText = (updated.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                    updated.title = titleText.isEmpty ? currentSummary.title : titleText
-
-                    updated.historyOfPresentIllness = editableTextToJSON(updated.historyOfPresentIllness ?? "", fallback: currentSummary.historyOfPresentIllness)
-                    updated.socialHistory = editableTextToJSON(updated.socialHistory ?? "", fallback: currentSummary.socialHistory)
-                    updated.familyHistory = editableTextToJSON(updated.familyHistory ?? "", fallback: currentSummary.familyHistory)
-                    updated.reviewOfSystems = editableTextToJSON(updated.reviewOfSystems ?? "", fallback: currentSummary.reviewOfSystems)
-
-                    updated.vitals = editableTextToJSON(updated.vitals ?? "", fallback: currentSummary.vitals)
-                    updated.labs = editableTextToJSON(updated.labs ?? "", fallback: currentSummary.labs)
-                    updated.imaging = editableTextToJSON(updated.imaging ?? "", fallback: currentSummary.imaging)
-
-                    updated.primaryDiagnosis = normalizeOptionalString(updated.primaryDiagnosis)
-
+                    
                     updated.chiefComplaint = normalizeOptionalString(updated.chiefComplaint)
-                    updated.patientId = normalizeOptionalString(updated.patientId)
-                    updated.patientGender = normalizeOptionalString(updated.patientGender)
-                    updated.otherObjectiveData = normalizeOptionalString(updated.otherObjectiveData)
-                    updated.pastMedicalHistory = normalizeOptionalArray(updated.pastMedicalHistory)
-                    updated.medications = normalizeOptionalArray(updated.medications)
-                    updated.allergies = normalizeOptionalArray(updated.allergies)
+                    updated.aggravatingFactors = normalizeOptionalString(updated.aggravatingFactors)
+                    updated.relievingFactors = normalizeOptionalString(updated.relievingFactors)
+                    updated.locations = normalizeOptionalString(updated.locations)
+                    updated.sensaion = normalizeOptionalString(updated.sensaion)
+                    updated.timePattern = normalizeOptionalString(updated.timePattern)
+                    updated.saverity = normalizeOptionalString(updated.saverity)
+                    updated.associatedSymptoms = normalizeOptionalString(updated.associatedSymptoms)
+
+                    updated.bloodPressure = normalizeOptionalString(updated.bloodPressure)
+                    updated.heartRate = normalizeOptionalString(updated.heartRate)
+                    updated.raspiratoryRate = normalizeOptionalString(updated.raspiratoryRate)
+                    updated.bodyTemperature = normalizeOptionalString(updated.bodyTemperature)
+                    updated.oxygenSaturation = normalizeOptionalString(updated.oxygenSaturation)
+                    updated.weight = normalizeOptionalString(updated.weight)
                     updated.additionalComments = normalizeOptionalArray(updated.additionalComments)
-                    updated.summaryOfKeyFindings = normalizeOptionalArray(updated.summaryOfKeyFindings)
-                    updated.differentialDiagnoses = normalizeOptionalArray(updated.differentialDiagnoses)
-                    updated.referrals = normalizeOptionalArray(updated.referrals)
-                    updated.nonPharmacologicInterventions = normalizeOptionalArray(updated.nonPharmacologicInterventions)
-                    updated.education = normalizeOptionalArray(updated.education)
-                    updated.safety = normalizeOptionalArray(updated.safety)
 
                     let updatedSummary = try await summeryViewModel.updateSummaryInChat(summary: updated)
                     if summeryViewModel.selectedSummary?.id == updatedSummary.id {
                         summeryViewModel.selectedSummary = updatedSummary
                     }
-                    editingSummary = nil
-                    baselineEditingSummary = nil
+                    baselineEditingSummary = updatedSummary
+                    editingSummary = updatedSummary
                 } catch {
                     print("❌ Failed to update summary:", error)
                 }
             }
+            return
         }
 
-        if !isEditingSummary {
-            let editable = makeEditingSummary(from: currentSummary)
-            editingSummary = editable
-            baselineEditingSummary = makeEditingSummary(from: currentSummary)
-        }
-        isEditingSummary.toggle()
+        let current = currentSummary
+        editingSummary = current
+        baselineEditingSummary = current
+        editingLocationOptionKeys = Set(
+            (current.locations ?? "")
+                .split(separator: ",")
+                .map { String($0).trimmingCharacters(in: .whitespaces) }
+                .filter { $0.hasPrefix("location.") }
+        )
+        editingSensationOptionKeys = Set(
+            (current.sensaion ?? "")
+                .split(separator: ",")
+                .map { String($0).trimmingCharacters(in: .whitespaces) }
+                .filter { $0.hasPrefix("sensation.") }
+        )
+        isEditingSummary = true
     }
 
     func updateEditingSummary(_ update: (inout SummeryInChat) -> Void) {
@@ -155,7 +156,6 @@ final class SoapDetailsManager: ObservableObject {
     }
 
     func hasObjectiveInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.vitals) ||
         hasValue(summary.labs) ||
         hasValue(summary.imaging) ||
         hasValue(summary.otherObjectiveData)
@@ -243,14 +243,6 @@ final class SoapDetailsManager: ObservableObject {
         return values.joined(separator: "\n")
     }
 
-    func splitLinesToOptionalArray(_ text: String) -> [String?]? {
-        let lines = text
-            .split(separator: "\n")
-            .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        return lines.isEmpty ? nil : lines.map { Optional($0) }
-    }
-
     func validArray(_ array: [String?]?) -> Bool {
         guard let values = array?.compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) }),
               !values.isEmpty else { return false }
@@ -277,45 +269,31 @@ final class SoapDetailsManager: ObservableObject {
 
     private func editingContentEquals(_ lhs: SummeryInChat, _ rhs: SummeryInChat) -> Bool {
         func eq(_ a: String?, _ b: String?) -> Bool {
-            (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) == (b ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) ==
+            (b ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         }
+
         func eqArray(_ a: [String?]?, _ b: [String?]?) -> Bool {
             joinOptionalArray(a) == joinOptionalArray(b)
         }
-        return eq(lhs.title, rhs.title)
-            && lhs.patientAge == rhs.patientAge
-            && eq(lhs.patientGender, rhs.patientGender)
-            && eq(lhs.chiefComplaint, rhs.chiefComplaint)
-            && eq(lhs.historyOfPresentIllness, rhs.historyOfPresentIllness)
-            && eqArray(lhs.pastMedicalHistory, rhs.pastMedicalHistory)
-            && eqArray(lhs.medications, rhs.medications)
-            && eqArray(lhs.allergies, rhs.allergies)
-            && eq(lhs.socialHistory, rhs.socialHistory)
-            && eq(lhs.familyHistory, rhs.familyHistory)
-            && eq(lhs.reviewOfSystems, rhs.reviewOfSystems)
-            && eqArray(lhs.additionalComments, rhs.additionalComments)
-            && eq(lhs.vitals, rhs.vitals)
-            && eq(lhs.labs, rhs.labs)
-            && eq(lhs.imaging, rhs.imaging)
-            && eq(lhs.otherObjectiveData, rhs.otherObjectiveData)
-            && eq(lhs.primaryDiagnosis, rhs.primaryDiagnosis)
-            && eqArray(lhs.summaryOfKeyFindings, rhs.summaryOfKeyFindings)
-            && eqArray(lhs.differentialDiagnoses, rhs.differentialDiagnoses)
-            && eqArray(lhs.referrals, rhs.referrals)
-            && eqArray(lhs.nonPharmacologicInterventions, rhs.nonPharmacologicInterventions)
-            && eqArray(lhs.education, rhs.education)
-            && eqArray(lhs.safety, rhs.safety)
-    }
 
-    private func makeEditingSummary(from summary: SummeryInChat) -> SummeryInChat {
-        var editable = summary
-        editable.historyOfPresentIllness = jsonToEditableText(summary.historyOfPresentIllness)
-        editable.socialHistory = jsonToEditableText(summary.socialHistory)
-        editable.familyHistory = jsonToEditableText(summary.familyHistory)
-        editable.reviewOfSystems = jsonToEditableText(summary.reviewOfSystems)
-        editable.vitals = jsonToEditableText(summary.vitals)
-        editable.labs = jsonToEditableText(summary.labs)
-        editable.imaging = jsonToEditableText(summary.imaging)
-        return editable
+        return
+            eq(lhs.chiefComplaint, rhs.chiefComplaint) &&
+            eq(lhs.locations, rhs.locations) &&
+            eq(lhs.sensaion, rhs.sensaion) &&
+//            eq(lhs.onset, rhs.from.onset()) &&
+            eq(lhs.timePattern, rhs.timePattern) &&
+            eq(lhs.saverity, rhs.saverity) &&
+            eq(lhs.aggravatingFactors, rhs.aggravatingFactors) &&
+            eq(lhs.relievingFactors, rhs.relievingFactors) &&
+            eq(lhs.associatedSymptoms, rhs.associatedSymptoms) &&
+            eqArray(lhs.additionalComments, rhs.additionalComments) &&
+
+            eq(lhs.bloodPressure, rhs.bloodPressure) &&
+            eq(lhs.heartRate, rhs.heartRate) &&
+            eq(lhs.raspiratoryRate, rhs.raspiratoryRate) &&
+            eq(lhs.bodyTemperature, rhs.bodyTemperature) &&
+            eq(lhs.oxygenSaturation, rhs.oxygenSaturation) &&
+            eq(lhs.weight, rhs.weight)
     }
 }

@@ -13,6 +13,7 @@ struct DisclaimerText: View {
             .customFont(style: .bodyMRegular)
             .foregroundColor(Color.black.opacity(0.56))
             .padding(.horizontal)
+            .padding(.bottom, 24)
     }
 }
 

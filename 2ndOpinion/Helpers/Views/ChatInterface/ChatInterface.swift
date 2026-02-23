@@ -145,13 +145,18 @@ struct ChatInterface: View {
                     .onChange(of: chatViewModel.isLoadingMessages) {
                         guard chatViewModel.isSendingMessage else { return }
                         scrollAfter(delay: 0.05) {
-                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .center)
+                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .bottom)
                         }
                     }
                     .onChange(of: summeryViewModel.isFetchingChatSummaries) {
                         guard summeryViewModel.isFetchingChatSummaries else { return }
                         scrollAfter(delay: 0.05) {
-                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .center)
+                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
+                        }
+                    }
+                    .onAppear {
+                        if chatViewModel.scrollToBottomRequested {
+                            scrollToBottomWhenRequested(proxy: scrollViewProxy)
                         }
                     }
                     .onChange(of: selectedResultIndex) { index in
@@ -628,6 +633,15 @@ struct ChatInterface: View {
     func scrollAfter(delay: Double, _ action: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             action()
+        }
+    }
+
+    private func scrollToBottomWhenRequested(proxy: ScrollViewProxy) {
+        scrollAfter(delay: 0.5) {
+            proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            Task { @MainActor in
+                chatViewModel.scrollToBottomRequested = false
+            }
         }
     }
 

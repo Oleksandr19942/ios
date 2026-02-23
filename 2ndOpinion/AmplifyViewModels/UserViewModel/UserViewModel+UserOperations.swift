@@ -125,4 +125,36 @@ extension UserViewModel {
         }
         isLoading = false
     }
+
+    enum UserProfileMetric {
+        case height
+        case weight
+    }
+
+    func saveMetricAndSync(_ metric: UserProfileMetric) async {
+        guard var updatedUser = user else { return }
+        switch metric {
+        case .height:
+            if let currentHeight = updatedUser.height {
+                updatedUser.height = currentHeight.replacingOccurrences(of: ",", with: ".")
+            }
+        case .weight:
+            if let currentWeight = updatedUser.weight {
+                updatedUser.weight = currentWeight.replacingOccurrences(of: ",", with: ".")
+            }
+        }
+        await updateUser(user: updatedUser)
+    }
+
+    func revertMetric(_ metric: UserProfileMetric?, heightSnapshot: String, weightSnapshot: String) {
+        guard let currentUser = user else { return }
+        switch metric {
+        case .height:
+            currentUser.height = heightSnapshot
+        case .weight:
+            currentUser.weight = weightSnapshot
+        case .none:
+            break
+        }
+    }
 }

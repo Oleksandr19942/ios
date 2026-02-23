@@ -486,12 +486,13 @@
 "time_frequency.rarely" = "Рідко";
 "time_frequency.not_sure" = "Не впевнений/а";
 
-"location.section.head" = "ГОЛОВА";
+"location.section.head" = "ГОЛОВА ТА ОБЛИЧЧЯ";
 "location.section.chest" = "ГРУДНА КЛІТКА";
-"location.section.abdomen_back" = "ЖИВІТ І СПИНА";
-"location.section.hips" = "СТЕГНА";
+"location.section.abdomen" = "ЖИВІТ";
+"location.section.back" = "СПИНА";
+"location.section.pelvis" = "ТАЗ";
 "location.section.shoulders_arms" = "ПЛЕЧІ ТА РУКИ";
-"location.section.legs_feet" = "НОГИ ТА СТОПИ";
+"location.section.legs_feet" = "СТЕГНА ТА НОГИ";
 
 "location.forehead" = "Чоло";
 "location.right_side_of_head" = "Права сторона голови";
@@ -500,13 +501,13 @@
 "location.top_of_head" = "Темінь";
 "location.around_the_eyes" = "Навколо очей";
 "location.behind_the_eyes" = "За очима";
+"location.ears" = "Вуха";
 "location.nose" = "Ніс";
-"location.cheek" = "Щока";
-"location.tooth" = "Зуб";
 "location.mouth" = "Рот";
+"location.neck" = "Шия";
 "location.throat" = "Горло";
-"location.chin" = "Підборіддя";
-"location.whole_face_or_head" = "Все обличчя або голова";
+"location.jaw" = "Щелепа";
+"location.sinuses_face_pressure" = "Пазухи (тиск на обличчі)";
 
 "location.middle_of_chest" = "Середина грудей";
 "location.right_side_of_chest" = "Права сторона грудей";
@@ -521,7 +522,7 @@
 "location.around_the_belly_button" = "Навколо пупка";
 "location.right_flank" = "Правий бок";
 "location.left_flank" = "Лівий бок";
-"location.back" = "Спина";
+
 "location.upper_right_back" = "Верхня права спина";
 "location.upper_left_back" = "Верхня ліва спина";
 "location.middle_right_back" = "Середина правої спини";
@@ -531,7 +532,8 @@
 "location.tailbone_area" = "Ділянка копчика";
 
 "location.groin" = "Пах";
-"location.sacral_area" = "Крижова ділянка";
+"location.buttocks" = "Сідниці";
+"location.genital_area" = "Геніталії";
 
 "location.shoulder_right" = "Плече, праве";
 "location.shoulder_left" = "Плече, ліве";
@@ -609,7 +611,9 @@
 "Referrals" = "Направлення";
 "Education" = "Освіта";
 "Interventions" = "Немедикаментозні методи лікування";
+"summery.safety" = "Безпека";
 "Summary of key findings" = "Підсумок основних результатів";
+"Frequency" = "Частота";
 
 "DisclaimerText" = "2ND Opinion - це AI-помічник, а не ліцензований лікар. Він не займається медичною практикою та не надає медикаментозних порад чи лікування. Завжди обговорюйте результати 2ND Opinion зі своїм лікарем";
 

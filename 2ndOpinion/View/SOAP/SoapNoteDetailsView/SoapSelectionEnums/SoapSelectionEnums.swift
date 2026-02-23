@@ -70,8 +70,9 @@ enum TimeFrequencyOption: String, CaseIterable {
 enum LocationSection: String, CaseIterable {
     case head = "location.section.head"
     case chest = "location.section.chest"
-    case abdomenBack = "location.section.abdomen_back"
-    case hips = "location.section.hips"
+    case abdomen = "location.section.abdomen"
+    case back = "location.section.back"
+    case pelvis = "location.section.pelvis"
     case shouldersArms = "location.section.shoulders_arms"
     case legsFeet = "location.section.legs_feet"
 
@@ -81,24 +82,28 @@ enum LocationSection: String, CaseIterable {
             return [
                 "location.forehead", "location.right_side_of_head", "location.left_side_of_head",
                 "location.back_of_head", "location.top_of_head", "location.around_the_eyes",
-                "location.behind_the_eyes", "location.nose", "location.cheek", "location.tooth",
-                "location.mouth", "location.throat", "location.chin", "location.whole_face_or_head"
+                "location.behind_the_eyes", "location.ears", "location.nose", "location.mouth",
+                "location.neck", "location.throat", "location.jaw", "location.sinuses_face_pressure"
             ]
         case .chest:
             return [
                 "location.middle_of_chest", "location.right_side_of_chest", "location.left_side_of_chest",
                 "location.under_the_breast_bone"
             ]
-        case .abdomenBack:
+        case .abdomen:
             return [
                 "location.upper_right_belly", "location.upper_left_belly", "location.lower_right_belly",
                 "location.lower_left_belly", "location.middle_of_belly", "location.around_the_belly_button",
-                "location.right_flank", "location.left_flank", "location.back", "location.upper_right_back",
-                "location.upper_left_back", "location.middle_right_back", "location.middle_left_back",
-                "location.lower_right_back", "location.lower_left_back", "location.tailbone_area"
+                "location.right_flank", "location.left_flank"
             ]
-        case .hips:
-            return ["location.groin", "location.sacral_area"]
+        case .back:
+            return [
+                "location.upper_right_back", "location.upper_left_back", "location.middle_right_back",
+                "location.middle_left_back", "location.lower_right_back", "location.lower_left_back",
+                "location.tailbone_area"
+            ]
+        case .pelvis:
+            return ["location.groin", "location.buttocks", "location.genital_area"]
         case .shouldersArms:
             return [
                 "location.shoulder_right", "location.shoulder_left", "location.upper_arm_right",

@@ -7,7 +7,7 @@ import SwiftUI
 
 struct TimePatternSelectionView: View {
     @Binding var timePattern: String?
-    var onSave: () -> Void
+    var onSave: (String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedPattern: TimePatternKind?
@@ -191,8 +191,9 @@ struct TimePatternSelectionView: View {
     }
 
     private func handleSave() {
-        timePattern = combinedString()
-        onSave()
+        let value = combinedString()
+        timePattern = value
+        onSave(value)
         dismiss()
     }
 }

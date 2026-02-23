@@ -22,8 +22,9 @@ struct PlanSectionView: View {
                 LabeledListSection(title: "Interventions".localized, items: interventions, showsDivider: false)
             }
             
-            if let severity = summery.saverity, !severity.isEmpty {
-                LabeledListSection(title: "Severity".localized, items: [severity], showsDivider: false)
+            if let safety = summery.safety?.compactMap({ $0 }).filter({ !$0.isEmpty }),
+               !safety.isEmpty {
+                LabeledListSection(title: "summery.safety".localized, items: safety, showsDivider: false)
             }
         }
     }

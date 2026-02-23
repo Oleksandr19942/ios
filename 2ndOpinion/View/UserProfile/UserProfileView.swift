@@ -29,11 +29,15 @@ struct UserProfile: View {
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
     @State private var isBirthdayPickerVisible: Bool = false
-    
+    @FocusState private var editingUserMetric: UserMetricField?
+    @State private var heightSnapshot: String = ""
+    @State private var weightSnapshot: String = ""
+
     var body: some View {
         NavigationStack {
-            UserProfileHeaderView()
-            ScrollView {
+            VStack(spacing: 0) {
+                UserProfileHeaderView()
+                ScrollView {
                 ZStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         UserAvatarInfoView(
@@ -104,7 +108,8 @@ struct UserProfile: View {
                                 label: "Height".localized,
                                 value: Binding(
                                     get: {
-                                        userViewModel.user?.height ?? ""
+                                        let raw = userViewModel.user?.height ?? ""
+                                        return raw.split(separator: " ", maxSplits: 1).first.map(String.init) ?? raw
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
@@ -116,16 +121,12 @@ struct UserProfile: View {
                                     }
                                 ),
                                 unit: "cm".localized,
-                                onDone: {
-                                    guard var updatedUser = userViewModel.user else { return }
-                                    
-                                    if let currentHeight = updatedUser.height {
-                                        updatedUser.height = currentHeight.replacingOccurrences(of: ",", with: ".")
-                                    }
-                                    
-                                    Task { await userViewModel.updateUser(user: updatedUser) }
+                                editingMetric: $editingUserMetric,
+                                thisField: .height,
+                                onBeginEditing: {
+                                    heightSnapshot = userViewModel.user?.height ?? ""
+                                    DispatchQueue.main.async { editingUserMetric = .height }
                                 }
-                                
                             )
                             .padding(.horizontal, 16)
                             .frame(height: 44)
@@ -134,7 +135,8 @@ struct UserProfile: View {
                                 label: "Weight".localized,
                                 value: Binding(
                                     get: {
-                                        userViewModel.user?.weight ?? ""
+                                        let raw = userViewModel.user?.weight ?? ""
+                                        return raw.split(separator: " ", maxSplits: 1).first.map(String.init) ?? raw
                                     },
                                     set: { newValue in
                                         DispatchQueue.main.async {
@@ -146,16 +148,11 @@ struct UserProfile: View {
                                     }
                                 ),
                                 unit: "kg".localized,
-                                onDone: {
-                                    guard var updatedUser = userViewModel.user else { return }
-                                    
-                                    if let currentWeight = updatedUser.weight {
-                                        updatedUser.weight = currentWeight.replacingOccurrences(of: ",", with: ".")
-                                    }
-                                    
-                                    Task {
-                                        await userViewModel.updateUser(user: updatedUser)
-                                    }
+                                editingMetric: $editingUserMetric,
+                                thisField: .weight,
+                                onBeginEditing: {
+                                    weightSnapshot = userViewModel.user?.weight ?? ""
+                                    DispatchQueue.main.async { editingUserMetric = .weight }
                                 }
                             )
                             .padding(.horizontal, 16)
@@ -283,6 +280,15 @@ struct UserProfile: View {
                         NetworkErrorLabel()
                     }
                 }
+                .overlay {
+                    if editingUserMetric != nil {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                revertCurrentMetricAndDismissKeyboard()
+                            }
+                    }
+                }
                 .navigationBarTitleDisplayMode(.inline)
                 .onAppear {
                     Task {
@@ -349,9 +355,44 @@ struct UserProfile: View {
                 }
             }
             .background(Color.background)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if editingUserMetric != nil {
+                    Button {
+                        saveCurrentMetricAndDismissKeyboard()
+                    } label: {
+                        Text("Done".localized)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .background(Color.grey242)
+                    .foregroundStyle(Color.black.opacity(0.56))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }
+            }
         }
     }
     
+    private func saveCurrentMetricAndDismissKeyboard() {
+        guard let field = editingUserMetric else {
+            editingUserMetric = nil
+            return
+        }
+        let metric: UserViewModel.UserProfileMetric = field == .height ? .height : .weight
+        editingUserMetric = nil
+        Task { await userViewModel.saveMetricAndSync(metric) }
+    }
+
+    private func revertCurrentMetricAndDismissKeyboard() {
+        let metric: UserViewModel.UserProfileMetric? = editingUserMetric.map { $0 == .height ? .height : .weight }
+        userViewModel.revertMetric(metric, heightSnapshot: heightSnapshot, weightSnapshot: weightSnapshot)
+        editingUserMetric = nil
+    }
+
     private func deleteProfileTapped() {
         showDeleteProfileModal = true
     }

@@ -187,6 +187,13 @@ struct ChatView: View {
                     summeryViewModel: summeryViewModel,
                     openInEditMode: openInEditMode
                 )
+            } else {
+                SoapNotesView(
+                    openSideBar: { chatViewModel.showMenu = true },
+                    openDetails: { summary, openInEditMode in
+                        navigationPath.append(Route.soapNoteDetails(id: summary.id, openInEditMode: openInEditMode))
+                    }
+                )
             }
         case .library:
             FilesView(openSideBar: { chatViewModel.showMenu = true })
@@ -268,7 +275,12 @@ struct ChatView: View {
                 },
                 showFileOptions: true
             )
-            .task { userViewModel.refreshChatData() }
+            .task {
+                if !chatViewModel.skipNextRefreshChatData {
+                    userViewModel.refreshChatData()
+                }
+                chatViewModel.skipNextRefreshChatData = false
+            }
             .task(id: searchText) {
                 try? await Task.sleep(nanoseconds: ChatViewConstants.searchDebounceNanoseconds)
                 guard !Task.isCancelled, let chatId = chatViewModel.chat?.id else { return }

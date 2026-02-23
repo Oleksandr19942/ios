@@ -485,12 +485,13 @@
 "time_frequency.rarely" = "Rarely";
 "time_frequency.not_sure" = "I'm not sure";
 
-"location.section.head" = "HEAD";
+"location.section.head" = "HEAD & FACE";
 "location.section.chest" = "CHEST";
-"location.section.abdomen_back" = "ABDOMEN & BACK";
-"location.section.hips" = "HIPS";
+"location.section.abdomen" = "ABDOMEN";
+"location.section.back" = "BACK";
+"location.section.pelvis" = "PELVIS";
 "location.section.shoulders_arms" = "SHOULDERS & ARMS";
-"location.section.legs_feet" = "LEGS & FEET";
+"location.section.legs_feet" = "HIPS & LEGS";
 
 "location.forehead" = "Forehead";
 "location.right_side_of_head" = "Right side of head";
@@ -499,18 +500,18 @@
 "location.top_of_head" = "Top of head";
 "location.around_the_eyes" = "Around the eyes";
 "location.behind_the_eyes" = "Behind the eyes";
+"location.ears" = "Ears";
 "location.nose" = "Nose";
-"location.cheek" = "Cheek";
-"location.tooth" = "Tooth";
 "location.mouth" = "Mouth";
+"location.neck" = "Neck";
 "location.throat" = "Throat";
-"location.chin" = "Chin";
-"location.whole_face_or_head" = "Whole face or head";
+"location.jaw" = "Jaw";
+"location.sinuses_face_pressure" = "Sinuses (face pressure)";
 
 "location.middle_of_chest" = "Middle of chest";
 "location.right_side_of_chest" = "Right side of chest";
 "location.left_side_of_chest" = "Left side of chest";
-"location.under_the_breast_bone" = "Under the breast bone";
+"location.under_the_breast_bone" = "Under the breastbone";
 
 "location.upper_right_belly" = "Upper right belly";
 "location.upper_left_belly" = "Upper left belly";
@@ -520,7 +521,6 @@
 "location.around_the_belly_button" = "Around the belly button";
 "location.right_flank" = "Right flank";
 "location.left_flank" = "Left flank";
-"location.back" = "Back";
 "location.upper_right_back" = "Upper right back";
 "location.upper_left_back" = "Upper left back";
 "location.middle_right_back" = "Middle right back";
@@ -530,7 +530,8 @@
 "location.tailbone_area" = "Tailbone area";
 
 "location.groin" = "Groin";
-"location.sacral_area" = "Sacral area";
+"location.buttocks" = "Buttocks";
+"location.genital_area" = "Genital area";
 
 "location.shoulder_right" = "Shoulder, right";
 "location.shoulder_left" = "Shoulder, left";
@@ -608,7 +609,9 @@
 "Referrals" = "Referrals";
 "Education" = "Education";
 "Interventions" = "Interventions";
+"summery.safety" = "Safety";
 "Summary of key findings" = "Summary of key findings";
+"Frequency" = "Frequency";
 
 "DisclaimerText" = "2ND Opinion is an AI assistant, not a licensed doctor, does not practice medicine, and does not provide medical advice or care. Always discuss 2ND Opinion output with a doctor.";
 

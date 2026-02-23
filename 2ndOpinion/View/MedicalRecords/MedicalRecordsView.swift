@@ -19,6 +19,7 @@ struct MedicalRecordsView: View {
     var openSideBar: (() -> Void)?
     var onExploreAIComplete: (() -> Void)?
     let isOpenedFromSheet: Bool
+    var isPresentedAsSheet: Bool = false
     
     @State private var isMenuVisible = false
     @State private var selectedRecord: MedicalRecord? = nil
@@ -30,12 +31,14 @@ struct MedicalRecordsView: View {
         openMedecalRecordsView: Binding<Bool>,
         isSelectionMode: Binding<Bool>? = nil,
         isOpenedFromSheet: Bool = false,
+        isPresentedAsSheet: Bool = false,
         openSideBar: (() -> Void)? = nil,
         onExploreAIComplete: (() -> Void)? = nil
     ) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self._isSelectionMode = isSelectionMode ?? .constant(false)
         self.isOpenedFromSheet = isOpenedFromSheet
+        self.isPresentedAsSheet = isPresentedAsSheet
         self.openSideBar = openSideBar
         self.onExploreAIComplete = onExploreAIComplete
     }
@@ -163,7 +166,7 @@ struct MedicalRecordsView: View {
                                                             ),
                                                             onExploreAI: {
                                                                 Task {
-                                                                    await handleExploreAI(fileIds: [file.id])
+                                                                    await handleExploreAI(fileIds: [file.id], records: [file])
                                                                 }
                                                             },
                                                             onDelete: {
@@ -193,14 +196,14 @@ struct MedicalRecordsView: View {
                         }
                     }
                     NavigationLink(
-                        destination: NewMedicalRecordView(),
+                        destination: NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet),
                         isActive: $createMedicalRecordViewModel.isShowingNewRecordView,
                         label: { EmptyView() }
                     )
                     .hidden()
                     
                     NavigationLink(
-                        destination: NewMedicalRecordView(isEditMode: true),
+                        destination: NewMedicalRecordView(isEditMode: true, isPresentedAsSheet: isPresentedAsSheet),
                         isActive: $createMedicalRecordViewModel.isEditingRecord,
                         label: { EmptyView() }
                     )
@@ -248,19 +251,25 @@ struct MedicalRecordsView: View {
     }
     
     @MainActor
-    func handleExploreAI(fileIds: [String]) async {
+    func handleExploreAI(fileIds: [String], records: [MedicalRecord]? = nil) async {
         guard let user = userViewModel.user,
               let chatId = chatViewModel.chat?.id else {
             return
         }
+        records?.forEach { medicalRecordsViewModel.upsertRecord($0) }
+        chatViewModel.skipNextRefreshChatData = true
+        chatViewModel.scrollToBottomRequested = true
         onExploreAIComplete?()
+        let originalId = UUID().uuidString
         let newMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,
             userId: user.id,
             content: nil,
             medicalRecords: fileIds,
-            isUser: true
+            isUser: true,
+            createdAt: Date(),
+            originalId: originalId
         )
 
         chatViewModel.messagesData.append(newMessage)
@@ -272,7 +281,8 @@ struct MedicalRecordsView: View {
             message: nil,
             userId: user.id,
             files: nil,
-            medicalRecords: fileIds
+            medicalRecords: fileIds,
+            originalId: originalId
         )
     }
 }

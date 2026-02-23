@@ -31,9 +31,11 @@ struct ObjectiveSectionView: View {
     private var vitalsSection: some View {
         func formattedValue(for key: String) -> String {
             func format(_ value: String?, suffix: String) -> String {
-                let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                guard !trimmed.isEmpty else { return "-" }
-                return trimmed + suffix
+                let raw = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                guard !raw.isEmpty else { return "-" }
+                let valueOnly = raw.filter { $0.isNumber || $0 == "." || $0 == "/" }
+                guard !valueOnly.isEmpty else { return "-" }
+                return valueOnly + suffix
             }
 
             switch key {
@@ -44,9 +46,7 @@ struct ObjectiveSectionView: View {
             case "Temp":
                 return format(summery.bodyTemperature, suffix: " °С")
             case "Weight":
-                let raw = summery.weight?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let numeric = raw.split(separator: " ", maxSplits: 1).first.map(String.init) ?? raw
-                return format(numeric, suffix: " kg".localized)
+                return format(summery.weight, suffix: " kg".localized)
             default:
                 return "-"
             }

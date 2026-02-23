@@ -34,6 +34,9 @@ extension SummeryViewModel {
             incomplete
             chiefComplaint
             historyOfPresentIllness
+            onset
+            duration
+            frequency
             locations
             sensaion
             timePattern
@@ -71,7 +74,6 @@ extension SummeryViewModel {
           }
         }
         """
-        
         struct UpdateSummaryInChatResponse: Decodable {
             let updateSummaryInChat: SummeryInChat
         }
@@ -84,6 +86,7 @@ extension SummeryViewModel {
         } catch {
             throw error
         }
+//        print("📤 updateSummaryInChat sending: \(newSummary)")
         let request = GraphQLRequest<UpdateSummaryInChatResponse>(
             document: mutation,
             variables: ["newSummary": newSummary],
@@ -95,19 +98,20 @@ extension SummeryViewModel {
             switch result {
             case .success(let response):
                 let updatedSummary = response.updateSummaryInChat
-                let refreshedSummary = try? await fetchSummeryById(updatedSummary.id)
-                let finalSummary = refreshedSummary ?? updatedSummary
-                if let index = allSummaries.firstIndex(where: { $0.id == finalSummary.id }) {
-                    allSummaries[index] = finalSummary
+                if let index = allSummaries.firstIndex(where: { $0.id == updatedSummary.id }) {
+                    allSummaries[index] = updatedSummary
                 } else {
-                    allSummaries.insert(finalSummary, at: 0)
+                    allSummaries.insert(updatedSummary, at: 0)
+                }
+                if selectedSummary?.id == updatedSummary.id {
+                    selectedSummary = updatedSummary
                 }
                 if let modelContext {
                     let localCache = SummaryLocalCache(modelContext: modelContext)
-                    try? await localCache.upsertSummary(finalSummary)
+                    try? await localCache.upsertSummary(updatedSummary)
                 }
 
-                return finalSummary
+                return updatedSummary
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("GraphQL error in updateSummaryInChat: \(error.localizedDescription)")
@@ -122,6 +126,15 @@ extension SummeryViewModel {
 }
 
 private extension SummeryViewModel {
+    func keysToDisplayString(_ raw: String?) -> String? {
+        guard let raw = raw, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let display = parts.map { part in
+            (part.count == 10 && part.filter { $0 == "-" }.count == 2) ? part : part.localized
+        }.joined(separator: ", ")
+        return display.isEmpty ? nil : display
+    }
+
     func makeUpdateInput(from summary: SummeryInChat) -> [String: Any] {
         func stringOrNull(_ value: String?) -> Any {
             value ?? NSNull()
@@ -132,10 +145,11 @@ private extension SummeryViewModel {
             "chatId": summary.chatId,
             "patientId": stringOrNull(summary.patientId),
             "chiefComplaint": stringOrNull(summary.chiefComplaint),
-            "locations": stringOrNull(summary.locations),
-            "sensaion": stringOrNull(summary.sensaion),
-            "timePattern": stringOrNull(summary.timePattern),
-            "saverity": stringOrNull(summary.saverity),
+            "onset": stringOrNull(keysToDisplayString(summary.onset)),
+            "locations": stringOrNull(keysToDisplayString(summary.locations)),
+            "sensaion": stringOrNull(keysToDisplayString(summary.sensaion)),
+            "timePattern": stringOrNull(keysToDisplayString(summary.timePattern)),
+            "saverity": stringOrNull(summary.saverity.map { $0.localized }),
             "aggravatingFactors": stringOrNull(summary.aggravatingFactors),
             "relievingFactors": stringOrNull(summary.relievingFactors),
             "associatedSymptoms": stringOrNull(summary.associatedSymptoms),

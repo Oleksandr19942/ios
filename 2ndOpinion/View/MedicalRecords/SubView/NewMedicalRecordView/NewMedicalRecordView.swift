@@ -16,6 +16,7 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     @Environment(\.presentationMode) var presentationMode
     var isEditMode: Bool = false
+    var isPresentedAsSheet: Bool = false
     
     @State private var notesText: String = "notes_placeholder".localized
     @FocusState private var isFocused: Bool
@@ -72,6 +73,7 @@ struct NewMedicalRecordView: View {
                     isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
                     title: isEditMode ? "edit_record_title".localized : "new_record_title".localized
                 )
+                .padding(.top, isPresentedAsSheet ? 16 : 0)
                 ScrollView {
                     VStack(alignment: .leading) {
                         InfoHeaderView(

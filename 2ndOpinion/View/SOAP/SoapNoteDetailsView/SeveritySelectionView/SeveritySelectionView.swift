@@ -7,7 +7,7 @@ import SwiftUI
 
 struct SeveritySelectionView: View {
     @Binding var selectedKey: String?
-    var onSave: () -> Void
+    var onSave: (String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var initialSelection: SeverityOption?
@@ -91,7 +91,7 @@ struct SeveritySelectionView: View {
     }
 
     private func handleSave() {
-        onSave()
+        onSave(selectedKey)
         dismiss()
     }
 }

@@ -87,10 +87,8 @@ struct SoapNoteDetailsView: View {
                                 }
                             }
                             
-                            if viewModel.hasObjectiveInfo(summaryForView) {
-                                SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: $viewModel.isObjectiveExpanded) {
-                                    ObjectiveSectionView(summery: summaryForView)
-                                }
+                            SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: $viewModel.isObjectiveExpanded) {
+                                ObjectiveSectionView(summery: summaryForView)
                             }
                             
                             if viewModel.hasAssessmentInfo(summaryForView) {
@@ -243,7 +241,13 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingOnsetOptionKeys },
                         set: { viewModel.editingOnsetOptionKeys = $0 }
                     ),
-                    onSave: { }
+                    onsetSpecificDate: Binding(
+                        get: { viewModel.editingOnsetDateString },
+                        set: { viewModel.editingOnsetDateString = $0 }
+                    ),
+                    onSave: { _ in
+                        viewModel.updateEditingSummary { $0.onset = viewModel.currentOnsetString }
+                    }
                 )
             case .sensation:
                 OptionsSelectionView(
@@ -253,10 +257,8 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingSensationOptionKeys },
                         set: { viewModel.editingSensationOptionKeys = $0 }
                     ),
-                    onSave: {
-                        viewModel.updateEditingSummary { editable in
-                            editable.sensaion = viewModel.editingSensationOptionKeys.sorted().joined(separator: ",")
-                        }
+                    onSave: { selected in
+                        viewModel.updateEditingSummary { $0.sensaion = selected.isEmpty ? nil : selected.sorted().joined(separator: ",") }
                     }
                 )
             case .timePattern:
@@ -265,7 +267,7 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingSummary?.timePattern },
                         set: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
                     ),
-                    onSave: { }
+                    onSave: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
                 )
             case .severity:
                 SeveritySelectionView(
@@ -273,7 +275,7 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingSummary?.saverity },
                         set: { new in viewModel.updateEditingSummary { $0.saverity = new } }
                     ),
-                    onSave: { }
+                    onSave: { new in viewModel.updateEditingSummary { $0.saverity = new } }
                 )
             case .location:
                 LocationSelectionView(
@@ -293,7 +295,7 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingSummary?.bloodPressure },
                         set: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
                     ),
-                    onSave: { }
+                    onSave: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
                 )
             }
         }

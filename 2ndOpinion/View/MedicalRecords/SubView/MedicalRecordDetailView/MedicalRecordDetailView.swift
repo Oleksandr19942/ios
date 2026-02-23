@@ -17,7 +17,8 @@ struct MedicalRecordDetailView: View {
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
     @Binding var openMedecalRecordsView: Bool
-    var onExploreAIComplete: (() -> Void)? = nil 
+    var onExploreAIComplete: (() -> Void)? = nil
+    var isPresentedAsSheet: Bool = false 
     
     @State private var selectedImageUrl: String?
     @State private var isCustomMenuVisible = false
@@ -28,7 +29,7 @@ struct MedicalRecordDetailView: View {
         ZStack(alignment: .topTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    MedicalRecordDetailsView(file: file, selectedImageUrl: $selectedImageUrl)
+                    MedicalRecordDetailsView(file: file, selectedImageUrl: $selectedImageUrl, isPresentedAsSheet: isPresentedAsSheet)
                         .padding(.top)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,7 +81,7 @@ struct MedicalRecordDetailView: View {
                             presentationMode.wrappedValue.dismiss()
                             openMedecalRecordsView = false
                             Task {
-                                await handleExploreAI(fileIds: [file.id])
+                                await handleExploreAI(fileIds: [file.id], records: [file])
                             }
                         },
                         onDelete: {
@@ -111,28 +112,37 @@ struct MedicalRecordDetailView: View {
     }
     
     @MainActor
-    func handleExploreAI(fileIds: [String]) async {
+    func handleExploreAI(fileIds: [String], records: [MedicalRecord]? = nil) async {
         guard let user = userViewModel.user,
               let chatId = chatViewModel.chat?.id else {
             return
         }
+        records?.forEach { medicalRecordsViewModel.upsertRecord($0) }
+        chatViewModel.skipNextRefreshChatData = true
+        chatViewModel.scrollToBottomRequested = true
         onExploreAIComplete?()
+        let originalId = UUID().uuidString
         let newMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,
             userId: user.id,
             content: nil,
             medicalRecords: fileIds,
-            isUser: true
+            isUser: true,
+            createdAt: Date(),
+            originalId: originalId
         )
         
         chatViewModel.messagesData.append(newMessage)
+        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
         
         await chatViewModel.sendMessage(
             chatId: chatId,
             message: nil,
             userId: user.id,
-            medicalRecords: fileIds
+            files: nil,
+            medicalRecords: fileIds,
+            originalId: originalId
         )
     }
 }

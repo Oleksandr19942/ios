@@ -22,9 +22,10 @@ final class SoapDetailsManager: ObservableObject {
     @Published var baselineEditingSummary: SummeryInChat?
     @Published var isUpdateSummary: Bool = false
     @Published var showUnsavedChangesModal: Bool = false
-    @Published var editingOnsetOptionKeys: Set<String> = []
     @Published var editingSensationOptionKeys: Set<String> = []
     @Published var editingLocationOptionKeys: Set<String> = []
+    @Published var editingOnsetOptionKeys: Set<String> = []
+    @Published var editingOnsetDateString: String?
 
     var hasUnsavedChanges: Bool {
         guard let edit = editingSummary, let baseline = baselineEditingSummary else { return false }
@@ -67,9 +68,10 @@ final class SoapDetailsManager: ObservableObject {
         guard isEditingSummary else { return }
         editingSummary = nil
         baselineEditingSummary = nil
-        editingOnsetOptionKeys = []
         editingSensationOptionKeys = []
         editingLocationOptionKeys = []
+        editingOnsetOptionKeys = []
+        editingOnsetDateString = nil
         isEditingSummary = false
         showUnsavedChangesModal = false
     }
@@ -83,13 +85,15 @@ final class SoapDetailsManager: ObservableObject {
                     }
                     
                     updated.chiefComplaint = normalizeOptionalString(updated.chiefComplaint)
-                    updated.aggravatingFactors = normalizeOptionalString(updated.aggravatingFactors)
-                    updated.relievingFactors = normalizeOptionalString(updated.relievingFactors)
+                    updated.onset = currentOnsetString
                     updated.locations = normalizeOptionalString(updated.locations)
                     updated.sensaion = normalizeOptionalString(updated.sensaion)
                     updated.timePattern = normalizeOptionalString(updated.timePattern)
                     updated.saverity = normalizeOptionalString(updated.saverity)
+                    updated.aggravatingFactors = normalizeOptionalString(updated.aggravatingFactors)
+                    updated.relievingFactors = normalizeOptionalString(updated.relievingFactors)
                     updated.associatedSymptoms = normalizeOptionalString(updated.associatedSymptoms)
+                    updated.additionalComments = normalizeOptionalArray(updated.additionalComments)
 
                     updated.bloodPressure = normalizeOptionalString(updated.bloodPressure)
                     updated.heartRate = normalizeOptionalString(updated.heartRate)
@@ -97,7 +101,6 @@ final class SoapDetailsManager: ObservableObject {
                     updated.bodyTemperature = normalizeOptionalString(updated.bodyTemperature)
                     updated.oxygenSaturation = normalizeOptionalString(updated.oxygenSaturation)
                     updated.weight = normalizeOptionalString(updated.weight)
-                    updated.additionalComments = normalizeOptionalArray(updated.additionalComments)
 
                     let updatedSummary = try await summeryViewModel.updateSummaryInChat(summary: updated)
                     if summeryViewModel.selectedSummary?.id == updatedSummary.id {
@@ -105,6 +108,7 @@ final class SoapDetailsManager: ObservableObject {
                     }
                     baselineEditingSummary = updatedSummary
                     editingSummary = updatedSummary
+                    parseOnset(updatedSummary.onset)
                 } catch {
                     print("❌ Failed to update summary:", error)
                 }
@@ -115,18 +119,20 @@ final class SoapDetailsManager: ObservableObject {
         let current = currentSummary
         editingSummary = current
         baselineEditingSummary = current
-        editingLocationOptionKeys = Set(
-            (current.locations ?? "")
-                .split(separator: ",")
-                .map { String($0).trimmingCharacters(in: .whitespaces) }
-                .filter { $0.hasPrefix("location.") }
-        )
-        editingSensationOptionKeys = Set(
-            (current.sensaion ?? "")
-                .split(separator: ",")
-                .map { String($0).trimmingCharacters(in: .whitespaces) }
-                .filter { $0.hasPrefix("sensation.") }
-        )
+        if let locations = current.locations?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !locations.isEmpty {
+            editingLocationOptionKeys = [locations]
+        } else {
+            editingLocationOptionKeys = []
+        }
+
+        if let sensation = current.sensaion?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !sensation.isEmpty {
+            editingSensationOptionKeys = [sensation]
+        } else {
+            editingSensationOptionKeys = []
+        }
+        parseOnset(current.onset)
         isEditingSummary = true
     }
 
@@ -153,12 +159,6 @@ final class SoapDetailsManager: ObservableObject {
         hasValue(summary.familyHistory) ||
         hasValue(summary.reviewOfSystems) ||
         validArray(summary.additionalComments)
-    }
-
-    func hasObjectiveInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.labs) ||
-        hasValue(summary.imaging) ||
-        hasValue(summary.otherObjectiveData)
     }
 
     func hasAssessmentInfo(_ summary: SummeryInChat) -> Bool {
@@ -267,6 +267,31 @@ final class SoapDetailsManager: ObservableObject {
         return values.isEmpty ? nil : values.map { Optional($0) }
     }
 
+    private static func isDateString(_ s: String) -> Bool {
+        s.count == 10 && s.filter { $0 == "-" }.count == 2
+    }
+
+    var currentOnsetString: String? {
+        var parts = editingOnsetOptionKeys.sorted()
+        if let d = editingOnsetDateString { parts.append(d) }
+        let joined = parts.joined(separator: ",")
+        return normalizeOptionalString(joined)
+    }
+
+    private func parseOnset(_ onset: String?) {
+        let parts = (onset ?? "")
+            .split(separator: ",")
+            .map { String($0).trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+
+        var dateString: String?
+        for part in parts where Self.isDateString(part) {
+            dateString = part
+        }
+        editingOnsetOptionKeys = []
+        editingOnsetDateString = dateString
+    }
+
     private func editingContentEquals(_ lhs: SummeryInChat, _ rhs: SummeryInChat) -> Bool {
         func eq(_ a: String?, _ b: String?) -> Bool {
             (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) ==
@@ -279,9 +304,9 @@ final class SoapDetailsManager: ObservableObject {
 
         return
             eq(lhs.chiefComplaint, rhs.chiefComplaint) &&
+            eq(lhs.onset, rhs.onset) &&
             eq(lhs.locations, rhs.locations) &&
             eq(lhs.sensaion, rhs.sensaion) &&
-//            eq(lhs.onset, rhs.from.onset()) &&
             eq(lhs.timePattern, rhs.timePattern) &&
             eq(lhs.saverity, rhs.saverity) &&
             eq(lhs.aggravatingFactors, rhs.aggravatingFactors) &&

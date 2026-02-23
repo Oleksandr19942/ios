@@ -10,11 +10,13 @@ import SwiftUI
 struct MedicalRecordDetailsView: View {
     let file: MedicalRecord
     @Binding var selectedImageUrl: String?
+    var isPresentedAsSheet: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(file.title ?? "No title".localized)
                 .customFont(style: .h3Semi)
+                .padding(.top, isPresentedAsSheet ? 24 : 0)
 
             if let createdAt = file.createdAt?.foundationDate {
                 HStack(spacing: 8) {

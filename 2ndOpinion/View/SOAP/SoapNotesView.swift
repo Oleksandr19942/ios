@@ -91,7 +91,7 @@ struct SoapNotesView: View {
                             Button {
                                 openDetails(summary, false)
                             } label: {
-                                ZStack {
+                                ZStack(alignment: .topTrailing) {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 5) {
                                             Text(summary.title ?? "soap.note.default".localized)
@@ -119,6 +119,14 @@ struct SoapNotesView: View {
                                         RoundedRectangle(cornerRadius: 12)
                                             .stroke(Color.grey224, lineWidth: 1)
                                     )
+
+                                    if summary.incomplete == false {
+                                        Image(.incompleteSoap)
+                                            .resizable()
+                                            .frame(width: 86, height: 24)
+                                            .padding(.top, 8)
+                                            .padding(.trailing, 16)
+                                    }
 
                                     if summeryViewModel.isDeletingSummary,
                                        summeryViewModel.deletingSummaryId == summary.id {

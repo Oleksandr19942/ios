@@ -22,13 +22,25 @@ extension SummeryViewModel {
             chatId
             from
             to
+            title
             patientId
             patientName
             patientAge
             patientGender
             date
+            incomplete
             chiefComplaint
             historyOfPresentIllness
+            onset
+            duration
+            frequency
+            locations
+            sensaion
+            timePattern
+            saverity
+            aggravatingFactors
+            relievingFactors
+            associatedSymptoms
             pastMedicalHistory
             medications
             allergies
@@ -37,6 +49,12 @@ extension SummeryViewModel {
             reviewOfSystems
             additionalComments
             vitals
+            bloodPressure
+            heartRate
+            raspiratoryRate
+            bodyTemperature
+            oxygenSaturation
+            weight
             labs
             imaging
             otherObjectiveData

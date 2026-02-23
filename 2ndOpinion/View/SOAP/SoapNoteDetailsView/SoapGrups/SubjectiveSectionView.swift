@@ -55,12 +55,14 @@ struct SubjectiveSectionView: View {
                     .padding(.vertical, 8)
             }
             
-            let onsetDate = viewModel.currentSummary.from
-            let onsetString = viewModel.currentSummaryViewModel.formattedDate(onsetDate)
-            Text("Onset".localized)
-                .customFont(style: .bodyLMedium)
-            Text(onsetString)
-                .customFont(style: .bodyLRegular)
+            if let onset = viewModel.currentSummary.onset,
+               viewModel.hasValidData(onset) {
+                Text("Onset".localized)
+                    .padding(.top, 8)
+                    .customFont(style: .bodyLMedium)
+                Text(displayLocations(onset))
+                    .customFont(style: .bodyLRegular)
+            }
             
             if let location = viewModel.currentSummary.locations,
                viewModel.hasValidData(location) {
@@ -83,6 +85,24 @@ struct SubjectiveSectionView: View {
             if let timePattern = viewModel.currentSummary.timePattern,
                viewModel.hasValidData(timePattern) {
                 Text("Time pattern".localized)
+                    .padding(.top, 8)
+                    .customFont(style: .bodyLMedium)
+                Text(displayTimePattern(timePattern))
+                    .customFont(style: .bodyLRegular)
+            }
+            
+            if let timePattern = viewModel.currentSummary.duration,
+               viewModel.hasValidData(timePattern) {
+                Text("Duration".localized)
+                    .padding(.top, 8)
+                    .customFont(style: .bodyLMedium)
+                Text(displayTimePattern(timePattern))
+                    .customFont(style: .bodyLRegular)
+            }
+            
+            if let timePattern = viewModel.currentSummary.frequency,
+               viewModel.hasValidData(timePattern) {
+                Text("Frequency".localized)
                     .padding(.top, 8)
                     .customFont(style: .bodyLMedium)
                 Text(displayTimePattern(timePattern))

@@ -58,6 +58,8 @@ class ChatViewModel: ObservableObject {
       }
     @Published var isTextAnimating = false
     @Published var lastSavedNoteId: String?
+    var skipNextRefreshChatData = false
+    @Published var scrollToBottomRequested = false
 
     var onAnimationComplete: (() -> Void)?
     weak var summaryFetchingController: ChatSummaryFetchingControlling?

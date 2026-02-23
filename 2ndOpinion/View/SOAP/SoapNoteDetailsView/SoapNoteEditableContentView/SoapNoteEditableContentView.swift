@@ -34,13 +34,9 @@ struct SoapNoteEditableContentView: View {
     }
 
     private var onsetSubtitle: String {
-        if !viewModel.editingOnsetOptionKeys.isEmpty {
-            return viewModel.editingOnsetOptionKeys
-                .sorted()
-                .map { $0.localized }
-                .joined(separator: ", ")
-        }
-        return subtitleValue(viewModel.editingSummary?.from.formattedDateString())
+        guard let raw = viewModel.editingSummary?.onset, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "-" }
+        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return parts.map { $0.localized }.joined(separator: ", ")
     }
 
     private var locationSubtitle: String {
@@ -65,10 +61,7 @@ struct SoapNoteEditableContentView: View {
 
     private var severitySubtitle: String {
         guard let key = viewModel.editingSummary?.saverity, !key.isEmpty else { return "-" }
-        if key.hasPrefix("severity.") {
-            return key.localized
-        }
-        return key
+        return key.localized
     }
 
     private var timePatternSubtitle: String {

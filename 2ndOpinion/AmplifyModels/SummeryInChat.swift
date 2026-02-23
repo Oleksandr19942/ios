@@ -16,6 +16,9 @@ public struct SummeryInChat: Model {
   public var incomplete: Bool?
   public var chiefComplaint: String?
   public var historyOfPresentIllness: String?
+  public var onset: String?
+  public var duration: String?
+  public var frequency: String?
   public var locations: String?
   public var sensaion: String?
   public var timePattern: String?
@@ -64,6 +67,9 @@ public struct SummeryInChat: Model {
       incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       historyOfPresentIllness: String? = nil,
+      onset: String? = nil,
+      duration: String? = nil,
+      frequency: String? = nil,
       locations: String? = nil,
       sensaion: String? = nil,
       timePattern: String? = nil,
@@ -110,6 +116,9 @@ public struct SummeryInChat: Model {
       incomplete: incomplete,
       chiefComplaint: chiefComplaint,
       historyOfPresentIllness: historyOfPresentIllness,
+      onset: onset,
+      duration: duration,
+      frequency: frequency,
       locations: locations,
       sensaion: sensaion,
       timePattern: timePattern,
@@ -158,6 +167,9 @@ public struct SummeryInChat: Model {
       incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       historyOfPresentIllness: String? = nil,
+      onset: String? = nil,
+      duration: String? = nil,
+      frequency: String? = nil,
       locations: String? = nil,
       sensaion: String? = nil,
       timePattern: String? = nil,
@@ -205,6 +217,9 @@ public struct SummeryInChat: Model {
       self.incomplete = incomplete
       self.chiefComplaint = chiefComplaint
       self.historyOfPresentIllness = historyOfPresentIllness
+      self.onset = onset
+      self.duration = duration
+      self.frequency = frequency
       self.locations = locations
       self.sensaion = sensaion
       self.timePattern = timePattern

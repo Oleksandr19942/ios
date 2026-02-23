@@ -7,7 +7,7 @@ import SwiftUI
 
 struct BloodPressureEditView: View {
     @Binding var bloodPressure: String?
-    var onSave: () -> Void
+    var onSave: (String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var systolicFocused: Bool
@@ -114,8 +114,9 @@ struct BloodPressureEditView: View {
     }
 
     private func handleSave() {
-        bloodPressure = combinedValue()
-        onSave()
+        let value = combinedValue()
+        bloodPressure = value
+        onSave(value)
         dismiss()
     }
 }

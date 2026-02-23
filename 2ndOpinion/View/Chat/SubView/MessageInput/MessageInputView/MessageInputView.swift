@@ -152,7 +152,8 @@ struct MessageInputView: View {
             MedicalRecordsView(
                 openMedecalRecordsView: $showMedicalRecordsSheet,
                 isSelectionMode: .constant(true),
-                isOpenedFromSheet: true
+                isOpenedFromSheet: true,
+                isPresentedAsSheet: true
             )
         }
     }

@@ -109,6 +109,7 @@ struct EditableSummaryFieldView: View {
             .frame(height: calculatedHeight)
             .fixedSize(horizontal: false, vertical: true)
             .padding(EdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8))
+            .scrollContentBackground(.hidden)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .background(
@@ -116,6 +117,7 @@ struct EditableSummaryFieldView: View {
                     .customFont(style: .bodyLRegular16_20)
                     .padding(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                     .opacity(0)
+                    .allowsHitTesting(false)
                     .background(
                         GeometryReader { geometry in
                             Color.clear

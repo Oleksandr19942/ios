@@ -18,6 +18,9 @@ extension SummeryInChat {
     case incomplete
     case chiefComplaint
     case historyOfPresentIllness
+    case onset
+    case duration
+    case frequency
     case locations
     case sensaion
     case timePattern
@@ -87,6 +90,9 @@ extension SummeryInChat {
       .field(summeryInChat.incomplete, is: .optional, ofType: .bool),
       .field(summeryInChat.chiefComplaint, is: .optional, ofType: .string),
       .field(summeryInChat.historyOfPresentIllness, is: .optional, ofType: .string),
+      .field(summeryInChat.onset, is: .optional, ofType: .string),
+      .field(summeryInChat.duration, is: .optional, ofType: .string),
+      .field(summeryInChat.frequency, is: .optional, ofType: .string),
       .field(summeryInChat.locations, is: .optional, ofType: .string),
       .field(summeryInChat.sensaion, is: .optional, ofType: .string),
       .field(summeryInChat.timePattern, is: .optional, ofType: .string),
@@ -171,6 +177,15 @@ extension ModelPath where ModelType == SummeryInChat {
     }
   public var historyOfPresentIllness: FieldPath<String>   {
       string("historyOfPresentIllness") 
+    }
+  public var onset: FieldPath<String>   {
+      string("onset") 
+    }
+  public var duration: FieldPath<String>   {
+      string("duration") 
+    }
+  public var frequency: FieldPath<String>   {
+      string("frequency") 
     }
   public var locations: FieldPath<String>   {
       string("locations") 

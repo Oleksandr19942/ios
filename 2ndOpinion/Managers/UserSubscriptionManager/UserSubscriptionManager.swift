@@ -14,7 +14,6 @@ class UserSubscriptionManager {
     private var subscription: AmplifyAsyncThrowingSequence<GraphQLSubscriptionEvent<User>>?
     private var subscriptionTask: Task<Void, Never>?
     private var isSubscribing = false
-    private var shouldStop = false
     private var currentUserID: String?
     private let reconnectionDelay: UInt64 = 1_000_000_000
 
@@ -26,10 +25,9 @@ class UserSubscriptionManager {
 
         currentUserID = userID
         isSubscribing = true
-        shouldStop = false
 
         subscriptionTask = Task {
-            while !shouldStop {
+            while !Task.isCancelled {
                 do {
                     subscription = Amplify.API.subscribe(
                         request: .subscription(of: User.self, type: .onUpdate)
@@ -38,7 +36,7 @@ class UserSubscriptionManager {
                     guard let subscription = subscription else { return }
 
                     for try await event in subscription {
-                        if shouldStop { break }
+                        if Task.isCancelled { break }
 
                         switch event {
                         case .connection(let state):
@@ -56,11 +54,12 @@ class UserSubscriptionManager {
                         }
                     }
                 } catch {
+                    if Task.isCancelled { break }
                     Crashlytics.crashlytics().record(error: error)
                     Crashlytics.crashlytics().log("Error in UserSubscriptionManager subscription task: \(error.localizedDescription)")
                 }
 
-                if !shouldStop {
+                if !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: reconnectionDelay)
                 }
             }
@@ -72,11 +71,9 @@ class UserSubscriptionManager {
     func stopListening() {
         subscription?.cancel()
         subscription = nil
-        shouldStop = true
         subscriptionTask?.cancel()
         subscriptionTask = nil
         isSubscribing = false
         currentUserID = nil
     }
 }
-

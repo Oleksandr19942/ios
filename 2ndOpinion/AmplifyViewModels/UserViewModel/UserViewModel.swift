@@ -200,13 +200,19 @@ class UserViewModel: ObservableObject {
     func loadAssociatedAccountsAndChat() async {
         await fetchAssociatedAccounts()
         if let user = user {
-            await chatViewModel.fetchChats(user.id)
+            chatViewModel.startChatModelListening(userId: user.id)
+            chatViewModel.loadChatsFromLocal(userId: user.id)
+            if chatViewModel.chats.isEmpty {
+                await chatViewModel.fetchChats(user.id)
+            }
             await chatViewModel.restoreLastActiveChat()
             if let chat = chatViewModel.chat {
                 await chatViewModel.fetchMessagesForChat(chatId: chat.id)
                 chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
             }
             let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
+        } else {
+            chatViewModel.stopChatModelListening()
         }
     }
     

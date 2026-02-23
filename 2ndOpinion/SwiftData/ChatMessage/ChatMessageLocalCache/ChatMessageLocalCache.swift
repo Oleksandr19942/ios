@@ -48,6 +48,18 @@ final class ChatMessageLocalCache {
 
         try modelContext.save()
     }
+    
+    func deleteChat(withId chatId: String) async throws {
+        let fetchDescriptor = FetchDescriptor<ChatData>(
+            predicate: #Predicate { (existing: ChatData) -> Bool in
+                existing.id == chatId
+            }
+        )
+        if let chat = try modelContext.fetch(fetchDescriptor).first {
+            modelContext.delete(chat)
+            try modelContext.save()
+        }
+    }
 
     func fetchMessages(forChatId chatId: String) async throws -> [ChatDataMessage] {
         let descriptor = FetchDescriptor<ChatDataMessage>(

@@ -16,7 +16,6 @@ class SummerySubscriptionManager {
     private var createTask: Task<Void, Never>?
     private var updateTask: Task<Void, Never>?
     private var isSubscribing = false
-    private var shouldStop = false
     private var currentUserID: String?
     private let reconnectionDelay: UInt64 = 1_000_000_000
 
@@ -28,7 +27,6 @@ class SummerySubscriptionManager {
 
         currentUserID = userId
         isSubscribing = true
-        shouldStop = false
         createTask = startLoop(
             type: .onCreate,
             label: "create",
@@ -57,7 +55,6 @@ class SummerySubscriptionManager {
         updateSubscription?.cancel()
         createSubscription = nil
         updateSubscription = nil
-        shouldStop = true
         createTask?.cancel()
         updateTask?.cancel()
         createTask = nil
@@ -74,7 +71,7 @@ class SummerySubscriptionManager {
         onSummary: @escaping (SummeryInChat) -> Void
     ) -> Task<Void, Never> {
         Task {
-            while !shouldStop {
+            while !Task.isCancelled {
                 do {
                     let subscription = Amplify.API.subscribe(
                         request: .subscription(of: SummeryInChat.self, type: type)
@@ -82,7 +79,7 @@ class SummerySubscriptionManager {
                     setSubscription(subscription)
 
                     for try await event in subscription {
-                        if shouldStop { break }
+                        if Task.isCancelled { break }
 
                         switch event {
                         case .connection(let state):
@@ -99,11 +96,12 @@ class SummerySubscriptionManager {
                         }
                     }
                 } catch {
+                    if Task.isCancelled { break }
                     Crashlytics.crashlytics().record(error: error)
                     Crashlytics.crashlytics().log("Error in summary subscription (\(label)) loop: \(error.localizedDescription)")
                 }
 
-                if !shouldStop {
+                if !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: reconnectionDelay)
                 }
             }

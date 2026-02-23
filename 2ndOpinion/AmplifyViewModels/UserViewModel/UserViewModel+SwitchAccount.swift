@@ -98,6 +98,11 @@ extension UserViewModel {
                         self.activeAccount = user
                         self.user = UserDataModel(user: user)
                         saveActiveAccountToStorage(userID: user.id)
+                        chatViewModel.stopListening()
+                        chatViewModel.stopChatModelListening()
+                        await loadAssociatedAccountsAndChat()
+                        chatViewModel.startListening()
+                        startUserSubscription(for: user.id)
                     } else {
                         self.errorMessage = "User data not found."
                     }

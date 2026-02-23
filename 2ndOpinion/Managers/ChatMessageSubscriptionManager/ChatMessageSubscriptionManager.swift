@@ -1,5 +1,5 @@
 //
-//  ChatSubscriptionManager.swift
+//  ChatMessageSubscriptionManager.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 23.09.2025.
@@ -11,10 +11,11 @@ import SwiftUI
 import FirebaseCrashlytics
 
 @MainActor
-class ChatSubscriptionManager {
+class ChatMessageSubscriptionManager {
     private var subscription: AmplifyAsyncThrowingSequence<GraphQLSubscriptionEvent<ChatMessage>>?
+    private var subscriptionTask: Task<Void, Never>?
     private var isSubscribing = false
-    private var shouldStop = false
+    private var currentChatId: String?
     private let reconnectionDelay: UInt64 = 1_000_000_000
     private var pendingOriginalIds: [String: String] = [:]
     
@@ -29,17 +30,20 @@ class ChatSubscriptionManager {
     }
     
     func startListening(chatId: String) {
-        guard !isSubscribing else { return }
+        if isSubscribing, currentChatId == chatId { return }
+        stopListening()
+        
         isSubscribing = true
-        shouldStop = false
+        currentChatId = chatId
+        isTaskEnded = false
         
         taskID = UIApplication.shared.beginBackgroundTask(withName: "ChatSubscription") {
             self.endBackgroundTaskSafely()
         }
         
-        Task {
+        subscriptionTask = Task {
             defer { self.endBackgroundTaskSafely() }
-            while !shouldStop {
+            while !Task.isCancelled {
                 do {
                     subscription = Amplify.API.subscribe(
                         request: .subscription(of: ChatMessage.self, type: .onCreate)
@@ -47,7 +51,7 @@ class ChatSubscriptionManager {
                     guard let subscription = subscription else { return }
                     
                     for try await event in subscription {
-                        if shouldStop { break }
+                        if Task.isCancelled { break }
                         
                         switch event {
                         case .connection(let state):
@@ -76,11 +80,12 @@ class ChatSubscriptionManager {
                         }
                     }
                 } catch {
+                    if Task.isCancelled { break }
                     Crashlytics.crashlytics().record(error: error)
                     Crashlytics.crashlytics().log("Error in subscription loop: \(error.localizedDescription)")
                 }
                 
-                if !shouldStop {
+                if !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: reconnectionDelay)
                 }
             }
@@ -89,10 +94,13 @@ class ChatSubscriptionManager {
     }
     
     func stopListening() {
-        shouldStop = true
+        subscriptionTask?.cancel()
+        subscriptionTask = nil
         subscription?.cancel()
         subscription = nil
         isSubscribing = false
+        currentChatId = nil
+        endBackgroundTaskSafely()
     }
     
     private func endBackgroundTaskSafely() {

@@ -150,15 +150,6 @@ struct SideBarProfile: View {
                 }
             }
         }
-        .task {
-            await chatViewModel.fetchChats(user.id)
-        }
-        .task(id: chatViewModel.showMenu) {
-            if chatViewModel.showMenu {
-                try? await Task.sleep(nanoseconds: 100_000_000)
-                await chatViewModel.fetchChats(user.id)
-            }
-        }
         .padding(.leading, 16)
         .background(Color.white.edgesIgnoringSafeArea(.all))
         .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {

@@ -66,6 +66,7 @@ struct ChatView: View {
             AnimatedSideBar(
                 rotatesWhenExpands: false,
                 disableInteraction: true,
+                movesContentWithMenu: false,
                 sideMenuWidth: chatViewModel.expandSideBarToFullWidth ? UIScreen.main.bounds.width : ChatViewConstants.sideBarWidth,
                 cornerRadius: 0,
                 onSwipeLeft: {
@@ -284,8 +285,10 @@ struct ChatView: View {
             }
             .onChange(of: userViewModel.user?.id) { _, newId in
                 if let id = newId {
+                    chatViewModel.startChatModelListening(userId: id)
                     summeryViewModel.startListening(userId: id)
                 } else {
+                    chatViewModel.stopChatModelListening()
                     summeryViewModel.stopListening()
                 }
             }

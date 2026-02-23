@@ -26,9 +26,7 @@ struct ChatListView: View {
     var body: some View {
         ForEach(visibleChats, id: \.id) { chat in
             chatRow(chat)
-                .transition(.move(edge: .top).combined(with: .opacity))
         }
-        .animation(.easeInOut(duration: 0.25), value: visibleChats)
     }
     
     @ViewBuilder

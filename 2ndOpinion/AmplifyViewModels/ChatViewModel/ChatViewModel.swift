@@ -65,7 +65,8 @@ class ChatViewModel: ObservableObject {
     private let firstChatIdKey = "firstMessages"
     private let maxAnimatedChats = 50
     var repository: ChatMessageService
-    private let subscriptionManager = ChatSubscriptionManager()
+    private let messageSubscriptionManager = ChatMessageSubscriptionManager()
+    private let chatSubscriptionManager = ChatSubscriptionManager()
     private let localCache: ChatMessageLocalCache
 
     let modelContext: ModelContext
@@ -89,7 +90,7 @@ class ChatViewModel: ObservableObject {
         )
         self.localCache = localCache
         
-        subscriptionManager.onNewMessage = { [weak self] newMessage in
+        messageSubscriptionManager.onNewMessage = { [weak self] newMessage in
             guard let self = self else { return }
             Task { @MainActor in
                 let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
@@ -114,6 +115,13 @@ class ChatViewModel: ObservableObject {
                     }
                     self.isLoadingMessages = false
                 }
+            }
+        }
+        
+        chatSubscriptionManager.onChatChange = { [weak self] event in
+            guard let self = self else { return }
+            Task { @MainActor in
+                await self.handleChatModelEvent(event)
             }
         }
         
@@ -185,11 +193,26 @@ class ChatViewModel: ObservableObject {
     
     func startListening() {
         guard let chatId = chat?.id else { return }
-        subscriptionManager.startListening(chatId: chatId)
+        messageSubscriptionManager.startListening(chatId: chatId)
     }
     
     func stopListening() {
-        subscriptionManager.stopListening()
+        messageSubscriptionManager.stopListening()
+    }
+    
+    func startChatModelListening(userId: String) {
+        chatSubscriptionManager.startListening(userId: userId)
+        loadChatsFromLocal(userId: userId)
+    }
+    
+    func stopChatModelListening() {
+        chatSubscriptionManager.stopListening()
+    }
+    
+    func loadChatsFromLocal(userId: String) {
+        if let cached = try? localCache.fetchChats(forUserId: userId) {
+            chats = cached
+        }
     }
     
     func toggleSelection(for message: ChatDataMessage) {
@@ -216,7 +239,59 @@ class ChatViewModel: ObservableObject {
         if !fetchedChats.isEmpty {
             self.chats = fetchedChats
         } else {
-            errorMessage = "Chat not found"
+            loadChatsFromLocal(userId: userId)
+            if chats.isEmpty {
+                errorMessage = "Chat not found"
+            }
+        }
+    }
+
+    private func handleChatModelEvent(_ event: ChatSubscriptionEvent) async {
+        switch event {
+        case .upsert(let chat):
+            let chatData = ChatData(from: chat)
+            do {
+                try await localCache.saveChat(chatData)
+            } catch {
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to save subscribed chat to cache: \(error.localizedDescription)")
+            }
+            
+            if let index = chats.firstIndex(where: { $0.id == chatData.id }) {
+                chats[index].topic = chatData.topic
+                chats[index].userId = chatData.userId
+                chats[index].createdAt = chatData.createdAt
+                chats[index].owner = chatData.owner
+                chats[index].updatedAt = chatData.updatedAt
+            } else {
+                chats.insert(chatData, at: 0)
+            }
+            
+            chats.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+            
+            if self.chat?.id == chatData.id {
+                self.chat?.topic = chatData.topic
+                self.chat?.updatedAt = chatData.updatedAt
+            }
+            
+        case .delete(let chat):
+            do {
+                try await localCache.deleteChat(withId: chat.id)
+            } catch {
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to delete subscribed chat from cache: \(error.localizedDescription)")
+            }
+            
+            chats.removeAll { $0.id == chat.id }
+            
+            if self.chat?.id == chat.id {
+                stopListening()
+                resetCurrentChat()
+                self.chat = chats.first
+                if self.chat != nil {
+                    startListening()
+                }
+            }
         }
     }
     

@@ -11,6 +11,8 @@ import SwiftUI
 
 @MainActor
 final class SoapDetailsManager: ObservableObject {
+    private static let onsetSpecificDateKey = "onset.specific_date"
+
     @Published var isSubjectiveExpanded: Bool = true
     @Published var isObjectiveExpanded: Bool = false
     @Published var isAssessmentExpanded: Bool = false
@@ -272,8 +274,13 @@ final class SoapDetailsManager: ObservableObject {
     }
 
     var currentOnsetString: String? {
-        var parts = editingOnsetOptionKeys.sorted()
-        if let d = editingOnsetDateString { parts.append(d) }
+        var parts = editingOnsetOptionKeys
+            .filter { $0 != Self.onsetSpecificDateKey }
+            .sorted()
+        if let d = editingOnsetDateString?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !d.isEmpty {
+            parts.append(d)
+        }
         let joined = parts.joined(separator: ",")
         return normalizeOptionalString(joined)
     }
@@ -285,10 +292,14 @@ final class SoapDetailsManager: ObservableObject {
             .filter { !$0.isEmpty }
 
         var dateString: String?
+        var optionKeys: Set<String> = []
         for part in parts where Self.isDateString(part) {
             dateString = part
         }
-        editingOnsetOptionKeys = []
+        for part in parts where !Self.isDateString(part) {
+            optionKeys.insert(part)
+        }
+        editingOnsetOptionKeys = optionKeys
         editingOnsetDateString = dateString
     }
 

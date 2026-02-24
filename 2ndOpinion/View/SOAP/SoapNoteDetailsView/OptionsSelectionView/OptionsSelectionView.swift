@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct OptionsSelectionView: View {
+    private static let onsetSpecificDateKey = "onset.specific_date"
+
     var title: String
     var optionKeys: [String]
     @Binding var selectedOptionKeys: Set<String>
@@ -22,7 +24,9 @@ struct OptionsSelectionView: View {
     @State private var pendingOnsetDate = Date()
 
     private var isSaveDisabled: Bool {
-        selectedOptionKeys.isEmpty && (onsetSpecificDate?.wrappedValue == nil)
+        let hasDate = !(onsetSpecificDate?.wrappedValue?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        let hasRegularSelection = selectedOptionKeys.contains { $0 != Self.onsetSpecificDateKey }
+        return !hasRegularSelection && !hasDate
     }
 
     private var hasUnsavedChanges: Bool {

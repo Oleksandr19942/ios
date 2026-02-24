@@ -56,6 +56,20 @@ struct AccountProfileView: View {
                             }
                             
                             UniversalDivider()
+                            
+                            BirthdayPickerView(
+                                birthday: $birthday,
+                                isPickerVisible: $isBirthdayPickerVisible,
+                                user: userViewModel.user,
+                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
+                                isHealthDataAuthorized: isHealthDataAuthorized,
+                                isSpecialCaseAccount: true
+                            )
+                            .padding(.horizontal, 16)
+                            .frame(height: isBirthdayPickerVisible ? nil : 44)
+                            .animation(.easeInOut, value: isBirthdayPickerVisible)
+                            
+                            UniversalDivider()
                             HStack {
                                 Text("gender".localized)
                                     .customFont(style: .bodyLRegular16_20)
@@ -79,20 +93,6 @@ struct AccountProfileView: View {
                                     buttons: actionSheetButtons()
                                 )
                             }
-                            
-                            UniversalDivider()
-                            
-                            BirthdayPickerView(
-                                birthday: $birthday,
-                                isPickerVisible: $isBirthdayPickerVisible,
-                                user: userViewModel.user,
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                isHealthDataAuthorized: isHealthDataAuthorized,
-                                isSpecialCaseAccount: true
-                            )
-                            .padding(.horizontal, 16)
-                            .frame(height: isBirthdayPickerVisible ? nil : 44)
-                            .animation(.easeInOut, value: isBirthdayPickerVisible)
                         }
                     }
                     .padding(.top, 16)

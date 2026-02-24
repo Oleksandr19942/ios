@@ -39,7 +39,8 @@ extension Temporal.DateTime {
         
         let displayFormatter = DateFormatter()
         displayFormatter.locale = Locale.current
-        displayFormatter.dateFormat = "MMM dd, yyyy 'at' hh:mm a"
+        let atString = NSLocalizedString("at", comment: "")
+        displayFormatter.dateFormat = "MMM dd, yyyy '\(atString)' hh:mm a"
         return displayFormatter.string(from: date)
     }
     

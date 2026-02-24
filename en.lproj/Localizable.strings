@@ -218,6 +218,12 @@
 "record_title" = "Record title";
 "reason_title" = "Reason";
 "record_title_placeholder" = "e.g. 'Eye Exam'";
+
+// MARK: SOAP Vitals Labels (Short)
+"vitals.label.bp" = "BP";
+"vitals.label.hr" = "HR";
+"vitals.label.temp" = "Temp";
+"vitals.label.weight" = "Weight";
 "reason_placeholder" = "e.g. 'Stomach Pain'";
 
 
@@ -366,6 +372,11 @@
 "Health profile" = "Health profile";
 
 // MARK: SOAP
+"vitals.unit.mmhg" = " mmHg";
+
+"Aggravating factors popup message" = "Factors that triggers or worsens your symptoms, like movements, posture, activities, etc.";
+"Relieving factors popup message" = "Factors that reduce or relieve your symptoms, like medications, treatments, posture, rest etc.";
+"at" = "at";
 "updating_summary" = "Updating summary";
 "deleting_summary" = "Deleting summary";
 "Summary generation" = "Summary generation";
@@ -843,7 +854,3 @@
 "specialty_radiology" = "Radiology";
 "specialty_urology" = "Urology";
 "specialty_other" = "Other";
-
-
-
-

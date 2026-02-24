@@ -23,9 +23,9 @@ enum StyleSummaryPopOpView {
         case .editSummary:
             return "What can you edit?".localized
         case .aggravatingFactorsInfo:
-            return "What are aggravating factors?"
+            return "What are aggravating factors?".localized
         case .relievingFactorsInfo:
-            return "What are relieving factors?"
+            return "What are relieving factors?".localized
         }
     }
 
@@ -38,9 +38,9 @@ enum StyleSummaryPopOpView {
         case .editSummary:
             return "Edit summary popup message".localized
         case .aggravatingFactorsInfo:
-            return "Factors that triggers or worsens your symptoms, like movements, posture, activities, etc."
+            return "Aggravating factors popup message".localized
         case .relievingFactorsInfo:
-            return "Factors that reduce or relieve your symptoms, like medications, treatments, posture, rest etc."
+            return "Relieving factors popup message".localized
         }
     }
 

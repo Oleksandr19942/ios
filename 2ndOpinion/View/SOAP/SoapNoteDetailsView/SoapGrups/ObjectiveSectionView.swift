@@ -40,7 +40,7 @@ struct ObjectiveSectionView: View {
 
             switch key {
             case "BP":
-                return format(summery.bloodPressure, suffix: " mmHg")
+                return format(summery.bloodPressure, suffix: "vitals.unit.mmhg".localized)
             case "HR":
                 return format(summery.heartRate, suffix: " bpm".localized)
             case "Temp":
@@ -70,10 +70,10 @@ struct ObjectiveSectionView: View {
                 .padding(.bottom, 4)
                 .customFont(style: .bodyLMedium)
 
-            row(label: "BP", key: "BP")
-            row(label: "HR", key: "HR")
-            row(label: "Temp", key: "Temp")
-            row(label: "Weight", key: "Weight")
+            row(label: "vitals.label.bp".localized, key: "BP")
+            row(label: "vitals.label.hr".localized, key: "HR")
+            row(label: "vitals.label.temp".localized, key: "Temp")
+            row(label: "vitals.label.weight".localized, key: "Weight")
         }
         .frame(maxWidth: .infinity, alignment: .center)
     }

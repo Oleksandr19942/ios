@@ -45,21 +45,6 @@ struct BirthdayPickerView: View {
         
         if isPickerVisible {
             VStack {
-                Button(action: {
-                    if hasBirthdayChanged() {
-                        saveBirthday()
-                    }
-                    isPickerVisible = false
-                }) {
-                    Text(hasBirthdayChanged() ? "Done".localized : "Close".localized)
-                        .foregroundColor(Color(hex: "#2B99D2"))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color(.grey242))
-                        .cornerRadius(14)
-                }
-                .buttonStyle(.borderless)
-                
                 DatePicker(
                     "",
                     selection: Binding(
@@ -74,7 +59,23 @@ struct BirthdayPickerView: View {
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .background(Color.clear)
                 .labelsHidden()
-                .ignoresSafeArea(.keyboard, edges: .bottom)
+                
+                Button(action: {
+                    if hasBirthdayChanged() {
+                        saveBirthday()
+                    }
+                    isPickerVisible = false
+                }) {
+                    Text(hasBirthdayChanged() ? "Done".localized : "Close".localized)
+                        .customFont(style: .buttonL)
+                        .foregroundColor(Color.blue43)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color(.grey242))
+                        .cornerRadius(14)
+                }
+                .padding(.bottom)
+                .buttonStyle(.borderless)
             }
         }
     }

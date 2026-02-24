@@ -218,6 +218,12 @@
 "attachments_header_title" = "Матеріали";
 "attachments_header_subtitle" = "Файли, що стосуються запису (необов’язково).";
 "record_title" = "Назва запису";
+
+// MARK: SOAP Vitals Labels (Short)
+"vitals.label.bp" = "АТ";
+"vitals.label.hr" = "ЧСС";
+"vitals.label.temp" = "Темп.";
+"vitals.label.weight" = "Вага";
 "reason_title" = "Причина";
 "record_title_placeholder" = "наприклад, 'Офтальмологічний огляд'";
 "reason_placeholder" = "наприклад, 'Біль у шлунку'";
@@ -367,6 +373,11 @@
 "Health profile" = "Профіль здоров'я";
 
 // MARK: SOAP
+"vitals.unit.mmhg" = " мм рт. ст.";
+
+"Aggravating factors popup message" = "Фактори, що провокують або посилюють симптоми, як-от рухи, поза, активності тощо.";
+"Relieving factors popup message" = "Фактори, що зменшують або полегшують симптоми, як-от ліки, лікування, поза, відпочинок тощо.";
+"at" = "в";
 "updating_summary" = "Оновлення самарі";
 "deleting_summary" = "Видалення підсумку";
 "Summary generation" = "Підсумування";

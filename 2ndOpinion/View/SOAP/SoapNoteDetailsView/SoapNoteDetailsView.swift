@@ -220,15 +220,13 @@ struct SoapNoteDetailsView: View {
                         get: {
                             viewModel.editingSummary?.additionalComments?
                                 .compactMap { $0 }
-                                .filter { viewModel.hasValidData($0) }
                                 .joined(separator: "\n") ?? ""
                         },
                         set: { newValue in
                             viewModel.updateEditingSummary { editable in
-                                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                                editable.additionalComments = trimmed.isEmpty
+                                editable.additionalComments = newValue.isEmpty
                                     ? nil
-                                    : trimmed.split(separator: "\n").map { Optional(String($0)) }
+                                    : newValue.components(separatedBy: "\n").map { Optional($0) }
                             }
                         }
                     )

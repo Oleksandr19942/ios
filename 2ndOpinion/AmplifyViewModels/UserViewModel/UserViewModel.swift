@@ -236,10 +236,21 @@ class UserViewModel: ObservableObject {
     
     func loadUserData() {
         if let user = user {
-            let names = splitDisplayName(user.displayName ?? "")
-            firstName = names.first
-            middleName = names.middle
-            lastName = names.last
+            let first = user.firstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let middle = user.middleName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let last = user.lastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+            if !first.isEmpty || !middle.isEmpty || !last.isEmpty {
+                firstName = first
+                middleName = middle
+                lastName = last
+            } else {
+                let names = splitDisplayName(user.displayName ?? "")
+                firstName = names.first
+                middleName = names.middle
+                lastName = names.last
+            }
+
             tempFirstName = firstName
             tempMiddleName = middleName
             tempLastName = lastName

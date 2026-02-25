@@ -14,7 +14,7 @@ struct CustomTextFieldView: View {
     
     var body: some View {
         TextField(placeholder, text: $text)
-            .customFont(style: TypographyStyle.bodyLRegular)
+            .customFont(style: .bodyLRegular)
             .foregroundColor(.black)
             .tint(.black)
             .onChange(of: text) { newValue in

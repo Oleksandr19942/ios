@@ -15,6 +15,7 @@ struct UniversalHeaderView: View {
 
     var isRightDisabled: Bool = false
     var activeRightColor: Color = .blue43
+    var topPadding: CGFloat = 0
     
     var onLeftTap: (() -> Void)? = nil
     var onRightTap: (() -> Void)? = nil
@@ -61,6 +62,7 @@ struct UniversalHeaderView: View {
             }
         }
         .padding(.horizontal)
+        .padding(.top, topPadding)
         .frame(height: 52)
     }
 }

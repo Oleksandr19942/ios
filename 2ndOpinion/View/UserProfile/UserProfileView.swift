@@ -336,9 +336,8 @@ struct UserProfile: View {
                     }
                     .edgesIgnoringSafeArea(.all)
                 }
-                .sheet(isPresented: $navigateToEditName) {
-                    EditNameView()
-                        .presentationDragIndicator(.visible)
+                .navigationDestination(isPresented: $navigateToEditName) {
+                    EditNameView(isPresentedAsSheet: true)
                 }
                 .navigationDestination(item: $selectedType) { type in
                     EditUserProfileView(

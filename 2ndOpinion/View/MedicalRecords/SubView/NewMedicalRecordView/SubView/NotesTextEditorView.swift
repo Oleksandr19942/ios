@@ -26,7 +26,7 @@ struct NotesTextEditorView: View {
                         .stroke(Color.grey224, lineWidth: 1)
                         .background(Color.white.cornerRadius(12))
                 )
-                .customFont(style: TypographyStyle.bodyLRegular)
+                .customFont(style: .bodyLRegular)
                 .foregroundColor(.black)
                 .focused($isFocused)
                 .disabled(showOptions)
@@ -37,7 +37,7 @@ struct NotesTextEditorView: View {
                     .foregroundColor(.gray)
                     .padding(.top, 16)
                     .padding(.horizontal, 16)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                     .allowsHitTesting(false)
                     .opacity(0.6)
             }

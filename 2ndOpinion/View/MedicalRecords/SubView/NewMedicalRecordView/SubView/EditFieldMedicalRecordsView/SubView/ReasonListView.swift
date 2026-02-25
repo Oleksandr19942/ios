@@ -53,7 +53,7 @@ struct ReasonListView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     
                     TextField(placeholder, text: $text)
-                        .customFont(style: TypographyStyle.bodyLRegular)
+                        .customFont(style: .bodyLRegular)
                         .foregroundColor(.black)
                         .tint(.black)
                         .onChange(of: text) { newValue in

@@ -11,6 +11,7 @@ struct EditNameView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var userViewModel: UserViewModel
     @State private var showUnsavedChangesModal = false
+    var isPresentedAsSheet: Bool = false
     
     var body: some View {
         ZStack {
@@ -19,6 +20,7 @@ struct EditNameView: View {
                     leftImage: "arrow_left",
                     rightText: (userViewModel.hasChanges && userViewModel.isFormValid) ? "Done".localized : nil,
                     title: "NameTitle".localized,
+                    topPadding: isPresentedAsSheet ? 24 : 0,
                     onLeftTap: {
                         if userViewModel.hasUnsavedChanges() {
                             showUnsavedChangesModal = true

@@ -6,6 +6,7 @@
 //
 
 
+import Foundation
 import SwiftUI
 
 struct EditableRowNameView: View {
@@ -25,6 +26,7 @@ struct EditableRowNameView: View {
                 .foregroundColor(.primary)
                 .customFont(style: .bodyLRegular16_20)
                 .onChange(of: text) {
+                    text = text.removingEmojis()
                     if let maxLength = maxLength {
                         text = text.limit(maxLength)
                     }

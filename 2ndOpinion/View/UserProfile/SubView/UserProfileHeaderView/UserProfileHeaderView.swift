@@ -28,6 +28,7 @@ struct UserProfileHeaderView: View {
         )
         .padding(.top, 32)
         .padding(.bottom, 8)
+        .background(Color.background)
     }
 }
 

@@ -8,6 +8,15 @@
 import SwiftUI
 
 struct NewMedicationView: View {
+    private enum EditableField: Hashable {
+        case name
+        case strength
+    }
+
+    private enum ScrollTarget: Hashable {
+        case startDatePicker
+    }
+
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -15,6 +24,7 @@ struct NewMedicationView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @State private var showUnsavedChangesModal = false
     @State private var showHeaderMenu = false
+    @FocusState private var focusedField: EditableField?
     
     private var headerTitle: String {
         switch medicationInfoViewModel.viewMode {
@@ -91,17 +101,22 @@ struct NewMedicationView: View {
                 } : nil,
                 isFormValid: isDoneEnabled)
                 
-                ScrollView(showsIndicators: false) {
-                    MedicationImageSection(
-                        imageURL: $medicationInfoViewModel.imageURL,
-                        isViewMode: medicationInfoViewModel.viewMode == .view,
-                        onScanTapped: {
-                            withAnimation { medicationInfoViewModel.showUploadMenu.toggle() }
-                        }
-                    )
+                ScrollViewReader { scrollProxy in
+                    ScrollView(showsIndicators: false) {
+                        MedicationImageSection(
+                            imageURL: $medicationInfoViewModel.imageURL,
+                            isViewMode: medicationInfoViewModel.viewMode == .view,
+                            onScanTapped: {
+                                withAnimation { medicationInfoViewModel.showUploadMenu.toggle() }
+                            }
+                        )
 
-                    VStack(spacing: 0) {
-                        textFieldRow(title: "Name".localized, text: $medicationInfoViewModel.name)
+                        VStack(spacing: 0) {
+                            textFieldRow(
+                                title: "Name".localized,
+                                text: $medicationInfoViewModel.name,
+                                focusedField: .name
+                            )
                             .onChange(of: medicationInfoViewModel.name) { newValue in
                                 let filtered = newValue.removingEmojis()
                                 if filtered != newValue {
@@ -109,133 +124,148 @@ struct NewMedicationView: View {
                                 }
                             }
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        UniversalDivider()
-                        
-                        textFieldRow(title: "Strength".localized, text: $medicationInfoViewModel.strength, keyboardType: .decimalPad)
+                            UniversalDivider()
+                            
+                            textFieldRow(
+                                title: "Strength".localized,
+                                text: $medicationInfoViewModel.strength,
+                                keyboardType: .decimalPad,
+                                focusedField: .strength
+                            )
                             .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        UniversalDivider()
-                    }
-                    .cornerRadius(12)
-                    .padding(.horizontal)
-                    .padding(.top, 16)
-                    
-                    VStack(spacing: 0) {
-                        navigationLinkRow(
-                            title: "Medication unit".localized,
-                            labelText: medicationInfoViewModel.unit
-                        ) {
-                            SelectionListView(
-                                selectedValue: $medicationInfoViewModel.unit,
+                            UniversalDivider()
+                        }
+                        .cornerRadius(12)
+                        .padding(.horizontal)
+                        .padding(.top, 16)
+                        
+                        VStack(spacing: 0) {
+                            navigationLinkRow(
                                 title: "Medication unit".localized,
-                                options: MedicationUnit.allOptions,
-                                subtitle: nil
-                            )
-                        }
-                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        UniversalDivider()
-                        
-                        navigationLinkRow(
-                            title: "Route of administration".localized,
-                            labelText: medicationInfoViewModel.form
-                        ) {
-                            SelectionListView(
-                                selectedValue: $medicationInfoViewModel.form,
+                                labelText: medicationInfoViewModel.unit
+                            ) {
+                                SelectionListView(
+                                    selectedValue: $medicationInfoViewModel.unit,
+                                    title: "Medication unit".localized,
+                                    options: MedicationUnit.allOptions,
+                                    subtitle: nil
+                                )
+                            }
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                            UniversalDivider()
+                            
+                            navigationLinkRow(
                                 title: "Route of administration".localized,
-                                options: RouteOfAdministration.allOptions,
-                                subtitle: Dictionary(uniqueKeysWithValues: RouteOfAdministration.allCases.compactMap { route in
-                                    guard let subtitle = route.subtitle else { return nil }
-                                    return (route.rawValue, subtitle)
-                                })
-                            )
-                        }
-                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        UniversalDivider()
-                        navigationLinkRow(
-                            title: "Frequency of use".localized,
-                            labelText: medicationInfoViewModel.frequency
-                        ) {
-                            SelectionListView(
-                                selectedValue: $medicationInfoViewModel.frequency,
+                                labelText: medicationInfoViewModel.form
+                            ) {
+                                SelectionListView(
+                                    selectedValue: $medicationInfoViewModel.form,
+                                    title: "Route of administration".localized,
+                                    options: RouteOfAdministration.allOptions,
+                                    subtitle: Dictionary(uniqueKeysWithValues: RouteOfAdministration.allCases.compactMap { route in
+                                        guard let subtitle = route.subtitle else { return nil }
+                                        return (route.rawValue, subtitle)
+                                    })
+                                )
+                            }
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                            UniversalDivider()
+                            navigationLinkRow(
                                 title: "Frequency of use".localized,
-                                options: FrequencyOfUse.allOptions,
-                                subtitle: Dictionary(uniqueKeysWithValues: FrequencyOfUse.allCases.compactMap { frequency in
-                                    guard let subtitle = frequency.subtitle else { return nil }
-                                    return (frequency.rawValue, subtitle)
-                                })
-                            )
-                        }
-                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                        UniversalDivider()
-                        
-                        formRow {
-                            HStack {
-                                Text("Start Date".localized)
-                                    .customFont(style: .bodyLRegular)
-                                Spacer()
-                                HStack(spacing: 4) {
-                                    Text(
-                                        DateFormatterHelper.formattedDateMedium(
-                                            medicationInfoViewModel.displayedStartDate
+                                labelText: medicationInfoViewModel.frequency
+                            ) {
+                                SelectionListView(
+                                    selectedValue: $medicationInfoViewModel.frequency,
+                                    title: "Frequency of use".localized,
+                                    options: FrequencyOfUse.allOptions,
+                                    subtitle: Dictionary(uniqueKeysWithValues: FrequencyOfUse.allCases.compactMap { frequency in
+                                        guard let subtitle = frequency.subtitle else { return nil }
+                                        return (frequency.rawValue, subtitle)
+                                    })
+                                )
+                            }
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                            UniversalDivider()
+                            
+                            formRow {
+                                HStack {
+                                    Text("Start Date".localized)
+                                        .customFont(style: .bodyLRegular)
+                                    Spacer()
+                                    HStack(spacing: 4) {
+                                        Text(
+                                            DateFormatterHelper.formattedDateMedium(
+                                                medicationInfoViewModel.displayedStartDate
+                                            )
                                         )
-                                    )
-                                    .foregroundColor(.gray)
-                                    .customFont(style: .bodyLRegular)
+                                        .foregroundColor(.gray)
+                                        .customFont(style: .bodyLRegular)
+                                    }
                                 }
                             }
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if !medicationInfoViewModel.isReadOnly {
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                guard !medicationInfoViewModel.isReadOnly else { return }
+
+                                focusedField = nil
+                                hideKeyboard()
+
                                 withAnimation {
                                     medicationInfoViewModel.showDatePicker.toggle()
                                 }
                             }
-                        }
-                        
-                        
-                        if medicationInfoViewModel.showDatePicker,
-                           medicationInfoViewModel.viewMode != .view {
-                            DatePicker(
-                                "",
-                                selection: Binding(
-                                    get: {
-                                        medicationInfoViewModel.startDate ?? Date()
-                                    },
-                                    set: {
-                                        medicationInfoViewModel.startDate = $0
-                                    }
-                                ),
-                                displayedComponents: .date
-                            )
-                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                            .datePickerStyle(.graphical)
-                            .tint(.blue43)
-                            .labelsHidden()
-                            .padding(.horizontal)
-                            .background(Color.white)
-                        }
-                        
-                        UniversalDivider()
-                        
-                        navigationLinkRow(
-                            title: "Duration".localized,
-                            labelText: medicationInfoViewModel.duration
-                        ) {
-                            SelectionListView(
-                                selectedValue: $medicationInfoViewModel.duration,
+                            
+                            
+                            if medicationInfoViewModel.showDatePicker,
+                               medicationInfoViewModel.viewMode != .view {
+                                DatePicker(
+                                    "",
+                                    selection: Binding(
+                                        get: {
+                                            medicationInfoViewModel.startDate ?? Date()
+                                        },
+                                        set: {
+                                            medicationInfoViewModel.startDate = $0
+                                        }
+                                    ),
+                                    displayedComponents: .date
+                                )
+                                .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                                .datePickerStyle(.graphical)
+                                .tint(.blue43)
+                                .labelsHidden()
+                                .padding(.horizontal)
+                                .background(Color.white)
+                                .id(ScrollTarget.startDatePicker)
+                            }
+                            
+                            UniversalDivider()
+                            
+                            navigationLinkRow(
                                 title: "Duration".localized,
-                                options: Duration.allOptions,
-                                subtitle: nil
-                            )
+                                labelText: medicationInfoViewModel.duration
+                            ) {
+                                SelectionListView(
+                                    selectedValue: $medicationInfoViewModel.duration,
+                                    title: "Duration".localized,
+                                    options: Duration.allOptions,
+                                    subtitle: nil
+                                )
+                            }
+                            .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                            
                         }
-                        .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
+                        .cornerRadius(12)
+                        .padding(.horizontal)
+                        .padding(.top, 16)
                         
+                        Spacer()
                     }
-                    .cornerRadius(12)
-                    .padding(.horizontal)
-                    .padding(.top, 16)
-                    
-                    Spacer()
+                    .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: medicationInfoViewModel.showDatePicker) { isVisible in
+                        guard isVisible else { return }
+                        scrollToStartDatePicker(using: scrollProxy)
+                    }
                 }
             }
             .background(Color.background)
@@ -363,7 +393,12 @@ struct NewMedicationView: View {
     }
     
     @ViewBuilder
-    func textFieldRow(title: String, text: Binding<String>, keyboardType: UIKeyboardType = .default) -> some View {
+    private func textFieldRow(
+        title: String,
+        text: Binding<String>,
+        keyboardType: UIKeyboardType = .default,
+        focusedField field: EditableField
+    ) -> some View {
         formRow {
             Text(title)
                 .customFont(style: .bodyLRegular)
@@ -372,6 +407,7 @@ struct NewMedicationView: View {
                 .customFont(style: .bodyLRegular)
                 .keyboardType(keyboardType)
                 .multilineTextAlignment(.trailing)
+                .focused($focusedField, equals: field)
         }
         .onTapGesture {
             medicationInfoViewModel.hideDatePicker()
@@ -410,8 +446,18 @@ struct NewMedicationView: View {
         }
         .buttonStyle(.plain)
         .simultaneousGesture(TapGesture().onEnded {
+            focusedField = nil
+            hideKeyboard()
             medicationInfoViewModel.hideDatePicker()
         })
+    }
+
+    private func scrollToStartDatePicker(using scrollProxy: ScrollViewProxy) {
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut) {
+                scrollProxy.scrollTo(ScrollTarget.startDatePicker, anchor: .center)
+            }
+        }
     }
     
     // MARK: - Image Picker

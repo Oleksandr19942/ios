@@ -22,11 +22,16 @@ extension ChatDataMessage {
             files: chatMessage.files?.compactMap {
                 guard let f = $0 else { return nil }
                 return CustomDataFilesType(
+                    fileId: f.fileId,
                     link: f.link,
                     name: f.name,
                     thumbnail: f.thumbnail,
                     avatar: f.avatar,
-                    type: f.type
+                    type: f.type,
+                    kind: f.kind.map { CustomDataFilesTypeKind(rawValue: $0.rawValue) ?? .other },
+                    informationType: f.informationType,
+                    structuredInformation: f.structuredInformation,
+                    description: f.description
                 )
             },
             links: chatMessage.links?.compactMap { $0 },
@@ -62,11 +67,16 @@ extension ChatDataMessage {
             createdAt: createdAt?.temporalDateTime,
             files: files?.map { f in
                 customFilesType(
+                    fileId: f.fileId,
                     link: f.link,
                     name: f.name,
                     thumbnail: f.thumbnail,
                     avatar: f.avatar,
-                    type: f.type
+                    type: f.type,
+                    kind: f.kind.map { CustomFilesTypeKind(rawValue: $0.rawValue) ?? .other },
+                    informationType: f.informationType,
+                    structuredInformation: f.structuredInformation,
+                    description: f.description
                 )
             },
             links: links?.map { $0 },
@@ -80,6 +90,7 @@ extension ChatDataMessage {
                 )
             },
             originalId: originalId,
+            owner: owner,
             updatedAt: updatedAt?.temporalDateTime
         )
     }

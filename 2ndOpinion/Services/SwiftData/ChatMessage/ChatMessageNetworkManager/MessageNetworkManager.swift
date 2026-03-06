@@ -81,11 +81,16 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                     createdAt
                     updatedAt
                     files {
+                        fileId
                         link
                         name
                         thumbnail
                         avatar
                         type
+                        kind
+                        informationType
+                        structuredInformation
+                        description
                     }
                     links
                     summary {

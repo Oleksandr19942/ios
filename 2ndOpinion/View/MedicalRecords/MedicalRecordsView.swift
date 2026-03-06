@@ -261,6 +261,7 @@ struct MedicalRecordsView: View {
         chatViewModel.scrollToBottomRequested = true
         onExploreAIComplete?()
         let originalId = UUID().uuidString
+        let ownerId = await chatViewModel.resolveOwnerId(for: chatId)
         let newMessage = ChatDataMessage(
             id: UUID().uuidString,
             chatId: chatId,
@@ -269,14 +270,17 @@ struct MedicalRecordsView: View {
             medicalRecords: fileIds,
             isUser: true,
             createdAt: Date(),
-            originalId: originalId
+            originalId: originalId,
+            owner: ownerId
         )
 
         chatViewModel.messagesData.append(newMessage)
+        await chatViewModel.persistMessagesToLocal([newMessage])
+        await chatViewModel.saveMessageToDatabase(newMessage.toChatMessage())
         openMedecalRecordsView = false
         medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
 
-        await chatViewModel.sendMessage(
+        await chatViewModel.sendMessageStream(
             chatId: chatId,
             message: nil,
             userId: user.id,

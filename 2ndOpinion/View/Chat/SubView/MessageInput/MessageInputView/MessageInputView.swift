@@ -102,7 +102,7 @@ struct MessageInputView: View {
                             imageTempFileURLs.removeAll()
                             medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                         }
-                    },isDisabled: chatViewModel.isTextAnimating || fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
+                    },isDisabled: fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
                 }
             }
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)

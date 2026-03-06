@@ -17,15 +17,14 @@ struct HighlightedText: View {
     let messageId: String
     let searchText: String
     let isUser: Bool
-    let isLastMessage: Bool
     let files: [CustomDataFilesType?]?
     let links: [String?]?
     let medicalRecords: [String?]?
-    var onAnimationComplete: (() -> Void)?
     let applyBackground: Bool
     let isSavedMessages: Bool
     var summary: CustomDataSummaryInChatType?
     let actions: [CustomActionsTypeData]?
+    let showContextActions: Bool
     var isBookmarked: Bool? = nil
     var likeStatus: Int? = nil
     var isTopPadding: Bool? = nil
@@ -36,10 +35,6 @@ struct HighlightedText: View {
     var onLike: (() -> Void)?
     var onDislike: (() -> Void)?
     
-    @State private var attributedCharacters: [AttributedString] = []
-    @State private var animatedIndex: Int = 0
-    @State private var hasCalledCompletion = false
-    @State private var showLinksButton: Bool = false
     @Binding var showOptions: Bool
     private var cleanedMessage: String {
         message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -53,16 +48,15 @@ struct HighlightedText: View {
         messageId: String,
         searchText: String,
         isUser: Bool,
-        isLastMessage: Bool,
         files: [CustomDataFilesType?]? = nil,
         links: [String?]? = nil,
         medicalRecords: [String?]? = nil,
-        onAnimationComplete: (() -> Void)? = nil,
         applyBackground: Bool,
         isSavedMessages: Bool,
         summary: CustomDataSummaryInChatType? = nil,
         showOptions: Binding<Bool>,
         actions: [CustomActionsTypeData]? = nil,
+        showContextActions: Bool = true,
         isBookmarked: Bool? = nil,
         likeStatus: Int? = nil,
         isTopPadding: Bool? = nil,
@@ -76,14 +70,13 @@ struct HighlightedText: View {
         self.messageId = messageId
         self.searchText = searchText
         self.isUser = isUser
-        self.isLastMessage = isLastMessage
         self.files = files
         self.links = links
         self.medicalRecords = medicalRecords
         self.summary = summary
         self.applyBackground = applyBackground
         self.isSavedMessages = isSavedMessages
-        self.onAnimationComplete = onAnimationComplete
+        self.showContextActions = showContextActions
         self.isBookmarked = isBookmarked
         self.likeStatus = likeStatus
         self.isTopPadding = isTopPadding
@@ -102,7 +95,7 @@ struct HighlightedText: View {
                 VStack(alignment: .leading, spacing: 4) {
                     SelectableTextView(
                         attributedString: HighlightedTextCacheManager.shared.getOrParse(
-                            messageId: "\(messageId)_\(cleanedMessage.hashValue)",
+                            messageId: messageId,
                             message: cleanedMessage,
                             searchText: searchText,
                             style: .bodyLRegular 
@@ -110,7 +103,6 @@ struct HighlightedText: View {
                         style: .bodyLRegular,
                         id: "\(messageId)_\(searchText)"
                     )
-                    .id("\(messageId)_\(cleanedMessage)_\(searchText)")
                     
                     if isUser,
                        let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),
@@ -176,39 +168,26 @@ struct HighlightedText: View {
                 }
             }
             
-            MessageContextActionsView(
-                isUser: isUser,
-                messageId: messageId,
-                links: links,
-                showLinksButton: showLinksButton,
-                actions: actions,
-                showsCopyAction: !isSummaryOnlyMessage,
-                onCopy: onCopy ?? {},
-                onSave: onSave ?? {},
-                onShare: onShare ?? {},
-                onLike: onLike ?? {},
-                onDislike: onDislike ?? {},
-                isBookmarked: isBookmarked ?? false,
-                likeStatus: likeStatus ?? 0
-            )
-            .padding(.top, (isTopPadding ?? false) ? -12 : 0)
+            if showContextActions {
+                MessageContextActionsView(
+                    isUser: isUser,
+                    messageId: messageId,
+                    links: links,
+                    showLinksButton: true,
+                    actions: actions,
+                    showsCopyAction: !isSummaryOnlyMessage,
+                    onCopy: onCopy ?? {},
+                    onSave: onSave ?? {},
+                    onShare: onShare ?? {},
+                    onLike: onLike ?? {},
+                    onDislike: onDislike ?? {},
+                    isBookmarked: isBookmarked ?? false,
+                    likeStatus: likeStatus ?? 0
+                )
+                .padding(.top, (isTopPadding ?? false) ? -12 : 0)
+            }
         }
         .onAppear {
-            if !cleanedMessage.isEmpty && isLastMessage && !isUser && !isSavedMessages {
-                let chatId = chatViewModel.chat?.id ?? ""
-                if chatViewModel.lastAnimatedMessageIDs[chatId] != messageId {
-                    animatedIndex = 0
-                    showLinksButton = false
-                    animateCharacters()
-                } else {
-                    animatedIndex = attributedCharacters.count
-                    showLinksButton = true
-                }
-            } else {
-                animatedIndex = attributedCharacters.count
-                showLinksButton = true
-            }
-
             if cleanedMessage.count > 140 {
                 hideKeyboard()
             }
@@ -221,48 +200,6 @@ struct HighlightedText: View {
         .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
             ChildProfile()
         }
-    }
-
-    private var currentAnimatedAttributedString: AttributedString {
-        guard animatedIndex <= attributedCharacters.count else { return AttributedString() }
-        return attributedCharacters.prefix(animatedIndex).reduce(AttributedString(), +)
-    }
-
-    private func animateCharacters() {
-        animatedIndex = 0
-        chatViewModel.isTextAnimating = true
-        hasCalledCompletion = false
-        showLinksButton = false
-
-        let batchSize = 6
-        let interval: TimeInterval = 0.015
-
-        var currentIndex = 0
-        let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { timer in
-            if currentIndex < self.attributedCharacters.count {
-                let nextIndex = min(currentIndex + batchSize, self.attributedCharacters.count)
-
-                Task { @MainActor in
-                    self.animatedIndex = nextIndex
-                }
-
-                currentIndex = nextIndex
-            } else {
-                timer.invalidate()
-
-                if !self.hasCalledCompletion {
-                    self.hasCalledCompletion = true
-
-                    Task { @MainActor in
-                        self.chatViewModel.isTextAnimating = false
-                        self.showLinksButton = true
-                        self.onAnimationComplete?()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    }
-                }
-            }
-        }
-        RunLoop.current.add(timer, forMode: .common)
     }
 
     private var orderedFileItems: [FileItem] {

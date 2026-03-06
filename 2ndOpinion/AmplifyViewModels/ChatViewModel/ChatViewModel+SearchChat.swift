@@ -47,8 +47,6 @@ extension ChatViewModel {
             chats = chatDataArray.sorted {
                 ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast)
             }
-            
-            print("✅ Found \(response.searchChats.count) chats")
         case .failure(let error):
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("GraphQL error in searchChats: \(error.localizedDescription)")
@@ -59,4 +57,3 @@ extension ChatViewModel {
         let searchChats: [Chat]
     }
 }
-

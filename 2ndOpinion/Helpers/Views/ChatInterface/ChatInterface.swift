@@ -327,7 +327,6 @@ struct ChatInterface: View {
                     messageId: message.id,
                     searchText: searchText,
                     isUser: true,
-                    isLastMessage: false,
                     files: message.files,
                     medicalRecords: message.medicalRecords,
                     applyBackground: isSavedMessages ? false : true,
@@ -367,20 +366,34 @@ struct ChatInterface: View {
                             },
                             onSave: { updatedMessage in
                                 let isBookmarked = updatedMessage.isBookmarked
-                                Task {
-                                    if let userID = userViewModel.user?.id {
-                                        if isBookmarked {
-                                            await chatViewModel.removeBookmark(for: message, user: userID)
-                                        } else {
-                                            await chatViewModel.saveBookmark(for: message, user: userID)
-                                        }
-                                    }
-                                }
                                 toastMessage = isBookmarked
                                 ? "Message removed.".localized
                                 : "Message saved to Notes.".localized
                                 toastType = isBookmarked ? .remove : .saved
                                 isShowingToast = true
+                                Task { @MainActor in
+                                    if let userID = userViewModel.user?.id {
+                                        let isSuccess: Bool
+                                        if isBookmarked {
+                                            isSuccess = await chatViewModel.removeBookmark(for: message, user: userID)
+                                        } else {
+                                            isSuccess = await chatViewModel.saveBookmark(for: message, user: userID)
+                                        }
+
+                                        if isSuccess {
+                                            toastMessage = isBookmarked
+                                            ? "Message removed.".localized
+                                            : "Message saved to Notes.".localized
+                                            toastType = isBookmarked ? .remove : .saved
+                                        } else {
+                                            toastMessage = isBookmarked
+                                            ? "Failed to remove saved message.".localized
+                                            : "Failed to save message.".localized
+                                            toastType = .remove
+                                            isShowingToast = true
+                                        }
+                                    }
+                                }
                             }
                         )
                     }
@@ -410,18 +423,13 @@ struct ChatInterface: View {
                     message: message.content ?? "",messageId: message.id,
                     searchText: searchText,
                     isUser: false,
-                    isLastMessage: chatViewModel.messagesData.last?.id == message.id,
                     links: message.links,
-                    onAnimationComplete: {
-                        if !isSavedMessages {
-                            chatViewModel.onAnimationComplete?()
-                        }
-                    },
                     applyBackground: false,
                     isSavedMessages: isSavedMessages,
                     summary: message.summary,
                     showOptions: $showOptions,
                     actions: message.actions,
+                    showContextActions: !(chatViewModel.isSendingMessage && chatViewModel.messagesData.last?.id == message.id),
                     isBookmarked: message.isBookmarked,
                     likeStatus: message.likeStatus ?? 0,
                     isTopPadding: true,
@@ -439,20 +447,34 @@ struct ChatInterface: View {
                             isShowingToast = true
                         } else {
                             let isBookmarked = message.isBookmarked
-                            Task {
-                                if let userID = userViewModel.user?.id {
-                                    if isBookmarked {
-                                        await chatViewModel.removeBookmark(for: message, user: userID)
-                                    } else {
-                                        await chatViewModel.saveBookmark(for: message, user: userID)
-                                    }
-                                }
-                            }
                             toastMessage = isBookmarked
                             ? "Message removed.".localized
                             : "Message saved to Notes.".localized
                             toastType = isBookmarked ? .remove : .saved
                             isShowingToast = true
+                            Task { @MainActor in
+                                if let userID = userViewModel.user?.id {
+                                    let isSuccess: Bool
+                                    if isBookmarked {
+                                        isSuccess = await chatViewModel.removeBookmark(for: message, user: userID)
+                                    } else {
+                                        isSuccess = await chatViewModel.saveBookmark(for: message, user: userID)
+                                    }
+
+                                    if isSuccess {
+                                        toastMessage = isBookmarked
+                                        ? "Message removed.".localized
+                                        : "Message saved to Notes.".localized
+                                        toastType = isBookmarked ? .remove : .saved
+                                    } else {
+                                        toastMessage = isBookmarked
+                                        ? "Failed to remove saved message.".localized
+                                        : "Failed to save message.".localized
+                                        toastType = .remove
+                                        isShowingToast = true
+                                    }
+                                }
+                            }
                         }
                     },
                     onShare: {
@@ -520,7 +542,6 @@ struct ChatInterface: View {
                     messageId: note.id,
                     searchText: searchText,
                     isUser: true,
-                    isLastMessage: false,
                     files: note.files?.compactMap { file in
                         guard let file = file else { return nil }
                         return CustomDataFilesType(
@@ -582,7 +603,7 @@ struct ChatInterface: View {
         
         let filesToSend: [String]? = messageToRetry.files?.compactMap { $0.link }
         
-        await chatViewModel.sendMessage(
+        await chatViewModel.sendMessageStream(
             chatId: chatId,
             message: messageToRetry.content,
             userId: userId,

@@ -1,0 +1,42 @@
+//
+//  AIModelConfiguration.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 26.02.2026.
+//
+
+import Foundation
+
+struct AIModelConfiguration {
+    var endpoint: String = ""
+    var apiKey: String = ""
+    var model: String = ""
+    var apiVersion: String = ""
+    var systemPrompt: String = ""
+
+    var responsesURL: URL? {
+        guard var components = URLComponents(string: endpoint) else {
+            return nil
+        }
+        let normalizedPath = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
+        components.path = normalizedPath + "/openai/responses"
+        components.queryItems = [
+            URLQueryItem(name: "api-version", value: apiVersion)
+        ]
+        return components.url
+    }
+}
+
+enum AIStreamError: LocalizedError {
+    case invalidResponse
+    case server(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidResponse:
+            return "Invalid response from Azure OpenAI."
+        case .server(let message):
+            return message
+        }
+    }
+}

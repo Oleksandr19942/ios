@@ -315,11 +315,13 @@ struct ChatView: View {
               let userId = userViewModel.user?.id else {
             return
         }
+        let ownerId = await chatViewModel.resolveOwnerId(for: chatId)
 
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         messageText = ""
 
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let uploadedSignedFileUrls = fileUploadViewModel.uploadedSignedFileUrl.map { $0.absoluteString }
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
         let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
 
@@ -327,9 +329,9 @@ struct ChatView: View {
             return
         }
 
-        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+        let filesToSend: [CustomDataFilesType]? = uploadedFileUrls.isEmpty
             ? nil
-            : uploadedFileUrls.map { customFilesType(link: $0) }
+            : uploadedFileUrls.map(makeChatAttachment)
         let originalId = UUID().uuidString
         let currentDate = Date()
         summeryViewModel.hideSummaryPopups()
@@ -343,11 +345,14 @@ struct ChatView: View {
             likeStatus: nil,
             isBookmarked: false,
             createdAt: currentDate,
-            files: filesToSend?.map { CustomDataFilesType(link: $0.link) },
+            files: filesToSend,
             links: nil,
-            originalId: originalId
+            originalId: originalId,
+            owner: ownerId
         )
         chatViewModel.messagesData.append(localMessage)
+        await chatViewModel.persistMessagesToLocal([localMessage])
+        await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
 
         if !uploadedFileUrls.isEmpty {
             fileListViewModel.appendUploadedFiles(
@@ -371,16 +376,63 @@ struct ChatView: View {
                 chatViewModel.endBackgroundTaskSafely(taskID: &taskID, isTaskEnded: &isTaskEnded, queue: isTaskEndedQueue)
             }
 
-            await chatViewModel.sendMessage(
+            await chatViewModel.sendMessageStream(
                 chatId: chatId,
                 message: currentMessageText,
                 userId: userId,
-                files: uploadedFileUrls.isEmpty ? nil : uploadedFileUrls,
+                files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
                 medicalRecords: selectedMedicalIds,
                 originalId: originalId
             )
         }
         fileUploadViewModel.uploadedFileUrl.removeAll()
+        fileUploadViewModel.uploadedSignedFileUrl.removeAll()
+    }
+
+    private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
+        let fileName = URL(string: urlString)?.lastPathComponent
+        let fileExtension = URL(string: urlString)?.pathExtension.lowercased() ?? ""
+
+        return CustomDataFilesType(
+            link: urlString,
+            name: fileName,
+            type: mimeType(for: fileExtension),
+            kind: fileKind(for: fileExtension)
+        )
+    }
+
+    private func mimeType(for fileExtension: String) -> String? {
+        switch fileExtension {
+        case "jpg", "jpeg":
+            return "image/jpeg"
+        case "png":
+            return "image/png"
+        case "heic":
+            return "image/heic"
+        case "webp":
+            return "image/webp"
+        case "gif":
+            return "image/gif"
+        case "pdf":
+            return "application/pdf"
+        case "txt":
+            return "text/plain"
+        case "docx":
+            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        default:
+            return nil
+        }
+    }
+
+    private func fileKind(for fileExtension: String) -> CustomDataFilesTypeKind {
+        switch fileExtension {
+        case "jpg", "jpeg", "png", "heic", "webp", "gif":
+            return .media
+        case "pdf", "txt", "docx":
+            return .document
+        default:
+            return .other
+        }
     }
 }
 

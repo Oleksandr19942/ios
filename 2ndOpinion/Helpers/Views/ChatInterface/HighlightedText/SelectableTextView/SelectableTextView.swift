@@ -31,6 +31,7 @@ struct SelectableTextView: UIViewRepresentable {
            coordinator.lastStyle != style {
             uiView.attributedText = attributedString
             coordinator.lastStyle = style
+            coordinator.cachedSize = nil
         }
     }
     

@@ -12,11 +12,12 @@ final class HighlightedTextCacheManager: ObservableObject {
     
     @Published private(set) var cache: [String: NSAttributedString] = [:]
     private let maxCacheSize = 500
+    private let rendererVersion = "markdown-v2"
     
     private init() {}
     
     func getOrParse(messageId: String, message: String, searchText: String, style: TypographyStyle) -> NSAttributedString {
-        let cacheKey = "\(messageId)_\(message.hashValue)_\(searchText.lowercased())_\(style.cacheKey)"
+        let cacheKey = "\(rendererVersion)_\(messageId)_\(message.hashValue)_\(searchText.lowercased())_\(style.cacheKey)"
         
         if let cached = cache[cacheKey] {
             return cached

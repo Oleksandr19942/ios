@@ -10,90 +10,252 @@ import UIKit
 
 struct StyledMarkdown {
     static func parse(_ text: String, with style: TypographyStyle) -> NSMutableAttributedString {
-        let lines = text.components(separatedBy: "\n")
+        let normalizedText = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let lines = normalizedText.components(separatedBy: "\n")
         let result = NSMutableAttributedString()
 
-        for (index, line) in lines.enumerated() {
-            let lineAttr = NSMutableAttributedString(string: line)
-            let fullRange = NSRange(location: 0, length: lineAttr.length)
-            let baseFont = UIFont.systemFont(ofSize: style.fontSize, weight: .regular)
-            lineAttr.addAttribute(.font, value: baseFont, range: fullRange)
-            if style.letterSpacing != 0 {
-                lineAttr.addAttribute(.kern, value: style.letterSpacing, range: fullRange)
-            }
-            
-            let paragraph = NSMutableParagraphStyle()
-            paragraph.lineSpacing = style.lineHeight - style.fontSize
-            lineAttr.addAttribute(.paragraphStyle, value: paragraph, range: fullRange)
-            
-            // --- Headers ---
-            let headersPattern = #"^(#{1,3})\s+(.+)$"#
-            if let headers = try? NSRegularExpression(pattern: headersPattern) {
-                for match in headers.matches(in: line, range: fullRange) {
-                    let textRange = match.range(at: 2)
-                    let fontSize: CGFloat = 20
-                    let font = UIFont.systemFont(ofSize: fontSize, weight: .bold)
-                    lineAttr.addAttribute(.font, value: font, range: textRange)
-                }
-            }
+        var lineIndex = 0
+        while lineIndex < lines.count {
+            let line = lines[lineIndex]
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
 
-            // --- Numbered list ---
-            let numberedPattern = #"^\s*\d+[\.\)]\s+.+$"#
-            if let numbered = try? NSRegularExpression(pattern: numberedPattern) {
-                for match in numbered.matches(in: line, range: fullRange) {
-                    lineAttr.addAttribute(.font, value: UIFont.systemFont(ofSize: 16, weight: .bold), range: match.range)
-                    let pStyle = NSMutableParagraphStyle()
-                    pStyle.lineSpacing = style.lineHeight - style.fontSize
-                    lineAttr.addAttribute(.paragraphStyle, value: pStyle, range: fullRange)
-                }
-            }
+            if trimmed.hasPrefix("```") {
+                var codeLines: [String] = []
+                lineIndex += 1
 
-            // --- Bullet list (-, *, ·, •) ---
-            let bulletPattern = #"^\s*[-*·•]\s+.+$"#
-            if let bullets = try? NSRegularExpression(pattern: bulletPattern) {
-                for _ in bullets.matches(in: line, range: fullRange) {
-                    let pStyle = NSMutableParagraphStyle()
-                    pStyle.firstLineHeadIndent = 16
-                    pStyle.headIndent = 16
-                    pStyle.lineSpacing = style.lineHeight - style.fontSize
-                    pStyle.paragraphSpacingBefore = 8
-                    lineAttr.addAttribute(.paragraphStyle, value: pStyle, range: fullRange)
-                }
-            }
-
-            // --- Quote (>) ---
-            let quotePattern = #"^>\s+(.+)$"#
-            if let quotes = try? NSRegularExpression(pattern: quotePattern) {
-                for match in quotes.matches(in: line, range: fullRange) {
-                    let textRange = match.range(at: 1)
-                    lineAttr.addAttribute(.font, value: UIFont.systemFont(ofSize: 16, weight: .medium), range: textRange)
-                }
-            }
-
-            // --- Inline styles: bold and italic ---
-            let inlineStyles: [(pattern: String, weight: UIFont.Weight)] = [
-                (pattern: #"\*\*(.+?)\*\*"#, weight: .bold),
-                (pattern: #"\*(.+?)\*"#, weight: .medium)
-            ]
-            
-            for inline in inlineStyles {
-                if let regex = try? NSRegularExpression(pattern: inline.pattern) {
-                    for match in regex.matches(in: line, range: fullRange).reversed() {
-                        let textRange = match.range(at: 1)
-                        if let currentFont = lineAttr.attribute(.font, at: textRange.location, effectiveRange: nil) as? UIFont {
-                            let newFont = UIFont.systemFont(ofSize: currentFont.pointSize, weight: inline.weight)
-                            lineAttr.addAttribute(.font, value: newFont, range: textRange)
-                        }
+                while lineIndex < lines.count {
+                    let codeLine = lines[lineIndex]
+                    if codeLine.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("```") {
+                        break
                     }
+                    codeLines.append(codeLine)
+                    lineIndex += 1
                 }
+
+                result.append(makeCodeBlock(codeLines.joined(separator: "\n"), style: style))
+            } else {
+                result.append(makeStyledLine(line, style: style))
             }
 
-            result.append(lineAttr)
-            if index < lines.count - 1 {
+            if lineIndex < lines.count - 1 {
                 result.append(NSAttributedString(string: "\n"))
             }
+
+            lineIndex += 1
         }
 
         return result
+    }
+
+    private static func makeStyledLine(_ line: String, style: TypographyStyle) -> NSAttributedString {
+        var renderedLine = line
+        var lineFont = bodyFont(for: style)
+        var textColor = UIColor.label
+        let paragraphStyle = paragraphStyle(for: style)
+
+        if let headerCapture = captures(for: #"^(#{1,3})\s+(.+)$"#, in: line), headerCapture.count >= 3 {
+            let level = headerCapture[1].count
+            renderedLine = headerCapture[2]
+            lineFont = headerFont(for: level, style: style)
+        } else if let quoteCapture = captures(for: #"^>\s?(.*)$"#, in: line), quoteCapture.count >= 2 {
+            renderedLine = quoteCapture[1]
+            lineFont = UIFont.italicSystemFont(ofSize: style.fontSize)
+            textColor = UIColor.secondaryLabel
+            paragraphStyle.headIndent = 14
+            paragraphStyle.firstLineHeadIndent = 14
+        } else if let bulletCapture = captures(for: #"^\s*[-*·•]\s+(.+)$"#, in: line), bulletCapture.count >= 2 {
+            renderedLine = "• \(bulletCapture[1])"
+            paragraphStyle.headIndent = 14
+            paragraphStyle.firstLineHeadIndent = 0
+        } else if let numberedCapture = captures(for: #"^\s*(\d+)[\.\)]\s+(.+)$"#, in: line), numberedCapture.count >= 3 {
+            renderedLine = "\(numberedCapture[1]). \(numberedCapture[2])"
+            paragraphStyle.headIndent = 14
+            paragraphStyle.firstLineHeadIndent = 0
+        }
+
+        let mutable = NSMutableAttributedString(
+            string: renderedLine,
+            attributes: baseAttributes(font: lineFont, color: textColor, paragraphStyle: paragraphStyle, letterSpacing: style.letterSpacing)
+        )
+
+        applyLinks(to: mutable)
+        applyInlineCode(to: mutable, style: style)
+        applyBold(to: mutable, style: style)
+        applyItalic(to: mutable, style: style)
+
+        return mutable
+    }
+
+    private static func makeCodeBlock(_ text: String, style: TypographyStyle) -> NSAttributedString {
+        let paragraphStyle = paragraphStyle(for: style)
+        paragraphStyle.headIndent = 12
+        paragraphStyle.firstLineHeadIndent = 12
+        paragraphStyle.paragraphSpacingBefore = 4
+
+        let mutable = NSMutableAttributedString(
+            string: text,
+            attributes: baseAttributes(
+                font: UIFont.monospacedSystemFont(ofSize: max(style.fontSize - 1, 12), weight: .regular),
+                color: UIColor.label,
+                paragraphStyle: paragraphStyle,
+                letterSpacing: 0
+            )
+        )
+
+        let fullRange = NSRange(location: 0, length: mutable.length)
+        if fullRange.length > 0 {
+            mutable.addAttribute(.backgroundColor, value: UIColor.systemGray6, range: fullRange)
+        }
+        return mutable
+    }
+
+    private static func applyLinks(to attributed: NSMutableAttributedString) {
+        let pattern = #"\[([^\]]+)\]\(([^)\s]+)\)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+
+        for match in regex.matches(in: attributed.string, range: NSRange(location: 0, length: attributed.length)).reversed() {
+            guard match.numberOfRanges >= 3 else { continue }
+            let title = (attributed.string as NSString).substring(with: match.range(at: 1))
+            let urlString = (attributed.string as NSString).substring(with: match.range(at: 2))
+            let replacement = replacementString(
+                text: title,
+                source: attributed,
+                matchRange: match.range,
+                additionalAttributes: {
+                    var attributes: [NSAttributedString.Key: Any] = [
+                        .underlineStyle: NSUnderlineStyle.single.rawValue,
+                        .foregroundColor: UIColor.link
+                    ]
+                    if let url = URL(string: urlString) {
+                        attributes[.link] = url
+                    }
+                    return attributes
+                }()
+            )
+            attributed.replaceCharacters(in: match.range, with: replacement)
+        }
+    }
+
+    private static func applyInlineCode(to attributed: NSMutableAttributedString, style: TypographyStyle) {
+        let pattern = #"`([^`]+)`"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+
+        for match in regex.matches(in: attributed.string, range: NSRange(location: 0, length: attributed.length)).reversed() {
+            guard match.numberOfRanges >= 2 else { continue }
+            let code = (attributed.string as NSString).substring(with: match.range(at: 1))
+            let replacement = replacementString(
+                text: code,
+                source: attributed,
+                matchRange: match.range,
+                additionalAttributes: [
+                    .font: UIFont.monospacedSystemFont(ofSize: max(style.fontSize - 1, 12), weight: .regular),
+                    .backgroundColor: UIColor.systemGray6
+                ]
+            )
+            attributed.replaceCharacters(in: match.range, with: replacement)
+        }
+    }
+
+    private static func applyBold(to attributed: NSMutableAttributedString, style: TypographyStyle) {
+        let pattern = #"\*\*(.+?)\*\*"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+
+        for match in regex.matches(in: attributed.string, range: NSRange(location: 0, length: attributed.length)).reversed() {
+            guard match.numberOfRanges >= 2 else { continue }
+            let boldText = (attributed.string as NSString).substring(with: match.range(at: 1))
+            let replacement = replacementString(
+                text: boldText,
+                source: attributed,
+                matchRange: match.range,
+                additionalAttributes: [
+                    .font: bodyFont(for: style, weight: .semibold)
+                ]
+            )
+            attributed.replaceCharacters(in: match.range, with: replacement)
+        }
+    }
+
+    private static func applyItalic(to attributed: NSMutableAttributedString, style: TypographyStyle) {
+        let pattern = #"(?<!\*)\*(.+?)\*(?!\*)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+
+        for match in regex.matches(in: attributed.string, range: NSRange(location: 0, length: attributed.length)).reversed() {
+            guard match.numberOfRanges >= 2 else { continue }
+            let italicText = (attributed.string as NSString).substring(with: match.range(at: 1))
+            let replacement = replacementString(
+                text: italicText,
+                source: attributed,
+                matchRange: match.range,
+                additionalAttributes: [
+                    .font: UIFont.italicSystemFont(ofSize: style.fontSize)
+                ]
+            )
+            attributed.replaceCharacters(in: match.range, with: replacement)
+        }
+    }
+
+    private static func replacementString(
+        text: String,
+        source: NSMutableAttributedString,
+        matchRange: NSRange,
+        additionalAttributes: [NSAttributedString.Key: Any]
+    ) -> NSAttributedString {
+        let safeLocation = max(0, min(matchRange.location, max(source.length - 1, 0)))
+        let baseAttributes = source.length > 0 ? source.attributes(at: safeLocation, effectiveRange: nil) : [:]
+        let replacement = NSMutableAttributedString(string: text, attributes: baseAttributes)
+        if !additionalAttributes.isEmpty {
+            replacement.addAttributes(additionalAttributes, range: NSRange(location: 0, length: replacement.length))
+        }
+        return replacement
+    }
+
+    private static func baseAttributes(
+        font: UIFont,
+        color: UIColor,
+        paragraphStyle: NSParagraphStyle,
+        letterSpacing: CGFloat
+    ) -> [NSAttributedString.Key: Any] {
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        if letterSpacing != 0 {
+            attributes[.kern] = letterSpacing
+        }
+        return attributes
+    }
+
+    private static func paragraphStyle(for style: TypographyStyle) -> NSMutableParagraphStyle {
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineSpacing = max(style.lineHeight - style.fontSize, 0)
+        return paragraphStyle
+    }
+
+    private static func bodyFont(for style: TypographyStyle, weight: UIFont.Weight = .regular) -> UIFont {
+        UIFont.systemFont(ofSize: style.fontSize, weight: weight)
+    }
+
+    private static func headerFont(for level: Int, style: TypographyStyle) -> UIFont {
+        switch level {
+        case 1:
+            return UIFont.systemFont(ofSize: max(style.fontSize + 6, 22), weight: .bold)
+        case 2:
+            return UIFont.systemFont(ofSize: max(style.fontSize + 4, 20), weight: .bold)
+        default:
+            return UIFont.systemFont(ofSize: max(style.fontSize + 2, 18), weight: .semibold)
+        }
+    }
+
+    private static func captures(for pattern: String, in text: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let range = NSRange(location: 0, length: (text as NSString).length)
+        guard let match = regex.firstMatch(in: text, range: range) else { return nil }
+
+        return (0..<match.numberOfRanges).compactMap { index in
+            let captureRange = match.range(at: index)
+            guard captureRange.location != NSNotFound else { return nil }
+            return (text as NSString).substring(with: captureRange)
+        }
     }
 }

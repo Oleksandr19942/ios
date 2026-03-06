@@ -51,25 +51,26 @@ class ChatViewModel: ObservableObject {
     @Published var isSearchActive = false
     @Published var expandSideBarToFullWidth: Bool = false
     @Published var forceFullWidthSidebar: Bool = false
-    @Published var lastAnimatedMessageIDs: [String: String] = [:] {
-          didSet {
-              saveAnimatedMessageIDs()
-          }
-      }
-    @Published var isTextAnimating = false
     @Published var lastSavedNoteId: String?
     var skipNextRefreshChatData = false
     @Published var scrollToBottomRequested = false
 
-    var onAnimationComplete: (() -> Void)?
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
-    private let animatedIDsKey = "lastAnimatedMessageIDs"
     private let firstChatIdKey = "firstMessages"
-    private let maxAnimatedChats = 50
     var repository: ChatMessageService
     private let messageSubscriptionManager = ChatMessageSubscriptionManager()
     private let chatSubscriptionManager = ChatSubscriptionManager()
-    private let localCache: ChatMessageLocalCache
+    let localCache: ChatMessageLocalCache
+    let aiConfigService = AIConfigService()
+    let aiResponsesClient = AIResponsesClient()
+    let aiOutputFormatter = AIOutputFormatter()
+    let aiToolSchemaProvider = AILocalToolSchemaProvider()
+    let aiToolExecutor = AILocalToolExecutor()
+    var aiConfiguration = AIModelConfiguration()
+    var aiConfigLoaded = false
+    var streamTask: Task<Void, Never>?
+    var streamingAssistantMessageId: String?
+    let maxAIToolCallTurns = 8
 
     let modelContext: ModelContext
     var isEditingNote: Bool {
@@ -77,7 +78,7 @@ class ChatViewModel: ObservableObject {
     }
     
     var isMessageProcessing: Bool {
-         isTextAnimating || isSendingMessage || isLoadingMessages
+         isSendingMessage || isLoadingMessages
     }
 
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
@@ -91,79 +92,6 @@ class ChatViewModel: ObservableObject {
             networkMonitor: networkMonitor
         )
         self.localCache = localCache
-        
-        messageSubscriptionManager.onNewMessage = { [weak self] newMessage in
-            guard let self = self else { return }
-            Task { @MainActor in
-                let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
-                if chatDataMessage.isUser,
-                   let originalId = chatDataMessage.originalId,
-                   let index = self.messagesData.firstIndex(where: { $0.originalId == originalId }) {
-                    let existingMessage = self.messagesData[index]
-                    existingMessage.content = chatDataMessage.content
-                    existingMessage.medicalRecords = chatDataMessage.medicalRecords
-                    existingMessage.files = chatDataMessage.files
-                    existingMessage.summary = chatDataMessage.summary
-                    if chatDataMessage.summary != nil {
-                        self.summaryFetchingController?.isFetchingChatSummaries = false
-                    }
-                    self.isSendingMessage = false
-                    return
-                }
-                if !self.messagesData.contains(where: { $0.id == chatDataMessage.id }) {
-                    self.messagesData.append(chatDataMessage)
-                    if chatDataMessage.summary != nil {
-                        self.summaryFetchingController?.isFetchingChatSummaries = false
-                    }
-                    self.isLoadingMessages = false
-                }
-            }
-        }
-        
-        chatSubscriptionManager.onChatChange = { [weak self] event in
-            guard let self = self else { return }
-            Task { @MainActor in
-                await self.handleChatModelEvent(event)
-            }
-        }
-        
-        repository.onNewMessages = { [weak self] (newMessages: [ChatDataMessage]) in
-            guard let self = self else { return }
-            Task { @MainActor in
-                let existingIDs = Set(self.messagesData.map { $0.id })
-                let filtered = newMessages.filter { !existingIDs.contains($0.id) }
-                guard !filtered.isEmpty else { return }
-
-                self.messagesData.append(contentsOf: filtered)
-                self.messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
-            }
-        }
-
-        loadAnimatedMessageIDs()
-    }
-    
-    func setLastAnimatedMessageId(_ messageId: String, for chatId: String) {
-        lastAnimatedMessageIDs[chatId] = messageId
-        
-        if lastAnimatedMessageIDs.count > maxAnimatedChats {
-            let excess = lastAnimatedMessageIDs.count - maxAnimatedChats
-            let keysToRemove = lastAnimatedMessageIDs.keys.prefix(excess)
-            keysToRemove.forEach { lastAnimatedMessageIDs.removeValue(forKey: $0) }
-        }
-        
-        saveAnimatedMessageIDs()
-    }
-    
-    private func saveAnimatedMessageIDs() {
-        if let data = try? JSONEncoder().encode(lastAnimatedMessageIDs) {
-            UserDefaults.standard.set(data, forKey: animatedIDsKey)
-        }
-    }
-    
-    private func loadAnimatedMessageIDs() {
-        guard let data = UserDefaults.standard.data(forKey: animatedIDsKey),
-              let saved = try? JSONDecoder().decode([String: String].self, from: data) else { return }
-        lastAnimatedMessageIDs = saved
     }
     
     private var firstChatId: String? {
@@ -192,10 +120,36 @@ class ChatViewModel: ObservableObject {
             }
         }
     }
+
+    func cachedOwnerId(for chatId: String) -> String? {
+        let trimmedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedChatId.isEmpty else { return nil }
+
+        if let currentChat = chat,
+           currentChat.id == trimmedChatId,
+           let owner = currentChat.owner?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !owner.isEmpty {
+            return owner
+        }
+
+        if let owner = chats.first(where: { $0.id == trimmedChatId })?.owner?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !owner.isEmpty {
+            return owner
+        }
+
+        return nil
+    }
+
+    func resolveOwnerId(for chatId: String) async -> String? {
+        if let owner = cachedOwnerId(for: chatId) {
+            return owner
+        }
+        return await getOwnerId()
+    }
     
     func startListening() {
-        guard let chatId = chat?.id else { return }
-        messageSubscriptionManager.startListening(chatId: chatId)
+        messageSubscriptionManager.stopListening()
     }
     
     func stopListening() {
@@ -268,34 +222,6 @@ class ChatViewModel: ObservableObject {
             }
         }
     }
-
-    private func handleChatModelEvent(_ event: ChatSubscriptionEvent) async {
-        switch event {
-        case .upsert(let chat):
-            let chatData = ChatData(from: chat)
-            _ = await saveChatState(chatData)
-            
-        case .delete(let chat):
-            do {
-                try await localCache.deleteChat(withId: chat.id)
-            } catch {
-                Crashlytics.crashlytics().record(error: error)
-                Crashlytics.crashlytics().log("Failed to delete subscribed chat from cache: \(error.localizedDescription)")
-            }
-            
-            chats.removeAll { $0.id == chat.id }
-            
-            if self.chat?.id == chat.id {
-                stopListening()
-                resetCurrentChat()
-                self.chat = chats.first
-                UserDefaults.standard.lastActiveChatId = self.chat?.id
-                if self.chat != nil {
-                    startListening()
-                }
-            }
-        }
-    }
     
     func removeBookmark(for message: ChatDataMessage) {
         if let index = savedItems.firstIndex(where: {
@@ -323,18 +249,24 @@ class ChatViewModel: ObservableObject {
                     self.errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
                 }
             }
-        } else {
-            print("⚠️ Message not found in savedItems for ID: \(message.id)")
         }
     }
     
-    func saveBookmark(for message: ChatDataMessage, user userID: String) async {
-        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
-        guard messagesData[index].isBookmarked == false else { return }
+    @discardableResult
+    func saveBookmark(for message: ChatDataMessage, user userID: String) async -> Bool {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return false }
+        guard messagesData[index].isBookmarked == false else { return true }
         messagesData[index].isBookmarked = true
+        var chatMessage = messagesData[index].toChatMessage()
+        chatMessage.userId = userID
+
+        guard await ensureMessageExistsInDatabase(chatMessage) else {
+            errorMessage = "Failed to update bookmark."
+            messagesData[index].isBookmarked = false
+            return false
+        }
+
         do {
-            var chatMessage = messagesData[index].toChatMessage()
-            chatMessage.userId = userID
             let updated = try await repository.updateMessage(
                 message: chatMessage,
                 action: .bookmark
@@ -351,21 +283,32 @@ class ChatViewModel: ObservableObject {
                 savedItems.append(newItem)
                 savedItems.sort { $0.timestamp < $1.timestamp }
             }
+            return true
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to save bookmark (chat). Error: \(error.localizedDescription)")
             errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
             messagesData[index].isBookmarked = false
+            return false
         }
     }
 
-    func removeBookmark(for message: ChatDataMessage, user userID: String) async {
-        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return }
-        guard messagesData[index].isBookmarked == true else { return }
+    @discardableResult
+    func removeBookmark(for message: ChatDataMessage, user userID: String) async -> Bool {
+        guard let index = messagesData.firstIndex(where: { $0.id == message.id }) else { return false }
+        guard messagesData[index].isBookmarked == true else { return true }
+
         messagesData[index].isBookmarked = false
+        var chatMessage = messagesData[index].toChatMessage()
+        chatMessage.userId = userID
+
+        guard await ensureMessageExistsInDatabase(chatMessage) else {
+            errorMessage = "Failed to update bookmark."
+            messagesData[index].isBookmarked = true
+            return false
+        }
+
         do {
-            var chatMessage = messagesData[index].toChatMessage()
-            chatMessage.userId = userID
             let updated = try await repository.updateMessage(
                 message: chatMessage,
                 action: .remove
@@ -377,11 +320,13 @@ class ChatViewModel: ObservableObject {
                 }
                 return false
             }
+            return true
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to remove bookmark (chat). Error: \(error.localizedDescription)")
             errorMessage = "Failed to update bookmark: \(error.localizedDescription)"
             messagesData[index].isBookmarked = true
+            return false
         }
     }
 
@@ -426,8 +371,6 @@ class ChatViewModel: ObservableObject {
         var tempMessage = message
         if let currentUser = try? await Amplify.Auth.getCurrentUser() {
             tempMessage.userId = currentUser.userId
-        } else {
-            print("⚠️ No authenticated user found, cannot set userId")
         }
                 
         do {
@@ -484,7 +427,6 @@ class ChatViewModel: ObservableObject {
             }
             
             guard let ownerId = await getOwnerId() else {
-                print("No logged in user, skipping initial messages.")
                 return
             }
             let initialMessages = [
@@ -524,7 +466,7 @@ class ChatViewModel: ObservableObject {
             ]
             
             for message in initialMessages {
-                await addMessageWithAnimation(message)
+                addMessageLocally(message)
                 await saveMessageToDatabase(message)
             }
             
@@ -533,22 +475,13 @@ class ChatViewModel: ObservableObject {
     }
 
     @MainActor
-    private func addMessageWithAnimation(_ message: ChatMessage) async {
+    private func addMessageLocally(_ message: ChatMessage) {
         let dataMessage = ChatDataMessage(chatMessage: message)
         messagesData.append(dataMessage)
-        
-        await withCheckedContinuation { continuation in
-            var hasResumed = false
-            onAnimationComplete = {
-                if !hasResumed {
-                    hasResumed = true
-                    continuation.resume()
-                }
-            }
-        }
     }
     
-    func saveMessageToDatabase(_ message: ChatMessage) async {
+    @discardableResult
+    func saveMessageToDatabase(_ message: ChatMessage) async -> Bool {
         errorMessage = nil
         
         do {
@@ -556,17 +489,143 @@ class ChatViewModel: ObservableObject {
             
             switch result {
             case .success(let createdMessage):
-                print("Message added successfully to database: \(createdMessage)")
+                await saveAttachedFilesToDatabase(for: createdMessage)
+                return true
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("Failed to save message to database. Error: \(error)")
+                return false
             }
         } catch let error as APIError {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to save message to database. APIError: \(error.errorDescription)")
+            return false
         } catch {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to save message to database. Error: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private func saveAttachedFilesToDatabase(for message: ChatMessage) async {
+        guard message.isUser == true else { return }
+
+        let attachments = (message.files ?? []).compactMap { $0 }.filter { attachment in
+            let path = attachment.link?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return !path.isEmpty
+        }
+        guard !attachments.isEmpty else { return }
+
+        let directOwner = message.owner?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallbackOwner = (await resolveOwnerId(for: message.chatId))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ownerId = (directOwner?.isEmpty == false ? directOwner : nil)
+            ?? (fallbackOwner?.isEmpty == false ? fallbackOwner : nil)
+        guard let ownerId else {
+            return
+        }
+
+        for attachment in attachments {
+            guard let fileRecord = makeFileRecord(from: attachment, message: message, ownerId: ownerId) else {
+                continue
+            }
+
+            do {
+                let result = try await Amplify.API.mutate(request: .create(fileRecord))
+                switch result {
+                case .success:
+                    break
+                case .failure(let error):
+                    Crashlytics.crashlytics().record(error: error)
+                    Crashlytics.crashlytics().log("Failed to save chat attachment. Error: \(error.localizedDescription)")
+                }
+            } catch let error as APIError {
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to save chat attachment. APIError: \(error.errorDescription)")
+            } catch {
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to save chat attachment. Error: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func makeFileRecord(from attachment: customFilesType, message: ChatMessage, ownerId: String) -> DataFromFile? {
+        let normalizedPath = attachment.link?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let path = normalizedPath, !path.isEmpty else {
+            return nil
+        }
+
+        let normalizedName = attachment.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return DataFromFile(
+            userId: message.userId,
+            name: normalizedName?.isEmpty == false ? normalizedName : URL(string: path)?.lastPathComponent,
+            structuredInformation: attachment.structuredInformation,
+            description: attachment.description,
+            type: dataFromFileType(from: attachment, path: path),
+            path: path,
+            thumbnail: attachment.thumbnail,
+            avatar: attachment.avatar,
+            owner: ownerId,
+            createdAt: message.createdAt,
+            chatId: message.chatId,
+            messageId: message.id,
+            informationType: attachment.informationType
+        )
+    }
+
+    private func dataFromFileType(from attachment: customFilesType, path: String) -> DataFromFileType? {
+        let typeValue = attachment.type?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let fileExtension = URL(string: path)?.pathExtension.lowercased() ?? ""
+
+        switch typeValue {
+        case "application/pdf":
+            return .pdf
+        case "image/png":
+            return .png
+        case "image/jpeg", "image/jpg":
+            return fileExtension == "jpg" ? .jpg : .jpeg
+        case "text/plain":
+            return .txt
+        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            return .docx
+        default:
+            switch fileExtension {
+            case "pdf":
+                return .pdf
+            case "png":
+                return .png
+            case "jpg":
+                return .jpg
+            case "jpeg":
+                return .jpeg
+            case "txt":
+                return .txt
+            case "docx":
+                return .docx
+            default:
+                return nil
+            }
+        }
+    }
+
+    func ensureMessageExistsInDatabase(_ message: ChatMessage) async -> Bool {
+        do {
+            let result = try await Amplify.API.query(request: .get(ChatMessage.self, byId: message.id))
+            switch result {
+            case .success(let existing):
+                if existing != nil {
+                    return true
+                }
+                return await saveMessageToDatabase(message)
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to check chat message existence. Error: \(error.localizedDescription)")
+                return false
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in ensureMessageExistsInDatabase: \(error.localizedDescription)")
+            return false
         }
     }
     
@@ -576,17 +635,16 @@ class ChatViewModel: ObservableObject {
         chats.removeAll()
         messagesData.removeAll()
         savedItems.removeAll()
-//        onAnimationComplete = nil
-//        UserDefaults.standard.removeObject(forKey: "lastAnimatedMessageID")
     }
     
     func resetCurrentChat() {
+        stopMessageStream()
         messagesData.removeAll()
         nextToken = nil
     }
     
     func cancelMessageProcessing() {
-        isTextAnimating = false
+        stopMessageStream()
         isSendingMessage = false
         isLoadingMessages = false
     }

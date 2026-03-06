@@ -15,6 +15,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
     @Published var uploadedFileUrl: [URL] = []
+    @Published var uploadedSignedFileUrl: [URL] = []
     @Published var uploadedOrder: [URL] = []
     
     var isUploading: Bool {
@@ -87,13 +88,13 @@ class FileUploadViewModel: ObservableObject {
                 let uploadedFilePath = try await uploadTask.value
                 let url = try await Amplify.Storage.getURL(path: .fromString(uploadedFilePath))
                 
-                if let cleanUrl = url.deletingQueryParameters() {
-                    DispatchQueue.main.async {
-                        self.uploadSuccess = true
-                        self.uploadedFileUrl.append(cleanUrl)
-                        self.uploadedOrder.append(cleanUrl)
-                        self.ongoingUploads -= 1
-                    }
+                let cleanUrl = url.deletingQueryParameters() ?? url
+                DispatchQueue.main.async {
+                    self.uploadSuccess = true
+                    self.uploadedSignedFileUrl.append(url)
+                    self.uploadedFileUrl.append(cleanUrl)
+                    self.uploadedOrder.append(cleanUrl)
+                    self.ongoingUploads -= 1
                 }
                 
                 if isSecurityScoped {
@@ -122,5 +123,4 @@ extension URL {
         return components?.url
     }
 }
-
 

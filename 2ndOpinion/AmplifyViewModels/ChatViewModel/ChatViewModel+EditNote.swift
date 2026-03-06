@@ -34,7 +34,6 @@ extension ChatViewModel {
                 let result = try await Amplify.API.mutate(request: .update(note))
                 switch result {
                 case .success(let updatedNote):
-                    print("✅ Note updated with id: \(updatedNote.id)")
                     if let index = savedItems.firstIndex(where: {
                         if case .note(let n) = $0 {
                             return n.id == updatedNote.id
@@ -70,7 +69,6 @@ extension ChatViewModel {
                 let result = try await Amplify.API.mutate(request: .update(updatedMessageForAPI))
                 switch result {
                 case .success(let updatedFromAPI):
-                    print("✅ Message updated with id: \(updatedFromAPI.id)")
                     let updatedMessageLocal = ChatDataMessage(chatMessage: updatedFromAPI)
 
                     if let index = savedItems.firstIndex(where: {

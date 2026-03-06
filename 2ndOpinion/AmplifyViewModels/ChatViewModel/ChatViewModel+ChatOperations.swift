@@ -182,11 +182,114 @@ extension ChatViewModel {
             _ = await saveChatState(chats[index])
         }
     }
+
+    func generateChatTitleIfNeeded(chatId: String) async {
+        let trimmedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedChatId.isEmpty else { return }
+
+        let currentTopic = chat?.id == trimmedChatId
+            ? chat?.topic?.trimmingCharacters(in: .whitespacesAndNewlines)
+            : chats.first(where: { $0.id == trimmedChatId })?.topic?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard currentTopic?.isEmpty != false else { return }
+
+        let request = GraphQLRequest<String>(
+            document: """
+            mutation GenerateChatTitle($chatId: String!) {
+              generateChatTitle(chatId: $chatId)
+            }
+            """,
+            variables: ["chatId": trimmedChatId],
+            responseType: String.self,
+            decodePath: "generateChatTitle"
+        )
+
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            switch result {
+            case .success(let generatedTitle):
+                let normalizedTitle = normalizedGeneratedChatTitle(from: generatedTitle)
+                guard !normalizedTitle.isEmpty else { return }
+
+                if chat?.id == trimmedChatId,
+                   chats.contains(where: { $0.id == trimmedChatId }) == false,
+                   let currentChat = chat {
+                    chats.insert(currentChat, at: 0)
+                }
+
+                if let index = chats.firstIndex(where: { $0.id == trimmedChatId }) {
+                    chats[index].topic = normalizedTitle
+                    chats[index].updatedAt = Date()
+                    do {
+                        try await localCache.saveChat(chats[index])
+                    } catch {
+                        Crashlytics.crashlytics().record(error: error)
+                        Crashlytics.crashlytics().log("Failed to save generated chat title to local cache: \(error.localizedDescription)")
+                    }
+                }
+
+                if chat?.id == trimmedChatId {
+                    chat?.topic = normalizedTitle
+                    chat?.updatedAt = Date()
+                    if let chat {
+                        do {
+                            try await localCache.saveChat(chat)
+                        } catch {
+                            Crashlytics.crashlytics().record(error: error)
+                            Crashlytics.crashlytics().log("Failed to save current chat generated title to local cache: \(error.localizedDescription)")
+                        }
+                    }
+                }
+
+                print("generateChatTitle applied: chatId=\(trimmedChatId), title=\(normalizedTitle)")
+
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("generateChatTitle GraphQL error: \(error.localizedDescription)")
+                print("generateChatTitle GraphQL error: \(String(describing: error))")
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("generateChatTitle unexpected error: \(error.localizedDescription)")
+            print("generateChatTitle unexpected error: \(String(describing: error))")
+        }
+    }
+
+    private func normalizedGeneratedChatTitle(from rawValue: String) -> String {
+        let trimmed = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+
+        if let data = trimmed.data(using: .utf8),
+           let object = try? JSONSerialization.jsonObject(with: data) {
+            if let nestedTitle = object as? String {
+                return stripWrappingQuotes(from: nestedTitle)
+            }
+            if let dictionary = object as? [String: Any],
+               let nestedTitle = dictionary["generateChatTitle"] as? String {
+                return stripWrappingQuotes(from: nestedTitle)
+            }
+        }
+
+        return stripWrappingQuotes(from: trimmed)
+    }
+
+    private func stripWrappingQuotes(from value: String) -> String {
+        var normalized = value.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        while normalized.count >= 2,
+              normalized.hasPrefix("\""),
+              normalized.hasSuffix("\"") {
+            normalized.removeFirst()
+            normalized.removeLast()
+            normalized = normalized.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        return normalized
+    }
     
     private func resetProcessingStateForNewChat() {
         isSendingMessage = false
         isLoadingMessages = false
-        isTextAnimating = false
         showMenu = false
         resetCurrentChat()
         stopListening()

@@ -17,6 +17,7 @@ struct ActionConfirmationPopup: View {
     var type: PopupActionType
     var title: String
     var message: String?
+    var initialText: String = ""
     
     var cancelTitle: String = "Cancel".localized
     var confirmTitle: String
@@ -54,6 +55,7 @@ struct ActionConfirmationPopup: View {
                     .padding(.horizontal, 16)
                     .focused($isTextFieldFocused)
                     .onAppear {
+                        newName = initialText
                         isTextFieldFocused = true
                     }
             }

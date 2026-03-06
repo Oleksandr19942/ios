@@ -216,6 +216,27 @@ class ChatViewModel: ObservableObject {
             chats = cached
         }
     }
+
+    @discardableResult
+    func saveChatState(_ chatData: ChatData, makeActive: Bool = false) async -> ChatData {
+        let storedChat = upsertChatInMemory(chatData)
+
+        if makeActive {
+            UserDefaults.standard.lastActiveChatId = storedChat.id
+            chat = storedChat
+        } else if chat?.id == storedChat.id {
+            chat = storedChat
+        }
+
+        do {
+            try await localCache.saveChat(storedChat)
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to save chat to cache: \(error.localizedDescription)")
+        }
+
+        return storedChat
+    }
     
     func toggleSelection(for message: ChatDataMessage) {
         if let index = selectedMessageIDs.firstIndex(of: message.id) {
@@ -252,29 +273,7 @@ class ChatViewModel: ObservableObject {
         switch event {
         case .upsert(let chat):
             let chatData = ChatData(from: chat)
-            do {
-                try await localCache.saveChat(chatData)
-            } catch {
-                Crashlytics.crashlytics().record(error: error)
-                Crashlytics.crashlytics().log("Failed to save subscribed chat to cache: \(error.localizedDescription)")
-            }
-            
-            if let index = chats.firstIndex(where: { $0.id == chatData.id }) {
-                chats[index].topic = chatData.topic
-                chats[index].userId = chatData.userId
-                chats[index].createdAt = chatData.createdAt
-                chats[index].owner = chatData.owner
-                chats[index].updatedAt = chatData.updatedAt
-            } else {
-                chats.insert(chatData, at: 0)
-            }
-            
-            chats.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
-            
-            if self.chat?.id == chatData.id {
-                self.chat?.topic = chatData.topic
-                self.chat?.updatedAt = chatData.updatedAt
-            }
+            _ = await saveChatState(chatData)
             
         case .delete(let chat):
             do {
@@ -290,6 +289,7 @@ class ChatViewModel: ObservableObject {
                 stopListening()
                 resetCurrentChat()
                 self.chat = chats.first
+                UserDefaults.standard.lastActiveChatId = self.chat?.id
                 if self.chat != nil {
                     startListening()
                 }
@@ -589,5 +589,26 @@ class ChatViewModel: ObservableObject {
         isTextAnimating = false
         isSendingMessage = false
         isLoadingMessages = false
+    }
+
+    @discardableResult
+    private func upsertChatInMemory(_ chatData: ChatData) -> ChatData {
+        let storedChat: ChatData
+
+        if let index = chats.firstIndex(where: { $0.id == chatData.id }) {
+            let existingChat = chats[index]
+            existingChat.topic = chatData.topic
+            existingChat.userId = chatData.userId
+            existingChat.createdAt = chatData.createdAt
+            existingChat.owner = chatData.owner
+            existingChat.updatedAt = chatData.updatedAt
+            storedChat = existingChat
+        } else {
+            chats.insert(chatData, at: 0)
+            storedChat = chatData
+        }
+
+        chats.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+        return storedChat
     }
 }

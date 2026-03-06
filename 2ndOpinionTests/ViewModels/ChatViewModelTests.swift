@@ -24,6 +24,7 @@ final class ChatViewModelTests: XCTestCase {
     
     override func setUp() async throws {
         try await super.setUp()
+        UserDefaults.standard.lastActiveChatId = nil
         modelContainer = createInMemoryModelContainer()
         modelContext = modelContainer.mainContext
         networkMonitor = NetworkMonitor()
@@ -31,6 +32,7 @@ final class ChatViewModelTests: XCTestCase {
     }
     
     override func tearDown() async throws {
+        UserDefaults.standard.lastActiveChatId = nil
         sut = nil
         modelContext = nil
         modelContainer = nil
@@ -481,6 +483,7 @@ final class ChatViewModelTests: XCTestCase {
         
         // Then
         XCTAssertEqual(sut.chat?.id, "new-chat-id")
+        XCTAssertEqual(UserDefaults.standard.lastActiveChatId, "new-chat-id")
         XCTAssertFalse(sut.showMenu)
     }
     
@@ -572,6 +575,27 @@ final class ChatViewModelTests: XCTestCase {
         
         // Then - should exit early without changes
         XCTAssertTrue(sut.chats.isEmpty)
+    }
+
+    func testSaveChatState_MakeActive_PersistsChatLocallyAndUpdatesSelection() async {
+        // Given
+        let chat = ChatData(
+            id: "persisted-chat-id",
+            topic: nil,
+            userId: "user-1",
+            createdAt: Date()
+        )
+
+        // When
+        await sut.saveChatState(chat, makeActive: true)
+        sut.chat = nil
+        sut.chats.removeAll()
+        sut.loadChatsFromLocal(userId: "user-1")
+
+        // Then
+        XCTAssertEqual(UserDefaults.standard.lastActiveChatId, "persisted-chat-id")
+        XCTAssertEqual(sut.chats.count, 1)
+        XCTAssertEqual(sut.chats.first?.id, "persisted-chat-id")
     }
     
     // MARK: - ChatViewModel+SearchChat Tests

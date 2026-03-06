@@ -25,11 +25,12 @@ struct RenamePopupOverlay: View {
                     type: .rename,
                     title: "Rename conversation".localized,
                     message: nil,
+                    initialText: selectedChat?.topic ?? "",
                     confirmTitle: "Save changes".localized,
                     confirmBackground: .blue43,
                     onConfirm: { newName in
                         guard let chat = selectedChat,
-                              let newName = newName,
+                              let newName = newName?.trimmingCharacters(in: .whitespacesAndNewlines),
                               !newName.isEmpty else {
                             withAnimation(.easeInOut) { isShown = false; onComplete() }
                             return

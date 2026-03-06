@@ -47,11 +47,10 @@ struct SideBarProfile: View {
                             
                         },
                         isSelected: {
-                            if let firstChat = chatViewModel.chats.last,
-                               let selectedChat = chatViewModel.chat {
-                                return firstChat.id == selectedChat.id && selectedItem == .chat
-                            }
-                            return false
+                            guard selectedItem == .chat,
+                                  let selectedChat = chatViewModel.chat else { return false }
+                            let title = selectedChat.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                            return title.isEmpty
                         }()
                     )
                     .equatable()

@@ -58,7 +58,7 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertFalse(sut.addSavedMessageIsLoading)
         XCTAssertNil(sut.nextToken)
         XCTAssertNil(sut.errorMessage)
-        XCTAssertFalse(sut.isSendingMessage)
+        XCTAssertNil(sut.streamingAssistantMessageId)
         XCTAssertFalse(sut.openMedicalRecordsView)
         XCTAssertFalse(sut.openSavedMessages)
         XCTAssertFalse(sut.isSelectingMessages)
@@ -71,7 +71,6 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isSearchActive)
         XCTAssertFalse(sut.expandSideBarToFullWidth)
         XCTAssertFalse(sut.forceFullWidthSidebar)
-        XCTAssertFalse(sut.isTextAnimating)
         XCTAssertNil(sut.lastSavedNoteId)
     }
     
@@ -89,28 +88,16 @@ final class ChatViewModelTests: XCTestCase {
     
     func testIsMessageProcessing_AllFalse() {
         // Given
-        sut.isTextAnimating = false
-        sut.isSendingMessage = false
+        sut.streamingAssistantMessageId = nil
         sut.isLoadingMessages = false
         
         // Then
         XCTAssertFalse(sut.isMessageProcessing)
     }
     
-    func testIsMessageProcessing_TextAnimating() {
+    func testIsMessageProcessing_StreamingMessage() {
         // Given
-        sut.isTextAnimating = true
-        sut.isSendingMessage = false
-        sut.isLoadingMessages = false
-        
-        // Then
-        XCTAssertTrue(sut.isMessageProcessing)
-    }
-    
-    func testIsMessageProcessing_SendingMessage() {
-        // Given
-        sut.isTextAnimating = false
-        sut.isSendingMessage = true
+        sut.streamingAssistantMessageId = "streaming-message-id"
         sut.isLoadingMessages = false
         
         // Then
@@ -119,8 +106,7 @@ final class ChatViewModelTests: XCTestCase {
     
     func testIsMessageProcessing_LoadingMessages() {
         // Given
-        sut.isTextAnimating = false
-        sut.isSendingMessage = false
+        sut.streamingAssistantMessageId = nil
         sut.isLoadingMessages = true
         
         // Then
@@ -302,16 +288,14 @@ final class ChatViewModelTests: XCTestCase {
     
     func testCancelMessageProcessing() {
         // Given
-        sut.isTextAnimating = true
-        sut.isSendingMessage = true
+        sut.streamingAssistantMessageId = "streaming-message-id"
         sut.isLoadingMessages = true
         
         // When
         sut.cancelMessageProcessing()
         
         // Then
-        XCTAssertFalse(sut.isTextAnimating)
-        XCTAssertFalse(sut.isSendingMessage)
+        XCTAssertNil(sut.streamingAssistantMessageId)
         XCTAssertFalse(sut.isLoadingMessages)
     }
     
@@ -443,7 +427,7 @@ final class ChatViewModelTests: XCTestCase {
     func testSendMessage_SetsLoadingState() async {
         // Given
         XCTAssertFalse(sut.isLoadingMessages)
-        XCTAssertFalse(sut.isSendingMessage)
+        XCTAssertNil(sut.streamingAssistantMessageId)
         
         // When
         await sut.sendMessage(chatId: "chat-1", message: "Test", userId: "user-1")
@@ -503,14 +487,14 @@ final class ChatViewModelTests: XCTestCase {
     func testSwitchToChat_ResetsProcessingState() async {
         // Given
         let newChat = ChatData(id: "new-chat-id", userId: "user-1")
-        sut.isSendingMessage = true
+        sut.streamingAssistantMessageId = "streaming-message-id"
         sut.isLoadingMessages = true
         
         // When
         await sut.switchToChat(newChat, skip: false)
         
         // Then
-        XCTAssertFalse(sut.isSendingMessage)
+        XCTAssertNil(sut.streamingAssistantMessageId)
         XCTAssertFalse(sut.isLoadingMessages)
     }
     

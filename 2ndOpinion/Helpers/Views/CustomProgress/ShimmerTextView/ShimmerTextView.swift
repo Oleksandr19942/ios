@@ -8,13 +8,13 @@
 import SwiftUI
 
 struct ShimmerTextView: View {
-    @Binding var isSendingMessage: Bool
     @State private var currentTextIndex = 0
     @State private var visibleLetters = 0
     @State private var isRemoving = false
     @State private var letterScales: [CGSize] = []
     @State private var waveProgress: CGFloat = 0.0
     @State private var waveTimer: Timer?
+    @State private var isAnimating = false
 
     private let texts = ["Searching".localized, "Analyzing".localized, "Composing".localized]
     private let delays: [Double] = [2, 6.2, 6.0]
@@ -45,12 +45,11 @@ struct ShimmerTextView: View {
         }
         .id(currentTextIndex)
         .onAppear {
-            startLoop()
-        }
-        .onChange(of: isSendingMessage) {
+            isAnimating = true
             startLoop()
         }
         .onDisappear {
+            isAnimating = false
             invalidateTimer()
         }
     }
@@ -66,7 +65,7 @@ struct ShimmerTextView: View {
     }
 
     private func runWordCycle(at index: Int) {
-        guard isSendingMessage else { return }
+        guard isAnimating else { return }
 
         let word = texts[index]
         currentTextIndex = index
@@ -77,6 +76,7 @@ struct ShimmerTextView: View {
 
         for i in 0..<word.count {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.08) {
+                guard isAnimating else { return }
                 withAnimation {
                     visibleLetters = i + 1
                 }
@@ -102,12 +102,13 @@ struct ShimmerTextView: View {
         let totalDelay = appearDuration + delays[index]
 
         DispatchQueue.main.asyncAfter(deadline: .now() + totalDelay) {
-            guard isSendingMessage else { return }
+            guard isAnimating else { return }
             waveTimer?.invalidate()
             isRemoving = true
 
             for i in (0..<word.count).reversed() {
                 DispatchQueue.main.asyncAfter(deadline: .now() + Double(word.count - i - 1) * 0.08) {
+                    guard isAnimating else { return }
                     withAnimation {
                         visibleLetters = i
                     }
@@ -116,7 +117,7 @@ struct ShimmerTextView: View {
 
             let removalDuration = Double(word.count) * 0.08
             DispatchQueue.main.asyncAfter(deadline: .now() + removalDuration + 0.1) {
-                guard isSendingMessage else { return }
+                guard isAnimating else { return }
                 let nextIndex = (index + 1) % texts.count
                 runWordCycle(at: nextIndex)
             }
@@ -125,5 +126,5 @@ struct ShimmerTextView: View {
 }
 
 #Preview {
-    ShimmerTextView(isSendingMessage: .constant(true))
+    ShimmerTextView()
 }

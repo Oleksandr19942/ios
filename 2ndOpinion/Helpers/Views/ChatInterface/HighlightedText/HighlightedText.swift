@@ -42,6 +42,12 @@ struct HighlightedText: View {
     private var isSummaryOnlyMessage: Bool {
         summary != nil && cleanedMessage.isEmpty
     }
+    private var isPendingSummaryPlaceholder: Bool {
+        cleanedMessage.isEmpty
+            && summary == nil
+            && actions?.isEmpty == false
+            && actions?.allSatisfy({ $0.action == .createSummary }) == true
+    }
     
     init(
         message: String?,
@@ -168,7 +174,7 @@ struct HighlightedText: View {
                 }
             }
             
-            if showContextActions {
+            if showContextActions && !isPendingSummaryPlaceholder {
                 MessageContextActionsView(
                     isUser: isUser,
                     messageId: messageId,
@@ -209,9 +215,7 @@ struct HighlightedText: View {
 
         return nonNilFiles.map { file -> FileItem in
             let isImage = file.type?.lowercased().hasPrefix("image") == true ||
-                          file.link?.lowercased().hasSuffix(".jpg") == true ||
-                          file.link?.lowercased().hasSuffix(".jpeg") == true ||
-                          file.link?.lowercased().hasSuffix(".png") == true
+                FileTypeResolver.isImageURL(file.link ?? "")
             let url = file.link ?? file.thumbnail ?? ""
             return isImage ? .image(file: file, url: url) : .pdf(file: file)
 

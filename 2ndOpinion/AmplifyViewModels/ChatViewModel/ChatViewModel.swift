@@ -32,7 +32,6 @@ class ChatViewModel: ObservableObject {
     @Published var addSavedMessageIsLoading = false
     @Published var nextToken: String? = nil
     @Published var errorMessage: String?
-    @Published var isSendingMessage = false
     @Published var openMedicalRecordsView = false
     @Published var openSavedMessages = false
     @Published var isSelectingMessages = false {
@@ -57,6 +56,7 @@ class ChatViewModel: ObservableObject {
 
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let firstChatIdKey = "firstMessages"
+    private let aiConversationResponseIDsKey = "aiResponses.previousResponseIDs"
     var repository: ChatMessageService
     private let messageSubscriptionManager = ChatMessageSubscriptionManager()
     private let chatSubscriptionManager = ChatSubscriptionManager()
@@ -71,6 +71,7 @@ class ChatViewModel: ObservableObject {
     var streamTask: Task<Void, Never>?
     var streamingAssistantMessageId: String?
     let maxAIToolCallTurns = 8
+    let maxAIHistoryMessages = 12
 
     let modelContext: ModelContext
     var isEditingNote: Bool {
@@ -78,7 +79,7 @@ class ChatViewModel: ObservableObject {
     }
     
     var isMessageProcessing: Bool {
-         isSendingMessage || isLoadingMessages
+        streamingAssistantMessageId != nil || isLoadingMessages
     }
 
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
@@ -92,11 +93,38 @@ class ChatViewModel: ObservableObject {
             networkMonitor: networkMonitor
         )
         self.localCache = localCache
+        
+        
+        messageSubscriptionManager.onNewMessage = { [weak self] newMessage in
+            guard let self = self else { return }
+            Task { @MainActor in
+                let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
+                guard let summary = chatDataMessage.summary else { return }
+                if let index = self.messagesData.firstIndex(where: { $0.id == chatDataMessage.id }) {
+                    let existingMessage = self.messagesData[index]
+                    existingMessage.summary = summary
+                }
+                self.summaryFetchingController?.isFetchingChatSummaries = false
+            }
+        }
     }
     
     private var firstChatId: String? {
         get { UserDefaults.standard.string(forKey: firstChatIdKey) }
         set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
+    }
+
+    private var storedAIResponseIDs: [String: String] {
+        get {
+            UserDefaults.standard.dictionary(forKey: aiConversationResponseIDsKey) as? [String: String] ?? [:]
+        }
+        set {
+            if newValue.isEmpty {
+                UserDefaults.standard.removeObject(forKey: aiConversationResponseIDsKey)
+            } else {
+                UserDefaults.standard.set(newValue, forKey: aiConversationResponseIDsKey)
+            }
+        }
     }
     
     func restoreLastActiveChat() async {
@@ -118,6 +146,7 @@ class ChatViewModel: ObservableObject {
                 showHTTPErrorView = false
                 showConnectionFailedView = false
             }
+            clearStoredAIResponseID(for: lastUserMessage.chatId)
         }
     }
 
@@ -574,38 +603,7 @@ class ChatViewModel: ObservableObject {
     }
 
     private func dataFromFileType(from attachment: customFilesType, path: String) -> DataFromFileType? {
-        let typeValue = attachment.type?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let fileExtension = URL(string: path)?.pathExtension.lowercased() ?? ""
-
-        switch typeValue {
-        case "application/pdf":
-            return .pdf
-        case "image/png":
-            return .png
-        case "image/jpeg", "image/jpg":
-            return fileExtension == "jpg" ? .jpg : .jpeg
-        case "text/plain":
-            return .txt
-        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-            return .docx
-        default:
-            switch fileExtension {
-            case "pdf":
-                return .pdf
-            case "png":
-                return .png
-            case "jpg":
-                return .jpg
-            case "jpeg":
-                return .jpeg
-            case "txt":
-                return .txt
-            case "docx":
-                return .docx
-            default:
-                return nil
-            }
-        }
+        FileTypeResolver.dataFromFileType(mimeType: attachment.type, path: path)
     }
 
     func ensureMessageExistsInDatabase(_ message: ChatMessage) async -> Bool {
@@ -635,6 +633,7 @@ class ChatViewModel: ObservableObject {
         chats.removeAll()
         messagesData.removeAll()
         savedItems.removeAll()
+        storedAIResponseIDs = [:]
     }
     
     func resetCurrentChat() {
@@ -645,7 +644,6 @@ class ChatViewModel: ObservableObject {
     
     func cancelMessageProcessing() {
         stopMessageStream()
-        isSendingMessage = false
         isLoadingMessages = false
     }
 
@@ -668,5 +666,51 @@ class ChatViewModel: ObservableObject {
 
         chats.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
         return storedChat
+    }
+
+    func storedAIResponseID(for chatId: String) -> String? {
+        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedChatId.isEmpty,
+              let responseID = storedAIResponseIDs[normalizedChatId]?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+              !responseID.isEmpty else {
+            return nil
+        }
+        return responseID
+    }
+
+    func storeAIResponseID(_ responseID: String, for chatId: String) {
+        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedResponseID = responseID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedChatId.isEmpty, !normalizedResponseID.isEmpty else {
+            return
+        }
+
+        var stored = storedAIResponseIDs
+        stored[normalizedChatId] = normalizedResponseID
+        storedAIResponseIDs = stored
+    }
+
+    func clearStoredAIResponseID(for chatId: String) {
+        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedChatId.isEmpty else { return }
+
+        var stored = storedAIResponseIDs
+        stored.removeValue(forKey: normalizedChatId)
+        storedAIResponseIDs = stored
+    }
+
+    func updateAIConversationState(for chatId: String, responseID: String?, shouldReset: Bool) {
+        if shouldReset {
+            clearStoredAIResponseID(for: chatId)
+            return
+        }
+
+        guard let responseID else {
+            clearStoredAIResponseID(for: chatId)
+            return
+        }
+
+        storeAIResponseID(responseID, for: chatId)
     }
 }

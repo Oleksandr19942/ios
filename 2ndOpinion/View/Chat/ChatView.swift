@@ -315,8 +315,6 @@ struct ChatView: View {
               let userId = userViewModel.user?.id else {
             return
         }
-        let ownerId = await chatViewModel.resolveOwnerId(for: chatId)
-
         let currentMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         messageText = ""
 
@@ -347,12 +345,9 @@ struct ChatView: View {
             createdAt: currentDate,
             files: filesToSend,
             links: nil,
-            originalId: originalId,
-            owner: ownerId
+            originalId: originalId
         )
         chatViewModel.messagesData.append(localMessage)
-        await chatViewModel.persistMessagesToLocal([localMessage])
-        await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
 
         if !uploadedFileUrls.isEmpty {
             fileListViewModel.appendUploadedFiles(
@@ -381,58 +376,26 @@ struct ChatView: View {
                 message: currentMessageText,
                 userId: userId,
                 files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
+                localDocumentURLs: selectedDocumentURLs,
                 medicalRecords: selectedMedicalIds,
                 originalId: originalId
             )
         }
+        await chatViewModel.persistMessagesToLocal([localMessage])
+        await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
         fileUploadViewModel.uploadedFileUrl.removeAll()
         fileUploadViewModel.uploadedSignedFileUrl.removeAll()
     }
 
     private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
         let fileName = URL(string: urlString)?.lastPathComponent
-        let fileExtension = URL(string: urlString)?.pathExtension.lowercased() ?? ""
 
         return CustomDataFilesType(
             link: urlString,
             name: fileName,
-            type: mimeType(for: fileExtension),
-            kind: fileKind(for: fileExtension)
+            type: FileTypeResolver.mimeType(from: urlString),
+            kind: FileTypeResolver.fileKind(from: urlString)
         )
-    }
-
-    private func mimeType(for fileExtension: String) -> String? {
-        switch fileExtension {
-        case "jpg", "jpeg":
-            return "image/jpeg"
-        case "png":
-            return "image/png"
-        case "heic":
-            return "image/heic"
-        case "webp":
-            return "image/webp"
-        case "gif":
-            return "image/gif"
-        case "pdf":
-            return "application/pdf"
-        case "txt":
-            return "text/plain"
-        case "docx":
-            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        default:
-            return nil
-        }
-    }
-
-    private func fileKind(for fileExtension: String) -> CustomDataFilesTypeKind {
-        switch fileExtension {
-        case "jpg", "jpeg", "png", "heic", "webp", "gif":
-            return .media
-        case "pdf", "txt", "docx":
-            return .document
-        default:
-            return .other
-        }
     }
 }
 

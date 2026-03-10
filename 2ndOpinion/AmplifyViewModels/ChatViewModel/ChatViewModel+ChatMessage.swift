@@ -11,47 +11,6 @@ import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
-    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil, originalId: String? = nil) async {
-        isLoadingMessages = true
-        isSendingMessage = true
-        errorMessage = nil
-        do {
-            let _ = try await repository.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
-        } catch let apiError as APIError {
-            Crashlytics.crashlytics().record(error: apiError)
-            Crashlytics.crashlytics().log("Failed to send message. APIError: \(apiError.errorDescription)")
-            switch apiError {
-            case .networkError(let description, _, _):
-                errorMessage = "Network connection failed. Please check your Internet."
-                showConnectionFailedView = true
-            case .httpStatusError(let statusCode, _):
-                errorMessage = "Server error (\(statusCode)). Please try again."
-                showHTTPErrorView = true
-            case .unknown(let description, _, _):
-                errorMessage = description
-            case .invalidConfiguration(let description, _, _):
-                errorMessage = description
-            case .invalidURL(let description, _, _):
-                errorMessage = description
-            case .operationError(let description, _, _):
-                errorMessage = description
-            case .pluginError(let amplifyError):
-                errorMessage = amplifyError.errorDescription
-            @unknown default:
-                errorMessage = "Unexpected API error occurred."
-            }
-            
-            isLoadingMessages = false
-            isSendingMessage = false
-        } catch {
-            Crashlytics.crashlytics().record(error: error)
-            Crashlytics.crashlytics().log("Failed to send message. Error: \(error.localizedDescription)")
-            errorMessage = error.localizedDescription
-            isLoadingMessages = false
-            isSendingMessage = false
-        }
-    }
-
     func fetchMessagesForChat(chatId: String, limit: Int = 300, reset: Bool = false) async {
         isLoadingPagination = true
         errorMessage = nil
@@ -73,6 +32,9 @@ extension ChatViewModel {
                 messagesData.append(contentsOf: newMessages)
             }
             messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            if messagesData.filter({ $0.chatId == chatId }).isEmpty {
+                clearStoredAIResponseID(for: chatId)
+            }
 
         } catch {
             Crashlytics.crashlytics().record(error: error)

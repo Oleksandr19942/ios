@@ -8,11 +8,14 @@
 import Foundation
 
 struct AIModelConfiguration {
+    static let defaultMaxOutputTokens = 600
+
     var endpoint: String = ""
     var apiKey: String = ""
     var model: String = ""
     var apiVersion: String = ""
     var systemPrompt: String = ""
+    var maxOutputTokens: Int = AIModelConfiguration.defaultMaxOutputTokens
 
     var responsesURL: URL? {
         guard var components = URLComponents(string: endpoint) else {
@@ -30,6 +33,7 @@ struct AIModelConfiguration {
 enum AIStreamError: LocalizedError {
     case invalidResponse
     case server(String)
+    case rateLimited(message: String, retryAfter: TimeInterval?)
 
     var errorDescription: String? {
         switch self {
@@ -37,6 +41,11 @@ enum AIStreamError: LocalizedError {
             return "Invalid response from Azure OpenAI."
         case .server(let message):
             return message
+        case .rateLimited(let message, let retryAfter):
+            guard let retryAfter else {
+                return message
+            }
+            return "\(message). Try again in \(max(1, Int(ceil(retryAfter))))s."
         }
     }
 }

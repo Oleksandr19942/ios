@@ -1,13 +1,18 @@
-//
-//  ChatViewModel+Streaming.swift
-//  2ndOpinion
-//
-//  Created by Codex on 27.02.2026.
-//
-
 import Foundation
 import Amplify
 import FirebaseCrashlytics
+
+private let maxAIToolOutputCharacters = 8_000
+private let maxAIToolOutputArrayItems = 3
+private let maxAIToolOutputObjectKeys = 12
+private let maxAIToolOutputStringCharacters = 320
+private let maxAIToolOutputDepth = 3
+
+private struct AIConversationRunResult {
+    let rawOutput: String
+    let responseID: String?
+    let shouldResetConversationState: Bool
+}
 
 @MainActor
 extension ChatViewModel {
@@ -16,6 +21,7 @@ extension ChatViewModel {
         message: String?,
         userId: String,
         files: [String]? = nil,
+        localDocumentURLs: [URL] = [],
         medicalRecords: [String]? = nil,
         originalId: String? = nil
     ) async {
@@ -24,7 +30,6 @@ extension ChatViewModel {
         showHTTPErrorView = false
         showConnectionFailedView = false
         isLoadingMessages = true
-        isSendingMessage = true
         let normalizedMessage = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let normalizedFiles = (files ?? [])
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -35,7 +40,6 @@ extension ChatViewModel {
 
         guard !normalizedMessage.isEmpty || !normalizedFiles.isEmpty || !normalizedMedicalRecords.isEmpty else {
             errorMessage = "Message is empty."
-            isSendingMessage = false
             isLoadingMessages = false
             return
         }
@@ -70,14 +74,6 @@ extension ChatViewModel {
 
         let instructions = aiConfiguration.systemPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let initialInput = buildStreamInput(
-            chatId: chatId,
-            prompt: normalizedMessage,
-            files: normalizedFiles,
-            medicalRecords: normalizedMedicalRecords,
-            originalId: originalId
-        )
-
         let ownerId = await resolveOwnerId(for: chatId)
         if let index = messagesData.firstIndex(where: { $0.id == assistantMessageId }) {
             messagesData[index].owner = ownerId
@@ -87,16 +83,29 @@ extension ChatViewModel {
         streamTask = Task { [weak self] in
             guard let self = self else { return }
             do {
-                let rawOutput = try await self.runStreamingConversation(
+                let result = try await self.runStreamingConversationWithRecovery(
                     chatId: chatId,
                     userId: userId,
                     assistantMessageId: assistantMessageId,
-                    initialInput: initialInput,
+                    prompt: normalizedMessage,
+                    files: normalizedFiles,
+                    localDocumentURLs: localDocumentURLs,
+                    medicalRecords: normalizedMedicalRecords,
+                    originalId: originalId,
                     instructions: instructions
                 )
+                await MainActor.run {
+                    self.isLoadingMessages = false
+                    self.streamingAssistantMessageId = nil
+                }
                 await self.finalizeStreamingMessage(
                     assistantMessageId: assistantMessageId,
-                    rawOutput: rawOutput
+                    rawOutput: result.rawOutput
+                )
+                self.updateAIConversationState(
+                    for: chatId,
+                    responseID: result.responseID,
+                    shouldReset: result.shouldResetConversationState
                 )
             } catch {
                 if !Task.isCancelled {
@@ -105,10 +114,11 @@ extension ChatViewModel {
             }
 
             await MainActor.run {
-                self.isSendingMessage = false
                 self.isLoadingMessages = false
                 self.streamTask = nil
-                self.streamingAssistantMessageId = nil
+                if self.streamingAssistantMessageId == assistantMessageId {
+                    self.streamingAssistantMessageId = nil
+                }
             }
         }
     }
@@ -125,7 +135,6 @@ extension ChatViewModel {
             }
         }
         streamingAssistantMessageId = nil
-        isSendingMessage = false
         isLoadingMessages = false
     }
 
@@ -143,9 +152,11 @@ extension ChatViewModel {
         chatId: String,
         userId: String,
         assistantMessageId: String,
+        currentUserMessageId: String?,
         initialInput: Any,
+        initialPreviousResponseID: String?,
         instructions: String
-    ) async throws -> String {
+    ) async throws -> AIConversationRunResult {
         let tools = aiToolSchemaProvider.makeTools()
         let ownerId = await resolveOwnerId(for: chatId)
         let chatMessageIDs = messagesData
@@ -156,25 +167,40 @@ extension ChatViewModel {
             defaultUserId: userId,
             defaultChatId: chatId,
             defaultOwnerId: ownerId,
+            defaultMessageId: currentUserMessageId,
             defaultChatMessageIDs: chatMessageIDs
         )
         var nextInput: Any = initialInput
-        var previousResponseID: String?
+        var previousResponseID = initialPreviousResponseID
         var streamRawBuffer = ""
         var toolOutputCache: [String: String] = [:]
 
         for _ in 0..<maxAIToolCallTurns {
             if Task.isCancelled { break }
 
+            let turnBaseBuffer = streamRawBuffer
+            var streamedAttemptBuffer = ""
             var turnResult = try await streamOneTurn(
                 input: nextInput,
                 previousResponseID: previousResponseID,
                 instructions: instructions,
-                tools: tools
+                tools: tools,
+                onRateLimitRetry: { [weak self] in
+                    guard let self = self else { return }
+                    streamedAttemptBuffer = ""
+                    let preview = self.aiOutputFormatter.streamingDisplayText(from: turnBaseBuffer)
+                    self.updateAssistantMessage(
+                        id: assistantMessageId,
+                        content: preview,
+                        links: nil,
+                        actions: nil
+                    )
+                }
             ) { [weak self] delta in
                 guard let self = self else { return }
-                streamRawBuffer += delta
-                let preview = self.aiOutputFormatter.streamingDisplayText(from: streamRawBuffer)
+                streamedAttemptBuffer += delta
+                let combinedBuffer = turnBaseBuffer + streamedAttemptBuffer
+                let preview = self.aiOutputFormatter.streamingDisplayText(from: combinedBuffer)
                 if !preview.isEmpty {
                     if self.isLoadingMessages {
                         self.isLoadingMessages = false
@@ -188,8 +214,11 @@ extension ChatViewModel {
                 }
             }
 
-            if previousResponseID == nil,
-               needsNonStreamingRecovery(for: turnResult, currentBuffer: streamRawBuffer) {
+            if !streamedAttemptBuffer.isEmpty {
+                streamRawBuffer = turnBaseBuffer + streamedAttemptBuffer
+            }
+
+            if needsNonStreamingRecovery(for: turnResult, currentBuffer: streamRawBuffer) {
                 turnResult = try await requestOneTurn(
                     input: nextInput,
                     previousResponseID: previousResponseID,
@@ -232,28 +261,30 @@ extension ChatViewModel {
                         name: toolCall.name,
                         argumentsJSONString: toolCall.argumentsJSONString
                     )
-                    let output: String
+                    let rawOutput: String
                     if let cachedOutput = toolOutputCache[signature] {
-                        output = cachedOutput
+                        rawOutput = cachedOutput
                     } else {
-                        output = await aiToolExecutor.execute(
+                        rawOutput = await aiToolExecutor.execute(
                             name: toolCall.name,
                             argumentsJSONString: toolCall.argumentsJSONString,
                             context: toolContext
                         )
-                        toolOutputCache[signature] = output
+                        toolOutputCache[signature] = rawOutput
                     }
 
                     if toolCall.name == "CreateSummaryInChat" {
-                        if let toolErrorMessage = toolErrorMessage(from: output) {
+                        if let toolErrorMessage = toolErrorMessage(from: rawOutput) {
                             throw AIStreamError.server(toolErrorMessage)
                         }
 
                         if localTerminalResponse == nil,
-                           let synthesizedResponse = synthesizedCreateSummaryResponse(from: output) {
+                           let synthesizedResponse = synthesizedCreateSummaryResponse(from: rawOutput) {
                             localTerminalResponse = synthesizedResponse
                         }
                     }
+
+                    let output = compactToolOutputForModel(rawOutput, toolName: toolCall.name)
 
                     toolOutputs.append([
                         "type": "function_call_output",
@@ -264,28 +295,97 @@ extension ChatViewModel {
 
                 if let localTerminalResponse,
                    turnResult.toolCalls.allSatisfy({ $0.name == "CreateSummaryInChat" }) {
-                    return localTerminalResponse
+                    summaryFetchingController?.isFetchingChatSummaries = true
+                    return AIConversationRunResult(
+                        rawOutput: localTerminalResponse,
+                        responseID: nil,
+                        shouldResetConversationState: true
+                    )
                 }
 
                 nextInput = toolOutputs
                 continue
             }
 
-            let hasVisibleOutput = !streamRawBuffer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                || !(turnResult.finalOutputText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-
-            if !hasVisibleOutput {
-                if previousResponseID == nil {
-                    throw AIStreamError.server("AI returned an empty response.")
-                }
-
-                throw AIStreamError.server("AI returned an empty response after tool execution.")
+            if !hasVisibleOutput(in: turnResult, currentBuffer: streamRawBuffer) {
+                throw AIStreamError.server(
+                    emptyResponseMessage(
+                        for: turnResult,
+                        afterToolExecution: previousResponseID != nil
+                    )
+                )
             }
 
-            return streamRawBuffer
+            let finalResponseID = turnResult.responseID?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return AIConversationRunResult(
+                rawOutput: streamRawBuffer,
+                responseID: finalResponseID?.isEmpty == false ? finalResponseID : nil,
+                shouldResetConversationState: finalResponseID?.isEmpty != false
+            )
         }
 
         throw AIStreamError.server("Tool loop exceeded \(maxAIToolCallTurns) turns.")
+    }
+
+    private func runStreamingConversationWithRecovery(
+        chatId: String,
+        userId: String,
+        assistantMessageId: String,
+        prompt: String,
+        files: [String],
+        localDocumentURLs: [URL],
+        medicalRecords: [String],
+        originalId: String?,
+        instructions: String
+    ) async throws -> AIConversationRunResult {
+        let currentUserMessageId = currentUserMessageId(chatId: chatId, originalId: originalId)
+        let initialPreviousResponseID = storedAIResponseID(for: chatId)
+        let initialInput = buildStreamInput(
+            chatId: chatId,
+            prompt: prompt,
+            files: files,
+            localDocumentURLs: localDocumentURLs,
+            medicalRecords: medicalRecords,
+            originalId: originalId,
+            previousResponseID: initialPreviousResponseID
+        )
+
+        do {
+            return try await runStreamingConversation(
+                chatId: chatId,
+                userId: userId,
+                assistantMessageId: assistantMessageId,
+                currentUserMessageId: currentUserMessageId,
+                initialInput: initialInput,
+                initialPreviousResponseID: initialPreviousResponseID,
+                instructions: instructions
+            )
+        } catch {
+            guard initialPreviousResponseID != nil,
+                  shouldRetryWithoutConversationState(for: error) else {
+                throw error
+            }
+
+            clearStoredAIResponseID(for: chatId)
+            let fallbackInput = buildStreamInput(
+                chatId: chatId,
+                prompt: prompt,
+                files: files,
+                localDocumentURLs: localDocumentURLs,
+                medicalRecords: medicalRecords,
+                originalId: originalId,
+                previousResponseID: nil
+            )
+            return try await runStreamingConversation(
+                chatId: chatId,
+                userId: userId,
+                assistantMessageId: assistantMessageId,
+                currentUserMessageId: currentUserMessageId,
+                initialInput: fallbackInput,
+                initialPreviousResponseID: nil,
+                instructions: instructions
+            )
+        }
     }
 
     private func streamOneTurn(
@@ -294,6 +394,7 @@ extension ChatViewModel {
         instructions: String,
         tools: [[String: Any]],
         onFirstEvent: (@MainActor () -> Void)? = nil,
+        onRateLimitRetry: (@MainActor () -> Void)? = nil,
         onDelta: @escaping @MainActor (String) -> Void
     ) async throws -> AIResponsesStreamTurnResult {
         return try await aiResponsesClient.streamOneTurn(
@@ -303,6 +404,7 @@ extension ChatViewModel {
             instructions: instructions,
             tools: tools,
             onFirstEvent: onFirstEvent,
+            onRateLimitRetry: onRateLimitRetry,
             onDelta: onDelta
         )
     }
@@ -326,9 +428,75 @@ extension ChatViewModel {
         for turnResult: AIResponsesStreamTurnResult,
         currentBuffer: String
     ) -> Bool {
+        guard turnResult.toolCalls.isEmpty,
+              !hasVisibleOutput(in: turnResult, currentBuffer: currentBuffer) else {
+            return false
+        }
+
+        if turnResult.hasOutputItems {
+            return false
+        }
+
+        if let incompleteDetails = turnResult.incompleteDetails,
+           !incompleteDetails.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return false
+        }
+
+        let completionEvents: Set<String> = [
+            "response.completed",
+            "response.incomplete",
+            "response.failed",
+            "response.cancelled"
+        ]
+        if !completionEvents.isDisjoint(with: turnResult.eventTypes) {
+            return false
+        }
+
+        let terminalStatuses: Set<String> = ["completed", "incomplete", "failed", "cancelled"]
+        if let responseStatus = turnResult.responseStatus?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased(),
+           terminalStatuses.contains(responseStatus) {
+            return false
+        }
+
+        return true
+    }
+
+    private func hasVisibleOutput(
+        in turnResult: AIResponsesStreamTurnResult,
+        currentBuffer: String
+    ) -> Bool {
         let hasBufferedOutput = !currentBuffer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasFinalOutput = !(turnResult.finalOutputText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        return turnResult.toolCalls.isEmpty && !hasBufferedOutput && !hasFinalOutput
+        return hasBufferedOutput || hasFinalOutput
+    }
+
+    private func emptyResponseMessage(
+        for turnResult: AIResponsesStreamTurnResult,
+        afterToolExecution: Bool
+    ) -> String {
+        let prefix = afterToolExecution
+            ? "AI completed after tool execution without a text response"
+            : "AI completed without a text response"
+
+        if let incompleteDetails = turnResult.incompleteDetails?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !incompleteDetails.isEmpty {
+            return "\(prefix) (\(incompleteDetails))."
+        }
+
+        if turnResult.hasOutputItems {
+            return "\(prefix). The response contained non-text output only."
+        }
+
+        if let responseStatus = turnResult.responseStatus?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !responseStatus.isEmpty {
+            return "\(prefix). Status: \(responseStatus)."
+        }
+
+        return "\(prefix)."
     }
 
     private func normalizedToolCallSignature(name: String, argumentsJSONString: String) -> String {
@@ -359,13 +527,9 @@ extension ChatViewModel {
             return nil
         }
 
-        let title = (object["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        var payload: [String: Any] = [
+        let payload: [String: Any] = [
             "actions": ["createSummary"]
         ]
-        if let title, !title.isEmpty {
-            payload["message"] = title
-        }
 
         guard JSONSerialization.isValidJSONObject(payload),
               let responseData = try? JSONSerialization.data(withJSONObject: payload),
@@ -427,9 +591,10 @@ extension ChatViewModel {
 
     private func handleStreamingFailure(_ error: Error, assistantMessageId: String?) {
         let description = asReadableStreamError(error)
+        print("ChatViewModel stream failed: type=\(String(describing: type(of: error))), message=\(description)")
         errorMessage = description
-        showHTTPErrorView = true
-        isSendingMessage = false
+        showHTTPErrorView = shouldShowHTTPErrorView(for: error)
+        showConnectionFailedView = false
         isLoadingMessages = false
 
         guard let assistantMessageId,
@@ -440,6 +605,19 @@ extension ChatViewModel {
         let content = messagesData[index].content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if content.isEmpty {
             messagesData.remove(at: index)
+        }
+    }
+
+    private func shouldShowHTTPErrorView(for error: Error) -> Bool {
+        guard let streamError = error as? AIStreamError else {
+            return true
+        }
+
+        switch streamError {
+        case .rateLimited:
+            return false
+        case .invalidResponse, .server:
+            return true
         }
     }
 
@@ -485,8 +663,10 @@ extension ChatViewModel {
         chatId: String,
         prompt: String,
         files: [String],
+        localDocumentURLs: [URL],
         medicalRecords: [String],
-        originalId: String?
+        originalId: String?,
+        previousResponseID: String?
     ) -> Any {
         let normalizedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedFiles = files
@@ -495,6 +675,16 @@ extension ChatViewModel {
         let normalizedMedicalRecords = medicalRecords
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+
+        if previousResponseID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+            return buildUserInputMessage(
+                text: normalizedPrompt,
+                files: normalizedFiles,
+                localDocumentURLs: localDocumentURLs,
+                medicalRecords: normalizedMedicalRecords,
+                allowImageInputs: true
+            ).map { [$0] } ?? []
+        }
 
         var conversation: [[String: Any]] = []
 
@@ -505,8 +695,9 @@ extension ChatViewModel {
             guard let originalId else { return true }
             return message.originalId != originalId
         }
+        let boundedHistoryMessages = Array(historyMessages.suffix(maxAIHistoryMessages))
 
-        for message in historyMessages {
+        for message in boundedHistoryMessages {
             if message.isUser {
                 if let inputMessage = buildUserInputMessage(
                     text: message.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
@@ -534,6 +725,7 @@ extension ChatViewModel {
         if let currentInput = buildUserInputMessage(
             text: normalizedPrompt,
             files: normalizedFiles,
+            localDocumentURLs: localDocumentURLs,
             medicalRecords: normalizedMedicalRecords,
             allowImageInputs: true
         ) {
@@ -545,6 +737,7 @@ extension ChatViewModel {
     private func buildUserInputMessage(
         text: String,
         files: [String],
+        localDocumentURLs: [URL] = [],
         medicalRecords: [String],
         allowImageInputs: Bool
     ) -> [String: Any]? {
@@ -562,7 +755,9 @@ extension ChatViewModel {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         let imageURLs = normalizedFiles.filter(isImageURLString)
-        let nonImageFiles = normalizedFiles.filter { !isImageURLString($0) }
+        let nonImageFiles = normalizedFiles.filter {
+            !isImageURLString($0) && !isPDFURLString($0)
+        }
 
         if allowImageInputs {
             for imageURL in imageURLs {
@@ -572,6 +767,10 @@ extension ChatViewModel {
                     "detail": "high"
                 ])
             }
+        }
+
+        if allowImageInputs {
+            content.append(contentsOf: buildLocalPDFInputItems(from: localDocumentURLs))
         }
 
         let listedFiles = allowImageInputs ? nonImageFiles : normalizedFiles
@@ -697,10 +896,238 @@ extension ChatViewModel {
         return supported.contains(fileExtension)
     }
 
+    private func isPDFURLString(_ value: String) -> Bool {
+        if let url = URL(string: value) {
+            return url.pathExtension.lowercased() == "pdf"
+        }
+        let path = value.split(separator: "?").first.map(String.init) ?? value
+        return URL(fileURLWithPath: path).pathExtension.lowercased() == "pdf"
+    }
+
+    private func buildLocalPDFInputItems(from localDocumentURLs: [URL]) -> [[String: Any]] {
+        localDocumentURLs.compactMap { url in
+            guard url.pathExtension.lowercased() == "pdf",
+                  let fileData = loadLocalDocumentData(from: url) else {
+                return nil
+            }
+
+            let dataURL = "data:application/pdf;base64,\(fileData.base64EncodedString())"
+            return [
+                "type": "input_file",
+                "filename": url.lastPathComponent,
+                "file_data": dataURL
+            ]
+        }
+    }
+
+    private func loadLocalDocumentData(from url: URL) -> Data? {
+        let shouldStopAccessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if shouldStopAccessing {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        return try? Data(contentsOf: url)
+    }
+
+    private func compactToolOutputForModel(_ rawOutput: String, toolName: String) -> String {
+        let trimmed = rawOutput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > maxAIToolOutputCharacters else {
+            return rawOutput
+        }
+
+        let compacted: String
+        if let jsonValue = toolJSONValue(from: trimmed) {
+            let payload: [String: Any] = [
+                "tool": toolName,
+                "truncated": true,
+                "originalCharacters": trimmed.count,
+                "result": compactToolJSONValue(jsonValue, depth: 0)
+            ]
+            compacted = jsonString(from: payload)
+                ?? fallbackToolPreviewPayload(toolName: toolName, rawOutput: trimmed)
+        } else {
+            compacted = fallbackToolPreviewPayload(toolName: toolName, rawOutput: trimmed)
+        }
+
+        print(
+            "ChatViewModel compacted tool output: tool=\(toolName), originalChars=\(trimmed.count), compactedChars=\(compacted.count)"
+        )
+        return compacted
+    }
+
+    private func toolJSONValue(from raw: String) -> Any? {
+        guard let data = raw.data(using: .utf8) else {
+            return nil
+        }
+        return try? JSONSerialization.jsonObject(with: data)
+    }
+
+    private func compactToolJSONValue(_ value: Any, depth: Int) -> Any {
+        if depth >= maxAIToolOutputDepth {
+            return summarizedToolJSONNode(value)
+        }
+
+        switch value {
+        case let string as String:
+            let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let nestedJSON = toolJSONValue(from: normalized) {
+                return compactToolJSONValue(nestedJSON, depth: depth + 1)
+            }
+            if string.count > maxAIToolOutputStringCharacters {
+                return [
+                    "preview": String(string.prefix(maxAIToolOutputStringCharacters)),
+                    "characters": string.count,
+                    "truncated": true
+                ]
+            }
+            return string
+        case let array as [Any]:
+            let sample = array.prefix(maxAIToolOutputArrayItems).map {
+                compactToolJSONValue($0, depth: depth + 1)
+            }
+            if array.count > maxAIToolOutputArrayItems {
+                return [
+                    "count": array.count,
+                    "items": sample,
+                    "truncated": true
+                ]
+            }
+            return sample
+        case let object as [String: Any]:
+            let keys = prioritizedToolKeys(from: object.keys)
+            var compacted: [String: Any] = [:]
+            for key in keys.prefix(maxAIToolOutputObjectKeys) {
+                guard let nested = object[key] else { continue }
+                compacted[key] = compactToolJSONValue(nested, depth: depth + 1)
+            }
+            if object.count > compacted.count {
+                compacted["_omittedKeys"] = object.count - compacted.count
+                compacted["_truncated"] = true
+            }
+            return compacted
+        case is NSNull, is NSNumber, is Bool:
+            return value
+        default:
+            return String(describing: value)
+        }
+    }
+
+    private func summarizedToolJSONNode(_ value: Any) -> Any {
+        switch value {
+        case let string as String:
+            if string.count > maxAIToolOutputStringCharacters {
+                return [
+                    "preview": String(string.prefix(maxAIToolOutputStringCharacters)),
+                    "characters": string.count,
+                    "truncated": true
+                ]
+            }
+            return string
+        case let array as [Any]:
+            return [
+                "count": array.count,
+                "items": array.prefix(1).map { compactToolJSONValue($0, depth: maxAIToolOutputDepth) },
+                "truncated": true
+            ]
+        case let object as [String: Any]:
+            return [
+                "keys": Array(prioritizedToolKeys(from: object.keys).prefix(maxAIToolOutputObjectKeys)),
+                "count": object.count,
+                "truncated": true
+            ]
+        case is NSNull, is NSNumber, is Bool:
+            return value
+        default:
+            return String(describing: value)
+        }
+    }
+
+    private func prioritizedToolKeys(from keys: Dictionary<String, Any>.Keys) -> [String] {
+        let priority = [
+            "status",
+            "message",
+            "error",
+            "title",
+            "summary",
+            "items",
+            "data",
+            "id",
+            "name",
+            "type",
+            "value",
+            "unit",
+            "date",
+            "createdAt",
+            "updatedAt"
+        ]
+        let keySet = Set(keys)
+        let prioritized = priority.filter { keySet.contains($0) }
+        let remaining = keySet.subtracting(priority).sorted()
+        return prioritized + remaining
+    }
+
+    private func jsonString(from value: Any) -> String? {
+        guard JSONSerialization.isValidJSONObject(value),
+              let data = try? JSONSerialization.data(withJSONObject: value),
+              let string = String(data: data, encoding: .utf8),
+              string.count <= maxAIToolOutputCharacters else {
+            return nil
+        }
+        return string
+    }
+
+    private func fallbackToolPreviewPayload(toolName: String, rawOutput: String) -> String {
+        let previewLimit = min(maxAIToolOutputCharacters - 256, 6_000)
+        let payload: [String: Any] = [
+            "tool": toolName,
+            "truncated": true,
+            "originalCharacters": rawOutput.count,
+            "preview": String(rawOutput.prefix(max(1_000, previewLimit)))
+        ]
+        if let encoded = jsonString(from: payload) {
+            return encoded
+        }
+        return String(rawOutput.prefix(2_000))
+    }
+
+    private func currentUserMessageId(chatId: String, originalId: String?) -> String? {
+        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedChatId.isEmpty else {
+            return nil
+        }
+
+        let chatMessages = messagesData
+            .filter { $0.chatId == normalizedChatId && $0.isUser }
+            .sorted { ($0.createdAt ?? Date.distantPast) > ($1.createdAt ?? Date.distantPast) }
+
+        let normalizedOriginalId = originalId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let normalizedOriginalId, !normalizedOriginalId.isEmpty {
+            if let matchedMessageId = chatMessages.first(where: { $0.originalId == normalizedOriginalId })?.id {
+                return matchedMessageId
+            }
+        }
+
+        return chatMessages.first?.id
+    }
+
     private func asReadableStreamError(_ error: Error) -> String {
         if let streamError = error as? AIStreamError {
             return streamError.localizedDescription
         }
         return error.localizedDescription
+    }
+
+    private func shouldRetryWithoutConversationState(for error: Error) -> Bool {
+        guard case .server(let message) = error as? AIStreamError else {
+            return false
+        }
+
+        let normalized = message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return normalized.contains("previous_response_id")
+            || normalized.contains("previous response")
+            || normalized.contains("response not found")
+            || normalized.contains("conversation state")
     }
 }

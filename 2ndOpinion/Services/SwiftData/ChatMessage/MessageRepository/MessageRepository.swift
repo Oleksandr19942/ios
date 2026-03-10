@@ -15,8 +15,6 @@ final class MessageRepository: ChatMessageService {
     private let localCache: ChatMessageLocalCache
     private let modelContext: ModelContext
     private let networkMonitor: NetworkMonitor
-    
-    var onNewMessages: (([ChatDataMessage]) -> Void)?
 
     init(
         networkService: ChatMessageNetworkService,
@@ -71,17 +69,12 @@ final class MessageRepository: ChatMessageService {
                     let (networkMessages, _) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
                     let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
                     try await localCache.saveMessages(messageDataModels)
-                    onNewMessages?(messageDataModels)
                 } catch {
                     Crashlytics.crashlytics().log("fetchMessages background sync failed for chat \(chatId): \(error.localizedDescription)")
                 }
             }
         }
         return (messages: cachedMessages, nextToken: nextToken)
-    }
-    
-    func sendMessage(chatId: String, message: String?, userId: String, files: [String]? = nil, medicalRecords: [String]? = nil, originalId: String? = nil) async throws {
-        try await networkService.sendMessage(chatId: chatId, message: message, userId: userId, files: files, medicalRecords: medicalRecords, originalId: originalId)
     }
     
     func updateMessage(message: ChatMessage, action: MessageAction) async throws -> ChatDataMessage {

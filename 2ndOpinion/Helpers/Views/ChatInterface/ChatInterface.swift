@@ -78,7 +78,7 @@ struct ChatInterface: View {
                             } deleteMessage: {
                                 chatViewModel.deleteLastUserMessage()
                             }
-                        } else if !networkMonitor.isConnected && !chatViewModel.isSendingMessage {
+                        } else if !networkMonitor.isConnected && chatViewModel.streamingAssistantMessageId == nil {
                             ErrorsView(
                                 image: .connectionsFailed,
                                 title: "Connection failed".localized,
@@ -91,7 +91,7 @@ struct ChatInterface: View {
                         if !isSavedMessages {
                             HStack {
                                 if chatViewModel.isLoadingMessages || summeryViewModel.isFetchingChatSummaries {
-                                    ShimmerTextView(isSendingMessage: $chatViewModel.isSendingMessage)
+                                    ShimmerTextView()
                                         .frame(height: 40)
                                         .id("shimmerLoading")
                                 }
@@ -143,7 +143,7 @@ struct ChatInterface: View {
                         }
                     }
                     .onChange(of: chatViewModel.isLoadingMessages) {
-                        guard chatViewModel.isSendingMessage else { return }
+                        guard chatViewModel.isLoadingMessages else { return }
                         scrollAfter(delay: 0.05) {
                             scrollViewProxy.scrollTo("shimmerLoading", anchor: .bottom)
                         }
@@ -429,7 +429,7 @@ struct ChatInterface: View {
                     summary: message.summary,
                     showOptions: $showOptions,
                     actions: message.actions,
-                    showContextActions: !(chatViewModel.isSendingMessage && chatViewModel.messagesData.last?.id == message.id),
+                    showContextActions: chatViewModel.streamingAssistantMessageId != message.id,
                     isBookmarked: message.isBookmarked,
                     likeStatus: message.likeStatus ?? 0,
                     isTopPadding: true,
@@ -524,10 +524,10 @@ struct ChatInterface: View {
              if chatViewModel.isSelectingMessages {
                  chatViewModel.toggleSelection(for: message)
              }
-         }
+        }
         .padding(.top, 8)
     }
-    
+
     @ViewBuilder
     private func userMessageView(for note: Note, scrollProxy: ScrollViewProxy) -> some View {
         Spacer()
@@ -592,7 +592,7 @@ struct ChatInterface: View {
     private func retryLastMessage() async {
         guard let chatId = chatViewModel.chat?.id,
               let userId = userViewModel.user?.id,
-              let messageToRetry = chatViewModel.messagesData.last else {
+              let messageToRetry = chatViewModel.messagesData.last(where: { $0.isUser }) else {
             return
         }
         

@@ -76,10 +76,11 @@ class MediaLoaderViewModel: ObservableObject {
     }
 
     private func applyLoadedData(_ data: Data) async -> Bool {
-        if let uiImage = downsampledImage(from: data, maxPixelSize: imageThumbnailMaxPixelSize) ?? UIImage(data: data) {
+        if PDFDocument(data: data) != nil {
+            let preview = Self.makePDFPreviewImage(from: data)
             await MainActor.run {
-                self.image = uiImage
-                self.pdfData = nil
+                self.image = preview
+                self.pdfData = data
                 self.fileSize = data.count
                 self.isLoading = false
                 self.isFailed = false
@@ -87,11 +88,10 @@ class MediaLoaderViewModel: ObservableObject {
             return true
         }
 
-        if PDFDocument(data: data) != nil {
-            let preview = Self.makePDFPreviewImage(from: data)
+        if let uiImage = downsampledImage(from: data, maxPixelSize: imageThumbnailMaxPixelSize) ?? UIImage(data: data) {
             await MainActor.run {
-                self.image = preview
-                self.pdfData = preview == nil ? data : nil
+                self.image = uiImage
+                self.pdfData = nil
                 self.fileSize = data.count
                 self.isLoading = false
                 self.isFailed = false
@@ -339,7 +339,7 @@ class MediaLoaderViewModel: ObservableObject {
                     let preview = Self.makePDFPreviewImage(from: data)
                     await MainActor.run {
                         self.image = preview
-                        self.pdfData = preview == nil ? data : nil
+                        self.pdfData = data
                         self.isLoading = false
                     }
                 } else if let image = UIImage(data: data) {

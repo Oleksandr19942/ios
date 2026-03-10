@@ -37,8 +37,8 @@ extension ChatViewModel {
         if skip && self.chat?.id == chat.id { return }
         UserDefaults.standard.lastActiveChatId = chat.id
         self.chat = chat
-        isSendingMessage = false
         isLoadingMessages = false
+        showHTTPErrorView = false
         stopListening()
         resetCurrentChat()
         await fetchMessagesForChat(chatId: chat.id)
@@ -106,6 +106,7 @@ extension ChatViewModel {
             switch result {
             case .success(let deletedChat):
                 print("✅ Chat deleted successfully: \(deletedChat)")
+                clearStoredAIResponseID(for: chat.id)
                 if let index = chats.firstIndex(where: { $0.id == chat.id }) {
                     chats.remove(at: index)
                 }
@@ -288,7 +289,6 @@ extension ChatViewModel {
     }
     
     private func resetProcessingStateForNewChat() {
-        isSendingMessage = false
         isLoadingMessages = false
         showMenu = false
         resetCurrentChat()

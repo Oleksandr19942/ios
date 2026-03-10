@@ -32,36 +32,6 @@ final class MessageNetworkManager: ChatMessageNetworkService {
         }
     }
     
-    func sendMessage(
-        chatId: String,
-        message: String?,
-        userId: String,
-        files: [String]? = nil,
-        medicalRecords: [String]? = nil,
-        originalId: String? = nil) async throws {
-        let document = """
-            query sendMessageV2($chatId: String!, $message: String, $userId: String!, $files: [String], $medicalRecords: [String], $originalId: String) {
-              sendMessageV2(chatId: $chatId, message: $message, userId: $userId, files: $files, medicalRecords: $medicalRecords, originalId: $originalId)
-            }
-        """
-
-        var variables: [String: Any] = [
-            "chatId": chatId,
-            "userId": userId
-        ]
-        if let message = message { variables["message"] = message }
-        if let files = files { variables["files"] = files }
-        if let medicalRecords = medicalRecords { variables["medicalRecords"] = medicalRecords }
-        if let originalId = originalId { variables["originalId"] = originalId }
-            
-        let request = GraphQLRequest<JSONValue>(
-            document: document,
-            variables: variables,
-            responseType: JSONValue.self
-        )
-        _ = try await Amplify.API.mutate(request: request)
-    }
-    
     func fetchMessages(forChatId chatId: String, limit: Int = 300, nextToken: String? = nil) async throws -> (messages: [ChatMessage], nextToken: String?) {
         let operationName = "listChatMessageByChatIdAndCreatedAt"
         let tokenArgument = nextToken != nil ? ", nextToken: \"\(nextToken!)\"" : ""

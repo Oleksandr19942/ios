@@ -5,6 +5,7 @@ struct AILocalToolExecutionContext {
     let defaultUserId: String?
     let defaultChatId: String?
     let defaultOwnerId: String?
+    let defaultMessageId: String?
     let defaultChatMessageIDs: [String]
 }
 
@@ -179,7 +180,10 @@ struct AILocalToolExecutor {
         if let explicitMessageIDs = stringArray(from: arguments["messagesId"]) {
             messagesId = mergeMessageIDs(primary: explicitMessageIDs, fallback: messagesId)
         }
-        if let messageId = stringValue(from: arguments["messageId"]), !messageId.isEmpty {
+        let defaultMessageId = context.defaultMessageId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedMessageId = stringValue(from: arguments["messageId"])
+            ?? (defaultMessageId?.isEmpty == false ? defaultMessageId : nil)
+        if let messageId = resolvedMessageId, !messageId.isEmpty {
             messagesId = mergeMessageIDs(primary: [messageId], fallback: messagesId)
         }
         if let from = stringValue(from: arguments["from"]), isValidAWSDateTime(from) {

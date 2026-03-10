@@ -42,8 +42,7 @@ struct MedicalRecordRowView: View {
     }
     
     private func isImageUrl(_ url: String) -> Bool {
-        let lower = url.lowercased()
-        return lower.hasSuffix(".jpg") || lower.hasSuffix(".jpeg") || lower.hasSuffix(".png")
+        FileTypeResolver.isImageURL(url)
     }
     
     var body: some View {

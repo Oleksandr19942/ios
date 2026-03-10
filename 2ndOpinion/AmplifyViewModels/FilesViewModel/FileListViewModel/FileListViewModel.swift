@@ -89,14 +89,6 @@ class FileListViewModel: ObservableObject {
     }
 
     private func inferredFileType(from urlString: String) -> String? {
-        guard let url = URL(string: urlString) else { return nil }
-        let ext = url.pathExtension.lowercased()
-        if ["jpg", "jpeg", "png", "heic", "webp", "gif"].contains(ext) {
-            return "image/\(ext)"
-        }
-        if ext == "pdf" {
-            return "application/pdf"
-        }
-        return nil
+        FileTypeResolver.mimeType(from: urlString)
     }
 }

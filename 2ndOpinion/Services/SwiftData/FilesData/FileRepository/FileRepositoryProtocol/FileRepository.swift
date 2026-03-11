@@ -8,6 +8,6 @@
 import Foundation
 
 protocol FileRepository {
-    func fetchFiles(byUserId userId: String, query: String?, limit: Int?) async throws -> [FileDataModel]
+    func fetchFiles(byUserId userId: String) async throws -> [FileDataModel]
     func deleteFile(fileId: String) async throws
 }

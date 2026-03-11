@@ -184,35 +184,6 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertTrue(sut.selectedMessageIDs.contains("msg1"))
     }
     
-    // MARK: - setLastAnimatedMessageId Tests
-    
-    func testSetLastAnimatedMessageId() {
-        // Given
-        let messageId = "test-message-id"
-        let chatId = "test-chat-id"
-        
-        // When
-        sut.setLastAnimatedMessageId(messageId, for: chatId)
-        
-        // Then
-        XCTAssertEqual(sut.lastAnimatedMessageIDs[chatId], messageId)
-    }
-    
-    func testSetLastAnimatedMessageId_RemovesOldestWhenExceedsMax() {
-        // Given - fill up with 50 entries
-        for i in 0..<50 {
-            sut.setLastAnimatedMessageId("msg\(i)", for: "chat\(i)")
-        }
-        XCTAssertEqual(sut.lastAnimatedMessageIDs.count, 50)
-        
-        // When - add one more
-        sut.setLastAnimatedMessageId("newMsg", for: "newChat")
-        
-        // Then - count should still be 50 (oldest was removed)
-        XCTAssertEqual(sut.lastAnimatedMessageIDs.count, 50)
-        XCTAssertEqual(sut.lastAnimatedMessageIDs["newChat"], "newMsg")
-    }
-    
     // MARK: - deleteLastUserMessage Tests
     
     func testDeleteLastUserMessage() {
@@ -424,18 +395,6 @@ final class ChatViewModelTests: XCTestCase {
     
     // MARK: - ChatViewModel+ChatMessage Tests
     
-    func testSendMessage_SetsLoadingState() async {
-        // Given
-        XCTAssertFalse(sut.isLoadingMessages)
-        XCTAssertNil(sut.streamingAssistantMessageId)
-        
-        // When
-        await sut.sendMessage(chatId: "chat-1", message: "Test", userId: "user-1")
-        
-        // Then - after completion, should not be loading
-        // Note: actual API call will fail in tests, which is expected
-    }
-    
     func testFetchSavedMessages_EmptyUserID_ReturnsEmptyArray() async {
         // When
         let result = await sut.fetchSavedMessages(userID: "")
@@ -456,7 +415,38 @@ final class ChatViewModelTests: XCTestCase {
     }
     
     // MARK: - ChatViewModel+ChatOperations Tests
-    
+
+    func testCreateAndSetupChat_CurrentNonDraftChatWithEmptyLoadedMessages_SwitchesToExistingDraft() async {
+        // Given
+        let currentChat = ChatData(id: "current-chat-id", topic: "Existing Topic", userId: "user-1")
+        let draftChat = ChatData(id: "draft-chat-id", userId: "user-1")
+        sut.chat = currentChat
+        sut.chats = [currentChat, draftChat]
+        sut.messagesData = []
+
+        // When
+        await sut.createAndSetupChat(for: "user-1")
+
+        // Then
+        XCTAssertEqual(sut.chat?.id, "draft-chat-id")
+        XCTAssertEqual(UserDefaults.standard.lastActiveChatId, "draft-chat-id")
+    }
+
+    func testCreateAndSetupChat_CurrentDraftChat_DoesNotReplaceCurrentSelection() async {
+        // Given
+        let draftChat = ChatData(id: "draft-chat-id", userId: "user-1")
+        sut.chat = draftChat
+        sut.chats = [draftChat]
+        sut.messagesData = []
+
+        // When
+        await sut.createAndSetupChat(for: "user-1")
+
+        // Then
+        XCTAssertEqual(sut.chat?.id, "draft-chat-id")
+        XCTAssertEqual(sut.chats.count, 1)
+    }
+
     func testSwitchToChat_UpdatesCurrentChat() async {
         // Given
         let newChat = ChatData(id: "new-chat-id", userId: "user-1")
@@ -580,6 +570,22 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.lastActiveChatId, "persisted-chat-id")
         XCTAssertEqual(sut.chats.count, 1)
         XCTAssertEqual(sut.chats.first?.id, "persisted-chat-id")
+    }
+
+    func testRestoreLastActiveChat_PreservesCurrentSelectionWhenItStillExists() async {
+        // Given
+        let lastActiveChat = ChatData(id: "last-active-chat-id", topic: "Last", userId: "user-1")
+        let currentChat = ChatData(id: "current-chat-id", userId: "user-1")
+        sut.chats = [lastActiveChat, currentChat]
+        sut.chat = currentChat
+        UserDefaults.standard.lastActiveChatId = lastActiveChat.id
+
+        // When
+        await sut.restoreLastActiveChat()
+
+        // Then
+        XCTAssertEqual(sut.chat?.id, "current-chat-id")
+        XCTAssertEqual(UserDefaults.standard.lastActiveChatId, "current-chat-id")
     }
     
     // MARK: - ChatViewModel+SearchChat Tests

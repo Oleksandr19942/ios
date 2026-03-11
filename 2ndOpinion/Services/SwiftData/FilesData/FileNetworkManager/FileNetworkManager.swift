@@ -5,50 +5,22 @@
 //  Created by Oleksandr Metelev on 07.03.2025.
 //
 
-import SwiftUI
+import Foundation
 import Amplify
 import FirebaseCrashlytics
 
 final class FileNetworkManager: FileNetworkService {
-    func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [DataFromFile] {
-        let customQuery = """
-        query SearchFiles($userId: String!, $query: String, $limit: Int) {
-            searchFiles(userId: $userId, query: $query, limit: $limit) {
-                id
-                name
-                structuredInformation
-                description
-                type
-                path
-                thumbnail
-                avatar 
-                owner
-                createdAt
-                updatedAt
-                chatId
-                messageId
-                isDeleted
-            }
-        }
-        """
-        
-        var variables: [String: Any] = ["userId": userId]
-        if let query = query { variables["query"] = query }
-        if let limit = limit { variables["limit"] = limit }
-        
-        let request = GraphQLRequest<[DataFromFile]>(
-            document: customQuery,
-            variables: variables,
-            responseType: [DataFromFile].self,
-            decodePath: "searchFiles"
+    func fetchFiles(byUserId userId: String) async throws -> [DataFromFile] {
+        let request = GraphQLRequest<DataFromFile>.list(
+            DataFromFile.self,
+            where: DataFromFile.keys.userId == userId && DataFromFile.keys.isDeleted != true
         )
-        
+
         do {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let files):
-                let filteredFiles = files.filter { $0.isDeleted != true }
-                return filteredFiles
+                return Array(files)
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("Error in fetchFiles(byUserId:): \(error.localizedDescription)")

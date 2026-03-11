@@ -16,19 +16,13 @@ actor FileLocalCache {
         self.modelContext = modelContext
     }
 
-    func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async throws -> [FileDataModel] {
-        var predicate: Predicate<FileDataModel> = #Predicate { $0.userId == userId }
-        if let query = query, !query.isEmpty {
-            predicate = #Predicate {
-                $0.userId == userId &&
-                ($0.name?.localizedStandardContains(query) ?? false)
+    func fetchFiles(byUserId userId: String) async throws -> [FileDataModel] {
+        let descriptor = FetchDescriptor<FileDataModel>(
+            predicate: #Predicate {
+                $0.userId == userId && $0.isDeleted != true
             }
-        }
-        var descriptor = FetchDescriptor<FileDataModel>(predicate: predicate)
-        if let limit = limit {
-            descriptor.fetchLimit = limit
-        }
-        
+        )
+
         do {
             let fetchedFiles = try modelContext.fetch(descriptor)
             return fetchedFiles

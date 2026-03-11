@@ -5,7 +5,6 @@
 //  Created by Oleksandr Metelev on 20.02.2025.
 //
 
-import Amplify
 import Foundation
 import FirebaseCrashlytics
 
@@ -22,13 +21,13 @@ class FileListViewModel: ObservableObject {
         self.fileRepository = fileRepository
     }
     
-    func fetchFiles(byUserId userId: String, query: String? = nil, limit: Int? = nil) async {
+    func fetchFiles(byUserId userId: String) async {
         self.isLoading = true
         self.errorMessage = nil
         defer { self.isLoading = false }
         
         do {
-            let fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId, query: query, limit: limit)
+            let fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId)
             self.files = fetchedFiles.sorted {
                 let lhsDate = $0.updatedAt ?? $0.createdAt ?? .distantPast
                 let rhsDate = $1.updatedAt ?? $1.createdAt ?? .distantPast

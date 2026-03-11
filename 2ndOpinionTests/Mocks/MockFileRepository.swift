@@ -19,35 +19,21 @@ final class MockFileRepository: FileRepository {
     
     // MARK: - Call Tracking
     var fetchFilesCallCount = 0
-    var fetchFilesArguments: [(userId: String, query: String?, limit: Int?)] = []
+    var fetchFilesArguments: [String] = []
     var deleteFileCallCount = 0
     var deleteFileArguments: [String] = []
     
     // MARK: - FileRepository Protocol
     
-    func fetchFiles(byUserId userId: String, query: String?, limit: Int?) async throws -> [FileDataModel] {
+    func fetchFiles(byUserId userId: String) async throws -> [FileDataModel] {
         fetchFilesCallCount += 1
-        fetchFilesArguments.append((userId, query, limit))
+        fetchFilesArguments.append(userId)
         
         if shouldThrowError {
             throw errorToThrow
         }
-        
-        var result = files
-        
-        // Apply query filter if provided
-        if let query = query, !query.isEmpty {
-            result = result.filter { file in
-                file.name?.lowercased().contains(query.lowercased()) ?? false
-            }
-        }
-        
-        // Apply limit if provided
-        if let limit = limit {
-            result = Array(result.prefix(limit))
-        }
-        
-        return result
+
+        return files
     }
     
     func deleteFile(fileId: String) async throws {

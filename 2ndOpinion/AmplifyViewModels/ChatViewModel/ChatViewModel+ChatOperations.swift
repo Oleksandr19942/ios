@@ -16,16 +16,12 @@ extension ChatViewModel {
     func createAndSetupChat(for userID: String) async {
         if let current = self.chat,
            current.userId == userID,
-           messagesData.isEmpty {
+           await isDraftChat(current, loadedMessages: messagesData) {
             return
         }
 
-        if let existingEmptyChat = chats.first(where: { chat in
-            chat.userId == userID &&
-            messagesData.filter { $0.chatId == chat.id }.isEmpty &&
-            (chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        }) {
-            await switchToChat(existingEmptyChat)
+        if let existingDraftChat = await findExistingDraftChat(for: userID, excluding: chat?.id) {
+            await switchToChat(existingDraftChat)
             return
         }
         resetProcessingStateForNewChat()
@@ -293,5 +289,35 @@ extension ChatViewModel {
         showMenu = false
         resetCurrentChat()
         stopListening()
+    }
+
+    private func isDraftChat(_ chat: ChatData, loadedMessages: [ChatDataMessage]? = nil) async -> Bool {
+        let trimmedTopic = chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard trimmedTopic.isEmpty else { return false }
+
+        if self.chat?.id == chat.id, isLoadingPagination {
+            return false
+        }
+
+        if let loadedMessages = loadedMessages {
+            return loadedMessages.filter { $0.chatId == chat.id }.isEmpty
+        }
+
+        let cachedMessages = (try? await localCache.fetchMessages(forChatId: chat.id)) ?? []
+        return cachedMessages.isEmpty
+    }
+
+    private func findExistingDraftChat(for userID: String, excluding excludedChatID: String? = nil) async -> ChatData? {
+        for chat in chats where chat.userId == userID {
+            if let excludedChatID, chat.id == excludedChatID {
+                continue
+            }
+
+            if await isDraftChat(chat) {
+                return chat
+            }
+        }
+
+        return nil
     }
 }

@@ -8,6 +8,6 @@
 import Foundation
 
 protocol FileNetworkService {
-    func fetchFiles(byUserId userId: String, query: String?, limit: Int?) async throws -> [DataFromFile]
+    func fetchFiles(byUserId userId: String) async throws -> [DataFromFile]
     func deleteFile(fileId: String) async throws
 }

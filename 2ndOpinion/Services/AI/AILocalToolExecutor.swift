@@ -738,7 +738,7 @@ struct AILocalToolExecutor {
 
         let data: Any
         if let parsed = jsonValueIfPossible(from: item.data) {
-            data = parsed
+            data = prunedAppleHealthPayload(parsed) ?? [:]
         } else {
             data = item.data ?? ""
         }
@@ -751,6 +751,35 @@ struct AILocalToolExecutor {
             "createdAt": item.createdAt ?? "",
             "updatedAt": item.updatedAt ?? ""
         ]
+    }
+
+    private func prunedAppleHealthPayload(_ value: Any) -> Any? {
+        switch value {
+        case is NSNull:
+            return nil
+        case let string as String:
+            let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
+            return normalized.isEmpty ? nil : string
+        case let array as [Any]:
+            let cleaned = array.compactMap(prunedAppleHealthPayload)
+            return cleaned.isEmpty ? nil : cleaned
+        case let object as [String: Any]:
+            var cleaned: [String: Any] = [:]
+            for key in object.keys.sorted() {
+                guard let nested = object[key],
+                      let cleanedValue = prunedAppleHealthPayload(nested) else {
+                    continue
+                }
+                cleaned[key] = cleanedValue
+            }
+            return cleaned.isEmpty ? nil : cleaned
+        case let bool as Bool:
+            return bool
+        case let number as NSNumber:
+            return number
+        default:
+            return value
+        }
     }
 
     private func serializeAttachment(_ attachment: customFilesType?) -> [String: Any]? {

@@ -128,6 +128,12 @@ class ChatViewModel: ObservableObject {
     }
     
     func restoreLastActiveChat() async {
+        if let currentChat = chat,
+           chats.contains(where: { $0.id == currentChat.id }) {
+            UserDefaults.standard.lastActiveChatId = currentChat.id
+            return
+        }
+
         if let lastChatId = UserDefaults.standard.lastActiveChatId,
            let chat = chats.first(where: { $0.id == lastChatId }) {
             await switchToChat(chat, skip: false)

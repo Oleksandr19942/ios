@@ -54,6 +54,7 @@ struct AIConfigService {
             if let prompt = payload.getSystemPrompt?
                 .trimmingCharacters(in: .whitespacesAndNewlines),
                !prompt.isEmpty {
+//                print("AIConfigService system prompt: \(prompt)")
                 return prompt
             }
             throw AIConfigServiceError.emptySystemPrompt

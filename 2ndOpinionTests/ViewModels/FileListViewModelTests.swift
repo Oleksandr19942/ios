@@ -69,7 +69,7 @@ final class FileListViewModelTests: XCTestCase {
         
         // Then
         XCTAssertEqual(mockFileRepository.fetchFilesCallCount, 1)
-        XCTAssertEqual(mockFileRepository.fetchFilesArguments.first?.userId, "test-user-id")
+        XCTAssertEqual(mockFileRepository.fetchFilesArguments.first, "test-user-id")
         XCTAssertEqual(sut.files.count, 2)
         XCTAssertFalse(sut.isLoading)
         XCTAssertNil(sut.errorMessage)
@@ -91,35 +91,6 @@ final class FileListViewModelTests: XCTestCase {
         // Then - newest first
         XCTAssertEqual(sut.files.first?.id, "file-2")
         XCTAssertEqual(sut.files.last?.id, "file-1")
-    }
-    
-    func testFetchFiles_WithQuery_PassesQuery() async {
-        // Given
-        let file1 = createTestFile(id: "file-1", name: "document.pdf")
-        mockFileRepository.files = [file1]
-        
-        // When
-        await sut.fetchFiles(byUserId: "test-user-id", query: "document")
-        
-        // Then
-        XCTAssertEqual(mockFileRepository.fetchFilesCallCount, 1)
-        XCTAssertEqual(mockFileRepository.fetchFilesArguments.first?.query, "document")
-    }
-    
-    func testFetchFiles_WithLimit_PassesLimit() async {
-        // Given
-        let file1 = createTestFile(id: "file-1")
-        let file2 = createTestFile(id: "file-2")
-        let file3 = createTestFile(id: "file-3")
-        mockFileRepository.files = [file1, file2, file3]
-        
-        // When
-        await sut.fetchFiles(byUserId: "test-user-id", limit: 2)
-        
-        // Then
-        XCTAssertEqual(mockFileRepository.fetchFilesCallCount, 1)
-        XCTAssertEqual(mockFileRepository.fetchFilesArguments.first?.limit, 2)
-        XCTAssertEqual(sut.files.count, 2)
     }
     
     func testFetchFiles_EmptyResult() async {

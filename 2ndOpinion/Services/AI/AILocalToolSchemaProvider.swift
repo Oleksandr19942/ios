@@ -16,7 +16,7 @@ struct AILocalToolSchemaProvider {
     private func changeAdditionInformationTool() -> [String: Any] {
         strictTool(
             name: "ChangeAdditionInformation",
-            description: "Update one profile field after explicit confirmation.",
+            description: "Update a persistent user profile field only after the user explicitly confirms the change. The current authenticated user context is injected by the app.",
             properties: [
                 "parameterName": [
                     "type": "string",
@@ -53,7 +53,7 @@ struct AILocalToolSchemaProvider {
     private func createSummaryInChatTool() -> [String: Any] {
         strictTool(
             name: "CreateSummaryInChat",
-            description: "Create a chat summary.",
+            description: "Create a summary for the current chat. The current chat context is injected by the app, so chatId is optional unless a different chat is explicitly required.",
             properties: [
                 "chatId": nullableStringProperty(),
                 "messageId": nullableStringProperty(),
@@ -68,7 +68,7 @@ struct AILocalToolSchemaProvider {
     private func searchSpecialistClinicTool() -> [String: Any] {
         strictTool(
             name: "SearchSpecialistClinic",
-            description: "Find clinics or doctors.",
+            description: "Find clinics or doctors for a requested medical specialty in a specific location. Use only for medical provider search.",
             properties: [
                 "medicalSpecialty": [
                     "type": "string"
@@ -84,7 +84,7 @@ struct AILocalToolSchemaProvider {
     private func getMedicalRecordByIdTool() -> [String: Any] {
         strictTool(
             name: "GetMedicalRecordById",
-            description: "Fetch one medical record by id.",
+            description: "Fetch one exact medical record by id. Use only when the id is already known.",
             properties: [
                 "id": [
                     "type": "string"
@@ -97,7 +97,7 @@ struct AILocalToolSchemaProvider {
     private func getMedicationByIdTool() -> [String: Any] {
         strictTool(
             name: "GetMedicationById",
-            description: "Fetch one medication by id.",
+            description: "Fetch one exact medication by id. Use only when the id is already known.",
             properties: [
                 "id": [
                     "type": "string"
@@ -110,7 +110,7 @@ struct AILocalToolSchemaProvider {
     private func getLatestAppleHealthRecordsTool() -> [String: Any] {
         strictTool(
             name: "GetLatestAppleHealthRecords",
-            description: "Fetch latest Apple Health snapshots.",
+            description: "Fetch the user's latest Apple Health snapshots. The current authenticated user context is injected by the app.",
             properties: [
                 "limit": [
                     "type": ["integer", "null"]
@@ -123,7 +123,7 @@ struct AILocalToolSchemaProvider {
     private func semanticSearchTool() -> [String: Any] {
         strictTool(
             name: "SemanticSearch",
-            description: "Search the user's stored data.",
+            description: "Search within the user's own stored data such as medical records, messages, files, chat summaries, medications, and Apple Health. This is the local equivalent of the legacy semanticSearch tool. The current authenticated user context is injected by the app.",
             properties: [
                 "query": [
                     "type": "string"

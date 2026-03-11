@@ -66,6 +66,9 @@ class ChatViewModel: ObservableObject {
     let aiOutputFormatter = AIOutputFormatter()
     let aiToolSchemaProvider = AILocalToolSchemaProvider()
     let aiToolExecutor = AILocalToolExecutor()
+    let aiAssistantPayloadParser = ChatAIAssistantPayloadParser()
+    let aiToolOutputCompactor = ChatAIToolOutputCompactor()
+    let aiFileMetadataPersistenceManager: ChatAIFileMetadataPersistenceManager
     var aiConfiguration = AIModelConfiguration()
     var aiConfigLoaded = false
     var streamTask: Task<Void, Never>?
@@ -82,8 +85,30 @@ class ChatViewModel: ObservableObject {
         streamingAssistantMessageId != nil || isLoadingMessages
     }
 
+    var aiConversationInputBuilder: ChatAIConversationInputBuilder {
+        ChatAIConversationInputBuilder(maxHistoryMessages: maxAIHistoryMessages)
+    }
+
+    var aiConversationRunner: ChatAIConversationRunner {
+        ChatAIConversationRunner(
+            maxToolCallTurns: maxAIToolCallTurns,
+            outputFormatter: aiOutputFormatter,
+            toolSchemaProvider: aiToolSchemaProvider,
+            toolExecutor: aiToolExecutor,
+            toolOutputCompactor: aiToolOutputCompactor
+        )
+    }
+
+    var aiFileAttachmentEnrichmentManager: ChatAIFileAttachmentEnrichmentManager {
+        ChatAIFileAttachmentEnrichmentManager(
+            inputBuilder: aiConversationInputBuilder,
+            payloadParser: aiAssistantPayloadParser
+        )
+    }
+
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
         self.modelContext = modelContext
+        self.aiFileMetadataPersistenceManager = ChatAIFileMetadataPersistenceManager(modelContext: modelContext)
         let localCache = ChatMessageLocalCache(modelContext: modelContext)
         let networkService = MessageNetworkManager()
         self.repository = MessageRepository(
@@ -559,8 +584,16 @@ class ChatViewModel: ObservableObject {
             return
         }
 
+        var savedPaths = Set<String>()
         for attachment in attachments {
+            let path = attachment.link?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !path.isEmpty else { continue }
+            guard savedPaths.insert(path).inserted else { continue }
             guard let fileRecord = makeFileRecord(from: attachment, message: message, ownerId: ownerId) else {
+                continue
+            }
+
+            if await fileRecordExists(path: path, messageId: message.id) {
                 continue
             }
 
@@ -610,6 +643,35 @@ class ChatViewModel: ObservableObject {
 
     private func dataFromFileType(from attachment: customFilesType, path: String) -> DataFromFileType? {
         FileTypeResolver.dataFromFileType(mimeType: attachment.type, path: path)
+    }
+
+    private func fileRecordExists(path: String, messageId: String) async -> Bool {
+        let normalizedPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedMessageId = messageId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedPath.isEmpty, !normalizedMessageId.isEmpty else {
+            return false
+        }
+
+        let request = GraphQLRequest<DataFromFile>.list(
+            DataFromFile.self,
+            where: DataFromFile.keys.messageId == normalizedMessageId && DataFromFile.keys.path == normalizedPath
+        )
+
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let records):
+                return !Array(records).isEmpty
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Failed to check existing file record. Error: \(error.localizedDescription)")
+                return false
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error checking existing file record: \(error.localizedDescription)")
+            return false
+        }
     }
 
     func ensureMessageExistsInDatabase(_ message: ChatMessage) async -> Bool {

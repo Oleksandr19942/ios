@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 import FirebaseCrashlytics
 
 @MainActor
@@ -16,9 +17,11 @@ class FileListViewModel: ObservableObject {
     @Published var errorMessage: String?
     
     private let fileRepository: FileRepository
+    private let modelContext: ModelContext
     
-    init(fileRepository: FileRepository) {
+    init(fileRepository: FileRepository, modelContext: ModelContext) {
         self.fileRepository = fileRepository
+        self.modelContext = modelContext
     }
     
     func fetchFiles(byUserId userId: String) async {
@@ -61,17 +64,30 @@ class FileListViewModel: ObservableObject {
         }
     }
 
-    func appendUploadedFiles(urls: [String], userId: String, chatId: String, createdAt: Date = Date()) {
+    func appendUploadedFiles(
+        urls: [String],
+        userId: String,
+        chatId: String,
+        createdAt: Date = Date(),
+        uploadedMetadataByPath: [String: UploadedFileMetadata] = [:]
+    ) {
         guard !urls.isEmpty else { return }
-        let existingPaths = Set(files.compactMap { $0.path })
-        let newFiles = urls
+        var seenPaths = Set<String>()
+        let normalizedURLs = urls
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .filter { seenPaths.insert($0).inserted }
+        let existingPaths = Set(files.compactMap { $0.path }).union(storedPaths(for: normalizedURLs))
+        let newFiles: [FileDataModel] = normalizedURLs
             .filter { !existingPaths.contains($0) }
             .map { url in
-                FileDataModel(
+                let metadata = uploadedMetadataByPath[url]
+                return FileDataModel(
                     userId: userId,
-                    name: URL(string: url)?.lastPathComponent,
+                    name: metadata?.name ?? URL(string: url)?.lastPathComponent,
                     fileType: inferredFileType(from: url),
                     path: url,
+                    fileSize: metadata?.fileSize,
                     createdAt: createdAt,
                     updatedAt: createdAt,
                     chatId: chatId
@@ -79,12 +95,40 @@ class FileListViewModel: ObservableObject {
             }
 
         guard !newFiles.isEmpty else { return }
+        for file in newFiles {
+            modelContext.insert(file)
+        }
+        do {
+            try modelContext.save()
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Failed to persist uploaded file placeholders: \(error.localizedDescription)")
+        }
         files.insert(contentsOf: newFiles, at: 0)
         files.sort {
             let lhsDate = $0.updatedAt ?? $0.createdAt ?? .distantPast
             let rhsDate = $1.updatedAt ?? $1.createdAt ?? .distantPast
             return lhsDate > rhsDate
         }
+    }
+
+    private func storedPaths(for urls: [String]) -> Set<String> {
+        var persistedPaths = Set<String>()
+
+        for url in urls {
+            let normalizedURL = url.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !normalizedURL.isEmpty else { continue }
+
+            let descriptor = FetchDescriptor<FileDataModel>(
+                predicate: #Predicate { $0.path == normalizedURL }
+            )
+            if let records = try? modelContext.fetch(descriptor),
+               !records.isEmpty {
+                persistedPaths.insert(normalizedURL)
+            }
+        }
+
+        return persistedPaths
     }
 
     private func inferredFileType(from urlString: String) -> String? {

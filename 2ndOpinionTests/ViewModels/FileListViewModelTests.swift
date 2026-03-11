@@ -7,7 +7,6 @@
 
 import XCTest
 import SwiftData
-import Amplify
 @testable import _ndOpinion
 
 @MainActor
@@ -17,18 +16,27 @@ final class FileListViewModelTests: XCTestCase {
     
     private var sut: FileListViewModel!
     private var mockFileRepository: MockFileRepository!
+    private var modelContainer: ModelContainer!
+    private var modelContext: ModelContext!
     
     // MARK: - Setup & Teardown
     
     override func setUp() async throws {
         try await super.setUp()
         mockFileRepository = MockFileRepository()
-        sut = FileListViewModel(fileRepository: mockFileRepository)
+        modelContainer = createInMemoryModelContainer()
+        modelContext = modelContainer.mainContext
+        sut = FileListViewModel(
+            fileRepository: mockFileRepository,
+            modelContext: modelContext
+        )
     }
     
     override func tearDown() async throws {
         sut = nil
         mockFileRepository = nil
+        modelContext = nil
+        modelContainer = nil
         try await super.tearDown()
     }
     
@@ -37,12 +45,14 @@ final class FileListViewModelTests: XCTestCase {
     private func createTestFile(
         id: String = UUID().uuidString,
         name: String = "test-file.pdf",
+        path: String? = nil,
         chatId: String = "chat-id",
         createdAt: Date? = nil
     ) -> FileDataModel {
         return FileDataModel(
             id: id,
             name: name,
+            path: path,
             createdAt: createdAt,
             chatId: chatId
         )
@@ -234,6 +244,54 @@ final class FileListViewModelTests: XCTestCase {
         
         // Then
         XCTAssertNil(sut.errorMessage)
+    }
+
+    // MARK: - appendUploadedFiles Tests
+
+    func testAppendUploadedFiles_InsertsPlaceholderIntoListAndStore() throws {
+        let url = "https://example.com/report.pdf"
+
+        sut.appendUploadedFiles(
+            urls: [url],
+            userId: "user-1",
+            chatId: "chat-1"
+        )
+
+        XCTAssertEqual(sut.files.count, 1)
+        XCTAssertEqual(sut.files.first?.path, url)
+
+        let descriptor = FetchDescriptor<FileDataModel>(
+            predicate: #Predicate { $0.path == url }
+        )
+        let storedFiles = try modelContext.fetch(descriptor)
+        XCTAssertEqual(storedFiles.count, 1)
+        XCTAssertEqual(storedFiles.first?.path, url)
+    }
+
+    func testAppendUploadedFiles_SkipsDuplicateWhenAlreadyPersistedButNotLoadedInMemory() throws {
+        let url = "https://example.com/existing.pdf"
+        let persistedFile = createTestFile(
+            id: "persisted-file",
+            name: "existing.pdf",
+            path: url,
+            chatId: "chat-1"
+        )
+        modelContext.insert(persistedFile)
+        try modelContext.save()
+        sut.files = []
+
+        sut.appendUploadedFiles(
+            urls: [url],
+            userId: "user-1",
+            chatId: "chat-1"
+        )
+
+        let descriptor = FetchDescriptor<FileDataModel>(
+            predicate: #Predicate { $0.path == url }
+        )
+        let storedFiles = try modelContext.fetch(descriptor)
+        XCTAssertEqual(storedFiles.count, 1)
+        XCTAssertTrue(sut.files.isEmpty)
     }
     
     // MARK: - Multiple Operations Tests

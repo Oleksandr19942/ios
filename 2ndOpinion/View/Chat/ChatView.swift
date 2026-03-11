@@ -320,6 +320,12 @@ struct ChatView: View {
 
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
         let uploadedSignedFileUrls = fileUploadViewModel.uploadedSignedFileUrl.map { $0.absoluteString }
+        let uploadedMetadataByPath = fileUploadViewModel.uploadedMetadataByPath
+        let attachedFiles = makeAttachedFileReferences(
+            uploadedFileUrls: uploadedFileUrls,
+            uploadedSignedFileUrls: uploadedSignedFileUrls,
+            uploadedMetadataByPath: uploadedMetadataByPath
+        )
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
         let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
 
@@ -354,7 +360,8 @@ struct ChatView: View {
                 urls: uploadedFileUrls,
                 userId: userId,
                 chatId: chatId,
-                createdAt: currentDate
+                createdAt: currentDate,
+                uploadedMetadataByPath: uploadedMetadataByPath
             )
         }
         
@@ -376,6 +383,7 @@ struct ChatView: View {
                 message: currentMessageText,
                 userId: userId,
                 files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
+                attachedFiles: attachedFiles,
                 localDocumentURLs: selectedDocumentURLs,
                 medicalRecords: selectedMedicalIds,
                 originalId: originalId
@@ -383,8 +391,7 @@ struct ChatView: View {
         }
         await chatViewModel.persistMessagesToLocal([localMessage])
         await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
-        fileUploadViewModel.uploadedFileUrl.removeAll()
-        fileUploadViewModel.uploadedSignedFileUrl.removeAll()
+        fileUploadViewModel.clearUploadedState()
     }
 
     private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
@@ -396,6 +403,27 @@ struct ChatView: View {
             type: FileTypeResolver.mimeType(from: urlString),
             kind: FileTypeResolver.fileKind(from: urlString)
         )
+    }
+
+    private func makeAttachedFileReferences(
+        uploadedFileUrls: [String],
+        uploadedSignedFileUrls: [String],
+        uploadedMetadataByPath: [String: UploadedFileMetadata]
+    ) -> [AIAttachedFileReference] {
+        uploadedFileUrls.enumerated().map { index, persistentPath in
+            let accessURL = index < uploadedSignedFileUrls.count ? uploadedSignedFileUrls[index] : persistentPath
+            let metadata = uploadedMetadataByPath[persistentPath]
+            let fallbackName = URL(string: persistentPath)?.lastPathComponent
+                ?? URL(string: accessURL)?.lastPathComponent
+                ?? persistentPath
+
+            return AIAttachedFileReference(
+                persistentPath: persistentPath,
+                accessURL: accessURL,
+                name: metadata?.name ?? fallbackName,
+                fileSize: metadata?.fileSize
+            )
+        }
     }
 }
 

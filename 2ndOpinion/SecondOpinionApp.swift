@@ -26,16 +26,17 @@ struct SecondOpinionApp: App {
     private let networkMonitor = NetworkMonitor()
 
     init() {
+        let mainContext = modelContainer.container.mainContext
         let summaryVM = SummeryViewModel()
         _summeryViewModel = StateObject(wrappedValue: summaryVM)
 
         let userNetworkService = UserNetworkManager()
-        let userLocalCache = UserLocalCache(modelContext: modelContainer.container.mainContext)
+        let userLocalCache = UserLocalCache(modelContext: mainContext)
         let userRepository = DefaultUserRepository(
             networkService: userNetworkService,
             localCache: userLocalCache
         )
-        let chatVM = ChatViewModel(modelContext: modelContainer.container.mainContext, networkMonitor: networkMonitor)
+        let chatVM = ChatViewModel(modelContext: mainContext, networkMonitor: networkMonitor)
         chatVM.summaryFetchingController = summaryVM
         _chatViewModel = StateObject(wrappedValue: chatVM)
 
@@ -46,13 +47,18 @@ struct SecondOpinionApp: App {
         _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userVM))
 
         let fileNetworkService = FileNetworkManager()
-        let fileLocalCache = FileLocalCache(modelContext: modelContainer.container.mainContext)
+        let fileLocalCache = FileLocalCache(modelContext: mainContext)
         let fileRepository = DefaultFileRepository(
             networkService: fileNetworkService,
             localCache: fileLocalCache,
-            modelContext: modelContainer.container.mainContext
+            modelContext: mainContext
         )
-        _fileListViewModel = StateObject(wrappedValue: FileListViewModel(fileRepository: fileRepository))
+        _fileListViewModel = StateObject(
+            wrappedValue: FileListViewModel(
+                fileRepository: fileRepository,
+                modelContext: mainContext
+            )
+        )
 
         AWSInitializer.shared.configureAmplfy()
     }

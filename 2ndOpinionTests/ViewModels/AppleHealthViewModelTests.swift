@@ -98,7 +98,7 @@ final class AppleHealthViewModelTests: XCTestCase {
         let lastSavedBefore = defaults.object(forKey: "appleHealth.lastSavedDate")
         
         // When
-        await sut.saveAppleHealthOncePerDay()
+        await sut.saveAppleHealthOnLaunch()
         
         // Then - should not have set the date
         let lastSavedAfter = defaults.object(forKey: "appleHealth.lastSavedDate")
@@ -114,7 +114,7 @@ final class AppleHealthViewModelTests: XCTestCase {
         mockUserViewModel.user = childUser
         
         // When
-        await sut.saveAppleHealthOncePerDay()
+        await sut.saveAppleHealthOnLaunch()
         
         // Then - nothing should happen for child account
         XCTAssertFalse(sut.isSaving)
@@ -133,7 +133,7 @@ final class AppleHealthViewModelTests: XCTestCase {
         UserDefaults.standard.set(today, forKey: "appleHealth.lastSavedDate")
         
         // When
-        await sut.saveAppleHealthOncePerDay()
+        await sut.saveAppleHealthOnLaunch()
         
         // Then - should not attempt to save
         // (we can't easily verify this without mocking more, but the date should remain the same)
@@ -154,7 +154,7 @@ final class AppleHealthViewModelTests: XCTestCase {
         UserDefaults.standard.set(yesterday, forKey: "appleHealth.lastSavedDate")
         
         // When
-        await sut.saveAppleHealthOncePerDay()
+        await sut.saveAppleHealthOnLaunch()
         
         // Then - should have attempted to save (even if it fails due to no auth)
         // The date should be updated if save was successful, or remain yesterday if failed

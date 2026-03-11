@@ -9,6 +9,11 @@ import Foundation
 import Amplify
 import FirebaseCrashlytics
 
+struct UploadedFileMetadata {
+    let name: String?
+    let fileSize: String?
+}
+
 class FileUploadViewModel: ObservableObject {
     @Published var ongoingUploads = 0
     @Published var uploadProgress: Double = 0.0
@@ -17,6 +22,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadedFileUrl: [URL] = []
     @Published var uploadedSignedFileUrl: [URL] = []
     @Published var uploadedOrder: [URL] = []
+    @Published var uploadedMetadataByPath: [String: UploadedFileMetadata] = [:]
     
     var isUploading: Bool {
         return ongoingUploads > 0
@@ -69,7 +75,8 @@ class FileUploadViewModel: ObservableObject {
         } else {
             localFileURL = fileURL
         }
-        
+
+        let localFileSize = formattedFileSize(for: localFileURL)
         let filePath = "public/users/\(userId)/chats/\(chatId)/files/\(normalizedFileName)"
         
         let uploadTask = Amplify.Storage.uploadFile(
@@ -94,6 +101,10 @@ class FileUploadViewModel: ObservableObject {
                     self.uploadedSignedFileUrl.append(url)
                     self.uploadedFileUrl.append(cleanUrl)
                     self.uploadedOrder.append(cleanUrl)
+                    self.uploadedMetadataByPath[cleanUrl.absoluteString] = UploadedFileMetadata(
+                        name: normalizedFileName,
+                        fileSize: localFileSize
+                    )
                     self.ongoingUploads -= 1
                 }
                 
@@ -114,6 +125,26 @@ class FileUploadViewModel: ObservableObject {
             }
         }
     }
+
+    private func formattedFileSize(for url: URL) -> String? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attributes[.size] as? NSNumber else {
+            return nil
+        }
+
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useKB, .useMB]
+        formatter.countStyle = .file
+        formatter.includesUnit = true
+        return formatter.string(fromByteCount: size.int64Value)
+    }
+
+    func clearUploadedState() {
+        uploadedFileUrl.removeAll()
+        uploadedSignedFileUrl.removeAll()
+        uploadedOrder.removeAll()
+        uploadedMetadataByPath.removeAll()
+    }
 }
 
 extension URL {
@@ -123,4 +154,3 @@ extension URL {
         return components?.url
     }
 }
-

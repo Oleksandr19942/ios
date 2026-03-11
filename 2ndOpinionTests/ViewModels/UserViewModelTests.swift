@@ -397,7 +397,12 @@ final class UserViewModelTests: XCTestCase {
     
     func testLoadUserData_HandlesUnknownDisplayName() {
         // Given
-        let testUser = TestDataFactory.createUserDataModel(displayName: "Unknown")
+        let testUser = TestDataFactory.createUserDataModel(
+            displayName: "Unknown",
+            firstName: nil,
+            middleName: nil,
+            lastName: nil
+        )
         sut.user = testUser
         
         // When
@@ -604,18 +609,6 @@ final class UserViewModelTests: XCTestCase {
         // Then - should set error or load accounts
         XCTAssertFalse(sut.isLoading)
     }
-    
-//    func testAddAssociatedAccount_SetsLoadingState() async {
-//        // Given
-//        let newAccount = TestDataFactory.createUser(id: "new-child-id", accountType: .child)
-//        XCTAssertFalse(sut.isLoading)
-//        
-//        // When
-//        let _ = await sut.addAssociatedAccount(account: newAccount)
-//        
-//        // Then - loading should be reset after operation
-//        XCTAssertFalse(sut.isLoading)
-//    }
     
     // MARK: - UserViewModel+UserOperations Tests
     

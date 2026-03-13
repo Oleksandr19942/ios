@@ -196,24 +196,22 @@ class UserViewModel: ObservableObject {
             }
         }
     }
-    
     func loadAssociatedAccountsAndChat() async {
         await fetchAssociatedAccounts()
-        if let user = user {
-            chatViewModel.startChatModelListening(userId: user.id)
-            chatViewModel.loadChatsFromLocal(userId: user.id)
-            if chatViewModel.chats.isEmpty {
-                await chatViewModel.fetchChats(user.id)
-            }
-            await chatViewModel.restoreLastActiveChat()
-            if let chat = chatViewModel.chat {
-                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
-                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-            }
-            let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
-        } else {
-            chatViewModel.stopChatModelListening()
+        guard let user = user else { return }
+        chatViewModel.loadChatsFromLocal(userId: user.id)
+        if chatViewModel.chats.isEmpty {
+            await chatViewModel.fetchChats(user.id)
         }
+        await chatViewModel.restoreLastActiveChat()
+        if let chat = chatViewModel.chat {
+            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+            if networkMonitor.isConnected {
+                await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: user.id)
+            }
+            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+        }
+        let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
     }
     
     func removeUserAvatar() async {

@@ -31,13 +31,20 @@ extension ChatViewModel {
     
     func switchToChat(_ chat: ChatData, skip: Bool = true) async {
         if skip && self.chat?.id == chat.id { return }
+        let previousChatId = self.chat?.id
+        if let previousChatId, previousChatId == streamingChatId {
+            moveCurrentStreamToBackground(for: previousChatId)
+        } else if streamTask != nil || streamingAssistantMessageId != nil || isLoadingMessages {
+            stopMessageStream()
+        }
         UserDefaults.standard.lastActiveChatId = chat.id
         self.chat = chat
         isLoadingMessages = false
         showHTTPErrorView = false
         stopListening()
-        resetCurrentChat()
+        resetCurrentChat(cancelStreaming: false)
         await fetchMessagesForChat(chatId: chat.id)
+        restoreBackgroundStreamIfNeeded(for: chat.id)
         startListening()
         withAnimation(.easeInOut(duration: 0.5)) {
             self.showMenu = false

@@ -297,10 +297,8 @@ struct ChatView: View {
             }
             .onChange(of: userViewModel.user?.id) { _, newId in
                 if let id = newId {
-                    chatViewModel.startChatModelListening(userId: id)
                     summeryViewModel.startListening(userId: id)
                 } else {
-                    chatViewModel.stopChatModelListening()
                     summeryViewModel.stopListening()
                 }
             }

@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 struct StyledMarkdown {
-    static func parse(_ text: String, with style: TypographyStyle) -> NSMutableAttributedString {
+    static func parse(_ text: String, searchText: String = "", with style: TypographyStyle) -> NSMutableAttributedString {
         let normalizedText = text.replacingOccurrences(of: "\r\n", with: "\n")
         let lines = normalizedText.components(separatedBy: "\n")
         let result = NSMutableAttributedString()
@@ -43,6 +43,8 @@ struct StyledMarkdown {
 
             lineIndex += 1
         }
+
+        applySearchHighlight(to: result, searchText: searchText)
 
         return result
     }
@@ -191,6 +193,24 @@ struct StyledMarkdown {
                 ]
             )
             attributed.replaceCharacters(in: match.range, with: replacement)
+        }
+    }
+
+    private static func applySearchHighlight(to attributed: NSMutableAttributedString, searchText: String) {
+        let normalizedSearchText = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard normalizedSearchText.count >= 3 else { return }
+        let pattern = "(?i)\(NSRegularExpression.escapedPattern(for: normalizedSearchText))"
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return }
+
+        let text = attributed.string as NSString
+        let matches = regex.matches(
+            in: attributed.string,
+            options: [],
+            range: NSRange(location: 0, length: text.length)
+        )
+
+        for match in matches {
+            attributed.addAttribute(.backgroundColor, value: UIColor.systemYellow, range: match.range)
         }
     }
 

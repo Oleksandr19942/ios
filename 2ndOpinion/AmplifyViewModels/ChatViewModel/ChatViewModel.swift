@@ -57,9 +57,9 @@ class ChatViewModel: ObservableObject {
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let firstChatIdKey = "firstMessages"
     private let aiConversationResponseIDsKey = "aiResponses.previousResponseIDs"
+    var recoveredOriginalIDsThisLaunch = Set<String>()
     var repository: ChatMessageService
     private let messageSubscriptionManager = ChatMessageSubscriptionManager()
-    private let chatSubscriptionManager = ChatSubscriptionManager()
     let localCache: ChatMessageLocalCache
     let aiConfigService = AIConfigService()
     let aiResponsesClient = AIResponsesClient()
@@ -73,6 +73,11 @@ class ChatViewModel: ObservableObject {
     var aiConfigLoaded = false
     var streamTask: Task<Void, Never>?
     var streamingAssistantMessageId: String?
+    var streamingAssistantMessage: ChatDataMessage?
+    @Published var streamingChatId: String?
+    var backgroundStreamTasksByChatId: [String: Task<Void, Never>] = [:]
+    var backgroundStreamingAssistantMessageIDsByChatId: [String: String] = [:]
+    var backgroundStreamingAssistantMessagesByChatId: [String: ChatDataMessage] = [:]
     let maxAIToolCallTurns = 8
     let maxAIHistoryMessages = 12
 
@@ -83,6 +88,24 @@ class ChatViewModel: ObservableObject {
     
     var isMessageProcessing: Bool {
         streamingAssistantMessageId != nil || isLoadingMessages
+    }
+
+    var isCurrentChatProcessing: Bool {
+        guard let currentChatId = chat?.id,
+              let streamingChatId else {
+            return false
+        }
+
+        return currentChatId == streamingChatId && isMessageProcessing
+    }
+
+    var isCurrentChatWaitingForResponse: Bool {
+        guard let currentChatId = chat?.id,
+              let streamingChatId else {
+            return false
+        }
+
+        return currentChatId == streamingChatId && isLoadingMessages
     }
 
     var aiConversationInputBuilder: ChatAIConversationInputBuilder {
@@ -214,15 +237,6 @@ class ChatViewModel: ObservableObject {
     
     func stopListening() {
         messageSubscriptionManager.stopListening()
-    }
-    
-    func startChatModelListening(userId: String) {
-        chatSubscriptionManager.startListening(userId: userId)
-        loadChatsFromLocal(userId: userId)
-    }
-    
-    func stopChatModelListening() {
-        chatSubscriptionManager.stopListening()
     }
     
     func loadChatsFromLocal(userId: String) {
@@ -704,10 +718,75 @@ class ChatViewModel: ObservableObject {
         storedAIResponseIDs = [:]
     }
     
-    func resetCurrentChat() {
-        stopMessageStream()
+    func resetCurrentChat(cancelStreaming: Bool = true) {
+        if cancelStreaming {
+            stopMessageStream()
+        }
         messagesData.removeAll()
         nextToken = nil
+    }
+
+    func moveCurrentStreamToBackground(for chatId: String) {
+        guard streamingChatId == chatId else {
+            return
+        }
+
+        if let streamTask {
+            backgroundStreamTasksByChatId[chatId] = streamTask
+        }
+        if let streamingAssistantMessageId {
+            backgroundStreamingAssistantMessageIDsByChatId[chatId] = streamingAssistantMessageId
+        }
+        if let streamingAssistantMessage {
+            backgroundStreamingAssistantMessagesByChatId[chatId] = streamingAssistantMessage
+        }
+
+        self.streamTask = nil
+        self.streamingAssistantMessageId = nil
+        self.streamingAssistantMessage = nil
+        self.streamingChatId = nil
+        isLoadingMessages = false
+    }
+
+    func restoreBackgroundStreamIfNeeded(for chatId: String) {
+        guard let streamTask = backgroundStreamTasksByChatId.removeValue(forKey: chatId),
+              let assistantMessageId = backgroundStreamingAssistantMessageIDsByChatId.removeValue(forKey: chatId),
+              let assistantMessage = backgroundStreamingAssistantMessagesByChatId.removeValue(forKey: chatId) else {
+            return
+        }
+
+        self.streamTask = streamTask
+        self.streamingAssistantMessageId = assistantMessageId
+        self.streamingAssistantMessage = assistantMessage
+        self.streamingChatId = chatId
+
+        if self.chat?.id == chatId,
+           messagesData.contains(where: { $0.id == assistantMessageId }) == false {
+            messagesData.append(assistantMessage)
+            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+        }
+
+        let hasVisibleContent = assistantMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            || !(assistantMessage.links ?? []).isEmpty
+            || !(assistantMessage.actions ?? []).isEmpty
+            || assistantMessage.summary != nil
+        isLoadingMessages = !hasVisibleContent
+    }
+
+    func clearStreamingState(chatId: String, assistantMessageId: String) {
+        if streamingChatId == chatId,
+           streamingAssistantMessageId == assistantMessageId {
+            streamTask = nil
+            streamingAssistantMessageId = nil
+            streamingAssistantMessage = nil
+            streamingChatId = nil
+            isLoadingMessages = false
+            return
+        }
+
+        backgroundStreamTasksByChatId.removeValue(forKey: chatId)
+        backgroundStreamingAssistantMessageIDsByChatId.removeValue(forKey: chatId)
+        backgroundStreamingAssistantMessagesByChatId.removeValue(forKey: chatId)
     }
     
     func cancelMessageProcessing() {

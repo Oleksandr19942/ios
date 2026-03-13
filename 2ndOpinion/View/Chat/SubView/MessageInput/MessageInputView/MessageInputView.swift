@@ -70,7 +70,7 @@ struct MessageInputView: View {
                             await chatViewModel.finishEditing()
                         }
                     })
-                } else if chatViewModel.isMessageProcessing && !isSavedMessages {
+                } else if chatViewModel.isCurrentChatProcessing && !isSavedMessages {
                     MessageActionButton(imageName: .stopTextAnimating) {
                         chatViewModel.cancelMessageProcessing()
                     }
@@ -102,7 +102,7 @@ struct MessageInputView: View {
                             imageTempFileURLs.removeAll()
                             medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                         }
-                    },isDisabled: fileUploadViewModel.isUploading || chatViewModel.isLoadingMessages || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
+                    },isDisabled: fileUploadViewModel.isUploading || chatViewModel.isCurrentChatProcessing || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
                 }
             }
             .padding(.horizontal, showOptionsFileButton ? 8 : 16)

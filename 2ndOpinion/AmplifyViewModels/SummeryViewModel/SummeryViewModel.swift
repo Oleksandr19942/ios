@@ -24,8 +24,6 @@ class SummeryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     @Published var showSummaryPopupUnavailable = false
     @Published var showSummaryPopupInformation = false
     @Published var deletingSummaryId: String? = nil
-
-    private let store = AnimatedSummaryStore()
     let api: GraphQLMutating
     private let subscriptionManager = SummerySubscriptionManager()
     private var animating: Set<String> = []

@@ -13,7 +13,9 @@ extension ChatViewModel {
         medicalRecords: [String]? = nil,
         originalId: String? = nil
     ) async {
-        stopMessageStream()
+        if streamingChatId == chatId {
+            stopMessageStream()
+        }
         errorMessage = nil
         showHTTPErrorView = false
         showConnectionFailedView = false
@@ -52,11 +54,17 @@ extension ChatViewModel {
         )
         messagesData.append(assistantMessage)
         streamingAssistantMessageId = assistantMessageId
+        streamingAssistantMessage = assistantMessage
+        streamingChatId = chatId
 
         do {
             try await ensureAIConfigurationLoaded(for: userId)
         } catch {
-            handleStreamingFailure(error, assistantMessageId: assistantMessageId)
+            handleStreamingFailure(
+                error,
+                chatId: chatId,
+                assistantMessageId: assistantMessageId
+            )
             return
         }
 
@@ -68,7 +76,9 @@ extension ChatViewModel {
             messagesData[index].updatedAt = Date()
         }
 
-        streamTask = Task { [weak self] in
+        let resolvedCurrentUserMessageId = currentUserMessageId(chatId: chatId, originalId: originalId)
+
+        let task = Task { [weak self] in
             guard let self = self else { return }
             do {
                 let result = try await self.runStreamingConversationWithRecovery(
@@ -84,17 +94,18 @@ extension ChatViewModel {
                     instructions: instructions
                 )
                 await MainActor.run {
-                    self.isLoadingMessages = false
-                    self.streamingAssistantMessageId = nil
+                    if self.streamingChatId == chatId {
+                        self.isLoadingMessages = false
+                    }
                     if result.didTriggerSummaryFetching {
                         self.summaryFetchingController?.isFetchingChatSummaries = true
                     }
                 }
-                let currentUserMessageId = self.currentUserMessageId(chatId: chatId, originalId: originalId)
                 await self.finalizeStreamingMessage(
+                    chatId: chatId,
                     assistantMessageId: assistantMessageId,
                     rawOutput: result.rawOutput,
-                    currentUserMessageId: currentUserMessageId,
+                    currentUserMessageId: resolvedCurrentUserMessageId,
                     attachedFiles: attachedFiles
                 )
                 if !attachedFiles.isEmpty {
@@ -115,7 +126,7 @@ extension ChatViewModel {
                             }
                             await self.applyResolvedFileMetadata(
                                 resolvedMetadata,
-                                currentUserMessageId: currentUserMessageId
+                                currentUserMessageId: resolvedCurrentUserMessageId
                             )
                         } catch {
                             Crashlytics.crashlytics().record(error: error)
@@ -130,17 +141,26 @@ extension ChatViewModel {
                 )
             } catch {
                 if !Task.isCancelled {
-                    self.handleStreamingFailure(error, assistantMessageId: assistantMessageId)
+                    self.handleStreamingFailure(
+                        error,
+                        chatId: chatId,
+                        assistantMessageId: assistantMessageId
+                    )
                 }
             }
 
             await MainActor.run {
-                self.isLoadingMessages = false
-                self.streamTask = nil
-                if self.streamingAssistantMessageId == assistantMessageId {
-                    self.streamingAssistantMessageId = nil
-                }
+                self.clearStreamingState(chatId: chatId, assistantMessageId: assistantMessageId)
             }
+        }
+
+        if streamingChatId == chatId,
+           streamingAssistantMessageId == assistantMessageId {
+            streamTask = task
+        } else if backgroundStreamingAssistantMessageIDsByChatId[chatId] == assistantMessageId {
+            backgroundStreamTasksByChatId[chatId] = task
+        } else {
+            streamTask = task
         }
     }
 
@@ -148,7 +168,7 @@ extension ChatViewModel {
         streamTask?.cancel()
         streamTask = nil
         if let messageId = streamingAssistantMessageId,
-           let message = messagesData.first(where: { $0.id == messageId }),
+           let message = assistantMessage(withID: messageId),
            let content = message.content,
            !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             Task { [message] in
@@ -156,6 +176,8 @@ extension ChatViewModel {
             }
         }
         streamingAssistantMessageId = nil
+        streamingAssistantMessage = nil
+        streamingChatId = nil
         isLoadingMessages = false
     }
 
@@ -318,6 +340,7 @@ extension ChatViewModel {
             onStreamingPreview: { [weak self] preview in
                 guard let self = self else { return }
                 self.applyStreamingPreview(
+                    chatId: request.chatId,
                     assistantMessageId: request.assistantMessageId,
                     preview: preview
                 )
@@ -325,6 +348,7 @@ extension ChatViewModel {
             onRateLimitRetry: { [weak self] preview in
                 guard let self = self else { return }
                 self.updateAssistantMessage(
+                    chatId: request.chatId,
                     id: request.assistantMessageId,
                     content: preview,
                     links: nil,
@@ -371,6 +395,7 @@ extension ChatViewModel {
     }
 
     private func finalizeStreamingMessage(
+        chatId: String,
         assistantMessageId: String,
         rawOutput: String,
         currentUserMessageId: String?,
@@ -387,21 +412,23 @@ extension ChatViewModel {
         let hasVisibleAssistantContent = !trimmedMessage.isEmpty || hasLinks || hasActions
         guard hasVisibleAssistantContent || hasFileMetadata else {
             messagesData.removeAll(where: { $0.id == assistantMessageId })
+            backgroundStreamingAssistantMessagesByChatId.removeValue(forKey: chatId)
+            backgroundStreamingAssistantMessageIDsByChatId.removeValue(forKey: chatId)
             return
         }
 
         if hasVisibleAssistantContent {
             updateAssistantMessage(
+                chatId: chatId,
                 id: assistantMessageId,
                 content: trimmedMessage,
                 links: parsed.links,
                 actions: parsed.actions
             )
-            if let index = messagesData.firstIndex(where: { $0.id == assistantMessageId }) {
-                if messagesData[index].owner?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-                    messagesData[index].owner = await resolveOwnerId(for: messagesData[index].chatId)
+            if let finalMessage = assistantMessage(withID: assistantMessageId) {
+                if finalMessage.owner?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+                    finalMessage.owner = await resolveOwnerId(for: finalMessage.chatId)
                 }
-                let finalMessage = messagesData[index]
                 _ = await saveMessageToDatabase(finalMessage.toChatMessage())
                 await persistMessagesToLocal([finalMessage])
                 await generateChatTitleIfNeeded(chatId: finalMessage.chatId)
@@ -422,22 +449,24 @@ extension ChatViewModel {
         }
     }
 
-    private func handleStreamingFailure(_ error: Error, assistantMessageId: String?) {
+    private func handleStreamingFailure(_ error: Error, chatId: String, assistantMessageId: String?) {
         let description = asReadableStreamError(error)
         print("ChatViewModel stream failed: type=\(String(describing: type(of: error))), message=\(description)")
-        errorMessage = description
-        showHTTPErrorView = shouldShowHTTPErrorView(for: error)
-        showConnectionFailedView = false
-        isLoadingMessages = false
+        if self.chat?.id == chatId {
+            errorMessage = description
+            showHTTPErrorView = shouldShowHTTPErrorView(for: error)
+            showConnectionFailedView = false
+            isLoadingMessages = false
+        }
 
         guard let assistantMessageId,
-              let index = messagesData.firstIndex(where: { $0.id == assistantMessageId }) else {
+              let message = assistantMessage(withID: assistantMessageId) else {
             return
         }
 
-        let content = messagesData[index].content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let content = message.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if content.isEmpty {
-            messagesData.remove(at: index)
+            messagesData.removeAll(where: { $0.id == assistantMessageId })
         }
     }
 
@@ -488,13 +517,15 @@ extension ChatViewModel {
     }
 
     private func applyStreamingPreview(
+        chatId: String,
         assistantMessageId: String,
         preview: String
     ) {
-        if isLoadingMessages, !preview.isEmpty {
+        if streamingChatId == chatId, isLoadingMessages, !preview.isEmpty {
             isLoadingMessages = false
         }
         updateAssistantMessage(
+            chatId: chatId,
             id: assistantMessageId,
             content: preview,
             links: nil,
@@ -503,20 +534,27 @@ extension ChatViewModel {
     }
 
     private func updateAssistantMessage(
+        chatId: String,
         id: String,
         content: String,
         links: [String]?,
         actions: [CustomActionsTypeData]?
     ) {
-        guard let index = messagesData.firstIndex(where: { $0.id == id }) else { return }
-        messagesData[index].content = content
+        guard let message = assistantMessage(withID: id) else { return }
+        message.content = content
         if let links {
-            messagesData[index].links = links
+            message.links = links
         }
         if let actions {
-            messagesData[index].actions = actions
+            message.actions = actions
         }
-        messagesData[index].updatedAt = Date()
+        message.updatedAt = Date()
+
+        if chat?.id == chatId,
+           messagesData.contains(where: { $0.id == id }) == false {
+            messagesData.append(message)
+            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+        }
     }
 
     private func ensureAIConfigurationLoaded(for userId: String) async throws {
@@ -540,6 +578,62 @@ extension ChatViewModel {
         }
     }
 
+    func resumePendingAssistantReplyIfNeeded(userId: String) async {
+        guard !isMessageProcessing,
+              let chatId = chat?.id,
+              let pendingMessage = pendingMessageAwaitingRecovery(for: chatId),
+              let originalId = normalizedOriginalId(for: pendingMessage),
+              recoveredOriginalIDsThisLaunch.insert(originalId).inserted else {
+            return
+        }
+
+        let files = pendingMessageFileLinks(for: pendingMessage)
+        let attachedFiles = pendingMessageAttachedFiles(for: pendingMessage)
+        let medicalRecords = (pendingMessage.medicalRecords ?? [])
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let message = pendingMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        await sendMessageStream(
+            chatId: chatId,
+            message: message?.isEmpty == false ? message : nil,
+            userId: userId,
+            files: files.isEmpty ? nil : files,
+            attachedFiles: attachedFiles,
+            localDocumentURLs: [],
+            medicalRecords: medicalRecords.isEmpty ? nil : medicalRecords,
+            originalId: originalId
+        )
+    }
+
+    func pendingMessageAwaitingRecovery(for chatId: String) -> ChatDataMessage? {
+        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedChatId.isEmpty else {
+            return nil
+        }
+
+        let chatMessages = messagesData
+            .filter { $0.chatId == normalizedChatId }
+            .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
+
+        guard let latestUserMessage = chatMessages.reversed().first(where: { $0.isUser }),
+              let originalId = normalizedOriginalId(for: latestUserMessage),
+              messageHasRecoverableInput(latestUserMessage) else {
+            return nil
+        }
+
+        let hasAssistantReply = chatMessages.contains { message in
+            guard message.isUser == false,
+                  normalizedOriginalId(for: message) == originalId else {
+                return false
+            }
+
+            return messageHasVisibleAssistantContent(message)
+        }
+
+        return hasAssistantReply ? nil : latestUserMessage
+    }
+
     private func currentUserMessageId(chatId: String, originalId: String?) -> String? {
         let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedChatId.isEmpty else {
@@ -558,6 +652,80 @@ extension ChatViewModel {
         }
 
         return chatMessages.first?.id
+    }
+
+    private func assistantMessage(withID id: String) -> ChatDataMessage? {
+        if let message = messagesData.first(where: { $0.id == id }) {
+            return message
+        }
+
+        if let streamingAssistantMessage,
+           streamingAssistantMessage.id == id {
+            return streamingAssistantMessage
+        }
+
+        if let message = backgroundStreamingAssistantMessagesByChatId.values.first(where: { $0.id == id }) {
+            return message
+        }
+
+        return nil
+    }
+
+    private func normalizedOriginalId(for message: ChatDataMessage) -> String? {
+        let normalizedOriginalId = message.originalId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let normalizedOriginalId, !normalizedOriginalId.isEmpty else {
+            return nil
+        }
+
+        return normalizedOriginalId
+    }
+
+    private func messageHasRecoverableInput(_ message: ChatDataMessage) -> Bool {
+        let hasMessage = message.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        let hasFiles = !(message.files ?? []).isEmpty
+        let hasMedicalRecords = !(message.medicalRecords ?? []).isEmpty
+        return hasMessage || hasFiles || hasMedicalRecords
+    }
+
+    private func messageHasVisibleAssistantContent(_ message: ChatDataMessage) -> Bool {
+        if message.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+            return true
+        }
+
+        if !(message.links ?? []).isEmpty {
+            return true
+        }
+
+        if !(message.actions ?? []).isEmpty {
+            return true
+        }
+
+        return message.summary != nil
+    }
+
+    private func pendingMessageFileLinks(for message: ChatDataMessage) -> [String] {
+        (message.files ?? [])
+            .compactMap { $0.link?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private func pendingMessageAttachedFiles(for message: ChatDataMessage) -> [AIAttachedFileReference] {
+        (message.files ?? []).compactMap { file in
+            guard let link = file.link?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !link.isEmpty else {
+                return nil
+            }
+
+            let fallbackName = URL(string: link)?.lastPathComponent ?? link
+            let normalizedName = file.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            return AIAttachedFileReference(
+                persistentPath: link,
+                accessURL: link,
+                name: normalizedName?.isEmpty == false ? normalizedName ?? fallbackName : fallbackName,
+                fileSize: nil
+            )
+        }
     }
 
     private func asReadableStreamError(_ error: Error) -> String {

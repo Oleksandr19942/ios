@@ -100,11 +100,10 @@ struct HighlightedText: View {
             if !cleanedMessage.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     SelectableTextView(
-                        attributedString: HighlightedTextCacheManager.shared.getOrParse(
-                            messageId: messageId,
-                            message: cleanedMessage,
+                        attributedString: StyledMarkdown.parse(
+                            cleanedMessage,
                             searchText: searchText,
-                            style: .bodyLRegular 
+                            with: .bodyLRegular
                         ),
                         style: .bodyLRegular,
                         id: "\(messageId)_\(searchText)"

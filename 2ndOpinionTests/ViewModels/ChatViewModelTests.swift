@@ -112,6 +112,34 @@ final class ChatViewModelTests: XCTestCase {
         // Then
         XCTAssertTrue(sut.isMessageProcessing)
     }
+
+    func testIsMessageProcessing_IgnoresBackgroundStreams() {
+        // Given
+        sut.streamingAssistantMessageId = nil
+        sut.isLoadingMessages = false
+        sut.backgroundStreamingAssistantMessageIDsByChatId["chat-1"] = "assistant-1"
+        
+        // Then
+        XCTAssertFalse(sut.isMessageProcessing)
+    }
+
+    func testIsCurrentChatWaitingForResponse_DependsOnLoadingStateOnly() {
+        // Given
+        sut.chat = ChatData(id: "chat-1", userId: "user-1")
+        sut.streamingChatId = "chat-1"
+        sut.streamingAssistantMessageId = "assistant-1"
+        sut.isLoadingMessages = true
+
+        // Then
+        XCTAssertTrue(sut.isCurrentChatWaitingForResponse)
+
+        // When
+        sut.isLoadingMessages = false
+
+        // Then
+        XCTAssertFalse(sut.isCurrentChatWaitingForResponse)
+        XCTAssertTrue(sut.isCurrentChatProcessing)
+    }
     
     // MARK: - toggleSelection Tests
     
@@ -487,6 +515,53 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertNil(sut.streamingAssistantMessageId)
         XCTAssertFalse(sut.isLoadingMessages)
     }
+
+    func testSwitchToChat_KeepsStreamForPreviousChat() async {
+        // Given
+        let oldChat = ChatData(id: "old-chat-id", userId: "user-1")
+        let newChat = ChatData(id: "new-chat-id", userId: "user-1")
+        let assistantMessage = ChatDataMessage(id: "assistant-id", chatId: "old-chat-id", isUser: false)
+        sut.chat = oldChat
+        sut.streamingAssistantMessageId = "assistant-id"
+        sut.streamingAssistantMessage = assistantMessage
+        sut.streamingChatId = "old-chat-id"
+        sut.isLoadingMessages = true
+
+        // When
+        await sut.switchToChat(newChat, skip: false)
+
+        // Then
+        XCTAssertNil(sut.streamingAssistantMessageId)
+        XCTAssertNil(sut.streamingAssistantMessage)
+        XCTAssertNil(sut.streamingChatId)
+        XCTAssertEqual(sut.backgroundStreamingAssistantMessageIDsByChatId["old-chat-id"], "assistant-id")
+        XCTAssertEqual(sut.backgroundStreamingAssistantMessagesByChatId["old-chat-id"]?.id, "assistant-id")
+        XCTAssertFalse(sut.isCurrentChatProcessing)
+    }
+
+    func testRestoreBackgroundStreamIfNeeded_RestoresMessageIntoCurrentChat() {
+        // Given
+        let assistantMessage = ChatDataMessage(
+            id: "assistant-id",
+            chatId: "chat-1",
+            content: "Partial reply",
+            isUser: false
+        )
+        sut.chat = ChatData(id: "chat-1", userId: "user-1")
+        sut.backgroundStreamTasksByChatId["chat-1"] = Task {}
+        sut.backgroundStreamingAssistantMessageIDsByChatId["chat-1"] = "assistant-id"
+        sut.backgroundStreamingAssistantMessagesByChatId["chat-1"] = assistantMessage
+        sut.messagesData = []
+
+        // When
+        sut.restoreBackgroundStreamIfNeeded(for: "chat-1")
+
+        // Then
+        XCTAssertEqual(sut.streamingAssistantMessageId, "assistant-id")
+        XCTAssertEqual(sut.streamingChatId, "chat-1")
+        XCTAssertEqual(sut.messagesData.first?.id, "assistant-id")
+        XCTAssertFalse(sut.isLoadingMessages)
+    }
     
     func testDeleteChat_SetsLoadingState() async {
         // Given
@@ -683,7 +758,104 @@ final class ChatViewModelTests: XCTestCase {
         // Then - after reset, should have fetched messages (or empty if API fails)
         // nextToken behavior depends on API response
     }
-    
+
+    func testPendingMessageAwaitingRecovery_ReturnsLatestUnansweredUserMessage() {
+        // Given
+        let answeredUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Answered question",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let answeredAssistant = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: "Answered",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1"
+        )
+        let pendingUser = ChatDataMessage(
+            id: "user-2",
+            chatId: "chat-1",
+            content: "Need reply",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 20),
+            originalId: "orig-2"
+        )
+        sut.messagesData = [answeredUser, answeredAssistant, pendingUser]
+
+        // When
+        let pendingMessage = sut.pendingMessageAwaitingRecovery(for: "chat-1")
+
+        // Then
+        XCTAssertEqual(pendingMessage?.id, "user-2")
+    }
+
+    func testPendingMessageAwaitingRecovery_ReturnsNilWhenLatestUserAlreadyHasAssistantReply() {
+        // Given
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Need reply",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let assistantMessage = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: "Reply",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1"
+        )
+        sut.messagesData = [latestUser, assistantMessage]
+
+        // When
+        let pendingMessage = sut.pendingMessageAwaitingRecovery(for: "chat-1")
+
+        // Then
+        XCTAssertNil(pendingMessage)
+    }
+
+    func testPendingMessageAwaitingRecovery_IgnoresOlderUnansweredMessages() {
+        // Given
+        let olderUnansweredUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Older unanswered",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let latestUser = ChatDataMessage(
+            id: "user-2",
+            chatId: "chat-1",
+            content: "Latest answered",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 20),
+            originalId: "orig-2"
+        )
+        let latestAssistant = ChatDataMessage(
+            id: "assistant-2",
+            chatId: "chat-1",
+            content: "Reply",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 21),
+            originalId: "orig-2"
+        )
+        sut.messagesData = [olderUnansweredUser, latestUser, latestAssistant]
+
+        // When
+        let pendingMessage = sut.pendingMessageAwaitingRecovery(for: "chat-1")
+
+        // Then
+        XCTAssertNil(pendingMessage)
+    }
+
     // MARK: - Additional State Tests
     
     func testShowConnectionFailedView_CanBeSet() {

@@ -14,6 +14,7 @@ struct UserDetailRowView: View {
     var rowBackgroundColor: Color = .white
     var alwaysShowImage = false
     var isNavigatable = false
+    var leadingImage: ImageResource? = nil
     var onRowTap: () -> Void = { }
     
     var actionTitle = ""
@@ -25,6 +26,11 @@ struct UserDetailRowView: View {
     
     var body: some View {
         HStack(spacing: 0) {
+            if let leadingImage {
+                Image(leadingImage)
+                    .frame(width: 20, height: 20)
+                    .padding(.trailing, 16)
+            }
             Text(label)
                 .foregroundColor(labelColor)
                 .customFont(style: .bodyLRegular)

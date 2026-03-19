@@ -8,27 +8,38 @@
 import SwiftUI
 
 struct UserProfileHeaderView: View {
-    @Environment(\.dismiss) private var dismiss
-    
+    let onSettingsTap: () -> Void
+    let onAccountTap: () -> Void
+
+    init(
+        onSettingsTap: @escaping () -> Void = {},
+        onAccountTap: @escaping () -> Void = {}
+    ) {
+        self.onSettingsTap = onSettingsTap
+        self.onAccountTap = onAccountTap
+    }
+
     var body: some View {
         HStack {
-            Button(action: { dismiss() }) {
-                Image(.closeProfile)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 20, height: 20)
+//            UserProfileCircleButton(action: {}) {
+//                Text("Edit")
+//                    .lineLimit(1)
+//                    .font(.system(size: 14, weight: .semibold))
+//            }
+
+            UniversalCircleButton(action: onSettingsTap) {
+                Image(.accountSettings)
+                    .font(.system(size: 16, weight: .semibold))
+                    .padding(.horizontal, 8)
             }
-            
+
             Spacer()
+            UniversalCircleButton(action: onAccountTap) {
+                UserAvatarView()
+            }
         }
         .padding(.horizontal)
-        .overlay(
-            Text("Account".localized)
-                .customFont(style: .bodyLExact)
-        )
-        .padding(.top, 32)
         .padding(.bottom, 8)
-        .background(Color.background)
     }
 }
 

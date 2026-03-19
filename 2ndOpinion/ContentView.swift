@@ -14,6 +14,7 @@ struct ContentView: View {
     @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
@@ -32,7 +33,7 @@ struct ContentView: View {
             } else if userViewModel.isProfileLoading {
                 CustomProgressView()
             } else if userViewModel.isProfileComplete {
-                ChatView()
+                mainAppFlow
             } else {
                 onboardingFlow
             }
@@ -52,6 +53,28 @@ struct ContentView: View {
                      )
                  }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var mainAppFlow: some View {
+        switch navigationManager.activeRoute {
+        case .chat:
+            ChatView()
+        case .savedMessages:
+            SavedMessagesView(
+                openSavedMessages: Binding(
+                    get: { navigationManager.activeRoute == .savedMessages },
+                    set: { isOpen in
+                        if !isOpen {
+                            navigationManager.navigate(to: .chat)
+                        }
+                    }
+                ),
+                openSideBar: nil
+            )
+        default:
+            ChatView()
         }
     }
 

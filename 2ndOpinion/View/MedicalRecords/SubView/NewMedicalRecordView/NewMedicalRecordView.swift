@@ -33,6 +33,10 @@ struct NewMedicalRecordView: View {
     @State private var isSecondButtonVisible = false
     @State private var shouldIgnoreTap = false
     @State private var showUnsavedChangesModal = false
+
+    private var bottomContentPadding: CGFloat {
+        isPresentedAsSheet ? 24 : UIApplication.bottomSafeAreaInset + 84
+    }
     
     var body: some View {
         ZStack {
@@ -137,7 +141,7 @@ struct NewMedicalRecordView: View {
                                     showAttachMedicalRecord: .constant(false),
                                     showMedicalRecordsSheet: .constant(false)
                                 )
-                                .offset(x: 60, y: -190)
+                                .offset(x: 65, y: -205)
                                 .zIndex(2)
                             }
                             
@@ -204,6 +208,7 @@ struct NewMedicalRecordView: View {
                     }
                     .background(Color.clear)
                     .contentShape(Rectangle())
+                    .padding(.bottom, bottomContentPadding)
                     .background(
                         Color.clear
                             .contentShape(Rectangle())

@@ -18,6 +18,7 @@ struct BirthdayPickerView: View {
     var isHealthDataAuthorized: Bool
     var isSpecialCase: Bool = false
     var isSpecialCaseAccount: Bool = false
+    var leadingImage: ImageResource? = nil
     
     @State private var originalBirthday: String?
     
@@ -36,6 +37,7 @@ struct BirthdayPickerView: View {
             rowBackgroundColor: isSpecialCase ? Color(.grey242) : .white,
             alwaysShowImage: isSpecialCaseAccount,
             isNavigatable: true,
+            leadingImage: leadingImage,
             onRowTap: {
                 originalBirthday = birthday
                 isPickerVisible.toggle()
@@ -150,4 +152,3 @@ struct BirthdayPickerView: View {
         return "PleaseSpecify".localized
     }
 }
-

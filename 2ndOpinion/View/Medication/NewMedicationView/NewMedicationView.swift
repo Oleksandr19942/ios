@@ -51,6 +51,10 @@ struct NewMedicationView: View {
             return false
         }
     }
+
+    private var bottomContentPadding: CGFloat {
+        UIApplication.bottomSafeAreaInset + 84
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -259,7 +263,8 @@ struct NewMedicationView: View {
                         .padding(.horizontal)
                         .padding(.top, 16)
                         
-                        Spacer()
+                        Color.clear
+                            .frame(height: bottomContentPadding)
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .onChange(of: medicationInfoViewModel.showDatePicker) { isVisible in
@@ -358,10 +363,9 @@ struct NewMedicationView: View {
                     }
                 }
                 .frame(width: 250)
-                .background(Color.white)
-                .cornerRadius(16)
+                .glassCardStyle(cornerRadius: 34, shadow: .bottom)
                 .shadow(radius: 8)
-                .padding(.top, 135)
+                .padding(.top, 125)
             }
             
             if showUnsavedChangesModal {

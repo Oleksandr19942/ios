@@ -11,7 +11,8 @@ import SwiftUI
 struct FilesView: View {
     @EnvironmentObject var fileListViewModel: FileListViewModel
     @EnvironmentObject var userViewModel: UserViewModel
-    var openSideBar: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    var topPadding: CGFloat = 0
 
     @State private var selectedFileUrl: String? = nil
     @State private var deletingFileId: String?
@@ -25,12 +26,15 @@ struct FilesView: View {
     var body: some View {
         VStack {
             HStack {
-                Button(action: { openSideBar() }) {
-                    UserAvatarView()
+                UniversalCircleButton {
+                    dismiss()
+                } content: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .semibold))
                 }
                 Spacer()
             }
-            .frame(height: 40)
+            .padding(.leading, 16)
             .overlay(
                 Text("Library".localized)
                     .customFont(style: .bodyLSemiCustom),
@@ -59,18 +63,18 @@ struct FilesView: View {
                                 .onTapGesture {
                                     selectedFileUrl = file.path
                                 }
-                                .contextMenu {
-                                    CustomMenuView(
+                                .modifier(
+                                    FilesContextMenuModifier(
+                                        filePath: file.path,
                                         onDelete: {
                                             Task {
                                                 deletingFileId = file.id
                                                 await fileListViewModel.deleteFile(fileId: file.id)
                                                 deletingFileId = nil
                                             }
-                                        },
-                                        mode: .deleteOnly
+                                        }
                                     )
-                                }
+                                )
 
                                 if fileListViewModel.isDeleteFile && deletingFileId == file.id {
                                     Color.white.opacity(0.7)
@@ -81,8 +85,10 @@ struct FilesView: View {
                         }
                     }
                 }
+                .padding(.top, 16)
             }
         }
+        .padding(.top, topPadding)
         .sheet(item: $selectedFileUrl) { fileUrl in
             ImageViewFullScreen(fileUrl: fileUrl)
         }

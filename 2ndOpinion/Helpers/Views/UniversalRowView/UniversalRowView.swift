@@ -13,10 +13,16 @@ struct UniversalRowView: View {
     var textColor: Color = .primary
     var subtitleColor: Color = Color.black.opacity(0.56)
     var showImage: Bool = false
+    var leadingImage: ImageResource? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
         HStack {
+            if let leadingImage {
+                Image(leadingImage)
+                    .frame(width: 20, height: 20)
+                    .padding(.trailing, 8)
+            }
             Text(title)
                 .foregroundColor(textColor)
                 .customFont(style: .bodyLRegular16_20)

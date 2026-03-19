@@ -6,21 +6,23 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct RenamePopupOverlay: View {
     @Binding var isShown: Bool
     let selectedChat: ChatData?
     @ObservedObject var chatViewModel: ChatViewModel
-    var onComplete: () -> Void
+    @State private var keyboardHeight: CGFloat = 0
 
     var body: some View {
         if isShown {
             Color.black.opacity(0.25)
                 .ignoresSafeArea()
                 .blur(radius: 2)
-                .onTapGesture { withAnimation(.easeInOut) { isShown = false; onComplete() } }
+                .onTapGesture { withAnimation(.easeInOut) { isShown = false } }
 
             VStack {
+                Spacer()
                 ActionConfirmationPopup(
                     type: .rename,
                     title: "Rename conversation".localized,
@@ -32,21 +34,38 @@ struct RenamePopupOverlay: View {
                         guard let chat = selectedChat,
                               let newName = newName?.trimmingCharacters(in: .whitespacesAndNewlines),
                               !newName.isEmpty else {
-                            withAnimation(.easeInOut) { isShown = false; onComplete() }
+                            withAnimation(.easeInOut) { isShown = false }
                             return
                         }
                         Task {
                             await chatViewModel.updateChatTopic(chatId: chat.id, newTopic: newName)
                         }
-                        withAnimation(.easeInOut) { isShown = false; onComplete() }
+                        withAnimation(.easeInOut) { isShown = false }
                     },
                     onCancel: {
-                        withAnimation(.easeInOut) { isShown = false; onComplete() }
+                        withAnimation(.easeInOut) { isShown = false }
                     }
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .ignoresSafeArea(edges: .bottom)
+            .padding(.bottom, keyboardHeight)
+            .animation(.easeOut(duration: 0.25), value: keyboardHeight)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+                keyboardHeight = keyboardOverlap(for: notification)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                keyboardHeight = 0
+            }
         }
+    }
+
+    private func keyboardOverlap(for notification: Notification) -> CGFloat {
+        guard let keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
+            return 0
+        }
+
+        let screenHeight = UIScreen.main.bounds.height
+        let overlap = max(0, screenHeight - keyboardFrame.minY - UIApplication.bottomSafeAreaInset)
+        return overlap + 25
     }
 }

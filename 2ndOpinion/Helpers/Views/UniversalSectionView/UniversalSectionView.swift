@@ -16,12 +16,8 @@ struct UniversalSectionView<Content: View>: View {
             content
         }
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.black.opacity(0.08), lineWidth: 1)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(.systemBackground))
-                )
+            RoundedRectangle(cornerRadius: 24)
+                .fill(Color(.systemBackground))
         )
         .padding(.horizontal, 16)
         .padding(.top, 8)

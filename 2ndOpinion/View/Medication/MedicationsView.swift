@@ -10,6 +10,10 @@ import SwiftUI
 struct MedicationsView: View {
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @Environment(\.dismiss) var dismiss
+
+    private var bottomContentPadding: CGFloat {
+        UIApplication.bottomSafeAreaInset + 84
+    }
     
     var body: some View {
         VStack {
@@ -23,6 +27,7 @@ struct MedicationsView: View {
                 ) {
                     medicationInfoViewModel.createNewMedication()
                 }
+                .padding(.bottom, bottomContentPadding)
             } else {
                 ScrollView {
                     VStack(spacing: 12) {
@@ -33,6 +38,7 @@ struct MedicationsView: View {
                         }
                     }
                     .padding(.top, 24)
+                    .padding(.bottom, bottomContentPadding)
                 }
             }
         }

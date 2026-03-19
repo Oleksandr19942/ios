@@ -12,14 +12,13 @@ struct DeletePopupOverlay: View {
     @Binding var isShown: Bool
     let selectedChat: ChatData?
     let userId: String?
-    var onComplete: () -> Void
 
     var body: some View {
         if isShown {
             Color.black.opacity(0.25)
                 .ignoresSafeArea()
                 .blur(radius: 2)
-                .onTapGesture { withAnimation(.easeInOut) { isShown = false; onComplete() } }
+                .onTapGesture { withAnimation(.easeInOut) { isShown = false } }
 
             VStack {
                 Spacer()
@@ -34,10 +33,10 @@ struct DeletePopupOverlay: View {
                         Task {
                             await chatViewModel.deleteChatHandling(chat, createdUserID: userId)
                         }
-                        withAnimation(.easeInOut) { isShown = false; onComplete() }
+                        withAnimation(.easeInOut) { isShown = false }
                     },
                     onCancel: {
-                        withAnimation(.easeInOut) { isShown = false; onComplete() }
+                        withAnimation(.easeInOut) { isShown = false }
                     }
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))

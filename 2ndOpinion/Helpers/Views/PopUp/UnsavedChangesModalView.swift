@@ -44,8 +44,7 @@ struct UnsavedChangesModalView: View {
             }
             .frame(height: 212)
             .padding(.horizontal)
-            .background(Color.white)
-            .cornerRadius(12)
+            .glassCardStyle(cornerRadius: 22, shadow: .bottom)
             .padding(.horizontal)
         }
     }

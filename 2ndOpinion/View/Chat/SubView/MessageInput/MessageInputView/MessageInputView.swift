@@ -33,25 +33,28 @@ struct MessageInputView: View {
     @State private var showCamera = false
     @State private var imageTempFileURLs: [URL] = []
     @State private var showMedicalRecordsSheet = false
+    @State private var showMainTabContainer = false
     
     private let maxFiles = 5
     private var totalFiles: Int {
         selectedFiles.count + selectedImages.count
     }
+
+    private var blurBackdropHeight: CGFloat {
+        UIApplication.bottomSafeAreaInset + 80
+    }
     
     var body: some View {
-        VStack() {
-            Rectangle()
-                .fill(Color.grey242)
-                .frame(height: 1)
-                .edgesIgnoringSafeArea(.horizontal)
-            
-            HStack(alignment: .bottom) {
+        VStack {
+            HStack(alignment: .bottom, spacing: 8) {
                 if showOptionsFileButton {
-                    MessageActionButton(imageName: showOptions ? .icAddFiles : .icAddFile, action: {
+                    UniversalCircleButton {
                         showOptions.toggle()
                         summeryViewModel.hideSummaryPopups()
-                    }).id(showOptions)
+                    } content: {
+                        Image(.icAddFile)
+                            .font(.system(size: 16, weight: .semibold))
+                    }
                 }
                 
                 CustomTextField(
@@ -61,7 +64,8 @@ struct MessageInputView: View {
                     selectedImages: $selectedImages,
                     imageTempFileURLs: $imageTempFileURLs,
                     focusedField: focusedField,
-                    isSearchActive: isSearchActive
+                    isSearchActive: isSearchActive,
+                    isSavedMessages: isSavedMessages
                 )
                 
                 if chatViewModel.isEditingNote {
@@ -102,13 +106,25 @@ struct MessageInputView: View {
                             imageTempFileURLs.removeAll()
                             medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
                         }
-                    },isDisabled: fileUploadViewModel.isUploading || chatViewModel.isCurrentChatProcessing || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
+                    }, isDisabled: fileUploadViewModel.isUploading || chatViewModel.isCurrentChatProcessing || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
+                } else {
+                    UniversalCircleButton {
+                        showMainTabContainer = true
+                    } content: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
                 }
             }
-            .padding(.horizontal, showOptionsFileButton ? 8 : 16)
+            .padding(.horizontal, 16)
         }
         .padding(.bottom, 8)
-        .background(Color.white)
+        .background(alignment: .bottom) {
+            DirectionalBlurView(edge: .bottom)
+                .frame(height: blurBackdropHeight)
+                .offset(y: UIApplication.bottomSafeAreaInset)
+        }
+        .ignoresSafeArea(edges: .bottom)
         .fileImporter(
             isPresented: $isFilePickerPresented,
             allowedContentTypes: [.pdf/*, .plainText, .image*/],
@@ -129,6 +145,9 @@ struct MessageInputView: View {
             .ignoresSafeArea(.all)
             .statusBar(hidden: true)
         }
+        .fullScreenCover(isPresented: $showMainTabContainer) {
+            MainTabContainerView()
+        }
         .onChange(of: selectedItems) { newItems in
             handleImageSelection(newItems: newItems)
         }
@@ -146,7 +165,7 @@ struct MessageInputView: View {
                 showAttachMedicalRecord: .constant(!isSavedMessages),
                 showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
-            .padding(.bottom, isSavedMessages ? 140 : 170)
+            .padding(.bottom, isSavedMessages ? 140 : 190)
         )
         .sheet(isPresented: $showMedicalRecordsSheet) {
             MedicalRecordsView(

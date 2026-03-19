@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct MedicalRecordsHeaderView: View {
+    @EnvironmentObject var navigationManager: NavigationManager
     @Binding var openMedecalRecordsView: Bool
     var dismissAction: (() -> Void)? = nil
     var actionAddNewRecords: (() -> Void)? = nil
     var actionFilteRecords: (() -> Void)? = nil
-    var openSideBar: (() -> Void)?
     var saveAction: (() -> Void)? = nil
     var showSaveButton: Bool = false
     var isSaveDisabled: Bool = false
@@ -24,82 +24,86 @@ struct MedicalRecordsHeaderView: View {
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     var showMenuButton: Bool = false
     var hideFilterAddButtoms: Bool = false
+    var showBackButton: Bool = true
+
+    private var shouldShowLeadingFilterButton: Bool {
+        showActions && !hideFilterAddButtoms && !showSaveButton && !showBackButton && !useCancelTextButton
+    }
     
     var body: some View {
         HStack {
             if useCancelTextButton {
-                Button("Cancel".localized) { 
+                UniversalWidthCircleButton(action: {
                     if let dismissAction = dismissAction {
                         dismissAction()
                     } else {
                         openMedecalRecordsView = false
                     }
-                }
-                .foregroundColor(.blue43)
-                .customFont(style: .buttonL)
-                .padding(.leading)
-            } else if showMenuButton {
-                Button(action: {
-                    hideKeyboard()
-                    openSideBar?()
                 }) {
-                    UserAvatarView()
+                    Text("Cancel".localized)
+                        .foregroundColor(.blue43)
+                        .customFont(style: .buttonL)
+                        .padding(.leading)
                 }
-            } else {
-                BackButtonView(
-                    dismiss: {
-                        if let dismissAction = dismissAction {
-                            dismissAction()
-                        } else {
-                            openMedecalRecordsView = false
-                        }
-                    },
-                    openSideBar: openSideBar,
-                    showText: false
-                )
+            } else if showBackButton {
+                UniversalCircleButton(action: {
+                    if let dismissAction = dismissAction {
+                        dismissAction()
+                    } else {
+                        openMedecalRecordsView = false
+                    }
+                }) {
+                    Image(.arrowLeft)
+                        .font(.system(size: 16, weight: .semibold))
+                }
+                .padding(.leading, 16)
+            }
+
+            if shouldShowLeadingFilterButton {
+                filterButton
+                    .padding(.leading, 16)
             }
             
             Spacer()
             
             if showActions && !hideFilterAddButtoms {
                 if showSaveButton {
-                    Button(saveButtonTitle) {
+                    UniversalWidthCircleButton(action: {
                         saveAction?()
+                    }) {
+                        Text(saveButtonTitle)
+                            .foregroundColor(isSaveDisabled ? .gray : .blue43)
+                            .customFont(style: .buttonL)
                     }
-                    .foregroundColor(isSaveDisabled ? .gray : .blue43)
                     .disabled(isSaveDisabled)
-                    .customFont(style: .buttonL)
                     .padding(.trailing)
                 } else {
-                    Button(action: {
-                        actionFilteRecords?()
-                    }) {
-                        Image(.filterMedicalRecord)
-                            .padding(.trailing)
-                            .overlay(
-                                Group {
-                                    if activeFiltersCount > 0 {
-                                        Text("\(activeFiltersCount)")
-                                            .customFont(style: .bodyMRegular)
-                                            .foregroundColor(.white)
-                                            .padding(5)
-                                            .background(Color.blue43)
-                                            .clipShape(Circle())
-                                            .offset(x: -10, y: -12)
-                                    }
-                                },
-                                alignment: .topTrailing
-                            )
+                    HStack(spacing: 8) {
+                        if !shouldShowLeadingFilterButton {
+                            filterButton
+                        }
+
+                        UniversalCircleButton(action: {
+                            actionAddNewRecords?()
+                        }) {
+                            addNewRecordImage
+                        }
                     }
-                    
-                    Button(action: {
-                        actionAddNewRecords?()
-                    }) {
-                        addNewRecordImage
-                            .padding(.trailing)
-                    }
+                    .padding(.trailing, 16)
                 }
             }
+
+            if showMenuButton {
+               UniversalCircleButton(action: {
+                   hideKeyboard()
+                   withAnimation(.spring()) {
+                       navigationManager.showAccountView = true
+                   }
+               }) {
+                   UserAvatarView()
+               }
+               .padding(.trailing, 16)
+           }
         }
         .overlay(
             Text(title)
@@ -107,6 +111,25 @@ struct MedicalRecordsHeaderView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
         )
         .frame(height: 40)
+    }
+
+    private var filterButton: some View {
+        UniversalCircleButton(action: {
+            actionFilteRecords?()
+        }) {
+            Image(.filterMedicalRecord)
+        }
+        .overlay(alignment: .topTrailing) {
+            if activeFiltersCount > 0 {
+                Text("\(activeFiltersCount)")
+                    .customFont(style: .bodyMRegular)
+                    .foregroundColor(.white)
+                    .padding(5)
+                    .background(Color.blue43)
+                    .clipShape(Circle())
+                    .offset(x: -10, y: -12)
+            }
+        }
     }
 }
 

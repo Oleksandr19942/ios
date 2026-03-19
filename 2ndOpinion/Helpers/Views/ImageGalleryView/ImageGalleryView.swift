@@ -10,8 +10,21 @@ import SwiftUI
 struct ImageGalleryView: View {
     let imageUrls: [String]
     let file: CustomDataFilesType
+    let dismissKeyboardBeforeOpen: Bool
     @Binding var showOptions: Bool
     @State private var selectedImage: String?
+
+    init(
+        imageUrls: [String],
+        file: CustomDataFilesType,
+        dismissKeyboardBeforeOpen: Bool = false,
+        showOptions: Binding<Bool>
+    ) {
+        self.imageUrls = imageUrls
+        self.file = file
+        self.dismissKeyboardBeforeOpen = dismissKeyboardBeforeOpen
+        self._showOptions = showOptions
+    }
     
     var body: some View {
         HStack(alignment: .top) {
@@ -21,7 +34,14 @@ struct ImageGalleryView: View {
             if showOptions {
                 showOptions = false
             } else {
-                selectedImage = imageUrls[0]
+                if dismissKeyboardBeforeOpen {
+                    hideKeyboard()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                        selectedImage = imageUrls[0]
+                    }
+                } else {
+                    selectedImage = imageUrls[0]
+                }
             }
         }
         .padding(.all, 8)

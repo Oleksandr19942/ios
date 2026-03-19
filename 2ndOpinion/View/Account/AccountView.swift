@@ -16,11 +16,8 @@ struct AccountView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
-    @StateObject var healthKitManager = HealthKitManager.shared
-    @Environment(\.presentationMode) var presentationMode
     
     @State private var showSubscriptionSheet = false
-    @State private var showLogOutModal = false
     
     private var addChildAction: AddChildAction {
         userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
@@ -28,50 +25,55 @@ struct AccountView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            UniversalHeaderView(leftImage: "close_profile", title: "Account".localized, onLeftTap: {
-                withAnimation(.spring()) {
-                    isPresented = false
+            UniversalHeaderView(
+                leftImage: "closeAccount",
+                title: "Account".localized,
+                useCircleLeftButton: true, 
+                onLeftTap: {
+                    withAnimation(.spring()) {
+                        isPresented = false
+                    }
                 }
-            })
-            Text("PROFILES".localized)
-                .customFont(style: .bodyMMedium)
-                .foregroundColor(Color.black.opacity(0.56))
-                .padding(.leading, 16)
-            
-            
-            ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
-                Button(action: {
-                    Task {
-                        await MainActor.run {
-                            chatViewModel.clearChatData()
-                            chatViewModel.stopListening()
-                            summeryViewModel.stopListening()
-                            isPresented = false
-                            userViewModel.stopUserSubscription()
-                            userViewModel.clearUserActiveUser()
-                            medicalRecordsViewModel.clearRecords()
-                            summeryViewModel.allSummaries.removeAll()
-                            summeryViewModel.isFetchingChatSummaries = false
-                            fileListViewModel.files.removeAll()
-                            UserDefaults.standard.lastActiveChatId = nil
-                        }
-                        userViewModel.switchAccount(selectedAccount: user)
-                        
-                        if let userID = userViewModel.activeAccount?.id {
-                            await userViewModel.fetchUserByID(userID)
-                            
-                            let savedItems = await chatViewModel.fetchSavedMessages(userID: userID)
+            )
+
+            VStack(spacing: 16) {
+                ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
+                    Button(action: {
+                        Task {
                             await MainActor.run {
-                                chatViewModel.savedItems = savedItems
+                                chatViewModel.clearChatData()
+                                chatViewModel.stopListening()
+                                summeryViewModel.stopListening()
+                                isPresented = false
+                                userViewModel.stopUserSubscription()
+                                userViewModel.clearUserActiveUser()
+                                medicalRecordsViewModel.clearRecords()
+                                summeryViewModel.allSummaries.removeAll()
+                                summeryViewModel.isFetchingChatSummaries = false
+                                fileListViewModel.files.removeAll()
+                                UserDefaults.standard.lastActiveChatId = nil
+                            }
+                            userViewModel.switchAccount(selectedAccount: user)
+
+                            if let userID = userViewModel.activeAccount?.id {
+                                await userViewModel.fetchUserByID(userID)
+
+                                let savedItems = await chatViewModel.fetchSavedMessages(userID: userID)
+                                await MainActor.run {
+                                    chatViewModel.savedItems = savedItems
+                                }
                             }
                         }
+                    }) {
+                        UserProfileItemView(user: user, userViewModel: userViewModel)
                     }
-                }) {
-                    UserProfileItemView(user: user, userViewModel: userViewModel)
+                    .disabled(user.id == userViewModel.activeAccount?.id)
                 }
-                .disabled(user.id == userViewModel.activeAccount?.id)
             }
-            
+            .padding(.top, 8)
+
+            Spacer()
+
             Button(action: {
                 switch addChildAction {
                 case .showChildProfile:
@@ -82,61 +84,26 @@ struct AccountView: View {
                     break
                 }
             }) {
-                HStack(spacing: 16) {
+                HStack(spacing: 12) {
                     Image(.addChild)
                         .resizable()
-                        .frame(width: 36, height: 36)
-                        .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
+                        .scaledToFit()
+                        .frame(width: 14, height: 14)
+                    .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
                     
-                    Text(userViewModel.addChildButtonText(subscriptionViewModel: subscriptionViewModel))
+                    Text("Add profile".localized)
                         .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
                         .lineLimit(1)
                         .customFont(style: .bodyLMediumTight)
-                    Spacer()
                 }
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(Color.black.opacity(0.04))
+                .clipShape(RoundedRectangle(cornerRadius: 22))
             }
-            .frame(height: 40)
             .padding(.horizontal)
+            .padding(.bottom, 8)
             .disabled(addChildAction == .disableButton)
-            
-            
-            Divider()
-                .padding(.horizontal)
-                .padding(.top, 8)
-            
-            AccountRowView(
-                icon: .accountMP,
-                title: "Manage profile".localized,
-                subtitle: userViewModel.user?.displayableName ?? "",
-                onTap: {
-                    userViewModel.openUserProfile = true
-                }
-            )
-            
-            AccountRowView(
-                icon: .accountSettings,
-                title: "AccountSettings".localized,
-                onTap: {
-                    navigationManager.showSettingsView = true
-                }
-            )
-            AccountRowView(
-                icon: .accountLogOut,
-                title: "Log out".localized,
-                onTap: { logOutTapped() }
-            )
-            .buttonStyle(BorderlessButtonStyle())
-            .confirmationDialog(
-                "LogOutConfirmationTitle".localized,
-                isPresented: $showLogOutModal,
-                titleVisibility: .visible
-            ) {
-                Button("LogOutButton".localized, role: .destructive) {
-                    confirmLogOut()
-                }
-                Button("CancelButton".localized, role: .cancel) { }
-            }
-            Spacer()
         }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -146,46 +113,13 @@ struct AccountView: View {
             }
         }
         .padding(.top, 8)
-        .frame(height: 358 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
-        .background(Color.white)
-        .cornerRadius(24)
+        .frame(height: 204 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
+        .cornerRadius(32)
+        .strongWhiteGlassCardStyle(cornerRadius: 32)
         .padding(.horizontal)
-        .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
-            ChildProfile()
-        }
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
                 .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $userViewModel.openUserProfile, onDismiss: {
-            subscriptionViewModel.showSubscriptionSheet = false
-        }) {
-            UserProfile()
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $navigationManager.showSettingsView) {
-            SettingsView()
-                .presentationDragIndicator(.visible)
-        }
-    }
-    
-    private func logOutTapped() {
-        showLogOutModal = true
-    }
-    
-    private func confirmLogOut() {
-        Task {
-            await signOutAndNavigate()
-        }
-    }
-    
-    private func signOutAndNavigate() async {
-        await AuthManager().signOut() {
-            chatViewModel.clearChatData()
-            userViewModel.clearUserData()
-            healthKitManager.reset()
-            navigationManager.showAccountView = false
-            userViewModel.openLogIn = true
         }
     }
 }

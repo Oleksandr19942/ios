@@ -200,9 +200,7 @@ class UserViewModel: ObservableObject {
         await fetchAssociatedAccounts()
         guard let user = user else { return }
         chatViewModel.loadChatsFromLocal(userId: user.id)
-        if chatViewModel.chats.isEmpty {
-            await chatViewModel.fetchChats(user.id)
-        }
+        await chatViewModel.fetchChats(user.id)
         await chatViewModel.restoreLastActiveChat()
         if let chat = chatViewModel.chat {
             await chatViewModel.fetchMessagesForChat(chatId: chat.id)

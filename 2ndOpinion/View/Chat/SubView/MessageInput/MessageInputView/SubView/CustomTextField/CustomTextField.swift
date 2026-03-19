@@ -18,6 +18,7 @@ struct CustomTextField: View {
     @Binding var imageTempFileURLs: [URL]
     var focusedField: FocusState<ChatFocusField?>.Binding
     let isSearchActive: Bool
+    let isSavedMessages: Bool
     
     @State private var orderedItems: [MediaItem] = []
     
@@ -26,9 +27,13 @@ struct CustomTextField: View {
         ? $chatViewModel.editNoteUser
         : $messageText
     }
+
+    private var placeholderKey: String {
+        isSavedMessages ? "notes_message_placeholder" : "chat_message_placeholder"
+    }
     
     var body: some View {
-        VStack {
+        VStack(alignment: .leading, spacing: 8) {
             EditBannerView()
             if !orderedItems.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -74,17 +79,16 @@ struct CustomTextField: View {
                     }
                     .padding(.horizontal, 8)
                 }
+                .frame(height: 74)
             }
             
-            TextField("", text: textFieldBinding, prompt: Text("message_placeholder".localized).foregroundStyle(.gray), axis: .vertical)
+            TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
                 .textFieldStyle(PlainTextFieldStyle())
                 .padding(.horizontal)
                 .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .lineLimit(1...10)
                 .focused(focusedField, equals: .message)
-                .background(Color.grey242)
-                .cornerRadius(12)
                 .disabled(isSearchActive)
                 .simultaneousGesture(
                     TapGesture().onEnded {
@@ -100,8 +104,8 @@ struct CustomTextField: View {
                     showOptions = false
                 }
         }
-        .background(Color.grey242)
-        .cornerRadius(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCardStyle(shadow: .bottom)
         .onChange(of: selectedImages) {
             persistSelection()
             updateOrderedItems(

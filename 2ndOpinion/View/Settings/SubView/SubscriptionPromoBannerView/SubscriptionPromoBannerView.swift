@@ -8,64 +8,64 @@
 import SwiftUI
 
 struct SubscriptionPromoBannerView: View {
-    @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @State private var showSubscriptionSheet = false
-
+    
     var body: some View {
         if !subscriptionViewModel.isPremiumUser {
-            VStack(alignment: .leading) {
-                HStack() {
+            Button(action: {
+                showSubscriptionSheet = true
+            }) {
+                HStack(alignment: .center) {
                     Image(.sbProSb)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 32, height: 32)
                     
-                    VStack(alignment: .leading ,spacing: 2) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("2ND Opinion Pro".localized)
                             .customFont(style: .bodyLSemibold)
                         
                         Text("Unlock advanced capabilities.".localized)
+                            .lineLimit(1)
                             .customFont(style: .bodyMRegular)
                             .foregroundColor(Color(hex: "#2B99D2"))
-                        
                     }
-                }
-                Button(action: {
-                    showSubscriptionSheet = true
-                }) {
-                    Text("LearnMore".localized)
+                    
+                    Spacer()
+                    
+                    Text("Get".localized)
                         .customFont(style: .buttonL)
                         .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 44)
+                        .frame(width: 49, height: 32)
                         .background(Color(hex: "#2B99D2"))
                         .cornerRadius(12)
                 }
-                Spacer()
+                .padding(.horizontal, 16)
+                .frame(height: 76)
+                .frame(maxWidth: .infinity)
+                .background(
+                    Color.white
+                        .cornerRadius(24)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color(hex: "#00D5BE"),
+                                    Color(hex: "#00D3F2"),
+                                    Color(hex: "#00A6F4")
+                                ]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 24))
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 20)
-            .frame(height: 124)
-            .background(
-                Color.white
-                    .cornerRadius(16)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color(hex: "#00D5BE"),
-                                Color(hex: "#00D3F2"),
-                                Color(hex: "#00A6F4")
-                            ]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            )
+            .buttonStyle(.plain)
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .sheet(isPresented: $showSubscriptionSheet) {

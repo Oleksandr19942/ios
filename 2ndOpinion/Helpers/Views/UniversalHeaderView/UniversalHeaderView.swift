@@ -16,35 +16,46 @@ struct UniversalHeaderView: View {
     var isRightDisabled: Bool = false
     var activeRightColor: Color = .blue43
     var topPadding: CGFloat = 0
-    
+    var useCircleLeftButton: Bool = false
     var onLeftTap: (() -> Void)? = nil
     var onRightTap: (() -> Void)? = nil
     
     var body: some View {
         HStack {
             if let leftImage = leftImage {
-                Button(action: {
-                    onLeftTap?()
-                }) {
-                    Image(leftImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 24)
-                        .foregroundColor(.blue43)
+                if useCircleLeftButton {
+                    Button(action: {
+                        onLeftTap?()
+                    }) {
+                        Image(leftImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                    }
+                } else {
+                    UniversalCircleButton(action: {
+                        onLeftTap?()
+                    }) {
+                        Image(leftImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .foregroundColor(.blue43)
+                    }
                 }
             }
             
             Spacer()
             
             if let rightText = rightText {
-                Button(action: { onRightTap?() }) {
+                UniversalWidthCircleButton(action: { onRightTap?() }) {
                     Text(rightText)
                         .customFont(style: .bodyLSemiCustom)
                         .foregroundColor(isRightDisabled ? .gray : activeRightColor)
                 }
                 .disabled(isRightDisabled)
             } else if let rightImage = rightImage {
-                Button(action: { onRightTap?() }) {
+                UniversalCircleButton(action: { onRightTap?() }) {
                     Image(rightImage)
                         .resizable()
                         .scaledToFit()
@@ -63,6 +74,6 @@ struct UniversalHeaderView: View {
         }
         .padding(.horizontal)
         .padding(.top, topPadding)
-        .frame(height: 52)
+        .frame(height: 42)
     }
 }

@@ -16,14 +16,15 @@ struct ScrollToBottomButtonView: View {
     var body: some View {
         Group {
             if !isSearchActive && showScrollButton {
-                Button(action: {
+                UniversalCircleButton(action: {
                     withAnimation {
                         scrollAction()
                     }
                 }) {
-                    Image(.scroollBottomChat)
-                        .resizable()
-                        .frame(width: 36, height: 36)
+                    Image(.arrowLeft)
+                        .font(.system(size: 16, weight: .semibold))
+                        .rotationEffect(.degrees(-90))
+
                 }
                 .padding(.bottom, isSelectingMessages ? 60 : 20)
                 .frame(maxWidth: .infinity)

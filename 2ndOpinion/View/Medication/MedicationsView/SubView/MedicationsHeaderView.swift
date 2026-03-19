@@ -19,7 +19,7 @@ struct MedicationsHeaderView: View {
     var body: some View {
         VStack {
             HStack {
-                Button(action: onBack) {
+                UniversalCircleButton(action: onBack) {
                     Image(.arrowLeft)
                         .resizable()
                         .scaledToFit()
@@ -28,21 +28,21 @@ struct MedicationsHeaderView: View {
                 Spacer()
                 
                 if let onAdd = onAdd {
-                    Button(action: onAdd) {
+                    UniversalCircleButton(action: onAdd) {
                         Image(.addMedicalRecordBlue)
                             .foregroundColor(.blue43)
                     }
                 }
 
                 if let onMenu = onMenu {
-                    Button(action: onMenu) {
+                    UniversalCircleButton(action: onMenu) {
                         Image(.addNewVisits)
                             .frame(width: 24, height: 24)
                     }
                 }
                 
                 if showDone, let onDone = onDone {
-                    Button(action: onDone) {
+                    UniversalWidthCircleButton(action: onDone) {
                         Text("Done".localized)
                             .customFont(style: .bodyLRegular)
                             .foregroundColor(isFormValid ? .blue43 : .gray)
@@ -51,7 +51,6 @@ struct MedicationsHeaderView: View {
                 }
             }
             .padding(.horizontal)
-            .padding(.top)
             .overlay(
                 Text(title)
                     .customFont(style: .buttonL)
@@ -59,7 +58,6 @@ struct MedicationsHeaderView: View {
                     .padding(.top)
             )
         }
-        .padding(.top, 16)
     }
 }
 

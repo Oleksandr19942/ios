@@ -17,10 +17,8 @@ struct MessageActionButton: View {
             Image(imageName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 36, height: 36)
-                .padding(4)
+                .frame(width: 44, height: 44)
         }
-        .frame(width: 44, height: 44)
         .contentShape(Rectangle())
         .disabled(isDisabled)
     }

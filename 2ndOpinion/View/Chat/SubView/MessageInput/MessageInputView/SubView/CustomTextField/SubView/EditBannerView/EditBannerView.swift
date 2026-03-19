@@ -41,7 +41,7 @@ struct EditBannerView: View {
                         .frame(width: 20, height: 20)
                 }
             }
-            .frame(maxHeight: 35)
+            .frame(height: 35)
             .padding(.horizontal)
             .padding(.top, 8)
         }

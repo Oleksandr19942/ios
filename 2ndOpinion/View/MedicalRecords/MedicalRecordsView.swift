@@ -14,17 +14,16 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentViewModel
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Binding var openMedecalRecordsView: Bool
     @Binding var isSelectionMode: Bool
-    var openSideBar: (() -> Void)?
     var onExploreAIComplete: (() -> Void)?
     let isOpenedFromSheet: Bool
     var isPresentedAsSheet: Bool = false
     
-    @State private var isMenuVisible = false
-    @State private var selectedRecord: MedicalRecord? = nil
     @State private var showToast = false
     @State private var selectedFile: String?
+    @FocusState private var isSearchFieldFocused: Bool
     let isCompactHeight = UIScreen.main.bounds.height < 700
     
     init(
@@ -32,14 +31,12 @@ struct MedicalRecordsView: View {
         isSelectionMode: Binding<Bool>? = nil,
         isOpenedFromSheet: Bool = false,
         isPresentedAsSheet: Bool = false,
-        openSideBar: (() -> Void)? = nil,
         onExploreAIComplete: (() -> Void)? = nil
     ) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self._isSelectionMode = isSelectionMode ?? .constant(false)
         self.isOpenedFromSheet = isOpenedFromSheet
         self.isPresentedAsSheet = isPresentedAsSheet
-        self.openSideBar = openSideBar
         self.onExploreAIComplete = onExploreAIComplete
     }
     
@@ -77,11 +74,11 @@ struct MedicalRecordsView: View {
                                 }
                             },
                             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
-                            openSideBar: openSideBar,
-                            title: "MedicalRecords".localized,
+                            title: "",
                             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
                             showMenuButton: true,
-                            hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty 
+                            hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty,
+                            showBackButton: false
                         )
                         .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
                             SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
@@ -96,10 +93,11 @@ struct MedicalRecordsView: View {
                             isSearching: $medicalRecordsViewModel.isSearching,
                             isSearchActive: $medicalRecordsViewModel.isSearchActive,
                             showCancelButton: false,
-                            backgroundColor: Color.grey,
+                            backgroundColor: Color.white,
                             placeholderText: "search_placeholder".localized,
-                            cornerRadius: 16
+                            cornerRadius: 25
                         )
+                        .focused($isSearchFieldFocused)
                         .padding(.top)
                         .transition(.asymmetric(
                             insertion: .move(edge: .top).combined(with: .opacity),
@@ -130,6 +128,11 @@ struct MedicalRecordsView: View {
                         }
                     } else {
                         ScrollViewReader { proxy in
+                            Text("Health Records".localized)
+                                .font(.system(size: 32, weight: .bold))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.leading)
+                                .padding(.top, 16)
                             ScrollView {
                                 ScrollOffsetTracker(
                                     scrollOffset: $medicalRecordsViewModel.scrollOffset,
@@ -178,7 +181,6 @@ struct MedicalRecordsView: View {
                                                             onEdit: {
                                                                 createMedicalRecordViewModel.load(from: file)
                                                                 attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
-                                                                selectedRecord = file
                                                                 createMedicalRecordViewModel.isEditingRecord = true
                                                             }
                                                         )
@@ -209,7 +211,7 @@ struct MedicalRecordsView: View {
                     )
                     .hidden()
                 }
-                .background(Color.white)
+                .background(Color.background)
                 .animation(.easeInOut(duration: 0.3), value: medicalRecordsViewModel.showSearchBar)
                 .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
                     if newValue {
@@ -230,7 +232,6 @@ struct MedicalRecordsView: View {
                 .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
                     MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter)
                         .presentationDetents(isCompactHeight ? [] : [.fraction(0.75)])
-                        .presentationDragIndicator(.visible)
                 }
                 if medicalRecordsViewModel.isLoading {
                     CustomProgressView()
@@ -242,6 +243,7 @@ struct MedicalRecordsView: View {
                     ToastView(toast: Toast(message: "new_record_added".localized, type: .addNewRecords), isShowing: $showToast)
                         .padding(.top, 70)
                 }
+                AccountOverlayView(isShown: $navigationManager.showAccountView)
             }
         }
         .onDisappear {

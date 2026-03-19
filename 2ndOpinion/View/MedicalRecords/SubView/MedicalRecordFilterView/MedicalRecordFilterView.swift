@@ -17,7 +17,7 @@ struct MedicalRecordFilterView: View {
             VStack() {
                 Text("Sort & Filter".localized)
                     .customFont(style: .h5Bold)
-                    .padding(.top)
+                    .padding(.top, 24)
                 
                 VStack() {
                     Text("Sort by".localized)

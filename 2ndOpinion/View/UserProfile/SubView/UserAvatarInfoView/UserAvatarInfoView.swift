@@ -48,16 +48,12 @@ struct UserAvatarInfoView: View {
                 .customFont(style: .h2Semi)
                 .padding(.horizontal)
             
-            Text({
-                switch userViewModel.user?.accountType {
-                case .child:
-                    return "ChildAccount".localized
-                case .main, .none:
-                    return "MainAccount".localized
-                }
-            }())
-            .customFont(style: .bodyLRegular)
-            .foregroundColor(.gray)
+            Text(userViewModel.user?.email ?? "")
+                .foregroundColor(Color.black.opacity(0.56))
+                .multilineTextAlignment(.center)
+                .font(.system(size: 16, weight: .regular))
+                .lineSpacing(4)
+                .padding(.horizontal)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 16)

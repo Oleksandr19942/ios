@@ -44,7 +44,7 @@ struct EmptyStatePlaceholderView: View {
                         .padding(.vertical, 12)
                         .padding(.horizontal, 24)
                         .background(Color.blue43)
-                        .cornerRadius(12)
+                        .cornerRadius(20)
                 }
             }
             Spacer()

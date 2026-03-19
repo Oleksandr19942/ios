@@ -18,6 +18,7 @@ struct UserMetricRow: View {
     var unit: String?
     var editingMetric: FocusState<UserMetricField?>.Binding
     let thisField: UserMetricField
+    var leadingImage: ImageResource? = nil
     let onBeginEditing: () -> Void
 
     private func filteredValue(_ newValue: String) -> String {
@@ -66,6 +67,11 @@ struct UserMetricRow: View {
 
     var body: some View {
         HStack {
+            if let leadingImage {
+                Image(leadingImage)
+                    .frame(width: 20, height: 20)
+                    .padding(.trailing, 8)
+            }
             Text(label)
                 .customFont(style: .bodyLRegular16_20)
                 .foregroundColor(.primary)

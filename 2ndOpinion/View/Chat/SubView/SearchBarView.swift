@@ -52,7 +52,6 @@ struct SearchBarView: View {
                         .customFont(style: .bodyLRegular)
                         .textFieldStyle(PlainTextFieldStyle())
                         .frame(height: 36)
-                        .background(Color.clear)
                         .foregroundColor(.black)
 
                     if !searchText.isEmpty {
@@ -67,17 +66,13 @@ struct SearchBarView: View {
                         }
                     }
                 }
-                .frame(height: 40)
+                .frame(height: 44)
                 .frame(maxWidth: .infinity)
-                .background(backgroundColor)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("grey242"), lineWidth: 1)
-                )
                 .cornerRadius(cornerRadius)
+                .glassCardStyle(cornerRadius: 25, shadow: .top)
                 
                 if showCancelButton {
-                    Button(action: {
+                    UniversalWidthCircleButton(action: {
                         isSearching = false
                         isSearchActive = false
                         searchText = ""

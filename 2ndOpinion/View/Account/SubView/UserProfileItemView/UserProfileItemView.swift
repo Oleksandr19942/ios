@@ -19,13 +19,13 @@ struct UserProfileItemView: View {
                         Image(uiImage: avatarImage)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 40, height: 40)
                             .clipShape(Circle())
                     } else {
                         ZStack {
                             Circle()
                                 .fill(Color(.grey))
-                                .frame(width: 36, height: 36)
+                                .frame(width: 40, height: 40)
                             
                             Text(user.initials)
                                 .foregroundColor(Color.black.opacity(0.56))
@@ -44,6 +44,11 @@ struct UserProfileItemView: View {
                             .customFont(style: .bodyLMedium)
                         if let accountType = user.accountType, accountType == .main {
                             Text("Main profile".localized)
+                                .customFont(style: .bodySRegular)
+                                .foregroundColor(Color.black.opacity(0.56))
+                        }
+                        if let accountType = user.accountType, accountType == .child {
+                            Text("Child profile".localized)
                                 .customFont(style: .bodySRegular)
                                 .foregroundColor(Color.black.opacity(0.56))
                         }

@@ -68,7 +68,7 @@ struct SpecialtySelectionView: View {
                             showCancelButton: false,
                             backgroundColor: Color.grey,
                             placeholderText: "search_placeholder".localized,
-                            cornerRadius: 16
+                            cornerRadius: 25
                         )
                         .focused($isSearchFieldFocused)
                         .padding(.top, 8)

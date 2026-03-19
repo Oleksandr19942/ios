@@ -13,6 +13,7 @@ struct EditUserProfileView: View {
     
     let selectionType: SelectionType
     let initialValue: String?
+    let topPadding: CGFloat
     let onValueSelected: (String?) -> Void
     
     @State private var selectedValue: String?
@@ -38,9 +39,15 @@ struct EditUserProfileView: View {
         normalizedSelectedValue != normalizedInitialValue
     }
     
-    init(selectionType: SelectionType, initialValue: String?, onValueSelected: @escaping (String?) -> Void) {
+    init(
+        selectionType: SelectionType,
+        initialValue: String?,
+        topPadding: CGFloat = 0,
+        onValueSelected: @escaping (String?) -> Void
+    ) {
         self.selectionType = selectionType
         self.initialValue = initialValue
+        self.topPadding = topPadding
         self.onValueSelected = onValueSelected
         
         if selectionType == .language {
@@ -58,6 +65,7 @@ struct EditUserProfileView: View {
                     rightText: "Done".localized,
                     title: selectionType.localizedTitle,
                     isRightDisabled: !hasUnsavedChanges,
+                    useCircleLeftButton: false,
                     onLeftTap: {
                         if hasUnsavedChanges {
                             showUnsavedChangesModal = true
@@ -74,7 +82,7 @@ struct EditUserProfileView: View {
                         dismiss()
                     }
                 )
-                .padding(.top, 24)
+                .padding(.top, topPadding)
                 ScrollView {
                     UniversalSectionView {
                         ForEach(selectionType.localizedOptions.indices, id: \.self) { index in

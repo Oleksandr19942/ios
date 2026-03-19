@@ -22,7 +22,7 @@ struct SoapNoteHeaderView: View {
 
     var body: some View {
         HStack {
-            Button(action: onBack) {
+            UniversalCircleButton(action: onBack) {
                 Image(.arrowLeft)
                     .resizable()
                     .scaledToFit()
@@ -32,7 +32,7 @@ struct SoapNoteHeaderView: View {
             Spacer()
             if isSheetPresentation {
                 if !isEditing {
-                    Button(action: onPdf) {
+                    UniversalCircleButton(action: onPdf) {
                         Image(.pdf)
                             .frame(width: 24, height: 24)
                     }
@@ -40,7 +40,7 @@ struct SoapNoteHeaderView: View {
             } else {
                 if isEditing {
                     if !isUpdatingSummary {
-                        Button(action: onEdit) {
+                        UniversalWidthCircleButton(action: onEdit) {
                             Text("Done".localized)
                                 .customFont(style: .buttonL)
                                 .foregroundStyle(hasUnsavedChanges ? Color.blue43 : Color.black.opacity(0.56))
@@ -48,7 +48,7 @@ struct SoapNoteHeaderView: View {
                         .disabled(!hasUnsavedChanges)
                     }
                 } else {
-                    Button(action: onMenuTap) {
+                    UniversalCircleButton(action: onMenuTap) {
                         Image(.addNewVisits)
                             .frame(width: 24, height: 24)
                             .frame(width: 36, height: 36)

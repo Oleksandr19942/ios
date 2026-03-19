@@ -5,6 +5,10 @@
 //  Created by Oleksandr Metelev on 19.08.2025.
 //
 
+"Profile" = "Profile";
+"Health Profile" = "Health Profile";
+"Records" = "Records";
+"Health Records" = "Health Records";
 "Language" = "Language";
 "English" = "English";
 "Ukrainian" = "Ukrainська";
@@ -15,18 +19,24 @@
 //MARK: FILES
 "library_empty_title" = "Your private file space";
 "library_empty_subtitle" = "Files you save will appear here and stay accessible anytime.";
+"Search" = "Search";
+"More" = "More";
 
 //MARK: SETTINGS
 "ACCOUNT" = "ACCOUNT";
+"GENERAL" = "GENERAL";
+"CONNECTED APPS" = "CONNECTED APPS";
 "Email" = "Email";
 "Region" = "Region";
 
 //MARK: ACCOUNT
 "PROFILES" = "PROFILES";
 "Manage profile" = "Manage profile";
+"Add profile" = "Add profile";
 "Log out" = "Log out";
 "AccountSettings" = "Settings";
 "Main profile" = "Main profile";
+"Child profile" = "Child profile";
 
 //MARK: SyncLocationView
 "Discover local care" = "Discover local care";
@@ -77,9 +87,12 @@
 "all_fields_missing" = "Please complete all required fields to continue.";
 
 //MARK: CHAT
+"Chat" = "Chat";
 "Create child account" = "Create child account";
 "new_chat" = "New chat";
 "message_placeholder" = "Message...";
+"chat_message_placeholder" = "Ask anything...";
+"notes_message_placeholder" = "Jot something down...";
 "attach_medical_record" = "Attach medical record";
 "attach_photos" = "Attach photos";
 "take_photo" = "Take a photo";

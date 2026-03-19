@@ -254,22 +254,6 @@ struct SoapNoteEditableContentView: View {
                     )
                 }
             }
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Button {
-                        editingVital.wrappedValue = nil
-                    } label: {
-                        Text("Done".localized)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .background(Color.grey242)
-                    .foregroundStyle(Color.black.opacity(0.56))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-            }
             .overlay {
                 if editingVital.wrappedValue != nil {
                     Color.clear

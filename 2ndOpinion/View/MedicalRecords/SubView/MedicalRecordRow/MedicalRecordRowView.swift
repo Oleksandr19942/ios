@@ -97,11 +97,11 @@ struct MedicalRecordRowView: View {
             .padding(.vertical, 13)
             .frame(height: customHeight)
             .background(customBackground ?? Color.white)
-            .cornerRadius(12)
+            .cornerRadius(20)
             .overlay(
                 Group {
                     if showBorder {
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: 20)
                             .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                     }
                 }

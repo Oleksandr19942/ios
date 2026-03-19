@@ -26,8 +26,7 @@ struct UploadOptionButtonView: View {
                 .frame(width: 24, height: 24)
                 .padding(.trailing)
         }
-        .frame(height: 40)
-        .background(Color(.white))
+        .frame(height: 45)
     }
 }
 

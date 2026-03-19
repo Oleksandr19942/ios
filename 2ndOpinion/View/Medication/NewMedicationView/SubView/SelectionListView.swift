@@ -17,6 +17,10 @@ struct SelectionListView: View {
     
     @State private var tempSelectedValue: String = ""
     @State private var showUnsavedChangesModal = false
+
+    private var bottomContentPadding: CGFloat {
+        UIApplication.bottomSafeAreaInset + 84
+    }
     
     var body: some View {
         ZStack {
@@ -42,11 +46,11 @@ struct SelectionListView: View {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(option)
-                                .customFont(style: TypographyStyle.bodyLRegular)
+                                .customFont(style: .bodyLRegular)
                             
                             if let subtitle = subtitle?[option] {
                                 Text(subtitle)
-                                    .customFont(style: TypographyStyle.bodySRegular)
+                                    .customFont(style: .bodySRegular)
                                     .foregroundColor(.gray)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -67,6 +71,10 @@ struct SelectionListView: View {
                 }
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: bottomContentPadding)
+            }
             .toolbar(.hidden, for: .navigationBar)
             .background(Color.background)
             .onAppear {

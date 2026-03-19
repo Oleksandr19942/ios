@@ -20,6 +20,14 @@ struct SoapNoteDetailsView: View {
         _viewModel = StateObject(wrappedValue: SoapDetailsManager(summery: summery, summeryViewModel: summeryViewModel, openInEditMode: openInEditMode))
         self.isSheetPresentation = isSheetPresentation
     }
+
+    private var bottomContentPadding: CGFloat {
+        isSheetPresentation ? 24 : UIApplication.bottomSafeAreaInset + 84
+    }
+
+    private var editingDoneButtonBottomPadding: CGFloat {
+        isSheetPresentation ? 24 : 86
+    }
     
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -106,6 +114,7 @@ struct SoapNoteDetailsView: View {
                             DisclaimerText()
                         }
                     }
+                    .padding(.bottom, bottomContentPadding)
                 }
                 .padding(.top, 16)
             }
@@ -157,6 +166,22 @@ struct SoapNoteDetailsView: View {
         .sheet(isPresented: $viewModel.showShareSheet) {
             if let url = viewModel.sharePDF {
                 ShareSheet(activityItems: [url])
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if editingVital != nil {
+                Button {
+                    editingVital = nil
+                } label: {
+                    Text("Done".localized)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .glassCardStyle(cornerRadius: 22, shadow: .bottom)
+                .padding(.horizontal, 16)
+                .padding(.bottom, editingDoneButtonBottomPadding)
             }
         }
         .navigationBarBackButtonHidden(true)

@@ -9,6 +9,9 @@ import SwiftUI
 import Amplify
 
 struct ChatInterface: View {
+    private static let chatListDismissFocusDelay: TimeInterval = 0.4
+    private static let searchFocusDelay: TimeInterval = 0.1
+
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var noteViewModel: NoteViewModel
@@ -16,15 +19,22 @@ struct ChatInterface: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
-    var isSearchActive: Bool
+    @Binding var isSearchActive: Bool
     @Binding var messageText: String
     @Binding var showOptions: Bool
     @Binding var isFilePickerPresented: Bool
     @Binding var showPhotoPicker: Bool
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
+    var isChatListPresented: Bool = false
+    let selectedMainTab: ChatNotesSegmentedControl.Tab
+    let onSelectMainTab: (ChatNotesSegmentedControl.Tab) -> Void
+    let onLeadingHeaderButtonTap: () -> Void
+    let onTrailingHeaderButtonTap: () -> Void
+    let onCreateChatButtonTap: () -> Void
     
     @FocusState private var focusedField: ChatFocusField?
+    @FocusState private var searchFieldIsFocused: Bool
     
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void
@@ -35,12 +45,26 @@ struct ChatInterface: View {
     @State private var toastMessage = ""
     @State private var toastType: ToastType = .copy
     @State private var hasSetInitialFocus = false
+    @State private var showRenamePopup = false
+    @State private var showDeletePopup = false
+    @State private var showFilesView = false
+
+    private var shouldShowInlineSearchBar: Bool {
+        !isSavedMessages && isSearchActive
+    }
+
+    private var topContentInset: CGFloat {
+        shouldShowInlineSearchBar ? 58 : 50
+    }
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
                 ScrollViewReader { scrollViewProxy in
                     ScrollView {
+                        Color.clear
+                            .frame(height: topContentInset)
+
                         if !isSavedMessages && chatViewModel.isLoadingPagination {
                             CustomProgressView()
                         }
@@ -105,6 +129,37 @@ struct ChatInterface: View {
                             showScrollToBottomButton = contentMaxY > scrollViewHeight + threshold
                         }
                     }
+                    .overlay(alignment: .top) {
+                        if shouldShowInlineSearchBar {
+                            SearchBarView(
+                                searchText: $searchText,
+                                isSearching: .constant(false),
+                                isSearchActive: $isSearchActive,
+                                cornerRadius: 22
+                            )
+                            .focused($searchFieldIsFocused)
+                        } else {
+                            ChatInterfaceHeaderView(
+                                selectedMainTab: selectedMainTab,
+                                onSelectMainTab: onSelectMainTab,
+                                onContextHeaderTap: {
+                                    hideKeyboard()
+                                    withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+                                        chatViewModel.showMenu = true
+                                    }
+                                },
+                                onLeadingHeaderButtonTap: onLeadingHeaderButtonTap,
+                                onTrailingHeaderButtonTap: onTrailingHeaderButtonTap,
+                                onCreateChatButtonTap: onCreateChatButtonTap,
+                                isSavedMessages: isSavedMessages,
+                                messageCount: chatViewModel.messagesData.count,
+                                savedItemCount: chatViewModel.savedItems.count,
+                                chatTopic: chatViewModel.chat?.topic,
+                                user: userViewModel.user,
+                                activeAccount: userViewModel.activeAccount
+                            )
+                        }
+                    }
                     .overlay(
                         Group {
                             if showScrollToBottomButton {
@@ -114,9 +169,15 @@ struct ChatInterface: View {
                                     isSearchActive: isSearchActive,
                                     isSelectingMessages: chatViewModel.isSelectingMessages
                                 )
-                            }
+                                }
                         }, alignment: .bottomTrailing
                     )
+                    .overlay(alignment: .top) {
+                        if isSavedMessages && chatViewModel.savedItems.isEmpty {
+                            savedMessagesEmptyState
+                                .allowsHitTesting(false)
+                        }
+                    }
                     .overlay {
                         if showOptions {
                             Color.clear
@@ -278,6 +339,107 @@ struct ChatInterface: View {
                         }
                     }
                 }
+
+            ChatContextMenuOverlayView(
+                isShown: $chatViewModel.showMenu,
+                title: chatMenuTitle,
+                subtitle: chatMenuSubtitle,
+                onSearchTap: {
+                    dismissContextMenu {
+                        hideKeyboard()
+                        isSearchActive = true
+                    }
+                },
+                onRenameTap: {
+                    dismissContextMenu {
+                        showRenamePopup = true
+                    }
+                },
+                onMoreTap: {
+                    dismissContextMenu {
+                        hideKeyboard()
+                        showDeletePopup = true
+                    }
+                },
+                onFilesTap: {
+                    showFilesView = true
+                }
+            )
+            .zIndex(20)
+
+            RenamePopupOverlay(
+                isShown: $showRenamePopup,
+                selectedChat: chatViewModel.chat,
+                chatViewModel: chatViewModel
+            )
+
+            DeletePopupOverlay(
+                chatViewModel: chatViewModel,
+                isShown: $showDeletePopup,
+                selectedChat: chatViewModel.chat,
+                userId: userViewModel.activeAccount?.id ?? userViewModel.user?.id
+            )
+        }
+        .sheet(isPresented: $showFilesView) {
+            FilesView(topPadding: 24)
+        }
+        .onChange(of: isSearchActive) { _, isActive in
+            guard !isSavedMessages else { return }
+
+            if isActive {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.searchFocusDelay) {
+                    searchFieldIsFocused = true
+                }
+            } else {
+                searchFieldIsFocused = false
+            }
+        }
+        .onChange(of: isChatListPresented) { _, isPresented in
+            guard !isPresented,
+                  !isSavedMessages,
+                  !isSearchActive,
+                  !chatViewModel.isSelectingMessages,
+                  !navigationManager.showAccountView else {
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.chatListDismissFocusDelay) {
+                updateFocus()
+            }
+        }
+    }
+
+    private var savedMessagesEmptyState: some View {
+        VStack {
+            EmptyStatePlaceholderView(
+                imageName: "emptyStateNT",
+                title: "your_private_space_title".localized,
+                subtitle: "your_private_space_subtitle".localized,
+                buttonTitle: nil,
+                onAdd: nil
+            )
+            .padding(.horizontal, 8)
+        }
+        .padding(.top, 100)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var chatMenuTitle: String {
+        let normalizedTopic = chatViewModel.chat?.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return normalizedTopic.isEmpty ? "new_chat".localized : normalizedTopic
+    }
+
+    private var chatMenuSubtitle: String {
+        let initials = userViewModel.user?.initials ?? ""
+        return initials.isEmpty ? (userViewModel.activeAccount?.initials ?? "") : initials
+    }
+
+    private func dismissContextMenu(after delay: TimeInterval = 0.12, action: @escaping () -> Void) {
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+            chatViewModel.showMenu = false
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            action()
         }
     }
     
@@ -333,7 +495,6 @@ struct ChatInterface: View {
                     isSavedMessages: isSavedMessages,
                     showOptions: $showOptions
                 )
-                .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
                 .cornerRadius(16)
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))
@@ -614,7 +775,7 @@ struct ChatInterface: View {
     }
 
     private func updateFocus() {
-        if chatViewModel.showMenu || chatViewModel.isLoadingFirstMessages {
+        if UIApplication.hasPresentedViewController || chatViewModel.showMenu || chatViewModel.isLoadingFirstMessages {
             focusedField = nil
             return
         }

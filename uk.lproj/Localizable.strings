@@ -5,6 +5,10 @@
 //  Created by Oleksandr Metelev on 19.08.2025.
 //
 
+"Profile" = "Профіль";
+"Health Profile" = "Профіль здоровʼя";
+"Records" = "Записи";
+"Health Records" = "Медичні записи";
 "Language" = "Мова";
 "English" = "English";
 "Ukrainian" = "Українська";
@@ -15,18 +19,23 @@
 //MARK: FILES
 "library_empty_title" = "Ваш приватний простір для файлів";
 "library_empty_subtitle" = "Збережені файли зʼявлятимуться тут і будуть доступні будь-коли.";
+"More" = "Більше";
 
 //MARK: SETTINGS
 "ACCOUNT" = "АКАУНТ";
+"GENERAL" = "ЗАГАЛЬНІ";
+"CONNECTED APPS" = "ПІДКЛЮЧЕНІ ЗАСТОСУНКИ";
 "Email" = "Пошта";
 "Region" = "Регіон";
 
 //MARK: ACCOUNT
 "PROFILES" = "ПРОФІЛІ";
 "Manage profile" = "Керувати профілем";
+"Add profile" = "Додати профіль";
 "Log out" = "Вийти";
 "AccountSettings" = "Налаштування";
 "Main profile" = "Головний профіль";
+"Child profile" = "Дитячий профіль";
 
 //MARK: SyncLocationView
 "Discover local care" = "Медична допомога поруч";
@@ -79,9 +88,12 @@
 
 
 //MARK: CHAT
+"Chat" = "Чат";
 "Create child account" = "Створити дитячий акаунт";
 "new_chat" = "Новий чат";
 "message_placeholder" = "Повідомлення...";
+"chat_message_placeholder" = "Запитайте будь-що...";
+"notes_message_placeholder" = "Занотуйте щось...";
 "attach_medical_record" = "Додати медичний запис";
 "attach_photos" = "Додати фото";
 "take_photo" = "Зробити фото";

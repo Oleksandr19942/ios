@@ -129,13 +129,7 @@ struct CustomMenuView: View {
         }
         .frame(width: 250)
         .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 34)
-                .fill(.ultraThinMaterial)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 34))
-        .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
-        .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
+        .strongWhiteGlassCardStyle(cornerRadius: 22, shadow: .bottom)
     }
     
     private func shareLink() {

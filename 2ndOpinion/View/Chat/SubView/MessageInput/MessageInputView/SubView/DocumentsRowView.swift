@@ -27,6 +27,7 @@ struct DocumentsRowView: View {
     let showButton: Bool
     let colorBackground: Bool
     let isLocal: Bool
+    let dismissKeyboardBeforeOpen: Bool
     @Binding var selectedFiles: [URL]
     @Binding var showOptions: Bool
     @Binding var tempAttachments: [TempAttachment]
@@ -41,6 +42,7 @@ struct DocumentsRowView: View {
          showButton: Bool,
          colorBackground: Bool,
          isLocal: Bool,
+         dismissKeyboardBeforeOpen: Bool = false,
          selectedFiles: Binding<[URL]>,
          showOptions: Binding<Bool>,
          tempAttachments: Binding<[TempAttachment]>) {
@@ -49,6 +51,7 @@ struct DocumentsRowView: View {
         self.showButton = showButton
         self.colorBackground = colorBackground
         self.isLocal = isLocal
+        self.dismissKeyboardBeforeOpen = dismissKeyboardBeforeOpen
         self._selectedFiles = selectedFiles
         self._showOptions = showOptions
         self._tempAttachments = tempAttachments
@@ -58,6 +61,7 @@ struct DocumentsRowView: View {
          showButton: Bool,
          colorBackground: Bool,
          isLocal: Bool,
+         dismissKeyboardBeforeOpen: Bool = false,
          selectedFiles: Binding<[URL]>,
          showOptions: Binding<Bool>,
          tempAttachments: Binding<[TempAttachment]>) {
@@ -66,6 +70,7 @@ struct DocumentsRowView: View {
         self.showButton = showButton
         self.colorBackground = colorBackground
         self.isLocal = isLocal
+        self.dismissKeyboardBeforeOpen = dismissKeyboardBeforeOpen
         self._selectedFiles = selectedFiles
         self._showOptions = showOptions
         self._tempAttachments = tempAttachments
@@ -132,13 +137,7 @@ struct DocumentsRowView: View {
                 if $showOptions.wrappedValue {
                     $showOptions.wrappedValue = false
                 } else {
-                    let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
-                    if let url = url {
-                        mediaLoaderViewModel = isLocal ?
-                        MediaLoaderViewModel(localURL: url) :
-                        MediaLoaderViewModel(fileUrl: url.absoluteString)
-                        activeSheet = isLocal ? .local : .fullScreen
-                    }
+                    openDocument()
                 }
             }
             .onAppear {
@@ -195,5 +194,25 @@ struct DocumentsRowView: View {
         }
         return "Unknown size"
     }
-}
 
+    private func openDocument() {
+        let openAction = {
+            let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
+            if let url = url {
+                mediaLoaderViewModel = isLocal ?
+                MediaLoaderViewModel(localURL: url) :
+                MediaLoaderViewModel(fileUrl: url.absoluteString)
+                activeSheet = isLocal ? .local : .fullScreen
+            }
+        }
+
+        if dismissKeyboardBeforeOpen {
+            hideKeyboard()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                openAction()
+            }
+        } else {
+            openAction()
+        }
+    }
+}

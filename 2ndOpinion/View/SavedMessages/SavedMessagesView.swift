@@ -15,6 +15,7 @@ struct SavedMessagesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var noteViewModel: NoteViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Binding var openSavedMessages: Bool
     var openSideBar: (() -> Void)?
     
@@ -27,104 +28,121 @@ struct SavedMessagesView: View {
     @State private var showOptions = false
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
+    @State private var isChatListPresented = false
     
     @FocusState private var focusedField: ChatFocusField?
     
     var body: some View {
-        VStack(spacing: 0) {
-            VStack {
+        ZStack(alignment: .top) {
+            VStack(spacing: 0) {
                 if isSearchActive {
-                    SearchBarView(searchText: $searchText,
-                                  isSearching: $isSearching,
-                                  isSearchActive: $isSearchActive)
+                    SearchBarView(
+                        searchText: $searchText,
+                        isSearching: $isSearching,
+                        isSearchActive: $isSearchActive,
+                        cornerRadius: 25
+                    )
                     .focused($focusedField, equals: .savedMessages)
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             focusedField = .savedMessages
                         }
                     }
-                } else {
-                    NavigationBarView(isSearching: $isSearchActive,
-                                      searchText: $searchText,
-                                      showMenu: $openSavedMessages,
-                                      focusedField: .constant(false),
-                                      showVoiceChatHeader: .constant(false),
-                                      title: "Notes".localized,
-                                      showButtonSaveChat: false,
-                                      showCallButton: false,
-                                      isSearchNextToTitle: false,
-                                      openSideBar: { openSideBar?() },
-                                      hideSearchButton: chatViewModel.savedItems.isEmpty,
-                                      showGenerateSummaryButton: false
-                    )
                 }
-            }
-            
-            ZStack {
-                if chatViewModel.savedItems.isEmpty {
-                    VStack {
-                        EmptyStatePlaceholderView(
-                            imageName: "emptyStateNT",
-                            title: "your_private_space_title".localized,
-                            subtitle: "your_private_space_subtitle".localized,
-                            buttonTitle: nil,
-                            onAdd: nil
-                        )
-                        .padding(.horizontal, 8)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            showOptions = false
-                            self.hideKeyboard()
+
+                ChatInterface(
+                    chatViewModel: chatViewModel,
+                    searchText: $searchText,
+                    isSearchActive: $isSearchActive,
+                    messageText: $messageText,
+                    showOptions: $showOptions,
+                    isFilePickerPresented: $isFilePickerPresented,
+                    showPhotoPicker: $showPhotoPicker,
+                    selectedDocumentURLs: $selectedDocumentURLs,
+                    selectedImages: $selectedImages,
+                    selectedMainTab: .notes,
+                    onSelectMainTab: switchMainSection,
+                    onLeadingHeaderButtonTap: {
+                        if let openSideBar {
+                            openSideBar()
+                        } else {
+                            withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
+                                isChatListPresented = true
+                            }
                         }
-                        
-                        MessageInputView(
-                            messageText: $messageText,
-                            showOptions: $showOptions,
-                            isFilePickerPresented: $isFilePickerPresented,
-                            showPhotoPicker: $showPhotoPicker,
-                            selectedFiles: $selectedDocumentURLs,
-                            selectedImages: $selectedImages,
-                            focusedField: $focusedField,
-                            isSearchActive: false,
-                            sendMessage: {
-                                saveMessage()
-                            },
-                            showOptionsFileButton: true,
-                            showToast: { _, _ in },
-                            isSavedMessages: true
-                        )
-                        .transition(.opacity)
-                        .defaultScrollAnchor(.bottomLeading)
-                    }
-                    .transition(.opacity.combined(with: .scale))
-                } else {
-                    ChatInterface(
-                        chatViewModel: chatViewModel,
-                        searchText: $searchText,
-                        isSearchActive: isSearchActive,
-                        messageText: $messageText,
-                        showOptions: $showOptions,
-                        isFilePickerPresented: $isFilePickerPresented,
-                        showPhotoPicker: $showPhotoPicker,
-                        selectedDocumentURLs: $selectedDocumentURLs,
-                        selectedImages: $selectedImages,
-                        isSavedMessages: true,
-                        sendMessageAction: {
-                            saveMessage()
-                        },
-                        showFileOptions: true
-                    )
-                    .transition(.opacity)
-                    .defaultScrollAnchor(.bottomLeading)
-                }
+                    },
+                    onTrailingHeaderButtonTap: {
+                        withAnimation(.spring()) {
+                            navigationManager.showAccountView = true
+                        }
+                    },
+                    onCreateChatButtonTap: {
+                        Task {
+                            await createNewChatFromNotes()
+                        }
+                    },
+                    isSavedMessages: true,
+                    sendMessageAction: {
+                        saveMessage()
+                    },
+                    showFileOptions: true
+                )
+                .transition(.opacity)
+                .defaultScrollAnchor(.bottomLeading)
+                .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
-            .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
+
+            AccountOverlayView(isShown: $navigationManager.showAccountView)
+
+            if isChatListPresented {
+                ChatListView(
+                    selectedItem: .savedMessages,
+                    onLeadingHeaderButtonTap: {},
+                    onTrailingHeaderButtonTap: {
+                        withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
+                            isChatListPresented = false
+                        }
+                    },
+                    shouldDismissOnChatSelection: true
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea()
+                .transition(.move(edge: .leading))
+                .zIndex(10)
+            }
         }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)
             guard !Task.isCancelled, let userId = userViewModel.user?.id else { return }
             await noteViewModel.searchNotes(query: searchText.isEmpty ? nil : searchText, userId: userId, limit: nil)
         }
+    }
+
+    @MainActor
+    private func switchMainSection(to tab: ChatNotesSegmentedControl.Tab) {
+        guard tab == .chat else { return }
+
+        chatViewModel.skipNextRefreshChatData = true
+        isSearchActive = false
+        searchText = ""
+        showOptions = false
+        focusedField = nil
+        hideKeyboard()
+        navigationManager.navigate(to: .chat)
+    }
+
+    @MainActor
+    private func createNewChatFromNotes() async {
+        isSearchActive = false
+        searchText = ""
+        showOptions = false
+        focusedField = nil
+        hideKeyboard()
+
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
+        chatViewModel.skipNextRefreshChatData = true
+        navigationManager.navigate(to: .chat)
+        await chatViewModel.createAndSetupChat(for: userId)
     }
     
     private func saveMessage() {
@@ -138,7 +156,7 @@ struct SavedMessagesView: View {
             : nil
 
         guard !trimmedText.isEmpty || !(filesToSend ?? []).isEmpty else { return }
-        
+
         let currentDate = Date()
         
         fileUploadViewModel.uploadedFileUrl.removeAll()

@@ -12,7 +12,6 @@ struct HighlightedText: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
-    @EnvironmentObject var navigationManager: NavigationManager
     let message: String?
     let messageId: String
     let searchText: String
@@ -119,7 +118,7 @@ struct HighlightedText: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(applyBackground ? Color(hex: "EBF5FF") : Color.clear)
+                .background(applyBackground ? Color.black.opacity(0.04) : Color.clear)
                 .cornerRadius(12)
             }
             
@@ -138,7 +137,12 @@ struct HighlightedText: View {
                     ForEach(orderedFileItems, id: \.self) { item in
                         switch item {
                         case .image(let file, let url):
-                            ImageGalleryView(imageUrls: [url], file: file, showOptions: $showOptions)
+                            ImageGalleryView(
+                                imageUrls: [url],
+                                file: file,
+                                dismissKeyboardBeforeOpen: true,
+                                showOptions: $showOptions
+                            )
                                 .frame(width: 270, height: 270)
                         case .pdf(let file):
                             DocumentsRowView(
@@ -146,6 +150,7 @@ struct HighlightedText: View {
                                 showButton: false,
                                 colorBackground: false,
                                 isLocal: false,
+                                dismissKeyboardBeforeOpen: true,
                                 selectedFiles: .constant([]),
                                 showOptions: $showOptions,
                                 tempAttachments:  .constant([])
@@ -158,8 +163,6 @@ struct HighlightedText: View {
             }
             
             if let summary = summary {
-                let id = summary.id
-
                 SoapChatView(summary: summary)
                 .padding(.all, 8)
                 .onTapGesture {
@@ -201,9 +204,6 @@ struct HighlightedText: View {
             if let selected = summeryViewModel.selectedSummary {
                 SoapNoteDetailsView(summery: selected, summeryViewModel: summeryViewModel, isSheetPresentation: true)
             }
-        }
-        .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
-            ChildProfile()
         }
     }
 

@@ -544,6 +544,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "\"Speech recognition access is required to convert voice to text\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -591,6 +592,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "\"Speech recognition access is required to convert voice to text\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -757,6 +759,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "\"Speech recognition access is required to convert voice to text\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -802,6 +805,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Access to Apple Health would improve the recommendations and diagnosis provided by 2ND Opinion";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "\"Microphone access is required for voice communication\"";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "\"Speech recognition access is required to convert voice to text\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";

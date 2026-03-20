@@ -115,7 +115,13 @@ struct SettingsView: View {
 
                             if userViewModel.user?.accountType == .child {
                                 UniversalSectionView {
-                                    UniversalRowView(title: "Delete".localized, leadingImage: .contextMenuDelete) { deleteProfileChild() }
+                                    UniversalRowView(
+                                        title: "Delete account".localized,
+                                        textColor: .backgroundRed,
+                                        leadingImage: .contextMenuDelete
+                                    ) {
+                                        deleteProfileChild()
+                                    }
                                         .buttonStyle(BorderlessButtonStyle())
                                         .confirmationDialog(
                                             "DeleteProfileMessage".localized,
@@ -132,7 +138,13 @@ struct SettingsView: View {
 
                             if userViewModel.user?.accountType != .child {
                                 UniversalSectionView {
-                                    UniversalRowView(title: "Delete".localized, leadingImage: .contextMenuDelete) { deleteProfileTapped() }
+                                    UniversalRowView(
+                                        title: "Delete account".localized,
+                                        textColor: .backgroundRed,
+                                        leadingImage: .contextMenuDelete
+                                    ) {
+                                        deleteProfileTapped()
+                                    }
                                         .buttonStyle(BorderlessButtonStyle())
                                         .confirmationDialog(
                                             "DeleteProfileMessage".localized,

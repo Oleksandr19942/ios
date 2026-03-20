@@ -60,5 +60,6 @@ struct MedicationsView: View {
                 medicationInfoViewModel.createNewMedication()
             }
         )
+        .padding(.top, 8)
     }
 }

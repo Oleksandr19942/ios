@@ -27,8 +27,8 @@ struct ChatListView: View {
     
     private var visibleChats: [ChatData] {
         let normalizedQuery = chatViewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        
-        return chatViewModel.chats.filter { chat in
+
+        let filteredChats = chatViewModel.chats.filter { chat in
             guard let topic = chat.topic?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !topic.isEmpty else {
                 return false
@@ -37,6 +37,19 @@ struct ChatListView: View {
             guard !normalizedQuery.isEmpty else { return true }
             return topic.lowercased().contains(normalizedQuery)
         }
+
+        return Array(filteredChats.enumerated())
+            .sorted { lhs, rhs in
+                let leftIsPinned = chatViewModel.isChatPinned(lhs.element)
+                let rightIsPinned = chatViewModel.isChatPinned(rhs.element)
+
+                if leftIsPinned != rightIsPinned {
+                    return leftIsPinned && !rightIsPinned
+                }
+
+                return lhs.offset < rhs.offset
+            }
+            .map(\.element)
     }
 
     var body: some View {
@@ -125,6 +138,7 @@ struct ChatListView: View {
         ChatListRowView(
             topic: topic,
             date: date,
+            isPinned: chatViewModel.isChatPinned(chat),
             isLast: isLast,
             corners: rowCorners(for: index, totalCount: totalCount),
             onTap: {
@@ -178,6 +192,7 @@ struct ChatListView: View {
 private struct ChatListRowView<ContextMenuContent: View>: View {
     let topic: String
     let date: String?
+    let isPinned: Bool
     let isLast: Bool
     let corners: UIRectCorner
     let onTap: () -> Void
@@ -185,27 +200,36 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(topic)
-                    .lineLimit(1)
-                    .font(.system(size: 16, weight: .regular))
-                    .lineSpacing(4)
-                    .foregroundStyle(Color(hex: "#0A0A0A"))
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(topic)
+                        .lineLimit(1)
+                        .font(.system(size: 16, weight: .regular))
+                        .lineSpacing(4)
+                        .foregroundStyle(Color(hex: "#0A0A0A"))
+
+                    if let date {
+                        Text(date)
+                            .font(.system(size: 14))
+                            .lineSpacing(6)
+                            .foregroundStyle(Color.black.opacity(0.56))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 
-                if let date {
-                    Text(date)
-                        .font(.system(size: 14))
-                        .lineSpacing(6)
-                        .foregroundStyle(Color.black.opacity(0.56))
+                if isPinned {
+                    Image(.pinChat)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             
             if !isLast {
                 Divider()
-                    .padding(.leading, 16)
+                    .padding(.leading, isPinned ? 44 : 16)
             }
         }
         .contentShape(Rectangle())

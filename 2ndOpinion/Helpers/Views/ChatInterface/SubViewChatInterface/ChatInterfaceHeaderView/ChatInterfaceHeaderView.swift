@@ -9,6 +9,8 @@ import SwiftUI
 import UIKit
 
 struct ChatInterfaceHeaderView: View {
+    private static let contentTopSpacing: CGFloat = 8
+
     let selectedMainTab: ChatNotesSegmentedControl.Tab
     let onSelectMainTab: (ChatNotesSegmentedControl.Tab) -> Void
     let onContextHeaderTap: () -> Void
@@ -47,42 +49,47 @@ struct ChatInterfaceHeaderView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            UniversalCircleButton(action: onLeadingHeaderButtonTap) {
-                Image(.menu)
-                    .font(.system(size: 16, weight: .semibold))
-            }
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: Self.contentTopSpacing)
 
-            Spacer(minLength: 0)
-
-            ChatInterfaceHeaderCenterContent(
-                shouldShowChatNotesSegmentedControl: shouldShowCenterSegmentedControl,
-                selectedMainTab: selectedMainTab,
-                onSelectMainTab: onSelectMainTab,
-                onContextHeaderTap: onContextHeaderTap,
-                isSavedMessages: isSavedMessages,
-                chatTopic: chatTopic,
-                userDisplayName: user?.displayableName ?? "",
-                avatarImage: resolvedAvatarImage,
-                initials: resolvedInitials
-            )
-            .frame(width: 200, height: 44)
-
-            Spacer(minLength: 0)
-
-            if shouldShowTrailingAvatarButton {
-                UniversalCircleButton(action: onTrailingHeaderButtonTap) {
-                    UserAvatarView()
+            HStack(spacing: 12) {
+                UniversalCircleButton(action: onLeadingHeaderButtonTap) {
+                    Image(.menu)
+                        .font(.system(size: 16, weight: .semibold))
                 }
-            } else {
-                UniversalCircleButton(action: onCreateChatButtonTap) {
-                    Image(.sideBarChat)
-                        .font(.system(size: 16, weight: .medium))
+
+                Spacer(minLength: 0)
+
+                ChatInterfaceHeaderCenterContent(
+                    shouldShowChatNotesSegmentedControl: shouldShowCenterSegmentedControl,
+                    selectedMainTab: selectedMainTab,
+                    onSelectMainTab: onSelectMainTab,
+                    onContextHeaderTap: onContextHeaderTap,
+                    isSavedMessages: isSavedMessages,
+                    chatTopic: chatTopic,
+                    userDisplayName: user?.displayableName ?? "",
+                    avatarImage: resolvedAvatarImage,
+                    initials: resolvedInitials
+                )
+                .frame(width: 200, height: 44)
+
+                Spacer(minLength: 0)
+
+                if shouldShowTrailingAvatarButton {
+                    UniversalCircleButton(action: onTrailingHeaderButtonTap) {
+                        UserAvatarView()
+                    }
+                } else {
+                    UniversalCircleButton(action: onCreateChatButtonTap) {
+                        Image(.sideBarChat)
+                            .font(.system(size: 16, weight: .medium))
+                    }
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
         .background(alignment: .top) {
             DirectionalBlurView(edge: .top)
                 .frame(height: backdropHeight)
@@ -107,7 +114,7 @@ struct ChatInterfaceHeaderView: View {
     }
 
     private var backdropHeight: CGFloat {
-        UIApplication.topSafeAreaInset + 80
+        UIApplication.topSafeAreaInset + 88
     }
 }
 

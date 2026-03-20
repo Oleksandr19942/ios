@@ -7,6 +7,39 @@
 
 import SwiftUI
 
+struct UniversalCircleButtonWhite<Content: View>: View {
+    let action: () -> Void
+    let size: CGFloat
+    let backgroundColor: Color?
+    let content: () -> Content
+    
+    init(
+        action: @escaping () -> Void,
+        size: CGFloat = 32,
+        backgroundColor: Color? = Color.black.opacity(0.04),
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.action = action
+        self.size = size
+        self.backgroundColor = backgroundColor
+        self.content = content
+    }
+    
+    var body: some View {
+        Button(action: action) {
+            content()
+                .frame(width: size, height: size)
+                .background {
+                    if let backgroundColor {
+                        Circle()
+                            .fill(backgroundColor)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct UniversalCircleButton<Content: View>: View {
     let action: () -> Void
     let size: CGFloat

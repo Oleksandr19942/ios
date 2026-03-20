@@ -13,7 +13,7 @@ struct SettingsSectionHeaderView: View {
     var body: some View {
         Text(title.localized)
             .font(.system(size: 16, weight: .medium))
-            .lineSpacing(4-6)
+            .lineSpacing(8)
             .foregroundColor(Color.black.opacity(0.32))
             .padding(.horizontal, 16)
             .padding(.top, 16)

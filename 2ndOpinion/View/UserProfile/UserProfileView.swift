@@ -184,7 +184,6 @@ struct UserProfile: View {
                                 UniversalRowView(title: "Allergies".localized, subtitle: userViewModel.user?.allergies?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userAllergies) {
                                     selectedType = .allergies
                                 }
-                                UniversalDivider()
                             }
                             Spacer().frame(height: 120)
                         }
@@ -221,7 +220,8 @@ struct UserProfile: View {
                     .navigationDestination(item: $selectedType) { type in
                         EditUserProfileView(
                             selectionType: type,
-                            initialValue: userViewModel.user?.value(for: type)
+                            initialValue: userViewModel.user?.value(for: type),
+                            topPadding: 8,
                         ) { selectedValue in
                             Task {
                                 await userViewModel.updateUserProfile(for: type, value: selectedValue)
@@ -245,7 +245,7 @@ struct UserProfile: View {
                 )
                 .background(alignment: .top) {
                     DirectionalBlurView(edge: .top)
-                        .frame(height: UIApplication.topSafeAreaInset + 76)
+                        .frame(height: UIApplication.topSafeAreaInset + 84)
                         .offset(y: -UIApplication.topSafeAreaInset)
                 }
                 .zIndex(1)

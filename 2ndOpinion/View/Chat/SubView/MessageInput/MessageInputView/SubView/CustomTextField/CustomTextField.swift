@@ -11,6 +11,7 @@ struct CustomTextField: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
+    @ObservedObject var voiceInputManager: VoiceInputManager
     @Binding var messageText: String
     @Binding var showOptions: Bool
     @Binding var selectedFiles: [URL]
@@ -19,6 +20,11 @@ struct CustomTextField: View {
     var focusedField: FocusState<ChatFocusField?>.Binding
     let isSearchActive: Bool
     let isSavedMessages: Bool
+    let showsInlineChatButtons: Bool
+    let canSendMessage: Bool
+    let onUploadTap: () -> Void
+    let onSendTap: () -> Void
+    let onVoiceTap: () -> Void
     
     @State private var orderedItems: [MediaItem] = []
     
@@ -30,6 +36,14 @@ struct CustomTextField: View {
 
     private var placeholderKey: String {
         isSavedMessages ? "notes_message_placeholder" : "chat_message_placeholder"
+    }
+
+    private var inputContainerMinHeight: CGFloat {
+        showsInlineChatButtons ? 96 : 44
+    }
+
+    private var hasTypedText: Bool {
+        !textFieldBinding.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
     var body: some View {
@@ -81,31 +95,94 @@ struct CustomTextField: View {
                 }
                 .frame(height: 74)
             }
-            
-            TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
-                .textFieldStyle(PlainTextFieldStyle())
-                .padding(.horizontal)
-                .padding(.vertical, messageText.count > 30 ? 8 : 0)
-                .frame(minHeight: 44)
-                .lineLimit(1...10)
-                .focused(focusedField, equals: .message)
-                .disabled(isSearchActive)
-                .simultaneousGesture(
-                    TapGesture().onEnded {
+
+            VStack(alignment: .leading, spacing: 8) {
+                TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .padding(.top, showsInlineChatButtons ? 10 : 0)
+                    .padding(.horizontal, showsInlineChatButtons ? 0 : 16)
+                    .padding(.vertical, textFieldBinding.wrappedValue.count > 30 ? 8 : 0)
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: 44,
+                        alignment: showsInlineChatButtons ? .topLeading : .leading
+                    )
+                    .lineLimit(1...10)
+                    .focused(focusedField, equals: .message)
+                    .disabled(isSearchActive)
+                    .simultaneousGesture(
+                        TapGesture().onEnded {
+                            showOptions = false
+                        }
+                    )
+                    .onChange(of: focusedField.wrappedValue) { field in
+                        if field == .message {
+                            showOptions = false
+                        }
+                    }
+                    .onChange(of: textFieldBinding.wrappedValue) { _ in
                         showOptions = false
                     }
-                )
-                .onChange(of: focusedField.wrappedValue) { field in
-                    if field == .message {
-                        showOptions = false
+
+                if showsInlineChatButtons {
+                    HStack(spacing: 8) {
+                        UniversalCircleButtonWhite(action: onUploadTap) {
+                            Image(.icAddFile)
+                                .font(.system(size: 16, weight: .semibold))
+                        }
+
+                        if chatViewModel.isCurrentChatProcessing {
+                            Spacer()
+
+                            UniversalCircleButtonWhite(action: {
+                                chatViewModel.cancelMessageProcessing()
+                            }) {
+                                Image(.stopTextAnimating)
+                                    .font(.system(size: 16, weight: .semibold))
+                            }
+                        } else if voiceInputManager.isRecording {
+                            Spacer()
+
+                            UniversalCircleButtonWhite(action: onVoiceTap) {
+                                Image("stop_call_bot")
+                                    .renderingMode(.template)
+                                    .foregroundStyle(.black)
+                            }
+                        } else if voiceInputManager.isTranscribing {
+                            Spacer()
+
+                            UniversalCircleButtonWhite(action: {}, backgroundColor: Color.black.opacity(0.04)) {
+                                CustomProgressView()
+                            }
+                            .allowsHitTesting(false)
+                        } else if hasTypedText {
+                            Spacer()
+
+                            UniversalCircleButtonWhite(action: {
+                                guard canSendMessage else { return }
+                                onSendTap()
+                            }) {
+                                Image(.send)
+                                    .font(.system(size: 16, weight: .semibold))
+                            }
+                        } else {
+                            Spacer()
+
+                            UniversalCircleButtonWhite(action: onVoiceTap) {
+                                Image("voice")
+                                    .renderingMode(.template)
+                                    .foregroundStyle(.black)
+                            }
+                        }
                     }
                 }
-                .onChange(of: textFieldBinding.wrappedValue) { _ in
-                    showOptions = false
-                }
+            }
+            .padding(.horizontal, showsInlineChatButtons ? 12 : 0)
+            .padding(.vertical, showsInlineChatButtons ? 12 : 0)
+            .frame(minHeight: inputContainerMinHeight, alignment: showsInlineChatButtons ? .bottom : .center)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCardStyle(shadow: .bottom)
+        .glassCardStyle(cornerRadius: 32, shadow: .bottom)
         .onChange(of: selectedImages) {
             persistSelection()
             updateOrderedItems(

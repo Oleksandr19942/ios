@@ -11,10 +11,13 @@ struct ChatContextMenuOverlayView: View {
     @Binding var isShown: Bool
     let title: String
     let subtitle: String
+    let pinActionTitle: String
     let onSearchTap: () -> Void
     let onRenameTap: () -> Void
-    let onMoreTap: () -> Void
+    let onPinConversationTap: () -> Void
+    let onDeleteTap: () -> Void
     let onFilesTap: () -> Void
+    @State private var isShowingMoreActions = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -25,13 +28,11 @@ struct ChatContextMenuOverlayView: View {
                     .ignoresSafeArea()
                     .transition(.opacity)
                     .onTapGesture {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
-                            isShown = false
-                        }
+                        closeMenu()
                     }
 
                 VStack {
-                    contentCard
+                    contentStack
                         .padding(.horizontal, 16)
                     Spacer()
                 }
@@ -40,9 +41,29 @@ struct ChatContextMenuOverlayView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: isShown) { _, newValue in
+            if !newValue {
+                isShowingMoreActions = false
+            }
+        }
     }
 
-    private var contentCard: some View {
+    private var contentStack: some View {
+        VStack(alignment: .trailing, spacing: 16) {
+            mainContentCard
+
+            if isShowingMoreActions {
+                MoreActionChatView(
+                    pinTitle: pinActionTitle,
+                    onPinTap: onPinConversationTap,
+                    onDeleteTap: onDeleteTap
+                )
+                .transition(.opacity)
+            }
+        }
+    }
+
+    private var mainContentCard: some View {
         VStack(spacing: 12) {
             ZStack {
                 VStack(spacing: 2) {
@@ -60,9 +81,7 @@ struct ChatContextMenuOverlayView: View {
                 
                 HStack {
                     Button {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
-                            isShown = false
-                        }
+                        closeMenu()
                     } label: {
                         Image(.closeAccount)
                             .frame(width: 24, height: 24)
@@ -86,18 +105,16 @@ struct ChatContextMenuOverlayView: View {
                     imageResource: .renameChatG,
                     action: onRenameTap
                 )
-                
-                ChatContextMenuActionButton(
-                    title: "Delete".localized,
-                    imageResource: .contextMenuDelete,
-                    action: onMoreTap
-                )
 
-//                ChatContextMenuActionButton(
-//                    title: "More".localized,
-//                    imageResource: .moreOptions,
-//                    action: onMoreTap
-//                )
+                ChatContextMenuActionButton(
+                    title: "More".localized,
+                    imageResource: .moreOptions,
+                    action: {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+                            isShowingMoreActions.toggle()
+                        }
+                    }
+                )
             }
             .padding(.horizontal, 8)
 
@@ -126,6 +143,13 @@ struct ChatContextMenuOverlayView: View {
         }
         .frame(height: 200)
         .strongWhiteGlassCardStyle(cornerRadius: 32)
+    }
+
+    private func closeMenu() {
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+            isShowingMoreActions = false
+            isShown = false
+        }
     }
 }
 

@@ -34,6 +34,7 @@
 "Manage profile" = "Manage profile";
 "Add profile" = "Add profile";
 "Log out" = "Log out";
+"Delete account" = "Delete account";
 "AccountSettings" = "Settings";
 "Main profile" = "Main profile";
 "Child profile" = "Child profile";
@@ -47,11 +48,17 @@
 "Delete conversation?" = "Delete conversation?";
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "This action can’t be undone. Are you sure you want to delete this conversation?";
 "Rename conversation" = "Rename conversation";
+"Pin conversation" = "Pin conversation";
+"Unpin conversation" = "Unpin conversation";
 "Save changes" = "Save changes";
 "Update" = "Update";
 "PDF" = "PDF";
 "Download as pdf" = "Download as PDF";
 "Enter new name" = "Enter new name";
+"VoiceInputPermissionDenied" = "Allow microphone and speech recognition to use voice input.";
+"VoiceInputUnavailable" = "Voice input isn't available right now.";
+"VoiceInputFailed" = "Couldn't convert voice to text.";
+"VoiceInputNoSpeech" = "No speech detected.";
 
 //MARK: ErrorsView
 "Retry" = "Retry";

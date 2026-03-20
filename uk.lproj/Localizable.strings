@@ -33,6 +33,7 @@
 "Manage profile" = "Керувати профілем";
 "Add profile" = "Додати профіль";
 "Log out" = "Вийти";
+"Delete account" = "Видалити акаунт";
 "AccountSettings" = "Налаштування";
 "Main profile" = "Головний профіль";
 "Child profile" = "Дитячий профіль";
@@ -46,11 +47,17 @@
 "Delete conversation?" = "Видалити розмову?";
 "This action can’t be undone. Are you sure you want to delete this conversation?" = "Цю дію неможливо скасувати. Ви впевнені, що хочете видалити цю розмову?";
 "Rename conversation" = "Перейменувати чат";
+"Pin conversation" = "Закріпити чат";
+"Unpin conversation" = "Відкріпити чат";
 "Save changes" = "Зберегти зміни";
 "Update" = "Оновити";
 "PDF" = "PDF";
 "Download as pdf" = "Завантажити як PDF";
 "Enter new name" = "Введіть нове ім'я";
+"VoiceInputPermissionDenied" = "Дозвольте доступ до мікрофона та розпізнавання мовлення для голосового вводу.";
+"VoiceInputUnavailable" = "Голосовий ввід зараз недоступний.";
+"VoiceInputFailed" = "Не вдалося перетворити голос у текст.";
+"VoiceInputNoSpeech" = "Мовлення не виявлено.";
 
 //MARK: ErrorsView
 "Retry" = "Спробувати ще раз";

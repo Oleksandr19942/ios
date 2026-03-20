@@ -104,6 +104,7 @@ struct NewMedicationView: View {
                     }
                 } : nil,
                 isFormValid: isDoneEnabled)
+                .padding(.top, 8)
                 
                 ScrollViewReader { scrollProxy in
                     ScrollView(showsIndicators: false) {

@@ -54,7 +54,7 @@ struct EditableSummaryFieldView: View {
                     onLeftTap: handleDismiss,
                     onRightTap: handleSave
                 )
-                .padding(.top, 4)
+                .padding(.top, 10)
                 VStack(alignment: .leading) {
                     if let popupStyle, isPopupShown {
                         SummaryPopOpView(

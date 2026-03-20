@@ -19,9 +19,9 @@ struct CustomMenuButton: View {
                 Image(icon)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 20, height: 20)
-                    .foregroundColor(foregroundColor)
-                    .padding(.leading)
+                .frame(width: 20, height: 20)
+                .foregroundColor(foregroundColor)
+                .padding(.leading)
                 Text(title)
                     .customFont(style: .bodyLRegular)
                     .foregroundColor(foregroundColor)
@@ -36,5 +36,5 @@ struct CustomMenuButton: View {
 }
 
 #Preview {
-    CustomMenuButton(title: "Menu", icon: "star.fill", action: {}, foregroundColor: .accentColor)
+    CustomMenuButton(title: "Menu", icon: "ic_bookmark_pr", action: {}, foregroundColor: .accentColor)
 }

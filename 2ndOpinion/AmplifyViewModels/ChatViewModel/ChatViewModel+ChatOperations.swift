@@ -110,6 +110,7 @@ extension ChatViewModel {
             case .success(let deletedChat):
                 print("✅ Chat deleted successfully: \(deletedChat)")
                 clearStoredAIResponseID(for: chat.id)
+                removePinnedState(for: chat)
                 if let index = chats.firstIndex(where: { $0.id == chat.id }) {
                     chats.remove(at: index)
                 }

@@ -35,6 +35,7 @@ struct EditNameView: View {
                         }
                     }
                 )
+                .padding(.top, 8)
                 ScrollView {
                     UniversalSectionView {
                         EditableRowNameView(title: "First", placeholder: "FirstNamePlaceholder", text: $userViewModel.firstName, maxLength: 32)

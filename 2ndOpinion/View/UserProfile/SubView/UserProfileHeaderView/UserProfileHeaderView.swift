@@ -20,26 +20,31 @@ struct UserProfileHeaderView: View {
     }
 
     var body: some View {
-        HStack {
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: 8)
+
+            HStack {
 //            UserProfileCircleButton(action: {}) {
 //                Text("Edit")
 //                    .lineLimit(1)
 //                    .font(.system(size: 14, weight: .semibold))
 //            }
 
-            UniversalCircleButton(action: onSettingsTap) {
-                Image(.accountSettings)
-                    .font(.system(size: 16, weight: .semibold))
-                    .padding(.horizontal, 8)
-            }
+                UniversalCircleButton(action: onSettingsTap) {
+                    Image(.accountSettings)
+                        .font(.system(size: 16, weight: .semibold))
+                        .padding(.horizontal, 8)
+                }
 
-            Spacer()
-            UniversalCircleButton(action: onAccountTap) {
-                UserAvatarView()
+                Spacer()
+                UniversalCircleButton(action: onAccountTap) {
+                    UserAvatarView()
+                }
             }
+            .padding(.horizontal)
+            .padding(.bottom, 8)
         }
-        .padding(.horizontal)
-        .padding(.bottom, 8)
     }
 }
 

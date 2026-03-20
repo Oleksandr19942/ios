@@ -20,8 +20,6 @@ final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchText = ""
     @Published var isSearching = false
     @Published var isSearchActive = false
-    @Published var showSearchBar = false
-    @Published var scrollOffset: CGFloat = 0
     @Published var selectedAttachments: Set<AttachmentType> = []
     @Published var notesFilter: Bool? = nil
     @Published var startDate: Date? = nil
@@ -130,4 +128,3 @@ final class MedicalRecordsViewModel: ObservableObject {
         errorMessage = nil
     }
 }
-

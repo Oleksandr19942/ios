@@ -34,6 +34,7 @@ struct MessageInputView: View {
     @State private var imageTempFileURLs: [URL] = []
     @State private var showMedicalRecordsSheet = false
     @State private var showMainTabContainer = false
+    @StateObject private var voiceInputManager = VoiceInputManager()
     
     private let maxFiles = 5
     private var totalFiles: Int {
@@ -43,11 +44,34 @@ struct MessageInputView: View {
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 80
     }
+
+    private var shouldShowInlineChatButtons: Bool {
+        !isSavedMessages && focusedField.wrappedValue == .message && !chatViewModel.isEditingNote
+    }
+
+    private var hasTypedChatText: Bool {
+        !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var canSendMessage: Bool {
+        !(fileUploadViewModel.isUploading
+        || chatViewModel.isCurrentChatProcessing
+        || chatViewModel.isSelectingMessages
+        || summeryViewModel.isLoading) && hasTypedChatText
+    }
+
+    private var fileUploadOverlayBottomPadding: CGFloat {
+        if isSavedMessages {
+            return 140
+        }
+
+        return shouldShowInlineChatButtons ? 245 : 190
+    }
     
     var body: some View {
         VStack {
             HStack(alignment: .bottom, spacing: 8) {
-                if showOptionsFileButton {
+                if showOptionsFileButton && !shouldShowInlineChatButtons {
                     UniversalCircleButton {
                         showOptions.toggle()
                         summeryViewModel.hideSummaryPopups()
@@ -58,6 +82,7 @@ struct MessageInputView: View {
                 }
                 
                 CustomTextField(
+                    voiceInputManager: voiceInputManager,
                     messageText: $messageText,
                     showOptions: $showOptions,
                     selectedFiles: $selectedFiles,
@@ -65,7 +90,19 @@ struct MessageInputView: View {
                     imageTempFileURLs: $imageTempFileURLs,
                     focusedField: focusedField,
                     isSearchActive: isSearchActive,
-                    isSavedMessages: isSavedMessages
+                    isSavedMessages: isSavedMessages,
+                    showsInlineChatButtons: shouldShowInlineChatButtons,
+                    canSendMessage: canSendMessage,
+                    onUploadTap: {
+                        showOptions.toggle()
+                        summeryViewModel.hideSummaryPopups()
+                    },
+                    onSendTap: {
+                        handleSendAction()
+                    },
+                    onVoiceTap: {
+                        handleVoiceAction()
+                    }
                 )
                 
                 if chatViewModel.isEditingNote {
@@ -74,40 +111,7 @@ struct MessageInputView: View {
                             await chatViewModel.finishEditing()
                         }
                     })
-                } else if chatViewModel.isCurrentChatProcessing && !isSavedMessages {
-                    MessageActionButton(imageName: .stopTextAnimating) {
-                        chatViewModel.cancelMessageProcessing()
-                    }
-                } else if !messageText.isEmpty || totalFiles > 0 || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty {
-                    MessageActionButton(imageName: .send, action: {
-                        Task {
-                            guard let user = userViewModel.user else { return }
-                            let userId = user.id
-                            let chatId = chatViewModel.chat?.id ?? ""
-                            for fileURL in selectedFiles {
-                                fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
-                            }
-                            for tempFileURL in imageTempFileURLs {
-                                fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
-                            }
-                            
-                            try await withCheckedThrowingContinuation { continuation in
-                                Task {
-                                    while fileUploadViewModel.isUploading {
-                                        try await Task.sleep(nanoseconds: 100_000_000)
-                                    }
-                                    continuation.resume()
-                                }
-                            }
-                            
-                            await sendMessage()
-                            selectedFiles.removeAll()
-                            selectedImages.removeAll()
-                            imageTempFileURLs.removeAll()
-                            medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
-                        }
-                    }, isDisabled: fileUploadViewModel.isUploading || chatViewModel.isCurrentChatProcessing || chatViewModel.isSelectingMessages || summeryViewModel.isLoading)
-                } else {
+                } else if !shouldShowInlineChatButtons {
                     UniversalCircleButton {
                         showMainTabContainer = true
                     } content: {
@@ -117,6 +121,7 @@ struct MessageInputView: View {
                 }
             }
             .padding(.horizontal, 16)
+            .animation(.easeInOut(duration: 0.2), value: shouldShowInlineChatButtons)
         }
         .padding(.bottom, 8)
         .background(alignment: .bottom) {
@@ -156,6 +161,9 @@ struct MessageInputView: View {
                 selectedItems.removeAll()
             }
         }
+        .onDisappear {
+            voiceInputManager.cancelRecording()
+        }
         .overlay(
             FileUploadSelectionView(
                 showOptions: $showOptions,
@@ -165,7 +173,7 @@ struct MessageInputView: View {
                 showAttachMedicalRecord: .constant(!isSavedMessages),
                 showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
-            .padding(.bottom, isSavedMessages ? 140 : 190)
+            .padding(.bottom, fileUploadOverlayBottomPadding)
         )
         .sheet(isPresented: $showMedicalRecordsSheet) {
             MedicalRecordsView(
@@ -174,6 +182,59 @@ struct MessageInputView: View {
                 isOpenedFromSheet: true,
                 isPresentedAsSheet: true
             )
+        }
+    }
+
+    private func handleSendAction() {
+        Task {
+            guard canSendMessage else { return }
+            guard let user = userViewModel.user else { return }
+            let userId = user.id
+            let chatId = chatViewModel.chat?.id ?? ""
+
+            for fileURL in selectedFiles {
+                fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
+            }
+
+            for tempFileURL in imageTempFileURLs {
+                fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
+            }
+
+            try await withCheckedThrowingContinuation { continuation in
+                Task {
+                    while fileUploadViewModel.isUploading {
+                        try await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                    continuation.resume()
+                }
+            }
+
+            await sendMessage()
+            selectedFiles.removeAll()
+            selectedImages.removeAll()
+            imageTempFileURLs.removeAll()
+            medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
+        }
+    }
+
+    private func handleVoiceAction() {
+        Task {
+            do {
+                if voiceInputManager.isRecording {
+                    let transcript = try await voiceInputManager.stopRecordingAndTranscribe()
+
+                    if hasTypedChatText {
+                        messageText += " \(transcript)"
+                    } else {
+                        messageText = transcript
+                    }
+                } else {
+                    showOptions = false
+                    try await voiceInputManager.startRecording()
+                }
+            } catch {
+                showToast(error.localizedDescription, .remove)
+            }
         }
     }
     

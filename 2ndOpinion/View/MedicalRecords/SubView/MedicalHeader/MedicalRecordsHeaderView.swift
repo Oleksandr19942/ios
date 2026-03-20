@@ -11,6 +11,7 @@ struct MedicalRecordsHeaderView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     @Binding var openMedecalRecordsView: Bool
     var dismissAction: (() -> Void)? = nil
+    var actionSearchRecords: (() -> Void)? = nil
     var actionAddNewRecords: (() -> Void)? = nil
     var actionFilteRecords: (() -> Void)? = nil
     var saveAction: (() -> Void)? = nil
@@ -26,91 +27,110 @@ struct MedicalRecordsHeaderView: View {
     var hideFilterAddButtoms: Bool = false
     var showBackButton: Bool = true
 
+    private var shouldShowLeadingSearchButton: Bool {
+        showActions &&
+        actionSearchRecords != nil &&
+        !hideFilterAddButtoms &&
+        !showSaveButton &&
+        !showBackButton &&
+        !useCancelTextButton
+    }
+
     private var shouldShowLeadingFilterButton: Bool {
         showActions && !hideFilterAddButtoms && !showSaveButton && !showBackButton && !useCancelTextButton
     }
     
     var body: some View {
-        HStack {
-            if useCancelTextButton {
-                UniversalWidthCircleButton(action: {
-                    if let dismissAction = dismissAction {
-                        dismissAction()
-                    } else {
-                        openMedecalRecordsView = false
-                    }
-                }) {
-                    Text("Cancel".localized)
-                        .foregroundColor(.blue43)
-                        .customFont(style: .buttonL)
-                        .padding(.leading)
-                }
-            } else if showBackButton {
-                UniversalCircleButton(action: {
-                    if let dismissAction = dismissAction {
-                        dismissAction()
-                    } else {
-                        openMedecalRecordsView = false
-                    }
-                }) {
-                    Image(.arrowLeft)
-                        .font(.system(size: 16, weight: .semibold))
-                }
-                .padding(.leading, 16)
-            }
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: 8)
 
-            if shouldShowLeadingFilterButton {
-                filterButton
-                    .padding(.leading, 16)
-            }
-            
-            Spacer()
-            
-            if showActions && !hideFilterAddButtoms {
-                if showSaveButton {
+            HStack {
+                if useCancelTextButton {
                     UniversalWidthCircleButton(action: {
-                        saveAction?()
+                        if let dismissAction = dismissAction {
+                            dismissAction()
+                        } else {
+                            openMedecalRecordsView = false
+                        }
                     }) {
-                        Text(saveButtonTitle)
-                            .foregroundColor(isSaveDisabled ? .gray : .blue43)
+                        Text("Cancel".localized)
+                            .foregroundColor(.blue43)
                             .customFont(style: .buttonL)
+                            .padding(.leading)
                     }
-                    .disabled(isSaveDisabled)
-                    .padding(.trailing)
-                } else {
-                    HStack(spacing: 8) {
-                        if !shouldShowLeadingFilterButton {
-                            filterButton
+                } else if showBackButton {
+                    UniversalCircleButton(action: {
+                        if let dismissAction = dismissAction {
+                            dismissAction()
+                        } else {
+                            openMedecalRecordsView = false
                         }
-
-                        UniversalCircleButton(action: {
-                            actionAddNewRecords?()
-                        }) {
-                            addNewRecordImage
-                        }
+                    }) {
+                        Image(.arrowLeft)
+                            .font(.system(size: 16, weight: .semibold))
                     }
-                    .padding(.trailing, 16)
+                    .padding(.leading, 16)
                 }
-            }
 
-            if showMenuButton {
-               UniversalCircleButton(action: {
-                   hideKeyboard()
-                   withAnimation(.spring()) {
-                       navigationManager.showAccountView = true
+                if shouldShowLeadingSearchButton {
+                    searchButton
+                        .padding(.leading, 16)
+                }
+
+                if shouldShowLeadingFilterButton {
+                    filterButton
+                        .padding(.leading, shouldShowLeadingSearchButton ? 8 : 16)
+                }
+
+                Spacer()
+
+                if showActions && !hideFilterAddButtoms {
+                    if showSaveButton {
+                        UniversalWidthCircleButton(action: {
+                            saveAction?()
+                        }) {
+                            Text(saveButtonTitle)
+                                .foregroundColor(isSaveDisabled ? .gray : .blue43)
+                                .customFont(style: .buttonL)
+                        }
+                        .disabled(isSaveDisabled)
+                        .padding(.trailing)
+                    } else {
+                        HStack(spacing: 8) {
+                            if !shouldShowLeadingFilterButton {
+                                filterButton
+                            }
+
+                            UniversalCircleButton(action: {
+                                actionAddNewRecords?()
+                            }) {
+                                addNewRecordImage
+                            }
+                        }
+                        .padding(.trailing, 16)
+                    }
+                }
+
+                if showMenuButton {
+                   UniversalCircleButton(action: {
+                       hideKeyboard()
+                       withAnimation(.spring()) {
+                           navigationManager.showAccountView = true
+                       }
+                   }) {
+                       UserAvatarView()
                    }
-               }) {
-                   UserAvatarView()
+                   .padding(.trailing, 16)
                }
-               .padding(.trailing, 16)
-           }
+            }
+            .overlay(
+                Text(title)
+                    .customFont(style: .bodyLSemiCustom)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            )
+            .frame(height: 40)
         }
-        .overlay(
-            Text(title)
-                .customFont(style: .bodyLSemiCustom)
-                .frame(maxWidth: .infinity, alignment: .center)
-        )
-        .frame(height: 40)
     }
 
     private var filterButton: some View {
@@ -129,6 +149,14 @@ struct MedicalRecordsHeaderView: View {
                     .clipShape(Circle())
                     .offset(x: -10, y: -12)
             }
+        }
+    }
+
+    private var searchButton: some View {
+        UniversalCircleButton(action: {
+            actionSearchRecords?()
+        }) {
+            Image(.search)
         }
     }
 }

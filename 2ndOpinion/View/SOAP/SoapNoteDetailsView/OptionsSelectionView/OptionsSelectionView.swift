@@ -44,6 +44,7 @@ struct OptionsSelectionView: View {
                     onLeftTap: handleBack,
                     onRightTap: handleSave
                 )
+                .padding(.top, 8)
 
                 ScrollView {
                     UniversalSectionView {

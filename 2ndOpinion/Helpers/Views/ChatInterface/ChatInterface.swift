@@ -11,6 +11,7 @@ import Amplify
 struct ChatInterface: View {
     private static let chatListDismissFocusDelay: TimeInterval = 0.4
     private static let searchFocusDelay: TimeInterval = 0.1
+    private static let headerTopPadding: CGFloat = 8
 
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var summeryViewModel: SummeryViewModel
@@ -48,13 +49,14 @@ struct ChatInterface: View {
     @State private var showRenamePopup = false
     @State private var showDeletePopup = false
     @State private var showFilesView = false
+    @State private var pendingInitialBottomScrollChatId: String?
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
     }
 
     private var topContentInset: CGFloat {
-        shouldShowInlineSearchBar ? 58 : 50
+        shouldShowInlineSearchBar ? 58 + Self.headerTopPadding : 50 + Self.headerTopPadding
     }
     
     var body: some View {
@@ -131,13 +133,18 @@ struct ChatInterface: View {
                     }
                     .overlay(alignment: .top) {
                         if shouldShowInlineSearchBar {
-                            SearchBarView(
-                                searchText: $searchText,
-                                isSearching: .constant(false),
-                                isSearchActive: $isSearchActive,
-                                cornerRadius: 22
-                            )
-                            .focused($searchFieldIsFocused)
+                            VStack(spacing: 0) {
+                                Color.clear
+                                    .frame(height: Self.headerTopPadding)
+
+                                SearchBarView(
+                                    searchText: $searchText,
+                                    isSearching: .constant(false),
+                                    isSearchActive: $isSearchActive,
+                                    cornerRadius: 22
+                                )
+                                .focused($searchFieldIsFocused)
+                            }
                         } else {
                             ChatInterfaceHeaderView(
                                 selectedMainTab: selectedMainTab,
@@ -216,9 +223,22 @@ struct ChatInterface: View {
                         }
                     }
                     .onAppear {
+                        pendingInitialBottomScrollChatId = chatViewModel.chat?.id
+
+                        if !isSavedMessages {
+                            scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
+                        }
+
                         if chatViewModel.scrollToBottomRequested {
                             scrollToBottomWhenRequested(proxy: scrollViewProxy)
                         }
+                    }
+                    .onChange(of: chatViewModel.chat?.id) { _, newChatId in
+                        pendingInitialBottomScrollChatId = newChatId
+                    }
+                    .onChange(of: chatViewModel.messagesData.count) { _, _ in
+                        guard !isSavedMessages else { return }
+                        scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in
                         guard let index = index else { return }
@@ -302,21 +322,21 @@ struct ChatInterface: View {
                                 },
                                 isSavedMessages: isSavedMessages
                             )
-                            .onChange(of: chatViewModel.isLoadingPagination) {
-                                updateFocus()
-                            }
-                            .onChange(of: chatViewModel.showMenu) {
-                                guard !navigationManager.showAccountView else { return }
-                                updateFocus()
-                            }
-                            .onChange(of: navigationManager.showAccountView) { isShown in
-                                if isShown {
-                                    focusedField = nil
-                                    return
-                                }
-                                guard !isSavedMessages, !isSearchActive, !chatViewModel.showMenu else { return }
-                                updateFocus()
-                            }
+//                            .onChange(of: chatViewModel.isLoadingPagination) {
+//                                updateFocus()
+//                            }
+//                            .onChange(of: chatViewModel.showMenu) {
+//                                guard !navigationManager.showAccountView else { return }
+//                                updateFocus()
+//                            }
+//                            .onChange(of: navigationManager.showAccountView) { isShown in
+//                                if isShown {
+//                                    focusedField = nil
+//                                    return
+//                                }
+//                                guard !isSavedMessages, !isSearchActive, !chatViewModel.showMenu else { return }
+//                                updateFocus()
+//                            }
                         }
                     }
                 }
@@ -344,6 +364,7 @@ struct ChatInterface: View {
                 isShown: $chatViewModel.showMenu,
                 title: chatMenuTitle,
                 subtitle: chatMenuSubtitle,
+                pinActionTitle: chatPinActionTitle,
                 onSearchTap: {
                     dismissContextMenu {
                         hideKeyboard()
@@ -355,14 +376,22 @@ struct ChatInterface: View {
                         showRenamePopup = true
                     }
                 },
-                onMoreTap: {
+                onPinConversationTap: {
+                    dismissContextMenu {
+                        guard let chat = chatViewModel.chat else { return }
+                        chatViewModel.togglePinnedState(for: chat)
+                    }
+                },
+                onDeleteTap: {
                     dismissContextMenu {
                         hideKeyboard()
                         showDeletePopup = true
                     }
                 },
                 onFilesTap: {
-                    showFilesView = true
+                    dismissContextMenu {
+                        showFilesView = true
+                    }
                 }
             )
             .zIndex(20)
@@ -394,18 +423,18 @@ struct ChatInterface: View {
                 searchFieldIsFocused = false
             }
         }
-        .onChange(of: isChatListPresented) { _, isPresented in
-            guard !isPresented,
-                  !isSavedMessages,
-                  !isSearchActive,
-                  !chatViewModel.isSelectingMessages,
-                  !navigationManager.showAccountView else {
-                return
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.chatListDismissFocusDelay) {
-                updateFocus()
-            }
-        }
+//        .onChange(of: isChatListPresented) { _, isPresented in
+//            guard !isPresented,
+//                  !isSavedMessages,
+//                  !isSearchActive,
+//                  !chatViewModel.isSelectingMessages,
+//                  !navigationManager.showAccountView else {
+//                return
+//            }
+//            DispatchQueue.main.asyncAfter(deadline: .now() + Self.chatListDismissFocusDelay) {
+//                updateFocus()
+//            }
+//        }
     }
 
     private var savedMessagesEmptyState: some View {
@@ -431,6 +460,16 @@ struct ChatInterface: View {
     private var chatMenuSubtitle: String {
         let initials = userViewModel.user?.initials ?? ""
         return initials.isEmpty ? (userViewModel.activeAccount?.initials ?? "") : initials
+    }
+
+    private var chatPinActionTitle: String {
+        guard let chat = chatViewModel.chat else {
+            return "Pin conversation".localized
+        }
+
+        return chatViewModel.isChatPinned(chat)
+            ? "Unpin conversation".localized
+            : "Pin conversation".localized
     }
 
     private func dismissContextMenu(after delay: TimeInterval = 0.12, action: @escaping () -> Void) {
@@ -823,6 +862,28 @@ struct ChatInterface: View {
             proxy.scrollTo("bottomSpacer", anchor: .bottom)
             Task { @MainActor in
                 chatViewModel.scrollToBottomRequested = false
+            }
+        }
+    }
+
+    private func scheduleInitialBottomScrollIfNeeded(proxy: ScrollViewProxy) {
+        guard !isSearchActive,
+              !chatViewModel.isSelectingMessages,
+              let currentChatId = chatViewModel.chat?.id,
+              pendingInitialBottomScrollChatId == currentChatId,
+              !chatViewModel.messagesData.isEmpty else {
+            return
+        }
+
+        scrollAfter(delay: 0.1) {
+            withAnimation(.easeOut(duration: 0.2)) {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            }
+        }
+
+        scrollAfter(delay: 0.35) {
+            if pendingInitialBottomScrollChatId == currentChatId {
+                pendingInitialBottomScrollChatId = nil
             }
         }
     }

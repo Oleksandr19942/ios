@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct MedicalRecordsView: View {
+    private static let headerTopSpacing: CGFloat = 8
+    private static let topContentInset: CGFloat = 64
+
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
@@ -42,197 +45,14 @@ struct MedicalRecordsView: View {
     
     var body: some View {
         NavigationStack {
-            ZStack {
-                VStack {
-                    if isOpenedFromSheet {
-                        MedicalRecordsHeaderView(
-                            openMedecalRecordsView: $openMedecalRecordsView,
-                            dismissAction: {
-                                openMedecalRecordsView = false
-                                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
-                            },
-                            saveAction: {
-                                openMedecalRecordsView = false
-                            },
-                            showSaveButton: true,
-                            isSaveDisabled: false,
-                            title: "MedicalRecords".localized,
-                            useCancelTextButton: true,
-                            showActions: true,
-                            saveButtonTitle: "done".localized
-                        )
-                        .padding(.top, 16)
-                    } else {
-                        MedicalRecordsHeaderView(
-                            openMedecalRecordsView: $openMedecalRecordsView,
-                            actionAddNewRecords: {
-                                let createdRecordsCount = medicalRecordsViewModel.allRecords.count
-                                if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
-                                    createMedicalRecordViewModel.isShowingNewRecordView = true
-                                } else {
-                                    subscriptionViewModel.showSubscriptionSheet = true
-                                }
-                            },
-                            actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
-                            title: "",
-                            activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
-                            showMenuButton: true,
-                            hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty,
-                            showBackButton: false
-                        )
-                        .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
-                            SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
-                                .presentationDragIndicator(.visible)
-                                .environmentObject(subscriptionViewModel)
-                        }
-                    }
-                    
-                    if medicalRecordsViewModel.showSearchBar || medicalRecordsViewModel.isSearchActive {
-                        SearchBarView(
-                            searchText: $medicalRecordsViewModel.searchText,
-                            isSearching: $medicalRecordsViewModel.isSearching,
-                            isSearchActive: $medicalRecordsViewModel.isSearchActive,
-                            showCancelButton: false,
-                            backgroundColor: Color.white,
-                            placeholderText: "search_placeholder".localized,
-                            cornerRadius: 25
-                        )
-                        .focused($isSearchFieldFocused)
-                        .padding(.top)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: .top).combined(with: .opacity),
-                            removal: .move(edge: .top).combined(with: .opacity)
-                        ))
-                        .zIndex(1)
-                        .onChange(of: medicalRecordsViewModel.searchText) { newValue in
-                            Task {
-                                if let user = userViewModel.user {
-                                    await medicalRecordsViewModel.searchMedicalRecords(
-                                        userId: user.id,
-                                        query: newValue.isEmpty ? nil : newValue,
-                                        limit: nil
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    
-                    if medicalRecordsViewModel.filesByYear.isEmpty {
-                        EmptyStatePlaceholderView(
-                            imageName: "emptyStateMD",
-                            title: medicalRecordsViewModel.searchText.isEmpty ? "no_health_records".localized : "no_search_results".localized,
-                            subtitle: "no_health_records_subtitle".localized,
-                            buttonTitle: "add_medical_record".localized
-                        ) {
-                            createMedicalRecordViewModel.isShowingNewRecordView = true
-                        }
-                    } else {
-                        ScrollViewReader { proxy in
-                            Text("Health Records".localized)
-                                .font(.system(size: 32, weight: .bold))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.leading)
-                                .padding(.top, 16)
-                            ScrollView {
-                                ScrollOffsetTracker(
-                                    scrollOffset: $medicalRecordsViewModel.scrollOffset,
-                                    showSearchBar: $medicalRecordsViewModel.showSearchBar,
-                                    isSearchActive: $medicalRecordsViewModel.isSearchActive
-                                )
-                                
-                                ForEach(medicalRecordsViewModel.filesByYear, id: \.year) { yearGroup in
-                                    Section {
-                                        ForEach(yearGroup.files, id: \.id) { file in
-                                            HStack {
-                                                if isSelectionMode {
-                                                    Button(action: {
-                                                        medicalRecordsViewModel.toggleSelection(for: file.id)
-                                                    }) {
-                                                        Image(systemName: medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
-                                                            .resizable()
-                                                            .frame(width: 20, height: 20)
-                                                            .foregroundColor(medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
-                                                    }
-                                                    .padding(.leading)
-                                                }
+            ZStack(alignment: .top) {
+                contentView
 
-                                                
-                                                if let sortBy = medicalRecordsViewModel.sortBy {
-                                                    SortLabelView(file: file, sortBy: sortBy)
-                                                }
-                                                MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView,    onExploreAIComplete: onExploreAIComplete)
-                                                    .contextMenu {
-                                                        CustomMenuView(
-                                                            isMenuVisible: Binding(
-                                                                get: { selectedFile != nil },
-                                                                set: { if !$0 { selectedFile = nil } }
-                                                            ),
-                                                            onExploreAI: {
-                                                                Task {
-                                                                    await handleExploreAI(fileIds: [file.id], records: [file])
-                                                                }
-                                                            },
-                                                            onDelete: {
-                                                                Task {
-                                                                    await medicalRecordsViewModel.removeAllAttachments(from: file.id)
-                                                                    await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
-                                                                }
-                                                            },
-                                                            onEdit: {
-                                                                createMedicalRecordViewModel.load(from: file)
-                                                                attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
-                                                                createMedicalRecordViewModel.isEditingRecord = true
-                                                            }
-                                                        )
-                                                    }
-                                                    .padding(.horizontal)
-                                            }
-                                        }
-                                    } header: {
-                                        DateHeaderView(dateText: "\(yearGroup.year)")
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                    }
-                                }
-                            }
-                            .coordinateSpace(name: "scroll")
-                        }
-                    }
-                    NavigationLink(
-                        destination: NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet),
-                        isActive: $createMedicalRecordViewModel.isShowingNewRecordView,
-                        label: { EmptyView() }
-                    )
-                    .hidden()
-                    
-                    NavigationLink(
-                        destination: NewMedicalRecordView(isEditMode: true, isPresentedAsSheet: isPresentedAsSheet),
-                        isActive: $createMedicalRecordViewModel.isEditingRecord,
-                        label: { EmptyView() }
-                    )
-                    .hidden()
-                }
-                .background(Color.background)
-                .animation(.easeInOut(duration: 0.3), value: medicalRecordsViewModel.showSearchBar)
-                .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
-                    if newValue {
-                        Task {
-                            if let user = userViewModel.user {
-                                await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
-                                showToast = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                                    withAnimation {
-                                        showToast = false
-                                    }
-                                }
-                                createMedicalRecordViewModel.didCreateRecord = false
-                            }
-                        }
-                    }
-                }
-                .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
-                    MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter)
-                        .presentationDetents(isCompactHeight ? [] : [.fraction(0.75)])
-                }
+                headerOverlay
+                    .zIndex(1)
+
+                subscriptionPresenter
+
                 if medicalRecordsViewModel.isLoading {
                     CustomProgressView()
                         .scaleEffect(1.5)
@@ -244,6 +64,54 @@ struct MedicalRecordsView: View {
                         .padding(.top, 70)
                 }
                 AccountOverlayView(isShown: $navigationManager.showAccountView)
+                    .zIndex(2)
+
+                NavigationLink(
+                    destination: NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet),
+                    isActive: $createMedicalRecordViewModel.isShowingNewRecordView,
+                    label: { EmptyView() }
+                )
+                .hidden()
+
+                NavigationLink(
+                    destination: NewMedicalRecordView(isEditMode: true, isPresentedAsSheet: isPresentedAsSheet),
+                    isActive: $createMedicalRecordViewModel.isEditingRecord,
+                    label: { EmptyView() }
+                )
+                .hidden()
+            }
+            .background(Color.background)
+            .animation(.easeInOut(duration: 0.3), value: medicalRecordsViewModel.isSearchActive)
+            .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {
+                MedicalRecordFilterView(isPresented: $medicalRecordsViewModel.showSortFilter)
+                    .presentationDetents(isCompactHeight ? [] : [.fraction(0.75)])
+            }
+            .onChange(of: createMedicalRecordViewModel.didCreateRecord) { newValue in
+                if newValue {
+                    Task {
+                        if let user = userViewModel.user {
+                            await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                            showToast = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                                withAnimation {
+                                    showToast = false
+                                }
+                            }
+                            createMedicalRecordViewModel.didCreateRecord = false
+                        }
+                    }
+                }
+            }
+            .onChange(of: medicalRecordsViewModel.searchText) { newValue in
+                Task {
+                    if let user = userViewModel.user {
+                        await medicalRecordsViewModel.searchMedicalRecords(
+                            userId: user.id,
+                            query: newValue.isEmpty ? nil : newValue,
+                            limit: nil
+                        )
+                    }
+                }
             }
         }
         .onDisappear {
@@ -290,5 +158,179 @@ struct MedicalRecordsView: View {
             medicalRecords: fileIds,
             originalId: originalId
         )
+    }
+
+    private var contentView: some View {
+        Group {
+            if medicalRecordsViewModel.filesByYear.isEmpty {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .frame(height: Self.topContentInset)
+
+                    EmptyStatePlaceholderView(
+                        imageName: "emptyStateMD",
+                        title: medicalRecordsViewModel.searchText.isEmpty ? "no_health_records".localized : "no_search_results".localized,
+                        subtitle: "no_health_records_subtitle".localized,
+                        buttonTitle: "add_medical_record".localized
+                    ) {
+                        createMedicalRecordViewModel.isShowingNewRecordView = true
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else {
+                ScrollView {
+                    Color.clear
+                        .frame(height: Self.topContentInset)
+
+                    Text("Health Records".localized)
+                        .font(.system(size: 32, weight: .bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading)
+                        .padding(.top, 16)
+
+                    ForEach(medicalRecordsViewModel.filesByYear, id: \.year) { yearGroup in
+                        Section {
+                            ForEach(yearGroup.files, id: \.id) { file in
+                                HStack {
+                                    if isSelectionMode {
+                                        Button(action: {
+                                            medicalRecordsViewModel.toggleSelection(for: file.id)
+                                        }) {
+                                            Image(systemName: medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? "checkmark.circle.fill" : "circle")
+                                                .resizable()
+                                                .frame(width: 20, height: 20)
+                                                .foregroundColor(medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray)
+                                        }
+                                        .padding(.leading)
+                                    }
+
+                                    if let sortBy = medicalRecordsViewModel.sortBy {
+                                        SortLabelView(file: file, sortBy: sortBy)
+                                    }
+
+                                    MedicalRecordRowView(file: file, openMedecalRecordsView: $openMedecalRecordsView, onExploreAIComplete: onExploreAIComplete)
+                                        .contextMenu {
+                                            CustomMenuView(
+                                                isMenuVisible: Binding(
+                                                    get: { selectedFile != nil },
+                                                    set: { if !$0 { selectedFile = nil } }
+                                                ),
+                                                onExploreAI: {
+                                                    Task {
+                                                        await handleExploreAI(fileIds: [file.id], records: [file])
+                                                    }
+                                                },
+                                                onDelete: {
+                                                    Task {
+                                                        await medicalRecordsViewModel.removeAllAttachments(from: file.id)
+                                                        await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                                    }
+                                                },
+                                                onEdit: {
+                                                    createMedicalRecordViewModel.load(from: file)
+                                                    attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
+                                                    createMedicalRecordViewModel.isEditingRecord = true
+                                                }
+                                            )
+                                        }
+                                        .padding(.horizontal)
+                                }
+                            }
+                        } header: {
+                            DateHeaderView(dateText: "\(yearGroup.year)")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var headerOverlay: some View {
+        Group {
+            if !isOpenedFromSheet && medicalRecordsViewModel.isSearchActive {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .frame(height: Self.headerTopSpacing)
+
+                    SearchBarView(
+                        searchText: $medicalRecordsViewModel.searchText,
+                        isSearching: $medicalRecordsViewModel.isSearching,
+                        isSearchActive: $medicalRecordsViewModel.isSearchActive,
+                        showCancelButton: true,
+                        backgroundColor: .clear,
+                        placeholderText: "search_placeholder".localized,
+                        cornerRadius: 25
+                    )
+                    .focused($isSearchFieldFocused)
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            isSearchFieldFocused = true
+                        }
+                    }
+                }
+            } else if isOpenedFromSheet {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: $openMedecalRecordsView,
+                    dismissAction: {
+                        openMedecalRecordsView = false
+                        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
+                    },
+                    saveAction: {
+                        openMedecalRecordsView = false
+                    },
+                    showSaveButton: true,
+                    isSaveDisabled: false,
+                    title: "MedicalRecords".localized,
+                    useCancelTextButton: true,
+                    showActions: true,
+                    saveButtonTitle: "done".localized
+                )
+            } else {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: $openMedecalRecordsView,
+                    actionSearchRecords: medicalRecordsViewModel.filesByYear.isEmpty ? nil : {
+                        withAnimation(.spring()) {
+                            medicalRecordsViewModel.isSearchActive = true
+                        }
+                    },
+                    actionAddNewRecords: {
+                        let createdRecordsCount = medicalRecordsViewModel.allRecords.count
+                        if subscriptionViewModel.isPremiumUser || createdRecordsCount == 0 {
+                            createMedicalRecordViewModel.isShowingNewRecordView = true
+                        } else {
+                            subscriptionViewModel.showSubscriptionSheet = true
+                        }
+                    },
+                    actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
+                    title: "",
+                    activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
+                    showMenuButton: true,
+                    hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty,
+                    showBackButton: false
+                )
+            }
+        }
+        .background(alignment: .top) {
+            if !isOpenedFromSheet {
+                DirectionalBlurView(edge: .top)
+                    .frame(height: UIApplication.topSafeAreaInset + 84)
+                    .offset(y: -UIApplication.topSafeAreaInset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var subscriptionPresenter: some View {
+        if !isOpenedFromSheet {
+            Color.clear
+                .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+                    SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
+                        .presentationDragIndicator(.visible)
+                        .environmentObject(subscriptionViewModel)
+                }
+        }
     }
 }

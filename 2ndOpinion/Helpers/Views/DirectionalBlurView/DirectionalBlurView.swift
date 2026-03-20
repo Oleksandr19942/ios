@@ -9,6 +9,8 @@ import SwiftUI
 import UIKit
 
 struct DirectionalBlurView: View {
+    private static let topIntensityBoost: Double = 0.08
+
     enum Edge {
         case top
         case bottom
@@ -41,12 +43,21 @@ struct DirectionalBlurView: View {
         .accessibilityHidden(true)
     }
 
+    private var effectiveTintOpacity: Double {
+        switch edge {
+        case .top:
+            tintOpacity + Self.topIntensityBoost
+        case .bottom:
+            tintOpacity
+        }
+    }
+
     private var overlayColors: [Color] {
         switch edge {
         case .top:
             [
-                tintColor.opacity(tintOpacity),
-                tintColor.opacity(tintOpacity * 0.45),
+                tintColor.opacity(effectiveTintOpacity),
+                tintColor.opacity(effectiveTintOpacity * 0.45),
                 .clear
             ]
         case .bottom:

@@ -53,6 +53,7 @@ class ChatViewModel: ObservableObject {
     @Published var lastSavedNoteId: String?
     var skipNextRefreshChatData = false
     @Published var scrollToBottomRequested = false
+    @Published private(set) var pinnedChatIDs: Set<String> = []
 
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let firstChatIdKey = "firstMessages"
@@ -240,9 +241,40 @@ class ChatViewModel: ObservableObject {
     }
     
     func loadChatsFromLocal(userId: String) {
+        loadPinnedChats(for: userId)
         if let cached = try? localCache.fetchChats(forUserId: userId) {
             chats = cached
         }
+    }
+
+    func loadPinnedChats(for userId: String) {
+        pinnedChatIDs = Set(UserDefaults.standard.pinnedChatIds(forUserId: userId))
+    }
+
+    func isChatPinned(_ chat: ChatData) -> Bool {
+        pinnedChatIDs.contains(chat.id)
+    }
+
+    func togglePinnedState(for chat: ChatData) {
+        var updatedPinnedChatIDs = pinnedChatIDs
+
+        if updatedPinnedChatIDs.contains(chat.id) {
+            updatedPinnedChatIDs.remove(chat.id)
+        } else {
+            updatedPinnedChatIDs.insert(chat.id)
+        }
+
+        pinnedChatIDs = updatedPinnedChatIDs
+        UserDefaults.standard.setPinnedChatIds(updatedPinnedChatIDs.sorted(), forUserId: chat.userId)
+    }
+
+    func removePinnedState(for chat: ChatData) {
+        guard pinnedChatIDs.contains(chat.id) else { return }
+
+        var updatedPinnedChatIDs = pinnedChatIDs
+        updatedPinnedChatIDs.remove(chat.id)
+        pinnedChatIDs = updatedPinnedChatIDs
+        UserDefaults.standard.setPinnedChatIds(updatedPinnedChatIDs.sorted(), forUserId: chat.userId)
     }
 
     @discardableResult
@@ -286,6 +318,7 @@ class ChatViewModel: ObservableObject {
     func fetchChats(_ userId: String) async {
         isLoading = true
         defer { isLoading = false }
+        loadPinnedChats(for: userId)
         let fetchedChats = await repository.fetchChats(forUserId: userId)
         if !fetchedChats.isEmpty {
             self.chats = fetchedChats

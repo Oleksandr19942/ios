@@ -3,7 +3,7 @@ import Foundation
 struct ChatAIAssistantPayloadParser {
     private let maxJSONStringCharacters: Int
 
-    init(maxJSONStringCharacters: Int = 8_000) {
+    init(maxJSONStringCharacters: Int = .max) {
         self.maxJSONStringCharacters = maxJSONStringCharacters
     }
 

@@ -110,7 +110,7 @@ struct AILocalToolSchemaProvider {
     private func getLatestAppleHealthRecordsTool() -> [String: Any] {
         strictTool(
             name: "GetLatestAppleHealthRecords",
-            description: "Fetch the user's latest Apple Health snapshots. The current authenticated user context is injected by the app.",
+            description: "Fetch the user's latest Apple Health snapshots. Use this before answering questions about Apple Health data. When the user asks what Apple Health data is available, inspect all available Apple Health data returned by the tool, not only specific metrics. The current authenticated user context is injected by the app.",
             properties: [
                 "limit": [
                     "type": ["integer", "null"]

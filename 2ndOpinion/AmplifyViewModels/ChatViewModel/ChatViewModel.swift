@@ -79,8 +79,8 @@ class ChatViewModel: ObservableObject {
     var backgroundStreamTasksByChatId: [String: Task<Void, Never>] = [:]
     var backgroundStreamingAssistantMessageIDsByChatId: [String: String] = [:]
     var backgroundStreamingAssistantMessagesByChatId: [String: ChatDataMessage] = [:]
-    let maxAIToolCallTurns = 8
-    let maxAIHistoryMessages = 12
+    let maxAIToolCallTurns = Int.max
+    let maxAIHistoryMessages = 60
 
     let modelContext: ModelContext
     var isEditingNote: Bool {
@@ -848,15 +848,8 @@ class ChatViewModel: ObservableObject {
         return storedChat
     }
 
-    func storedAIResponseID(for chatId: String) -> String? {
-        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !normalizedChatId.isEmpty,
-              let responseID = storedAIResponseIDs[normalizedChatId]?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              !responseID.isEmpty else {
-            return nil
-        }
-        return responseID
+    func storedAIResponseID(for _: String) -> String? {
+        return nil
     }
 
     func storeAIResponseID(_ responseID: String, for chatId: String) {
@@ -880,17 +873,7 @@ class ChatViewModel: ObservableObject {
         storedAIResponseIDs = stored
     }
 
-    func updateAIConversationState(for chatId: String, responseID: String?, shouldReset: Bool) {
-        if shouldReset {
-            clearStoredAIResponseID(for: chatId)
-            return
-        }
-
-        guard let responseID else {
-            clearStoredAIResponseID(for: chatId)
-            return
-        }
-
-        storeAIResponseID(responseID, for: chatId)
+    func updateAIConversationState(for chatId: String, responseID _: String?, shouldReset _: Bool) {
+        clearStoredAIResponseID(for: chatId)
     }
 }

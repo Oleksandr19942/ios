@@ -8,14 +8,12 @@
 import Foundation
 
 struct AIModelConfiguration {
-    static let defaultMaxOutputTokens = 600
-
     var endpoint: String = ""
     var apiKey: String = ""
     var model: String = ""
     var apiVersion: String = ""
     var systemPrompt: String = ""
-    var maxOutputTokens: Int = AIModelConfiguration.defaultMaxOutputTokens
+    var maxOutputTokens: Int = 0
 
     var responsesURL: URL? {
         guard var components = URLComponents(string: endpoint) else {

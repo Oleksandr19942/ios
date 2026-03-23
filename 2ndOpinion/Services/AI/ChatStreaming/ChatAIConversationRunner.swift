@@ -64,7 +64,7 @@ struct ChatAIConversationRunner {
         var toolOutputCache: [String: String] = [:]
 
         for _ in 0..<maxToolCallTurns {
-            if Task.isCancelled { break }
+            if Task.isCancelled { throw CancellationError() }
 
             let turnBaseBuffer = streamRawBuffer
             var streamedAttemptBuffer = ""

@@ -15,7 +15,7 @@ struct ChatAIConversationInputBuilder {
         localDocumentURLs: [URL],
         medicalRecords: [String],
         originalId: String?,
-        previousResponseID: String?,
+        previousResponseID _: String?,
         messagesData: [ChatDataMessage]
     ) -> Any {
         let normalizedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -25,17 +25,6 @@ struct ChatAIConversationInputBuilder {
         let normalizedMedicalRecords = medicalRecords
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-
-        if previousResponseID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-            return buildUserInputMessage(
-                text: normalizedPrompt,
-                files: normalizedFiles,
-                attachedFiles: attachedFiles,
-                localDocumentURLs: localDocumentURLs,
-                medicalRecords: normalizedMedicalRecords,
-                allowImageInputs: true
-            ).map { [$0] } ?? []
-        }
 
         var conversation: [[String: Any]] = []
 

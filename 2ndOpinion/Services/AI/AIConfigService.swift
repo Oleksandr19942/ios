@@ -74,17 +74,6 @@ struct AIConfigService {
             if let prompt = (rawObject["systemPrompt"] as? String) ?? (rawObject["aiSystemPrompt"] as? String) {
                 configuration.systemPrompt = prompt
             }
-            if let maxOutputTokens = integerValue(
-                forKeys: [
-                    "maxOutputTokens",
-                    "max_output_tokens",
-                    "azureOpenAIMaxOutputTokens",
-                    "azureOpenAIMaxCompletionTokens"
-                ],
-                in: rawObject
-            ) {
-                configuration.maxOutputTokens = maxOutputTokens
-            }
         }
 
         let parsed = try JSONDecoder().decode(BackendAIModelConfig.self, from: data)
@@ -108,6 +97,8 @@ struct AIConfigService {
         if let version = parsed.azureOpenAIApiVersion, !version.isEmpty {
             configuration.apiVersion = normalizeResponsesAPIVersion(version)
         }
+
+        configuration.maxOutputTokens = 0
 
         return AIConfigFetchResult(
             configuration: configuration,
@@ -153,29 +144,6 @@ struct AIConfigService {
         }
         return value
     }
-
-    private func integerValue(forKeys keys: [String], in object: [String: Any]) -> Int? {
-        for key in keys {
-            guard let value = object[key] else { continue }
-
-            if let intValue = value as? Int, intValue > 0 {
-                return intValue
-            }
-
-            if let numberValue = value as? NSNumber, numberValue.intValue > 0 {
-                return numberValue.intValue
-            }
-
-            if let stringValue = value as? String,
-               let intValue = Int(stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-               intValue > 0 {
-                return intValue
-            }
-        }
-
-        return nil
-    }
-
 }
 
 enum AIConfigServiceError: LocalizedError {

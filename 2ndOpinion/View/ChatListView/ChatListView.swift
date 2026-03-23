@@ -66,7 +66,8 @@ struct ChatListView: View {
             RenamePopupOverlay(
                 isShown: $showRenamePopup,
                 selectedChat: selectedChatForRename,
-                chatViewModel: chatViewModel
+                chatViewModel: chatViewModel,
+                usesManualKeyboardTracking: true
             )
         }
         .fullScreenCover(isPresented: $showFilesView) {

@@ -36,78 +36,89 @@ struct GlassCardModifier: ViewModifier {
     private var cornerBlendSize: CGFloat {
         cornerRadius * 0.9
     }
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+    }
     
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(Color.white.opacity(0.9))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .stroke(Color.white.opacity(0.6), lineWidth: 1)
-                    )
+                cardShape
+                    .fill(.thinMaterial)
                     .overlay {
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white,
-                                        Color.white.opacity(0.7),
-                                        Color.clear
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                            .mask {
-                                ZStack(alignment: .topLeading) {
-                                    VStack {
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white,
-                                                Color.white,
-                                                Color.white.opacity(0.3),
-                                                Color.clear
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                        .frame(height: highlightLength)
-                                        
-                                        Spacer()
-                                    }
-                                    
-                                    HStack {
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white,
-                                                Color.white,
-                                                Color.white.opacity(0.3),
-                                                Color.clear
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                        .frame(width: highlightLength)
-                                        
-                                        Spacer()
-                                    }
-                                    
-                                    Circle()
-                                        .fill(Color.white)
-                                        .frame(width: cornerBlendSize, height: cornerBlendSize)
-                                        .offset(x: -cornerBlendSize * 0.18, y: -cornerBlendSize * 0.18)
-                                }
-                            }
+                        glassBorderOverlay(
+                            colors: [
+                                Color.white,
+                                Color.white.opacity(0.7),
+                                Color.clear
+                            ]
+                        )
                     }
+                    .shadow(
+                        color: shadowColor,
+                        radius: 10,
+                        x: 3,
+                        y: shadowY
+                    )
             )
-            .shadow(
-                color: shadowColor,
-                radius: 10,
-                x: 3,
-                y: shadowY
+    }
+
+    @ViewBuilder
+    private func glassBorderOverlay(colors: [Color]) -> some View {
+        cardShape
+            .strokeBorder(
+                LinearGradient(
+                    colors: colors,
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 1.5
             )
+            .mask {
+                glassHighlightMask
+            }
+    }
+
+    private var glassHighlightMask: some View {
+        ZStack(alignment: .topLeading) {
+            VStack {
+                LinearGradient(
+                    colors: [
+                        Color.white,
+                        Color.white,
+                        Color.white.opacity(0.3),
+                        Color.clear
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(height: highlightLength)
+                
+                Spacer()
+            }
+            
+            HStack {
+                LinearGradient(
+                    colors: [
+                        Color.white,
+                        Color.white,
+                        Color.white.opacity(0.3),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(width: highlightLength)
+                
+                Spacer()
+            }
+            
+            Circle()
+                .fill(Color.white)
+                .frame(width: cornerBlendSize, height: cornerBlendSize)
+                .offset(x: -cornerBlendSize * 0.18, y: -cornerBlendSize * 0.18)
+        }
     }
 }
 
@@ -124,9 +135,6 @@ extension View {
         )
     }
 }
-
-
-import SwiftUI
 
 struct StrongWhiteGlassCardModifier: ViewModifier {
     let cornerRadius: CGFloat
@@ -157,18 +165,22 @@ struct StrongWhiteGlassCardModifier: ViewModifier {
     private var cornerBlendSize: CGFloat {
         cornerRadius * 0.9
     }
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+    }
     
     func body(content: Content) -> some View {
         content
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    cardShape
                         .fill(.ultraThinMaterial)
                     
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    cardShape
                         .fill(Color.white.opacity(0.35))
                     
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    cardShape
                         .fill(
                             LinearGradient(
                                 colors: [
@@ -180,72 +192,83 @@ struct StrongWhiteGlassCardModifier: ViewModifier {
                             )
                         )
                 }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white,
-                                        Color.white.opacity(0.8),
-                                        Color.white.opacity(0.2),
-                                        Color.clear
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                            .mask {
-                                ZStack(alignment: .topLeading) {
-                                    VStack {
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white,
-                                                Color.white,
-                                                Color.white.opacity(0.3),
-                                                Color.clear
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                        .frame(height: highlightLength)
-                                        
-                                        Spacer()
-                                    }
-                                    
-                                    HStack {
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white,
-                                                Color.white,
-                                                Color.white.opacity(0.3),
-                                                Color.clear
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                        .frame(width: highlightLength)
-                                        
-                                        Spacer()
-                                    }
-                                    
-                                    Circle()
-                                        .fill(Color.white)
-                                        .frame(width: cornerBlendSize, height: cornerBlendSize)
-                                        .offset(
-                                            x: -cornerBlendSize * 0.18,
-                                            y: -cornerBlendSize * 0.18
-                                        )
-                                }
-                            }
-                    }
+                .overlay {
+                    glassBorderOverlay(
+                        colors: [
+                            Color.white,
+                            Color.white.opacity(0.8),
+                            Color.white.opacity(0.2),
+                            Color.clear
+                        ]
+                    )
+                }
+                .shadow(
+                    color: shadowColor,
+                    radius: 20,
+                    x: 0,
+                    y: shadowY
+                )
             )
-            .shadow(
-                color: shadowColor,
-                radius: 20,
-                x: 0,
-                y: shadowY
+    }
+
+    @ViewBuilder
+    private func glassBorderOverlay(colors: [Color]) -> some View {
+        cardShape
+            .strokeBorder(
+                LinearGradient(
+                    colors: colors,
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 1.5
             )
+            .mask {
+                glassHighlightMask
+            }
+    }
+
+    private var glassHighlightMask: some View {
+        ZStack(alignment: .topLeading) {
+            VStack {
+                LinearGradient(
+                    colors: [
+                        Color.white,
+                        Color.white,
+                        Color.white.opacity(0.3),
+                        Color.clear
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(height: highlightLength)
+                
+                Spacer()
+            }
+            
+            HStack {
+                LinearGradient(
+                    colors: [
+                        Color.white,
+                        Color.white,
+                        Color.white.opacity(0.3),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(width: highlightLength)
+                
+                Spacer()
+            }
+            
+            Circle()
+                .fill(Color.white)
+                .frame(width: cornerBlendSize, height: cornerBlendSize)
+                .offset(
+                    x: -cornerBlendSize * 0.18,
+                    y: -cornerBlendSize * 0.18
+                )
+        }
     }
 }
 extension View {

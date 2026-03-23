@@ -43,15 +43,18 @@ struct UniversalCircleButtonWhite<Content: View>: View {
 struct UniversalCircleButton<Content: View>: View {
     let action: () -> Void
     let size: CGFloat
+    let cornerRadius: CGFloat
     let content: () -> Content
     
     init(
         action: @escaping () -> Void,
         size: CGFloat = 44,
+        cornerRadius: CGFloat = 22,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.action = action
         self.size = size
+        self.cornerRadius = cornerRadius
         self.content = content
     }
     
@@ -59,7 +62,7 @@ struct UniversalCircleButton<Content: View>: View {
         Button(action: action) {
             content()
                 .frame(width: size, height: size)
-                .glassCardStyle(cornerRadius: 22)
+                .glassCardStyle(cornerRadius: cornerRadius)
         }
         .buttonStyle(.plain)
     }

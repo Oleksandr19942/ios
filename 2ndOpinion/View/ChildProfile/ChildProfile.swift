@@ -117,7 +117,7 @@ struct ChildProfile: View {
                             email: userViewModel.user?.email,
                             gender: gender,
                             birthday: birthday,
-                            language: languageManager.currentLanguage,
+                            language: languageManager.backendLanguageValue(languageManager.currentLanguage),
                             accountType: .child,
                             location: parentLocation,
                             owner: ownerId

@@ -28,6 +28,16 @@ struct SoapNoteDetailsView: View {
     private var editingDoneButtonBottomPadding: CGFloat {
         isSheetPresentation ? 24 : 86
     }
+
+    private var shouldShowSummaryToast: Bool {
+        isSheetPresentation && (viewModel.currentSummaryViewModel.isDeletingSummary || viewModel.isUpdateSummary)
+    }
+
+    private var summaryToastMessage: String {
+        viewModel.currentSummaryViewModel.isDeletingSummary
+            ? "deleting_summary".localized
+            : "updating_summary".localized
+    }
     
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -121,11 +131,9 @@ struct SoapNoteDetailsView: View {
             .padding(.top, isSheetPresentation ? 24 : 0)
             .background(Color.background)
             
-            if viewModel.currentSummaryViewModel.isDeletingSummary {
+            if shouldShowSummaryToast {
                 SummaryUpdatingToastView(
-                    message: viewModel.currentSummaryViewModel.isDeletingSummary
-                        ? "deleting_summary".localized
-                        : "updating_summary".localized
+                    message: summaryToastMessage
                 )
             }
 

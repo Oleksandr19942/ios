@@ -10,44 +10,71 @@ import SwiftUI
 
 struct MainTabContainerView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var summeryViewModel: SummeryViewModel
     @State private var selectedTab: MainTab = .profile
 
+    private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = 10
 
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 96
     }
+
+    private var isSummaryToastVisible: Bool {
+        summeryViewModel.isDeletingSummary || summeryViewModel.isUpdateSummary
+    }
+
+    private var summaryToastMessage: String {
+        summeryViewModel.isDeletingSummary
+            ? "deleting_summary".localized
+            : "updating_summary".localized
+    }
+
+    private var summaryToastBottomPadding: CGFloat {
+        UIApplication.bottomSafeAreaInset + 56
+    }
     
     var body: some View {
-        VStack(spacing: 0) {
-            Group {
-                switch selectedTab {
-                case .profile:
-                    UserProfile()
-                case .records:
-                    MedicalRecordsView(openMedecalRecordsView: .constant(true))
-                case .summaries:
-                    SoapNotesView()
+        ZStack(alignment: .bottom) {
+            VStack(spacing: 0) {
+                Group {
+                    switch selectedTab {
+                    case .profile:
+                        UserProfile()
+                    case .records:
+                        MedicalRecordsView(openMedecalRecordsView: .constant(true))
+                    case .summaries:
+                        SoapNotesView()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom) {
+                    MainTabBarView(
+                        selectedTab: $selectedTab,
+                        onTrailingButtonTap: {
+                            dismiss()
+                        }
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, tabBarBottomPadding)
+                    .background(alignment: .bottom) {
+                        DirectionalBlurView(edge: .bottom)
+                            .frame(height: blurBackdropHeight)
+                            .offset(y: UIApplication.bottomSafeAreaInset + tabBarBottomPadding)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom) {
-                MainTabBarView(
-                    selectedTab: $selectedTab,
-                    onTrailingButtonTap: {
-                        dismiss()
-                    }
+
+            if isSummaryToastVisible {
+                SummaryUpdatingToastView(
+                    message: summaryToastMessage,
+                    bottomPadding: summaryToastBottomPadding
                 )
-                .padding(.horizontal, 16)
-                .padding(.bottom, tabBarBottomPadding)
-                .background(alignment: .bottom) {
-                    DirectionalBlurView(edge: .bottom)
-                        .frame(height: blurBackdropHeight)
-                        .offset(y: UIApplication.bottomSafeAreaInset + tabBarBottomPadding)
-                        .allowsHitTesting(false)
-                }
+                .allowsHitTesting(false)
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: isSummaryToastVisible)
     }
 }
 
@@ -73,7 +100,7 @@ struct MainTabBarView: View {
             .glassCardStyle(cornerRadius: 32, shadow: .bottom)
             .frame(maxWidth: .infinity)
             
-            UniversalCircleButton(action: onTrailingButtonTap, size: 64) {
+            UniversalCircleButton(action: onTrailingButtonTap, size: 64, cornerRadius: 32) {
                 Image(.sideBarChat)
                     .font(.system(size: 16, weight: .semibold))
             }

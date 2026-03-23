@@ -32,6 +32,7 @@ struct LocationSelectionView: View {
                     onLeftTap: handleBack,
                     onRightTap: handleSave
                 )
+                .padding(.top, 8)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {

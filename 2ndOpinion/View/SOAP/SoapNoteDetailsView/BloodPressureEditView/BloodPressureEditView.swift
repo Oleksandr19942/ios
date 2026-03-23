@@ -36,6 +36,7 @@ struct BloodPressureEditView: View {
                     onLeftTap: handleBack,
                     onRightTap: handleSave
                 )
+                .padding(.top, 8)
 
                 UniversalSectionView {
                     LabeledTextFieldRow(

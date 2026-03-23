@@ -161,7 +161,7 @@ struct CustomTextField: View {
                             UniversalCircleButtonWhite(action: {
                                 guard canSendMessage else { return }
                                 onSendTap()
-                            }) {
+                            }, backgroundColor: .blue43) {
                                 Image(.send)
                                     .font(.system(size: 16, weight: .semibold))
                             }

@@ -125,7 +125,7 @@ class UserViewModel: ObservableObject {
     }
     
     private func normalizedLanguage(_ lang: String) -> String {
-        return (lang == "Українська" || lang == "English") ? lang : "English"
+        LanguageManager.shared.backendLanguageValue(lang)
     }
     
     func updateLanguage(_ newLanguage: String) async {
@@ -312,9 +312,9 @@ class UserViewModel: ObservableObject {
         case .conditions: updatedUser.medicalConditions = finalValue
         case .allergies: updatedUser.allergies = finalValue
         case .language:
-            updatedUser.language = finalValue
+            updatedUser.language = finalValue.map { LanguageManager.shared.backendLanguageValue($0) }
             if let val = value {
-                LanguageManager.shared.currentLanguage = val == "English" ? "en" : "uk"
+                LanguageManager.shared.currentLanguage = LanguageManager.shared.normalizedLanguageCode(val)
             }
         }
 

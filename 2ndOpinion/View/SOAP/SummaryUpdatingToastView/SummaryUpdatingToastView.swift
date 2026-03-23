@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SummaryUpdatingToastView: View {
     let message: String
+    var bottomPadding: CGFloat = 16
 
     var body: some View {
         HStack(spacing: 12) {
@@ -27,7 +28,7 @@ struct SummaryUpdatingToastView: View {
         .frame(height: 56)
         .background(Color.black.opacity(0.56))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .padding(.bottom, 16)
+        .padding(.bottom, bottomPadding)
         .padding(.horizontal, 16)
     }
 }

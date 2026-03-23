@@ -184,7 +184,9 @@ struct SettingsView: View {
                 .navigationDestination(item: $selectedType) { type in
                     EditUserProfileView(
                         selectionType: type,
-                        initialValue: type == .language ? LanguageManager.shared.displayLanguage(userViewModel.user?.language ?? "") : userViewModel.user?.value(for: type),
+                        initialValue: type == .language
+                            ? (userViewModel.user?.language ?? LanguageManager.shared.currentLanguage)
+                            : userViewModel.user?.value(for: type),
                         topPadding: type == .language ? 24 : 0
                     ) { selectedValue in
                         Task {

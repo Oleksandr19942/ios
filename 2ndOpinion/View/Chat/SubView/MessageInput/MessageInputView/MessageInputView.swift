@@ -40,32 +40,32 @@ struct MessageInputView: View {
     private var totalFiles: Int {
         selectedFiles.count + selectedImages.count
     }
-
+    
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 80
     }
-
+    
     private var shouldShowInlineChatButtons: Bool {
-        !isSavedMessages && focusedField.wrappedValue == .message && !chatViewModel.isEditingNote
+        focusedField.wrappedValue == .message && !chatViewModel.isEditingNote
     }
-
+    
     private var hasTypedChatText: Bool {
         !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-
+    
     private var canSendMessage: Bool {
         !(fileUploadViewModel.isUploading
-        || chatViewModel.isCurrentChatProcessing
-        || chatViewModel.isSelectingMessages
-        || summeryViewModel.isLoading) && hasTypedChatText
+          || chatViewModel.isCurrentChatProcessing
+          || chatViewModel.isSelectingMessages
+          || summeryViewModel.isLoading) && hasTypedChatText
     }
-
+    
     private var fileUploadOverlayBottomPadding: CGFloat {
-        if isSavedMessages {
-            return 140
+        if shouldShowInlineChatButtons {
+            return isSavedMessages ? 195 : 245
         }
 
-        return shouldShowInlineChatButtons ? 245 : 190
+        return isSavedMessages ? 140 : 190
     }
     
     var body: some View {
@@ -106,11 +106,18 @@ struct MessageInputView: View {
                 )
                 
                 if chatViewModel.isEditingNote {
-                    MessageActionButton(imageName: .updateNote, action: {
-                        Task {
-                            await chatViewModel.finishEditing()
-                        }
-                    })
+                    UniversalCircleButtonWhite(
+                        action: {
+                            Task {
+                                await chatViewModel.finishEditing()
+                            }
+                        },
+                        size: 44,
+                        backgroundColor: .blue43
+                    ) {
+                        Image(.updateNote)
+                            .font(.system(size: 16, weight: .semibold))
+                    }
                 } else if !shouldShowInlineChatButtons {
                     UniversalCircleButton {
                         showMainTabContainer = true
@@ -184,22 +191,22 @@ struct MessageInputView: View {
             )
         }
     }
-
+    
     private func handleSendAction() {
         Task {
             guard canSendMessage else { return }
             guard let user = userViewModel.user else { return }
             let userId = user.id
             let chatId = chatViewModel.chat?.id ?? ""
-
+            
             for fileURL in selectedFiles {
                 fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
             }
-
+            
             for tempFileURL in imageTempFileURLs {
                 fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
             }
-
+            
             try await withCheckedThrowingContinuation { continuation in
                 Task {
                     while fileUploadViewModel.isUploading {
@@ -208,7 +215,7 @@ struct MessageInputView: View {
                     continuation.resume()
                 }
             }
-
+            
             await sendMessage()
             selectedFiles.removeAll()
             selectedImages.removeAll()
@@ -216,13 +223,13 @@ struct MessageInputView: View {
             medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
         }
     }
-
+    
     private func handleVoiceAction() {
         Task {
             do {
                 if voiceInputManager.isRecording {
                     let transcript = try await voiceInputManager.stopRecordingAndTranscribe()
-
+                    
                     if hasTypedChatText {
                         messageText += " \(transcript)"
                     } else {

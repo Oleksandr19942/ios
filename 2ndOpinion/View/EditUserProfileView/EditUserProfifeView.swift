@@ -51,7 +51,9 @@ struct EditUserProfileView: View {
         self.onValueSelected = onValueSelected
         
         if selectionType == .language {
-            _selectedValue = State(initialValue: LanguageManager.shared.currentLanguage)
+            let fallbackValue = LanguageManager.shared.displayLanguage(LanguageManager.shared.currentLanguage)
+            let initialLanguage = initialValue.map { LanguageManager.shared.displayLanguage($0) } ?? fallbackValue
+            _selectedValue = State(initialValue: initialLanguage)
         } else {
             _selectedValue = State(initialValue: initialValue)
         }
@@ -76,7 +78,7 @@ struct EditUserProfileView: View {
                     onRightTap: {
                         if selectionType == .language,
                            let value = normalizedSelectedValue {
-                            LanguageManager.shared.currentLanguage = value
+                            LanguageManager.shared.currentLanguage = LanguageManager.shared.normalizedLanguageCode(value)
                         }
                         onValueSelected(normalizedSelectedValue)
                         dismiss()
@@ -85,15 +87,15 @@ struct EditUserProfileView: View {
                 .padding(.top, topPadding)
                 ScrollView {
                     UniversalSectionView {
-                        ForEach(selectionType.localizedOptions.indices, id: \.self) { index in
-                            let option = selectionType.localizedOptions[index]
+                        ForEach(selectionType.options.indices, id: \.self) { index in
+                            let option = selectionType.options[index]
                             let subtitle = selectionType.optionSubtitles[index]
                             
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(selectionType == .language
                                          ? languageManager.displayLanguage(option)
-                                         : option)
+                                         : option.localized)
                                     .foregroundColor(.primary)
                                     .customFont(style: .bodyLRegular16_20)
                                     

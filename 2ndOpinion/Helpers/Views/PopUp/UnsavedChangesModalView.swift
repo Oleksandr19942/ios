@@ -13,7 +13,7 @@ struct UnsavedChangesModalView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.4)
+            Color.clear
                 .ignoresSafeArea()
 
             VStack(spacing: 8) {

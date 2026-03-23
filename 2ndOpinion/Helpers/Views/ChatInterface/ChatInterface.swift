@@ -248,11 +248,11 @@ struct ChatInterface: View {
                             noteResults: noteViewModel.searchNoteResults
                         ) else { return }
                         withAnimation(.easeOut(duration: 0.2)) {
-                            scrollViewProxy.scrollTo(targetId, anchor: .top)
+                            scrollViewProxy.scrollTo(targetId, anchor: .center)
                         }
                         DispatchQueue.main.async {
                             withAnimation(.easeOut(duration: 0.2)) {
-                                scrollViewProxy.scrollTo(targetId, anchor: .top)
+                                scrollViewProxy.scrollTo(targetId, anchor: .center)
                             }
                         }
                     }
@@ -322,21 +322,6 @@ struct ChatInterface: View {
                                 },
                                 isSavedMessages: isSavedMessages
                             )
-//                            .onChange(of: chatViewModel.isLoadingPagination) {
-//                                updateFocus()
-//                            }
-//                            .onChange(of: chatViewModel.showMenu) {
-//                                guard !navigationManager.showAccountView else { return }
-//                                updateFocus()
-//                            }
-//                            .onChange(of: navigationManager.showAccountView) { isShown in
-//                                if isShown {
-//                                    focusedField = nil
-//                                    return
-//                                }
-//                                guard !isSavedMessages, !isSearchActive, !chatViewModel.showMenu else { return }
-//                                updateFocus()
-//                            }
                         }
                     }
                 }
@@ -399,7 +384,8 @@ struct ChatInterface: View {
             RenamePopupOverlay(
                 isShown: $showRenamePopup,
                 selectedChat: chatViewModel.chat,
-                chatViewModel: chatViewModel
+                chatViewModel: chatViewModel,
+                usesManualKeyboardTracking: false
             )
 
             DeletePopupOverlay(
@@ -423,18 +409,6 @@ struct ChatInterface: View {
                 searchFieldIsFocused = false
             }
         }
-//        .onChange(of: isChatListPresented) { _, isPresented in
-//            guard !isPresented,
-//                  !isSavedMessages,
-//                  !isSearchActive,
-//                  !chatViewModel.isSelectingMessages,
-//                  !navigationManager.showAccountView else {
-//                return
-//            }
-//            DispatchQueue.main.asyncAfter(deadline: .now() + Self.chatListDismissFocusDelay) {
-//                updateFocus()
-//            }
-//        }
     }
 
     private var savedMessagesEmptyState: some View {
@@ -811,32 +785,6 @@ struct ChatInterface: View {
             medicalRecords: messageToRetry.medicalRecords,
             originalId: messageToRetry.originalId
         )
-    }
-
-    private func updateFocus() {
-        if UIApplication.hasPresentedViewController || chatViewModel.showMenu || chatViewModel.isLoadingFirstMessages {
-            focusedField = nil
-            return
-        }
-
-        if chatViewModel.messagesData.isEmpty {
-            Task { @MainActor in
-                focusedField = .message
-            }
-            return
-        }
-
-        if !hasSetInitialFocus {
-            Task { @MainActor in
-                focusedField = .message
-                hasSetInitialFocus = true
-            }
-            return
-        }
-
-        Task { @MainActor in
-            focusedField = .message
-        }
     }
     
     func scrollToBottom(_ proxy: ScrollViewProxy) {

@@ -91,6 +91,14 @@ extension ChatDataMessage {
             },
             originalId: originalId,
             owner: owner,
+            actions: actions?.compactMap { action in
+                guard let rawValue = action.action?.rawValue,
+                      let mappedAction = CustomActionsTypeAction(rawValue: rawValue) else {
+                    return nil
+                }
+
+                return CustomActionsType(action: mappedAction)
+            },
             updatedAt: updatedAt?.temporalDateTime
         )
     }

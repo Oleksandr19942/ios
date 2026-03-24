@@ -21,10 +21,7 @@ struct ChatAIAssistantPayloadParser {
             )
         }
 
-        let message = (object["message"] as? String)
-            ?? (object["text"] as? String)
-            ?? (object["answer"] as? String)
-            ?? fallbackMessage
+        let message = explicitMessage(from: object) ?? ""
 
         return ChatAIAssistantPayload(
             message: message,
@@ -83,6 +80,23 @@ struct ChatAIAssistantPayloadParser {
             .map { CustomActionsTypeData(action: $0) }
 
         return parsed.isEmpty ? nil : parsed
+    }
+
+    private func explicitMessage(from object: [String: Any]) -> String? {
+        let candidates = [
+            object["message"] as? String,
+            object["text"] as? String,
+            object["answer"] as? String
+        ]
+
+        for candidate in candidates {
+            let normalized = candidate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !normalized.isEmpty {
+                return normalized
+            }
+        }
+
+        return nil
     }
 
     private func extractFileMetadata(from value: Any?) -> [AIAssistantFileMetadata]? {

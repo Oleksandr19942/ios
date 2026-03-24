@@ -46,7 +46,7 @@ struct ImageGalleryView: View {
         }
         .padding(.all, 8)
         .background {
-            Color(hex: "EBF5FF")
+            Color.black.opacity(0.04)
                 .cornerRadius(12)
         }
         .sheet(item: $selectedImage) { url in

@@ -12,6 +12,10 @@ import Amplify
 
 @MainActor
 final class ChatViewModelTests: XCTestCase {
+    @MainActor
+    private final class MockSummaryFetchingController: ChatSummaryFetchingControlling {
+        var isFetchingChatSummaries = false
+    }
     
     // MARK: - Properties
     
@@ -854,6 +858,154 @@ final class ChatViewModelTests: XCTestCase {
 
         // Then
         XCTAssertNil(pendingMessage)
+    }
+
+    func testNormalizedMessagesForDisplay_MergesStandaloneSummaryMessageIntoAssistantPlaceholder() {
+        // Given
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Generate summary",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let assistantPlaceholder = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: nil,
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1"
+        )
+        let summaryCarrier = ChatDataMessage(
+            id: "summary-message-1",
+            chatId: "chat-1",
+            content: nil,
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 12),
+            summary: CustomDataSummaryInChatType(
+                id: "summary-1",
+                title: "SOAP"
+            )
+        )
+
+        // When
+        sut.messagesData = sut.normalizedMessagesForDisplay([latestUser, assistantPlaceholder, summaryCarrier])
+        let pendingMessage = sut.pendingMessageAwaitingRecovery(for: "chat-1")
+
+        // Then
+        XCTAssertEqual(sut.messagesData.count, 2)
+        XCTAssertEqual(sut.messagesData.last?.id, "assistant-1")
+        XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
+        XCTAssertNil(pendingMessage)
+    }
+
+    func testHandleSubscribedMessage_MergesSummaryIntoExistingAssistantMessageAndClearsErrorState() async {
+        // Given
+        let controller = MockSummaryFetchingController()
+        controller.isFetchingChatSummaries = true
+        sut.summaryFetchingController = controller
+
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Generate summary",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let assistantPlaceholder = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: nil,
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1",
+            actions: [CustomActionsTypeData(action: .createSummary)]
+        )
+        sut.messagesData = [latestUser, assistantPlaceholder]
+        sut.showHTTPErrorView = true
+        sut.showConnectionFailedView = true
+
+        let subscribedSummaryMessage = ChatMessage(
+            id: "summary-message-1",
+            chatId: "chat-1",
+            isUser: false,
+            createdAt: Temporal.DateTime(Date(timeIntervalSince1970: 12)),
+            summary: customSummaryInChatType(
+                id: "summary-1",
+                title: "SOAP"
+            )
+        )
+
+        // When
+        await sut.handleSubscribedMessage(subscribedSummaryMessage)
+        let pendingMessage = sut.pendingMessageAwaitingRecovery(for: "chat-1")
+
+        // Then
+        XCTAssertEqual(sut.messagesData.count, 2)
+        XCTAssertEqual(sut.messagesData.last?.id, "assistant-1")
+        XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
+        XCTAssertFalse(sut.showHTTPErrorView)
+        XCTAssertFalse(sut.showConnectionFailedView)
+        XCTAssertFalse(controller.isFetchingChatSummaries)
+        XCTAssertNil(pendingMessage)
+    }
+
+    func testFetchMessagesForChat_UpdatesExistingAssistantMessageWithSummaryCarrier() async {
+        // Given
+        let repository = MockChatMessageService()
+        sut.repository = repository
+
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Generate summary",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let existingAssistantPlaceholder = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: nil,
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1"
+        )
+        sut.messagesData = [latestUser, existingAssistantPlaceholder]
+
+        repository.messages = [
+            latestUser,
+            ChatDataMessage(
+                id: "assistant-1",
+                chatId: "chat-1",
+                content: nil,
+                isUser: false,
+                createdAt: Date(timeIntervalSince1970: 11),
+                originalId: "orig-1"
+            ),
+            ChatDataMessage(
+                id: "summary-message-1",
+                chatId: "chat-1",
+                content: nil,
+                isUser: false,
+                createdAt: Date(timeIntervalSince1970: 12),
+                summary: CustomDataSummaryInChatType(
+                    id: "summary-1",
+                    title: "SOAP"
+                )
+            )
+        ]
+
+        // When
+        await sut.fetchMessagesForChat(chatId: "chat-1")
+
+        // Then
+        XCTAssertEqual(sut.messagesData.count, 2)
+        XCTAssertEqual(sut.messagesData.last?.id, "assistant-1")
+        XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
     }
 
     // MARK: - Additional State Tests

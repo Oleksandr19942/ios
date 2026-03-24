@@ -15,7 +15,7 @@ struct DeletePopupOverlay: View {
 
     var body: some View {
         if isShown {
-            Color.black.opacity(0.25)
+            Color.white.opacity(0.25)
                 .ignoresSafeArea()
                 .blur(radius: 2)
                 .onTapGesture { withAnimation(.easeInOut) { isShown = false } }

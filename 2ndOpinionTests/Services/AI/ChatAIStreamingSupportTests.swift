@@ -34,6 +34,23 @@ final class ChatAIStreamingSupportTests: XCTestCase {
         XCTAssertEqual(payload.files?.first?.fileSize, "120 KB")
     }
 
+    func testAssistantPayloadParser_DoesNotExposeActionOnlyJSONAsMessage() {
+        let parser = ChatAIAssistantPayloadParser()
+        let raw = """
+        {
+          "actions": ["createSummary"]
+        }
+        """
+
+        let payload = parser.parseAssistantPayload(
+            from: raw,
+            outputFormatter: AIOutputFormatter()
+        )
+
+        XCTAssertEqual(payload.message, "")
+        XCTAssertEqual(payload.actions?.first?.action, .createSummary)
+    }
+
     func testFileAttachmentEnrichmentManager_ResolvesMetadataByFileName() {
         let manager = ChatAIFileAttachmentEnrichmentManager(
             inputBuilder: ChatAIConversationInputBuilder(maxHistoryMessages: 12)

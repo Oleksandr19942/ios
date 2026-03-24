@@ -147,13 +147,7 @@ class ChatViewModel: ObservableObject {
         messageSubscriptionManager.onNewMessage = { [weak self] newMessage in
             guard let self = self else { return }
             Task { @MainActor in
-                let chatDataMessage = ChatDataMessage(chatMessage: newMessage)
-                guard let summary = chatDataMessage.summary else { return }
-                if let index = self.messagesData.firstIndex(where: { $0.id == chatDataMessage.id }) {
-                    let existingMessage = self.messagesData[index]
-                    existingMessage.summary = summary
-                }
-                self.summaryFetchingController?.isFetchingChatSummaries = false
+                await self.handleSubscribedMessage(newMessage)
             }
         }
     }
@@ -233,7 +227,13 @@ class ChatViewModel: ObservableObject {
     }
     
     func startListening() {
-        messageSubscriptionManager.stopListening()
+        guard let chatId = chat?.id.trimmingCharacters(in: .whitespacesAndNewlines),
+              !chatId.isEmpty else {
+            messageSubscriptionManager.stopListening()
+            return
+        }
+
+        messageSubscriptionManager.startListening(chatId: chatId)
     }
     
     func stopListening() {

@@ -21,15 +21,21 @@ extension ChatViewModel {
                 limit: limit,
                 nextToken: reset ? nil : nextToken
             )
+            let normalizedMessages = normalizedMessagesForDisplay(fetchedMessages)
 
             nextToken = newNextToken
 
             if reset {
-                messagesData = fetchedMessages
+                messagesData = normalizedMessages
             } else {
-                let existingIDs = Set(messagesData.map { $0.id })
-                let newMessages = fetchedMessages.filter { !existingIDs.contains($0.id) }
-                messagesData.append(contentsOf: newMessages)
+                for fetchedMessage in normalizedMessages {
+                    if let existingIndex = messagesData.firstIndex(where: { $0.id == fetchedMessage.id }) {
+                        messagesData[existingIndex] = fetchedMessage
+                    } else {
+                        messagesData.append(fetchedMessage)
+                    }
+                }
+                messagesData = normalizedMessagesForDisplay(messagesData)
             }
             messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
             if messagesData.filter({ $0.chatId == chatId }).isEmpty {

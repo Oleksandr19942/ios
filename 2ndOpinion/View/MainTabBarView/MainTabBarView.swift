@@ -42,7 +42,12 @@ struct MainTabContainerView: View {
                     case .profile:
                         UserProfile()
                     case .records:
-                        MedicalRecordsView(openMedecalRecordsView: .constant(true))
+                        MedicalRecordsView(
+                            openMedecalRecordsView: .constant(true),
+                            onExploreAIComplete: {
+                                dismiss()
+                            }
+                        )
                     case .summaries:
                         SoapNotesView()
                     }

@@ -121,6 +121,7 @@ struct ChatAIConversationRunner {
                 previousResponseID = resolvedResponseID
                 var toolOutputs: [[String: Any]] = []
                 var localTerminalResponse: String?
+                var shouldKeepSummaryFetchingActive = false
 
                 for toolCall in turnResult.toolCalls {
                     let signature = normalizedToolCallSignature(
@@ -141,12 +142,18 @@ struct ChatAIConversationRunner {
 
                     if toolCall.name == "CreateSummaryInChat" {
                         if let toolErrorMessage = toolErrorMessage(from: rawOutput) {
-                            throw AIStreamError.server(toolErrorMessage)
+                            if shouldIgnoreCreateSummaryTimeout(from: rawOutput) {
+                                shouldKeepSummaryFetchingActive = true
+                                localTerminalResponse = localTerminalResponse ?? createSummaryPendingResponse()
+                            } else {
+                                throw AIStreamError.server(toolErrorMessage)
+                            }
                         }
 
                         if localTerminalResponse == nil,
                            let synthesizedResponse = synthesizedCreateSummaryResponse(from: rawOutput) {
                             localTerminalResponse = synthesizedResponse
+                            shouldKeepSummaryFetchingActive = true
                         }
                     }
 
@@ -168,7 +175,7 @@ struct ChatAIConversationRunner {
                         rawOutput: localTerminalResponse,
                         responseID: nil,
                         shouldResetConversationState: true,
-                        didTriggerSummaryFetching: true
+                        didTriggerSummaryFetching: shouldKeepSummaryFetchingActive
                     )
                 }
 
@@ -300,6 +307,10 @@ struct ChatAIConversationRunner {
             return nil
         }
 
+        return createSummaryPendingResponse()
+    }
+
+    private func createSummaryPendingResponse() -> String? {
         let payload: [String: Any] = [
             "actions": ["createSummary"]
         ]
@@ -311,6 +322,20 @@ struct ChatAIConversationRunner {
         }
 
         return responseString
+    }
+
+    private func shouldIgnoreCreateSummaryTimeout(from toolOutput: String) -> Bool {
+        let normalizedPayload = toolOutput
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+
+        guard normalizedPayload.contains("createsummaryinchat") else {
+            return false
+        }
+
+        return normalizedPayload.contains("execution timed out")
+            || normalizedPayload.contains("executiontimeoutexception")
+            || normalizedPayload.contains("lambda:executiontimeoutexception")
     }
 
     private func toolErrorMessage(from toolOutput: String) -> String? {

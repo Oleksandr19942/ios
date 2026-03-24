@@ -62,18 +62,24 @@ final class MessageRepository: ChatMessageService {
     
     func fetchMessages(forChatId chatId: String, limit: Int = 30, nextToken: String? = nil) async throws -> (messages: [ChatDataMessage], nextToken: String?) {
         let cachedMessages = try await localCache.fetchMessages(forChatId: chatId)
-        
-        if networkMonitor.isConnected {
-            Task { @MainActor in
-                do {
-                    let (networkMessages, _) = try await networkService.fetchMessages(forChatId: chatId, limit: limit, nextToken: nextToken)
-                    let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
-                    try await localCache.saveMessages(messageDataModels)
-                } catch {
-                    Crashlytics.crashlytics().log("fetchMessages background sync failed for chat \(chatId): \(error.localizedDescription)")
-                }
-            }
+
+        guard networkMonitor.isConnected else {
+            return (messages: cachedMessages, nextToken: nextToken)
         }
+
+        do {
+            let (networkMessages, networkNextToken) = try await networkService.fetchMessages(
+                forChatId: chatId,
+                limit: limit,
+                nextToken: nextToken
+            )
+            let messageDataModels = networkMessages.map { ChatDataMessage(chatMessage: $0) }
+            try await localCache.saveMessages(messageDataModels)
+            return (messages: messageDataModels, nextToken: networkNextToken)
+        } catch {
+            Crashlytics.crashlytics().log("fetchMessages network failed for chat \(chatId), fallback to cache: \(error.localizedDescription)")
+        }
+
         return (messages: cachedMessages, nextToken: nextToken)
     }
     

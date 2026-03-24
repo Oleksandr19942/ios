@@ -50,6 +50,7 @@ struct ChatInterface: View {
     @State private var showDeletePopup = false
     @State private var showFilesView = false
     @State private var pendingInitialBottomScrollChatId: String?
+    @State private var initialBottomScrollSequence = 0
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -131,6 +132,7 @@ struct ChatInterface: View {
                             showScrollToBottomButton = contentMaxY > scrollViewHeight + threshold
                         }
                     }
+                    .coordinateSpace(name: "scroll")
                     .overlay(alignment: .top) {
                         if shouldShowInlineSearchBar {
                             VStack(spacing: 0) {
@@ -235,9 +237,20 @@ struct ChatInterface: View {
                     }
                     .onChange(of: chatViewModel.chat?.id) { _, newChatId in
                         pendingInitialBottomScrollChatId = newChatId
-                    }
-                    .onChange(of: chatViewModel.messagesData.count) { _, _ in
+                        initialBottomScrollSequence += 1
                         guard !isSavedMessages else { return }
+                        scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
+                    }
+                    .onChange(of: chatViewModel.messagesData.last?.id) { _, _ in
+                        guard !isSavedMessages else { return }
+                        scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
+                    }
+                    .onChange(of: chatViewModel.isLoadingPagination) { _, isLoading in
+                        guard !isSavedMessages, !isLoading else { return }
+                        scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
+                    }
+                    .onChange(of: isChatListPresented) { _, isPresented in
+                        guard !isSavedMessages, !isPresented else { return }
                         scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
                     }
                     .onChange(of: selectedResultIndex) { index in
@@ -334,6 +347,7 @@ struct ChatInterface: View {
             }
             
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
+                .padding(.top, 64)
                 .onChange(of: isShowingToast) { _, newValue in
                     if newValue {
                         let delay: TimeInterval = toastType == .saved ? 3 : 2
@@ -819,20 +833,35 @@ struct ChatInterface: View {
               !chatViewModel.isSelectingMessages,
               let currentChatId = chatViewModel.chat?.id,
               pendingInitialBottomScrollChatId == currentChatId,
-              !chatViewModel.messagesData.isEmpty else {
+              !chatViewModel.messagesData.isEmpty,
+              chatViewModel.messagesData.last?.chatId == currentChatId else {
             return
         }
 
-        scrollAfter(delay: 0.1) {
-            withAnimation(.easeOut(duration: 0.2)) {
-                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+        initialBottomScrollSequence += 1
+        let sequence = initialBottomScrollSequence
+        let retryDelays: [Double] = [0.05, 0.2, 0.45]
+
+        for delay in retryDelays {
+            scrollAfter(delay: delay) {
+                guard pendingInitialBottomScrollChatId == currentChatId,
+                      initialBottomScrollSequence == sequence else {
+                    return
+                }
+
+                withAnimation(.easeOut(duration: 0.2)) {
+                    proxy.scrollTo("bottomSpacer", anchor: .bottom)
+                }
             }
         }
 
-        scrollAfter(delay: 0.35) {
-            if pendingInitialBottomScrollChatId == currentChatId {
-                pendingInitialBottomScrollChatId = nil
+        scrollAfter(delay: 0.75) {
+            guard pendingInitialBottomScrollChatId == currentChatId,
+                  initialBottomScrollSequence == sequence else {
+                return
             }
+
+            pendingInitialBottomScrollChatId = nil
         }
     }
 

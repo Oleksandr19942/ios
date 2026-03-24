@@ -131,7 +131,7 @@ struct DocumentsRowView: View {
                 }
             }
             .frame(height: 60)
-            .background(colorBackground ? Color.white : Color(hex: "EBF5FF"))
+            .background(colorBackground ? Color.white : Color.black.opacity(0.04))
             .cornerRadius(12)
             .onTapGesture {
                 if $showOptions.wrappedValue {

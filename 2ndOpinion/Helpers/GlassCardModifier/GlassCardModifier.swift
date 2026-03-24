@@ -54,7 +54,9 @@ struct GlassCardModifier: ViewModifier {
                                 Color.clear
                             ]
                         )
+                        .drawingGroup(opaque: false)
                     }
+                    .compositingGroup() 
                     .shadow(
                         color: shadowColor,
                         radius: 10,
@@ -135,7 +137,6 @@ extension View {
         )
     }
 }
-
 struct StrongWhiteGlassCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let shadowType: ShadowType

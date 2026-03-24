@@ -3,6 +3,36 @@ import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
+    func handleSubscribedMessage(_ newMessage: ChatMessage) async {
+        let incomingMessage = ChatDataMessage(chatMessage: newMessage)
+
+        if incomingMessage.summary != nil {
+            await applyIncomingSummaryMessage(incomingMessage)
+            summaryFetchingController?.isFetchingChatSummaries = false
+            showHTTPErrorView = false
+            showConnectionFailedView = false
+        }
+    }
+
+    func normalizedMessagesForDisplay(_ messages: [ChatDataMessage]) -> [ChatDataMessage] {
+        let sortedMessages = messages.sorted {
+            ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast)
+        }
+
+        var normalizedMessages: [ChatDataMessage] = []
+        for message in sortedMessages {
+            guard isStandaloneSummaryCarrier(message),
+                  let targetIndex = summaryAttachmentTargetIndex(for: message, in: normalizedMessages) else {
+                normalizedMessages.append(message)
+                continue
+            }
+
+            mergeStandaloneSummaryMessage(message, into: normalizedMessages[targetIndex])
+        }
+
+        return normalizedMessages
+    }
+
     func sendMessageStream(
         chatId: String,
         message: String?,
@@ -622,13 +652,23 @@ extension ChatViewModel {
             return nil
         }
 
+        let latestUserCreatedAt = latestUserMessage.createdAt ?? latestUserMessage.updatedAt ?? Date.distantPast
+
         let hasAssistantReply = chatMessages.contains { message in
-            guard message.isUser == false,
-                  normalizedOriginalId(for: message) == originalId else {
+            guard message.isUser == false else {
                 return false
             }
 
-            return messageHasVisibleAssistantContent(message)
+            if normalizedOriginalId(for: message) == originalId {
+                return messageHasVisibleAssistantContent(message)
+            }
+
+            guard message.summary != nil else {
+                return false
+            }
+
+            let messageCreatedAt = message.createdAt ?? message.updatedAt ?? Date.distantPast
+            return messageCreatedAt >= latestUserCreatedAt
         }
 
         return hasAssistantReply ? nil : latestUserMessage
@@ -701,6 +741,114 @@ extension ChatViewModel {
         }
 
         return message.summary != nil
+    }
+
+    private func applyIncomingSummaryMessage(_ incomingMessage: ChatDataMessage) async {
+        if let targetIndex = summaryAttachmentTargetIndex(for: incomingMessage, in: messagesData) {
+            let targetMessage = messagesData[targetIndex]
+            mergeStandaloneSummaryMessage(incomingMessage, into: targetMessage)
+            await persistMessagesToLocal([targetMessage])
+            return
+        }
+
+        guard chat?.id == incomingMessage.chatId else {
+            return
+        }
+
+        messagesData.append(incomingMessage)
+        messagesData = normalizedMessagesForDisplay(messagesData)
+        await persistMessagesToLocal([incomingMessage])
+    }
+
+    private func summaryAttachmentTargetIndex(
+        for incomingMessage: ChatDataMessage,
+        in messages: [ChatDataMessage]
+    ) -> Int? {
+        if let exactIndex = messages.firstIndex(where: { $0.id == incomingMessage.id }) {
+            return exactIndex
+        }
+
+        if let incomingOriginalId = normalizedOriginalId(for: incomingMessage),
+           let originalIdMatchIndex = messages.lastIndex(where: { message in
+               guard message.chatId == incomingMessage.chatId,
+                     !message.isUser,
+                     message.summary == nil else {
+                   return false
+               }
+
+               return normalizedOriginalId(for: message) == incomingOriginalId
+           }) {
+            return originalIdMatchIndex
+        }
+
+        let incomingCreatedAt = incomingMessage.createdAt ?? incomingMessage.updatedAt ?? Date.distantFuture
+        return messages.lastIndex(where: { message in
+            guard message.chatId == incomingMessage.chatId,
+                  !message.isUser,
+                  message.summary == nil else {
+                return false
+            }
+
+            let messageCreatedAt = message.createdAt ?? message.updatedAt ?? Date.distantPast
+            guard messageCreatedAt <= incomingCreatedAt else {
+                return false
+            }
+
+            let isSummaryActionPlaceholder = message.actions?.contains(where: { $0.action == .createSummary }) == true
+            let hasNoVisibleAssistantContent = !messageHasVisibleAssistantContent(message)
+            return isSummaryActionPlaceholder || hasNoVisibleAssistantContent
+        })
+    }
+
+    private func mergeStandaloneSummaryMessage(
+        _ summaryMessage: ChatDataMessage,
+        into targetMessage: ChatDataMessage
+    ) {
+        targetMessage.summary = summaryMessage.summary
+
+        if targetMessage.originalId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+            targetMessage.originalId = summaryMessage.originalId
+        }
+
+        if targetMessage.owner?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+            targetMessage.owner = summaryMessage.owner
+        }
+
+        if targetMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false,
+           let incomingContent = summaryMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !incomingContent.isEmpty {
+            targetMessage.content = incomingContent
+        }
+
+        if (targetMessage.actions ?? []).isEmpty,
+           let incomingActions = summaryMessage.actions,
+           !incomingActions.isEmpty {
+            targetMessage.actions = incomingActions
+        }
+
+        if !(summaryMessage.links ?? []).isEmpty {
+            targetMessage.links = summaryMessage.links
+        }
+
+        if !(summaryMessage.files ?? []).isEmpty {
+            targetMessage.files = summaryMessage.files
+        }
+
+        targetMessage.updatedAt = summaryMessage.updatedAt ?? summaryMessage.createdAt ?? Date()
+    }
+
+    private func isStandaloneSummaryCarrier(_ message: ChatDataMessage) -> Bool {
+        guard !message.isUser,
+              message.summary != nil else {
+            return false
+        }
+
+        let hasContent = message.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        let hasLinks = !(message.links ?? []).isEmpty
+        let hasNonSummaryActions = message.actions?.contains(where: { $0.action != .createSummary }) == true
+        let hasFiles = !(message.files ?? []).isEmpty
+
+        return !hasContent && !hasLinks && !hasNonSummaryActions && !hasFiles
     }
 
     private func pendingMessageFileLinks(for message: ChatDataMessage) -> [String] {

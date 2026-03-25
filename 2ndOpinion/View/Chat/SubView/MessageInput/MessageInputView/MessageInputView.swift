@@ -45,19 +45,29 @@ struct MessageInputView: View {
         UIApplication.bottomSafeAreaInset + 80
     }
     
+    private var hasSelectedAttachments: Bool {
+        !selectedFiles.isEmpty
+        || !selectedImages.isEmpty
+        || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty
+    }
+
     private var shouldShowInlineChatButtons: Bool {
-        focusedField.wrappedValue == .message && !chatViewModel.isEditingNote
+        (focusedField.wrappedValue == .message || hasSelectedAttachments) && !chatViewModel.isEditingNote
     }
     
     private var hasTypedChatText: Bool {
         !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var hasSendableContent: Bool {
+        hasTypedChatText || hasSelectedAttachments
     }
     
     private var canSendMessage: Bool {
         !(fileUploadViewModel.isUploading
           || chatViewModel.isCurrentChatProcessing
           || chatViewModel.isSelectingMessages
-          || summeryViewModel.isLoading) && hasTypedChatText
+          || summeryViewModel.isLoading) && hasSendableContent
     }
     
     private var fileUploadOverlayBottomPadding: CGFloat {
@@ -92,6 +102,7 @@ struct MessageInputView: View {
                     isSearchActive: isSearchActive,
                     isSavedMessages: isSavedMessages,
                     showsInlineChatButtons: shouldShowInlineChatButtons,
+                    hasSendableContent: hasSendableContent,
                     canSendMessage: canSendMessage,
                     onUploadTap: {
                         showOptions.toggle()
@@ -187,7 +198,8 @@ struct MessageInputView: View {
                 openMedecalRecordsView: $showMedicalRecordsSheet,
                 isSelectionMode: .constant(true),
                 isOpenedFromSheet: true,
-                isPresentedAsSheet: true
+                isPresentedAsSheet: true,
+                additionalTopPadding: 16
             )
         }
     }

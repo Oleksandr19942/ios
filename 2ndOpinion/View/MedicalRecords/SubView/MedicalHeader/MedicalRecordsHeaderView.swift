@@ -57,8 +57,8 @@ struct MedicalRecordsHeaderView: View {
                         Text("Cancel".localized)
                             .foregroundColor(.blue43)
                             .customFont(style: .buttonL)
-                            .padding(.leading)
                     }
+                    .padding(.leading)
                 } else if showBackButton {
                     UniversalCircleButton(action: {
                         if let dismissAction = dismissAction {

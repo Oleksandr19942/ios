@@ -33,7 +33,7 @@ struct MoreActionChatView: View {
             .frame(height: 44)
         }
         .frame(width: 238)
-        .strongWhiteGlassCardStyle(cornerRadius: 32, shadow: .bottom)
+        .glassCardStyle(cornerRadius: 32,shadow: .bottom, blurIntensity: 1)
     }
 }
 

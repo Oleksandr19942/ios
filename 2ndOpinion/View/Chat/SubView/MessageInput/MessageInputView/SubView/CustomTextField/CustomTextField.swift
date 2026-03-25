@@ -21,6 +21,7 @@ struct CustomTextField: View {
     let isSearchActive: Bool
     let isSavedMessages: Bool
     let showsInlineChatButtons: Bool
+    let hasSendableContent: Bool
     let canSendMessage: Bool
     let onUploadTap: () -> Void
     let onSendTap: () -> Void
@@ -42,12 +43,26 @@ struct CustomTextField: View {
         showsInlineChatButtons ? 96 : 44
     }
 
-    private var hasTypedText: Bool {
-        !textFieldBinding.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    private var hasAttachmentPreview: Bool {
+        !orderedItems.isEmpty
     }
-    
+
+    private var topSectionSpacing: CGFloat {
+        hasAttachmentPreview ? 4 : 8
+    }
+
+    private var inputContentTopPadding: CGFloat {
+        guard showsInlineChatButtons else { return 0 }
+        return hasAttachmentPreview ? 0 : 12
+    }
+
+    private var textFieldTopPadding: CGFloat {
+        guard showsInlineChatButtons else { return 0 }
+        return hasAttachmentPreview ? 0 : 10
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: topSectionSpacing) {
             EditBannerView()
             if !orderedItems.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -62,6 +77,7 @@ struct CustomTextField: View {
                                     imageTempFileURLs: $imageTempFileURLs,
                                     tempAttachments: .constant([])
                                 )
+                                .padding(.top, 8)
                                 .frame(height: 70)
                             case .file(let fileURL):
                                 DocumentsRowView(
@@ -73,7 +89,7 @@ struct CustomTextField: View {
                                     showOptions: .constant(false),
                                     tempAttachments: .constant([])
                                 )
-                                .padding(.top, 4)
+                                .padding(.top, 8)
                             case .medicalRecord(let record):
                                 MedicalRecordRowView(
                                     file: record,
@@ -86,26 +102,25 @@ struct CustomTextField: View {
                                         }
                                     }
                                 )
-                                .padding(.top, 4)
+                                .padding(.top, 8)
                                 .frame(width: 208)
                             }
                         }
                     }
                     .padding(.horizontal, 8)
                 }
-                .frame(height: 74)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
                     .textFieldStyle(PlainTextFieldStyle())
-                    .padding(.top, showsInlineChatButtons ? 10 : 0)
+                    .padding(.top, textFieldTopPadding)
                     .padding(.horizontal, showsInlineChatButtons ? 0 : 16)
                     .padding(.vertical, textFieldBinding.wrappedValue.count > 30 ? 8 : 0)
                     .frame(
                         maxWidth: .infinity,
                         minHeight: 44,
-                        alignment: showsInlineChatButtons ? .topLeading : .leading
+                        alignment: .leading
                     )
                     .lineLimit(1...10)
                     .focused(focusedField, equals: .message)
@@ -155,7 +170,7 @@ struct CustomTextField: View {
                                 CustomProgressView()
                             }
                             .allowsHitTesting(false)
-                        } else if hasTypedText {
+                        } else if hasSendableContent {
                             Spacer()
 
                             UniversalCircleButtonWhite(action: {
@@ -178,7 +193,8 @@ struct CustomTextField: View {
                 }
             }
             .padding(.horizontal, showsInlineChatButtons ? 12 : 0)
-            .padding(.vertical, showsInlineChatButtons ? 12 : 0)
+            .padding(.top, inputContentTopPadding)
+            .padding(.bottom, showsInlineChatButtons ? 12 : 0)
             .frame(minHeight: inputContainerMinHeight, alignment: showsInlineChatButtons ? .bottom : .center)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -142,7 +142,7 @@ struct ChatContextMenuOverlayView: View {
             .padding(.top, 8)
         }
         .frame(height: 200)
-        .strongWhiteGlassCardStyle(cornerRadius: 32)
+        .glassCardStyle(cornerRadius: 32, blurIntensity: 1)
     }
 
     private func closeMenu() {

@@ -54,7 +54,6 @@ struct MedicalRecordRowView: View {
                     }
                     .sheet(isPresented: $showSheet) {
                         MedicalRecordDetailView(file: file, openMedecalRecordsView: .constant(false), isPresentedAsSheet: true)
-                            .presentationDragIndicator(.visible)
                     }
             } else {
                 NavigationLink(destination: MedicalRecordDetailView(file: file, openMedecalRecordsView: $openMedecalRecordsView, onExploreAIComplete: onExploreAIComplete)) {

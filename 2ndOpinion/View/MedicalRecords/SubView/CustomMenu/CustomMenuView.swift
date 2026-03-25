@@ -129,7 +129,7 @@ struct CustomMenuView: View {
         }
         .frame(width: 250)
         .padding(.vertical, 12)
-        .strongWhiteGlassCardStyle(cornerRadius: 22, shadow: .bottom)
+        .glassCardStyle(cornerRadius: 22,shadow: .bottom, blurIntensity: 1)
     }
     
     private func shareLink() {

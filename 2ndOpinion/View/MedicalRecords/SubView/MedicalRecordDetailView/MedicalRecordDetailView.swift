@@ -30,7 +30,7 @@ struct MedicalRecordDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     MedicalRecordDetailsView(file: file, selectedImageUrl: $selectedImageUrl, isPresentedAsSheet: isPresentedAsSheet)
-                        .padding(.top)
+                        .padding(.top, 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)

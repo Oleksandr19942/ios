@@ -23,6 +23,7 @@ struct MedicalRecordsView: View {
     var onExploreAIComplete: (() -> Void)?
     let isOpenedFromSheet: Bool
     var isPresentedAsSheet: Bool = false
+    var additionalTopPadding: CGFloat = 0
     
     @State private var showToast = false
     @State private var selectedFile: String?
@@ -34,12 +35,14 @@ struct MedicalRecordsView: View {
         isSelectionMode: Binding<Bool>? = nil,
         isOpenedFromSheet: Bool = false,
         isPresentedAsSheet: Bool = false,
+        additionalTopPadding: CGFloat = 0,
         onExploreAIComplete: (() -> Void)? = nil
     ) {
         self._openMedecalRecordsView = openMedecalRecordsView
         self._isSelectionMode = isSelectionMode ?? .constant(false)
         self.isOpenedFromSheet = isOpenedFromSheet
         self.isPresentedAsSheet = isPresentedAsSheet
+        self.additionalTopPadding = additionalTopPadding
         self.onExploreAIComplete = onExploreAIComplete
     }
     
@@ -80,6 +83,7 @@ struct MedicalRecordsView: View {
                 )
                 .hidden()
             }
+            .padding(.top, additionalTopPadding)
             .background(Color.background)
             .animation(.easeInOut(duration: 0.3), value: medicalRecordsViewModel.isSearchActive)
             .sheet(isPresented: $medicalRecordsViewModel.showSortFilter) {

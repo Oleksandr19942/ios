@@ -39,7 +39,7 @@ struct UserProfile: View {
                                 UniversalRowView(title: "Name".localized, subtitle: userViewModel.user?.displayableName ?? "title_not_set".localized, showImage: true, leadingImage: .contextMenuEdit) {
                                     navigateToEditName = true
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 
                                 if userViewModel.user?.accountType == .child {
                                     ChildBirthdayPickerView(
@@ -86,15 +86,15 @@ struct UserProfile: View {
                                     .animation(.easeInOut, value: isPickerVisible)
                                 }
                                 
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Gender".localized, subtitle: userViewModel.user?.gender ?? "title_not_set".localized, showImage: true, leadingImage: .userGender) {
                                     selectedType = .gender
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? "title_not_set".localized, showImage: true, leadingImage: .userBlood) {
                                     selectedType = .bloodType
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UserMetricRow(
                                     label: "Height".localized,
                                     value: Binding(
@@ -122,7 +122,7 @@ struct UserProfile: View {
                                 )
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UserMetricRow(
                                     label: "Weight".localized,
                                     value: Binding(
@@ -150,37 +150,37 @@ struct UserProfile: View {
                                 )
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity ?? "title_not_set".localized, showImage: true, leadingImage: .calendarMr) {
                                     selectedType = .ethnicity
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 if userViewModel.user?.accountType != .child {
                                     UniversalRowView(title: "Smoking".localized, subtitle:userViewModel.user?.smoking ?? "title_not_set".localized, showImage: true, leadingImage: .userSmoking) {
                                         selectedType = .smoking
                                     }
-                                    UniversalDivider()
+                                    UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                     UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userAlcohol) {
                                         selectedType = .alcohol
                                     }
-                                    UniversalDivider()
+                                    UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 }
                                 UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userSleep) {
                                     selectedType = .sleep
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userActivity) {
                                     selectedType = .activity
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.user?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userCondions) {
                                     selectedType = .conditions
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Medications".localized, subtitle: userViewModel.user?.medications ?? "", showImage: true, leadingImage: .userMedications) {
                                     navigateToMedications = true
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Allergies".localized, subtitle: userViewModel.user?.allergies?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userAllergies) {
                                     selectedType = .allergies
                                 }

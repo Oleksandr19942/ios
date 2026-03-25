@@ -73,7 +73,7 @@ struct SoapNotesView: View {
                     Color.clear
                         .frame(height: Self.topContentInset)
 
-                    Text("Health Records".localized)
+                    Text("Summaries".localized)
                         .font(.system(size: 32, weight: .bold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading)

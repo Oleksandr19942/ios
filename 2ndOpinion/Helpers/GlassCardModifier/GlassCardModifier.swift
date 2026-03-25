@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct GlassCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let shadowType: ShadowType
+    let blurStyle: UIBlurEffect.Style
+    let blurIntensity: CGFloat
     
     enum ShadowType {
         case bottom
@@ -44,25 +47,33 @@ struct GlassCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                cardShape
-                    .fill(.thinMaterial)
-                    .overlay {
-                        glassBorderOverlay(
-                            colors: [
-                                Color.white,
-                                Color.white.opacity(0.7),
-                                Color.clear
-                            ]
-                        )
-                        .drawingGroup(opaque: false)
-                    }
-                    .compositingGroup() 
-                    .shadow(
-                        color: shadowColor,
-                        radius: 10,
-                        x: 3,
-                        y: shadowY
+                ZStack {
+                    AdjustableGlassBlurView(
+                        style: blurStyle,
+                        intensity: blurIntensity
                     )
+
+                    cardShape
+                        .fill(Color.white.opacity(0.64))
+                }
+                .clipShape(cardShape)
+                .overlay {
+                    glassBorderOverlay(
+                        colors: [
+                            Color.white,
+                            Color.white.opacity(0.9),
+                            Color.clear
+                        ]
+                    )
+                    .drawingGroup(opaque: false)
+                }
+                .compositingGroup()
+                .shadow(
+                    color: shadowColor,
+                    radius: 10,
+                    x: 3,
+                    y: shadowY
+                )
             )
     }
 
@@ -71,11 +82,15 @@ struct GlassCardModifier: ViewModifier {
         cardShape
             .strokeBorder(
                 LinearGradient(
-                    colors: colors,
+                    colors: [
+                        .white,
+                        .white,
+                        .white.opacity(0.85)
+                    ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
-                lineWidth: 1.5
+                lineWidth: 2
             )
             .mask {
                 glassHighlightMask
@@ -87,35 +102,35 @@ struct GlassCardModifier: ViewModifier {
             VStack {
                 LinearGradient(
                     colors: [
-                        Color.white,
-                        Color.white,
-                        Color.white.opacity(0.3),
-                        Color.clear
+                        .white,
+                        .white,
+                        .white.opacity(0.75),
+                        .white.opacity(0.2)
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
                 .frame(height: highlightLength)
-                
+
                 Spacer()
             }
-            
+
             HStack {
                 LinearGradient(
                     colors: [
-                        Color.white,
-                        Color.white,
-                        Color.white.opacity(0.3),
-                        Color.clear
+                        .white,
+                        .white,
+                        .white.opacity(0.75),
+                        .white.opacity(0.2)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .frame(width: highlightLength)
-                
+
                 Spacer()
             }
-            
+
             Circle()
                 .fill(Color.white)
                 .frame(width: cornerBlendSize, height: cornerBlendSize)
@@ -127,16 +142,85 @@ struct GlassCardModifier: ViewModifier {
 extension View {
     func glassCardStyle(
         cornerRadius: CGFloat = 20,
-        shadow: GlassCardModifier.ShadowType = .bottom
+        shadow: GlassCardModifier.ShadowType = .bottom,
+        blurStyle: UIBlurEffect.Style = .systemThinMaterial,
+        blurIntensity: CGFloat = 0.15
     ) -> some View {
         modifier(
             GlassCardModifier(
                 cornerRadius: cornerRadius,
-                shadowType: shadow
+                shadowType: shadow,
+                blurStyle: blurStyle,
+                blurIntensity: blurIntensity
             )
         )
     }
 }
+
+private struct AdjustableGlassBlurView: UIViewRepresentable {
+    let style: UIBlurEffect.Style
+    let intensity: CGFloat
+
+    func makeUIView(context: Context) -> AdjustableGlassBlurEffectView {
+        AdjustableGlassBlurEffectView(style: style, intensity: intensity)
+    }
+
+    func updateUIView(_ uiView: AdjustableGlassBlurEffectView, context: Context) {
+        uiView.update(style: style, intensity: intensity)
+    }
+}
+
+private final class AdjustableGlassBlurEffectView: UIVisualEffectView {
+    private var animator: UIViewPropertyAnimator?
+    private var blurStyle: UIBlurEffect.Style
+    private var blurIntensity: CGFloat
+
+    init(style: UIBlurEffect.Style, intensity: CGFloat) {
+        self.blurStyle = style
+        self.blurIntensity = max(0, min(intensity, 1))
+        super.init(effect: nil)
+
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+
+        applyBlurEffect()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        animator?.stopAnimation(true)
+    }
+
+    func update(style: UIBlurEffect.Style, intensity: CGFloat) {
+        let clampedIntensity = max(0, min(intensity, 1))
+
+        guard blurStyle != style || blurIntensity != clampedIntensity else {
+            return
+        }
+
+        blurStyle = style
+        blurIntensity = clampedIntensity
+        applyBlurEffect()
+    }
+
+    private func applyBlurEffect() {
+        effect = nil
+        animator?.stopAnimation(true)
+
+        let blurEffect = UIBlurEffect(style: blurStyle)
+        let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+            self?.effect = blurEffect
+        }
+
+        animator.fractionComplete = blurIntensity
+        self.animator = animator
+    }
+}
+
 struct StrongWhiteGlassCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let shadowType: ShadowType

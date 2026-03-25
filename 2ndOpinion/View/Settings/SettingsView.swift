@@ -47,7 +47,7 @@ struct SettingsView: View {
                             SubscriptionPromoBannerView()
                             if subscriptionViewModel.isPremiumUser {
                                 UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro", leadingImage: .sbSettings) { }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                             }
                             SettingsSectionHeaderView(title: "GENERAL".localized)
                                 .padding(.bottom, -6)
@@ -61,7 +61,7 @@ struct SettingsView: View {
                                     selectedType = .language
                                 }
                                 if let location = userViewModel.locationString {
-                                    UniversalDivider()
+                                    UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                     UniversalRowView(title: "Region".localized, subtitle: location, leadingImage: .regionSettings) { }
                                 }
                             }
@@ -84,11 +84,11 @@ struct SettingsView: View {
                                 UniversalRowView(title: "HelpCenter".localized, showImage: true, leadingImage: .hcSettings) {
                                     open(urlString: Constants.helpCenter)
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "TermsOfService".localized, showImage: true, leadingImage: .tofsSettings) {
                                     open(urlString: Constants.terms)
                                 }
-                                UniversalDivider()
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "PrivacyPolicy".localized, showImage: true, leadingImage: .ppSettings) {
                                     open(urlString: Constants.privacy)
                                 }

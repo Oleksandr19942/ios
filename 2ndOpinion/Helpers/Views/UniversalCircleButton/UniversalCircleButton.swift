@@ -35,6 +35,7 @@ struct UniversalCircleButtonWhite<Content: View>: View {
                             .fill(backgroundColor)
                     }
                 }
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
     }
@@ -62,6 +63,7 @@ struct UniversalCircleButton<Content: View>: View {
         Button(action: action) {
             content()
                 .frame(width: size, height: size)
+                .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .glassCardStyle(cornerRadius: cornerRadius)
         }
         .buttonStyle(.plain)
@@ -80,6 +82,10 @@ struct UniversalWidthCircleButton<Content: View>: View {
         self.action = action
         self.content = content
     }
+    
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+    }
 
     var body: some View {
         Button(action: action) {
@@ -87,6 +93,7 @@ struct UniversalWidthCircleButton<Content: View>: View {
                 .padding(.horizontal, 16)
                 .frame(height: 44)
                 .glassCardStyle(cornerRadius: 22)
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
     }

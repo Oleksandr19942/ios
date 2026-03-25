@@ -53,8 +53,7 @@ struct FileUploadSelectionView: View {
                     }
                 }
                 .frame(width: 250)
-                .glassCardStyle(cornerRadius: 22,shadow: .bottom, blurIntensity: 1)
-                
+                .glassCardStyle(cornerRadius: 22,shadow: .bottom)
                 Spacer()
             }
             .padding(.leading, 10)

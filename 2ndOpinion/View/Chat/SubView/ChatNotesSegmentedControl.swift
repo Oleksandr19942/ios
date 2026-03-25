@@ -59,6 +59,7 @@ struct ChatNotesSegmentedControl: View {
                         .foregroundColor(Color.black.opacity(animatedTab == tab ? 0.96 : 0.68))
                         .frame(maxWidth: .infinity)
                         .frame(height: 36)
+                        .contentShape(Capsule())
                         .background {
                             if animatedTab == tab {
                                 Capsule()
@@ -72,7 +73,7 @@ struct ChatNotesSegmentedControl: View {
         }
         .padding(4)
         .frame(height: 44)
-        .glassCardStyle(shadow: .top) 
+        .glassCardStyle(cornerRadius: 22,shadow: .bottom)
         .onChange(of: selectedTab) { _, newValue in
             withAnimation(.spring(response: 0.28, dampingFraction: 0.88)) {
                 animatedTab = newValue

@@ -142,6 +142,7 @@ struct MainTabBarView: View {
                         .matchedGeometryEffect(id: "TAB_BACKGROUND", in: animation)
                 }
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

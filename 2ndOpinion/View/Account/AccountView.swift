@@ -115,7 +115,7 @@ struct AccountView: View {
         .padding(.top, 8)
         .frame(height: 204 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
         .cornerRadius(32)
-        .glassCardStyle(cornerRadius: 32, blurIntensity: 1)
+        .glassCardStyle(cornerRadius: 32)
         .padding(.horizontal)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)

@@ -11,36 +11,51 @@ import FirebaseCrashlytics
 
 @MainActor
 class FileListViewModel: ObservableObject {
-    @Published var files: [FileDataModel] = [] 
+    @Published var files: [FileDataModel] = []
     @Published var isLoading: Bool = false
     @Published var isDeleteFile: Bool = false
     @Published var errorMessage: String?
     
     private let fileRepository: FileRepository
     private let modelContext: ModelContext
+    private var lastLoadedScope: FileFetchScope?
     
     init(fileRepository: FileRepository, modelContext: ModelContext) {
         self.fileRepository = fileRepository
         self.modelContext = modelContext
     }
     
-    func fetchFiles(byUserId userId: String) async {
+    func fetchFiles(byUserId userId: String, forceRefresh: Bool = true) async {
+        await fetchFiles(for: .user(userId), forceRefresh: forceRefresh)
+    }
+
+    func fetchFiles(byChatId chatId: String, forceRefresh: Bool = true) async {
+        await fetchFiles(for: .chat(chatId), forceRefresh: forceRefresh)
+    }
+
+    private func fetchFiles(for scope: FileFetchScope, forceRefresh: Bool) async {
+        guard forceRefresh || lastLoadedScope != scope else { return }
+
         self.isLoading = true
         self.errorMessage = nil
         defer { self.isLoading = false }
         
         do {
-            let fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId)
-            self.files = fetchedFiles.sorted {
-                let lhsDate = $0.updatedAt ?? $0.createdAt ?? .distantPast
-                let rhsDate = $1.updatedAt ?? $1.createdAt ?? .distantPast
-                return lhsDate > rhsDate
+            let fetchedFiles: [FileDataModel]
+            switch scope {
+            case .user(let userId):
+                fetchedFiles = try await fileRepository.fetchFiles(byUserId: userId)
+            case .chat(let chatId):
+                fetchedFiles = try await fileRepository.fetchFiles(byChatId: chatId)
             }
+
+            self.files = sortFiles(fetchedFiles)
+            self.lastLoadedScope = scope
         } catch {
             self.errorMessage = "Failed to fetch files: \(error.localizedDescription)"
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log(
-                "Error in fetchFiles (userId: \(userId)): \(error.localizedDescription)"
+                "Error in fetchFiles (\(scope.logDescription)): \(error.localizedDescription)"
             )
         }
     }
@@ -105,11 +120,7 @@ class FileListViewModel: ObservableObject {
             Crashlytics.crashlytics().log("Failed to persist uploaded file placeholders: \(error.localizedDescription)")
         }
         files.insert(contentsOf: newFiles, at: 0)
-        files.sort {
-            let lhsDate = $0.updatedAt ?? $0.createdAt ?? .distantPast
-            let rhsDate = $1.updatedAt ?? $1.createdAt ?? .distantPast
-            return lhsDate > rhsDate
-        }
+        files = sortFiles(files)
     }
 
     private func storedPaths(for urls: [String]) -> Set<String> {
@@ -133,5 +144,13 @@ class FileListViewModel: ObservableObject {
 
     private func inferredFileType(from urlString: String) -> String? {
         FileTypeResolver.mimeType(from: urlString)
+    }
+
+    private func sortFiles(_ files: [FileDataModel]) -> [FileDataModel] {
+        files.sorted {
+            let lhsDate = $0.updatedAt ?? $0.createdAt ?? .distantPast
+            let rhsDate = $1.updatedAt ?? $1.createdAt ?? .distantPast
+            return lhsDate > rhsDate
+        }
     }
 }

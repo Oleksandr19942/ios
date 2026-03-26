@@ -9,5 +9,6 @@ import Foundation
 
 protocol FileNetworkService {
     func fetchFiles(byUserId userId: String) async throws -> [DataFromFile]
+    func fetchFiles(byChatId chatId: String) async throws -> [DataFromFile]
     func deleteFile(fileId: String) async throws
 }

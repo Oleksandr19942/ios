@@ -19,7 +19,11 @@ struct SoapNotesView: View {
     @FocusState private var isSearchFocused: Bool
 
     private var bottomContentPadding: CGFloat {
-        UIApplication.bottomSafeAreaInset + 84
+        if #available(iOS 26.0, *) {
+            return UIApplication.bottomSafeAreaInset + 22
+        } else {
+            return UIApplication.bottomSafeAreaInset + 84
+        }
     }
     
     var body: some View {

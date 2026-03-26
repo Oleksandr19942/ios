@@ -31,44 +31,19 @@ struct MainTabContainerView: View {
     }
 
     private var summaryToastBottomPadding: CGFloat {
-        UIApplication.bottomSafeAreaInset + 56
+        if #available(iOS 26.0, *) {
+            return UIApplication.bottomSafeAreaInset + 26
+        } else {
+            return UIApplication.bottomSafeAreaInset + 56
+        }
     }
     
     var body: some View {
         ZStack(alignment: .bottom) {
-            VStack(spacing: 0) {
-                Group {
-                    switch selectedTab {
-                    case .profile:
-                        UserProfile()
-                    case .records:
-                        MedicalRecordsView(
-                            openMedecalRecordsView: .constant(true),
-                            onExploreAIComplete: {
-                                dismiss()
-                            }
-                        )
-                    case .summaries:
-                        SoapNotesView()
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .safeAreaInset(edge: .bottom) {
-                    MainTabBarView(
-                        selectedTab: $selectedTab,
-                        onTrailingButtonTap: {
-                            dismiss()
-                        }
-                    )
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, tabBarBottomPadding)
-                    .background(alignment: .bottom) {
-                        DirectionalBlurView(edge: .bottom)
-                            .frame(height: blurBackdropHeight)
-                            .offset(y: UIApplication.bottomSafeAreaInset + tabBarBottomPadding)
-                            .allowsHitTesting(false)
-                    }
-                }
+            if #available(iOS 26.0, *) {
+                modernTabContainer
+            } else {
+                legacyTabContainer
             }
 
             if isSummaryToastVisible {
@@ -80,6 +55,134 @@ struct MainTabContainerView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: isSummaryToastVisible)
+    }
+
+    @available(iOS 26.0, *)
+    private var modernTabContainer: some View {
+        TabView(selection: modernSelectionBinding) {
+            Tab(value: ModernTabSelection.profile) {
+                UserProfile()
+            } label: {
+                tabLabel(for: .profile)
+            }
+
+            Tab(value: ModernTabSelection.records) {
+                MedicalRecordsView(
+                    openMedecalRecordsView: .constant(true),
+                    onExploreAIComplete: {
+                        dismiss()
+                    }
+                )
+            } label: {
+                tabLabel(for: .records)
+            }
+
+            Tab(value: ModernTabSelection.summaries) {
+                SoapNotesView()
+            } label: {
+                tabLabel(for: .summaries)
+            }
+
+            Tab(value: ModernTabSelection.dismissAction, role: .search) {
+                EmptyView()
+            } label: {
+                dismissTabLabel
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
+    private var legacyTabContainer: some View {
+        VStack(spacing: 0) {
+            Group {
+                switch selectedTab {
+                case .profile:
+                    UserProfile()
+                case .records:
+                    MedicalRecordsView(
+                        openMedecalRecordsView: .constant(true),
+                        onExploreAIComplete: {
+                            dismiss()
+                        }
+                    )
+                case .summaries:
+                    SoapNotesView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom) {
+                MainTabBarView(
+                    selectedTab: $selectedTab,
+                    onTrailingButtonTap: {
+                        dismiss()
+                    }
+                )
+                .padding(.horizontal, 16)
+                .padding(.bottom, tabBarBottomPadding)
+                .background(alignment: .bottom) {
+                    DirectionalBlurView(edge: .bottom)
+                        .frame(height: blurBackdropHeight)
+                        .offset(y: UIApplication.bottomSafeAreaInset + tabBarBottomPadding)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tabLabel(for tab: MainTab) -> some View {
+        Label {
+            Text(tab.title)
+        } icon: {
+            Image(tab.icon)
+                .renderingMode(.template)
+        }
+    }
+
+    @ViewBuilder
+    private var dismissTabLabel: some View {
+        Image(.sideBarChat)
+            .renderingMode(.original)
+    }
+
+    @available(iOS 26.0, *)
+    private var modernSelectionBinding: Binding<ModernTabSelection> {
+        Binding(
+            get: {
+                ModernTabSelection(tab: selectedTab)
+            },
+            set: { newValue in
+                switch newValue {
+                case .profile:
+                    selectedTab = .profile
+                case .records:
+                    selectedTab = .records
+                case .summaries:
+                    selectedTab = .summaries
+                case .dismissAction:
+                    dismiss()
+                }
+            }
+        )
+    }
+}
+
+@available(iOS 26.0, *)
+private enum ModernTabSelection: Hashable {
+    case profile
+    case records
+    case summaries
+    case dismissAction
+
+    init(tab: MainTab) {
+        switch tab {
+        case .profile:
+            self = .profile
+        case .records:
+            self = .records
+        case .summaries:
+            self = .summaries
+        }
     }
 }
 

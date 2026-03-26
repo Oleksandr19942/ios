@@ -13,6 +13,7 @@ struct FilesView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Environment(\.dismiss) private var dismiss
     var topPadding: CGFloat = 0
+    var chatId: String? = nil
 
     @State private var selectedFileUrl: String? = nil
     @State private var deletingFileId: String?
@@ -22,6 +23,19 @@ struct FilesView: View {
         GridItem(.flexible(), spacing: 2),
         GridItem(.flexible(), spacing: 2)
     ]
+
+    private var fetchScope: FileFetchScope? {
+        if let chatId, !chatId.isEmpty {
+            return .chat(chatId)
+        }
+
+        guard let userId = userViewModel.user?.id,
+              !userId.isEmpty else {
+            return nil
+        }
+
+        return .user(userId)
+    }
 
     var body: some View {
         VStack {
@@ -40,7 +54,10 @@ struct FilesView: View {
                     .customFont(style: .bodyLSemiCustom),
                 alignment: .center
             )
-             if fileListViewModel.files.isEmpty {
+            if fileListViewModel.isLoading {
+                CustomProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if fileListViewModel.files.isEmpty {
                 EmptyStatePlaceholderView(
                     imageName: "emptyStateNT",
                     title: "library_empty_title".localized,
@@ -92,9 +109,21 @@ struct FilesView: View {
         .sheet(item: $selectedFileUrl) { fileUrl in
             ImageViewFullScreen(fileUrl: fileUrl)
         }
+        .task(id: fetchScope?.cacheKey) {
+            guard let fetchScope else { return }
+
+            switch fetchScope {
+            case .user(let userId):
+                await fileListViewModel.fetchFiles(byUserId: userId, forceRefresh: false)
+            case .chat(let chatId):
+                await fileListViewModel.fetchFiles(byChatId: chatId)
+            }
+        }
         .onChange(of: userViewModel.user?.id) {
+            guard chatId == nil else { return }
             Task {
-                if let userId = userViewModel.user?.id {
+                if let userId = userViewModel.user?.id,
+                   !userId.isEmpty {
                     await fileListViewModel.fetchFiles(byUserId: userId)
                 }
             }

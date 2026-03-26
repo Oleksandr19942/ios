@@ -78,10 +78,23 @@ final class FileListViewModelTests: XCTestCase {
         await sut.fetchFiles(byUserId: "test-user-id")
         
         // Then
-        XCTAssertEqual(mockFileRepository.fetchFilesCallCount, 1)
-        XCTAssertEqual(mockFileRepository.fetchFilesArguments.first, "test-user-id")
+        XCTAssertEqual(mockFileRepository.fetchFilesByUserCallCount, 1)
+        XCTAssertEqual(mockFileRepository.fetchFilesByUserArguments.first, "test-user-id")
         XCTAssertEqual(sut.files.count, 2)
         XCTAssertFalse(sut.isLoading)
+        XCTAssertNil(sut.errorMessage)
+    }
+
+    func testFetchFilesByChatId_Success_UpdatesFiles() async {
+        let file1 = createTestFile(id: "file-1", name: "document.pdf", chatId: "chat-42")
+        let file2 = createTestFile(id: "file-2", name: "image.png", chatId: "chat-42")
+        mockFileRepository.files = [file1, file2]
+
+        await sut.fetchFiles(byChatId: "chat-42")
+
+        XCTAssertEqual(mockFileRepository.fetchFilesByChatCallCount, 1)
+        XCTAssertEqual(mockFileRepository.fetchFilesByChatArguments.first, "chat-42")
+        XCTAssertEqual(sut.files.count, 2)
         XCTAssertNil(sut.errorMessage)
     }
     
@@ -311,7 +324,22 @@ final class FileListViewModelTests: XCTestCase {
         
         // Then - should have new files
         XCTAssertEqual(sut.files.count, 2)
-        XCTAssertEqual(mockFileRepository.fetchFilesCallCount, 2)
+        XCTAssertEqual(mockFileRepository.fetchFilesByUserCallCount, 2)
+    }
+
+    func testFetchFiles_SameScopeWithoutForceRefresh_SkipsSecondRequest() async {
+        let file1 = createTestFile(id: "file-1")
+        mockFileRepository.files = [file1]
+
+        await sut.fetchFiles(byUserId: "user-1", forceRefresh: false)
+
+        let file2 = createTestFile(id: "file-2")
+        mockFileRepository.files = [file2]
+        await sut.fetchFiles(byUserId: "user-1", forceRefresh: false)
+
+        XCTAssertEqual(mockFileRepository.fetchFilesByUserCallCount, 1)
+        XCTAssertEqual(sut.files.count, 1)
+        XCTAssertEqual(sut.files.first?.id, "file-1")
     }
     
     func testDeleteAllFiles_EmptiesFilesList() async {

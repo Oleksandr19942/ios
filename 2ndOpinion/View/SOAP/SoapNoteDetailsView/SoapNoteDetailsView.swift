@@ -22,11 +22,19 @@ struct SoapNoteDetailsView: View {
     }
 
     private var bottomContentPadding: CGFloat {
-        isSheetPresentation ? 24 : UIApplication.bottomSafeAreaInset + 84
+        if #available(iOS 26.0, *) {
+            return 22
+        } else {
+            return isSheetPresentation ? 24 : UIApplication.bottomSafeAreaInset + 84
+        }
     }
 
     private var editingDoneButtonBottomPadding: CGFloat {
-        isSheetPresentation ? 24 : 86
+        if #available(iOS 26.0, *) {
+            return 16
+        } else {
+            return isSheetPresentation ? 24 : 86
+        }
     }
 
     private var shouldShowSummaryToast: Bool {

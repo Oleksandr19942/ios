@@ -185,7 +185,15 @@ struct UserProfile: View {
                                     selectedType = .allergies
                                 }
                             }
-                            Spacer().frame(height: 120)
+                            Group {
+                                if #available(iOS 26.0, *) {
+                                    Spacer()
+                                        .frame(height: 40)
+                                } else {
+                                    Spacer()
+                                        .frame(height: 120)
+                                }
+                            }
                         }
                     }
                     .overlay {
@@ -265,7 +273,13 @@ struct UserProfile: View {
                     .buttonStyle(.plain)
                     .glassCardStyle(cornerRadius: 22, shadow: .bottom)
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 86)
+                    .padding(.bottom, {
+                        if #available(iOS 26.0, *) {
+                            return 16
+                        } else {
+                            return 86
+                        }
+                    }())
                 }
             }
         }

@@ -410,7 +410,10 @@ struct ChatInterface: View {
             )
         }
         .sheet(isPresented: $showFilesView) {
-            FilesView(topPadding: 24)
+            FilesView(
+                topPadding: 24,
+                chatId: chatViewModel.chat?.id
+            )
         }
         .onChange(of: isSearchActive) { _, isActive in
             guard !isSavedMessages else { return }

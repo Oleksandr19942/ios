@@ -32,6 +32,29 @@ final class FileNetworkManager: FileNetworkService {
             throw error
         }
     }
+
+    func fetchFiles(byChatId chatId: String) async throws -> [DataFromFile] {
+        let request = GraphQLRequest<DataFromFile>.list(
+            DataFromFile.self,
+            where: DataFromFile.keys.chatId == chatId && DataFromFile.keys.isDeleted != true
+        )
+
+        do {
+            let result = try await Amplify.API.query(request: request)
+            switch result {
+            case .success(let files):
+                return Array(files)
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("Error in fetchFiles(byChatId:): \(error.localizedDescription)")
+                throw error
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in fetchFiles(byChatId:): \(error.localizedDescription)")
+            throw error
+        }
+    }
     
     func deleteFile(fileId: String) async throws {
         let mutation = """

@@ -18,16 +18,29 @@ final class MockFileRepository: FileRepository {
     var errorToThrow: Error = NSError(domain: "MockFileRepository", code: -1, userInfo: nil)
     
     // MARK: - Call Tracking
-    var fetchFilesCallCount = 0
-    var fetchFilesArguments: [String] = []
+    var fetchFilesByUserCallCount = 0
+    var fetchFilesByUserArguments: [String] = []
+    var fetchFilesByChatCallCount = 0
+    var fetchFilesByChatArguments: [String] = []
     var deleteFileCallCount = 0
     var deleteFileArguments: [String] = []
     
     // MARK: - FileRepository Protocol
     
     func fetchFiles(byUserId userId: String) async throws -> [FileDataModel] {
-        fetchFilesCallCount += 1
-        fetchFilesArguments.append(userId)
+        fetchFilesByUserCallCount += 1
+        fetchFilesByUserArguments.append(userId)
+        
+        if shouldThrowError {
+            throw errorToThrow
+        }
+
+        return files
+    }
+
+    func fetchFiles(byChatId chatId: String) async throws -> [FileDataModel] {
+        fetchFilesByChatCallCount += 1
+        fetchFilesByChatArguments.append(chatId)
         
         if shouldThrowError {
             throw errorToThrow
@@ -52,8 +65,10 @@ final class MockFileRepository: FileRepository {
     func reset() {
         files = []
         shouldThrowError = false
-        fetchFilesCallCount = 0
-        fetchFilesArguments = []
+        fetchFilesByUserCallCount = 0
+        fetchFilesByUserArguments = []
+        fetchFilesByChatCallCount = 0
+        fetchFilesByChatArguments = []
         deleteFileCallCount = 0
         deleteFileArguments = []
     }

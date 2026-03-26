@@ -42,16 +42,16 @@ struct ContentView: View {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()
                 await appleHealthViewModel.saveAppleHealthOnLaunch()
-                
-                 if let userId = userViewModel.user?.id {
-                     await fileListViewModel.fetchFiles(byUserId: userId)
-                     summeryViewModel.startListening(userId: userId)
-                     await summeryViewModel.fetchSummariesForUser(
-                         userId: userId,
-                         modelContext: modelContext,
-                         networkMonitor: networkMonitor
-                     )
-                 }
+
+                if let userId = userViewModel.user?.id {
+                    await fileListViewModel.fetchFiles(byUserId: userId)
+                    summeryViewModel.startListening(userId: userId)
+                    await summeryViewModel.fetchSummariesForUser(
+                        userId: userId,
+                        modelContext: modelContext,
+                        networkMonitor: networkMonitor
+                    )
+                }
             }
         }
     }

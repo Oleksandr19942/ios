@@ -243,7 +243,6 @@ struct UserProfile: View {
                 .background(Color.background)
                 UserProfileHeaderView(
                     onSettingsTap: {
-                        navigationManager.showSettingsView = true
                     },
                     onAccountTap: {
                         withAnimation(.spring()) {

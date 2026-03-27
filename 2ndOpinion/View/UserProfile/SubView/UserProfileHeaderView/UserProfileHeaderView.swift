@@ -25,17 +25,12 @@ struct UserProfileHeaderView: View {
                 .frame(height: 8)
 
             HStack {
-//            UserProfileCircleButton(action: {}) {
-//                Text("Edit")
-//                    .lineLimit(1)
-//                    .font(.system(size: 14, weight: .semibold))
-//            }
 
-                UniversalCircleButton(action: onSettingsTap) {
-                    Image(.accountSettings)
-                        .font(.system(size: 16, weight: .semibold))
-                        .padding(.horizontal, 8)
-                }
+//                UniversalCircleButton(action: onSettingsTap) {
+//                    Image(.accountSettings)
+//                        .font(.system(size: 16, weight: .semibold))
+//                        .padding(.horizontal, 8)
+//                }
 
                 Spacer()
                 UniversalCircleButton(action: onAccountTap) {

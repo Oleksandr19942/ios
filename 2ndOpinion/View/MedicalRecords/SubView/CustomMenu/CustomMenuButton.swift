@@ -21,7 +21,6 @@ struct CustomMenuButton: View {
                     .scaledToFit()
                 .frame(width: 20, height: 20)
                 .foregroundColor(foregroundColor)
-                .padding(.leading)
                 Text(title)
                     .customFont(style: .bodyLRegular)
                     .foregroundColor(foregroundColor)

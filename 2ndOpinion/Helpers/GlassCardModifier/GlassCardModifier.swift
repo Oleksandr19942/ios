@@ -18,7 +18,7 @@ struct GlassCardModifier: ViewModifier {
     }
 
     private var shadowColor: Color {
-        shadowType == .none ? .clear : .black.opacity(0.145)
+        shadowType == .none ? .clear : .black.opacity(0.07)
     }
 
     private var shadowY: CGFloat {
@@ -64,8 +64,8 @@ struct GlassCardModifier: ViewModifier {
             .clipShape(shape)
             .shadow(
                 color: shadowColor,
-                radius: shadowType == .none ? 0 : 10,
-                x: 3,
+                radius: shadowType == .none ? 0 : 5,
+                x: 1.5,
                 y: shadowY
             )
     }

@@ -14,6 +14,7 @@ struct FilesView: View {
     @Environment(\.dismiss) private var dismiss
     var topPadding: CGFloat = 0
     var chatId: String? = nil
+    var title: String = "Library".localized
 
     @State private var selectedFileUrl: String? = nil
     @State private var deletingFileId: String?
@@ -50,7 +51,7 @@ struct FilesView: View {
             }
             .padding(.leading, 16)
             .overlay(
-                Text("Library".localized)
+                Text(title)
                     .customFont(style: .bodyLSemiCustom),
                 alignment: .center
             )

@@ -21,38 +21,47 @@ struct ActionConfirmationPopup: View {
     
     var cancelTitle: String = "Cancel".localized
     var confirmTitle: String
-    var cancelBackground: Color = .grey242
+    var cancelBackground: Color = Color.black.opacity(0.04)
     var confirmBackground: Color
-    @FocusState private var isTextFieldFocused: Bool
     
+    @FocusState private var isTextFieldFocused: Bool
     @State private var newName: String = ""
     
     var onConfirm: (String?) -> Void
     var onCancel: () -> Void
+    
+    private let verticalSpacing: CGFloat = 16
+    private let horizontalPadding: CGFloat = 16
+    private let messageHorizontalPadding: CGFloat = 20
+    private let topPadding: CGFloat = 16
+    private let bottomButtonsPadding: CGFloat = 16
+    
+    private var bottomPadding: CGFloat {
+        type == .rename ? 20 : 40
+    }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: verticalSpacing) {
             Text(title)
                 .customFont(style: .bodyLSemibold)
                 .multilineTextAlignment(.center)
             
-            if let message = message, type == .delete {
+            if let message, type == .delete {
                 Text(message)
                     .customFont(style: .bodyMRegular)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, messageHorizontalPadding)
             }
             
             if type == .rename {
                 TextField("Enter new name".localized, text: $newName)
                     .padding(12)
-                    .cornerRadius(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: 22)
                             .stroke(Color.blue43, lineWidth: 1)
                     )
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, horizontalPadding)
                     .focused($isTextFieldFocused)
                     .onAppear {
                         newName = initialText
@@ -68,7 +77,9 @@ struct ActionConfirmationPopup: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(cancelBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        )
                 }
 
                 Button {
@@ -80,15 +91,17 @@ struct ActionConfirmationPopup: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(confirmBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        )
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.bottom, bottomButtonsPadding)
         }
-        .frame(height: type == .rename ? 208 : 172)
-        .glassCardStyle(cornerRadius: 22, shadow: .bottom)
-        .shadow(radius: 8)
-        .padding(.horizontal, 16)
-        .padding(.bottom, type == .rename ? 20 : 40)
+        .padding(.top, topPadding)
+        .glassCardStyle(cornerRadius: 32, shadow: .bottom)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.bottom, bottomPadding)
     }
 }

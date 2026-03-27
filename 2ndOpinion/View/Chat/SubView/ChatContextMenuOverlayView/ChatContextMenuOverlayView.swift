@@ -18,15 +18,30 @@ struct ChatContextMenuOverlayView: View {
     let onDeleteTap: () -> Void
     let onFilesTap: () -> Void
     @State private var isShowingMoreActions = false
+    @State private var shouldRenderMenu = false
+    @State private var isMenuExpanded = false
+
+    private let triggerViewWidth: CGFloat = 200
+    private let triggerViewHeight: CGFloat = 44
+    private let mainMenuHeight: CGFloat = 200
+    private let menuHorizontalPadding: CGFloat = 16
+
+    private var menuAnimation: Animation {
+        .spring(response: 0.44, dampingFraction: 0.92, blendDuration: 0.1)
+    }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            if isShown {
+        GeometryReader { proxy in
+            ZStack(alignment: .top) {
+                if shouldRenderMenu {
+                    let availableWidth = max(1, proxy.size.width - (menuHorizontalPadding * 2))
+                    let collapsedScaleX = min(1, triggerViewWidth / availableWidth)
+                    let collapsedScaleY = min(1, triggerViewHeight / mainMenuHeight)
+
                 Rectangle()
-                    .fill(Color.black.opacity(0.001))
+                        .fill(Color.black.opacity(isMenuExpanded ? 0.001 : 0.0001))
                     .contentShape(Rectangle())
                     .ignoresSafeArea()
-                    .transition(.opacity)
                     .onTapGesture {
                         closeMenu()
                     }
@@ -34,22 +49,42 @@ struct ChatContextMenuOverlayView: View {
                 VStack {
                     contentStack
                         .padding(.horizontal, 16)
+                            .scaleEffect(
+                                x: isMenuExpanded ? 1 : collapsedScaleX,
+                                y: isMenuExpanded ? 1 : collapsedScaleY,
+                                anchor: .top
+                            )
+                            .opacity(isMenuExpanded ? 1 : 0)
                     Spacer()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .transition(.opacity)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: isShown) { _, newValue in
-            if !newValue {
-                isShowingMoreActions = false
+            if newValue {
+                shouldRenderMenu = true
+                isMenuExpanded = false
+                DispatchQueue.main.async {
+                    withAnimation(menuAnimation) {
+                        isMenuExpanded = true
+                    }
+                }
+            } else {
+                withAnimation(menuAnimation) {
+                    isMenuExpanded = false
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+                    shouldRenderMenu = false
+                    isShowingMoreActions = false
+                }
             }
         }
     }
 
     private var contentStack: some View {
-        VStack(alignment: .trailing, spacing: 16) {
+        VStack(alignment: .trailing, spacing: 8) {
             mainContentCard
 
             if isShowingMoreActions {
@@ -113,7 +148,8 @@ struct ChatContextMenuOverlayView: View {
                         withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
                             isShowingMoreActions.toggle()
                         }
-                    }
+                    },
+                    isOverlayVisible: isShowingMoreActions
                 )
             }
             .padding(.horizontal, 8)
@@ -146,10 +182,8 @@ struct ChatContextMenuOverlayView: View {
     }
 
     private func closeMenu() {
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
-            isShowingMoreActions = false
-            isShown = false
-        }
+        isShowingMoreActions = false
+        isShown = false
     }
 }
 
@@ -157,23 +191,36 @@ private struct ChatContextMenuActionButton: View {
     let title: String
     let imageResource: ImageResource
     let action: () -> Void
+    var isOverlayVisible: Bool = false
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 10) {
                 Image(imageResource)
+                    .renderingMode(.template)
                     .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(isOverlayVisible ? Color.gray.opacity(0.65) : .black)
 
                 Text(title)
                     .font(.system(size: 14, weight: .medium))
                     .kerning(-0.41)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(isOverlayVisible ? Color.gray.opacity(0.65) : .black)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 64)
             .background(Color.black.opacity(0.04))
+            .overlay {
+                if isOverlayVisible {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .opacity(0.35)
+                        .overlay {
+                            Color.gray.opacity(0.06)
+                        }
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)

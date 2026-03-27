@@ -17,6 +17,7 @@ struct UniversalHeaderView: View {
     var activeRightColor: Color = .blue43
     var topPadding: CGFloat = 0
     var useCircleLeftButton: Bool = false
+    var usePlainRightButton: Bool = false
     var onLeftTap: (() -> Void)? = nil
     var onRightTap: (() -> Void)? = nil
     
@@ -55,14 +56,26 @@ struct UniversalHeaderView: View {
                 }
                 .disabled(isRightDisabled)
             } else if let rightImage = rightImage {
-                UniversalCircleButton(action: { onRightTap?() }) {
-                    Image(rightImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 24)
-                        .foregroundColor(isRightDisabled ? .gray : activeRightColor)
+                if usePlainRightButton {
+                    Button(action: { onRightTap?() }) {
+                        Image(rightImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .foregroundColor(isRightDisabled ? .gray : activeRightColor)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isRightDisabled)
+                } else {
+                    UniversalCircleButton(action: { onRightTap?() }) {
+                        Image(rightImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .foregroundColor(isRightDisabled ? .gray : activeRightColor)
+                    }
+                    .disabled(isRightDisabled)
                 }
-                .disabled(isRightDisabled)
             }
         }
         .overlay {

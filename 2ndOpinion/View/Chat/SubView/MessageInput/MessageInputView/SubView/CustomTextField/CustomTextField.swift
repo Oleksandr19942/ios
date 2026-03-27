@@ -23,6 +23,7 @@ struct CustomTextField: View {
     let showsInlineChatButtons: Bool
     let hasSendableContent: Bool
     let canSendMessage: Bool
+    let layoutAnimation: Animation
     let onUploadTap: () -> Void
     let onSendTap: () -> Void
     let onVoiceTap: () -> Void
@@ -199,6 +200,8 @@ struct CustomTextField: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCardStyle(cornerRadius: 32, shadow: .bottom)
+        .animation(layoutAnimation, value: showsInlineChatButtons)
+        .animation(layoutAnimation, value: hasAttachmentPreview)
         .onChange(of: selectedImages) {
             persistSelection()
             updateOrderedItems(

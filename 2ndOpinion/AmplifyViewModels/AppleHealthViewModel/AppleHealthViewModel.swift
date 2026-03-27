@@ -38,8 +38,7 @@ final class AppleHealthViewModel: ObservableObject {
 
         do {
             let payload = buildPayload()
-            let jsonData = try JSONEncoder.appleHealth.encode(payload)
-            let jsonString = String(data: jsonData, encoding: .utf8)
+            let jsonString = try AppleHealthPayloadSerializer.jsonString(from: payload)
             
             guard let ownerId = await getOwnerId() else {
                 errorMessage = "No logged in user"

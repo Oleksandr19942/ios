@@ -30,13 +30,6 @@ enum MainTab: CaseIterable {
     }
     
     var accentColor: Color {
-        switch self {
-        case .profile:
-            return .blue43
-        case .records:
-            return .blue43
-        case .summaries:
-            return .blue43
-        }
+        Color(hex: "#1B9EDC")
     }
 }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct MessageInputView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
@@ -34,6 +35,7 @@ struct MessageInputView: View {
     @State private var imageTempFileURLs: [URL] = []
     @State private var showMedicalRecordsSheet = false
     @State private var showMainTabContainer = false
+    @State private var keyboardTransitionAnimation: Animation = .easeInOut(duration: 0.25)
     @StateObject private var voiceInputManager = VoiceInputManager()
     
     private let maxFiles = 5
@@ -104,6 +106,7 @@ struct MessageInputView: View {
                     showsInlineChatButtons: shouldShowInlineChatButtons,
                     hasSendableContent: hasSendableContent,
                     canSendMessage: canSendMessage,
+                    layoutAnimation: keyboardTransitionAnimation,
                     onUploadTap: {
                         showOptions.toggle()
                         summeryViewModel.hideSummaryPopups()
@@ -139,7 +142,7 @@ struct MessageInputView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .animation(.easeInOut(duration: 0.2), value: shouldShowInlineChatButtons)
+            .animation(keyboardTransitionAnimation, value: shouldShowInlineChatButtons)
         }
         .padding(.bottom, 8)
         .background(alignment: .bottom) {
@@ -182,6 +185,9 @@ struct MessageInputView: View {
         .onDisappear {
             voiceInputManager.cancelRecording()
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            keyboardTransitionAnimation = keyboardAnimation(from: notification)
+        }
         .overlay(
             FileUploadSelectionView(
                 showOptions: $showOptions,
@@ -192,6 +198,7 @@ struct MessageInputView: View {
                 showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
             .padding(.bottom, fileUploadOverlayBottomPadding)
+            .animation(keyboardTransitionAnimation, value: fileUploadOverlayBottomPadding)
         )
         .sheet(isPresented: $showMedicalRecordsSheet) {
             MedicalRecordsView(
@@ -366,6 +373,26 @@ struct MessageInputView: View {
                     print("Error loading photo: \(error)")
                 }
             }
+        }
+    }
+
+    private func keyboardAnimation(from notification: Notification) -> Animation {
+        let userInfo = notification.userInfo ?? [:]
+        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+        let curveRaw = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? UIView.AnimationCurve.easeInOut.rawValue
+        let curve = UIView.AnimationCurve(rawValue: curveRaw) ?? .easeInOut
+
+        switch curve {
+        case .easeIn:
+            return .easeIn(duration: duration)
+        case .easeOut:
+            return .easeOut(duration: duration)
+        case .linear:
+            return .linear(duration: duration)
+        case .easeInOut:
+            return .easeInOut(duration: duration)
+        @unknown default:
+            return .easeInOut(duration: duration)
         }
     }
 }

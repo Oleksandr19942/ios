@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Amplify
+import UIKit
 
 struct ChatInterface: View {
     private static let chatListDismissFocusDelay: TimeInterval = 0.4
@@ -51,6 +52,8 @@ struct ChatInterface: View {
     @State private var showFilesView = false
     @State private var pendingInitialBottomScrollChatId: String?
     @State private var initialBottomScrollSequence = 0
+    @State private var messageInputHeight: CGFloat = 0
+    @State private var isKeyboardHideTransitionInProgress = false
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -282,6 +285,31 @@ struct ChatInterface: View {
                             self.selectedResultIndex = nil
                         }
                     }
+                    .onPreferenceChange(ChatInputHeightPreferenceKey.self) { newHeight in
+                        let clampedHeight = max(0, newHeight)
+                        guard abs(clampedHeight - messageInputHeight) > 0.5 else { return }
+                        messageInputHeight = clampedHeight
+
+                        guard focusedField == .message,
+                              !isKeyboardHideTransitionInProgress,
+                              !isSearchActive,
+                              !chatViewModel.isSelectingMessages else {
+                            return
+                        }
+
+                        keepBottomAnchoredDuringComposerResize(proxy: scrollViewProxy)
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+                        let keyboardIsHiding = isKeyboardHiding(notification: notification)
+
+                        guard !isSearchActive,
+                              !chatViewModel.isSelectingMessages,
+                              (focusedField == .message || keyboardIsHiding) else {
+                            return
+                        }
+
+                        syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
+                    }
                 }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
@@ -335,6 +363,12 @@ struct ChatInterface: View {
                                 },
                                 isSavedMessages: isSavedMessages
                             )
+                            .background {
+                                GeometryReader { proxy in
+                                    Color.clear
+                                        .preference(key: ChatInputHeightPreferenceKey.self, value: proxy.size.height)
+                                }
+                            }
                         }
                     }
                 }
@@ -362,7 +396,7 @@ struct ChatInterface: View {
             ChatContextMenuOverlayView(
                 isShown: $chatViewModel.showMenu,
                 title: chatMenuTitle,
-                subtitle: chatMenuSubtitle,
+                subtitle: userViewModel.user?.displayableName ?? "",
                 pinActionTitle: chatPinActionTitle,
                 onSearchTap: {
                     dismissContextMenu {
@@ -412,7 +446,8 @@ struct ChatInterface: View {
         .sheet(isPresented: $showFilesView) {
             FilesView(
                 topPadding: 24,
-                chatId: chatViewModel.chat?.id
+                chatId: chatViewModel.chat?.id,
+                title: "Files".localized
             )
         }
         .onChange(of: isSearchActive) { _, isActive in
@@ -446,11 +481,6 @@ struct ChatInterface: View {
     private var chatMenuTitle: String {
         let normalizedTopic = chatViewModel.chat?.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return normalizedTopic.isEmpty ? "new_chat".localized : normalizedTopic
-    }
-
-    private var chatMenuSubtitle: String {
-        let initials = userViewModel.user?.initials ?? ""
-        return initials.isEmpty ? (userViewModel.activeAccount?.initials ?? "") : initials
     }
 
     private var chatPinActionTitle: String {
@@ -803,7 +833,7 @@ struct ChatInterface: View {
             originalId: messageToRetry.originalId
         )
     }
-    
+
     func scrollToBottom(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             proxy.scrollTo("bottomSpacer", anchor: .bottom)
@@ -830,7 +860,7 @@ struct ChatInterface: View {
             }
         }
     }
-
+    
     private func scheduleInitialBottomScrollIfNeeded(proxy: ScrollViewProxy) {
         guard !isSearchActive,
               !chatViewModel.isSelectingMessages,
@@ -874,5 +904,89 @@ struct ChatInterface: View {
         }
 
         return chatViewModel.orderedSearchResultIds()
+    }
+
+    private func keepBottomAnchoredDuringComposerResize(proxy: ScrollViewProxy) {
+        withTransaction(Transaction(animation: nil)) {
+            proxy.scrollTo("bottomSpacer", anchor: .bottom)
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
+            withTransaction(Transaction(animation: nil)) {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            }
+        }
+    }
+
+    private func syncBottomScrollWithKeyboard(notification: Notification, proxy: ScrollViewProxy) {
+        let keyboardIsHiding = isKeyboardHiding(notification: notification)
+        let animation = keyboardAnimation(from: notification)
+        let duration = keyboardAnimationDuration(from: notification)
+
+        if keyboardIsHiding {
+            isKeyboardHideTransitionInProgress = true
+            withAnimation(animation) {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.01) {
+                withTransaction(Transaction(animation: nil)) {
+                    proxy.scrollTo("bottomSpacer", anchor: .bottom)
+                }
+                isKeyboardHideTransitionInProgress = false
+            }
+            return
+        }
+
+        withAnimation(animation) {
+            proxy.scrollTo("bottomSpacer", anchor: .bottom)
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
+            withAnimation(animation) {
+                proxy.scrollTo("bottomSpacer", anchor: .bottom)
+            }
+        }
+    }
+
+    private func keyboardAnimation(from notification: Notification) -> Animation {
+        let userInfo = notification.userInfo ?? [:]
+        let duration = keyboardAnimationDuration(from: notification)
+        let curveRaw = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? UIView.AnimationCurve.easeInOut.rawValue
+        let curve = UIView.AnimationCurve(rawValue: curveRaw) ?? .easeInOut
+
+        switch curve {
+        case .easeIn:
+            return .easeIn(duration: duration)
+        case .easeOut:
+            return .easeOut(duration: duration)
+        case .linear:
+            return .linear(duration: duration)
+        case .easeInOut:
+            return .easeInOut(duration: duration)
+        @unknown default:
+            return .easeInOut(duration: duration)
+        }
+    }
+
+    private func keyboardAnimationDuration(from notification: Notification) -> Double {
+        (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+    }
+
+    private func isKeyboardHiding(notification: Notification) -> Bool {
+        guard let endFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
+            return false
+        }
+
+        return endFrame.minY >= UIScreen.main.bounds.height - 1
+    }
+
+}
+
+private struct ChatInputHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }

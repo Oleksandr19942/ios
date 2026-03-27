@@ -229,11 +229,11 @@ struct MainTabBarView: View {
             VStack(spacing: 6) {
                 Image(tab.icon)
                     .renderingMode(.template)
-                    .foregroundStyle(isSelected ? selectedTab.accentColor : Color.black)
+                    .foregroundStyle(isSelected ? tab.accentColor : Color.black)
                 
                 Text(tab.title)
                     .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
-                    .foregroundStyle(isSelected ? Color.blue43 : Color.black)
+                    .foregroundStyle(isSelected ? tab.accentColor : Color.black)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 64)

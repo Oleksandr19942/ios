@@ -27,11 +27,20 @@ struct AccountView: View {
         VStack(alignment: .leading) {
             UniversalHeaderView(
                 leftImage: "closeAccount",
+                rightImage: "accountSettings",
                 title: "Account".localized,
-                useCircleLeftButton: true, 
+                useCircleLeftButton: true,
+                usePlainRightButton: true,
                 onLeftTap: {
                     withAnimation(.spring()) {
                         isPresented = false
+                    }
+                },
+                onRightTap: {
+                    navigationManager.showSettingsView = true
+                    Task {
+                        try? await Task.sleep(nanoseconds: 200_000_000)
+                        navigationManager.showAccountView = false
                     }
                 }
             )
@@ -113,9 +122,9 @@ struct AccountView: View {
             }
         }
         .padding(.top, 8)
-        .frame(height: 204 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
+        .frame(height: 180 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
         .cornerRadius(32)
-        .glassCardStyle(cornerRadius: 32)
+        .glassCardStyle(cornerRadius: 32, shadow: .top)
         .padding(.horizontal)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)

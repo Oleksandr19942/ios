@@ -11,7 +11,6 @@ struct SoapNoteDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var chatViewModel: ChatViewModel
     @StateObject private var viewModel: SoapDetailsManager
-    @State private var isHeaderMenuVisible = false
     @State private var activeSummaryRoute: EditableSummaryRoute?
     @FocusState private var editingVital: VitalField?
     private let isSheetPresentation: Bool
@@ -76,13 +75,12 @@ struct SoapNoteDetailsView: View {
                         }
                     },
                     onPdf: { exportPdf() },
+                    onDelete: { handleDelete() },
                     isEditing: viewModel.isEditingSummary,
                     hasUnsavedChanges: viewModel.hasUnsavedChanges,
                     isUpdatingSummary: viewModel.isUpdateSummary,
                     onEdit: { viewModel.handleEditTap() },
-                    onMenuTap: { isHeaderMenuVisible.toggle() },
                     isSheetPresentation: isSheetPresentation,
-                    isMenuVisible: $isHeaderMenuVisible,
                     title: viewModel.isEditingSummary ? "Edit summary".localized : nil,
                     subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.chiefComplaint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
                 )
@@ -143,29 +141,6 @@ struct SoapNoteDetailsView: View {
                 SummaryUpdatingToastView(
                     message: summaryToastMessage
                 )
-            }
-
-            if isHeaderMenuVisible && !isSheetPresentation {
-                Color.black.opacity(0.001)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isHeaderMenuVisible = false
-                        }
-                    }
-                VStack(alignment: .trailing, spacing: 0) {
-                    Spacer().frame(height: 52)
-                    CustomMenuView(
-                        isMenuVisible: $isHeaderMenuVisible,
-                        onDelete: { handleDelete() },
-                        onEdit: { viewModel.handleEditTap() },
-                        onPdf: exportPdf,
-                        mode: .pdfEditHeader
-                    )
-                    .padding(.trailing, 16)
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
 
             if viewModel.showUnsavedChangesModal {

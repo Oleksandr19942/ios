@@ -27,6 +27,7 @@ struct ChatNotesSegmentedControl: View {
 
     @Namespace private var selectionNamespace
     @State private var animatedTab: Tab
+    @State private var isContainerAnimating = false
 
     init(
         selectedTab: Tab,
@@ -49,6 +50,7 @@ struct ChatNotesSegmentedControl: View {
                     withAnimation(.spring(response: 0.28, dampingFraction: 0.88)) {
                         animatedTab = tab
                     }
+                    triggerContainerAnimation()
 
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
                         onSelect(tab)
@@ -62,8 +64,7 @@ struct ChatNotesSegmentedControl: View {
                         .contentShape(Capsule())
                         .background {
                             if animatedTab == tab {
-                                Capsule()
-                                    .fill(Color.black.opacity(0.04))
+                                selectedBubble
                                     .matchedGeometryEffect(id: "chat_notes_selection", in: selectionNamespace)
                             }
                         }
@@ -74,9 +75,31 @@ struct ChatNotesSegmentedControl: View {
         .padding(4)
         .frame(height: 44)
         .glassCardStyle(cornerRadius: 22,shadow: .bottom)
+        .scaleEffect(isContainerAnimating ? 1.035 : 1.0)
+        .saturation(isContainerAnimating ? 1.14 : 1.0)
+        .brightness(isContainerAnimating ? 0.02 : 0.0)
         .onChange(of: selectedTab) { _, newValue in
             withAnimation(.spring(response: 0.28, dampingFraction: 0.88)) {
                 animatedTab = newValue
+            }
+            triggerContainerAnimation()
+        }
+    }
+
+    @ViewBuilder
+    private var selectedBubble: some View {
+        Capsule()
+            .fill(Color.black.opacity(0.06))
+    }
+
+    private func triggerContainerAnimation() {
+        withAnimation(.easeOut(duration: 0.13)) {
+            isContainerAnimating = true
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) {
+                isContainerAnimating = false
             }
         }
     }

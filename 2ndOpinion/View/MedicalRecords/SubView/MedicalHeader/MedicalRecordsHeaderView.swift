@@ -26,6 +26,8 @@ struct MedicalRecordsHeaderView: View {
     var showMenuButton: Bool = false
     var hideFilterAddButtoms: Bool = false
     var showBackButton: Bool = true
+    var accountOverlayNamespace: Namespace.ID? = nil
+    var accountOverlayHeroID: String = "accountOverlayHero"
 
     private var shouldShowLeadingSearchButton: Bool {
         showActions &&
@@ -113,15 +115,35 @@ struct MedicalRecordsHeaderView: View {
                 }
 
                 if showMenuButton {
-                   UniversalCircleButton(action: {
-                       hideKeyboard()
-                       withAnimation(.spring()) {
-                           navigationManager.showAccountView = true
-                       }
-                   }) {
-                       UserAvatarView()
-                   }
-                   .padding(.trailing, 16)
+                    if let accountOverlayNamespace {
+                        UniversalCircleButton(action: {
+                            hideKeyboard()
+                            withAnimation(.spring()) {
+                                navigationManager.showAccountView = true
+                            }
+                        }) {
+                            ZStack {
+                                UserAvatarView()
+                                // Ghost view participates in hero animation; visible avatar stays put.
+                                if !navigationManager.showAccountView {
+                                    Color.clear
+                                        .frame(width: 44, height: 44)
+                                        .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
+                                }
+                            }
+                        }
+                        .padding(.trailing, 16)
+                    } else {
+                        UniversalCircleButton(action: {
+                            hideKeyboard()
+                            withAnimation(.spring()) {
+                                navigationManager.showAccountView = true
+                            }
+                        }) {
+                            UserAvatarView()
+                        }
+                        .padding(.trailing, 16)
+                    }
                }
             }
             .overlay(
@@ -163,4 +185,5 @@ struct MedicalRecordsHeaderView: View {
 
 #Preview {
     MedicalRecordsHeaderView(openMedecalRecordsView: .constant(true), actionAddNewRecords: { }, actionFilteRecords: { } ,title: "TEST")
+        .environmentObject(NavigationManager())
 }

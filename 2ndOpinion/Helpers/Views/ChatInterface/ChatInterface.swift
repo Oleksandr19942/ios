@@ -34,6 +34,8 @@ struct ChatInterface: View {
     let onLeadingHeaderButtonTap: () -> Void
     let onTrailingHeaderButtonTap: () -> Void
     let onCreateChatButtonTap: () -> Void
+    let accountOverlayNamespace: Namespace.ID
+    let accountOverlayHeroID: String
     
     @FocusState private var focusedField: ChatFocusField?
     @FocusState private var searchFieldIsFocused: Bool
@@ -168,7 +170,9 @@ struct ChatInterface: View {
                                 savedItemCount: chatViewModel.savedItems.count,
                                 chatTopic: chatViewModel.chat?.topic,
                                 user: userViewModel.user,
-                                activeAccount: userViewModel.activeAccount
+                                activeAccount: userViewModel.activeAccount,
+                                accountOverlayNamespace: accountOverlayNamespace,
+                                accountOverlayHeroID: accountOverlayHeroID
                             )
                         }
                     }

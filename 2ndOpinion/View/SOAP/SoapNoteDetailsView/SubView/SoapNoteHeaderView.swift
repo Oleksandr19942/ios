@@ -10,13 +10,12 @@ import SwiftUI
 struct SoapNoteHeaderView: View {
     let onBack: () -> Void
     let onPdf: () -> Void
+    let onDelete: () -> Void
     let isEditing: Bool
     let hasUnsavedChanges: Bool
     let isUpdatingSummary: Bool
     let onEdit: () -> Void
-    let onMenuTap: () -> Void
     let isSheetPresentation: Bool
-    @Binding var isMenuVisible: Bool
     var title: String?
     var subtitle: String?
 
@@ -48,12 +47,29 @@ struct SoapNoteHeaderView: View {
                         .disabled(!hasUnsavedChanges)
                     }
                 } else {
-                    UniversalCircleButton(action: onMenuTap) {
-                        Image(.addNewVisits)
-                            .frame(width: 24, height: 24)
-                            .frame(width: 36, height: 36)
-                            .background(isMenuVisible ? Color(hex: "#F2F9FE") : Color.clear)
-                            .clipShape(Circle())
+                    Menu {
+                        Button {
+                            onEdit()
+                        } label: {
+                            Label("Edit".localized, image: "contextMenuEdit")
+                        }
+
+                        Button {
+                            onPdf()
+                        } label: {
+                            Label("Share".localized, image: "contextMenuShare")
+                        }
+
+                        Button(role: .destructive) {
+                            onDelete()
+                        } label: {
+                            Label("Delete".localized, image: "contextMenuDelete")
+                        }
+                    } label: {
+                        UniversalCircleButton(action: {}) {
+                            Image(.addNewVisits)
+                                .frame(width: 24, height: 24)
+                        }
                     }
                 }
             }
@@ -82,13 +98,12 @@ struct SoapNoteHeaderView: View {
     SoapNoteHeaderView(
         onBack: {},
         onPdf: {},
+        onDelete: {},
         isEditing: false,
         hasUnsavedChanges: false,
         isUpdatingSummary: false,
         onEdit: {},
-        onMenuTap: {},
         isSheetPresentation: false,
-        isMenuVisible: .constant(false),
         title: nil,
         subtitle: nil
     )

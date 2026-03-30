@@ -9,6 +9,7 @@ import SwiftUI
 import UIKit
 
 struct ChatInterfaceHeaderView: View {
+    @EnvironmentObject var navigationManager: NavigationManager
     private static let contentTopSpacing: CGFloat = 8
 
     let selectedMainTab: ChatNotesSegmentedControl.Tab
@@ -23,6 +24,8 @@ struct ChatInterfaceHeaderView: View {
     let chatTopic: String?
     let user: UserDataModel?
     let activeAccount: User?
+    let accountOverlayNamespace: Namespace.ID
+    let accountOverlayHeroID: String
 
     private var shouldShowChatNotesSegmentedControl: Bool {
         if isSavedMessages {
@@ -78,7 +81,15 @@ struct ChatInterfaceHeaderView: View {
 
                 if shouldShowTrailingAvatarButton {
                     UniversalCircleButton(action: onTrailingHeaderButtonTap) {
-                        UserAvatarView()
+                        ZStack {
+                            UserAvatarView()
+                            // Ghost view participates in hero animation, without moving the visible avatar.
+                            if !navigationManager.showAccountView {
+                                Color.clear
+                                    .frame(width: 44, height: 44)
+                                    .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
+                            }
+                        }
                     }
                 } else {
                     UniversalCircleButton(action: onCreateChatButtonTap) {

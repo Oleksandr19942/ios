@@ -8,15 +8,22 @@
 import SwiftUI
 
 struct UserProfileHeaderView: View {
+    @EnvironmentObject var navigationManager: NavigationManager
     let onSettingsTap: () -> Void
     let onAccountTap: () -> Void
+    private let accountOverlayNamespace: Namespace.ID?
+    private let accountOverlayHeroID: String
 
     init(
         onSettingsTap: @escaping () -> Void = {},
-        onAccountTap: @escaping () -> Void = {}
+        onAccountTap: @escaping () -> Void = {},
+        accountOverlayNamespace: Namespace.ID? = nil,
+        accountOverlayHeroID: String = "accountOverlayHero"
     ) {
         self.onSettingsTap = onSettingsTap
         self.onAccountTap = onAccountTap
+        self.accountOverlayNamespace = accountOverlayNamespace
+        self.accountOverlayHeroID = accountOverlayHeroID
     }
 
     var body: some View {
@@ -25,16 +32,23 @@ struct UserProfileHeaderView: View {
                 .frame(height: 8)
 
             HStack {
-
-//                UniversalCircleButton(action: onSettingsTap) {
-//                    Image(.accountSettings)
-//                        .font(.system(size: 16, weight: .semibold))
-//                        .padding(.horizontal, 8)
-//                }
-
                 Spacer()
-                UniversalCircleButton(action: onAccountTap) {
-                    UserAvatarView()
+                if let accountOverlayNamespace {
+                    UniversalCircleButton(action: onAccountTap) {
+                        ZStack {
+                            UserAvatarView()
+                            // Ghost view participates in hero animation, without moving the visible avatar.
+                            if !navigationManager.showAccountView {
+                                Color.clear
+                                    .frame(width: 44, height: 44)
+                                    .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
+                            }
+                        }
+                    }
+                } else {
+                    UniversalCircleButton(action: onAccountTap) {
+                        UserAvatarView()
+                    }
                 }
             }
             .padding(.horizontal)
@@ -45,4 +59,5 @@ struct UserProfileHeaderView: View {
 
 #Preview {
     UserProfileHeaderView()
+        .environmentObject(NavigationManager())
 }

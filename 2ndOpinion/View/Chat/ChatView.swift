@@ -38,6 +38,7 @@ struct ChatView: View {
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
     @State private var isChatListPresented = false
+    @Namespace private var accountOverlayNamespace
 
     // MARK: - Focus State
     
@@ -58,7 +59,11 @@ struct ChatView: View {
     private var overlaysLayer: some View {
         SummaryPopupsOverlay(summeryViewModel: summeryViewModel)
         GenerateSummaryButtonOverlay(chatViewModel: chatViewModel, summeryViewModel: summeryViewModel)
-        AccountOverlayView(isShown: $navigationManager.showAccountView)
+        AccountOverlayView(
+            isShown: $navigationManager.showAccountView,
+            namespace: accountOverlayNamespace,
+            heroID: "accountOverlayHero"
+        )
         if summeryViewModel.isUpdateSummary {
             SummaryUpdatingToastView(message:"updating_summary".localized)
                 .padding(.bottom, 52)
@@ -98,6 +103,8 @@ struct ChatView: View {
                             await createNewChat()
                         }
                     },
+                    accountOverlayNamespace: accountOverlayNamespace,
+                    accountOverlayHeroID: "accountOverlayHero",
                     isSavedMessages: false,
                     sendMessageAction: {
                         await sendMessage()

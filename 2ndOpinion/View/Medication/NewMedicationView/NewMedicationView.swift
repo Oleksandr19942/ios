@@ -23,7 +23,6 @@ struct NewMedicationView: View {
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @State private var showUnsavedChangesModal = false
-    @State private var showHeaderMenu = false
     @FocusState private var focusedField: EditableField?
     
     private var headerTitle: String {
@@ -98,10 +97,27 @@ struct NewMedicationView: View {
 
                         dismiss()
                     }
-                }, onMenu: medicationInfoViewModel.viewMode == .view ? {
-                    withAnimation(.easeInOut) {
-                        showHeaderMenu.toggle()
-                    }
+                }, onMenu: nil,
+                menuContent: medicationInfoViewModel.viewMode == .view ? {
+                    AnyView(
+                        Group {
+                            Button {
+                                medicationInfoViewModel.viewMode = .edit
+                            } label: {
+                                Label("Edit".localized, image: "contextMenuEdit")
+                            }
+
+                            Button(role: .destructive) {
+                                guard let medication = medicationInfoViewModel.medicationInfo else { return }
+                                Task {
+                                    await medicationInfoViewModel.deleteMedication(medication)
+                                    dismiss()
+                                }
+                            } label: {
+                                Label("Delete".localized, image: "contextMenuDelete")
+                            }
+                        }
+                    )
                 } : nil,
                 isFormValid: isDoneEnabled)
                 .padding(.top, 8)
@@ -290,52 +306,6 @@ struct NewMedicationView: View {
             }
             
             ImageScanView(medicationInfoViewModel: medicationInfoViewModel)
-
-            if showHeaderMenu {
-                Color.black.opacity(0.001)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(.easeInOut) {
-                            showHeaderMenu = false
-                        }
-                    }
-            }
-
-            if showHeaderMenu {
-                VStack(alignment: .trailing, spacing: 0) {
-                    CustomMenuView(
-                        isMenuVisible: $showHeaderMenu,
-                        onDelete: {
-                            guard let medication = medicationInfoViewModel.medicationInfo else {
-                                withAnimation(.easeInOut) {
-                                    showHeaderMenu = false
-                                }
-                                return
-                            }
-
-                            withAnimation(.easeInOut) {
-                                showHeaderMenu = false
-                            }
-
-                            Task {
-                                await medicationInfoViewModel.deleteMedication(medication)
-                                dismiss()
-                            }
-                        },
-                        onEdit: {
-                            withAnimation(.easeInOut) {
-                                showHeaderMenu = false
-                            }
-                            medicationInfoViewModel.viewMode = .edit
-                        },
-                        mode: .editDelete
-                    )
-                }
-                .padding(.top, 72)
-                .padding(.trailing, 16)
-                .frame(maxWidth: .infinity, alignment: .topTrailing)
-                .zIndex(3)
-            }
 
             if medicationInfoViewModel.showUploadMenu {
                 VStack {

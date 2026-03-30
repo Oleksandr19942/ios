@@ -29,6 +29,7 @@ struct MedicalRecordsView: View {
     @State private var selectedFile: String?
     @FocusState private var isSearchFieldFocused: Bool
     let isCompactHeight = UIScreen.main.bounds.height < 700
+    @Namespace private var accountOverlayNamespace
     
     init(
         openMedecalRecordsView: Binding<Bool>,
@@ -66,8 +67,12 @@ struct MedicalRecordsView: View {
                     ToastView(toast: Toast(message: "new_record_added".localized, type: .addNewRecords), isShowing: $showToast)
                         .padding(.top, 70)
                 }
-                AccountOverlayView(isShown: $navigationManager.showAccountView)
-                    .zIndex(2)
+                AccountOverlayView(
+                    isShown: $navigationManager.showAccountView,
+                    namespace: accountOverlayNamespace,
+                    heroID: "accountOverlayHero"
+                )
+                .zIndex(2)
 
                 NavigationLink(
                     destination: NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet),
@@ -290,7 +295,8 @@ struct MedicalRecordsView: View {
                     title: "MedicalRecords".localized,
                     useCancelTextButton: true,
                     showActions: true,
-                    saveButtonTitle: "done".localized
+                    saveButtonTitle: "done".localized,
+                    accountOverlayNamespace: accountOverlayNamespace
                 )
             } else {
                 MedicalRecordsHeaderView(
@@ -313,7 +319,8 @@ struct MedicalRecordsView: View {
                     activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
                     showMenuButton: true,
                     hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty,
-                    showBackButton: false
+                    showBackButton: false,
+                    accountOverlayNamespace: accountOverlayNamespace
                 )
             }
         }

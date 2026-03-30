@@ -21,8 +21,6 @@ struct MedicalRecordDetailView: View {
     var isPresentedAsSheet: Bool = false 
     
     @State private var selectedImageUrl: String?
-    @State private var isCustomMenuVisible = false
-    @State private var selectedRecord: MedicalRecord? = nil
     @State private var isEditingRecord = false
     
     var body: some View {
@@ -54,9 +52,33 @@ struct MedicalRecordDetailView: View {
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        withAnimation {
-                            isCustomMenuVisible.toggle()
+                    Menu {
+                        Button {
+                            presentationMode.wrappedValue.dismiss()
+                            openMedecalRecordsView = false
+                            Task {
+                                await handleExploreAI(fileIds: [file.id], records: [file])
+                            }
+                        } label: {
+                            Label("Explore with AI".localized, image: "contextMenuChat")
+                        }
+
+                        Button {
+                            createMedicalRecordViewModel.load(from: file)
+                            attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
+                            isEditingRecord = true
+                        } label: {
+                            Label("Edit".localized, image: "contextMenuEdit")
+                        }
+
+                        Button(role: .destructive) {
+                            Task {
+                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
+                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                presentationMode.wrappedValue.dismiss()
+                            }
+                        } label: {
+                            Label("Delete".localized, image: "contextMenuDelete")
                         }
                     } label: {
                         Image(.addNewVisits)
@@ -64,42 +86,6 @@ struct MedicalRecordDetailView: View {
                             .scaledToFit()
                             .frame(width: 24, height: 24)
                     }
-                }
-            }
-            if isCustomMenuVisible {
-                Color.black.opacity(0.001)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation {
-                            isCustomMenuVisible = false
-                        }
-                    }
-                VStack {
-                    CustomMenuView(
-                        isMenuVisible: $isCustomMenuVisible,
-                        onExploreAI: {
-                            presentationMode.wrappedValue.dismiss()
-                            openMedecalRecordsView = false
-                            Task {
-                                await handleExploreAI(fileIds: [file.id], records: [file])
-                            }
-                        },
-                        onDelete: {
-                            Task {
-                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
-                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
-                                presentationMode.wrappedValue.dismiss()
-                            }
-                        },
-                        onEdit: {
-                            createMedicalRecordViewModel.load(from: file)
-                            attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
-                            selectedRecord = file
-                            isEditingRecord = true
-                        }
-                    )
-                    .padding(.trailing, 16)
-                    Spacer()
                 }
             }
             NavigationLink(

@@ -17,6 +17,7 @@ struct SoapNotesView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
     @FocusState private var isSearchFocused: Bool
+    @Namespace private var accountOverlayNamespace
 
     private var bottomContentPadding: CGFloat {
         if #available(iOS 26.0, *) {
@@ -34,7 +35,11 @@ struct SoapNotesView: View {
                 headerView
                     .zIndex(1)
 
-                AccountOverlayView(isShown: $navigationManager.showAccountView)
+                AccountOverlayView(
+                    isShown: $navigationManager.showAccountView,
+                    namespace: accountOverlayNamespace,
+                    heroID: "accountOverlayHero"
+                )
                     .zIndex(2)
             }
             .navigationBarHidden(true)
@@ -193,13 +198,20 @@ struct SoapNotesView: View {
                         }
 
                         Spacer()
-
                         UniversalCircleButton(action: {
                             withAnimation(.spring()) {
                                 navigationManager.showAccountView = true
                             }
                         }) {
-                            UserAvatarView()
+                            ZStack {
+                                UserAvatarView()
+                                // Ghost view participates in hero animation; visible avatar stays in place.
+                                if !navigationManager.showAccountView {
+                                    Color.clear
+                                        .frame(width: 44, height: 44)
+                                        .matchedGeometryEffect(id: "accountOverlayHero", in: accountOverlayNamespace)
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, 16)

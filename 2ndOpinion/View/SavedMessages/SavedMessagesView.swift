@@ -29,6 +29,7 @@ struct SavedMessagesView: View {
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var isChatListPresented = false
+    @Namespace private var accountOverlayNamespace
     
     @FocusState private var focusedField: ChatFocusField?
     
@@ -81,6 +82,8 @@ struct SavedMessagesView: View {
                             await createNewChatFromNotes()
                         }
                     },
+                    accountOverlayNamespace: accountOverlayNamespace,
+                    accountOverlayHeroID: "accountOverlayHero",
                     isSavedMessages: true,
                     sendMessageAction: {
                         saveMessage()
@@ -92,7 +95,11 @@ struct SavedMessagesView: View {
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 
-            AccountOverlayView(isShown: $navigationManager.showAccountView)
+            AccountOverlayView(
+                isShown: $navigationManager.showAccountView,
+                namespace: accountOverlayNamespace,
+                heroID: "accountOverlayHero"
+            )
 
             if isChatListPresented {
                 ChatListView(

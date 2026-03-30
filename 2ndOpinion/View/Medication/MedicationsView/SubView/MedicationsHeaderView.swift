@@ -14,6 +14,7 @@ struct MedicationsHeaderView: View {
     var onDone: (() -> Void)? = nil
     var onAdd: (() -> Void)? = nil
     var onMenu: (() -> Void)? = nil
+    var menuContent: (() -> AnyView)? = nil
     var isFormValid: Bool = false
     
     var body: some View {
@@ -34,7 +35,16 @@ struct MedicationsHeaderView: View {
                     }
                 }
 
-                if let onMenu = onMenu {
+                if let menuContent = menuContent {
+                    Menu {
+                        menuContent()
+                    } label: {
+                        UniversalCircleButton(action: {}) {
+                            Image(.addNewVisits)
+                                .frame(width: 24, height: 24)
+                        }
+                    }
+                } else if let onMenu = onMenu {
                     UniversalCircleButton(action: onMenu) {
                         Image(.addNewVisits)
                             .frame(width: 24, height: 24)

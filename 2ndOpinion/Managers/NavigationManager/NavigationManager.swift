@@ -11,10 +11,11 @@ class NavigationManager: ObservableObject {
     @Published var showSettingsView: Bool = false
     @Published var showAccountView: Bool = false
     @Published var showChildProfile: Bool = false
-    
+
     @Published var activeRoute: Route = .chat
-    
+
     func navigate(to route: Route) {
         activeRoute = route
     }
 }
+

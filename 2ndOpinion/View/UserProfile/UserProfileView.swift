@@ -23,6 +23,7 @@ struct UserProfile: View {
     @FocusState private var editingUserMetric: UserMetricField?
     @State private var heightSnapshot: String = ""
     @State private var weightSnapshot: String = ""
+    @Namespace private var accountOverlayNamespace
     
     var body: some View {
         NavigationStack {
@@ -248,7 +249,9 @@ struct UserProfile: View {
                         withAnimation(.spring()) {
                             navigationManager.showAccountView = true
                         }
-                    }
+                    },
+                    accountOverlayNamespace: accountOverlayNamespace,
+                    accountOverlayHeroID: "accountOverlayHero"
                 )
                 .background(alignment: .top) {
                     DirectionalBlurView(edge: .top)
@@ -256,7 +259,11 @@ struct UserProfile: View {
                         .offset(y: -UIApplication.topSafeAreaInset)
                 }
                 .zIndex(1)
-                AccountOverlayView(isShown: $navigationManager.showAccountView)
+                AccountOverlayView(
+                    isShown: $navigationManager.showAccountView,
+                    namespace: accountOverlayNamespace,
+                    heroID: "accountOverlayHero"
+                )
                     .zIndex(2)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {

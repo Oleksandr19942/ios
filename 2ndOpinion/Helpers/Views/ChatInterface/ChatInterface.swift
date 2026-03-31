@@ -172,7 +172,8 @@ struct ChatInterface: View {
                                 user: userViewModel.user,
                                 activeAccount: userViewModel.activeAccount,
                                 accountOverlayNamespace: accountOverlayNamespace,
-                                accountOverlayHeroID: accountOverlayHeroID
+                                accountOverlayHeroID: accountOverlayHeroID,
+                                isMenuShown: chatViewModel.showMenu
                             )
                         }
                     }
@@ -397,10 +398,13 @@ struct ChatInterface: View {
                     }
                 }
 
-            ChatContextMenuOverlayView(
+            ChatInterfaceExpandedPillOverlay(
                 isShown: $chatViewModel.showMenu,
-                title: chatMenuTitle,
-                subtitle: userViewModel.user?.displayableName ?? "",
+                isSavedMessages: isSavedMessages,
+                chatTopic: chatViewModel.chat?.topic,
+                userDisplayName: userViewModel.user?.displayableName ?? "",
+                avatarImage: resolvedPillAvatarImage,
+                initials: resolvedPillInitials,
                 pinActionTitle: chatPinActionTitle,
                 onSearchTap: {
                     dismissContextMenu {
@@ -482,9 +486,18 @@ struct ChatInterface: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private var chatMenuTitle: String {
-        let normalizedTopic = chatViewModel.chat?.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return normalizedTopic.isEmpty ? "new_chat".localized : normalizedTopic
+    private var resolvedPillAvatarImage: UIImage? {
+        if let avatar = userViewModel.user?.avatar?.toImage() {
+            return avatar
+        }
+        return userViewModel.activeAccount?.avatar?.toImage()
+    }
+
+    private var resolvedPillInitials: String {
+        if let initials = userViewModel.user?.initials, !initials.isEmpty {
+            return initials
+        }
+        return userViewModel.activeAccount?.initials ?? ""
     }
 
     private var chatPinActionTitle: String {
@@ -497,14 +510,13 @@ struct ChatInterface: View {
             : "Pin conversation".localized
     }
 
-    private func dismissContextMenu(after delay: TimeInterval = 0.12, action: @escaping () -> Void) {
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+    private func dismissContextMenu(action: @escaping () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
             chatViewModel.showMenu = false
         }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            action()
-        }
+        action()
     }
     
     // MARK: - Message View

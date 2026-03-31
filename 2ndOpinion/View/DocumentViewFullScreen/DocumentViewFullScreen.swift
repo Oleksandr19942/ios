@@ -24,13 +24,11 @@ struct DocumentViewFullScreen: View {
 
             VStack {
                 HStack {
-                    Button(action: {
+                    UniversalCircleButton(action: {
                         dismiss()
                     }) {
                         Image(.arrowLeft)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
+                            .font(.system(size: 16, weight: .semibold))
                     }
                     Spacer()
                 }

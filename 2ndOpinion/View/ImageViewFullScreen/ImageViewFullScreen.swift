@@ -21,7 +21,7 @@ struct ImageViewFullScreen: View {
     
     var body: some View {
         ZStack {
-            Color.black
+            Color.white
                 .edgesIgnoringSafeArea(.all)
             
             if let cachedImage = cachedImage {
@@ -35,12 +35,11 @@ struct ImageViewFullScreen: View {
             
             VStack {
                 HStack {
-                    Button(action: {
+                    UniversalCircleButton(action: {
                         dismiss()
                     }) {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(.white)
-                            .frame(width: 44, height: 44)
+                        Image(.arrowLeft)
+                            .font(.system(size: 16, weight: .semibold))
                     }
                     Spacer()
                 }

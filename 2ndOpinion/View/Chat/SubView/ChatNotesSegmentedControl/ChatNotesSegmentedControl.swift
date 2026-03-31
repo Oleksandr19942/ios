@@ -46,7 +46,7 @@ struct ChatNotesSegmentedControl: View {
                         onSelect(tab)
                         return
                     }
-
+                    Haptic.light()
                     withAnimation(.spring(response: 0.28, dampingFraction: 0.88)) {
                         animatedTab = tab
                     }

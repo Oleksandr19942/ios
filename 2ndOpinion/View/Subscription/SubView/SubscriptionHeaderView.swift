@@ -13,30 +13,27 @@ struct SubscriptionHeaderView: View {
 
     var body: some View {
         HStack {
-            Button(action: {
+            UniversalCircleButton(action: {
                 showSheet = false
             }) {
                 Image(.closeProfile)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 20, height: 20)
-                    .padding(16)
             }
-
             Spacer()
-
-            Button(action: {
+            UniversalWidthCircleButton(action: {
                 Task {
                     await subscriptionViewModel.restorePurchases()
                 }
             }) {
                 Text("Restore".localized)
-                    .customFont(style: TypographyStyle.bodyLRegular)
+                    .customFont(style: .bodyLRegular)
                     .foregroundColor(.blue43)
-                    .padding(.trailing, 16)
             }
         }
-        .padding(.top, 16)
+        .padding(.horizontal, 16)
+        .padding(.top, 24)
     }
 }
 

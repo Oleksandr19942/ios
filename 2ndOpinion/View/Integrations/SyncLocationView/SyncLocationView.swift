@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SyncLocationView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var locationManager = LocationManager()
     @StateObject private var syncLocationViewModel: SyncLocationViewModel
     var onFinish: ((OnboardingStep) -> Void)? = nil
@@ -42,13 +43,18 @@ struct SyncLocationView: View {
                                         latitude: loc.coordinate.latitude,
                                         longitude: loc.coordinate.longitude
                                     )
+                                    if onFinish == nil { dismiss() }
                                 }
                                 onFinish?(.location)
                             }
                             locationManager.requestLocation()
                         },
                         onSecondaryAction: {
-                            onFinish?(.location)
+                            if let onFinish {
+                                onFinish(.location)
+                            } else {
+                                dismiss()
+                            }
                         }
                     )
                     Spacer().frame(height: 24)

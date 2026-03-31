@@ -28,6 +28,7 @@ struct SettingsView: View {
     @State private var navigateToAppleHealthSync = false
     @State private var showLogOutModal = false
     @State private var showDeleteProfileChild = false
+    @State private var showSyncLocation = false
 
     var body: some View {
         NavigationStack {
@@ -60,9 +61,16 @@ struct SettingsView: View {
                                 ) {
                                     selectedType = .language
                                 }
-                                if let location = userViewModel.locationString {
-                                    UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                    UniversalRowView(title: "Region".localized, subtitle: location, leadingImage: .regionSettings) { }
+                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+                                UniversalRowView(
+                                    title: "Region".localized,
+                                    subtitle: userViewModel.locationString ?? "title_not_set".localized,
+                                    showImage: true,
+                                    leadingImage: .regionSettings
+                                ) {
+                                    if userViewModel.locationString == nil {
+                                        showSyncLocation = true
+                                    }
                                 }
                             }
 
@@ -250,6 +258,10 @@ struct SettingsView: View {
                     .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
                     .padding(.top, 200)
                 }
+            }
+            .sheet(isPresented: $showSyncLocation) {
+                SyncLocationView(userViewModel: userViewModel)
+                    .environmentObject(userViewModel)
             }
             .sheet(isPresented: $navigateToAppleHealthSync) {
                 SyncAppleHealthView(

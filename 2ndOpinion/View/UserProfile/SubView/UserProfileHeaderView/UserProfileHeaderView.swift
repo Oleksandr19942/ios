@@ -37,7 +37,6 @@ struct UserProfileHeaderView: View {
                     UniversalCircleButton(action: onAccountTap) {
                         ZStack {
                             UserAvatarView()
-                            // Ghost view participates in hero animation, without moving the visible avatar.
                             if !navigationManager.showAccountView {
                                 Color.clear
                                     .frame(width: 44, height: 44)

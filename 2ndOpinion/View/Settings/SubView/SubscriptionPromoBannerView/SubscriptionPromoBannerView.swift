@@ -39,7 +39,7 @@ struct SubscriptionPromoBannerView: View {
                         .foregroundColor(.white)
                         .frame(width: 49, height: 32)
                         .background(Color(hex: "#2B99D2"))
-                        .cornerRadius(12)
+                        .cornerRadius(16)
                 }
                 .padding(.horizontal, 16)
                 .frame(height: 76)
@@ -70,7 +70,6 @@ struct SubscriptionPromoBannerView: View {
             .padding(.top, 8)
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                    .presentationDragIndicator(.visible)
             }
         }
     }

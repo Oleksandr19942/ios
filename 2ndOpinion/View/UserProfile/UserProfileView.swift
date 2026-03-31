@@ -31,7 +31,7 @@ struct UserProfile: View {
                 ScrollView {
                     ZStack(alignment: .top) {
                         VStack(alignment: .leading) {
-                            Text("Health Profile".localized)
+                            Text("Health Profile ".localized)
                                 .font(.system(size: 32, weight: .bold))
                                 .padding(.leading)
                                 .padding(.top, 86)

@@ -797,7 +797,7 @@ struct ChatInterface: View {
                     isSavedMessages: isSavedMessages,
                     showOptions: $showOptions
                 )
-                .background(isSavedMessages ? Color(hex: "EBF5FF") : nil)
+                .background(isSavedMessages ? Color.black.opacity(0.04)  : nil)
                 .cornerRadius(16)
                 .background(RoundedRectangle(cornerRadius: 16).foregroundColor(.clear))
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16))

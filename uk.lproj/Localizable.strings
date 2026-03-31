@@ -6,7 +6,9 @@
 //
 
 "Profile" = "Профіль";
-"Health Profile" = "Профіль здоровʼя";
+"Health Profile " = "Профіль здоровʼя";
+"Health Profile" = "Здоровʼя";
+"Edit health profile" = "Редагувати профіль здоровʼя";
 "Records" = "Записи";
 "Health Records" = "Медичні записи";
 "Language" = "Мова";

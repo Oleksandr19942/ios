@@ -7,6 +7,51 @@
 
 import SwiftUI
 
+struct DoubleCircleButton<Left: View, Right: View>: View {
+    let leftAction: () -> Void
+    let rightAction: () -> Void
+    
+    let height: CGFloat
+    let cornerRadius: CGFloat
+    
+    let leftContent: () -> Left
+    let rightContent: () -> Right
+    
+    init(
+        leftAction: @escaping () -> Void,
+        rightAction: @escaping () -> Void,
+        height: CGFloat = 44,
+        cornerRadius: CGFloat = 22,
+        @ViewBuilder leftContent: @escaping () -> Left,
+        @ViewBuilder rightContent: @escaping () -> Right
+    ) {
+        self.leftAction = leftAction
+        self.rightAction = rightAction
+        self.height = height
+        self.cornerRadius = cornerRadius
+        self.leftContent = leftContent
+        self.rightContent = rightContent
+    }
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: leftAction) {
+                leftContent()
+                    .frame(height: height)
+                    .padding(.leading, 16)
+            }
+            Button(action: rightAction) {
+                rightContent()
+                    .frame(height: height)
+                    .padding(.horizontal, 16)
+            }
+        }
+        .frame(height: height)
+        .glassCardStyle(cornerRadius: cornerRadius)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
 struct UniversalCircleButtonWhite<Content: View>: View {
     let action: () -> Void
     let size: CGFloat

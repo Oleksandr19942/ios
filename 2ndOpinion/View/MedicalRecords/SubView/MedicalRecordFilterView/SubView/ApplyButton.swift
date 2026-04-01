@@ -19,7 +19,7 @@ struct ApplyButton: View {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(isEnabled ? Color.blue43 : Color.grey224)
-                .cornerRadius(8)
+                .glassCardStyle(cornerRadius: 22)
         }
         .padding(.bottom, 8)
         .disabled(!isEnabled)

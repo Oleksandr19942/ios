@@ -75,14 +75,32 @@ struct MedicalRecordsHeaderView: View {
                     .padding(.leading, 16)
                 }
 
-                if shouldShowLeadingSearchButton {
-                    searchButton
-                        .padding(.leading, 16)
-                }
-
-                if shouldShowLeadingFilterButton {
-                    filterButton
-                        .padding(.leading, shouldShowLeadingSearchButton ? 8 : 16)
+                if shouldShowLeadingSearchButton && shouldShowLeadingFilterButton {
+                    DoubleCircleButton(
+                        leftAction: {
+                            actionSearchRecords?()
+                        },
+                        rightAction: {
+                            actionFilteRecords?()
+                        }
+                    ) {
+                        Image(.search)
+                    } rightContent: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(.filterMedicalRecord)
+                            
+                            if activeFiltersCount > 0 {
+                                Text("\(activeFiltersCount)")
+                                    .customFont(style: .bodyMRegular)
+                                    .foregroundColor(.white)
+                                    .padding(5)
+                                    .background(Color.blue43)
+                                    .clipShape(Circle())
+                                    .offset(x: 8, y: -8)
+                            }
+                        }
+                    }
+                    .padding(.leading, 16)
                 }
 
                 Spacer()
@@ -100,10 +118,6 @@ struct MedicalRecordsHeaderView: View {
                         .padding(.trailing)
                     } else {
                         HStack(spacing: 8) {
-                            if !shouldShowLeadingFilterButton {
-                                filterButton
-                            }
-
                             UniversalCircleButton(action: {
                                 actionAddNewRecords?()
                             }) {
@@ -124,7 +138,6 @@ struct MedicalRecordsHeaderView: View {
                         }) {
                             ZStack {
                                 UserAvatarView()
-                                // Ghost view participates in hero animation; visible avatar stays put.
                                 if !navigationManager.showAccountView {
                                     Color.clear
                                         .frame(width: 44, height: 44)
@@ -152,33 +165,6 @@ struct MedicalRecordsHeaderView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
             )
             .frame(height: 40)
-        }
-    }
-
-    private var filterButton: some View {
-        UniversalCircleButton(action: {
-            actionFilteRecords?()
-        }) {
-            Image(.filterMedicalRecord)
-        }
-        .overlay(alignment: .topTrailing) {
-            if activeFiltersCount > 0 {
-                Text("\(activeFiltersCount)")
-                    .customFont(style: .bodyMRegular)
-                    .foregroundColor(.white)
-                    .padding(5)
-                    .background(Color.blue43)
-                    .clipShape(Circle())
-                    .offset(x: -10, y: -12)
-            }
-        }
-    }
-
-    private var searchButton: some View {
-        UniversalCircleButton(action: {
-            actionSearchRecords?()
-        }) {
-            Image(.search)
         }
     }
 }

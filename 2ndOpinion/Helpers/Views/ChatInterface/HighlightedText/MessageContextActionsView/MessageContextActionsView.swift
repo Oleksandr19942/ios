@@ -92,7 +92,6 @@ struct MessageContextActionsView: View {
             }
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                    .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showAppleHealthSync) {
                 SyncAppleHealthView(

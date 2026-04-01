@@ -339,7 +339,6 @@ struct MedicalRecordsView: View {
             Color.clear
                 .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
                     SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
-                        .presentationDragIndicator(.visible)
                         .environmentObject(subscriptionViewModel)
                 }
         }

@@ -128,7 +128,6 @@ struct AccountView: View {
         .padding(.horizontal)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
-                .presentationDragIndicator(.visible)
         }
     }
 }

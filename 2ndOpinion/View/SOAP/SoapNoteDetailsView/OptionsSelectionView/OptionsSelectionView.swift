@@ -13,6 +13,7 @@ struct OptionsSelectionView: View {
     var title: String
     var optionKeys: [String]
     @Binding var selectedOptionKeys: Set<String>
+    var allowsMultipleSelection: Bool = true
     var onsetSpecificDate: Binding<String?>? = nil
     var onSave: (Set<String>) -> Void
 
@@ -165,8 +166,13 @@ struct OptionsSelectionView: View {
     }
 
     private func toggle(_ key: String) {
-        var next = selectedOptionKeys
-        if next.contains(key) { next.remove(key) } else { next.insert(key) }
+        var next: Set<String>
+        if allowsMultipleSelection {
+            next = selectedOptionKeys
+            if next.contains(key) { next.remove(key) } else { next.insert(key) }
+        } else {
+            next = selectedOptionKeys.contains(key) ? [] : [key]
+        }
         if !next.isEmpty {
             onsetSpecificDate?.wrappedValue = nil
         }

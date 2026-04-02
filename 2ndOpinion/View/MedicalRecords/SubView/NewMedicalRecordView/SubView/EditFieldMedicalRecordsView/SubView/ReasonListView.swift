@@ -35,7 +35,8 @@ struct ReasonListView: View {
                         }
                     }
                 }
-                .listRowSeparator(index == reasons.count - 1 ? .hidden : .visible)
+                .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
+                .listRowSeparator(index == reasons.count - 1 ? .hidden : .visible, edges: .bottom)
             }
             
             if selectedReason == "Other".localized {

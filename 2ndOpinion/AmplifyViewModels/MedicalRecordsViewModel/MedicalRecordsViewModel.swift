@@ -39,7 +39,7 @@ final class MedicalRecordsViewModel: ObservableObject {
             .removeDuplicates()
             .sink { [weak self] userId in
                 Task {
-                    await self?.searchMedicalRecords(userId: userId)
+                    await self?.fetchMedicalRecords(userId: userId)
                 }
             }
             .store(in: &cancellables)

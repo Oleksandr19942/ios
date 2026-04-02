@@ -74,21 +74,25 @@ struct SpecialtySelectionView: View {
                         .padding(.top, 8)
                     }
 
-                    List(filteredSpecialties, id: \.self) { specialty in
-                        HStack {
-                            Text(specialty)
-                                .customFont(style: .bodyLRegular)
-                            Spacer()
-                            if specialty == selected {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(Color.blue)
+                    List {
+                        ForEach(filteredSpecialties.indices, id: \.self) { index in
+                            let specialty = filteredSpecialties[index]
+                            HStack {
+                                Text(specialty)
+                                    .customFont(style: .bodyLRegular)
+                                Spacer()
+                                if specialty == selected {
+                                    Image(systemName: "checkmark")
+                                        .foregroundColor(Color.blue)
+                                }
                             }
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                selected = (selected == specialty) ? "" : specialty
+                            }
+                            .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
+                            .listRowSeparator(showSearch ? .visible : .hidden, edges: .bottom)
                         }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            selected = (selected == specialty) ? "" : specialty
-                        }
-                        .listRowSeparator(showSearch ? .visible : .hidden)
                     }
                     .listStyle(.plain)
                     .padding(.top, showSearch ? 8 : 8)

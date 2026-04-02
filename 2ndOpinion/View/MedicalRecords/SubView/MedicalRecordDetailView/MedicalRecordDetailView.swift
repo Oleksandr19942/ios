@@ -22,12 +22,17 @@ struct MedicalRecordDetailView: View {
     
     @State private var selectedImageUrl: String?
     @State private var isEditingRecord = false
-    
+    @State private var isProcessing = false
+
+    private var currentFile: MedicalRecord {
+        medicalRecordsViewModel.searchResults.first { $0.id == file.id } ?? file
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    MedicalRecordDetailsView(file: file, selectedImageUrl: $selectedImageUrl, isPresentedAsSheet: isPresentedAsSheet)
+                    MedicalRecordDetailsView(file: currentFile, selectedImageUrl: $selectedImageUrl, isPresentedAsSheet: isPresentedAsSheet)
                         .padding(.top, 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -57,15 +62,15 @@ struct MedicalRecordDetailView: View {
                             presentationMode.wrappedValue.dismiss()
                             openMedecalRecordsView = false
                             Task {
-                                await handleExploreAI(fileIds: [file.id], records: [file])
+                                await handleExploreAI(fileIds: [currentFile.id], records: [currentFile])
                             }
                         } label: {
                             Label("Explore with AI".localized, image: "contextMenuChat")
                         }
 
                         Button {
-                            createMedicalRecordViewModel.load(from: file)
-                            attachmentViewModel.mapFromCustomFiles(file.attachments?.compactMap { $0 } ?? [])
+                            createMedicalRecordViewModel.load(from: currentFile)
+                            attachmentViewModel.mapFromCustomFiles(currentFile.attachments?.compactMap { $0 } ?? [])
                             isEditingRecord = true
                         } label: {
                             Label("Edit".localized, image: "contextMenuEdit")
@@ -73,8 +78,10 @@ struct MedicalRecordDetailView: View {
 
                         Button(role: .destructive) {
                             Task {
-                                await medicalRecordsViewModel.removeAllAttachments(from: file.id)
-                                await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                isProcessing = true
+                                await medicalRecordsViewModel.removeAllAttachments(from: currentFile.id)
+                                await medicalRecordsViewModel.removeMedicalRecord(by: currentFile.id)
+                                isProcessing = false
                                 presentationMode.wrappedValue.dismiss()
                             }
                         } label: {
@@ -89,11 +96,19 @@ struct MedicalRecordDetailView: View {
                 }
             }
             NavigationLink(
-                destination: NewMedicalRecordView(),
+                destination: NewMedicalRecordView(isEditMode: true),
                 isActive: $isEditingRecord,
                 label: { EmptyView() }
             )
             .hidden()
+
+            if isProcessing {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                CustomProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .ignoresSafeArea()
+            }
         }
     }
     

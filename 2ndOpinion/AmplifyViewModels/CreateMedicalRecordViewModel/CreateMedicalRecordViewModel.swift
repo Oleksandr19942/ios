@@ -18,6 +18,14 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var notes: String = ""
     @Published var attachments: [String] = []
     @Published var selectedDate: Date = Date()
+    private var owner: String?
+    private var userId: String?
+    private var initialTitle: String = ""
+    private var initialSpecialty: String = ""
+    private var initialReason: String = ""
+    private var initialNotes: String = ""
+    private var initialDate: Date = Date()
+    private(set) var initialAttachmentCount: Int = 0
     @Published var isSaving: Bool = false
     @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
@@ -28,6 +36,14 @@ class CreateMedicalRecordViewModel: ObservableObject {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !specialty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var hasChangesFromInitial: Bool {
+        title != initialTitle ||
+        specialty != initialSpecialty ||
+        reason != initialReason ||
+        notes != initialNotes ||
+        !Calendar.current.isDate(selectedDate, inSameDayAs: initialDate)
     }
     
     func valueFor(field: String) -> String {
@@ -79,17 +95,19 @@ class CreateMedicalRecordViewModel: ObservableObject {
             let result = try await Amplify.API.mutate(request: .create(newRecord))
             
             switch result {
-            case .success(let created):
+            case .success(var created):
                 print("✅ Created MedicalRecord: \(created)")
                 medicalRecordsViewModel.upsertRecord(created)
-                
+
                 if !created.id.isEmpty && !attachments.isEmpty {
-                    let success = await self.addAttachments(to: created.id, files: attachments)
-                    if success {
+                    let processedAttachments = await self.addAttachments(to: created.id, files: attachments)
+                    if let processedAttachments {
+                        created.attachments = processedAttachments
+                        medicalRecordsViewModel.upsertRecord(created)
                         didCreateRecord = true
                     }
                     isSaving = false
-                    return success
+                    return processedAttachments != nil
                 }
                 didCreateRecord = true
                 isSaving = false
@@ -123,26 +141,32 @@ class CreateMedicalRecordViewModel: ObservableObject {
 
         let updatedRecord = MedicalRecord(
             id: id,
+            userId: userId,
             title: title,
             reason: reason,
             specialty: specialty,
             notes: notes,
             attachments: fileObjects,
-            createdAt: Temporal.DateTime(selectedDate)
+            createdAt: Temporal.DateTime(selectedDate),
+            owner: owner
         )
 
         do {
             let result = try await Amplify.API.mutate(request: .update(updatedRecord))
 
             switch result {
-            case .success(let updated):
+            case .success(var updated):
                 print("✅ Updated MedicalRecord: \(updated)")
                 medicalRecordsViewModel.upsertRecord(updated)
 
                 if !attachments.isEmpty {
-                    let success = await addAttachments(to: id, files: attachments)
+                    let processedAttachments = await addAttachments(to: id, files: attachments)
+                    if let processedAttachments {
+                        updated.attachments = processedAttachments
+                        medicalRecordsViewModel.upsertRecord(updated)
+                    }
                     isSaving = false
-                    return success
+                    return processedAttachments != nil
                 } else {
                     isSaving = false
                     return true
@@ -164,7 +188,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
         }
     }
 
-    func addAttachments(to recordId: String, files: [String]) async -> Bool {
+    func addAttachments(to recordId: String, files: [String]) async -> [customFilesType?]? {
         let mutation = """
         mutation AddAttachments($medicalRecordId: String!, $files: [String]) {
           addAttachmentsToMedicalRecord(medicalRecordId: $medicalRecordId, files: $files) {
@@ -200,18 +224,18 @@ class CreateMedicalRecordViewModel: ObservableObject {
             switch response {
             case .success(let updatedRecord):
                 print("✅ Attachments updated: \(updatedRecord.attachments ?? [])")
-                return true
+                return updatedRecord.attachments
             case .failure(let error):
                 Crashlytics.crashlytics().log("Failed to add attachments: \(error.errorDescription)")
                 Crashlytics.crashlytics().record(error: error)
                 errorMessage = error.errorDescription
-                return false
+                return nil
             }
         } catch {
             Crashlytics.crashlytics().log("Unexpected error in addAttachments: \(error.localizedDescription)")
             Crashlytics.crashlytics().record(error: error)
             errorMessage = error.localizedDescription
-            return false
+            return nil
         }
     }
 
@@ -268,6 +292,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
         selectedDate = Date()
         isSaving = false
         errorMessage = nil
+        owner = nil
+        userId = nil
     }
 }
 
@@ -280,6 +306,14 @@ extension CreateMedicalRecordViewModel {
         self.notes = record.notes ?? ""
         self.selectedDate = record.createdAt?.foundationDate ?? Date()
         self.attachments = record.attachments?.compactMap { $0?.fileId } ?? []
+        self.owner = record.owner
+        self.userId = record.userId
 
+        self.initialTitle = self.title
+        self.initialSpecialty = self.specialty
+        self.initialReason = self.reason
+        self.initialNotes = self.notes
+        self.initialDate = self.selectedDate
+        self.initialAttachmentCount = self.attachments.count
     }
 }

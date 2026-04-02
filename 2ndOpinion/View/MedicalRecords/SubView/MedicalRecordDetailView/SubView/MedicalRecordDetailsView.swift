@@ -76,16 +76,16 @@ struct MedicalRecordDetailsView: View {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(attachments.indices, id: \.self) { index in
                         let attachment = attachments[index]
-                            // attachment.link after update pdf bugs
-                        let previewUrl = attachment.thumbnail ?? (isImageUrl(attachment.fileId ?? "") ? attachment.fileId : nil)
+                        let previewUrl = attachment.thumbnail ?? attachment.fileId ?? attachment.link
 
-                        if let imageUrl = previewUrl {
-                            S3ImageView(fileUrl: imageUrl, isFullScreen: false)
+                        if let fileUrl = previewUrl {
+                            S3ImageView(fileUrl: fileUrl, isFullScreen: false)
+                                .id(fileUrl)
                                 .frame(width: 171, height: 171)
                                 .cornerRadius(8)
                                 .clipped()
                                 .onTapGesture {
-                                    selectedImageUrl = imageUrl
+                                    selectedImageUrl = fileUrl
                                 }
                         }
                     }
@@ -95,7 +95,4 @@ struct MedicalRecordDetailsView: View {
         }
     }
     
-    func isImageUrl(_ url: String) -> Bool {
-        FileTypeResolver.isImageURL(url)
-    }
 }

@@ -74,7 +74,7 @@ struct NewMedicalRecordView: View {
                         }
                     },
                     showSaveButton: true,
-                    isSaveDisabled: !createMedicalRecordViewModel.isRecordValid,
+                    isSaveDisabled: !createMedicalRecordViewModel.isRecordValid || (isEditMode && !hasActualChanges),
                     title: isEditMode ? "edit_record_title".localized : "new_record_title".localized
                 )
                 .padding(.top, isPresentedAsSheet ? 16 : 0)
@@ -148,14 +148,13 @@ struct NewMedicalRecordView: View {
                         } else {
                             ZStack(alignment: .topLeading) {
                                 HStack(spacing: 8) {
-                                    Button(action: {
+                                    UniversalCircleButton(action: {
                                         withAnimation {
                                             showOptions.toggle()
                                         }
                                     }) {
-                                        Image(showOptions ? .icAddFiles : .icAddFile)
-                                            .resizable()
-                                            .frame(width: 40, height: 40)
+                                        Image(.icAddFile)
+                                            .font(.system(size: 16, weight: .semibold))
                                     }
                                     
                                     ScrollView(.horizontal, showsIndicators: false) {
@@ -199,7 +198,7 @@ struct NewMedicalRecordView: View {
                                         showAttachMedicalRecord: .constant(false),
                                         showMedicalRecordsSheet: .constant(false)
                                     )
-                                    .offset(x: 0, y: -120)
+                                    .offset(x: 0, y: -130)
                                     .zIndex(1)
                                 }
                             }
@@ -229,7 +228,6 @@ struct NewMedicalRecordView: View {
                     .blur(radius: 5)
                 CustomProgressView()
                     .foregroundColor(.white)
-                    .scaleEffect(1.5)
             }
 
         }
@@ -290,7 +288,14 @@ struct NewMedicalRecordView: View {
         )
     }
     
+    private var hasActualChanges: Bool {
+        return createMedicalRecordViewModel.hasChangesFromInitial || attachmentViewModel.hasBeenModified
+    }
+
     private func hasUnsavedChanges() -> Bool {
+        if isEditMode {
+            return hasActualChanges
+        }
         return !createMedicalRecordViewModel.title.isEmpty ||
                !createMedicalRecordViewModel.specialty.isEmpty ||
                !createMedicalRecordViewModel.reason.isEmpty ||

@@ -105,7 +105,6 @@ extension MedicalRecordsViewModel {
                     "GraphQL error in searchMedicalRecords: \(apiError.errorDescription)"
                 )
                 self.errorMessage = apiError.errorDescription
-                self.searchResults = []
             }
         } catch {
             Crashlytics.crashlytics().record(error: error)
@@ -113,7 +112,6 @@ extension MedicalRecordsViewModel {
                 "Unexpected error in searchMedicalRecords: \(error.localizedDescription)"
             )
             self.errorMessage = error.localizedDescription
-            self.searchResults = []
         }
     }
 }

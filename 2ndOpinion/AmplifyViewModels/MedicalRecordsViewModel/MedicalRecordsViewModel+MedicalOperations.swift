@@ -11,6 +11,43 @@ import FirebaseCrashlytics
 
 @MainActor
 extension MedicalRecordsViewModel {
+    func fetchMedicalRecords(userId: String) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        let predicate = MedicalRecord.keys.userId == userId
+
+        do {
+            let result = try await Amplify.API.query(
+                request: .list(MedicalRecord.self, where: predicate)
+            )
+
+            switch result {
+            case .success(let response):
+                let sorted = response.elements.sorted {
+                    ($0.createdAt ?? .now()) > ($1.createdAt ?? .now())
+                }
+                self.searchResults = sorted
+
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log(
+                    "GraphQL error in fetchMedicalRecords: \(error.errorDescription)"
+                )
+                self.errorMessage = error.errorDescription
+                self.searchResults = []
+            }
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log(
+                "Unexpected error in fetchMedicalRecords: \(error.localizedDescription)"
+            )
+            self.errorMessage = error.localizedDescription
+            self.searchResults = []
+        }
+    }
+
     func fetchMedicalRecordsSorted(
         userId: String,
         from: Date? = nil,

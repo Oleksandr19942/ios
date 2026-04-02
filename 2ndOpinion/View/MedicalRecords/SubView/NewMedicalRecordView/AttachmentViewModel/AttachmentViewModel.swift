@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 class AttachmentViewModel: ObservableObject {
     @Published var tempAttachments: [TempAttachment] = []
+    @Published private(set) var hasBeenModified: Bool = false
 
     private(set) var imageHashes: Set<Int> = []
     private(set) var documentPaths: Set<String> = []
@@ -30,6 +31,7 @@ class AttachmentViewModel: ObservableObject {
             try data.write(to: fileURL)
             tempAttachments.append(.image(image, fileURL))
             imageHashes.insert(hash)
+            hasBeenModified = true
             print("✅ Added new image")
         } catch {
             print("❌ Error saving image: \(error)")
@@ -58,6 +60,7 @@ class AttachmentViewModel: ObservableObject {
             try FileManager.default.copyItem(at: url, to: destinationURL)
             tempAttachments.append(.document(destinationURL))
             documentPaths.insert(destinationURL.path)
+            hasBeenModified = true
             print("📎 Added document: \(url.lastPathComponent)")
         } catch {
             print("❌ Failed to copy: \(error)")
@@ -66,6 +69,7 @@ class AttachmentViewModel: ObservableObject {
 
     func remove(_ attachment: TempAttachment) {
         tempAttachments.removeAll { $0 == attachment }
+        hasBeenModified = true
         refreshHashesAndPaths()
     }
 
@@ -94,11 +98,16 @@ class AttachmentViewModel: ObservableObject {
         tempAttachments.removeAll()
         imageHashes.removeAll()
         documentPaths.removeAll()
-        
-        for file in files {
-            guard let link = file.link, let url = URL(string: link) else { continue }
+        hasBeenModified = false
 
-            if let type = file.type?.lowercased(), type.contains("image") {
+        for file in files {
+            guard let urlString = file.link ?? file.fileId,
+                  let url = URL(string: urlString) else { continue }
+
+            let isImage = file.type?.lowercased().contains("image") == true
+                || FileTypeResolver.isImageURL(urlString)
+
+            if isImage {
                 let placeholderImage = UIImage(systemName: "photo") ?? UIImage()
                 tempAttachments.append(.image(placeholderImage, url))
             } else {

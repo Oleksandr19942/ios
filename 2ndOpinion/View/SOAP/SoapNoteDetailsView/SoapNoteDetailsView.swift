@@ -255,6 +255,7 @@ struct SoapNoteDetailsView: View {
                         get: { viewModel.editingOnsetOptionKeys },
                         set: { viewModel.editingOnsetOptionKeys = $0 }
                     ),
+                    allowsMultipleSelection: false,
                     onsetSpecificDate: Binding(
                         get: { viewModel.editingOnsetDateString },
                         set: { viewModel.editingOnsetDateString = $0 }

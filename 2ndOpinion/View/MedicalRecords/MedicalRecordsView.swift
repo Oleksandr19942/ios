@@ -27,6 +27,7 @@ struct MedicalRecordsView: View {
     
     @State private var showToast = false
     @State private var selectedFile: String?
+    @State private var isProcessing = false
     @FocusState private var isSearchFieldFocused: Bool
     let isCompactHeight = UIScreen.main.bounds.height < 700
     @Namespace private var accountOverlayNamespace
@@ -57,9 +58,11 @@ struct MedicalRecordsView: View {
 
                 subscriptionPresenter
 
-                if medicalRecordsViewModel.isLoading {
+                if medicalRecordsViewModel.isLoading || isProcessing {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
                     CustomProgressView()
-                        .scaleEffect(1.5)
+                        .foregroundColor(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .ignoresSafeArea()
                 }
@@ -99,7 +102,7 @@ struct MedicalRecordsView: View {
                 if newValue {
                     Task {
                         if let user = userViewModel.user {
-                            await medicalRecordsViewModel.searchMedicalRecords(userId: user.id)
+                            await medicalRecordsViewModel.fetchMedicalRecords(userId: user.id)
                             showToast = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                                 withAnimation {
@@ -233,8 +236,10 @@ struct MedicalRecordsView: View {
                                                 },
                                                 onDelete: {
                                                     Task {
+                                                        isProcessing = true
                                                         await medicalRecordsViewModel.removeAllAttachments(from: file.id)
                                                         await medicalRecordsViewModel.removeMedicalRecord(by: file.id)
+                                                        isProcessing = false
                                                     }
                                                 },
                                                 onEdit: {

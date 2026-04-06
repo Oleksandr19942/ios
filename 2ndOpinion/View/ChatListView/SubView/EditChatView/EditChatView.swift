@@ -21,22 +21,16 @@ struct EditChatView: View {
                 },
                 foregroundColor: .primary
             )
-            .frame(height: 44)
-            
-            Rectangle()
-                .fill(Color(.grey242))
-                .frame(height: 1)
-            
-            
+
             CustomMenuButton(
                 title: "Delete".localized,
                 icon: "ic_trash_red",
                 action: {
                     onDelete?()
                 },
-                foregroundColor: .primary
+                foregroundColor: .red,
+                role: .destructive
             )
-            .frame(height: 44)
         }
         .frame(width: 250)
     }

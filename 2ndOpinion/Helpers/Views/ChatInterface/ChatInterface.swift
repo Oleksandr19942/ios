@@ -43,6 +43,8 @@ struct ChatInterface: View {
     var isSavedMessages: Bool
     var sendMessageAction: () async -> Void
     var showFileOptions: Bool
+    var trailingAccessoryIcon: ImageResource? = nil
+    var trailingAccessoryAction: (() -> Void)? = nil
     @State private var showScrollToBottomButton = false
     @State private var selectedResultIndex: Int? = nil
     @State private var isShowingToast = false
@@ -56,6 +58,8 @@ struct ChatInterface: View {
     @State private var initialBottomScrollSequence = 0
     @State private var messageInputHeight: CGFloat = 0
     @State private var isKeyboardHideTransitionInProgress = false
+    @State private var isKeyboardShowTransitionInProgress = false
+    @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -207,16 +211,79 @@ struct ChatInterface: View {
                     .onTapGesture {
                         self.hideKeyboard()
                     }
+                    .safeAreaInset(edge: .bottom) {
+                        VStack(spacing: 0) {
+                            let orderedResultIds = orderedSearchResultIds()
+                            SearchResultsFooter(
+                                searchText: searchText,
+                                resultsCount: orderedResultIds.count,
+                                selectedResultIndex: $selectedResultIndex,
+                                onPrevious: {
+                                    selectedResultIndex = chatViewModel.previousSearchResultIndex(
+                                        current: selectedResultIndex,
+                                        resultsCount: orderedResultIds.count
+                                    )
+                                },
+                                onNext: {
+                                    selectedResultIndex = chatViewModel.nextSearchResultIndex(
+                                        current: selectedResultIndex,
+                                        resultsCount: orderedResultIds.count
+                                    )
+                                },
+                                canGoPrevious: selectedResultIndex == nil
+                                    ? !orderedResultIds.isEmpty
+                                    : chatViewModel.canGoToPreviousSearchResult(selectedIndex: selectedResultIndex),
+                                canGoNext: selectedResultIndex == nil
+                                    ? !orderedResultIds.isEmpty
+                                    : chatViewModel.canGoToNextSearchResult(
+                                        selectedIndex: selectedResultIndex,
+                                        resultsCount: orderedResultIds.count
+                                    )
+                            )
+                            .contentShape(Rectangle())
+                            
+                            if !isSearchActive && !chatViewModel.isSelectingMessages {
+                                MessageInputView(
+                                    messageText: $messageText,
+                                    showOptions: $showOptions,
+                                    isFilePickerPresented: $isFilePickerPresented,
+                                    showPhotoPicker: $showPhotoPicker,
+                                    selectedFiles: $selectedDocumentURLs,
+                                    selectedImages: $selectedImages,
+                                    focusedField: $focusedField,
+                                    isSearchActive: isSearchActive,
+                                    sendMessage: { await sendMessageAction() },
+                                    showOptionsFileButton: showFileOptions,
+                                    trailingAccessoryIcon: trailingAccessoryIcon,
+                                    trailingAccessoryAction: trailingAccessoryAction,
+                                    showToast: { message, type in
+                                        toastMessage = message
+                                        toastType = type
+                                        withAnimation {
+                                            isShowingToast = true
+                                        }
+                                    },
+                                    isSavedMessages: isSavedMessages
+                                )
+                                .background {
+                                    GeometryReader { proxy in
+                                        Color.clear
+                                            .preference(key: ChatInputHeightPreferenceKey.self, value: proxy.size.height)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     .task {
                         try? await Task.sleep(nanoseconds: 2000_000_000)
-                        if focusedField == .message {
+                        if focusedField == .message && !isKeyboardShowTransitionInProgress {
                             scrollAfterKeyboard(scrollViewProxy)
                         }
                     }
                     .onChange(of: focusedField) { state in
-                        if state == .message {
-                            withAnimation(.easeOut(duration: 0.25)) {
-                                scrollAfterKeyboard(scrollViewProxy)
+                        if state == .message && !isKeyboardShowTransitionInProgress {
+                            withTransaction(Transaction(animation: nil)) {
+                                scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
                             }
                         }
                     }
@@ -296,6 +363,7 @@ struct ChatInterface: View {
                         messageInputHeight = clampedHeight
 
                         guard focusedField == .message,
+                              !isKeyboardShowTransitionInProgress,
                               !isKeyboardHideTransitionInProgress,
                               !isSearchActive,
                               !chatViewModel.isSelectingMessages else {
@@ -308,71 +376,18 @@ struct ChatInterface: View {
                         let keyboardIsHiding = isKeyboardHiding(notification: notification)
 
                         guard !isSearchActive,
-                              !chatViewModel.isSelectingMessages,
-                              (focusedField == .message || keyboardIsHiding) else {
+                              !chatViewModel.isSelectingMessages else {
                             return
                         }
 
-                        syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
-                    }
-                }
-                .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 0) {
-                        let orderedResultIds = orderedSearchResultIds()
-                        SearchResultsFooter(
-                            searchText: searchText,
-                            resultsCount: orderedResultIds.count,
-                            selectedResultIndex: $selectedResultIndex,
-                            onPrevious: {
-                                selectedResultIndex = chatViewModel.previousSearchResultIndex(
-                                    current: selectedResultIndex,
-                                    resultsCount: orderedResultIds.count
-                                )
-                            },
-                            onNext: {
-                                selectedResultIndex = chatViewModel.nextSearchResultIndex(
-                                    current: selectedResultIndex,
-                                    resultsCount: orderedResultIds.count
-                                )
-                            },
-                            canGoPrevious: selectedResultIndex == nil
-                                ? !orderedResultIds.isEmpty
-                                : chatViewModel.canGoToPreviousSearchResult(selectedIndex: selectedResultIndex),
-                            canGoNext: selectedResultIndex == nil
-                                ? !orderedResultIds.isEmpty
-                                : chatViewModel.canGoToNextSearchResult(
-                                    selectedIndex: selectedResultIndex,
-                                    resultsCount: orderedResultIds.count
-                                )
-                        )
-                        .contentShape(Rectangle())
-                        
-                        if !isSearchActive && !chatViewModel.isSelectingMessages {
-                            MessageInputView(
-                                messageText: $messageText,
-                                showOptions: $showOptions,
-                                isFilePickerPresented: $isFilePickerPresented,
-                                showPhotoPicker: $showPhotoPicker,
-                                selectedFiles: $selectedDocumentURLs,
-                                selectedImages: $selectedImages,
-                                focusedField: $focusedField,
-                                isSearchActive: isSearchActive,
-                                sendMessage: { await sendMessageAction() },
-                                showOptionsFileButton: showFileOptions,
-                                showToast: { message, type in
-                                    toastMessage = message
-                                    toastType = type
-                                    withAnimation {
-                                        isShowingToast = true
-                                    }
-                                },
-                                isSavedMessages: isSavedMessages
-                            )
-                            .background {
-                                GeometryReader { proxy in
-                                    Color.clear
-                                        .preference(key: ChatInputHeightPreferenceKey.self, value: proxy.size.height)
-                                }
+                        if keyboardIsHiding {
+                            isKeyboardShowTransitionInProgress = false
+                            syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
+                        } else {
+                            isKeyboardShowTransitionInProgress = true
+                            let duration = keyboardAnimationDuration(from: notification)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.05) {
+                                isKeyboardShowTransitionInProgress = false
                             }
                         }
                     }
@@ -421,6 +436,20 @@ struct ChatInterface: View {
                     dismissContextMenu {
                         guard let chat = chatViewModel.chat else { return }
                         chatViewModel.togglePinnedState(for: chat)
+                    }
+                },
+                onShareTap: {
+                    dismissContextMenu {
+                        let messages = chatViewModel.messagesData
+                        let topic = chatViewModel.chat?.topic
+                        let userName = userViewModel.user?.displayableName
+                        if let pdfURL = ChatConversationPdfExporter.export(
+                            messages: messages,
+                            chatTopic: topic,
+                            userName: userName
+                        ) {
+                            ShareHelper.shareFileURL(pdfURL)
+                        }
                     }
                 },
                 onDeleteTap: {
@@ -923,14 +952,8 @@ struct ChatInterface: View {
     }
 
     private func keepBottomAnchoredDuringComposerResize(proxy: ScrollViewProxy) {
-        withTransaction(Transaction(animation: nil)) {
+        withAnimation(.easeOut(duration: 0.2)) {
             proxy.scrollTo("bottomSpacer", anchor: .bottom)
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
-            withTransaction(Transaction(animation: nil)) {
-                proxy.scrollTo("bottomSpacer", anchor: .bottom)
-            }
         }
     }
 

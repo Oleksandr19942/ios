@@ -11,7 +11,18 @@ import SwiftUI
 struct MainTabContainerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var summeryViewModel: SummeryViewModel
+    @EnvironmentObject private var chatViewModel: ChatViewModel
+    @EnvironmentObject private var userViewModel: UserViewModel
+    let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
+    @State private var modernSelection: ModernTabSelection = .profile
+    @State private var accessoryMessageText = ""
+    @State private var accessoryShowOptions = false
+    @State private var accessoryIsFilePickerPresented = false
+    @State private var accessoryShowPhotoPicker = false
+    @State private var accessorySelectedFiles: [URL] = []
+    @State private var accessorySelectedImages: [UIImage] = []
+    @FocusState private var accessoryFocusedField: ChatFocusField?
 
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = 10
@@ -37,7 +48,24 @@ struct MainTabContainerView: View {
             return UIApplication.bottomSafeAreaInset + 56
         }
     }
-    
+
+    init(opensOnSearch: Bool = false) {
+        self.opensOnSearch = opensOnSearch
+    }
+
+    private var modernSelectionBinding: Binding<ModernTabSelection> {
+        Binding(
+            get: { modernSelection },
+            set: { newValue in
+                var transaction = Transaction()
+                transaction.animation = nil
+                withTransaction(transaction) {
+                    modernSelection = newValue
+                }
+            }
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             if #available(iOS 26.0, *) {
@@ -60,6 +88,22 @@ struct MainTabContainerView: View {
     @available(iOS 26.0, *)
     private var modernTabContainer: some View {
         TabView(selection: modernSelectionBinding) {
+            Tab(value: ModernTabSelection.search, role: .search) {
+                ChatView(
+                    trailingAccessoryIcon: selectedTab.icon,
+                    trailingAccessoryAction: {
+                        var transaction = Transaction()
+                        transaction.animation = nil
+                        withTransaction(transaction) {
+                            modernSelection = ModernTabSelection(tab: selectedTab)
+                        }
+                    }
+                )
+                .toolbar(.hidden, for: .tabBar)
+            } label: {
+                dismissTabLabel
+            }
+
             Tab(value: ModernTabSelection.profile) {
                 UserProfile()
             } label: {
@@ -69,9 +113,7 @@ struct MainTabContainerView: View {
             Tab(value: ModernTabSelection.records) {
                 MedicalRecordsView(
                     openMedecalRecordsView: .constant(true),
-                    onExploreAIComplete: {
-                        dismiss()
-                    }
+                    onExploreAIComplete: {}
                 )
             } label: {
                 tabLabel(for: .records)
@@ -82,14 +124,31 @@ struct MainTabContainerView: View {
             } label: {
                 tabLabel(for: .summaries)
             }
-
-            Tab(value: ModernTabSelection.dismissAction, role: .search) {
-                EmptyView()
-            } label: {
-                dismissTabLabel
+        }
+        .onChange(of: modernSelection) { _, newValue in
+            switch newValue {
+            case .profile:
+                selectedTab = .profile
+            case .records:
+                selectedTab = .records
+            case .summaries:
+                selectedTab = .summaries
+            case .search:
+                Task {
+                    await createNewChatForSearchTab()
+                }
+                break
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .onAppear {
+            if opensOnSearch {
+                var transaction = Transaction()
+                transaction.animation = nil
+                withTransaction(transaction) {
+                    modernSelection = .search
+                }
+            }
+        }
     }
 
     private var legacyTabContainer: some View {
@@ -101,9 +160,7 @@ struct MainTabContainerView: View {
                 case .records:
                     MedicalRecordsView(
                         openMedecalRecordsView: .constant(true),
-                        onExploreAIComplete: {
-                            dismiss()
-                        }
+                        onExploreAIComplete: {}
                     )
                 case .summaries:
                     SoapNotesView()
@@ -114,7 +171,9 @@ struct MainTabContainerView: View {
                 MainTabBarView(
                     selectedTab: $selectedTab,
                     onTrailingButtonTap: {
-                        dismiss()
+                        Task {
+                            await createNewChatAndDismiss()
+                        }
                     }
                 )
                 .padding(.horizontal, 16)
@@ -145,34 +204,27 @@ struct MainTabContainerView: View {
             .renderingMode(.original)
     }
 
-    @available(iOS 26.0, *)
-    private var modernSelectionBinding: Binding<ModernTabSelection> {
-        Binding(
-            get: {
-                ModernTabSelection(tab: selectedTab)
-            },
-            set: { newValue in
-                switch newValue {
-                case .profile:
-                    selectedTab = .profile
-                case .records:
-                    selectedTab = .records
-                case .summaries:
-                    selectedTab = .summaries
-                case .dismissAction:
-                    dismiss()
-                }
-            }
-        )
+    @MainActor
+    private func createNewChatAndDismiss() async {
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
+        dismiss()
+        await chatViewModel.createAndSetupChat(for: userId)
     }
+
+    @available(iOS 26.0, *)
+    @MainActor
+    private func createNewChatForSearchTab() async {
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
+        await chatViewModel.createAndSetupChat(for: userId)
+    }
+
 }
 
-@available(iOS 26.0, *)
 private enum ModernTabSelection: Hashable {
+    case search
     case profile
     case records
     case summaries
-    case dismissAction
 
     init(tab: MainTab) {
         switch tab {

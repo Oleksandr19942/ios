@@ -29,9 +29,18 @@ struct SavedMessagesView: View {
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var isChatListPresented = false
+    @State private var showMainTabContainer = false
     @Namespace private var accountOverlayNamespace
     
     @FocusState private var focusedField: ChatFocusField?
+
+    private var resolvedTrailingAccessoryIcon: ImageResource? {
+        if #available(iOS 26.0, *) {
+            return navigationManager.savedMessagesTrailingAccessoryIcon ?? .sideBarChat
+        }
+
+        return nil
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -88,7 +97,13 @@ struct SavedMessagesView: View {
                     sendMessageAction: {
                         saveMessage()
                     },
-                    showFileOptions: true
+                    showFileOptions: true,
+                    trailingAccessoryIcon: resolvedTrailingAccessoryIcon,
+                    trailingAccessoryAction: {
+                        if #available(iOS 26.0, *) {
+                            showMainTabContainer = true
+                        }
+                    }
                 )
                 .transition(.opacity)
                 .defaultScrollAnchor(.bottomLeading)
@@ -117,6 +132,9 @@ struct SavedMessagesView: View {
                 .transition(.move(edge: .leading))
                 .zIndex(10)
             }
+        }
+        .fullScreenCover(isPresented: $showMainTabContainer) {
+            MainTabContainerView()
         }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)

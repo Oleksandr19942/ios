@@ -16,7 +16,8 @@ private enum ChatViewConstants {
 // MARK: - ChatView
 
 struct ChatView: View {
-    
+    var trailingAccessoryIcon: ImageResource? = nil
+    var trailingAccessoryAction: (() -> Void)? = nil
     // MARK: - Environment Objects
     
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
@@ -109,7 +110,9 @@ struct ChatView: View {
                     sendMessageAction: {
                         await sendMessage()
                     },
-                    showFileOptions: true
+                    showFileOptions: true,
+                    trailingAccessoryIcon: trailingAccessoryIcon,
+                    trailingAccessoryAction: trailingAccessoryAction
                 )
                 .task {
                     if !chatViewModel.skipNextRefreshChatData {
@@ -163,6 +166,7 @@ struct ChatView: View {
     private func switchMainSection(to tab: ChatNotesSegmentedControl.Tab) {
         guard tab == .notes else { return }
 
+        navigationManager.savedMessagesTrailingAccessoryIcon = trailingAccessoryIcon
         focusedField = false
         isSearchActive = false
         searchText = ""

@@ -12,9 +12,10 @@ struct CustomMenuButton: View {
     let icon: String
     let action: () -> Void
     let foregroundColor: Color
+    var role: ButtonRole? = nil
     
     var body: some View {
-        Button(action: action) {
+        Button(role: role, action: action) {
             HStack(spacing: 12) {
                 Image(icon)
                     .resizable()

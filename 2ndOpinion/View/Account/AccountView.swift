@@ -38,10 +38,6 @@ struct AccountView: View {
                 },
                 onRightTap: {
                     navigationManager.showSettingsView = true
-                    Task {
-                        try? await Task.sleep(nanoseconds: 200_000_000)
-                        navigationManager.showAccountView = false
-                    }
                 }
             )
 

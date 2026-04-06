@@ -60,7 +60,11 @@ struct ContentView: View {
     private var mainAppFlow: some View {
         switch navigationManager.activeRoute {
         case .chat:
-            ChatView()
+            if #available(iOS 26.0, *) {
+                MainTabContainerView(opensOnSearch: true)
+            } else {
+                ChatView()
+            }
         case .savedMessages:
             SavedMessagesView(
                 openSavedMessages: Binding(
@@ -74,7 +78,11 @@ struct ContentView: View {
                 openSideBar: nil
             )
         default:
-            ChatView()
+            if #available(iOS 26.0, *) {
+                MainTabContainerView(opensOnSearch: true)
+            } else {
+                ChatView()
+            }
         }
     }
 
@@ -90,7 +98,11 @@ struct ContentView: View {
         case .location:
             SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
-            ChatView()
+            if #available(iOS 26.0, *) {
+                MainTabContainerView(opensOnSearch: true)
+            } else {
+                ChatView()
+            }
         }
     }
 

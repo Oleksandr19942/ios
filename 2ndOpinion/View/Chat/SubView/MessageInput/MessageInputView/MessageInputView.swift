@@ -9,6 +9,11 @@ import SwiftUI
 import PhotosUI
 import UIKit
 
+enum MessageInputViewStyle {
+    case standard
+    case tabAccessory
+}
+
 struct MessageInputView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var userViewModel: UserViewModel
@@ -27,8 +32,13 @@ struct MessageInputView: View {
     let isSearchActive: Bool
     let sendMessage: () async -> Void
     let showOptionsFileButton: Bool
+    var trailingAccessoryIcon: ImageResource? = nil
+    var trailingAccessoryAction: (() -> Void)? = nil
     let showToast: (String, ToastType) -> Void
     let isSavedMessages: Bool
+    var style: MessageInputViewStyle = .standard
+    var placeholderText: String? = nil
+    var onPrimaryTap: (() -> Void)? = nil
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -37,6 +47,44 @@ struct MessageInputView: View {
     @State private var showMainTabContainer = false
     @State private var keyboardTransitionAnimation: Animation = .easeInOut(duration: 0.25)
     @StateObject private var voiceInputManager = VoiceInputManager()
+
+    init(
+        messageText: Binding<String>,
+        showOptions: Binding<Bool>,
+        isFilePickerPresented: Binding<Bool>,
+        showPhotoPicker: Binding<Bool>,
+        selectedFiles: Binding<[URL]>,
+        selectedImages: Binding<[UIImage]>,
+        focusedField: FocusState<ChatFocusField?>.Binding,
+        isSearchActive: Bool,
+        sendMessage: @escaping () async -> Void,
+        showOptionsFileButton: Bool,
+        trailingAccessoryIcon: ImageResource? = nil,
+        trailingAccessoryAction: (() -> Void)? = nil,
+        showToast: @escaping (String, ToastType) -> Void,
+        isSavedMessages: Bool,
+        style: MessageInputViewStyle = .standard,
+        placeholderText: String? = nil,
+        onPrimaryTap: (() -> Void)? = nil
+    ) {
+        self._messageText = messageText
+        self._showOptions = showOptions
+        self._isFilePickerPresented = isFilePickerPresented
+        self._showPhotoPicker = showPhotoPicker
+        self._selectedFiles = selectedFiles
+        self._selectedImages = selectedImages
+        self.focusedField = focusedField
+        self.isSearchActive = isSearchActive
+        self.sendMessage = sendMessage
+        self.showOptionsFileButton = showOptionsFileButton
+        self.trailingAccessoryIcon = trailingAccessoryIcon
+        self.trailingAccessoryAction = trailingAccessoryAction
+        self.showToast = showToast
+        self.isSavedMessages = isSavedMessages
+        self.style = style
+        self.placeholderText = placeholderText
+        self.onPrimaryTap = onPrimaryTap
+    }
     
     private let maxFiles = 5
     private var totalFiles: Int {
@@ -55,6 +103,10 @@ struct MessageInputView: View {
 
     private var shouldShowInlineChatButtons: Bool {
         (focusedField.wrappedValue == .message || hasSelectedAttachments) && !chatViewModel.isEditingNote
+    }
+
+    private var isTabAccessoryStyle: Bool {
+        style == .tabAccessory
     }
     
     private var hasTypedChatText: Bool {
@@ -81,76 +133,7 @@ struct MessageInputView: View {
     }
     
     var body: some View {
-        VStack {
-            HStack(alignment: .bottom, spacing: 8) {
-                if showOptionsFileButton && !shouldShowInlineChatButtons {
-                    UniversalCircleButton {
-                        showOptions.toggle()
-                        summeryViewModel.hideSummaryPopups()
-                    } content: {
-                        Image(.icAddFile)
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                }
-                
-                CustomTextField(
-                    voiceInputManager: voiceInputManager,
-                    messageText: $messageText,
-                    showOptions: $showOptions,
-                    selectedFiles: $selectedFiles,
-                    selectedImages: $selectedImages,
-                    imageTempFileURLs: $imageTempFileURLs,
-                    focusedField: focusedField,
-                    isSearchActive: isSearchActive,
-                    isSavedMessages: isSavedMessages,
-                    showsInlineChatButtons: shouldShowInlineChatButtons,
-                    hasSendableContent: hasSendableContent,
-                    canSendMessage: canSendMessage,
-                    layoutAnimation: keyboardTransitionAnimation,
-                    onUploadTap: {
-                        showOptions.toggle()
-                        summeryViewModel.hideSummaryPopups()
-                    },
-                    onSendTap: {
-                        handleSendAction()
-                    },
-                    onVoiceTap: {
-                        handleVoiceAction()
-                    }
-                )
-                
-                if chatViewModel.isEditingNote {
-                    UniversalCircleButtonWhite(
-                        action: {
-                            Task {
-                                await chatViewModel.finishEditing()
-                            }
-                        },
-                        size: 44,
-                        backgroundColor: .blue43
-                    ) {
-                        Image(.updateNote)
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                } else if !shouldShowInlineChatButtons {
-                    UniversalCircleButton {
-                        showMainTabContainer = true
-                    } content: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .animation(keyboardTransitionAnimation, value: shouldShowInlineChatButtons)
-        }
-        .padding(.bottom, 8)
-        .background(alignment: .bottom) {
-            DirectionalBlurView(edge: .bottom)
-                .frame(height: blurBackdropHeight)
-                .offset(y: UIApplication.bottomSafeAreaInset)
-        }
-        .ignoresSafeArea(edges: .bottom)
+        content
         .fileImporter(
             isPresented: $isFilePickerPresented,
             allowedContentTypes: [.pdf/*, .plainText, .image*/],
@@ -209,6 +192,114 @@ struct MessageInputView: View {
                 additionalTopPadding: 16
             )
         }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isTabAccessoryStyle {
+            accessoryContent
+        } else {
+            standardContent
+        }
+    }
+
+    private var standardContent: some View {
+        VStack {
+            HStack(alignment: .bottom, spacing: 8) {
+                if let trailingAccessoryIcon, let trailingAccessoryAction, !shouldShowInlineChatButtons {
+                    UniversalCircleButton(action: trailingAccessoryAction, size: 48, cornerRadius: 24) {
+                        Image(trailingAccessoryIcon)
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                }
+
+                inputField(
+                    showsInlineChatButtons: shouldShowInlineChatButtons,
+                    isReadOnly: false
+                )
+
+                if chatViewModel.isEditingNote {
+                    UniversalCircleButtonWhite(
+                        action: {
+                            Task {
+                                await chatViewModel.finishEditing()
+                            }
+                        },
+                        size: 44,
+                        backgroundColor: .blue43
+                    ) {
+                        Image(.updateNote)
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                } else if !shouldShowInlineChatButtons, #unavailable(iOS 26.0) {
+                    UniversalCircleButton(action: {
+                        showMainTabContainer = true
+                    }, size: 48, cornerRadius: 24) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .animation(keyboardTransitionAnimation, value: shouldShowInlineChatButtons)
+        }
+        .background(alignment: .bottom) {
+            DirectionalBlurView(edge: .bottom)
+                .frame(height: blurBackdropHeight)
+                .offset(y: UIApplication.bottomSafeAreaInset)
+        }
+        .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+    private var accessoryContent: some View {
+        inputField(
+            showsInlineChatButtons: false,
+            isReadOnly: true
+        )
+        .frame(maxWidth: .infinity)
+        .contentShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .onTapGesture {
+            onPrimaryTap?()
+        }
+    }
+
+    private func inputField(
+        showsInlineChatButtons: Bool,
+        isReadOnly: Bool
+    ) -> some View {
+        CustomTextField(
+            voiceInputManager: voiceInputManager,
+            messageText: $messageText,
+            showOptions: $showOptions,
+            selectedFiles: $selectedFiles,
+            selectedImages: $selectedImages,
+            imageTempFileURLs: $imageTempFileURLs,
+            focusedField: focusedField,
+            isSearchActive: isSearchActive,
+            isSavedMessages: isSavedMessages,
+            showsInlineChatButtons: showsInlineChatButtons,
+            hasSendableContent: hasSendableContent,
+            canSendMessage: canSendMessage,
+            layoutAnimation: keyboardTransitionAnimation,
+            placeholderText: placeholderText,
+            isReadOnly: isReadOnly,
+            usesPersistedSelection: !isReadOnly,
+            onSubmit: {
+                if !isReadOnly {
+                    handleSendAction()
+                }
+            },
+            onUploadTap: {
+                showOptions.toggle()
+                summeryViewModel.hideSummaryPopups()
+            },
+            onSendTap: {
+                handleSendAction()
+            },
+            onVoiceTap: {
+                handleVoiceAction()
+            }
+        )
     }
     
     private func handleSendAction() {

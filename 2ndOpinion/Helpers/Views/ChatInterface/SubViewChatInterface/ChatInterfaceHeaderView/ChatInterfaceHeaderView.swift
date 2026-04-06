@@ -283,6 +283,7 @@ struct ChatInterfaceExpandedPillOverlay: View {
     let onSearchTap: () -> Void
     let onRenameTap: () -> Void
     let onPinConversationTap: () -> Void
+    let onShareTap: () -> Void
     let onDeleteTap: () -> Void
     let onFilesTap: () -> Void
 
@@ -315,13 +316,13 @@ struct ChatInterfaceExpandedPillOverlay: View {
                     VStack {
                         VStack(spacing: 8) {
                             mainContentCard(expandedWidth: expandedWidth)
-
                             if isShowingMoreActions {
                                 HStack {
                                     Spacer()
                                     MoreActionChatView(
                                         pinTitle: pinActionTitle,
                                         onPinTap: onPinConversationTap,
+                                        onShareTap: onShareTap,
                                         onDeleteTap: onDeleteTap
                                     )
                                 }
@@ -398,7 +399,6 @@ struct ChatInterfaceExpandedPillOverlay: View {
                     imageResource: .renameChatG,
                     action: onRenameTap
                 )
-
                 PillMenuActionButton(
                     title: "More".localized,
                     imageResource: .moreOptions,
@@ -445,7 +445,7 @@ struct ChatInterfaceExpandedPillOverlay: View {
     }
 
     private func closeMenu() {
-        isShowingMoreActions = false
+         isShowingMoreActions = false
         withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
             isMenuExpanded = false
             isShown = false

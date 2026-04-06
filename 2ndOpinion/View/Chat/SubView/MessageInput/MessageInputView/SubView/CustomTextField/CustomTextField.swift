@@ -24,6 +24,10 @@ struct CustomTextField: View {
     let hasSendableContent: Bool
     let canSendMessage: Bool
     let layoutAnimation: Animation
+    let placeholderText: String?
+    let isReadOnly: Bool
+    let usesPersistedSelection: Bool
+    let onSubmit: (() -> Void)?
     let onUploadTap: () -> Void
     let onSendTap: () -> Void
     let onVoiceTap: () -> Void
@@ -41,7 +45,7 @@ struct CustomTextField: View {
     }
 
     private var inputContainerMinHeight: CGFloat {
-        showsInlineChatButtons ? 96 : 44
+        showsInlineChatButtons ? 96 : 48
     }
 
     private var hasAttachmentPreview: Bool {
@@ -62,9 +66,74 @@ struct CustomTextField: View {
         return hasAttachmentPreview ? 0 : 10
     }
 
+    @ViewBuilder
+    private var uploadButton: some View {
+        UniversalCircleButtonWhite(
+            action: onUploadTap,
+            backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+        ) {
+            Image(.icAddFile)
+                .font(.system(size: 16, weight: .semibold))
+        }
+    }
+
+    @ViewBuilder
+    private var trailingActionButton: some View {
+        if chatViewModel.isCurrentChatProcessing {
+            UniversalCircleButtonWhite(
+                action: {
+                chatViewModel.cancelMessageProcessing()
+            },
+                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+            ) {
+                Image(.stopTextAnimating)
+                    .font(.system(size: 16, weight: .semibold))
+            }
+        } else if voiceInputManager.isRecording {
+            UniversalCircleButtonWhite(
+                action: onVoiceTap,
+                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+            ) {
+                Image("stop_call_bot")
+                    .renderingMode(.template)
+                    .foregroundStyle(.black)
+            }
+        } else if voiceInputManager.isTranscribing {
+            UniversalCircleButtonWhite(
+                action: {},
+                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+            ) {
+                CustomProgressView()
+            }
+            .allowsHitTesting(false)
+        } else if hasSendableContent {
+            UniversalCircleButtonWhite(
+                action: {
+                    guard canSendMessage else { return }
+                    onSendTap()
+                },
+                backgroundColor: showsInlineChatButtons ? .blue43 : nil
+            ) {
+                Image(.send)
+                    .font(.system(size: 16, weight: .semibold))
+            }
+        } else {
+            UniversalCircleButtonWhite(
+                action: onVoiceTap,
+                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+            ) {
+                Image("voice")
+                    .renderingMode(.template)
+                    .foregroundStyle(.black)
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: topSectionSpacing) {
-            EditBannerView()
+            if !isReadOnly {
+                EditBannerView()
+            }
             if !orderedItems.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
@@ -113,83 +182,51 @@ struct CustomTextField: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
-                    .textFieldStyle(PlainTextFieldStyle())
-                    .padding(.top, textFieldTopPadding)
-                    .padding(.horizontal, showsInlineChatButtons ? 0 : 16)
-                    .padding(.vertical, textFieldBinding.wrappedValue.count > 30 ? 8 : 0)
-                    .frame(
-                        maxWidth: .infinity,
-                        minHeight: 44,
-                        alignment: .leading
-                    )
-                    .lineLimit(1...10)
-                    .focused(focusedField, equals: .message)
-                    .disabled(isSearchActive)
-                    .simultaneousGesture(
-                        TapGesture().onEnded {
+                HStack(spacing: 10) {
+                    if !showsInlineChatButtons {
+                        uploadButton
+                            .padding(.leading, 8)
+                    }
+
+                    TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
+                        .textFieldStyle(PlainTextFieldStyle())
+                        .padding(.top, textFieldTopPadding)
+                        .padding(.vertical, textFieldBinding.wrappedValue.count > 30 ? 8 : 0)
+                        .frame(
+                            maxWidth: .infinity,
+                            minHeight: 44,
+                            alignment: .leading
+                        )
+                        .lineLimit(1...10)
+                        .focused(focusedField, equals: .message)
+                        .disabled(isSearchActive)
+                        .simultaneousGesture(
+                            TapGesture().onEnded {
+                                showOptions = false
+                            }
+                        )
+                        .onChange(of: focusedField.wrappedValue) { field in
+                            if field == .message {
+                                showOptions = false
+                            }
+                        }
+                        .onChange(of: textFieldBinding.wrappedValue) { _ in
                             showOptions = false
                         }
-                    )
-                    .onChange(of: focusedField.wrappedValue) { field in
-                        if field == .message {
-                            showOptions = false
-                        }
+
+                    if !showsInlineChatButtons {
+                        trailingActionButton
+                            .padding(.trailing, 8)
                     }
-                    .onChange(of: textFieldBinding.wrappedValue) { _ in
-                        showOptions = false
-                    }
+                }
 
                 if showsInlineChatButtons {
                     HStack(spacing: 8) {
-                        UniversalCircleButtonWhite(action: onUploadTap) {
-                            Image(.icAddFile)
-                                .font(.system(size: 16, weight: .semibold))
-                        }
+                        uploadButton
 
-                        if chatViewModel.isCurrentChatProcessing {
-                            Spacer()
+                        Spacer()
 
-                            UniversalCircleButtonWhite(action: {
-                                chatViewModel.cancelMessageProcessing()
-                            }) {
-                                Image(.stopTextAnimating)
-                                    .font(.system(size: 16, weight: .semibold))
-                            }
-                        } else if voiceInputManager.isRecording {
-                            Spacer()
-
-                            UniversalCircleButtonWhite(action: onVoiceTap) {
-                                Image("stop_call_bot")
-                                    .renderingMode(.template)
-                                    .foregroundStyle(.black)
-                            }
-                        } else if voiceInputManager.isTranscribing {
-                            Spacer()
-
-                            UniversalCircleButtonWhite(action: {}, backgroundColor: Color.black.opacity(0.04)) {
-                                CustomProgressView()
-                            }
-                            .allowsHitTesting(false)
-                        } else if hasSendableContent {
-                            Spacer()
-
-                            UniversalCircleButtonWhite(action: {
-                                guard canSendMessage else { return }
-                                onSendTap()
-                            }, backgroundColor: .blue43) {
-                                Image(.send)
-                                    .font(.system(size: 16, weight: .semibold))
-                            }
-                        } else {
-                            Spacer()
-
-                            UniversalCircleButtonWhite(action: onVoiceTap) {
-                                Image("voice")
-                                    .renderingMode(.template)
-                                    .foregroundStyle(.black)
-                            }
-                        }
+                        trailingActionButton
                     }
                 }
             }
@@ -203,7 +240,9 @@ struct CustomTextField: View {
         .animation(layoutAnimation, value: showsInlineChatButtons)
         .animation(layoutAnimation, value: hasAttachmentPreview)
         .onChange(of: selectedImages) {
-            persistSelection()
+            if usesPersistedSelection {
+                persistSelection()
+            }
             updateOrderedItems(
                 newImages: selectedImages,
                 newFiles: selectedFiles,
@@ -211,15 +250,19 @@ struct CustomTextField: View {
             )
         }
         .onChange(of: selectedFiles) {
-            persistSelection()
+            if usesPersistedSelection {
+                persistSelection()
+            }
             updateOrderedItems(
                 newImages: selectedImages,
                 newFiles: selectedFiles,
                 newMedicalRecordIds: medicalRecordsViewModel.selectedMedicalRecordIds
             )
         }
-        .onChange(of: messageText) { newValue in
-            persistSelection()
+        .onChange(of: messageText) { _ in
+            if usesPersistedSelection {
+                persistSelection()
+            }
         }
         .onReceive(medicalRecordsViewModel.$selectedMedicalRecordIds) { newRecordIds in
             updateOrderedItems(
@@ -229,11 +272,13 @@ struct CustomTextField: View {
             )
         }
         .onAppear {
-            let persisted = PersistedSelectedMediaManager.shared.load()
-            selectedFiles = persisted.selectedFiles
-            imageTempFileURLs = persisted.imageTempURLs
-            selectedImages = persisted.images
-            messageText = persisted.messageText
+            if usesPersistedSelection {
+                let persisted = PersistedSelectedMediaManager.shared.load()
+                selectedFiles = persisted.selectedFiles
+                imageTempFileURLs = persisted.imageTempURLs
+                selectedImages = persisted.images
+                messageText = persisted.messageText
+            }
             updateOrderedItems(
                 newImages: selectedImages,
                 newFiles: selectedFiles,

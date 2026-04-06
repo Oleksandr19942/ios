@@ -47,8 +47,9 @@ struct SettingsView: View {
                             )
                             SubscriptionPromoBannerView()
                             if subscriptionViewModel.isPremiumUser {
-                                UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro", leadingImage: .sbSettings) { }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+                                UniversalSectionView {
+                                    UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro", leadingImage: .sbSettings) { }
+                                }
                             }
                             SettingsSectionHeaderView(title: "GENERAL".localized)
                                 .padding(.bottom, -6)

@@ -41,10 +41,12 @@ struct ChildProfile: View {
             VStack {
                 ScrollView {
                     HStack {
-                        Button("cancel".localized) {
+                        UniversalWidthCircleButton {
                             presentationMode.wrappedValue.dismiss()
+                        } content: {
+                            Text("cancel".localized)
+                                .foregroundColor(Color(hex: "#2B99D2"))
                         }
-                        .foregroundColor(Color(hex: "#2B99D2"))
                         Spacer()
                     }
                     .padding(.leading)

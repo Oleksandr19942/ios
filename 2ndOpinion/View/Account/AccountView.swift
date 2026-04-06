@@ -37,7 +37,14 @@ struct AccountView: View {
                     }
                 },
                 onRightTap: {
-                    navigationManager.showSettingsView = true
+                    DispatchQueue.main.async {
+                        navigationManager.showSettingsView = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        withAnimation(.spring()) {
+                            isPresented = false
+                        }
+                    }
                 }
             )
 
@@ -82,7 +89,14 @@ struct AccountView: View {
             Button(action: {
                 switch addChildAction {
                 case .showChildProfile:
-                    navigationManager.showChildProfile = true
+                    DispatchQueue.main.async {
+                        navigationManager.showChildProfile = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        withAnimation(.spring()) {
+                            isPresented = false
+                        }
+                    }
                 case .showSubscriptionSheet:
                     showSubscriptionSheet = true
                 case .disableButton:

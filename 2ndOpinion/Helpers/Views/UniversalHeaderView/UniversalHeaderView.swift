@@ -69,9 +69,7 @@ struct UniversalHeaderView: View {
                 } else {
                     UniversalCircleButton(action: { onRightTap?() }) {
                         Image(rightImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(isRightDisabled ? .gray : activeRightColor)
                     }
                     .disabled(isRightDisabled)

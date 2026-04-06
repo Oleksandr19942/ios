@@ -15,7 +15,7 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var userViewModel: UserViewModel
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
-    @State private var modernSelection: ModernTabSelection = .profile
+    @State private var modernSelection: ModernTabSelection
     @State private var accessoryMessageText = ""
     @State private var accessoryShowOptions = false
     @State private var accessoryIsFilePickerPresented = false
@@ -51,6 +51,7 @@ struct MainTabContainerView: View {
 
     init(opensOnSearch: Bool = false) {
         self.opensOnSearch = opensOnSearch
+        _modernSelection = State(initialValue: opensOnSearch ? .search : .profile)
     }
 
     private var modernSelectionBinding: Binding<ModernTabSelection> {
@@ -138,15 +139,6 @@ struct MainTabContainerView: View {
                     await createNewChatForSearchTab()
                 }
                 break
-            }
-        }
-        .onAppear {
-            if opensOnSearch {
-                var transaction = Transaction()
-                transaction.animation = nil
-                withTransaction(transaction) {
-                    modernSelection = .search
-                }
             }
         }
     }

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct AccountOverlayView: View {
     @Binding var isShown: Bool
-    @EnvironmentObject var navigationManager: NavigationManager
     let namespace: Namespace.ID
     let heroID: String
 
@@ -45,12 +44,6 @@ struct AccountOverlayView: View {
                 Spacer()
             }
             .allowsHitTesting(isShown)
-        }
-        .sheet(isPresented: $navigationManager.showSettingsView) {
-            SettingsView()
-        }
-        .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
-            ChildProfile()
         }
     }
 

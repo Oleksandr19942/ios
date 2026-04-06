@@ -38,6 +38,12 @@ struct ContentView: View {
                 onboardingFlow
             }
         }
+        .sheet(isPresented: $navigationManager.showSettingsView) {
+            SettingsView()
+        }
+        .fullScreenCover(isPresented: $navigationManager.showChildProfile) {
+            ChildProfile()
+        }
         .onAppear {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()

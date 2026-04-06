@@ -132,8 +132,10 @@ struct MedicalRecordsHeaderView: View {
                     if let accountOverlayNamespace {
                         UniversalCircleButton(action: {
                             hideKeyboard()
-                            withAnimation(.spring()) {
-                                navigationManager.showAccountView = true
+                            DispatchQueue.main.async {
+                                withAnimation(.spring()) {
+                                    navigationManager.showAccountView = true
+                                }
                             }
                         }) {
                             ZStack {
@@ -149,8 +151,10 @@ struct MedicalRecordsHeaderView: View {
                     } else {
                         UniversalCircleButton(action: {
                             hideKeyboard()
-                            withAnimation(.spring()) {
-                                navigationManager.showAccountView = true
+                            DispatchQueue.main.async {
+                                withAnimation(.spring()) {
+                                    navigationManager.showAccountView = true
+                                }
                             }
                         }) {
                             UserAvatarView()

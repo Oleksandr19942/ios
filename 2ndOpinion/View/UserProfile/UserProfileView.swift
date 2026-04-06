@@ -246,8 +246,10 @@ struct UserProfile: View {
                     onSettingsTap: {
                     },
                     onAccountTap: {
-                        withAnimation(.spring()) {
-                            navigationManager.showAccountView = true
+                        DispatchQueue.main.async {
+                            withAnimation(.spring()) {
+                                navigationManager.showAccountView = true
+                            }
                         }
                     },
                     accountOverlayNamespace: accountOverlayNamespace,

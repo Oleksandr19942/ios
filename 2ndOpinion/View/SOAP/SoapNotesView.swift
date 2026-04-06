@@ -199,8 +199,10 @@ struct SoapNotesView: View {
 
                         Spacer()
                         UniversalCircleButton(action: {
-                            withAnimation(.spring()) {
-                                navigationManager.showAccountView = true
+                            DispatchQueue.main.async {
+                                withAnimation(.spring()) {
+                                    navigationManager.showAccountView = true
+                                }
                             }
                         }) {
                             ZStack {

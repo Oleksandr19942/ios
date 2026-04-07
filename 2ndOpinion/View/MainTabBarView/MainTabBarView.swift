@@ -22,6 +22,7 @@ struct MainTabContainerView: View {
     @State private var accessoryShowPhotoPicker = false
     @State private var accessorySelectedFiles: [URL] = []
     @State private var accessorySelectedImages: [UIImage] = []
+    @State private var shouldSkipNextSearchChatCreation = false
     @FocusState private var accessoryFocusedField: ChatFocusField?
 
     private let tabBarHeight: CGFloat = 64
@@ -101,6 +102,7 @@ struct MainTabContainerView: View {
                     }
                 )
                 .toolbar(.hidden, for: .tabBar)
+                .toolbarBackground(.hidden, for: .tabBar)
             } label: {
                 dismissTabLabel
             }
@@ -114,7 +116,7 @@ struct MainTabContainerView: View {
             Tab(value: ModernTabSelection.records) {
                 MedicalRecordsView(
                     openMedecalRecordsView: .constant(true),
-                    onExploreAIComplete: {}
+                    onExploreAIComplete: handleExploreAICompletion
                 )
             } label: {
                 tabLabel(for: .records)
@@ -135,8 +137,12 @@ struct MainTabContainerView: View {
             case .summaries:
                 selectedTab = .summaries
             case .search:
-                Task {
-                    await createNewChatForSearchTab()
+                if shouldSkipNextSearchChatCreation {
+                    shouldSkipNextSearchChatCreation = false
+                } else {
+                    Task {
+                        await createNewChatForSearchTab()
+                    }
                 }
                 break
             }
@@ -152,7 +158,7 @@ struct MainTabContainerView: View {
                 case .records:
                     MedicalRecordsView(
                         openMedecalRecordsView: .constant(true),
-                        onExploreAIComplete: {}
+                        onExploreAIComplete: handleExploreAICompletion
                     )
                 case .summaries:
                     SoapNotesView()
@@ -177,6 +183,19 @@ struct MainTabContainerView: View {
                         .allowsHitTesting(false)
                 }
             }
+        }
+    }
+
+    private func handleExploreAICompletion() {
+        if #available(iOS 26.0, *) {
+            shouldSkipNextSearchChatCreation = true
+            var transaction = Transaction()
+            transaction.animation = nil
+            withTransaction(transaction) {
+                modernSelection = .search
+            }
+        } else {
+            dismiss()
         }
     }
 

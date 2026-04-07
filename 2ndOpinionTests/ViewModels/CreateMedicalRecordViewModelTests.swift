@@ -139,4 +139,37 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isSaving)
         XCTAssertNil(sut.errorMessage)
     }
+
+    // MARK: - load Tests
+
+    func testLoad_PreservesAttachmentLinkWhenFileIdMissing() {
+        let attachment = customFilesType(
+            fileId: nil,
+            link: "https://example.com/existing.pdf",
+            name: nil,
+            thumbnail: nil,
+            avatar: nil,
+            type: "application/pdf",
+            kind: nil,
+            informationType: nil,
+            structuredInformation: nil,
+            description: nil
+        )
+
+        let record = MedicalRecord(
+            id: "record-id",
+            userId: "user-id",
+            title: "Title",
+            reason: "Reason",
+            specialty: "Cardiology",
+            notes: "Notes",
+            attachments: [attachment],
+            createdAt: Temporal.DateTime(Date()),
+            owner: "owner-id"
+        )
+
+        sut.load(from: record)
+
+        XCTAssertEqual(sut.attachments, ["https://example.com/existing.pdf"])
+    }
 }

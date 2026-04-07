@@ -15,6 +15,8 @@ struct FilesView: View {
     var topPadding: CGFloat = 0
     var chatId: String? = nil
     var title: String = "Library".localized
+    var showsHeader: Bool = true
+    var onClose: (() -> Void)? = nil
 
     @State private var selectedFileUrl: String? = nil
     @State private var deletingFileId: String?
@@ -40,21 +42,27 @@ struct FilesView: View {
 
     var body: some View {
         VStack {
-            HStack {
-                UniversalCircleButton {
-                    dismiss()
-                } content: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .semibold))
+            if showsHeader {
+                HStack {
+                    UniversalCircleButton {
+                        if let onClose {
+                            onClose()
+                        } else {
+                            dismiss()
+                        }
+                    } content: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                    Spacer()
                 }
-                Spacer()
+                .padding(.leading, 16)
+                .overlay(
+                    Text(title)
+                        .customFont(style: .bodyLSemiCustom),
+                    alignment: .center
+                )
             }
-            .padding(.leading, 16)
-            .overlay(
-                Text(title)
-                    .customFont(style: .bodyLSemiCustom),
-                alignment: .center
-            )
             if fileListViewModel.isLoading {
                 CustomProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

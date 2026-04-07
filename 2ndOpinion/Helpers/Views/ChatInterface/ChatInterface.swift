@@ -73,117 +73,14 @@ struct ChatInterface: View {
         ZStack(alignment: .bottomTrailing) {
             VStack {
                 ScrollViewReader { scrollViewProxy in
-                    ScrollView {
-                        Color.clear
-                            .frame(height: topContentInset)
-
-                        if !isSavedMessages && chatViewModel.isLoadingPagination {
-                            CustomProgressView()
-                        }
-                        if isSavedMessages {
-                            ForEach(chatViewModel.savedItems, id: \.id) { item in
-                                messageView(for: item, scrollProxy: scrollViewProxy)
-                                    .id({
-                                        switch item {
-                                        case .message(let message):
-                                            return message.id
-                                        case .note(let note):
-                                            return note.id
-                                        }
-                                    }())
-                            }
-                        } else {
-                            ForEach(chatViewModel.messagesData, id: \.id) { message in
-                                messageView(for: message, scrollProxy: scrollViewProxy)
-                                    .id(message.id)
-                            }
-                        }
-                        if chatViewModel.showHTTPErrorView {
-                            ErrorsMessageView {
-                                Task {
-                                    await retryLastMessage()
-                                }
-                            } deleteMessage: {
-                                chatViewModel.deleteLastUserMessage()
-                            }
-                        } else if chatViewModel.showConnectionFailedView {
-                            ErrorsMessageView {
-                                Task {
-                                    await retryLastMessage()
-                                }
-                            } deleteMessage: {
-                                chatViewModel.deleteLastUserMessage()
-                            }
-                        } else if !networkMonitor.isConnected && chatViewModel.streamingAssistantMessageId == nil {
-                            ErrorsView(
-                                image: .connectionsFailed,
-                                title: "Connection failed".localized,
-                                subtitle: "You’re offline. Check your Internet connection.".localized
-                            )
-                            .onAppear {
-                                focusedField = nil
-                            }
-                        }
-                        if !isSavedMessages {
-                            HStack {
-                                if chatViewModel.isCurrentChatWaitingForResponse || summeryViewModel.isFetchingChatSummaries {
-                                    ShimmerTextView()
-                                        .frame(height: 40)
-                                        .id("shimmerLoading")
-                                }
-                                Spacer()
-                            }
-                            .padding(.leading, 8)
-                        }
-                        BottomSpacerTracker(id: "bottomSpacer") { contentMaxY in
-                            let scrollViewHeight = UIScreen.main.bounds.height
-                            let threshold: CGFloat = 100
-                            showScrollToBottomButton = contentMaxY > scrollViewHeight + threshold
-                        }
-                    }
+                    contentView(scrollViewProxy: scrollViewProxy)
                     .coordinateSpace(name: "scroll")
                     .overlay(alignment: .top) {
-                        if shouldShowInlineSearchBar {
-                            VStack(spacing: 0) {
-                                Color.clear
-                                    .frame(height: Self.headerTopPadding)
-
-                                SearchBarView(
-                                    searchText: $searchText,
-                                    isSearching: .constant(false),
-                                    isSearchActive: $isSearchActive,
-                                    cornerRadius: 22
-                                )
-                                .focused($searchFieldIsFocused)
-                            }
-                        } else {
-                            ChatInterfaceHeaderView(
-                                selectedMainTab: selectedMainTab,
-                                onSelectMainTab: onSelectMainTab,
-                                onContextHeaderTap: {
-                                    hideKeyboard()
-                                    withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
-                                        chatViewModel.showMenu = true
-                                    }
-                                },
-                                onLeadingHeaderButtonTap: onLeadingHeaderButtonTap,
-                                onTrailingHeaderButtonTap: onTrailingHeaderButtonTap,
-                                onCreateChatButtonTap: onCreateChatButtonTap,
-                                isSavedMessages: isSavedMessages,
-                                messageCount: chatViewModel.messagesData.count,
-                                savedItemCount: chatViewModel.savedItems.count,
-                                chatTopic: chatViewModel.chat?.topic,
-                                user: userViewModel.user,
-                                activeAccount: userViewModel.activeAccount,
-                                accountOverlayNamespace: accountOverlayNamespace,
-                                accountOverlayHeroID: accountOverlayHeroID,
-                                isMenuShown: chatViewModel.showMenu
-                            )
-                        }
+                        topOverlayView
                     }
                     .overlay(
                         Group {
-                            if showScrollToBottomButton {
+                            if showScrollToBottomButton && !showFilesView {
                                 ScrollToBottomButtonView(
                                     scrollAction: { scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom) },
                                     showScrollButton: true,
@@ -242,7 +139,7 @@ struct ChatInterface: View {
                             )
                             .contentShape(Rectangle())
                             
-                            if !isSearchActive && !chatViewModel.isSelectingMessages {
+                            if !showFilesView && !isSearchActive && !chatViewModel.isSelectingMessages {
                                 MessageInputView(
                                     messageText: $messageText,
                                     showOptions: $showOptions,
@@ -393,7 +290,6 @@ struct ChatInterface: View {
                     }
                 }
             }
-            
             if !isSavedMessages {
                 if chatViewModel.messagesData.isEmpty {
                     EmptyStateChatView(isVisible: true)
@@ -480,13 +376,7 @@ struct ChatInterface: View {
                 userId: userViewModel.activeAccount?.id ?? userViewModel.user?.id
             )
         }
-        .sheet(isPresented: $showFilesView) {
-            FilesView(
-                topPadding: 24,
-                chatId: chatViewModel.chat?.id,
-                title: "Files".localized
-            )
-        }
+        .animation(.easeInOut(duration: 0.2), value: showFilesView)
         .onChange(of: isSearchActive) { _, isActive in
             guard !isSavedMessages else { return }
 
@@ -497,6 +387,172 @@ struct ChatInterface: View {
             } else {
                 searchFieldIsFocused = false
             }
+        }
+    }
+
+    @ViewBuilder
+    private func contentView(scrollViewProxy: ScrollViewProxy) -> some View {
+        ZStack {
+            chatContentView(scrollViewProxy: scrollViewProxy)
+                .opacity(showFilesView ? 0 : 1)
+                .allowsHitTesting(!showFilesView)
+
+            if showFilesView {
+                filesContentView
+            }
+        }
+    }
+
+    private var filesContentView: some View {
+        FilesView(
+            topPadding: topContentInset,
+            chatId: chatViewModel.chat?.id,
+            title: "Files".localized,
+            showsHeader: false,
+            onClose: {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showFilesView = false
+                }
+            }
+        )
+        .transition(.opacity)
+    }
+
+    private func chatContentView(scrollViewProxy: ScrollViewProxy) -> some View {
+        ScrollView {
+            Color.clear
+                .frame(height: topContentInset)
+
+            if !isSavedMessages && chatViewModel.isLoadingPagination {
+                CustomProgressView()
+            }
+
+            messagesListView(scrollViewProxy: scrollViewProxy)
+            errorStateView
+            loadingFooterView
+
+            BottomSpacerTracker(id: "bottomSpacer") { contentMaxY in
+                let scrollViewHeight = UIScreen.main.bounds.height
+                let threshold: CGFloat = 100
+                showScrollToBottomButton = contentMaxY > scrollViewHeight + threshold
+            }
+        }
+        .transition(.opacity)
+    }
+
+    @ViewBuilder
+    private func messagesListView(scrollViewProxy: ScrollViewProxy) -> some View {
+        if isSavedMessages {
+            ForEach(chatViewModel.savedItems, id: \.id) { item in
+                messageView(for: item, scrollProxy: scrollViewProxy)
+                    .id(savedItemID(for: item))
+            }
+        } else {
+            ForEach(chatViewModel.messagesData, id: \.id) { message in
+                messageView(for: message, scrollProxy: scrollViewProxy)
+                    .id(message.id)
+            }
+        }
+    }
+
+    private func savedItemID(for item: SavedItem) -> String {
+        switch item {
+        case .message(let message):
+            return message.id
+        case .note(let note):
+            return note.id
+        }
+    }
+
+    @ViewBuilder
+    private var errorStateView: some View {
+        if chatViewModel.showHTTPErrorView {
+            ErrorsMessageView {
+                Task {
+                    await retryLastMessage()
+                }
+            } deleteMessage: {
+                chatViewModel.deleteLastUserMessage()
+            }
+        } else if chatViewModel.showConnectionFailedView {
+            ErrorsMessageView {
+                Task {
+                    await retryLastMessage()
+                }
+            } deleteMessage: {
+                chatViewModel.deleteLastUserMessage()
+            }
+        } else if !networkMonitor.isConnected && chatViewModel.streamingAssistantMessageId == nil {
+            ErrorsView(
+                image: .connectionsFailed,
+                title: "Connection failed".localized,
+                subtitle: "You’re offline. Check your Internet connection.".localized
+            )
+            .onAppear {
+                focusedField = nil
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var loadingFooterView: some View {
+        if !isSavedMessages {
+            HStack {
+                if chatViewModel.isCurrentChatWaitingForResponse || summeryViewModel.isFetchingChatSummaries {
+                    ShimmerTextView()
+                        .frame(height: 40)
+                        .id("shimmerLoading")
+                }
+                Spacer()
+            }
+            .padding(.leading, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var topOverlayView: some View {
+        if shouldShowInlineSearchBar && !showFilesView {
+            VStack(spacing: 0) {
+                Color.clear
+                    .frame(height: Self.headerTopPadding)
+
+                SearchBarView(
+                    searchText: $searchText,
+                    isSearching: .constant(false),
+                    isSearchActive: $isSearchActive,
+                    cornerRadius: 22
+                )
+                .focused($searchFieldIsFocused)
+            }
+        } else {
+            ChatInterfaceHeaderView(
+                selectedMainTab: selectedMainTab,
+                onSelectMainTab: onSelectMainTab,
+                onContextHeaderTap: {
+                    hideKeyboard()
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+                        chatViewModel.showMenu = true
+                    }
+                },
+                onLeadingHeaderButtonTap: onLeadingHeaderButtonTap,
+                onTrailingHeaderButtonTap: onTrailingHeaderButtonTap,
+                onCreateChatButtonTap: onCreateChatButtonTap,
+                onFilesBackTap: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showFilesView = false
+                    }
+                },
+                isSavedMessages: isSavedMessages,
+                messageCount: chatViewModel.messagesData.count,
+                savedItemCount: chatViewModel.savedItems.count,
+                chatTopic: chatViewModel.chat?.topic,
+                user: userViewModel.user,
+                activeAccount: userViewModel.activeAccount,
+                accountOverlayNamespace: accountOverlayNamespace,
+                accountOverlayHeroID: accountOverlayHeroID,
+                isMenuShown: chatViewModel.showMenu,
+                isShowingFiles: showFilesView
+            )
         }
     }
 

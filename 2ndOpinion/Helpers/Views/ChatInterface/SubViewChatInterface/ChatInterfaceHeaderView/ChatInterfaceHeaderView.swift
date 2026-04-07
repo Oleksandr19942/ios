@@ -17,6 +17,7 @@ struct ChatInterfaceHeaderView: View {
     let onLeadingHeaderButtonTap: () -> Void
     let onTrailingHeaderButtonTap: () -> Void
     let onCreateChatButtonTap: () -> Void
+    let onFilesBackTap: () -> Void
     let isSavedMessages: Bool
     let messageCount: Int
     let savedItemCount: Int
@@ -26,6 +27,7 @@ struct ChatInterfaceHeaderView: View {
     let accountOverlayNamespace: Namespace.ID
     let accountOverlayHeroID: String
     let isMenuShown: Bool
+    let isShowingFiles: Bool
 
     private var shouldShowChatNotesSegmentedControl: Bool {
         if isSavedMessages {
@@ -36,6 +38,10 @@ struct ChatInterfaceHeaderView: View {
     }
 
     private var shouldShowCenterSegmentedControl: Bool {
+        if isShowingFiles {
+            return false
+        }
+
         if selectedMainTab == .notes {
             return true
         }
@@ -44,6 +50,10 @@ struct ChatInterfaceHeaderView: View {
     }
 
     private var shouldShowTrailingAvatarButton: Bool {
+        if isShowingFiles {
+            return false
+        }
+
         if selectedMainTab == .notes {
             return true
         }
@@ -57,9 +67,14 @@ struct ChatInterfaceHeaderView: View {
                 .frame(height: Self.contentTopSpacing)
 
             HStack(spacing: 12) {
-                UniversalCircleButton(action: onLeadingHeaderButtonTap) {
-                    Image(.menu)
-                        .font(.system(size: 16, weight: .semibold))
+                UniversalCircleButton(action: isShowingFiles ? onFilesBackTap : onLeadingHeaderButtonTap) {
+                    if isShowingFiles {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                    } else {
+                        Image(.menu)
+                            .font(.system(size: 16, weight: .semibold))
+                    }
                 }
 
                 Spacer(minLength: 0)
@@ -74,13 +89,18 @@ struct ChatInterfaceHeaderView: View {
                     userDisplayName: user?.displayableName ?? "",
                     avatarImage: resolvedAvatarImage,
                     initials: resolvedInitials,
-                    isMenuShown: isMenuShown
+                    isMenuShown: isMenuShown,
+                    isShowingFiles: isShowingFiles
                 )
                 .frame(width: 200, height: 44)
+                .allowsHitTesting(!isShowingFiles)
 
                 Spacer(minLength: 0)
 
-                if shouldShowTrailingAvatarButton {
+                if isShowingFiles {
+                    Color.clear
+                        .frame(width: 44, height: 44)
+                } else if shouldShowTrailingAvatarButton {
                     UniversalCircleButton(action: onTrailingHeaderButtonTap) {
                         ZStack {
                             UserAvatarView()
@@ -140,10 +160,26 @@ private struct ChatInterfaceHeaderCenterContent: View {
     let avatarImage: UIImage?
     let initials: String
     let isMenuShown: Bool
+    let isShowingFiles: Bool
 
     var body: some View {
         Group {
-            if shouldShowChatNotesSegmentedControl {
+            if isShowingFiles {
+                ChatInterfaceContextHeaderPill(
+                    isSavedMessages: isSavedMessages,
+                    chatTopic: chatTopic,
+                    userDisplayName: userDisplayName,
+                    avatarImage: avatarImage,
+                    initials: initials,
+                    isMenuShown: isMenuShown,
+                    onTap: onContextHeaderTap,
+                    titleOverride: "Files".localized,
+                    subtitleOverride: nil,
+                    leadingImageResource: .fikesChatG,
+                    showAvatar: false,
+                    showsDisclosure: false
+                )
+            } else if shouldShowChatNotesSegmentedControl {
                 ChatNotesSegmentedControl(selectedTab: selectedMainTab) { tab in
                     onSelectMainTab(tab)
                 }
@@ -169,8 +205,15 @@ private struct ChatInterfaceContextHeaderPillContent: View {
     let avatarImage: UIImage?
     let initials: String
     var showAvatar: Bool = true
+    var titleOverride: String? = nil
+    var subtitleOverride: String? = nil
+    var leadingImageResource: ImageResource? = nil
 
     private var title: String {
+        if let titleOverride {
+            return titleOverride
+        }
+
         if isSavedMessages {
             return "Notes".localized
         }
@@ -181,7 +224,10 @@ private struct ChatInterfaceContextHeaderPillContent: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if showAvatar {
+            if let leadingImageResource {
+                Image(leadingImageResource)
+                    .frame(width: 32, height: 32)
+            } else if showAvatar {
                 ChatInterfaceHeaderPillAvatar(avatarImage: avatarImage, initials: initials)
             }
 
@@ -192,13 +238,23 @@ private struct ChatInterfaceContextHeaderPillContent: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
 
-                Text(userDisplayName)
-                    .font(.system(size: 12, weight: .regular))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.black.opacity(0.56))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                if let subtitleOverride {
+                    Text(subtitleOverride)
+                        .font(.system(size: 12, weight: .regular))
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.black.opacity(0.56))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                } else if !isSavedMessages {
+                    Text(userDisplayName)
+                        .font(.system(size: 12, weight: .regular))
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.black.opacity(0.56))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -213,6 +269,11 @@ private struct ChatInterfaceContextHeaderPill: View {
     let initials: String
     let isMenuShown: Bool
     let onTap: () -> Void
+    var titleOverride: String? = nil
+    var subtitleOverride: String? = nil
+    var leadingImageResource: ImageResource? = nil
+    var showAvatar: Bool = true
+    var showsDisclosure: Bool = true
 
     var body: some View {
         HStack(spacing: 8) {
@@ -221,13 +282,22 @@ private struct ChatInterfaceContextHeaderPill: View {
                 chatTopic: chatTopic,
                 userDisplayName: userDisplayName,
                 avatarImage: avatarImage,
-                initials: initials
+                initials: initials,
+                showAvatar: showAvatar,
+                titleOverride: titleOverride,
+                subtitleOverride: subtitleOverride,
+                leadingImageResource: leadingImageResource
             )
 
-            Image(.openChatDetail)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
+            if showsDisclosure {
+                Image(.openChatDetail)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+            } else if leadingImageResource != nil {
+                Color.clear
+                    .frame(width: 32, height: 32)
+            }
         }
         .padding(.horizontal, 6)
         .frame(width: 200, height: 44)

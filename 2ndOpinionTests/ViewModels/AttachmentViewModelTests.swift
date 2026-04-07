@@ -166,6 +166,51 @@ final class AttachmentViewModelTests: XCTestCase {
         }
     }
 
+    func testExistingAttachmentIdentifiers_ReturnsOnlyRemoteURLs() {
+        let remoteFile = customFilesType(
+            fileId: "remote-file-id",
+            link: "https://example.com/existing.pdf",
+            name: nil,
+            thumbnail: nil,
+            avatar: nil,
+            type: "application/pdf",
+            kind: nil,
+            informationType: nil,
+            structuredInformation: nil,
+            description: nil
+        )
+
+        sut.mapFromCustomFiles([remoteFile])
+        sut.addImage(createTestImage())
+
+        XCTAssertEqual(sut.existingAttachmentIdentifiers, ["https://example.com/existing.pdf"])
+    }
+
+    func testNewLocalAttachments_ReturnsOnlyFileBasedAttachments() {
+        let remoteFile = customFilesType(
+            fileId: "remote-file-id",
+            link: "https://example.com/existing.pdf",
+            name: nil,
+            thumbnail: nil,
+            avatar: nil,
+            type: "application/pdf",
+            kind: nil,
+            informationType: nil,
+            structuredInformation: nil,
+            description: nil
+        )
+
+        sut.mapFromCustomFiles([remoteFile])
+        sut.addImage(createTestImage())
+
+        XCTAssertEqual(sut.newLocalAttachments.count, 1)
+        if case .image = sut.newLocalAttachments[0] {
+            XCTAssertTrue(true)
+        } else {
+            XCTFail("Expected only local image attachment")
+        }
+    }
+
     func testMapFromCustomFiles_NilLink_SkipsFile() {
         // Given
         let file = customFilesType(

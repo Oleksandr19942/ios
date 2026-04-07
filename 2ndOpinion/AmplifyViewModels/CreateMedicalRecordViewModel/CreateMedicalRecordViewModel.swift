@@ -305,7 +305,9 @@ extension CreateMedicalRecordViewModel {
         self.reason = record.reason ?? ""
         self.notes = record.notes ?? ""
         self.selectedDate = record.createdAt?.foundationDate ?? Date()
-        self.attachments = record.attachments?.compactMap { $0?.fileId } ?? []
+        self.attachments = record.attachments?.compactMap { attachment in
+            attachment?.link ?? attachment?.fileId
+        } ?? []
         self.owner = record.owner
         self.userId = record.userId
 

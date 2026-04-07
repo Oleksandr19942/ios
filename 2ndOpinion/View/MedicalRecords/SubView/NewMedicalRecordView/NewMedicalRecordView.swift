@@ -54,8 +54,9 @@ struct NewMedicalRecordView: View {
                         Task {
                             if let user = userViewModel.user {
                                 presentationMode.wrappedValue.dismiss()
-                                let urls = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
-                                allfiles = urls
+                                let existingAttachmentIds = attachmentViewModel.existingAttachmentIdentifiers
+                                let uploadedAttachmentIds = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
+                                allfiles = existingAttachmentIds + uploadedAttachmentIds
                                 
                                 let success: Bool
                                 if let _ = createMedicalRecordViewModel.id {
@@ -306,7 +307,7 @@ struct NewMedicalRecordView: View {
     func uploadAllAttachments(userId: String, chatId: String) async -> [String] {
         var uploadedUrls: [String] = []
         
-        for attachment in attachmentViewModel.tempAttachments {
+        for attachment in attachmentViewModel.newLocalAttachments {
             switch attachment {
             case .image(_, let url), .document(let url):
                 let fileName = url.lastPathComponent

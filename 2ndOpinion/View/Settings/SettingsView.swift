@@ -338,6 +338,7 @@ struct SettingsView: View {
             userViewModel.clearUserData()
             healthKitManager.reset()
             navigationManager.showAccountView = false
+            navigationManager.showSettingsView = false
             userViewModel.openLogIn = true
         }
     }

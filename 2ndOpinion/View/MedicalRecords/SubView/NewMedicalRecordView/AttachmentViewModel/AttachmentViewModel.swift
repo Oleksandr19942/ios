@@ -93,6 +93,25 @@ class AttachmentViewModel: ObservableObject {
             }
         )
     }
+
+    var existingAttachmentIdentifiers: [String] {
+        tempAttachments.compactMap { attachment in
+            switch attachment {
+            case .image(_, let url), .document(let url):
+                guard !url.isFileURL else { return nil }
+                return url.absoluteString
+            }
+        }
+    }
+
+    var newLocalAttachments: [TempAttachment] {
+        tempAttachments.filter { attachment in
+            switch attachment {
+            case .image(_, let url), .document(let url):
+                return url.isFileURL
+            }
+        }
+    }
     
     func mapFromCustomFiles(_ files: [customFilesType]) {
         tempAttachments.removeAll()

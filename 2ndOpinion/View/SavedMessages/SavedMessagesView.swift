@@ -41,6 +41,11 @@ struct SavedMessagesView: View {
 
         return nil
     }
+
+    private var resolvedInitialMainTab: MainTab? {
+        guard #available(iOS 26.0, *) else { return nil }
+        return navigationManager.lastActiveMainTab
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -134,7 +139,7 @@ struct SavedMessagesView: View {
             }
         }
         .fullScreenCover(isPresented: $showMainTabContainer) {
-            MainTabContainerView()
+            MainTabContainerView(initialTab: resolvedInitialMainTab)
         }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)

@@ -13,11 +13,10 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var summeryViewModel: SummeryViewModel
     @EnvironmentObject private var chatViewModel: ChatViewModel
     @EnvironmentObject private var userViewModel: UserViewModel
+    @EnvironmentObject private var navigationManager: NavigationManager
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
     @State private var modernSelection: ModernTabSelection
-    @State private var hasPresentedInitialSearch = false
-    @State private var isModernContainerReady = false
     @State private var accessoryMessageText = ""
     @State private var accessoryShowOptions = false
     @State private var accessoryIsFilePickerPresented = false
@@ -52,9 +51,14 @@ struct MainTabContainerView: View {
         }
     }
 
-    init(opensOnSearch: Bool = false) {
+    init(opensOnSearch: Bool = false, initialTab: MainTab? = nil) {
         self.opensOnSearch = opensOnSearch
-        _modernSelection = State(initialValue: .profile)
+
+        let resolvedInitialTab = initialTab ?? .profile
+        _selectedTab = State(initialValue: resolvedInitialTab)
+        _modernSelection = State(
+            initialValue: opensOnSearch ? .search : ModernTabSelection(tab: resolvedInitialTab)
+        )
     }
 
     private var modernSelectionBinding: Binding<ModernTabSelection> {
@@ -73,11 +77,7 @@ struct MainTabContainerView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if #available(iOS 26.0, *) {
-                if isModernContainerReady || !opensOnSearch {
-                    modernTabContainer
-                } else {
-                    Color.clear
-                }
+                modernTabContainer
             } else {
                 legacyTabContainer
             }
@@ -92,22 +92,7 @@ struct MainTabContainerView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: isSummaryToastVisible)
         .onAppear {
-            if #available(iOS 26.0, *) {
-                guard opensOnSearch else {
-                    isModernContainerReady = true
-                    return
-                }
-
-                guard !hasPresentedInitialSearch else { return }
-                hasPresentedInitialSearch = true
-
-                DispatchQueue.main.async {
-                    modernSelection = .search
-                    isModernContainerReady = true
-                }
-            } else {
-                isModernContainerReady = true
-            }
+            navigationManager.lastActiveMainTab = selectedTab
         }
     }
 
@@ -156,10 +141,13 @@ struct MainTabContainerView: View {
             switch newValue {
             case .profile:
                 selectedTab = .profile
+                navigationManager.lastActiveMainTab = .profile
             case .records:
                 selectedTab = .records
+                navigationManager.lastActiveMainTab = .records
             case .summaries:
                 selectedTab = .summaries
+                navigationManager.lastActiveMainTab = .summaries
             case .search:
                 if shouldSkipNextSearchChatCreation {
                     shouldSkipNextSearchChatCreation = false

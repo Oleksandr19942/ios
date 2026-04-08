@@ -430,11 +430,6 @@ struct ChatInterface: View {
         ScrollView {
             Color.clear
                 .frame(height: topContentInset)
-
-            if !isSavedMessages && chatViewModel.isLoadingPagination {
-                CustomProgressView()
-            }
-
             messagesListView(scrollViewProxy: scrollViewProxy)
             errorStateView
             loadingFooterView

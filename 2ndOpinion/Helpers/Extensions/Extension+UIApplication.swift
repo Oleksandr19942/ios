@@ -9,17 +9,11 @@ import SwiftUI
 
 extension UIApplication {
     static var topSafeAreaInset: CGFloat {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.windows
-            .first?.safeAreaInsets.top ?? 0
+        keyWindow?.safeAreaInsets.top ?? 0
     }
 
     static var bottomSafeAreaInset: CGFloat {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.windows
-            .first?.safeAreaInsets.bottom ?? 0
+        keyWindow?.safeAreaInsets.bottom ?? 0
     }
 
     static var hasPresentedViewController: Bool {
@@ -42,5 +36,30 @@ extension UIApplication {
         }
 
         return currentViewController
+    }
+
+    private static var keyWindow: UIWindow? {
+        if let activeSceneKeyWindow = resolveKeyWindow(inActiveScenesOnly: true) {
+            return activeSceneKeyWindow
+        }
+
+        return resolveKeyWindow(inActiveScenesOnly: false)
+    }
+
+    private static func resolveKeyWindow(inActiveScenesOnly: Bool) -> UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes
+        let windowScenes: [UIWindowScene] = scenes.compactMap { $0 as? UIWindowScene }
+
+        let filteredScenes: [UIWindowScene]
+        if inActiveScenesOnly {
+            filteredScenes = windowScenes.filter {
+                $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive
+            }
+        } else {
+            filteredScenes = windowScenes
+        }
+
+        let windows: [UIWindow] = filteredScenes.flatMap(\.windows)
+        return windows.first(where: { $0.isKeyWindow })
     }
 }

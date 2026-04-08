@@ -94,7 +94,7 @@ struct ChatInterfaceHeaderView: View {
                     isMenuShown: isMenuShown,
                     isShowingFiles: isShowingFiles
                 )
-                .frame(width: 200, height: 44)
+                .frame(width: 128, height: 44)
                 .allowsHitTesting(!isShowingFiles)
 
                 Spacer(minLength: 0)
@@ -149,6 +149,7 @@ struct ChatInterfaceHeaderView: View {
     private var backdropHeight: CGFloat {
         UIApplication.topSafeAreaInset + 88
     }
+
 }
 
 private struct ChatInterfaceHeaderCenterContent: View {

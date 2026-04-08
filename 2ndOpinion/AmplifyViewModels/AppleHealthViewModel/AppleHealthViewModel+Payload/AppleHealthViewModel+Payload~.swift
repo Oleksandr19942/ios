@@ -67,9 +67,9 @@ extension AppleHealthViewModel {
             basalEnergy: healthManager.basalEnergySamples.map {
                 TimedValue(date: $0.date, value: $0.kcal)
             },
-            stepCount: healthManager.stepCountSamples.map {
-                TimedValue(date: $0.startDate, value: $0.stepCount)
-            },
+            stepCount: [
+                TimedValue(date: Date(), value: Double(healthManager.stepCountToday))
+            ],
             distanceWalkingRunning: healthManager.distanceWalkingRunningSamples.map {
                 TimedValue(date: $0.date, value: $0.meters)
             },

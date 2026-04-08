@@ -22,6 +22,7 @@ struct ChatInterfaceHeaderView: View {
     let messageCount: Int
     let savedItemCount: Int
     let chatTopic: String?
+    let filesSubtitle: String
     let user: UserDataModel?
     let activeAccount: User?
     let accountOverlayNamespace: Namespace.ID
@@ -86,6 +87,7 @@ struct ChatInterfaceHeaderView: View {
                     onContextHeaderTap: onContextHeaderTap,
                     isSavedMessages: isSavedMessages,
                     chatTopic: chatTopic,
+                    filesSubtitle: filesSubtitle,
                     userDisplayName: user?.displayableName ?? "",
                     avatarImage: resolvedAvatarImage,
                     initials: resolvedInitials,
@@ -156,6 +158,7 @@ private struct ChatInterfaceHeaderCenterContent: View {
     let onContextHeaderTap: () -> Void
     let isSavedMessages: Bool
     let chatTopic: String?
+    let filesSubtitle: String
     let userDisplayName: String
     let avatarImage: UIImage?
     let initials: String
@@ -173,10 +176,10 @@ private struct ChatInterfaceHeaderCenterContent: View {
                     initials: initials,
                     isMenuShown: isMenuShown,
                     onTap: onContextHeaderTap,
-                    titleOverride: "Files".localized,
-                    subtitleOverride: nil,
-                    leadingImageResource: .fikesChatG,
-                    showAvatar: false,
+                    titleOverride: nil,
+                    subtitleOverride: filesSubtitle,
+                    leadingImageResource: nil,
+                    showAvatar: true,
                     showsDisclosure: false
                 )
             } else if shouldShowChatNotesSegmentedControl {
@@ -295,6 +298,9 @@ private struct ChatInterfaceContextHeaderPill: View {
                     .scaledToFit()
                     .frame(width: 24, height: 24)
             } else if leadingImageResource != nil {
+                Color.clear
+                    .frame(width: 32, height: 32)
+            } else if showAvatar {
                 Color.clear
                     .frame(width: 32, height: 32)
             }

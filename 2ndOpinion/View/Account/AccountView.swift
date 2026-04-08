@@ -47,6 +47,7 @@ struct AccountView: View {
                     }
                 }
             )
+            .padding(.horizontal, 8)
 
             VStack(spacing: 16) {
                 ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
@@ -121,7 +122,7 @@ struct AccountView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22))
             }
             .padding(.horizontal)
-            .padding(.bottom, 8)
+            .padding(.bottom, 12)
             .disabled(addChildAction == .disableButton)
         }
         .onAppear {

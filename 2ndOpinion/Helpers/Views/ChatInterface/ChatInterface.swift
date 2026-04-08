@@ -18,6 +18,7 @@ struct ChatInterface: View {
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var noteViewModel: NoteViewModel
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var fileListViewModel: FileListViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
@@ -67,6 +68,13 @@ struct ChatInterface: View {
 
     private var topContentInset: CGFloat {
         shouldShowInlineSearchBar ? 58 + Self.headerTopPadding : 50 + Self.headerTopPadding
+    }
+
+    private var filesSubtitle: String {
+        let count = fileListViewModel.files.count
+        return count == 0
+            ? "files_empty_state".localized
+            : String(format: "files_count".localized, count)
     }
     
     var body: some View {
@@ -546,6 +554,7 @@ struct ChatInterface: View {
                 messageCount: chatViewModel.messagesData.count,
                 savedItemCount: chatViewModel.savedItems.count,
                 chatTopic: chatViewModel.chat?.topic,
+                filesSubtitle: filesSubtitle,
                 user: userViewModel.user,
                 activeAccount: userViewModel.activeAccount,
                 accountOverlayNamespace: accountOverlayNamespace,

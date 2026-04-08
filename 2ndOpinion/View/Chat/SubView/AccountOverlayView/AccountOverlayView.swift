@@ -51,10 +51,14 @@ struct AccountOverlayView: View {
     private var accountView: some View {
         if #available(iOS 26.0, *) {
             AccountView(isPresented: $isShown)
+                .contentShape(Rectangle())
+                .onTapGesture {}
                 .shadow(color: .black.opacity(0.116), radius: 8, x: 2.4, y: 0.8)
                 .glassEffectID(heroID, in: namespace)
         } else {
             AccountView(isPresented: $isShown)
+                .contentShape(Rectangle())
+                .onTapGesture {}
                 .shadow(color: .black.opacity(0.116), radius: 8, x: 2.4, y: 0.8)
         }
     }

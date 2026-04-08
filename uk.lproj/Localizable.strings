@@ -879,3 +879,5 @@
 "specialty_radiology" = "Радіологія";
 "specialty_urology" = "Урологія";
 "specialty_other" = "Інше";
+"files_empty_state" = "Немає файлів";
+"files_count" = "%d файлів";

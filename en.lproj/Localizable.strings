@@ -876,3 +876,5 @@
 "specialty_radiology" = "Radiology";
 "specialty_urology" = "Urology";
 "specialty_other" = "Other";
+"files_empty_state" = "No files";
+"files_count" = "%d files";

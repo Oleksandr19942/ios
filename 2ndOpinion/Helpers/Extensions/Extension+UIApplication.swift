@@ -8,12 +8,14 @@
 import SwiftUI
 
 extension UIApplication {
+    private static var cachedSafeAreaInsets: UIEdgeInsets = .zero
+
     static var topSafeAreaInset: CGFloat {
-        keyWindow?.safeAreaInsets.top ?? 0
+        stabilizedSafeAreaInsets.top
     }
 
     static var bottomSafeAreaInset: CGFloat {
-        keyWindow?.safeAreaInsets.bottom ?? 0
+        stabilizedSafeAreaInsets.bottom
     }
 
     static var hasPresentedViewController: Bool {
@@ -44,6 +46,50 @@ extension UIApplication {
         }
 
         return resolveKeyWindow(inActiveScenesOnly: false)
+    }
+
+    private static var stabilizedSafeAreaInsets: UIEdgeInsets {
+        let currentInsets = resolveSafeAreaInsets(inActiveScenesOnly: true)
+        if currentInsets.top > 0 || currentInsets.bottom > 0 {
+            cachedSafeAreaInsets = currentInsets
+            return currentInsets
+        }
+
+        let fallbackInsets = resolveSafeAreaInsets(inActiveScenesOnly: false)
+        if fallbackInsets.top > 0 || fallbackInsets.bottom > 0 {
+            cachedSafeAreaInsets = fallbackInsets
+            return fallbackInsets
+        }
+
+        if #available(iOS 26.0, *),
+           cachedSafeAreaInsets.top > 0 || cachedSafeAreaInsets.bottom > 0 {
+            return cachedSafeAreaInsets
+        }
+
+        return .zero
+    }
+
+    private static func resolveSafeAreaInsets(inActiveScenesOnly: Bool) -> UIEdgeInsets {
+        let scenes = UIApplication.shared.connectedScenes
+        let windowScenes: [UIWindowScene] = scenes.compactMap { $0 as? UIWindowScene }
+
+        let filteredScenes: [UIWindowScene]
+        if inActiveScenesOnly {
+            filteredScenes = windowScenes.filter {
+                $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive
+            }
+        } else {
+            filteredScenes = windowScenes
+        }
+
+        let windows = filteredScenes.flatMap(\.windows)
+        if let keyWindow = windows.first(where: { $0.isKeyWindow }) {
+            return keyWindow.safeAreaInsets
+        }
+
+        let maxTopInset = windows.map(\.safeAreaInsets.top).max() ?? 0
+        let maxBottomInset = windows.map(\.safeAreaInsets.bottom).max() ?? 0
+        return UIEdgeInsets(top: maxTopInset, left: 0, bottom: maxBottomInset, right: 0)
     }
 
     private static func resolveKeyWindow(inActiveScenesOnly: Bool) -> UIWindow? {

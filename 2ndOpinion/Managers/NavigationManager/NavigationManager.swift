@@ -12,6 +12,7 @@ class NavigationManager: ObservableObject {
     @Published var showAccountView: Bool = false
     @Published var showChildProfile: Bool = false
     @Published var savedMessagesTrailingAccessoryIcon: ImageResource?
+    @Published var lastActiveMainTab: MainTab = .profile
 
     @Published var activeRoute: Route = .chat
 

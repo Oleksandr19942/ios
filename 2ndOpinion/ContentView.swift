@@ -18,6 +18,11 @@ struct ContentView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
 
+    private var resolvedInitialMainTab: MainTab? {
+        guard #available(iOS 26.0, *) else { return nil }
+        return navigationManager.lastActiveMainTab
+    }
+
     var body: some View {
         ZStack {
             if userViewModel.openLogIn {
@@ -67,7 +72,7 @@ struct ContentView: View {
         switch navigationManager.activeRoute {
         case .chat:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true)
+                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
             } else {
                 ChatView()
             }
@@ -85,7 +90,7 @@ struct ContentView: View {
             )
         default:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true)
+                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
             } else {
                 ChatView()
             }
@@ -105,7 +110,7 @@ struct ContentView: View {
             SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true)
+                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
             } else {
                 ChatView()
             }

@@ -57,7 +57,6 @@ struct ChatInterface: View {
     @State private var showFilesView = false
     @State private var pendingInitialBottomScrollChatId: String?
     @State private var initialBottomScrollSequence = 0
-    @State private var messageInputHeight: CGFloat = 0
     @State private var isKeyboardHideTransitionInProgress = false
     @State private var isKeyboardShowTransitionInProgress = false
     @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
@@ -97,8 +96,6 @@ struct ChatInterface: View {
                 )
             )
             .blur(radius: 4)
-            .offset(y: UIApplication.bottomSafeAreaInset)
-            .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
     }
     
@@ -211,12 +208,6 @@ struct ChatInterface: View {
                                     },
                                     isSavedMessages: isSavedMessages
                                 )
-                                .background {
-                                    GeometryReader { proxy in
-                                        Color.clear
-                                            .preference(key: ChatInputHeightPreferenceKey.self, value: proxy.size.height)
-                                    }
-                                }
                             }
                         }
                         .background(alignment: .bottom) {
@@ -305,21 +296,6 @@ struct ChatInterface: View {
                         if let selectedResultIndex, selectedResultIndex >= orderedIds.count {
                             self.selectedResultIndex = nil
                         }
-                    }
-                    .onPreferenceChange(ChatInputHeightPreferenceKey.self) { newHeight in
-                        let clampedHeight = max(0, newHeight)
-                        guard abs(clampedHeight - messageInputHeight) > 0.5 else { return }
-                        messageInputHeight = clampedHeight
-
-                        guard focusedField == .message,
-                              !isKeyboardShowTransitionInProgress,
-                              !isKeyboardHideTransitionInProgress,
-                              !isSearchActive,
-                              !chatViewModel.isSelectingMessages else {
-                            return
-                        }
-
-                        keepBottomAnchoredDuringComposerResize(proxy: scrollViewProxy)
                     }
                     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
                         let keyboardIsHiding = isKeyboardHiding(notification: notification)
@@ -428,7 +404,6 @@ struct ChatInterface: View {
                 userId: userViewModel.activeAccount?.id ?? userViewModel.user?.id
             )
         }
-        .animation(.easeInOut(duration: 0.2), value: showFilesView)
         .onChange(of: isSearchActive) { _, isActive in
             guard !isSavedMessages else { return }
 
@@ -1055,12 +1030,6 @@ struct ChatInterface: View {
         return chatViewModel.orderedSearchResultIds()
     }
 
-    private func keepBottomAnchoredDuringComposerResize(proxy: ScrollViewProxy) {
-        withAnimation(.easeOut(duration: 0.2)) {
-            proxy.scrollTo("bottomSpacer", anchor: .bottom)
-        }
-    }
-
     private func syncBottomScrollWithKeyboard(notification: Notification, proxy: ScrollViewProxy) {
         let keyboardIsHiding = isKeyboardHiding(notification: notification)
         let animation = keyboardAnimation(from: notification)
@@ -1124,12 +1093,4 @@ struct ChatInterface: View {
         return endFrame.minY >= UIScreen.main.bounds.height - 1
     }
 
-}
-
-private struct ChatInputHeightPreferenceKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
 }

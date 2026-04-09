@@ -29,7 +29,6 @@ struct SavedMessagesView: View {
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var isChatListPresented = false
-    @State private var showMainTabContainer = false
     @Namespace private var accountOverlayNamespace
     
     @FocusState private var focusedField: ChatFocusField?
@@ -42,11 +41,6 @@ struct SavedMessagesView: View {
         return nil
     }
 
-    private var resolvedInitialMainTab: MainTab? {
-        guard #available(iOS 26.0, *) else { return nil }
-        return navigationManager.lastActiveMainTab
-    }
-    
     var body: some View {
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
@@ -106,7 +100,9 @@ struct SavedMessagesView: View {
                     trailingAccessoryIcon: resolvedTrailingAccessoryIcon,
                     trailingAccessoryAction: {
                         if #available(iOS 26.0, *) {
-                            showMainTabContainer = true
+                            chatViewModel.skipNextRefreshChatData = true
+                            navigationManager.opensChatRouteOnSearchTab = false
+                            navigationManager.navigate(to: .chat)
                         }
                     }
                 )
@@ -138,9 +134,6 @@ struct SavedMessagesView: View {
                 .zIndex(10)
             }
         }
-        .fullScreenCover(isPresented: $showMainTabContainer) {
-            MainTabContainerView(initialTab: resolvedInitialMainTab)
-        }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)
             guard !Task.isCancelled, let userId = userViewModel.user?.id else { return }
@@ -153,6 +146,7 @@ struct SavedMessagesView: View {
         guard tab == .chat else { return }
 
         chatViewModel.skipNextRefreshChatData = true
+        navigationManager.opensChatRouteOnSearchTab = true
         isSearchActive = false
         searchText = ""
         showOptions = false
@@ -171,6 +165,7 @@ struct SavedMessagesView: View {
 
         guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
         chatViewModel.skipNextRefreshChatData = true
+        navigationManager.opensChatRouteOnSearchTab = true
         navigationManager.navigate(to: .chat)
         await chatViewModel.createAndSetupChat(for: userId)
     }

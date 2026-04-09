@@ -123,11 +123,6 @@ struct ChatInterfaceHeaderView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
-        .background(alignment: .top) {
-            DirectionalBlurView(edge: .top)
-                .frame(height: backdropHeight)
-                .offset(y: -UIApplication.topSafeAreaInset)
-        }
     }
 
     private var resolvedAvatarImage: UIImage? {
@@ -144,10 +139,6 @@ struct ChatInterfaceHeaderView: View {
         }
 
         return activeAccount?.initials ?? ""
-    }
-
-    private var backdropHeight: CGFloat {
-        UIApplication.topSafeAreaInset + 88
     }
 
 }

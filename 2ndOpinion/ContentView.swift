@@ -72,7 +72,10 @@ struct ContentView: View {
         switch navigationManager.activeRoute {
         case .chat:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
+                MainTabContainerView(
+                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                    initialTab: resolvedInitialMainTab
+                )
             } else {
                 ChatView()
             }
@@ -90,7 +93,10 @@ struct ContentView: View {
             )
         default:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
+                MainTabContainerView(
+                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                    initialTab: resolvedInitialMainTab
+                )
             } else {
                 ChatView()
             }
@@ -110,7 +116,10 @@ struct ContentView: View {
             SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
             if #available(iOS 26.0, *) {
-                MainTabContainerView(opensOnSearch: true, initialTab: resolvedInitialMainTab)
+                MainTabContainerView(
+                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                    initialTab: resolvedInitialMainTab
+                )
             } else {
                 ChatView()
             }

@@ -76,6 +76,31 @@ struct ChatInterface: View {
             ? "files_empty_state".localized
             : String(format: "files_count".localized, count)
     }
+
+    private var headerBackdropHeight: CGFloat {
+        UIApplication.topSafeAreaInset + 132
+    }
+
+    private var bottomBackdropBlur: some View {
+        Rectangle()
+            .foregroundColor(.clear)
+            .frame(maxWidth: .infinity)
+            .frame(height: 106)
+            .background(
+                LinearGradient(
+                    stops: [
+                        Gradient.Stop(color: Color(red: 0.97, green: 0.97, blue: 0.97), location: 0.00),
+                        Gradient.Stop(color: Color(red: 0.97, green: 0.97, blue: 0.97).opacity(0), location: 1.00),
+                    ],
+                    startPoint: UnitPoint(x: 0.5, y: 1),
+                    endPoint: UnitPoint(x: 0.5, y: 0)
+                )
+            )
+            .blur(radius: 4)
+            .offset(y: UIApplication.bottomSafeAreaInset)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+    }
     
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -84,7 +109,23 @@ struct ChatInterface: View {
                     contentView(scrollViewProxy: scrollViewProxy)
                     .coordinateSpace(name: "scroll")
                     .overlay(alignment: .top) {
-                        topOverlayView
+                        ZStack(alignment: .top) {
+                            Rectangle()
+                                .fill(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Constants.BackgroundBackgroundSecondary, location: 0.0),
+                                            .init(color: Constants.BackgroundBackgroundSecondary.opacity(0.7), location: 0.4),
+                                            .init(color: Constants.BackgroundBackgroundSecondary.opacity(0.0), location: 1.0)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .frame(height: 120)
+                                .ignoresSafeArea(edges: .top)
+                            topOverlayView
+                        }
                     }
                     .overlay(
                         Group {
@@ -177,6 +218,9 @@ struct ChatInterface: View {
                                     }
                                 }
                             }
+                        }
+                        .background(alignment: .bottom) {
+                            bottomBackdropBlur
                         }
                     }
                     .task {

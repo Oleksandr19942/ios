@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 struct DirectionalBlurView: View {
-    private static let topIntensityBoost: Double = 0.08
+    private static let topIntensityBoost: Double = 0.2
 
     enum Edge {
         case top
@@ -61,9 +61,10 @@ struct DirectionalBlurView: View {
         switch edge {
         case .top:
             [
-                .init(color: .black.opacity(0.98), location: 0.0),
-                .init(color: .black.opacity(0.82), location: 0.35),
-                .init(color: .black.opacity(0.36), location: 0.72),
+                .init(color: .black.opacity(1.0), location: 0.0),
+                .init(color: .black.opacity(1.0), location: 0.2), 
+                .init(color: .black.opacity(0.7), location: 0.55),
+                .init(color: .black.opacity(0.3), location: 0.8),
                 .init(color: .clear, location: 1.0)
             ]
         case .bottom:

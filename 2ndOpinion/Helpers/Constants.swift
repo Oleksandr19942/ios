@@ -51,4 +51,5 @@ struct Constants {
     static var specialties: [String] {
         specialtiesKeys.map { $0.localized }
     }
+    static let BackgroundBackgroundSecondary: Color = Color(red: 0.97, green: 0.97, blue: 0.97)
 }

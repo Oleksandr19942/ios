@@ -243,12 +243,6 @@ struct MessageInputView: View {
             .padding(.horizontal, 16)
             .animation(keyboardTransitionAnimation, value: shouldShowInlineChatButtons)
         }
-        .background(alignment: .bottom) {
-            DirectionalBlurView(edge: .bottom)
-                .frame(height: blurBackdropHeight)
-                .offset(y: UIApplication.bottomSafeAreaInset)
-        }
-        .ignoresSafeArea(.container, edges: .bottom)
     }
 
     private var accessoryContent: some View {

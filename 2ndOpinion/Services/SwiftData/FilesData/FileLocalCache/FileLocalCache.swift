@@ -19,13 +19,13 @@ actor FileLocalCache {
     func fetchFiles(byUserId userId: String) async throws -> [FileDataModel] {
         let descriptor = FetchDescriptor<FileDataModel>(
             predicate: #Predicate {
-                $0.userId == userId && $0.isDeleted != true
+                $0.userId == userId
             }
         )
 
         do {
             let fetchedFiles = try modelContext.fetch(descriptor)
-            return fetchedFiles
+            return fetchedFiles.filter { $0.isDeleted != true }
         } catch {
             Crashlytics.crashlytics().log("FileLocalCache.fetchFiles failed for user \(userId): \(error.localizedDescription)")
             throw error
@@ -35,12 +35,13 @@ actor FileLocalCache {
     func fetchFiles(byChatId chatId: String) async throws -> [FileDataModel] {
         let descriptor = FetchDescriptor<FileDataModel>(
             predicate: #Predicate {
-                $0.chatId == chatId && $0.isDeleted != true
+                $0.chatId == chatId
             }
         )
 
         do {
-            return try modelContext.fetch(descriptor)
+            let fetchedFiles = try modelContext.fetch(descriptor)
+            return fetchedFiles.filter { $0.isDeleted != true }
         } catch {
             Crashlytics.crashlytics().log("FileLocalCache.fetchFiles failed for chat \(chatId): \(error.localizedDescription)")
             throw error

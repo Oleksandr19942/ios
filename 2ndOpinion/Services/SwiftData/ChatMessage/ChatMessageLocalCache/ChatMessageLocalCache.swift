@@ -82,14 +82,21 @@ final class ChatMessageLocalCache {
     }
     
     func saveMessages(_ messages: [ChatDataMessage]) async throws {
+        var latestMessageById: [String: ChatDataMessage] = [:]
         for message in messages {
-            let idToFind = message.id
-            let fetchDescriptor = FetchDescriptor<ChatDataMessage>(
-                predicate: #Predicate { $0.id == idToFind }
-            )
-            let existingMessages = try modelContext.fetch(fetchDescriptor)
+            latestMessageById[message.id] = message
+        }
+        guard !latestMessageById.isEmpty else { return }
+        let incomingIds = Set(latestMessageById.keys)
+        let allMessages = try modelContext.fetch(FetchDescriptor<ChatDataMessage>())
+        let existingById = Dictionary(
+            uniqueKeysWithValues: allMessages
+                .filter { incomingIds.contains($0.id) }
+                .map { ($0.id, $0) }
+        )
 
-            if let existing = existingMessages.first {
+        for (id, message) in latestMessageById {
+            if let existing = existingById[id] {
                 existing.content = message.content
                 existing.isBookmarked = message.isBookmarked
                 existing.likeStatus = message.likeStatus

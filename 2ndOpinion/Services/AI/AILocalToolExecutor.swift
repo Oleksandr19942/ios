@@ -342,7 +342,8 @@ struct AILocalToolExecutor {
             candidate: arguments["userId"] as? String,
             fallback: context.defaultUserId
         )
-        let limit = normalizedLimit(from: arguments["limit"], defaultValue: 3)
+        let limit = normalizedAppleHealthLimit(from: arguments["limit"], defaultValue: 30)
+        let cutoffDate = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date.distantPast
 
         guard let userId, !userId.isEmpty else {
             return makeErrorJSON(
@@ -378,7 +379,15 @@ struct AILocalToolExecutor {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let response):
-                let items = (response.listAppleHealthByUserIdAndCreatedAt?.items ?? []).compactMap(serializeAppleHealthItem)
+                let items = (response.listAppleHealthByUserIdAndCreatedAt?.items ?? [])
+                    .filter { item in
+                        guard let createdAtRaw = item?.createdAt,
+                              let createdAt = parseISO8601Date(createdAtRaw) else {
+                            return false
+                        }
+                        return createdAt >= cutoffDate
+                    }
+                    .compactMap(serializeAppleHealthItem)
                 let payload: [String: Any] = [
                     "items": items,
                     "nextToken": response.listAppleHealthByUserIdAndCreatedAt?.nextToken ?? ""
@@ -662,6 +671,21 @@ struct AILocalToolExecutor {
         return min(max(resolved, 1), 5)
     }
 
+    private func normalizedAppleHealthLimit(from value: Any?, defaultValue: Int) -> Int {
+        let resolved: Int
+        switch value {
+        case let int as Int:
+            resolved = int
+        case let number as NSNumber:
+            resolved = number.intValue
+        case let string as String:
+            resolved = Int(string.trimmingCharacters(in: .whitespacesAndNewlines)) ?? defaultValue
+        default:
+            resolved = defaultValue
+        }
+        return min(max(resolved, 1), 200)
+    }
+
     private func normalizedMessageIDs(from values: [String]) -> [String] {
         values
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -811,6 +835,20 @@ struct AILocalToolExecutor {
 
         formatter.formatOptions = [.withInternetDateTime]
         return formatter.date(from: normalized) != nil
+    }
+
+    private func parseISO8601Date(_ value: String) -> Date? {
+        let normalized = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return nil }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: normalized) {
+            return date
+        }
+
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: normalized)
     }
 }
 

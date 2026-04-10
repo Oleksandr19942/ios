@@ -60,6 +60,7 @@ struct ChatInterface: View {
     @State private var isKeyboardHideTransitionInProgress = false
     @State private var isKeyboardShowTransitionInProgress = false
     @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
+    @State private var isKeyboardVisibleForSavedEmptyState = false
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -136,12 +137,6 @@ struct ChatInterface: View {
                                 }
                         }, alignment: .bottomTrailing
                     )
-                    .overlay(alignment: .top) {
-                        if isSavedMessages && chatViewModel.savedItems.isEmpty {
-                            savedMessagesEmptyState
-                                .allowsHitTesting(false)
-                        }
-                    }
                     .overlay {
                         if showOptions {
                             Color.clear
@@ -208,6 +203,7 @@ struct ChatInterface: View {
                                     },
                                     isSavedMessages: isSavedMessages
                                 )
+                                .padding(.bottom, 16)
                             }
                         }
                         .background(alignment: .bottom) {
@@ -299,6 +295,9 @@ struct ChatInterface: View {
                     }
                     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
                         let keyboardIsHiding = isKeyboardHiding(notification: notification)
+                        if isSavedMessages {
+                            isKeyboardVisibleForSavedEmptyState = !keyboardIsHiding
+                        }
 
                         guard !isSearchActive,
                               !chatViewModel.isSelectingMessages else {
@@ -317,6 +316,13 @@ struct ChatInterface: View {
                         }
                     }
                 }
+            }
+            if isSavedMessages && chatViewModel.savedItems.isEmpty {
+                savedMessagesEmptyState
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+                    .ignoresSafeArea(.keyboard)
+                    .zIndex(1)
             }
             if !isSavedMessages {
                 if chatViewModel.messagesData.isEmpty {
@@ -580,18 +586,16 @@ struct ChatInterface: View {
     }
 
     private var savedMessagesEmptyState: some View {
-        VStack {
-            EmptyStatePlaceholderView(
-                imageName: "emptyStateNT",
-                title: "your_private_space_title".localized,
-                subtitle: "your_private_space_subtitle".localized,
-                buttonTitle: nil,
-                onAdd: nil
-            )
-            .padding(.horizontal, 8)
-        }
-        .padding(.top, 100)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        EmptyStatePlaceholderView(
+            imageName: "emptyStateNT",
+            title: "your_private_space_title".localized,
+            subtitle: "your_private_space_subtitle".localized,
+            buttonTitle: nil,
+            onAdd: nil
+        )
+        .padding(.top, isKeyboardVisibleForSavedEmptyState ? 24 : 100)
+        .animation(.easeInOut(duration: 0.2), value: isKeyboardVisibleForSavedEmptyState)
+        .padding(.horizontal, 8)
     }
 
     private var resolvedPillAvatarImage: UIImage? {

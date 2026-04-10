@@ -6,6 +6,14 @@
 //
 
 import SwiftUI
+import UIKit
+
+private enum ChatListLayout {
+    /// Matches list row insets: 16 pt leading + 16 pt trailing.
+    static var conversationRowWidth: CGFloat {
+        UIScreen.main.bounds.width - 32
+    }
+}
 
 struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -198,49 +206,61 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
     let corners: UIRectCorner
     let onTap: () -> Void
     @ViewBuilder let contextMenu: () -> ContextMenuContent
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(topic)
-                        .lineLimit(1)
-                        .font(.system(size: 16, weight: .regular))
-                        .lineSpacing(4)
-                        .foregroundStyle(Color(hex: "#0A0A0A"))
 
-                    if let date {
-                        Text(date)
-                            .font(.system(size: 14))
-                            .lineSpacing(6)
-                            .foregroundStyle(Color.black.opacity(0.56))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                
-                if isPinned {
-                    Image(.pinChat)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
+    private var rowHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(topic)
+                    .lineLimit(1)
+                    .font(.system(size: 16, weight: .regular))
+                    .lineSpacing(4)
+                    .foregroundStyle(Color(hex: "#0A0A0A"))
+
+                if let date {
+                    Text(date)
+                        .font(.system(size: 14))
+                        .lineSpacing(6)
+                        .foregroundStyle(Color.black.opacity(0.56))
                 }
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
-            
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isPinned {
+                Image(.pinChat)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+            }
+        }
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
+    }
+
+    private var rowCardContent: some View {
+        VStack(spacing: 0) {
+            rowHeader
             if !isLast {
                 Divider()
                     .padding(.leading, isPinned ? 44 : 16)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            onTap()
-        }
-        .background(Color.white)
-        .clipShape(RoundedCorner(radius: 32, corners: corners))
-        .contextMenu {
-            contextMenu()
-        }
+    }
+
+    var body: some View {
+        rowCardContent
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onTap()
+            }
+            .background(Color.white)
+            .clipShape(RoundedCorner(radius: 32, corners: corners))
+            .contextMenu(menuItems: {
+                contextMenu()
+            }, preview: {
+                rowCardContent
+                    .frame(width: ChatListLayout.conversationRowWidth, alignment: .leading)
+                    .background(Color.white)
+                    .clipShape(RoundedCorner(radius: 32, corners: corners))
+            })
     }
 }

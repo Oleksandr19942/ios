@@ -26,7 +26,6 @@ struct FileUploadSelectionView: View {
                         } label: {
                             UploadOptionButtonView(icon: "ic_add_medical_record", title: "attach_medical_record".localized)
                         }
-                        UniversalDivider()
                     }
                     
                     Button {
@@ -35,7 +34,6 @@ struct FileUploadSelectionView: View {
                     } label: {
                         UploadOptionButtonView(icon: "ic_add_photo", title: "attach_photos".localized)
                     }
-                    UniversalDivider()
                     
                     Button {
                         showOptions = false
@@ -43,7 +41,6 @@ struct FileUploadSelectionView: View {
                     } label: {
                         UploadOptionButtonView(icon: "ic_camera", title: "take_photo".localized)
                     }
-                    UniversalDivider()
                     
                     Button {
                         showOptions = false

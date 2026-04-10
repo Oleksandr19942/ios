@@ -118,14 +118,14 @@ struct CustomTextField: View {
                     .font(.system(size: 16, weight: .semibold))
             }
         } else {
-            UniversalCircleButtonWhite(
-                action: onVoiceTap,
-                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
-            ) {
-                Image("voice")
-                    .renderingMode(.template)
-                    .foregroundStyle(.black)
-            }
+//            UniversalCircleButtonWhite(
+//                action: onVoiceTap,
+//                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+//            ) {
+//                Image("voice")
+//                    .renderingMode(.template)
+//                    .foregroundStyle(.black)
+//            }
         }
     }
 

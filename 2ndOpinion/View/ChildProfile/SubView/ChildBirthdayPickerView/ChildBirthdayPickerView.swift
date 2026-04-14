@@ -10,6 +10,7 @@ import SwiftUI
 struct ChildBirthdayPickerView: View {
     @Binding var birthday: String?
     @Binding var isPickerVisible: Bool
+    var alwaysShowImage: Bool = true
     var leadingImage: ImageResource? = nil
     
     let sixteenYearsAgo = Calendar.current.date(byAdding: .year, value: -16, to: Date()) ?? Date()
@@ -34,6 +35,7 @@ struct ChildBirthdayPickerView: View {
                        ? .gray
                        : Color.black.opacity(0.56),
                 rowBackgroundColor: Color.white,
+                alwaysShowImage: alwaysShowImage,
                 isNavigatable: false,
                 leadingImage: leadingImage,
                 onRowTap: {

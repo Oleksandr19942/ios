@@ -24,6 +24,8 @@ struct UserProfile: View {
     @State private var heightSnapshot: String = ""
     @State private var weightSnapshot: String = ""
     @Namespace private var accountOverlayNamespace
+    @State private var isEditMode = false
+    @State private var initialEditSnapshot: ProfileSnapshot?
     
     var body: some View {
         NavigationStack {
@@ -31,13 +33,19 @@ struct UserProfile: View {
                 ScrollView {
                     ZStack(alignment: .top) {
                         VStack(alignment: .leading) {
-                            Text("Health Profile".localized)
-                                .font(.system(size: 32, weight: .bold))
-                                .padding(.leading)
+                            Color.clear
+                                .frame(height: 0)
                                 .padding(.top, 86)
+
+                            if !isEditMode {
+                                Text("Health Profile".localized)
+                                    .font(.system(size: 32, weight: .bold))
+                                    .padding(.leading)
+                            }
                             
                             UniversalSectionView {
-                                UniversalRowView(title: "Name".localized, subtitle: userViewModel.user?.displayableName ?? "title_not_set".localized, showImage: true, leadingImage: .contextMenuEdit) {
+                                UniversalRowView(title: "Name".localized, subtitle: userViewModel.user?.displayableName ?? "title_not_set".localized, showImage: false, leadingImage: .contextMenuEdit) {
+                                    guard isEditMode else { return }
                                     navigateToEditName = true
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
@@ -58,8 +66,10 @@ struct UserProfile: View {
                                             }
                                         ),
                                         isPickerVisible: $isBirthdayPickerVisible,
+                                        alwaysShowImage: false,
                                         leadingImage: .userDateBR
                                     )
+                                    .allowsHitTesting(isEditMode)
                                     .animation(.default, value: isBirthdayPickerVisible)
                                     .padding(.horizontal, 16)
                                 }
@@ -81,18 +91,22 @@ struct UserProfile: View {
                                             return formatter.date(from: $0)
                                         },
                                         isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
+                                        isNavigatable: false,
                                         leadingImage: .userDateBR
                                     )
+                                    .allowsHitTesting(isEditMode)
                                     .padding(.horizontal, 16)
                                     .animation(.easeInOut, value: isPickerVisible)
                                 }
                                 
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "Gender".localized, subtitle: userViewModel.user?.gender ?? "title_not_set".localized, showImage: true, leadingImage: .userGender) {
+                                UniversalRowView(title: "Gender".localized, subtitle: userViewModel.user?.gender ?? "title_not_set".localized, showImage: false, leadingImage: .userGender) {
+                                    guard isEditMode else { return }
                                     selectedType = .gender
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? "title_not_set".localized, showImage: true, leadingImage: .userBlood) {
+                                UniversalRowView(title: "BloodType".localized, subtitle: userViewModel.user?.bloodType ?? "title_not_set".localized, showImage: false, leadingImage: .userBlood) {
+                                    guard isEditMode else { return }
                                     selectedType = .bloodType
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
@@ -117,10 +131,12 @@ struct UserProfile: View {
                                     thisField: .height,
                                     leadingImage: .userHeight,
                                     onBeginEditing: {
+                                        guard isEditMode else { return }
                                         heightSnapshot = userViewModel.user?.height ?? ""
                                         DispatchQueue.main.async { editingUserMetric = .height }
                                     }
                                 )
+                                .allowsHitTesting(isEditMode)
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
@@ -145,44 +161,54 @@ struct UserProfile: View {
                                     thisField: .weight,
                                     leadingImage: .userWeight,
                                     onBeginEditing: {
+                                        guard isEditMode else { return }
                                         weightSnapshot = userViewModel.user?.weight ?? ""
                                         DispatchQueue.main.async { editingUserMetric = .weight }
                                     }
                                 )
+                                .allowsHitTesting(isEditMode)
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity ?? "title_not_set".localized, showImage: true, leadingImage: .calendarMr) {
+                                UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity ?? "title_not_set".localized, showImage: false, leadingImage: .calendarMr) {
+                                    guard isEditMode else { return }
                                     selectedType = .ethnicity
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 if userViewModel.user?.accountType != .child {
-                                    UniversalRowView(title: "Smoking".localized, subtitle:userViewModel.user?.smoking ?? "title_not_set".localized, showImage: true, leadingImage: .userSmoking) {
+                                    UniversalRowView(title: "Smoking".localized, subtitle:userViewModel.user?.smoking ?? "title_not_set".localized, showImage: false, leadingImage: .userSmoking) {
+                                        guard isEditMode else { return }
                                         selectedType = .smoking
                                     }
                                     UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                    UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userAlcohol) {
+                                    UniversalRowView(title: "AlcoholConsumption".localized, subtitle: userViewModel.user?.alcohol?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .userAlcohol) {
+                                        guard isEditMode else { return }
                                         selectedType = .alcohol
                                     }
                                     UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 }
-                                UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userSleep) {
+                                UniversalRowView(title: "Sleep".localized, subtitle: userViewModel.user?.sleep?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .userSleep) {
+                                    guard isEditMode else { return }
                                     selectedType = .sleep
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userActivity) {
+                                UniversalRowView(title: "ActivityLevel".localized, subtitle: userViewModel.user?.activity?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .userActivity) {
+                                    guard isEditMode else { return }
                                     selectedType = .activity
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.user?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userCondions) {
+                                    guard isEditMode else { return }
                                     selectedType = .conditions
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Medications".localized, subtitle: userViewModel.user?.medications ?? "", showImage: true, leadingImage: .userMedications) {
+                                    guard isEditMode else { return }
                                     navigateToMedications = true
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 UniversalRowView(title: "Allergies".localized, subtitle: userViewModel.user?.allergies?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userAllergies) {
+                                    guard isEditMode else { return }
                                     selectedType = .allergies
                                 }
                             }
@@ -241,8 +267,20 @@ struct UserProfile: View {
                         MedicationsView()
                     }
                 }
+                .animation(.easeInOut(duration: 0.22), value: isEditMode)
                 .background(Color.background)
                 UserProfileHeaderView(
+                    isEditing: isEditMode,
+                    hasProfileChanges: hasProfileChanges,
+                    onEditTap: {
+                        beginEditMode()
+                    },
+                    onCloseEditTap: {
+                        cancelEditing()
+                    },
+                    onFinishEditTap: {
+                        finishEditing()
+                    },
                     onSettingsTap: {
                     },
                     onAccountTap: {
@@ -267,6 +305,10 @@ struct UserProfile: View {
                     heroID: "accountOverlayHero"
                 )
                     .zIndex(2)
+            }
+            .onChange(of: navigationManager.userProfileEditResetTrigger) { _, _ in
+                guard isEditMode else { return }
+                cancelEditing()
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if editingUserMetric != nil {
@@ -307,5 +349,45 @@ struct UserProfile: View {
         let metric: UserViewModel.UserProfileMetric? = editingUserMetric.map { $0 == .height ? .height : .weight }
         userViewModel.revertMetric(metric, heightSnapshot: heightSnapshot, weightSnapshot: weightSnapshot)
         editingUserMetric = nil
+    }
+
+    private var hasProfileChanges: Bool {
+        guard isEditMode, let initialEditSnapshot else { return false }
+        return ProfileSnapshot(user: userViewModel.user) != initialEditSnapshot
+    }
+
+    private func beginEditMode() {
+        initialEditSnapshot = ProfileSnapshot(user: userViewModel.user)
+        withAnimation(.easeInOut(duration: 0.22)) {
+            isEditMode = true
+        }
+    }
+
+    private func finishEditing() {
+        guard hasProfileChanges else { return }
+
+        if editingUserMetric != nil {
+            saveCurrentMetricAndDismissKeyboard()
+        }
+        isBirthdayPickerVisible = false
+        activePicker = nil
+        selectedType = nil
+        initialEditSnapshot = nil
+        withAnimation(.easeInOut(duration: 0.22)) {
+            isEditMode = false
+        }
+    }
+
+    private func cancelEditing() {
+        if editingUserMetric != nil {
+            revertCurrentMetricAndDismissKeyboard()
+        }
+        isBirthdayPickerVisible = false
+        activePicker = nil
+        selectedType = nil
+        initialEditSnapshot = nil
+        withAnimation(.easeInOut(duration: 0.22)) {
+            isEditMode = false
+        }
     }
 }

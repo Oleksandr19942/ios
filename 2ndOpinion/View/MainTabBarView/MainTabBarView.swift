@@ -138,6 +138,7 @@ struct MainTabContainerView: View {
             }
         }
         .onChange(of: modernSelection) { _, newValue in
+            navigationManager.triggerUserProfileEditReset()
             switch newValue {
             case .profile:
                 selectedTab = .profile
@@ -180,7 +181,11 @@ struct MainTabContainerView: View {
             .safeAreaInset(edge: .bottom) {
                 MainTabBarView(
                     selectedTab: $selectedTab,
+                    onAnyTabTap: {
+                        navigationManager.triggerUserProfileEditReset()
+                    },
                     onTrailingButtonTap: {
+                        navigationManager.triggerUserProfileEditReset()
                         Task {
                             await createNewChatAndDismiss()
                         }
@@ -263,12 +268,13 @@ private enum ModernTabSelection: Hashable {
 
 #Preview {
     @Previewable @State var selectedTab: MainTab = .profile
-    MainTabBarView(selectedTab: $selectedTab, onTrailingButtonTap: {})
+    MainTabBarView(selectedTab: $selectedTab, onAnyTabTap: {}, onTrailingButtonTap: {})
 }
 
 
 struct MainTabBarView: View {
     @Binding var selectedTab: MainTab
+    var onAnyTabTap: () -> Void
     var onTrailingButtonTap: () -> Void
     
     @Namespace private var animation
@@ -297,6 +303,7 @@ struct MainTabBarView: View {
         let isSelected = selectedTab == tab
         
         Button {
+            onAnyTabTap()
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                 selectedTab = tab
             }

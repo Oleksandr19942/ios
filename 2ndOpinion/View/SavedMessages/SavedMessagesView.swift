@@ -107,7 +107,7 @@ struct SavedMessagesView: View {
                     }
                 )
                 .transition(.opacity)
-                .defaultScrollAnchor(.bottom)
+                .defaultScrollAnchor(.bottomLeading)
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 

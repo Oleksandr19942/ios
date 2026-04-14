@@ -9,7 +9,6 @@ import SwiftUI
 import UIKit
 
 private enum ChatListLayout {
-    /// Matches list row insets: 16 pt leading + 16 pt trailing.
     static var conversationRowWidth: CGFloat {
         UIScreen.main.bounds.width - 32
     }
@@ -78,9 +77,6 @@ struct ChatListView: View {
                 usesManualKeyboardTracking: true
             )
         }
-        .fullScreenCover(isPresented: $showFilesView) {
-            FilesView()
-        }
         .onChange(of: chatViewModel.searchText) {
             searchTask?.cancel()
             searchTask = Task {
@@ -102,38 +98,63 @@ struct ChatListView: View {
         VStack(spacing: 0) {
             ChatListHeaderView(
                 searchText: $chatViewModel.searchText,
+                isShowingFiles: showFilesView,
                 onLeadingButtonTap: {
-                    onLeadingHeaderButtonTap()
-                    showFilesView = true
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        if showFilesView {
+                            showFilesView = false
+                        } else {
+                            onLeadingHeaderButtonTap()
+                            showFilesView = true
+                        }
+                    }
                 },
                 onTrailingButtonTap: onTrailingHeaderButtonTap
             )
-            
-            Text("CONVERSATIONS".localized)
-                .font(.system(size: 16, weight: .medium))
-                .lineSpacing(4)
-                .foregroundColor(Color.black.opacity(0.32))
-                .padding(.top, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
 
-            List {
-                ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
-                    conversationListRow(chat, index: index, totalCount: visibleChats.count)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+            if showFilesView {
+                FilesView(
+                    topPadding: 0,
+                    showsHeader: false,
+                    onClose: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            showFilesView = false
+                        }
+                    }
+                )
+                .transition(.opacity)
+                .zIndex(1)
+            } else {
+                VStack(spacing: 0) {
+                    Text("CONVERSATIONS".localized)
+                        .font(.system(size: 16, weight: .medium))
+                        .lineSpacing(4)
+                        .foregroundColor(Color.black.opacity(0.32))
+                        .padding(.top, 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+
+                    List {
+                        ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
+                            conversationListRow(chat, index: index, totalCount: visibleChats.count)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .padding(.top, 8)
+                    .refreshable {
+                        if let userId = userViewModel.user?.id {
+                            await chatViewModel.fetchChats(userId)
+                        }
+                    }
                 }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .padding(.top, 8)
-            .refreshable {
-                if let userId = userViewModel.user?.id {
-                    await chatViewModel.fetchChats(userId)
-                }
+                .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: showFilesView)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.background)
     }

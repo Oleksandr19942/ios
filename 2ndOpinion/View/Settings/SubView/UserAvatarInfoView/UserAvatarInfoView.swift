@@ -11,6 +11,7 @@ struct UserAvatarInfoView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
+    var onEditTap: () -> Void = {}
     
     var body: some View {
         VStack(spacing: 8) {
@@ -54,6 +55,14 @@ struct UserAvatarInfoView: View {
                 .font(.system(size: 16, weight: .regular))
                 .lineSpacing(4)
                 .padding(.horizontal)
+            
+//            UniversalWidthCircleButton(
+//                action: onEditTap,
+//                backgroundColor: Color.black.opacity(0.04)
+//            ) {
+//                Text("Edit".localized)
+//                    .font(.system(size: 16, weight: .semibold))
+//            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 16)

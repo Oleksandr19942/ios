@@ -450,7 +450,8 @@ struct ChatInterfaceExpandedPillOverlay: View {
                     showAvatar: false
                 )
                 .padding(.top, isMenuExpanded ? 8 : 0)
-                .padding(.trailing, isMenuExpanded ? 36 : 0)
+                .padding(.trailing, 36)
+                .animation(.spring(response: 0.32, dampingFraction: 0.9), value: isMenuExpanded)
             }
             .padding(.horizontal, 8)
             .padding(.top, 8)

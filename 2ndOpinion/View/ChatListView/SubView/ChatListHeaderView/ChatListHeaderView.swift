@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ChatListHeaderView: View {
     @Binding var searchText: String
+    var isShowingFiles: Bool = false
     var onLeadingButtonTap: () -> Void
     var onTrailingButtonTap: () -> Void
     
@@ -19,31 +20,45 @@ struct ChatListHeaderView: View {
 
             HStack(spacing: 12) {
                 UniversalCircleButton(action: onLeadingButtonTap) {
-                    Image(.sideBarLibrary)
-                        .font(.system(size: 16, weight: .semibold))
-                }
-
-                HStack(spacing: 8) {
-                    Image(.searchOutline)
-                        .font(.system(size: 16, weight: .medium))
-
-                    ZStack(alignment: .leading) {
-                        if searchText.isEmpty {
-                            Text("Search")
-                                .foregroundStyle(Color.black.opacity(0.32))
-                                .font(.system(size: 16))
-                        }
-
-                        TextField("", text: $searchText)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .font(.system(size: 16))
-                            .foregroundStyle(.black)
+                    if isShowingFiles {
+                        Image(.closeAccount)
+                            .font(.system(size: 16, weight: .semibold))
+                    } else {
+                        Image(.sideBarLibrary)
+                            .font(.system(size: 16, weight: .semibold))
                     }
                 }
-                .padding(.horizontal, 12)
-                .frame(height: 44)
-                .glassCardStyle()
+
+                if !isShowingFiles {
+                    HStack(spacing: 8) {
+                        Image(.searchOutline)
+                            .font(.system(size: 16, weight: .medium))
+
+                        ZStack(alignment: .leading) {
+                            if searchText.isEmpty {
+                                Text("Search")
+                                    .foregroundStyle(Color.black.opacity(0.32))
+                                    .font(.system(size: 16))
+                            }
+
+                            TextField("", text: $searchText)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .font(.system(size: 16))
+                                .foregroundStyle(.black)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 44)
+                    .glassCardStyle()
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .leading).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)
+                    ))
+                } else {
+                    Spacer(minLength: 0)
+                        .transition(.opacity)
+                }
 
                 UniversalCircleButton(action: onTrailingButtonTap) {
                     Image(systemName: "chevron.right")
@@ -51,6 +66,7 @@ struct ChatListHeaderView: View {
                         .foregroundStyle(Color.black.opacity(0.78))
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: isShowingFiles)
             .padding(.bottom, 10)
             .padding(.horizontal, 16)
         }

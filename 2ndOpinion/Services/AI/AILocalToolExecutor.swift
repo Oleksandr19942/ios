@@ -59,7 +59,7 @@ struct AILocalToolExecutor {
               let location, !location.isEmpty else {
             return makeErrorJSON(
                 code: "invalid_arguments",
-                message: "medicalSpecialty and location are required."
+                message: "medicalSpecialty and location are required. Use the user's actual location, and if it is unknown ask the user to provide it before calling this tool."
             )
         }
 

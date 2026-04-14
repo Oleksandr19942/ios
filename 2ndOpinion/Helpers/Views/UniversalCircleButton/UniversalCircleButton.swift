@@ -56,17 +56,20 @@ struct UniversalCircleButtonWhite<Content: View>: View {
     let action: () -> Void
     let size: CGFloat
     let backgroundColor: Color?
+    let hitAreaPadding: CGFloat
     let content: () -> Content
     
     init(
         action: @escaping () -> Void,
         size: CGFloat = 32,
         backgroundColor: Color? = Color.black.opacity(0.04),
+        hitAreaPadding: CGFloat = 12,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.action = action
         self.size = size
         self.backgroundColor = backgroundColor
+        self.hitAreaPadding = hitAreaPadding
         self.content = content
     }
     
@@ -82,6 +85,9 @@ struct UniversalCircleButtonWhite<Content: View>: View {
                 }
                 .contentShape(Circle())
         }
+        .padding(hitAreaPadding)
+        .contentShape(Rectangle())
+        .padding(-hitAreaPadding)
         .buttonStyle(.plain)
     }
 }
@@ -118,13 +124,16 @@ struct UniversalCircleButton<Content: View>: View {
 
 struct UniversalWidthCircleButton<Content: View>: View {
     let action: () -> Void
+    let backgroundColor: Color?
     let content: () -> Content
 
     init(
         action: @escaping () -> Void,
+        backgroundColor: Color? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.action = action
+        self.backgroundColor = backgroundColor
         self.content = content
     }
     
@@ -134,11 +143,20 @@ struct UniversalWidthCircleButton<Content: View>: View {
 
     var body: some View {
         Button(action: action) {
-            content()
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .glassCardStyle(cornerRadius: 22)
-                .contentShape(shape)
+            Group {
+                if let backgroundColor {
+                    content()
+                        .padding(.horizontal, 8)
+                        .frame(height: 32)
+                        .background(shape.fill(backgroundColor))
+                } else {
+                    content()
+                        .padding(.horizontal, 16)
+                        .frame(height: 44)
+                        .glassCardStyle(cornerRadius: 22)
+                }
+            }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
     }

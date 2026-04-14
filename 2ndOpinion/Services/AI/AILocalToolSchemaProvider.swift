@@ -53,7 +53,7 @@ struct AILocalToolSchemaProvider {
     private func createSummaryInChatTool() -> [String: Any] {
         strictTool(
             name: "CreateSummaryInChat",
-            description: "Create a summary for the current chat. The current chat context is injected by the app, so chatId is optional unless a different chat is explicitly required.",
+            description: "Create a clinical summary for the current chat when the user asks for a conclusion/summary/recommendations, when user intent indicates they want to finalize the case, OR when the conversation already contains enough information to support a condition-specific conclusion. Do not rely on exact trigger phrases; use intent and conversation state. Determine completeness dynamically from the user's current complaint and the information required for that specific complaint, considering clinical risk and decision context. Do not use a fixed hardcoded field checklist. If enough information is already collected, call this tool and provide a concrete conclusion with actionable next steps; do not end the medical dialog with generic fallback text instead of summarizing. If essential complaint-specific information is missing, ask targeted follow-up questions first and delay summary generation until the minimum safe and meaningful dataset is present. The current chat context is injected by the app, so chatId is optional unless a different chat is explicitly required.",
             properties: [
                 "chatId": nullableStringProperty(),
                 "messageId": nullableStringProperty(),
@@ -68,7 +68,7 @@ struct AILocalToolSchemaProvider {
     private func searchSpecialistClinicTool() -> [String: Any] {
         strictTool(
             name: "SearchSpecialistClinic",
-            description: "Find clinics or doctors for a requested medical specialty in a specific location. Use only for medical provider search.",
+            description: "Find clinics or doctors for a requested medical specialty in a specific location. Always use the user's real location from known user context. Never invent, guess, or substitute a random location. If user location is not known, ask the user to provide their location first and do not call this tool until a concrete location is available. Use only for medical provider search.",
             properties: [
                 "medicalSpecialty": [
                     "type": "string"

@@ -38,10 +38,11 @@ struct UserProfileItemView: View {
                     }
                     
                     let displayName = user.displayName ?? "\(user.firstName ?? "") \(user.lastName ?? "")"
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(displayName)
                             .foregroundColor(Color.black)
                             .customFont(style: .bodyLMedium)
+                            .lineLimit(1)
                         if let accountType = user.accountType, accountType == .main {
                             Text("Main profile".localized)
                                 .customFont(style: .bodySRegular)
@@ -64,6 +65,6 @@ struct UserProfileItemView: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 40)
+        .frame(height: 48, alignment: .center)
     }
 }

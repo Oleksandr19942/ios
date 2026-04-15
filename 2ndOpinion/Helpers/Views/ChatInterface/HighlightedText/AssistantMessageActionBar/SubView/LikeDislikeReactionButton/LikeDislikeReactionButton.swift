@@ -9,6 +9,11 @@
 import SwiftUI
 
 struct LikeDislikeReactionButton: View {
+    private enum Metrics {
+        static let imageSide: CGFloat = 18
+        static let tapSide: CGFloat = 20
+    }
+
     let image: String
     let action: () -> Void
 
@@ -20,8 +25,9 @@ struct LikeDislikeReactionButton: View {
             Image(image)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 20, height: 20)
-                .frame(width: 32, height: 32)
+                .frame(width: Metrics.imageSide, height: Metrics.imageSide)
+                .frame(width: Metrics.tapSide, height: Metrics.tapSide)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

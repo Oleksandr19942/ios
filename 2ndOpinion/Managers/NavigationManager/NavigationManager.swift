@@ -16,8 +16,13 @@ class NavigationManager: ObservableObject {
     @Published var opensChatRouteOnSearchTab: Bool = true
 
     @Published var activeRoute: Route = .chat
+    @Published var userProfileEditResetTrigger: Int = 0
 
     func navigate(to route: Route) {
         activeRoute = route
+    }
+
+    func triggerUserProfileEditReset() {
+        userProfileEditResetTrigger += 1
     }
 }

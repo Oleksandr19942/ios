@@ -24,7 +24,7 @@ struct AccountView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 0) {
             UniversalHeaderView(
                 leftImage: "closeAccount",
                 rightImage: "accountSettings",
@@ -85,8 +85,6 @@ struct AccountView: View {
             }
             .padding(.top, 8)
 
-            Spacer()
-
             Button(action: {
                 switch addChildAction {
                 case .showChildProfile:
@@ -109,7 +107,7 @@ struct AccountView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 14, height: 14)
-                    .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
+                        .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
                     
                     Text("Add profile".localized)
                         .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
@@ -122,6 +120,7 @@ struct AccountView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22))
             }
             .padding(.horizontal)
+            .padding(.top, 16)
             .padding(.bottom, 12)
             .disabled(addChildAction == .disableButton)
         }
@@ -133,7 +132,6 @@ struct AccountView: View {
             }
         }
         .padding(.top, 8)
-        .frame(height: 180 + CGFloat(max(userViewModel.sortedAssociatedAccounts.count - 1, 0)) * 40)
         .cornerRadius(32)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .padding(.horizontal)

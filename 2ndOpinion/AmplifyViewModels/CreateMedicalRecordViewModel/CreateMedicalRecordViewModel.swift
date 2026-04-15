@@ -11,6 +11,8 @@ import FirebaseCrashlytics
 
 @MainActor
 class CreateMedicalRecordViewModel: ObservableObject {
+    static let maxAttachmentsPerRecord = 5
+
     @Published var id: String? = nil
     @Published var title: String = ""
     @Published var specialty: String = ""
@@ -67,6 +69,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
     func createRecord(for userId: String, attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
         isSaving = true
         errorMessage = nil
+        let limitedAttachments = Array(attachments.prefix(Self.maxAttachmentsPerRecord))
         
         guard let ownerId = await getOwnerId() else {
             Crashlytics.crashlytics().log("createRecord failed: no logged in user")
@@ -76,7 +79,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
             return false
         }
         
-        let fileObjects = attachments.map { fileId in
+        let fileObjects = limitedAttachments.map { fileId in
             customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
         }
         
@@ -99,8 +102,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 print("✅ Created MedicalRecord: \(created)")
                 medicalRecordsViewModel.upsertRecord(created)
 
-                if !created.id.isEmpty && !attachments.isEmpty {
-                    let processedAttachments = await self.addAttachments(to: created.id, files: attachments)
+                if !created.id.isEmpty && !limitedAttachments.isEmpty {
+                    let processedAttachments = await self.addAttachments(to: created.id, files: limitedAttachments)
                     if let processedAttachments {
                         created.attachments = processedAttachments
                         medicalRecordsViewModel.upsertRecord(created)
@@ -134,8 +137,9 @@ class CreateMedicalRecordViewModel: ObservableObject {
         guard let id = id else { return false }
         isSaving = true
         errorMessage = nil
+        let limitedAttachments = Array(attachments.prefix(Self.maxAttachmentsPerRecord))
 
-        let fileObjects = attachments.map { fileId in
+        let fileObjects = limitedAttachments.map { fileId in
             customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
         }
 
@@ -159,8 +163,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
                 print("✅ Updated MedicalRecord: \(updated)")
                 medicalRecordsViewModel.upsertRecord(updated)
 
-                if !attachments.isEmpty {
-                    let processedAttachments = await addAttachments(to: id, files: attachments)
+                if !limitedAttachments.isEmpty {
+                    let processedAttachments = await addAttachments(to: id, files: limitedAttachments)
                     if let processedAttachments {
                         updated.attachments = processedAttachments
                         medicalRecordsViewModel.upsertRecord(updated)
@@ -189,6 +193,8 @@ class CreateMedicalRecordViewModel: ObservableObject {
     }
 
     func addAttachments(to recordId: String, files: [String]) async -> [customFilesType?]? {
+        let limitedFiles = Array(files.prefix(Self.maxAttachmentsPerRecord))
+
         let mutation = """
         mutation AddAttachments($medicalRecordId: String!, $files: [String]) {
           addAttachmentsToMedicalRecord(medicalRecordId: $medicalRecordId, files: $files) {
@@ -213,7 +219,7 @@ class CreateMedicalRecordViewModel: ObservableObject {
             document: mutation,
             variables: [
                 "medicalRecordId": recordId,
-                "files": files
+                "files": limitedFiles
             ],
             responseType: AddAttachmentsResponse.self
         )

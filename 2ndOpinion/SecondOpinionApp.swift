@@ -14,7 +14,7 @@ struct SecondOpinionApp: App {
     @StateObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @StateObject private var summeryViewModel: SummeryViewModel
     @StateObject private var createMedicalRecordViewModel = CreateMedicalRecordViewModel()
-    @StateObject private var attachmentViewModel = AttachmentViewModel()
+    @StateObject private var attachmentViewModel = AttachmentManager()
     @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @StateObject private var websiteManager = WebsiteManager()
     @StateObject private var navigationManager = NavigationManager()

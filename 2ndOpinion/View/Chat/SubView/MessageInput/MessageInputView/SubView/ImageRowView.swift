@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ImageRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
-    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentManager
     let image: UIImage
     let tempURL: URL
     @Binding var selectedImages: [UIImage]

@@ -239,6 +239,7 @@
 "notes_header_subtitle" = "Add any extra details (optional)";
 "attachments_header_title" = "Attachments";
 "attachments_header_subtitle" = "Add related files to support the record (optional).";
+"Maximum 5 attachments per medical record." = "Maximum 5 attachments per medical record.";
 "record_title" = "Record title";
 "reason_title" = "Reason";
 "record_title_placeholder" = "e.g. 'Eye Exam'";

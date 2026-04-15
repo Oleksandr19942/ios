@@ -21,7 +21,7 @@ enum ActiveSheet: Identifiable {
 struct DocumentsRowView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
-    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentManager
     let file: CustomDataFilesType?
     let fileURL: URL?
     let showButton: Bool

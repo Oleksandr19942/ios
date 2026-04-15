@@ -13,7 +13,7 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
-    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentManager
     @Environment(\.presentationMode) var presentationMode
     var isEditMode: Bool = false
     var isPresentedAsSheet: Bool = false
@@ -33,6 +33,7 @@ struct NewMedicalRecordView: View {
     @State private var isSecondButtonVisible = false
     @State private var shouldIgnoreTap = false
     @State private var showUnsavedChangesModal = false
+    @State private var showAttachmentLimitAlert = false
 
     private var bottomContentPadding: CGFloat {
         isPresentedAsSheet ? 24 : UIApplication.bottomSafeAreaInset + 84
@@ -56,7 +57,8 @@ struct NewMedicalRecordView: View {
                                 presentationMode.wrappedValue.dismiss()
                                 let existingAttachmentIds = attachmentViewModel.existingAttachmentIdentifiers
                                 let uploadedAttachmentIds = await uploadAllAttachments(userId: user.id, chatId: chatViewModel.chat?.id ?? "")
-                                allfiles = existingAttachmentIds + uploadedAttachmentIds
+                                let maxAttachments = CreateMedicalRecordViewModel.maxAttachmentsPerRecord
+                                allfiles = Array((existingAttachmentIds + uploadedAttachmentIds).prefix(maxAttachments))
                                 
                                 let success: Bool
                                 if let _ = createMedicalRecordViewModel.id {
@@ -69,6 +71,7 @@ struct NewMedicalRecordView: View {
                                 if success {
                                     createMedicalRecordViewModel.reset()
                                     attachmentViewModel.tempAttachments.removeAll()
+                                    attachmentViewModel.consumeAttachmentLimitFlag()
                                     fileUploadViewModel.uploadedFileUrl.removeAll()
                                 }
                             }
@@ -151,12 +154,18 @@ struct NewMedicalRecordView: View {
                                 HStack(spacing: 8) {
                                     UniversalCircleButton(action: {
                                         withAnimation {
-                                            showOptions.toggle()
+                                            if attachmentViewModel.canAddMoreAttachments {
+                                                showOptions.toggle()
+                                            } else {
+                                                showOptions = false
+                                                showAttachmentLimitAlert = true
+                                            }
                                         }
                                     }) {
                                         Image(.icAddFile)
                                             .font(.system(size: 16, weight: .semibold))
                                     }
+                                    .opacity(attachmentViewModel.canAddMoreAttachments ? 1 : 0.5)
                                     
                                     ScrollView(.horizontal, showsIndicators: false) {
                                         HStack(spacing: 8) {
@@ -278,6 +287,7 @@ struct NewMedicalRecordView: View {
                             showUnsavedChangesModal = false
                             createMedicalRecordViewModel.reset()
                             attachmentViewModel.tempAttachments.removeAll()
+                            attachmentViewModel.consumeAttachmentLimitFlag()
                             presentationMode.wrappedValue.dismiss()
                         },
                         onStay: {
@@ -287,6 +297,16 @@ struct NewMedicalRecordView: View {
                 }
             }
         )
+        .alert("Maximum 5 attachments per medical record.".localized, isPresented: $showAttachmentLimitAlert) {
+            Button("OK", role: .cancel) {
+                attachmentViewModel.consumeAttachmentLimitFlag()
+            }
+        }
+        .onChange(of: attachmentViewModel.didReachAttachmentLimit) { didReach in
+            if didReach {
+                showAttachmentLimitAlert = true
+            }
+        }
     }
     
     private var hasActualChanges: Bool {

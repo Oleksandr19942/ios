@@ -15,7 +15,7 @@ struct MedicalRecordsView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
-    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentManager
     @EnvironmentObject var subscriptionViewModel: SubscriptionViewModel
     @EnvironmentObject var navigationManager: NavigationManager
     @Binding var openMedecalRecordsView: Bool

@@ -11,6 +11,34 @@ struct MedicalRecordDetailsView: View {
     let file: MedicalRecord
     @Binding var selectedImageUrl: String?
     var isPresentedAsSheet: Bool = false
+    
+    private var displayAttachments: [customFilesType] {
+        let rawAttachments = file.attachments?.compactMap { $0 } ?? []
+        let attachmentsWithRemoteURL = rawAttachments.filter { attachment in
+            let hasLink = !(attachment.link?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            let hasThumbnail = !(attachment.thumbnail?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            return hasLink || hasThumbnail
+        }
+        
+        let source = attachmentsWithRemoteURL.isEmpty ? rawAttachments : attachmentsWithRemoteURL
+        var seenPreviewKeys = Set<String>()
+        
+        return source.compactMap { attachment in
+            let candidates = [
+                attachment.thumbnail,
+                attachment.link,
+                attachment.fileId
+            ]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            
+            guard let key = candidates.first, !seenPreviewKeys.contains(key) else {
+                return nil
+            }
+            seenPreviewKeys.insert(key)
+            return attachment
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -60,7 +88,7 @@ struct MedicalRecordDetailsView: View {
                     .customFont(style: .bodyLRegular)
             }
 
-            if let attachments = file.attachments?.compactMap({ $0 }), !attachments.isEmpty {
+            if !displayAttachments.isEmpty {
                 Rectangle()
                     .fill(Color(.grey242))
                     .frame(height: 1)
@@ -74,9 +102,9 @@ struct MedicalRecordDetailsView: View {
                 ]
 
                 LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(attachments.indices, id: \.self) { index in
-                        let attachment = attachments[index]
-                        let previewUrl = attachment.thumbnail ?? attachment.fileId ?? attachment.link
+                    ForEach(displayAttachments.indices, id: \.self) { index in
+                        let attachment = displayAttachments[index]
+                        let previewUrl = attachment.thumbnail ?? attachment.link ?? attachment.fileId
 
                         if let fileUrl = previewUrl {
                             S3ImageView(fileUrl: fileUrl, isFullScreen: false)

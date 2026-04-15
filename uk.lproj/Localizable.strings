@@ -240,6 +240,7 @@
 "notes_header_subtitle" = "Інші подробиці (необов’язково).";
 "attachments_header_title" = "Матеріали";
 "attachments_header_subtitle" = "Файли, що стосуються запису (необов’язково).";
+"Maximum 5 attachments per medical record." = "Максимум 5 вкладень для одного медичного запису.";
 "record_title" = "Назва запису";
 
 // MARK: SOAP Vitals Labels (Short)

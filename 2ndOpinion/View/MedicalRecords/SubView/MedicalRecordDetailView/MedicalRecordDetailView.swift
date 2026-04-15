@@ -13,7 +13,7 @@ struct MedicalRecordDetailView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
-    @EnvironmentObject var attachmentViewModel: AttachmentViewModel
+    @EnvironmentObject var attachmentViewModel: AttachmentManager
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
     @Binding var openMedecalRecordsView: Bool

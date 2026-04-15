@@ -1,5 +1,5 @@
 //
-//  AttachmentViewModel.swift
+//  AttachmentManager.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 25.06.2025.
@@ -8,14 +8,34 @@
 import SwiftUI
 
 @MainActor
-class AttachmentViewModel: ObservableObject {
+class AttachmentManager: ObservableObject {
+    static let maxAttachmentsPerRecord = 5
+
     @Published var tempAttachments: [TempAttachment] = []
     @Published private(set) var hasBeenModified: Bool = false
+    @Published private(set) var didReachAttachmentLimit: Bool = false
 
     private(set) var imageHashes: Set<Int> = []
     private(set) var documentPaths: Set<String> = []
 
+    var canAddMoreAttachments: Bool {
+        tempAttachments.count < Self.maxAttachmentsPerRecord
+    }
+
+    private func notifyLimitReached() {
+        didReachAttachmentLimit = true
+    }
+
+    func consumeAttachmentLimitFlag() {
+        didReachAttachmentLimit = false
+    }
+
     func addImage(_ image: UIImage) {
+        guard canAddMoreAttachments else {
+            notifyLimitReached()
+            return
+        }
+
         guard let data = image.jpegData(compressionQuality: 0.8) else { return }
         let hash = data.hashValue
         guard !imageHashes.contains(hash) else {
@@ -39,6 +59,11 @@ class AttachmentViewModel: ObservableObject {
     }
 
     func addDocument(from url: URL) {
+        guard canAddMoreAttachments else {
+            notifyLimitReached()
+            return
+        }
+
         guard url.startAccessingSecurityScopedResource() else {
             print("⚠️ Cannot access: \(url.lastPathComponent)")
             return
@@ -71,6 +96,9 @@ class AttachmentViewModel: ObservableObject {
         tempAttachments.removeAll { $0 == attachment }
         hasBeenModified = true
         refreshHashesAndPaths()
+        if canAddMoreAttachments {
+            didReachAttachmentLimit = false
+        }
     }
 
     func refreshHashesAndPaths() {
@@ -118,8 +146,9 @@ class AttachmentViewModel: ObservableObject {
         imageHashes.removeAll()
         documentPaths.removeAll()
         hasBeenModified = false
+        didReachAttachmentLimit = false
 
-        for file in files {
+        for file in files.prefix(Self.maxAttachmentsPerRecord) {
             guard let urlString = file.link ?? file.fileId,
                   let url = URL(string: urlString) else { continue }
 

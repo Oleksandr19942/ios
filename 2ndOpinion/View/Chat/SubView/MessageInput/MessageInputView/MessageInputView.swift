@@ -126,10 +126,10 @@ struct MessageInputView: View {
     
     private var fileUploadOverlayBottomPadding: CGFloat {
         if shouldShowInlineChatButtons {
-            return isSavedMessages ? 195 : 245
+            return isSavedMessages ? 182 : 232
         }
 
-        return isSavedMessages ? 140 : 190
+        return isSavedMessages ? 140 : 185
     }
     
     var body: some View {

@@ -163,8 +163,8 @@
 
 
 //MARK: MEDICALRECORDS
-"no_health_records" = "No medical records yet.";
-"no_health_records_subtitle" = "Medical records include test results, scans, doctor’s notes, etc. Add them for better and more accurate insights.";
+"no_health_records" = "No medical records yet";
+"no_health_records_subtitle" = "Add test results, scans, or doctor's notes for more accurate insights.";
 "add_medical_record" = "Add medical record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
@@ -209,7 +209,7 @@
 "DescribeReason" = "Describe the main reason for this record in a few words. It could be a visit type, health concern, or treatment focus, etc.";
 "Record title" = "Record title";
 "UseAShort" = "Use a short, clear name that reflects the medical case or purpose of this record.";
-"no_search_results" = "No results found for your search.";
+"no_search_results" = "No results found for your search";
 "title" = "Title";
 "title_not_set" = "Not Set";
 "date_of_record" = "Date of Record";
@@ -372,6 +372,7 @@
 "View notes" = "View notes";
 "your_private_space_title" = "Your private space for health notes.";
 "your_private_space_subtitle" = "Jot down doctor’s advice, upcoming questions, reminders, instructions, or any other health-related info you want to keep in mind.";
+"Save doctor's advice, questions, reminders, or other health information." = "Save doctor's advice, questions, reminders, or other health information.";
 
 
 //MARK: SIDEBAR
@@ -418,8 +419,8 @@
 
 "To generate a summary, please start a conversation and share your complaints." = "To generate a summary, please start a conversation and share your complaints.";
 "Select the messages you’d like to include in your summary." = "Select the messages you’d like to include in your summary.";
-"no_summaries" = "No summaries yet.";
-"no_summaries_subtitle" = "Summary is a report generated after symptom assessment. It provides a health overview, key findings, and suggests helpful actions.";
+"no_summaries" = "No summaries yet";
+"no_summaries_subtitle" = "Complete a symptom assessment to get a summary with your health overview and recommended actions.";
 "start_symptom_assessment" = "Start symptom assessment";
 
 "years" = "years";

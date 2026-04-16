@@ -10,6 +10,8 @@ import SwiftUI
 struct ChatInterfaceHeaderView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     private static let contentTopSpacing: CGFloat = 8
+    private static let defaultCenterContentWidth: CGFloat = 128
+    private static let ukrainianCenterContentWidth: CGFloat = 153
 
     let selectedMainTab: ChatNotesSegmentedControl.Tab
     let onSelectMainTab: (ChatNotesSegmentedControl.Tab) -> Void
@@ -62,6 +64,15 @@ struct ChatInterfaceHeaderView: View {
         return shouldShowChatNotesSegmentedControl
     }
 
+    private var centerContentWidth: CGFloat {
+        guard shouldShowCenterSegmentedControl else {
+            return Self.defaultCenterContentWidth
+        }
+
+        let isUkrainianLocale = Locale.current.identifier.lowercased().hasPrefix("uk")
+        return isUkrainianLocale ? Self.ukrainianCenterContentWidth : Self.defaultCenterContentWidth
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Color.clear
@@ -94,7 +105,7 @@ struct ChatInterfaceHeaderView: View {
                     isMenuShown: isMenuShown,
                     isShowingFiles: isShowingFiles
                 )
-                .frame(width: 128, height: 44)
+                .frame(width: centerContentWidth, height: 44)
                 .allowsHitTesting(!isShowingFiles)
 
                 Spacer(minLength: 0)

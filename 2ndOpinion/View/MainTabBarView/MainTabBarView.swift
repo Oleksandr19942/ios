@@ -138,6 +138,7 @@ struct MainTabContainerView: View {
             }
         }
         .onChange(of: modernSelection) { _, newValue in
+            closeAccountOverlayIfNeeded()
             navigationManager.triggerUserProfileEditReset()
             switch newValue {
             case .profile:
@@ -153,9 +154,7 @@ struct MainTabContainerView: View {
                 if shouldSkipNextSearchChatCreation {
                     shouldSkipNextSearchChatCreation = false
                 } else {
-                    Task {
-                        await createNewChatForSearchTab()
-                    }
+                    dismiss()
                 }
                 break
             }
@@ -182,13 +181,13 @@ struct MainTabContainerView: View {
                 MainTabBarView(
                     selectedTab: $selectedTab,
                     onAnyTabTap: {
+                        closeAccountOverlayIfNeeded()
                         navigationManager.triggerUserProfileEditReset()
                     },
                     onTrailingButtonTap: {
+                        closeAccountOverlayIfNeeded()
                         navigationManager.triggerUserProfileEditReset()
-                        Task {
-                            await createNewChatAndDismiss()
-                        }
+                        dismiss()
                     }
                 )
                 .padding(.horizontal, 16)
@@ -216,6 +215,12 @@ struct MainTabContainerView: View {
         }
     }
 
+    private func closeAccountOverlayIfNeeded() {
+        if navigationManager.showAccountView {
+            navigationManager.showAccountView = false
+        }
+    }
+
     @ViewBuilder
     private func tabLabel(for tab: MainTab) -> some View {
         Label {
@@ -230,20 +235,6 @@ struct MainTabContainerView: View {
     private var dismissTabLabel: some View {
         Image(.sideBarChat)
             .renderingMode(.original)
-    }
-
-    @MainActor
-    private func createNewChatAndDismiss() async {
-        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
-        dismiss()
-        await chatViewModel.createAndSetupChat(for: userId)
-    }
-
-    @available(iOS 26.0, *)
-    @MainActor
-    private func createNewChatForSearchTab() async {
-        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
-        await chatViewModel.createAndSetupChat(for: userId)
     }
 
 }

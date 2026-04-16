@@ -34,7 +34,7 @@ struct AssistantMessageActionBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             if showsCopyAction {
                 AnimatedActionButton(
                     defaultImage: "ic_copy_assistant_bar",

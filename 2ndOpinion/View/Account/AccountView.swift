@@ -8,6 +8,11 @@
 import SwiftUI
 
 struct AccountView: View {
+    private enum PendingOverlayAction {
+        case openSettings
+        case openChildProfile
+    }
+
     @Binding var isPresented: Bool
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -16,11 +21,17 @@ struct AccountView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     @EnvironmentObject var summeryViewModel: SummeryViewModel
     @EnvironmentObject var fileListViewModel: FileListViewModel
+    @EnvironmentObject var accountSessionManager: AccountSessionManager
     
     @State private var showSubscriptionSheet = false
+    @State private var pendingOverlayAction: PendingOverlayAction?
     
     private var addChildAction: AddChildAction {
         userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
+    }
+
+    private var isAddChildEnabled: Bool {
+        addChildAction != .disableButton
     }
     
     var body: some View {
@@ -37,13 +48,10 @@ struct AccountView: View {
                     }
                 },
                 onRightTap: {
-                    DispatchQueue.main.async {
-                        navigationManager.showSettingsView = true
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                        withAnimation(.spring()) {
-                            isPresented = false
-                        }
+                    guard accountSessionManager.isSwitching == false else { return }
+                    pendingOverlayAction = .openSettings
+                    withAnimation(.spring()) {
+                        isPresented = false
                     }
                 }
             )
@@ -54,33 +62,14 @@ struct AccountView: View {
                     Button(action: {
                         Task {
                             await MainActor.run {
-                                chatViewModel.clearChatData()
-                                chatViewModel.stopListening()
-                                summeryViewModel.stopListening()
                                 isPresented = false
-                                userViewModel.stopUserSubscription()
-                                userViewModel.clearUserActiveUser()
-                                medicalRecordsViewModel.clearRecords()
-                                summeryViewModel.allSummaries.removeAll()
-                                summeryViewModel.isFetchingChatSummaries = false
-                                fileListViewModel.files.removeAll()
-                                UserDefaults.standard.lastActiveChatId = nil
                             }
-                            userViewModel.switchAccount(selectedAccount: user)
-
-                            if let userID = userViewModel.activeAccount?.id {
-                                await userViewModel.fetchUserByID(userID)
-
-                                let savedItems = await chatViewModel.fetchSavedMessages(userID: userID)
-                                await MainActor.run {
-                                    chatViewModel.savedItems = savedItems
-                                }
-                            }
+                            await accountSessionManager.switchAccountFlow(user: user)
                         }
                     }) {
                         UserProfileItemView(user: user, userViewModel: userViewModel)
                     }
-                    .disabled(user.id == userViewModel.activeAccount?.id)
+                    .disabled(accountSessionManager.isSwitching || user.id == userViewModel.activeAccount?.id)
                 }
             }
             .padding(.top, 8)
@@ -88,13 +77,9 @@ struct AccountView: View {
             Button(action: {
                 switch addChildAction {
                 case .showChildProfile:
-                    DispatchQueue.main.async {
-                        navigationManager.showChildProfile = true
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                        withAnimation(.spring()) {
-                            isPresented = false
-                        }
+                    pendingOverlayAction = .openChildProfile
+                    withAnimation(.spring()) {
+                        isPresented = false
                     }
                 case .showSubscriptionSheet:
                     showSubscriptionSheet = true
@@ -107,10 +92,10 @@ struct AccountView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 14, height: 14)
-                        .opacity(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? 1 : 0.3)
+                        .opacity(isAddChildEnabled ? 1 : 0.3)
                     
                     Text("Add profile".localized)
-                        .foregroundColor(userViewModel.canAddMoreChildren(subscriptionViewModel: subscriptionViewModel) ? .black : .gray)
+                        .foregroundColor(isAddChildEnabled ? .black : .gray)
                         .lineLimit(1)
                         .customFont(style: .bodyLMediumTight)
                 }
@@ -122,13 +107,21 @@ struct AccountView: View {
             .padding(.horizontal)
             .padding(.top, 16)
             .padding(.bottom, 12)
-            .disabled(addChildAction == .disableButton)
+                .disabled(accountSessionManager.isSwitching || !isAddChildEnabled)
         }
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                withAnimation(.easeInOut(duration: 0.1)) {
-                    hideKeyboard()
-                }
+            hideKeyboard()
+        }
+        .onChange(of: isPresented) { _, isNowPresented in
+            guard !isNowPresented else { return }
+            guard let pendingOverlayAction else { return }
+
+            self.pendingOverlayAction = nil
+            switch pendingOverlayAction {
+            case .openSettings:
+                navigationManager.showSettingsView = true
+            case .openChildProfile:
+                navigationManager.showChildProfile = true
             }
         }
         .padding(.top, 8)

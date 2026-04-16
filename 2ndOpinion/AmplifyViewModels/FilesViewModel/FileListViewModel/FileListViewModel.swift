@@ -154,3 +154,9 @@ class FileListViewModel: ObservableObject {
         }
     }
 }
+
+extension FileListViewModel {
+    func clearFiles() {
+        files.removeAll()
+    }
+}

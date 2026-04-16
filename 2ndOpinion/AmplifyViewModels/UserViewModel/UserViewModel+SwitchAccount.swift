@@ -11,6 +11,49 @@ import FirebaseCrashlytics
 
 @MainActor
 extension UserViewModel {
+    func switchAccount(selectedAccount: User) {
+        Task {
+            await switchAccountAsync(selectedAccount: selectedAccount)
+        }
+    }
+
+    func switchAccountAsync(selectedAccount: User) async {
+        self.activeAccount = selectedAccount
+        self.errorMessage = nil
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            let result = try await Amplify.API.query(request: .get(User.self, byId: selectedAccount.id))
+            switch result {
+            case .success(let user):
+                if let user = user {
+                    self.activeAccount = user
+                    self.user = UserDataModel(user: user)
+                    saveActiveAccountToStorage(userID: user.id)
+                    chatViewModel.stopListening()
+                    await loadAssociatedAccountsAndChat()
+                    chatViewModel.startListening()
+                    startUserSubscription(for: user.id)
+                } else {
+                    self.errorMessage = "User data not found."
+                }
+            case .failure(let error):
+                Crashlytics.crashlytics().record(error: error)
+                Crashlytics.crashlytics().log("GraphQL error in switchAccountAsync: \(error.localizedDescription)")
+                self.errorMessage = "Failed to load data for the selected account."
+            }
+        } catch let error as APIError {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("APIError in switchAccountAsync: \(error.localizedDescription)")
+            self.errorMessage = "API error: \(error.localizedDescription)"
+        } catch {
+            Crashlytics.crashlytics().record(error: error)
+            Crashlytics.crashlytics().log("Unexpected error in switchAccountAsync: \(error.localizedDescription)")
+            self.errorMessage = "Unexpected error occurred."
+        }
+    }
+
     func addAssociatedAccount(account: User) async -> Bool {
         isLoading = true
         errorMessage = nil
@@ -83,46 +126,6 @@ extension UserViewModel {
         isLoading = false
     }
 
-    
-    func switchAccount(selectedAccount: User) {
-        self.activeAccount = selectedAccount
-        self.errorMessage = nil
-        isLoading = true
-        
-        Task {
-            do {
-                let result = try await Amplify.API.query(request: .get(User.self, byId: selectedAccount.id))
-                switch result {
-                case .success(let user):
-                    if let user = user {
-                        self.activeAccount = user
-                        self.user = UserDataModel(user: user)
-                        saveActiveAccountToStorage(userID: user.id)
-                        chatViewModel.stopListening()
-                        await loadAssociatedAccountsAndChat()
-                        chatViewModel.startListening()
-                        startUserSubscription(for: user.id)
-                    } else {
-                        self.errorMessage = "User data not found."
-                    }
-                case .failure(let error):
-                    Crashlytics.crashlytics().record(error: error)
-                    Crashlytics.crashlytics().log("GraphQL error in switchAccount: \(error.localizedDescription)")
-                    self.errorMessage = "Failed to load data for the selected account."
-                }
-            } catch let error as APIError {
-                Crashlytics.crashlytics().record(error: error)
-                Crashlytics.crashlytics().log("APIError in switchAccount: \(error.localizedDescription)")
-                self.errorMessage = "API error: \(error.localizedDescription)"
-            } catch {
-                Crashlytics.crashlytics().record(error: error)
-                Crashlytics.crashlytics().log("Unexpected error in switchAccount: \(error.localizedDescription)")
-                self.errorMessage = "Unexpected error occurred."
-            }
-            
-            isLoading = false
-        }
-    }
     
     func updateAssociatedAccount() async {
         

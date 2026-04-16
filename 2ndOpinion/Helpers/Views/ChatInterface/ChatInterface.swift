@@ -59,8 +59,8 @@ struct ChatInterface: View {
     @State private var initialBottomScrollSequence = 0
     @State private var isKeyboardHideTransitionInProgress = false
     @State private var isKeyboardShowTransitionInProgress = false
+    @State private var isKeyboardVisible = false
     @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
-    @State private var isKeyboardVisibleForSavedEmptyState = false
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -203,7 +203,7 @@ struct ChatInterface: View {
                                     },
                                     isSavedMessages: isSavedMessages
                                 )
-                                .padding(.bottom, 16)
+                                .padding(.bottom, isKeyboardVisible ? 16 : 0)
                             }
                         }
                         .background(alignment: .bottom) {
@@ -295,10 +295,7 @@ struct ChatInterface: View {
                     }
                     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
                         let keyboardIsHiding = isKeyboardHiding(notification: notification)
-                        if isSavedMessages {
-                            isKeyboardVisibleForSavedEmptyState = !keyboardIsHiding
-                        }
-
+                        isKeyboardVisible = !keyboardIsHiding
                         guard !isSearchActive,
                               !chatViewModel.isSelectingMessages else {
                             return
@@ -589,12 +586,11 @@ struct ChatInterface: View {
         EmptyStatePlaceholderView(
             imageName: "emptyStateNT",
             title: "your_private_space_title".localized,
-            subtitle: "your_private_space_subtitle".localized,
+            subtitle: "Save doctor's advice, questions, reminders, or other health information.".localized,
             buttonTitle: nil,
             onAdd: nil
         )
-        .padding(.top, isKeyboardVisibleForSavedEmptyState ? 24 : 100)
-        .animation(.easeInOut(duration: 0.2), value: isKeyboardVisibleForSavedEmptyState)
+        .padding(.top, 90)
         .padding(.horizontal, 8)
     }
 

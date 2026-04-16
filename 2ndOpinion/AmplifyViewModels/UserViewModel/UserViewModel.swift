@@ -339,6 +339,10 @@ class UserViewModel: ObservableObject {
         user = nil
         activeAccount = nil
     }
+
+    func clearLastActiveChat() {
+        UserDefaults.standard.lastActiveChatId = nil
+    }
     
     func validateSessionAndLoadProfile() async {
         let localUserId = await authManager.getSignedUserIdIfExist()

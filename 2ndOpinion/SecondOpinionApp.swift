@@ -5,6 +5,7 @@ import SwiftData
 @main
 struct SecondOpinionApp: App {
     @StateObject private var userViewModel: UserViewModel
+    @StateObject private var accountSessionManager: AccountSessionManager
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
     @StateObject private var fileListViewModel: FileListViewModel
     @StateObject private var chatViewModel: ChatViewModel
@@ -44,7 +45,8 @@ struct SecondOpinionApp: App {
         _userViewModel = StateObject(wrappedValue: userVM)
         _appleHealthViewModel = StateObject(wrappedValue: AppleHealthViewModel(userViewModel: userVM))
         _medicationInfoViewModel = StateObject(wrappedValue: MedicationInfoViewModel(userViewModel: userVM))
-        _medicalRecordsViewModel = StateObject(wrappedValue: MedicalRecordsViewModel(userViewModel: userVM))
+        let medicalRecordsVM = MedicalRecordsViewModel(userViewModel: userVM)
+        _medicalRecordsViewModel = StateObject(wrappedValue: medicalRecordsVM)
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: mainContext)
@@ -53,12 +55,20 @@ struct SecondOpinionApp: App {
             localCache: fileLocalCache,
             modelContext: mainContext
         )
-        _fileListViewModel = StateObject(
-            wrappedValue: FileListViewModel(
-                fileRepository: fileRepository,
-                modelContext: mainContext
-            )
+        let fileListVM = FileListViewModel(
+            fileRepository: fileRepository,
+            modelContext: mainContext
         )
+        _fileListViewModel = StateObject(wrappedValue: fileListVM)
+
+        let sessionManager = AccountSessionManager(
+            userViewModel: userVM,
+            chatViewModel: chatVM,
+            summeryViewModel: summaryVM,
+            medicalRecordsViewModel: medicalRecordsVM,
+            fileListViewModel: fileListVM
+        )
+        _accountSessionManager = StateObject(wrappedValue: sessionManager)
 
         AWSInitializer.shared.configureAmplfy()
     }
@@ -68,6 +78,7 @@ struct SecondOpinionApp: App {
             ContentView()
                 .environmentObject(userViewModel)
                 .environmentObject(chatViewModel)
+                .environmentObject(accountSessionManager)
                 .environmentObject(fileUploadViewModel)
                 .environmentObject(fileListViewModel)
                 .environmentObject(linkListManager)

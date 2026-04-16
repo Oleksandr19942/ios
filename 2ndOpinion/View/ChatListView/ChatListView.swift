@@ -6,13 +6,6 @@
 //
 
 import SwiftUI
-import UIKit
-
-private enum ChatListLayout {
-    static var conversationRowWidth: CGFloat {
-        UIScreen.main.bounds.width - 32
-    }
-}
 
 struct ChatListView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -77,6 +70,9 @@ struct ChatListView: View {
                 usesManualKeyboardTracking: true
             )
         }
+        .sheet(isPresented: $showFilesView) {
+            FilesView(topPadding: 24)
+        }
         .onChange(of: chatViewModel.searchText) {
             searchTask?.cancel()
             searchTask = Task {
@@ -98,63 +94,38 @@ struct ChatListView: View {
         VStack(spacing: 0) {
             ChatListHeaderView(
                 searchText: $chatViewModel.searchText,
-                isShowingFiles: showFilesView,
                 onLeadingButtonTap: {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        if showFilesView {
-                            showFilesView = false
-                        } else {
-                            onLeadingHeaderButtonTap()
-                            showFilesView = true
-                        }
-                    }
+                    onLeadingHeaderButtonTap()
+                    showFilesView = true
                 },
                 onTrailingButtonTap: onTrailingHeaderButtonTap
             )
+            
+            Text("CONVERSATIONS".localized)
+                .font(.system(size: 16, weight: .medium))
+                .lineSpacing(4)
+                .foregroundColor(Color.black.opacity(0.32))
+                .padding(.top, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
 
-            if showFilesView {
-                FilesView(
-                    topPadding: 0,
-                    showsHeader: false,
-                    onClose: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showFilesView = false
-                        }
-                    }
-                )
-                .transition(.opacity)
-                .zIndex(1)
-            } else {
-                VStack(spacing: 0) {
-                    Text("CONVERSATIONS".localized)
-                        .font(.system(size: 16, weight: .medium))
-                        .lineSpacing(4)
-                        .foregroundColor(Color.black.opacity(0.32))
-                        .padding(.top, 16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-
-                    List {
-                        ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
-                            conversationListRow(chat, index: index, totalCount: visibleChats.count)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                        }
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .padding(.top, 8)
-                    .refreshable {
-                        if let userId = userViewModel.user?.id {
-                            await chatViewModel.fetchChats(userId)
-                        }
-                    }
+            List {
+                ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
+                    conversationListRow(chat, index: index, totalCount: visibleChats.count)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
-                .transition(.opacity)
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .padding(.top, 8)
+            .refreshable {
+                if let userId = userViewModel.user?.id {
+                    await chatViewModel.fetchChats(userId)
+                }
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: showFilesView)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.background)
     }
@@ -227,61 +198,49 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
     let corners: UIRectCorner
     let onTap: () -> Void
     @ViewBuilder let contextMenu: () -> ContextMenuContent
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(topic)
+                        .lineLimit(1)
+                        .font(.system(size: 16, weight: .regular))
+                        .lineSpacing(4)
+                        .foregroundStyle(Color(hex: "#0A0A0A"))
 
-    private var rowHeader: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(topic)
-                    .lineLimit(1)
-                    .font(.system(size: 16, weight: .regular))
-                    .lineSpacing(4)
-                    .foregroundStyle(Color(hex: "#0A0A0A"))
-
-                if let date {
-                    Text(date)
-                        .font(.system(size: 14))
-                        .lineSpacing(6)
-                        .foregroundStyle(Color.black.opacity(0.56))
+                    if let date {
+                        Text(date)
+                            .font(.system(size: 14))
+                            .lineSpacing(6)
+                            .foregroundStyle(Color.black.opacity(0.56))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                
+                if isPinned {
+                    Image(.pinChat)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if isPinned {
-                Image(.pinChat)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 20, height: 20)
-            }
-        }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 16)
-    }
-
-    private var rowCardContent: some View {
-        VStack(spacing: 0) {
-            rowHeader
+            .padding(.vertical, 14)
+            .padding(.horizontal, 16)
+            
             if !isLast {
                 Divider()
                     .padding(.leading, isPinned ? 44 : 16)
             }
         }
-    }
-
-    var body: some View {
-        rowCardContent
-            .contentShape(Rectangle())
-            .onTapGesture {
-                onTap()
-            }
-            .background(Color.white)
-            .clipShape(RoundedCorner(radius: 32, corners: corners))
-            .contextMenu(menuItems: {
-                contextMenu()
-            }, preview: {
-                rowCardContent
-                    .frame(width: ChatListLayout.conversationRowWidth, alignment: .leading)
-                    .background(Color.white)
-                    .clipShape(RoundedCorner(radius: 32, corners: corners))
-            })
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onTap()
+        }
+        .background(Color.white)
+        .clipShape(RoundedCorner(radius: 32, corners: corners))
+        .contextMenu {
+            contextMenu()
+        }
     }
 }

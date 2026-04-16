@@ -10,8 +10,8 @@ import SwiftUI
 
 struct LikeDislikeReactionButton: View {
     private enum Metrics {
-        static let imageSide: CGFloat = 18
-        static let tapSide: CGFloat = 20
+        static let imageSide: CGFloat = 20
+        static let tapSide: CGFloat = 28
     }
 
     let image: String

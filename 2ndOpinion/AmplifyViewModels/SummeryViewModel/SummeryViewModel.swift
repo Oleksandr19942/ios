@@ -58,6 +58,11 @@ class SummeryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     func stopListening() {
         subscriptionManager.stopListening()
     }
+
+    func resetForAccountSwitch() {
+        allSummaries.removeAll()
+        isFetchingChatSummaries = false
+    }
     
     func showInformationPopupOnce() {
         let hasShown = UserDefaults.standard.bool(forKey: summaryInfoPopupKey)

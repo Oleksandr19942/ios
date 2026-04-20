@@ -14,6 +14,9 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var chatViewModel: ChatViewModel
     @EnvironmentObject private var userViewModel: UserViewModel
     @EnvironmentObject private var navigationManager: NavigationManager
+    @EnvironmentObject private var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject private var fileListViewModel: FileListViewModel
+    @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
     @State private var modernSelection: ModernTabSelection
@@ -24,10 +27,14 @@ struct MainTabContainerView: View {
     @State private var accessorySelectedFiles: [URL] = []
     @State private var accessorySelectedImages: [UIImage] = []
     @State private var shouldSkipNextSearchChatCreation = false
+    @State private var isMessageInputExpanded = false
+    @State private var previousTabBarHiddenAppearance: Bool?
+    @State private var isKeyboardVisible = false
+    @State private var inputExpansionTransitionToken = 0
     @FocusState private var accessoryFocusedField: ChatFocusField?
 
     private let tabBarHeight: CGFloat = 64
-    private let tabBarBottomPadding: CGFloat = 10
+    private let tabBarBottomPadding: CGFloat = -8
 
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 96
@@ -51,11 +58,16 @@ struct MainTabContainerView: View {
         }
     }
 
+    private var shouldShowBottomBackdropBlur: Bool {
+        true
+    }
+
     init(opensOnSearch: Bool = false, initialTab: MainTab? = nil) {
         self.opensOnSearch = opensOnSearch
 
         let resolvedInitialTab = initialTab ?? .profile
         _selectedTab = State(initialValue: resolvedInitialTab)
+        _isMessageInputExpanded = State(initialValue: opensOnSearch)
         _modernSelection = State(
             initialValue: opensOnSearch ? .search : ModernTabSelection(tab: resolvedInitialTab)
         )
@@ -92,7 +104,16 @@ struct MainTabContainerView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: isSummaryToastVisible)
         .onAppear {
+            previousTabBarHiddenAppearance = UITabBar.appearance().isHidden
+            UITabBar.appearance().isHidden = true
             navigationManager.lastActiveMainTab = selectedTab
+        }
+        .onDisappear {
+            if let previousTabBarHiddenAppearance {
+                UITabBar.appearance().isHidden = previousTabBarHiddenAppearance
+            } else {
+                UITabBar.appearance().isHidden = false
+            }
         }
     }
 
@@ -101,6 +122,8 @@ struct MainTabContainerView: View {
         TabView(selection: modernSelectionBinding) {
             Tab(value: ModernTabSelection.search, role: .search) {
                 ChatView(
+                    isMessageInputExpanded: isMessageInputExpanded,
+                    showsBottomInput: false,
                     trailingAccessoryIcon: selectedTab.icon,
                     trailingAccessoryAction: {
                         var transaction = Transaction()
@@ -110,32 +133,112 @@ struct MainTabContainerView: View {
                         }
                     }
                 )
-                .toolbar(.hidden, for: .tabBar)
-                .toolbarBackground(.hidden, for: .tabBar)
+                .toolbar(Visibility.hidden, for: .tabBar)
+                .toolbarBackground(Visibility.hidden, for: .tabBar)
             } label: {
                 dismissTabLabel
             }
 
             Tab(value: ModernTabSelection.profile) {
                 UserProfile()
+                    .toolbar(Visibility.hidden, for: .tabBar)
+                    .toolbarBackground(Visibility.hidden, for: .tabBar)
             } label: {
                 tabLabel(for: .profile)
             }
-
+            
             Tab(value: ModernTabSelection.records) {
                 MedicalRecordsView(
                     openMedecalRecordsView: .constant(true),
                     onExploreAIComplete: handleExploreAICompletion
                 )
+                .toolbar(Visibility.hidden, for: .tabBar)
+                .toolbarBackground(Visibility.hidden, for: .tabBar)
             } label: {
                 tabLabel(for: .records)
             }
 
             Tab(value: ModernTabSelection.summaries) {
                 SoapNotesView()
+                    .toolbar(Visibility.hidden, for: .tabBar)
+                    .toolbarBackground(Visibility.hidden, for: .tabBar)
             } label: {
                 tabLabel(for: .summaries)
             }
+        }
+        .toolbar(.hidden, for: .tabBar)
+        .toolbarBackground(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if #available(iOS 26.0, *) {
+                if !navigationManager.isChatListPresentedInChat
+                    && !navigationManager.isFilesPresentedInChat
+                    && !navigationManager.isSoapDetailsFlowPresented
+                    && !navigationManager.isMedicalRecordDetailsFlowPresented
+                    && !navigationManager.isUserProfileDetailsFlowPresented {
+                    ZStack(alignment: .bottom) {
+                        if shouldShowBottomBackdropBlur {
+                            DirectionalBlurView(edge: .bottom)
+                                .frame(height: blurBackdropHeight)
+                                .offset(y: UIApplication.bottomSafeAreaInset)
+                                .ignoresSafeArea(edges: .bottom)
+                                .allowsHitTesting(false)
+                        }
+
+                        CustomTabBar(
+                            activeTab: $selectedTab,
+                            isMessageInputExpanded: $isMessageInputExpanded,
+                            messageText: $accessoryMessageText,
+                            showOptions: $accessoryShowOptions,
+                            isFilePickerPresented: $accessoryIsFilePickerPresented,
+                            showPhotoPicker: $accessoryShowPhotoPicker,
+                            selectedFiles: $accessorySelectedFiles,
+                            selectedImages: $accessorySelectedImages,
+                            focusedField: $accessoryFocusedField,
+                            sendMessageAction: {
+                                await sendAccessoryMessage()
+                            },
+                            onTabSelected: { tab in
+                                isMessageInputExpanded = false
+                                switch tab {
+                                case .profile:
+                                    modernSelection = .profile
+                                case .records:
+                                    modernSelection = .records
+                                case .summaries:
+                                    modernSelection = .summaries
+                                }
+                            }
+                        )
+                        .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    .transition(.offset(y: 24).combined(with: .opacity))
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.28), value: navigationManager.isChatListPresentedInChat)
+        .animation(.smooth(duration: 0.28), value: navigationManager.isFilesPresentedInChat)
+        .animation(.smooth(duration: 0.28), value: navigationManager.isSoapDetailsFlowPresented)
+        .animation(.smooth(duration: 0.28), value: navigationManager.isMedicalRecordDetailsFlowPresented)
+        .animation(.smooth(duration: 0.28), value: navigationManager.isUserProfileDetailsFlowPresented)
+        .overlay(alignment: .top) {
+            if accessoryShowOptions {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            accessoryShowOptions = false
+                        }
+
+                    Color.clear
+                        .frame(height: UIApplication.bottomSafeAreaInset + tabBarHeight + 28)
+                        .allowsHitTesting(false)
+                }
+                .ignoresSafeArea()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            isKeyboardVisible = !isKeyboardHiding(notification: notification)
         }
         .onChange(of: modernSelection) { _, newValue in
             closeAccountOverlayIfNeeded()
@@ -143,12 +246,15 @@ struct MainTabContainerView: View {
             switch newValue {
             case .profile:
                 selectedTab = .profile
+                isMessageInputExpanded = false
                 navigationManager.lastActiveMainTab = .profile
             case .records:
                 selectedTab = .records
+                isMessageInputExpanded = false
                 navigationManager.lastActiveMainTab = .records
             case .summaries:
                 selectedTab = .summaries
+                isMessageInputExpanded = false
                 navigationManager.lastActiveMainTab = .summaries
             case .search:
                 if shouldSkipNextSearchChatCreation {
@@ -158,6 +264,41 @@ struct MainTabContainerView: View {
                 }
                 break
             }
+        }
+        .onChange(of: isMessageInputExpanded) { _, expanded in
+            inputExpansionTransitionToken += 1
+            let token = inputExpansionTransitionToken
+
+            if expanded {
+                shouldSkipNextSearchChatCreation = true
+                if modernSelection != .search {
+                    // Let tab bar expand animation complete before switching heavy TabView content.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        guard token == inputExpansionTransitionToken,
+                              isMessageInputExpanded,
+                              modernSelection != .search else { return }
+                        setModernSelectionWithoutAnimation(.search)
+                    }
+                }
+            } else {
+                if modernSelection == .search {
+                    // Delay heavy tab swap slightly so collapse animation can complete smoothly.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        guard token == inputExpansionTransitionToken,
+                              !isMessageInputExpanded,
+                              modernSelection == .search else { return }
+                        setModernSelectionWithoutAnimation(ModernTabSelection(tab: selectedTab))
+                    }
+                }
+            }
+        }
+    }
+
+    private func setModernSelectionWithoutAnimation(_ newValue: ModernTabSelection) {
+        var transaction = Transaction()
+        transaction.animation = nil
+        withTransaction(transaction) {
+            modernSelection = newValue
         }
     }
 
@@ -221,6 +362,111 @@ struct MainTabContainerView: View {
         }
     }
 
+    @MainActor
+    private func sendAccessoryMessage() async {
+        guard let chatId = chatViewModel.chat?.id,
+              let userId = userViewModel.user?.id else {
+            return
+        }
+
+        let currentMessageText = accessoryMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        accessoryMessageText = ""
+
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let uploadedSignedFileUrls = fileUploadViewModel.uploadedSignedFileUrl.map { $0.absoluteString }
+        let uploadedMetadataByPath = fileUploadViewModel.uploadedMetadataByPath
+        let attachedFiles = makeAttachedFileReferences(
+            uploadedFileUrls: uploadedFileUrls,
+            uploadedSignedFileUrls: uploadedSignedFileUrls,
+            uploadedMetadataByPath: uploadedMetadataByPath
+        )
+        let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
+        let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
+
+        guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
+            return
+        }
+
+        let filesToSend: [CustomDataFilesType]? = uploadedFileUrls.isEmpty
+            ? nil
+            : uploadedFileUrls.map(makeChatAttachment)
+        let originalId = UUID().uuidString
+        let currentDate = Date()
+        summeryViewModel.hideSummaryPopups()
+
+        let localMessage = ChatDataMessage(
+            id: UUID().uuidString,
+            chatId: chatId,
+            userId: userId,
+            content: messageToSend,
+            medicalRecords: selectedMedicalIds,
+            isUser: true,
+            likeStatus: nil,
+            isBookmarked: false,
+            createdAt: currentDate,
+            files: filesToSend,
+            links: nil,
+            originalId: originalId
+        )
+        chatViewModel.messagesData.append(localMessage)
+
+        if !uploadedFileUrls.isEmpty {
+            fileListViewModel.appendUploadedFiles(
+                urls: uploadedFileUrls,
+                userId: userId,
+                chatId: chatId,
+                createdAt: currentDate,
+                uploadedMetadataByPath: uploadedMetadataByPath
+            )
+        }
+
+        await chatViewModel.sendMessageStream(
+            chatId: chatId,
+            message: currentMessageText,
+            userId: userId,
+            files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
+            attachedFiles: attachedFiles,
+            localDocumentURLs: accessorySelectedFiles,
+            medicalRecords: selectedMedicalIds,
+            originalId: originalId
+        )
+        await chatViewModel.persistMessagesToLocal([localMessage])
+        await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
+        fileUploadViewModel.clearUploadedState()
+    }
+
+    private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
+        let fileName = URL(string: urlString)?.lastPathComponent
+
+        return CustomDataFilesType(
+            link: urlString,
+            name: fileName,
+            type: FileTypeResolver.mimeType(from: urlString),
+            kind: FileTypeResolver.fileKind(from: urlString)
+        )
+    }
+
+    private func makeAttachedFileReferences(
+        uploadedFileUrls: [String],
+        uploadedSignedFileUrls: [String],
+        uploadedMetadataByPath: [String: UploadedFileMetadata]
+    ) -> [AIAttachedFileReference] {
+        uploadedFileUrls.enumerated().map { index, persistentPath in
+            let accessURL = index < uploadedSignedFileUrls.count ? uploadedSignedFileUrls[index] : persistentPath
+            let metadata = uploadedMetadataByPath[persistentPath]
+            let fallbackName = URL(string: persistentPath)?.lastPathComponent
+                ?? URL(string: accessURL)?.lastPathComponent
+                ?? persistentPath
+
+            return AIAttachedFileReference(
+                persistentPath: persistentPath,
+                accessURL: accessURL,
+                name: metadata?.name ?? fallbackName,
+                fileSize: metadata?.fileSize
+            )
+        }
+    }
+
     @ViewBuilder
     private func tabLabel(for tab: MainTab) -> some View {
         Label {
@@ -236,7 +482,16 @@ struct MainTabContainerView: View {
         Image(.sideBarChat)
             .renderingMode(.original)
     }
+}
 
+private func isKeyboardHiding(notification: Notification) -> Bool {
+    guard let userInfo = notification.userInfo,
+          let frameValue = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue else {
+        return false
+    }
+
+    let keyboardFrame = frameValue.cgRectValue
+    return keyboardFrame.origin.y >= UIScreen.main.bounds.height
 }
 
 private enum ModernTabSelection: Hashable {

@@ -14,6 +14,7 @@ struct MedicalRecordDetailView: View {
     @EnvironmentObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentManager
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(\.presentationMode) var presentationMode
     let file: MedicalRecord
     @Binding var openMedecalRecordsView: Bool
@@ -108,6 +109,16 @@ struct MedicalRecordDetailView: View {
                 CustomProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .ignoresSafeArea()
+            }
+        }
+        .onAppear {
+            if !isPresentedAsSheet {
+                navigationManager.isMedicalRecordDetailsFlowPresented = true
+            }
+        }
+        .onDisappear {
+            if !isPresentedAsSheet && !isEditingRecord {
+                navigationManager.isMedicalRecordDetailsFlowPresented = false
             }
         }
     }

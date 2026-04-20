@@ -39,6 +39,9 @@ struct MessageInputView: View {
     var style: MessageInputViewStyle = .standard
     var placeholderText: String? = nil
     var onPrimaryTap: (() -> Void)? = nil
+    var horizontalPadding: CGFloat = 16
+    var trailingPadding: CGFloat? = nil
+    var fileUploadMenuHorizontalOffset: CGFloat = 0
     
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -65,7 +68,10 @@ struct MessageInputView: View {
         isSavedMessages: Bool,
         style: MessageInputViewStyle = .standard,
         placeholderText: String? = nil,
-        onPrimaryTap: (() -> Void)? = nil
+        onPrimaryTap: (() -> Void)? = nil,
+        horizontalPadding: CGFloat = 16,
+        trailingPadding: CGFloat? = nil,
+        fileUploadMenuHorizontalOffset: CGFloat = 0
     ) {
         self._messageText = messageText
         self._showOptions = showOptions
@@ -84,15 +90,14 @@ struct MessageInputView: View {
         self.style = style
         self.placeholderText = placeholderText
         self.onPrimaryTap = onPrimaryTap
+        self.horizontalPadding = horizontalPadding
+        self.trailingPadding = trailingPadding
+        self.fileUploadMenuHorizontalOffset = fileUploadMenuHorizontalOffset
     }
     
     private let maxFiles = 5
     private var totalFiles: Int {
         selectedFiles.count + selectedImages.count
-    }
-    
-    private var blurBackdropHeight: CGFloat {
-        UIApplication.bottomSafeAreaInset + 80
     }
     
     private var hasSelectedAttachments: Bool {
@@ -180,6 +185,7 @@ struct MessageInputView: View {
                 showAttachMedicalRecord: .constant(!isSavedMessages),
                 showMedicalRecordsSheet: $showMedicalRecordsSheet
             )
+            .offset(x: fileUploadMenuHorizontalOffset)
             .padding(.bottom, fileUploadOverlayBottomPadding)
             .animation(keyboardTransitionAnimation, value: fileUploadOverlayBottomPadding)
         )
@@ -240,7 +246,8 @@ struct MessageInputView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.leading, horizontalPadding)
+            .padding(.trailing, trailingPadding ?? horizontalPadding)
             .animation(keyboardTransitionAnimation, value: shouldShowInlineChatButtons)
         }
     }

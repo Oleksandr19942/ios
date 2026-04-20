@@ -14,6 +14,7 @@ struct NewMedicalRecordView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var attachmentViewModel: AttachmentManager
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(\.presentationMode) var presentationMode
     var isEditMode: Bool = false
     var isPresentedAsSheet: Bool = false
@@ -305,6 +306,16 @@ struct NewMedicalRecordView: View {
         .onChange(of: attachmentViewModel.didReachAttachmentLimit) { didReach in
             if didReach {
                 showAttachmentLimitAlert = true
+            }
+        }
+        .onAppear {
+            if !isPresentedAsSheet {
+                navigationManager.isMedicalRecordDetailsFlowPresented = true
+            }
+        }
+        .onDisappear {
+            if !isPresentedAsSheet {
+                navigationManager.isMedicalRecordDetailsFlowPresented = false
             }
         }
     }

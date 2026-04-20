@@ -13,6 +13,7 @@ struct RenamePopupOverlay: View {
     let selectedChat: ChatData?
     @ObservedObject var chatViewModel: ChatViewModel
     var usesManualKeyboardTracking: Bool = true
+    var additionalBottomInset: CGFloat = 0
     @State private var keyboardHeight: CGFloat = 0
 
     var body: some View {
@@ -49,8 +50,9 @@ struct RenamePopupOverlay: View {
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .padding(.bottom, usesManualKeyboardTracking ? keyboardHeight : 0)
+            .padding(.bottom, (usesManualKeyboardTracking ? keyboardHeight : 0) + additionalBottomInset)
             .animation(.easeOut(duration: 0.25), value: keyboardHeight)
+            .animation(.easeOut(duration: 0.25), value: additionalBottomInset)
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
                 guard usesManualKeyboardTracking else { return }
                 keyboardHeight = keyboardOverlap(for: notification)

@@ -8,11 +8,7 @@
 import SwiftUI
 
 struct AccountView: View {
-    private enum PendingOverlayAction {
-        case openSettings
-        case openChildProfile
-    }
-
+    private let overlayCloseAnimationDuration: TimeInterval = 0.4
     @Binding var isPresented: Bool
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -24,7 +20,6 @@ struct AccountView: View {
     @EnvironmentObject var accountSessionManager: AccountSessionManager
     
     @State private var showSubscriptionSheet = false
-    @State private var pendingOverlayAction: PendingOverlayAction?
     
     private var addChildAction: AddChildAction {
         userViewModel.handleAddChildButton(subscriptionViewModel: subscriptionViewModel)
@@ -49,9 +44,11 @@ struct AccountView: View {
                 },
                 onRightTap: {
                     guard accountSessionManager.isSwitching == false else { return }
-                    pendingOverlayAction = .openSettings
                     withAnimation(.spring()) {
                         isPresented = false
+                    }
+                    openAfterOverlayClose {
+                        navigationManager.showSettingsView = true
                     }
                 }
             )
@@ -77,9 +74,11 @@ struct AccountView: View {
             Button(action: {
                 switch addChildAction {
                 case .showChildProfile:
-                    pendingOverlayAction = .openChildProfile
                     withAnimation(.spring()) {
                         isPresented = false
+                    }
+                    openAfterOverlayClose {
+                        navigationManager.showChildProfile = true
                     }
                 case .showSubscriptionSheet:
                     showSubscriptionSheet = true
@@ -112,24 +111,19 @@ struct AccountView: View {
         .onAppear {
             hideKeyboard()
         }
-        .onChange(of: isPresented) { _, isNowPresented in
-            guard !isNowPresented else { return }
-            guard let pendingOverlayAction else { return }
-
-            self.pendingOverlayAction = nil
-            switch pendingOverlayAction {
-            case .openSettings:
-                navigationManager.showSettingsView = true
-            case .openChildProfile:
-                navigationManager.showChildProfile = true
-            }
-        }
         .padding(.top, 8)
         .cornerRadius(32)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .padding(.horizontal)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+        }
+    }
+
+    private func openAfterOverlayClose(_ action: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + overlayCloseAnimationDuration) {
+            guard !isPresented else { return }
+            action()
         }
     }
 }

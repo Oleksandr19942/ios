@@ -14,6 +14,11 @@ class NavigationManager: ObservableObject {
     @Published var savedMessagesTrailingAccessoryIcon: ImageResource?
     @Published var lastActiveMainTab: MainTab = .profile
     @Published var opensChatRouteOnSearchTab: Bool = true
+    @Published var isChatListPresentedInChat: Bool = false
+    @Published var isFilesPresentedInChat: Bool = false
+    @Published var isSoapDetailsFlowPresented: Bool = false
+    @Published var isMedicalRecordDetailsFlowPresented: Bool = false
+    @Published var isUserProfileDetailsFlowPresented: Bool = false
 
     @Published var activeRoute: Route = .chat
     @Published var userProfileEditResetTrigger: Int = 0

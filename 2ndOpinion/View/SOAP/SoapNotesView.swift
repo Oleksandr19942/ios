@@ -207,7 +207,6 @@ struct SoapNotesView: View {
                         }) {
                             ZStack {
                                 UserAvatarView()
-                                // Ghost view participates in hero animation; visible avatar stays in place.
                                 if !navigationManager.showAccountView {
                                     Color.clear
                                         .frame(width: 44, height: 44)

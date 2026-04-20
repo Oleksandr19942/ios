@@ -16,6 +16,9 @@ private enum ChatViewConstants {
 // MARK: - ChatView
 
 struct ChatView: View {
+    /// When false, MessageInputView hides with the same "expand/collapse" behavior as the iOS 26 tabbar search.
+    var isMessageInputExpanded: Bool = true
+    var showsBottomInput: Bool = true
     var trailingAccessoryIcon: ImageResource? = nil
     var trailingAccessoryAction: (() -> Void)? = nil
     // MARK: - Environment Objects
@@ -39,6 +42,7 @@ struct ChatView: View {
     @State private var isFilePickerPresented = false
     @State private var showPhotoPicker = false
     @State private var isChatListPresented = false
+    @State private var hasPerformedInitialChatRefresh = false
     @Namespace private var accountOverlayNamespace
 
     // MARK: - Focus State
@@ -107,6 +111,8 @@ struct ChatView: View {
                     accountOverlayNamespace: accountOverlayNamespace,
                     accountOverlayHeroID: "accountOverlayHero",
                     isSavedMessages: false,
+                    isMessageInputExpanded: isMessageInputExpanded,
+                    showsBottomInput: showsBottomInput,
                     sendMessageAction: {
                         await sendMessage()
                     },
@@ -115,12 +121,15 @@ struct ChatView: View {
                     trailingAccessoryAction: trailingAccessoryAction
                 )
                 .task {
+                    guard !hasPerformedInitialChatRefresh else { return }
+                    hasPerformedInitialChatRefresh = true
                     if !chatViewModel.skipNextRefreshChatData {
                         userViewModel.refreshChatData()
                     }
                     chatViewModel.skipNextRefreshChatData = false
                 }
                 .task(id: searchText) {
+                    guard isSearchActive else { return }
                     try? await Task.sleep(nanoseconds: ChatViewConstants.searchDebounceNanoseconds)
                     guard !Task.isCancelled, let chatId = chatViewModel.chat?.id else { return }
                     await chatViewModel.searchChatMessages(chatId: chatId, query: searchText.isEmpty ? nil : searchText)
@@ -158,6 +167,12 @@ struct ChatView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: isChatListPresented) { _, isPresented in
+            navigationManager.isChatListPresentedInChat = isPresented
+        }
+        .onDisappear {
+            navigationManager.isChatListPresentedInChat = false
+        }
     }
     
     // MARK: - Actions

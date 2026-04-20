@@ -22,6 +22,7 @@ struct NewMedicationView: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @State private var showUnsavedChangesModal = false
     @FocusState private var focusedField: EditableField?
     
@@ -355,6 +356,17 @@ struct NewMedicationView: View {
         .sheet(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
         .sheet(isPresented: $medicationInfoViewModel.showPhotoPicker) {
             showGalleryPicker()
+        }
+        .onChange(of: medicationInfoViewModel.viewMode) { mode in
+            if mode == .edit || mode == .create || mode == .view {
+                navigationManager.isUserProfileDetailsFlowPresented = true
+            }
+        }
+        .onAppear {
+            navigationManager.isUserProfileDetailsFlowPresented = true
+        }
+        .onDisappear {
+            navigationManager.isUserProfileDetailsFlowPresented = false
         }
     }
     

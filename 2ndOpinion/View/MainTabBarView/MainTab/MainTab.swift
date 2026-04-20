@@ -32,4 +32,8 @@ enum MainTab: CaseIterable {
     var accentColor: Color {
         Color(hex: "#1B9EDC")
     }
+
+    var index: Int {
+        Self.allCases.firstIndex(of: self) ?? 0
+    }
 }

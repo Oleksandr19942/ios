@@ -1,0 +1,175 @@
+import SwiftUI
+
+struct CustomTabBar: View {
+    @Binding var activeTab: MainTab
+    @Binding var isMessageInputExpanded: Bool
+    @Binding var messageText: String
+    @Binding var showOptions: Bool
+    @Binding var isFilePickerPresented: Bool
+    @Binding var showPhotoPicker: Bool
+    @Binding var selectedFiles: [URL]
+    @Binding var selectedImages: [UIImage]
+    var focusedField: FocusState<ChatFocusField?>.Binding
+    var sendMessageAction: () async -> Void
+
+    var onTabSelected: (MainTab) -> Void
+
+    private let tabBarHeight: CGFloat = 64
+    private let collapsedInputSize: CGFloat = 64
+    private let collapsedHorizontalInset: CGFloat = 16
+    private let expandAnimation: Animation = .smooth(duration: 0.38)
+    private let collapseAnimation: Animation = .smooth(duration: 0.48)
+    private let tabSelectionAnimation: Animation = .smooth(duration: 0.26)
+    @State private var isKeyboardVisible = false
+    @Namespace private var morphNamespace
+    
+    var body: some View {
+        GeometryReader { geo in
+            let isMessageFieldFocused = focusedField.wrappedValue == .message
+            let leftReservedWidth = isMessageInputExpanded
+                ? (isMessageFieldFocused ? 0 : collapsedInputSize)
+                : collapsedInputSize
+            let horizontalGap: CGFloat = isMessageInputExpanded ? 0 : 12
+            let expandedInputWidth = max(geo.size.width - leftReservedWidth - horizontalGap, tabBarHeight)
+            HStack(spacing: horizontalGap) {
+                tabBarMorph(size: geo.size)
+                messageInputCapsule(expandedWidth: expandedInputWidth)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        }
+        .frame(height: isMessageInputExpanded ? nil : tabBarHeight)
+        .padding(.horizontal, isMessageInputExpanded ? 0 : collapsedHorizontalInset)
+        .padding(.bottom, 0)
+        .animation(tabSelectionAnimation, value: activeTab)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            isKeyboardVisible = !isKeyboardHiding(notification: notification)
+        }
+    }
+
+    @ViewBuilder
+    private func tabBarMorph(size: CGSize) -> some View {
+        let regularWidth = max(size.width - collapsedInputSize - 12, 0)
+        let isMessageFieldFocused = focusedField.wrappedValue == .message
+        let shouldShowCollapseButton = isMessageInputExpanded && !isMessageFieldFocused
+        let morphingWidth = isMessageInputExpanded
+            ? (shouldShowCollapseButton ? collapsedInputSize : 0)
+            : regularWidth
+
+        ZStack {
+            if !isMessageInputExpanded {
+                MainTabSegmentedControl(
+                    size: CGSize(width: regularWidth, height: tabBarHeight),
+                    activeTab: $activeTab
+                ) { tab in
+                    selectTab(tab)
+                }
+                .glassCardStyle(cornerRadius: tabBarHeight / 2, shadow: .bottom)
+                .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .leading)))
+            }
+
+            if shouldShowCollapseButton {
+                Button {
+                    withAnimation(collapseAnimation) {
+                        isMessageInputExpanded = false
+                    }
+                } label: {
+                    Image(activeTab.icon)
+                        .renderingMode(.original)
+                        .frame(width: 48, height: 48)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+                .padding(.leading, 16)
+                .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
+            }
+        }
+        .frame(width: morphingWidth, height: tabBarHeight, alignment: .center)
+        .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
+        .animation(.smooth(duration: 0.2), value: shouldShowCollapseButton)
+    }
+
+    @ViewBuilder
+    private func messageInputCapsule(expandedWidth: CGFloat) -> some View {
+        let isMessageFieldFocused = focusedField.wrappedValue == .message
+
+        ZStack(alignment: .leading) {
+            MessageInputView(
+                messageText: $messageText,
+                showOptions: $showOptions,
+                isFilePickerPresented: $isFilePickerPresented,
+                showPhotoPicker: $showPhotoPicker,
+                selectedFiles: $selectedFiles,
+                selectedImages: $selectedImages,
+                focusedField: focusedField,
+                isSearchActive: false,
+                sendMessage: { await sendMessageAction() },
+                showOptionsFileButton: true,
+                trailingAccessoryIcon: nil,
+                trailingAccessoryAction: nil,
+                showToast: { _, _ in },
+                isSavedMessages: false,
+                horizontalPadding: isMessageFieldFocused ? 16 : 8,
+                trailingPadding: 16,
+                fileUploadMenuHorizontalOffset: isMessageFieldFocused ? 0 : -56
+            )
+            .padding(.bottom, isKeyboardVisible ? 16 : 0)
+            .frame(width: expandedWidth)
+            .opacity(isMessageInputExpanded ? 1 : 0)
+            .scaleEffect(
+                x: isMessageInputExpanded ? 1 : 0.94,
+                y: isMessageInputExpanded ? 1 : 0.98,
+                anchor: .leading
+            )
+            .offset(y: isMessageInputExpanded ? 0 : 3)
+            .allowsHitTesting(isMessageInputExpanded)
+            .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
+
+
+            Button {
+                withAnimation(expandAnimation) {
+                    isMessageInputExpanded = true
+                }
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(Color.clear)
+                    Image(.sideBarChat)
+                        .renderingMode(.original)
+                        .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
+                }
+                .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+            .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+            .fixedSize()
+            .contentShape(Circle())
+            .opacity(isMessageInputExpanded ? 0 : 1)
+            .scaleEffect(isMessageInputExpanded ? 0.94 : 1, anchor: .leading)
+            .allowsHitTesting(!isMessageInputExpanded)
+            .animation(isMessageInputExpanded ? .easeOut(duration: 0.2) : collapseAnimation, value: isMessageInputExpanded)
+        }
+        .frame(width: isMessageInputExpanded ? expandedWidth : collapsedInputSize, alignment: .leading)
+        .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
+    }
+
+    private func selectTab(_ tab: MainTab) {
+        guard activeTab != tab || isMessageInputExpanded else { return }
+
+        activeTab = tab
+        isMessageInputExpanded = false
+        onTabSelected(tab)
+    }
+}
+
+private func isKeyboardHiding(notification: Notification) -> Bool {
+    guard let userInfo = notification.userInfo,
+          let frameValue = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue else {
+        return false
+    }
+
+    let keyboardFrame = frameValue.cgRectValue
+    return keyboardFrame.origin.y >= UIScreen.main.bounds.height
+}

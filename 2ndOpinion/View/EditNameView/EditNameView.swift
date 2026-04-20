@@ -10,6 +10,7 @@ import SwiftUI
 struct EditNameView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @State private var showUnsavedChangesModal = false
     
     var body: some View {
@@ -72,6 +73,12 @@ struct EditNameView: View {
                     }
                 )
             }
+        }
+        .onAppear {
+            navigationManager.isUserProfileDetailsFlowPresented = true
+        }
+        .onDisappear {
+            navigationManager.isUserProfileDetailsFlowPresented = false
         }
     }
 }

@@ -10,6 +10,7 @@ import SwiftUI
 struct SoapNoteDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var chatViewModel: ChatViewModel
+    @EnvironmentObject private var navigationManager: NavigationManager
     @StateObject private var viewModel: SoapDetailsManager
     @State private var activeSummaryRoute: EditableSummaryRoute?
     @FocusState private var editingVital: VitalField?
@@ -176,6 +177,16 @@ struct SoapNoteDetailsView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .onAppear {
+            if !isSheetPresentation {
+                navigationManager.isSoapDetailsFlowPresented = true
+            }
+        }
+        .onDisappear {
+            if !isSheetPresentation && activeSummaryRoute == nil {
+                navigationManager.isSoapDetailsFlowPresented = false
+            }
+        }
         .navigationDestination(item: $activeSummaryRoute) { route in
             switch route {
             case .chiefComplaint:

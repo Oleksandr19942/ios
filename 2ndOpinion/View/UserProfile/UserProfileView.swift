@@ -14,7 +14,6 @@ struct UserProfile: View {
     @StateObject var healthKitManager = HealthKitManager.shared
     @EnvironmentObject var navigationManager: NavigationManager
     
-    @State private var openLogIn = false
     @State private var navigateToEditName = false
     @State private var activePicker: PickerType? = nil
     @State private var navigateToMedications = false
@@ -215,7 +214,7 @@ struct UserProfile: View {
                             Group {
                                 if #available(iOS 26.0, *) {
                                     Spacer()
-                                        .frame(height: 40)
+                                        .frame(height: 80)
                                 } else {
                                     Spacer()
                                         .frame(height: 120)
@@ -245,9 +244,6 @@ struct UserProfile: View {
                                 userViewModel: userViewModel
                             )
                         }
-                    }
-                    .fullScreenCover(isPresented: $openLogIn) {
-                        LoginView(onFinish: {_ in })
                     }
                     .navigationDestination(isPresented: $navigateToEditName) {
                         EditNameView()
@@ -310,6 +306,9 @@ struct UserProfile: View {
                 guard isEditMode else { return }
                 cancelEditing()
             }
+            .onChange(of: isEditMode) { _, isEditing in
+                navigationManager.isUserProfileDetailsFlowPresented = isEditing
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if editingUserMetric != nil {
                     Button {
@@ -331,6 +330,9 @@ struct UserProfile: View {
                         }
                     }())
                 }
+            }
+            .onAppear {
+                navigationManager.isUserProfileDetailsFlowPresented = isEditMode
             }
         }
     }

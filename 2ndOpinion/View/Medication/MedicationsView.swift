@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MedicationsView: View {
     @EnvironmentObject var medicationInfoViewModel: MedicationInfoViewModel
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(\.dismiss) var dismiss
 
     private var bottomContentPadding: CGFloat {
@@ -48,6 +49,12 @@ struct MedicationsView: View {
             NewMedicationView()
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            navigationManager.isUserProfileDetailsFlowPresented = true
+        }
+        .onDisappear {
+            navigationManager.isUserProfileDetailsFlowPresented = false
+        }
     }
     
     // MARK: - Header View

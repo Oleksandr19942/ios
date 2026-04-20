@@ -9,6 +9,7 @@ import SwiftUI
 
 struct EditUserProfileView: View {
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var navigationManager: NavigationManager
     @Environment(\.dismiss) var dismiss
     
     let selectionType: SelectionType
@@ -146,6 +147,12 @@ struct EditUserProfileView: View {
                     onStay: { showUnsavedChangesModal = false }
                 )
             }
+        }
+        .onAppear {
+            navigationManager.isUserProfileDetailsFlowPresented = true
+        }
+        .onDisappear {
+            navigationManager.isUserProfileDetailsFlowPresented = false
         }
     }
 }

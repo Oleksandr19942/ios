@@ -12,6 +12,7 @@ struct DeletePopupOverlay: View {
     @Binding var isShown: Bool
     let selectedChat: ChatData?
     let userId: String?
+    var additionalBottomInset: CGFloat = 0
 
     var body: some View {
         if isShown {
@@ -41,6 +42,8 @@ struct DeletePopupOverlay: View {
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            .padding(.bottom, additionalBottomInset)
+            .animation(.easeOut(duration: 0.25), value: additionalBottomInset)
             .ignoresSafeArea(edges: .bottom)
         }
     }

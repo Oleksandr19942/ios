@@ -12,6 +12,7 @@ struct ScrollToBottomButtonView: View {
     let showScrollButton: Bool
     let isSearchActive: Bool
     let isSelectingMessages: Bool
+    let bottomPadding: CGFloat
 
     var body: some View {
         Group {
@@ -26,7 +27,7 @@ struct ScrollToBottomButtonView: View {
                         .rotationEffect(.degrees(-90))
 
                 }
-                .padding(.bottom, isSelectingMessages ? 60 : 20)
+                .padding(.bottom, bottomPadding)
                 .frame(maxWidth: .infinity)
                 .opacity(showScrollButton ? 1 : 0)
             }

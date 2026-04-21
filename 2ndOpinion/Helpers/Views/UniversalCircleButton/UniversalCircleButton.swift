@@ -7,6 +7,37 @@
 
 import SwiftUI
 
+private struct UniversalCirclePulseButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PulseBody(configuration: configuration)
+    }
+
+    private struct PulseBody: View {
+        let configuration: ButtonStyleConfiguration
+        private let pressScale: CGFloat = 1.25
+
+        var body: some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? pressScale : 1.0)
+                .animation(
+                    .spring(duration: 0.48, bounce: 0.26),
+                    value: configuration.isPressed
+                )
+        }
+    }
+}
+
+private struct SharedPressTrackingButtonStyle: ButtonStyle {
+    @Binding var isPressed: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, pressed in
+                isPressed = pressed
+            }
+    }
+}
+
 struct DoubleCircleButton<Left: View, Right: View>: View {
     let leftAction: () -> Void
     let rightAction: () -> Void
@@ -16,6 +47,7 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
     
     let leftContent: () -> Left
     let rightContent: () -> Right
+    @State private var isAnySidePressed: Bool = false
     
     init(
         leftAction: @escaping () -> Void,
@@ -40,15 +72,19 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
                     .frame(height: height)
                     .padding(.leading, 16)
             }
+            .buttonStyle(SharedPressTrackingButtonStyle(isPressed: $isAnySidePressed))
             Button(action: rightAction) {
                 rightContent()
                     .frame(height: height)
                     .padding(.horizontal, 16)
             }
+            .buttonStyle(SharedPressTrackingButtonStyle(isPressed: $isAnySidePressed))
         }
         .frame(height: height)
         .glassCardStyle(cornerRadius: cornerRadius)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .scaleEffect(isAnySidePressed ? 1.2 : 1.0)
+        .animation(.spring(duration: 0.48, bounce: 0.26), value: isAnySidePressed)
     }
 }
 
@@ -89,6 +125,7 @@ struct UniversalCircleButtonWhite<Content: View>: View {
         .contentShape(Rectangle())
         .padding(-hitAreaPadding)
         .buttonStyle(.plain)
+        .buttonStyle(UniversalCirclePulseButtonStyle())
     }
 }
 
@@ -117,7 +154,7 @@ struct UniversalCircleButton<Content: View>: View {
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .glassCardStyle(cornerRadius: cornerRadius)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(UniversalCirclePulseButtonStyle())
     }
 }
 
@@ -158,6 +195,6 @@ struct UniversalWidthCircleButton<Content: View>: View {
             }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(UniversalCirclePulseButtonStyle())
     }
 }

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import QuartzCore
 
 struct MainTabSegmentedControl: UIViewRepresentable {
     let size: CGSize
@@ -116,23 +115,8 @@ struct MainTabSegmentedControl: UIViewRepresentable {
             guard shouldAnimatePulse else { return }
             DispatchQueue.main.async { [weak control] in
                 guard let control, !control.isTracking else { return }
-                self.animateSelectionPulse(on: control)
+                TabSelectionPulseAnimation.apply(to: control.layer)
             }
-        }
-
-        private func animateSelectionPulse(on control: UISegmentedControl) {
-            control.layer.removeAnimation(forKey: "tabSelectionPulse")
-
-            let pulse = CAKeyframeAnimation(keyPath: "transform.scale")
-            pulse.values = [1.0, 1.055, 1.0]
-            pulse.keyTimes = [0.0, 0.32, 1.0]
-            pulse.duration = 0.30
-            pulse.timingFunctions = [
-                CAMediaTimingFunction(name: .easeOut),
-                CAMediaTimingFunction(name: .easeInEaseOut)
-            ]
-            pulse.isRemovedOnCompletion = true
-            control.layer.add(pulse, forKey: "tabSelectionPulse")
         }
     }
 }

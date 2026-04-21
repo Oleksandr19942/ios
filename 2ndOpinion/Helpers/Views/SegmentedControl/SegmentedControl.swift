@@ -53,6 +53,7 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
             uiView.selectedSegmentIndex = selectedIndex
         }
         context.coordinator.refreshSystemBackground(for: uiView)
+        context.coordinator.previousSelectedIndex = selectedIndex
     }
 
     func sizeThatFits(
@@ -86,6 +87,8 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         var parent: SegmentedControlRepresentable
+        /// Kept in sync from ``updateUIView`` so programmatic `selectedIndex` changes don’t skew pulse logic.
+        var previousSelectedIndex: Int?
 
         init(parent: SegmentedControlRepresentable) {
             self.parent = parent
@@ -93,6 +96,7 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
 
         func configure(_ control: UISegmentedControl) {
             control.selectedSegmentIndex = parent.selectedIndex
+            previousSelectedIndex = parent.selectedIndex
             control.backgroundColor = .white
             control.selectedSegmentTintColor = UIColor(Color.black.opacity(0.06))
             control.apportionsSegmentWidthsByContent = true
@@ -125,8 +129,16 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
         func tabSelected(_ control: UISegmentedControl) {
             let index = control.selectedSegmentIndex
             guard parent.items.indices.contains(index) else { return }
+            let shouldAnimatePulse = previousSelectedIndex != index
+            previousSelectedIndex = index
             parent.selectedIndex = index
             refreshSystemBackground(for: control)
+
+            guard shouldAnimatePulse else { return }
+            DispatchQueue.main.async { [weak control] in
+                guard let control, !control.isTracking else { return }
+                TabSelectionPulseAnimation.apply(to: control.layer)
+            }
         }
 
         func refreshSystemBackground(for control: UISegmentedControl) {

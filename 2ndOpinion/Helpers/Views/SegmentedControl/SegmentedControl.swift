@@ -130,8 +130,6 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
         }
 
         func refreshSystemBackground(for control: UISegmentedControl) {
-            // UISegmentedControl keeps a background image view plus selection image view.
-            // Hide background tray image views and keep only the selection image view.
             let selectionView = control.subviews.last
             for subview in control.subviews where subview is UIImageView {
                 subview.alpha = subview == selectionView ? 1 : 0

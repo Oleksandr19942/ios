@@ -30,8 +30,8 @@ struct ChatInterface: View {
     @Binding var selectedDocumentURLs: [URL]
     @Binding var selectedImages: [UIImage]
     var isChatListPresented: Bool = false
-    let selectedMainTab: ChatNotesSegmentedControl.Tab
-    let onSelectMainTab: (ChatNotesSegmentedControl.Tab) -> Void
+    let selectedMainTab: ChatMainTab
+    let onSelectMainTab: (ChatMainTab) -> Void
     let onLeadingHeaderButtonTap: () -> Void
     let onTrailingHeaderButtonTap: () -> Void
     let onCreateChatButtonTap: () -> Void

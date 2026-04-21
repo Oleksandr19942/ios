@@ -178,7 +178,7 @@ struct ChatView: View {
     // MARK: - Actions
 
     @MainActor
-    private func switchMainSection(to tab: ChatNotesSegmentedControl.Tab) {
+    private func switchMainSection(to tab: ChatMainTab) {
         guard tab == .notes else { return }
 
         navigationManager.savedMessagesTrailingAccessoryIcon = trailingAccessoryIcon

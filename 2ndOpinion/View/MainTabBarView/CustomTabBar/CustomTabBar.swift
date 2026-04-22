@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CustomTabBar: View {
+    @EnvironmentObject private var navigationManager: NavigationManager
     @Binding var activeTab: MainTab
     @Binding var isMessageInputExpanded: Bool
     @Binding var messageText: String
@@ -113,6 +114,11 @@ struct CustomTabBar: View {
                 trailingPadding: 16,
                 fileUploadMenuHorizontalOffset: isMessageFieldFocused ? 0 : -56
             )
+            .simultaneousGesture(
+                TapGesture().onEnded {
+                    closeAccountMenuIfNeeded()
+                }
+            )
             .padding(.bottom, isKeyboardVisible ? 16 : 0)
             .frame(width: expandedWidth)
             .opacity(isMessageInputExpanded ? 1 : 0)
@@ -127,6 +133,7 @@ struct CustomTabBar: View {
 
 
             Button {
+                closeAccountMenuIfNeeded()
                 withAnimation(expandAnimation) {
                     isMessageInputExpanded = true
                 }
@@ -158,9 +165,17 @@ struct CustomTabBar: View {
     private func selectTab(_ tab: MainTab) {
         guard activeTab != tab || isMessageInputExpanded else { return }
 
+        closeAccountMenuIfNeeded()
         activeTab = tab
         isMessageInputExpanded = false
         onTabSelected(tab)
+    }
+
+    private func closeAccountMenuIfNeeded() {
+        guard navigationManager.showAccountView else { return }
+        withAnimation(.snappy(duration: 0.4, extraBounce: 0.05)) {
+            navigationManager.showAccountView = false
+        }
     }
 }
 

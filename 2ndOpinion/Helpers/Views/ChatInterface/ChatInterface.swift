@@ -232,6 +232,12 @@ struct ChatInterface: View {
                         }
                     }
                     .onChange(of: focusedField) { state in
+                        if state == .message, navigationManager.showAccountView {
+                            withAnimation(.snappy(duration: 0.4, extraBounce: 0.05)) {
+                                navigationManager.showAccountView = false
+                            }
+                        }
+
                         if state == .message && !isKeyboardShowTransitionInProgress {
                             withTransaction(Transaction(animation: nil)) {
                                 scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)

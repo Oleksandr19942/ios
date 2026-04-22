@@ -29,12 +29,22 @@ struct UserAvatarView: View {
     var body: some View {
         if showsAccountMenu {
             ZStack(alignment: .topTrailing) {
+                if navigationManager.showAccountView {
+                    Color.black.opacity(0.001)
+                        .contentShape(Rectangle())
+                        .frame(width: 4000, height: 4000)
+                        .onTapGesture {
+                            accountMenuBinding.wrappedValue = false
+                        }
+                }
+
                 ExpandableGlassMenu(alignment: .topTrailing, progress: menuProgress, labelSize: .init(width: 44, height: 44)) {
                     AccountView(isPresented: accountMenuBinding)
                         .frame(width: UIScreen.main.bounds.width - 32, alignment: .trailing)
                 } label: {
                     menuLabelButton
                 }
+                .zIndex(1)
             }
             .frame(width: 44, height: 44, alignment: .topTrailing)
             .zIndex(999)

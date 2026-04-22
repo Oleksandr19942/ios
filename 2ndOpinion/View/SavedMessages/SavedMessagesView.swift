@@ -142,7 +142,7 @@ struct SavedMessagesView: View {
     }
 
     @MainActor
-    private func switchMainSection(to tab: ChatNotesSegmentedControl.Tab) {
+    private func switchMainSection(to tab: ChatMainTab) {
         guard tab == .chat else { return }
 
         chatViewModel.skipNextRefreshChatData = true

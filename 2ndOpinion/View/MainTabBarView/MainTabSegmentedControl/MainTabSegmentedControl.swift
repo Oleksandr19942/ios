@@ -75,6 +75,7 @@ struct MainTabSegmentedControl: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         var parent: MainTabSegmentedControl
+        private var previousSelectedIndex: Int?
 
         init(parent: MainTabSegmentedControl) {
             self.parent = parent
@@ -86,7 +87,7 @@ struct MainTabSegmentedControl: UIViewRepresentable {
             control.selectedSegmentTintColor = UIColor(Color.black.opacity(0.06))
             control.apportionsSegmentWidthsByContent = false
             control.layer.cornerRadius = parent.size.height / 2
-            control.clipsToBounds = true
+            control.clipsToBounds = false
 
             let clearText = [
                 NSAttributedString.Key.foregroundColor: UIColor.clear
@@ -94,6 +95,7 @@ struct MainTabSegmentedControl: UIViewRepresentable {
             control.setTitleTextAttributes(clearText, for: .normal)
             control.setTitleTextAttributes(clearText, for: .selected)
             control.addTarget(self, action: #selector(tabSelected(_:)), for: .valueChanged)
+            previousSelectedIndex = parent.activeTab.index
             DispatchQueue.main.async {
                 for subview in control.subviews where subview is UIImageView && subview != control.subviews.last {
                     subview.alpha = 0
@@ -105,8 +107,16 @@ struct MainTabSegmentedControl: UIViewRepresentable {
         func tabSelected(_ control: UISegmentedControl) {
             let selectedIndex = control.selectedSegmentIndex
             guard MainTab.allCases.indices.contains(selectedIndex) else { return }
+            let shouldAnimatePulse = previousSelectedIndex != selectedIndex
             let selectedTab = MainTab.allCases[selectedIndex]
+            previousSelectedIndex = selectedIndex
             parent.onTabSelected(selectedTab)
+
+            guard shouldAnimatePulse else { return }
+            DispatchQueue.main.async { [weak control] in
+                guard let control, !control.isTracking else { return }
+                TabSelectionPulseAnimation.apply(to: control.layer)
+            }
         }
     }
 }

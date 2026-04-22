@@ -35,6 +35,7 @@ struct MainTabContainerView: View {
 
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = -8
+    private let fileUploadMenuTapThroughHeight: CGFloat = 320
 
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 96
@@ -231,7 +232,11 @@ struct MainTabContainerView: View {
                         }
 
                     Color.clear
-                        .frame(height: UIApplication.bottomSafeAreaInset + tabBarHeight + 28)
+                        .frame(
+                            height: UIApplication.bottomSafeAreaInset
+                            + tabBarHeight
+                            + fileUploadMenuTapThroughHeight
+                        )
                         .allowsHitTesting(false)
                 }
                 .ignoresSafeArea()

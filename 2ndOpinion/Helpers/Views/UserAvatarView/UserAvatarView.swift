@@ -13,6 +13,8 @@ struct UserAvatarView: View {
     var size: CGFloat = 36
     var showsAccountMenu: Bool = false
     @State private var menuProgress: CGFloat = 0
+    @State private var cachedAvatarImage: UIImage?
+    @State private var cachedInitials: String = ""
     
     private var accountMenuBinding: Binding<Bool> {
         Binding(
@@ -53,8 +55,22 @@ struct UserAvatarView: View {
                     menuProgress = isPresented ? 1 : 0
                 }
             }
+            .onAppear(perform: refreshAvatarCache)
+            .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in
+                refreshAvatarCache()
+            }
+            .onChange(of: userViewModel.activeAccount?.initials) { _, _ in
+                refreshAvatarCache()
+            }
         } else {
             avatarContent
+                .onAppear(perform: refreshAvatarCache)
+                .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in
+                    refreshAvatarCache()
+                }
+                .onChange(of: userViewModel.activeAccount?.initials) { _, _ in
+                    refreshAvatarCache()
+                }
         }
     }
 
@@ -69,25 +85,27 @@ struct UserAvatarView: View {
 
     @ViewBuilder
     private var avatarContent: some View {
-        let avatarImage = userViewModel.user?.avatar?.toImage() ?? userViewModel.activeAccount?.avatar?.toImage()
-        let initials = userViewModel.user?.initials ?? userViewModel.activeAccount?.initials ?? ""
-
         Group {
-            if let avatarImage {
-                Image(uiImage: avatarImage)
+            if let cachedAvatarImage {
+                Image(uiImage: cachedAvatarImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: size, height: size)
                     .clipShape(Circle())
             } else {
                 ZStack {
-                    Text(initials)
+                    Text(cachedInitials)
                         .foregroundColor(.grey153)
                         .customFont(style: .bodyLRegular)
                 }
                 .frame(width: size, height: size)
             }
         }
+    }
+
+    private func refreshAvatarCache() {
+        cachedAvatarImage = userViewModel.activeAccount?.avatar?.toImage()
+        cachedInitials = userViewModel.activeAccount?.initials ?? ""
     }
 }
 

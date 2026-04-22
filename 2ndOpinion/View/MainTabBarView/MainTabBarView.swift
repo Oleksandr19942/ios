@@ -171,11 +171,7 @@ struct MainTabContainerView: View {
         .toolbarBackground(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if #available(iOS 26.0, *) {
-                if !navigationManager.isChatListPresentedInChat
-                    && !navigationManager.isFilesPresentedInChat
-                    && !navigationManager.isSoapDetailsFlowPresented
-                    && !navigationManager.isMedicalRecordDetailsFlowPresented
-                    && !navigationManager.isUserProfileDetailsFlowPresented {
+                if navigationManager.shouldShowCustomTabBar {
                     ZStack(alignment: .bottom) {
                         if shouldShowBottomBackdropBlur {
                             DirectionalBlurView(edge: .bottom)
@@ -217,11 +213,7 @@ struct MainTabContainerView: View {
                 }
             }
         }
-        .animation(.smooth(duration: 0.28), value: navigationManager.isChatListPresentedInChat)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isFilesPresentedInChat)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isSoapDetailsFlowPresented)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isMedicalRecordDetailsFlowPresented)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isUserProfileDetailsFlowPresented)
+        .animation(.smooth(duration: 0.28), value: navigationManager.shouldShowCustomTabBar)
         .overlay(alignment: .top) {
             if accessoryShowOptions {
                 VStack(spacing: 0) {
@@ -278,7 +270,7 @@ struct MainTabContainerView: View {
                 shouldSkipNextSearchChatCreation = true
                 if modernSelection != .search {
                     // Let tab bar expand animation complete before switching heavy TabView content.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                         guard token == inputExpansionTransitionToken,
                               isMessageInputExpanded,
                               modernSelection != .search else { return }

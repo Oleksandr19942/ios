@@ -19,9 +19,21 @@ class NavigationManager: ObservableObject {
     @Published var isSoapDetailsFlowPresented: Bool = false
     @Published var isMedicalRecordDetailsFlowPresented: Bool = false
     @Published var isUserProfileDetailsFlowPresented: Bool = false
+    @Published var isSoapSearchPresented: Bool = false
+    @Published var isMedicalRecordsSearchPresented: Bool = false
 
     @Published var activeRoute: Route = .chat
     @Published var userProfileEditResetTrigger: Int = 0
+
+    var shouldShowCustomTabBar: Bool {
+        !isChatListPresentedInChat
+        && !isFilesPresentedInChat
+        && !isSoapDetailsFlowPresented
+        && !isMedicalRecordDetailsFlowPresented
+        && !isUserProfileDetailsFlowPresented
+        && !isSoapSearchPresented
+        && !isMedicalRecordsSearchPresented
+    }
 
     func navigate(to route: Route) {
         activeRoute = route

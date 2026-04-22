@@ -37,6 +37,23 @@ struct SoapNotesView: View {
             }
             .navigationBarHidden(true)
             .background(Color.background)
+            .onChange(of: summeryViewModel.isSearchActive) { _, isActive in
+                if isActive {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        navigationManager.isSoapSearchPresented = true
+                    }
+                } else {
+                    // Wait for keyboard dismiss animation before showing the tab bar again.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            navigationManager.isSoapSearchPresented = false
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                navigationManager.isSoapSearchPresented = summeryViewModel.isSearchActive
+            }
             .onChange(of: userViewModel.user) { newUser in
                 Task {
                     guard let userId = newUser?.id else { return }
@@ -48,6 +65,9 @@ struct SoapNotesView: View {
                     )
                 }
             }
+        }
+        .onDisappear {
+            navigationManager.isSoapSearchPresented = false
         }
     }
 

@@ -119,8 +119,26 @@ struct MedicalRecordsView: View {
                     }
                 }
             }
+            .onChange(of: medicalRecordsViewModel.isSearchActive) { _, isActive in
+                if isActive {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        navigationManager.isMedicalRecordsSearchPresented = true
+                    }
+                } else {
+                    // Wait for keyboard dismiss animation before showing the tab bar again.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            navigationManager.isMedicalRecordsSearchPresented = false
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                navigationManager.isMedicalRecordsSearchPresented = medicalRecordsViewModel.isSearchActive
+            }
         }
         .onDisappear {
+            navigationManager.isMedicalRecordsSearchPresented = false
             medicalRecordsViewModel.activeFilters = .init()
             medicalRecordsViewModel.resetFilters()
         }

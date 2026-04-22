@@ -21,6 +21,7 @@ struct CustomTabBar: View {
     private let expandAnimation: Animation = .smooth(duration: 0.25)
     private let collapseAnimation: Animation = .smooth(duration: 0.32)
     private let tabSelectionAnimation: Animation = .smooth(duration: 0.26)
+    private let accountMenuCloseAnimationDuration: TimeInterval = 0.4
     @State private var isKeyboardVisible = false
     @Namespace private var morphNamespace
     
@@ -70,8 +71,10 @@ struct CustomTabBar: View {
 
             if shouldShowCollapseButton {
                 Button {
-                    withAnimation(collapseAnimation) {
-                        isMessageInputExpanded = false
+                    closeAccountMenuIfNeeded {
+                        withAnimation(collapseAnimation) {
+                            isMessageInputExpanded = false
+                        }
                     }
                 } label: {
                     Image(activeTab.icon)
@@ -171,10 +174,20 @@ struct CustomTabBar: View {
         onTabSelected(tab)
     }
 
-    private func closeAccountMenuIfNeeded() {
-        guard navigationManager.showAccountView else { return }
-        withAnimation(.snappy(duration: 0.4, extraBounce: 0.05)) {
+    private func closeAccountMenuIfNeeded(completion: (() -> Void)? = nil) {
+        guard navigationManager.showAccountView else {
+            completion?()
+            return
+        }
+
+        withAnimation(.snappy(duration: accountMenuCloseAnimationDuration, extraBounce: 0.05)) {
             navigationManager.showAccountView = false
+        }
+
+        if let completion {
+            DispatchQueue.main.asyncAfter(deadline: .now() + accountMenuCloseAnimationDuration) {
+                completion()
+            }
         }
     }
 }

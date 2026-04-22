@@ -12,6 +12,10 @@ struct CustomTabBar: View {
     @Binding var selectedImages: [UIImage]
     var focusedField: FocusState<ChatFocusField?>.Binding
     var sendMessageAction: () async -> Void
+    var isSavedMessagesInput: Bool = false
+    var inputPlaceholderText: String? = nil
+    var showOptionsFileButton: Bool = true
+    var shouldTriggerSelectionForActiveTab: Bool = false
 
     var onTabSelected: (MainTab) -> Void
 
@@ -71,9 +75,20 @@ struct CustomTabBar: View {
 
             if shouldShowCollapseButton {
                 Button {
-                    closeAccountMenuIfNeeded {
-                        withAnimation(collapseAnimation) {
-                            isMessageInputExpanded = false
+                    if isSavedMessagesInput {
+                        closeAccountMenuIfNeeded {
+                            withAnimation(collapseAnimation) {
+                                isMessageInputExpanded = false
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                onTabSelected(activeTab)
+                            }
+                        }
+                    } else {
+                        closeAccountMenuIfNeeded {
+                            withAnimation(collapseAnimation) {
+                                isMessageInputExpanded = false
+                            }
                         }
                     }
                 } label: {
@@ -108,11 +123,12 @@ struct CustomTabBar: View {
                 focusedField: focusedField,
                 isSearchActive: false,
                 sendMessage: { await sendMessageAction() },
-                showOptionsFileButton: true,
+                showOptionsFileButton: showOptionsFileButton,
                 trailingAccessoryIcon: nil,
                 trailingAccessoryAction: nil,
                 showToast: { _, _ in },
-                isSavedMessages: false,
+                isSavedMessages: isSavedMessagesInput,
+                placeholderText: inputPlaceholderText,
                 horizontalPadding: isMessageFieldFocused ? 16 : 8,
                 trailingPadding: 16,
                 fileUploadMenuHorizontalOffset: isMessageFieldFocused ? 0 : -56
@@ -166,7 +182,13 @@ struct CustomTabBar: View {
     }
 
     private func selectTab(_ tab: MainTab) {
-        guard activeTab != tab || isMessageInputExpanded else { return }
+        if activeTab == tab && !isMessageInputExpanded {
+            if shouldTriggerSelectionForActiveTab {
+                closeAccountMenuIfNeeded()
+                onTabSelected(tab)
+            }
+            return
+        }
 
         closeAccountMenuIfNeeded()
         activeTab = tab

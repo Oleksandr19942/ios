@@ -23,12 +23,7 @@ struct ChatInterface: View {
     @ObservedObject var chatViewModel: ChatViewModel
     @Binding var searchText: String
     @Binding var isSearchActive: Bool
-    @Binding var messageText: String
     @Binding var showOptions: Bool
-    @Binding var isFilePickerPresented: Bool
-    @Binding var showPhotoPicker: Bool
-    @Binding var selectedDocumentURLs: [URL]
-    @Binding var selectedImages: [UIImage]
     var isChatListPresented: Bool = false
     let selectedMainTab: ChatMainTab
     let onSelectMainTab: (ChatMainTab) -> Void
@@ -38,16 +33,9 @@ struct ChatInterface: View {
     let accountOverlayNamespace: Namespace.ID
     let accountOverlayHeroID: String
     
-    @FocusState private var focusedField: ChatFocusField?
     @FocusState private var searchFieldIsFocused: Bool
     
     var isSavedMessages: Bool
-    var isMessageInputExpanded: Bool = true
-    var showsBottomInput: Bool = true
-    var sendMessageAction: () async -> Void
-    var showFileOptions: Bool
-    var trailingAccessoryIcon: ImageResource? = nil
-    var trailingAccessoryAction: (() -> Void)? = nil
     @State private var showScrollToBottomButton = false
     @State private var selectedResultIndex: Int? = nil
     @State private var isShowingToast = false
@@ -63,7 +51,6 @@ struct ChatInterface: View {
     @State private var isKeyboardShowTransitionInProgress = false
     @State private var isKeyboardVisible = false
     @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
-    @State private var shouldShowMessageInput = false
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -85,11 +72,7 @@ struct ChatInterface: View {
     }
     
     private var chatMessagesBottomPadding: CGFloat {
-        if isSavedMessages {
-            return 0
-        }
-
-        if !showsBottomInput && isKeyboardVisible {
+        if isKeyboardVisible {
             return 92
         }
 
@@ -97,7 +80,6 @@ struct ChatInterface: View {
     }
     
     private var popupBottomInset: CGFloat {
-        guard !showsBottomInput else { return 0 }
         return 60
     }
 
@@ -134,7 +116,7 @@ struct ChatInterface: View {
                                     showScrollButton: true,
                                     isSearchActive: isSearchActive,
                                     isSelectingMessages: chatViewModel.isSelectingMessages,
-                                    bottomPadding: isSavedMessages ? 20 : 60
+                                    bottomPadding: 60
                                 )
                                 }
                         }, alignment: .bottomTrailing
@@ -181,68 +163,11 @@ struct ChatInterface: View {
                                     )
                             )
                             .contentShape(Rectangle())
-                            
-                            if showsBottomInput && !showFilesView && !isSearchActive && !chatViewModel.isSelectingMessages {
-                                if shouldShowMessageInput {
-                                    MessageInputView(
-                                        messageText: $messageText,
-                                        showOptions: $showOptions,
-                                        isFilePickerPresented: $isFilePickerPresented,
-                                        showPhotoPicker: $showPhotoPicker,
-                                        selectedFiles: $selectedDocumentURLs,
-                                        selectedImages: $selectedImages,
-                                        focusedField: $focusedField,
-                                        isSearchActive: isSearchActive,
-                                        sendMessage: { await sendMessageAction() },
-                                        showOptionsFileButton: showFileOptions,
-                                        trailingAccessoryIcon: trailingAccessoryIcon,
-                                        trailingAccessoryAction: trailingAccessoryAction,
-                                        showToast: { message, type in
-                                            toastMessage = message
-                                            toastType = type
-                                            withAnimation {
-                                                isShowingToast = true
-                                            }
-                                        },
-                                        isSavedMessages: isSavedMessages
-                                    )
-                                    .padding(.bottom, isKeyboardVisible ? 16 : 0)
-                                    .transition(
-                                        .asymmetric(
-                                            insertion: .move(edge: .trailing)
-                                                .combined(with: .opacity)
-                                                .combined(with: .scale(scale: 0.92, anchor: .trailing)),
-                                            removal: .move(edge: .trailing)
-                                                .combined(with: .opacity)
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                        .background(alignment: .bottom) {
-                            if showsBottomInput {
-                                BottomBackdropBlurView()
-                            }
                         }
                     }
                     .task {
                         try? await Task.sleep(nanoseconds: 2000_000_000)
-                        if focusedField == .message && !isKeyboardShowTransitionInProgress {
-                            scrollAfterKeyboard(scrollViewProxy)
-                        }
-                    }
-                    .onChange(of: focusedField) { state in
-                        if state == .message, navigationManager.showAccountView {
-                            withAnimation(.snappy(duration: 0.4, extraBounce: 0.05)) {
-                                navigationManager.showAccountView = false
-                            }
-                        }
-
-                        if state == .message && !isKeyboardShowTransitionInProgress {
-                            withTransaction(Transaction(animation: nil)) {
-                                scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
-                            }
-                        }
+                        scrollAfterKeyboard(scrollViewProxy)
                     }
                     .onChange(of: chatViewModel.isCurrentChatWaitingForResponse) {
                         guard chatViewModel.isCurrentChatWaitingForResponse else { return }
@@ -327,9 +252,7 @@ struct ChatInterface: View {
                             syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
                         } else {
                             isKeyboardShowTransitionInProgress = true
-                            if !showsBottomInput {
-                                syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
-                            }
+                            syncBottomScrollWithKeyboard(notification: notification, proxy: scrollViewProxy)
                             let duration = keyboardAnimationDuration(from: notification)
                             DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.05) {
                                 isKeyboardShowTransitionInProgress = false
@@ -449,53 +372,18 @@ struct ChatInterface: View {
             }
         }
         .onAppear {
-            syncMessageInputVisibility(animateOnAppear: false)
-            if !showsBottomInput {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    navigationManager.isFilesPresentedInChat = showFilesView
-                }
+            withAnimation(.easeInOut(duration: 0.25)) {
+                navigationManager.isFilesPresentedInChat = showFilesView
             }
-        }
-        .onChange(of: isMessageInputExpanded) { _, expanded in
-            if expanded && !isSavedMessages {
-                chatViewModel.showMenu = false
-            }
-            syncMessageInputVisibility(animateOnAppear: false)
         }
         .onChange(of: showFilesView) { _, isShown in
-            guard !showsBottomInput else { return }
             withAnimation(.easeInOut(duration: 0.25)) {
                 navigationManager.isFilesPresentedInChat = isShown
             }
         }
         .onDisappear {
-            guard !showsBottomInput else { return }
             withAnimation(.easeInOut(duration: 0.25)) {
                 navigationManager.isFilesPresentedInChat = false
-            }
-        }
-    }
-
-    private func syncMessageInputVisibility(animateOnAppear: Bool) {
-        if !animateOnAppear {
-            var transaction = Transaction()
-            transaction.animation = nil
-            withTransaction(transaction) {
-                shouldShowMessageInput = isMessageInputExpanded
-            }
-            return
-        }
-
-        if isMessageInputExpanded {
-            shouldShowMessageInput = false
-            DispatchQueue.main.async {
-                withAnimation(.easeInOut(duration: 0.28)) {
-                    shouldShowMessageInput = true
-                }
-            }
-        } else {
-            withAnimation(.easeInOut(duration: 0.22)) {
-                shouldShowMessageInput = false
             }
         }
     }
@@ -549,17 +437,15 @@ struct ChatInterface: View {
 
     @ViewBuilder
     private func messagesListView(scrollViewProxy: ScrollViewProxy) -> some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            if isSavedMessages {
-                ForEach(chatViewModel.savedItems, id: \.id) { item in
-                    messageView(for: item, scrollProxy: scrollViewProxy)
-                        .id(savedItemID(for: item))
-                }
-            } else {
-                ForEach(chatViewModel.messagesData, id: \.id) { message in
-                    messageView(for: message, scrollProxy: scrollViewProxy)
-                        .id(message.id)
-                }
+        if isSavedMessages {
+            ForEach(chatViewModel.savedItems, id: \.id) { item in
+                messageView(for: item, scrollProxy: scrollViewProxy)
+                    .id(savedItemID(for: item))
+            }
+        } else {
+            ForEach(chatViewModel.messagesData, id: \.id) { message in
+                messageView(for: message, scrollProxy: scrollViewProxy)
+                    .id(message.id)
             }
         }
     }
@@ -597,9 +483,6 @@ struct ChatInterface: View {
                 title: "Connection failed".localized,
                 subtitle: "You’re offline. Check your Internet connection.".localized
             )
-            .onAppear {
-                focusedField = nil
-            }
         }
     }
 

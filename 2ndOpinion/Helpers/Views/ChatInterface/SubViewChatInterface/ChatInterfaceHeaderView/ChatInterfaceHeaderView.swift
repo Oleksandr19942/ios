@@ -114,16 +114,15 @@ struct ChatInterfaceHeaderView: View {
                     Color.clear
                         .frame(width: 44, height: 44)
                 } else if shouldShowTrailingAvatarButton {
-                    UniversalCircleButton(action: onTrailingHeaderButtonTap) {
-                        ZStack {
-                            UserAvatarView()
-                            if !navigationManager.showAccountView {
-                                Color.clear
-                                    .frame(width: 44, height: 44)
-                                    .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
-                            }
+                    ZStack {
+                        UserAvatarView(showsAccountMenu: true)
+                        if !navigationManager.showAccountView {
+                            Color.clear
+                                .frame(width: 44, height: 44)
+                                .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
                         }
                     }
+                    .frame(width: 44, height: 44)
                 } else {
                     UniversalCircleButton(action: onCreateChatButtonTap) {
                         Image(.sideBarChat)

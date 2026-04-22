@@ -111,10 +111,8 @@ struct AccountView: View {
         .onAppear {
             hideKeyboard()
         }
-        .padding(.top, 8)
-        .cornerRadius(32)
+        .padding(.top, 6)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
-        .padding(.horizontal)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheetView(showSheet: $showSubscriptionSheet)
         }

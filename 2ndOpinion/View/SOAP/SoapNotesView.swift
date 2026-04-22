@@ -34,13 +34,6 @@ struct SoapNotesView: View {
 
                 headerView
                     .zIndex(1)
-
-                AccountOverlayView(
-                    isShown: $navigationManager.showAccountView,
-                    namespace: accountOverlayNamespace,
-                    heroID: "accountOverlayHero"
-                )
-                    .zIndex(2)
             }
             .navigationBarHidden(true)
             .background(Color.background)
@@ -198,20 +191,12 @@ struct SoapNotesView: View {
                         }
 
                         Spacer()
-                        UniversalCircleButton(action: {
-                            DispatchQueue.main.async {
-                                withAnimation(.spring()) {
-                                    navigationManager.showAccountView = true
-                                }
-                            }
-                        }) {
-                            ZStack {
-                                UserAvatarView()
-                                if !navigationManager.showAccountView {
-                                    Color.clear
-                                        .frame(width: 44, height: 44)
-                                        .matchedGeometryEffect(id: "accountOverlayHero", in: accountOverlayNamespace)
-                                }
+                        ZStack {
+                            UserAvatarView(showsAccountMenu: true)
+                            if !navigationManager.showAccountView {
+                                Color.clear
+                                    .frame(width: 44, height: 44)
+                                    .matchedGeometryEffect(id: "accountOverlayHero", in: accountOverlayNamespace)
                             }
                         }
                     }

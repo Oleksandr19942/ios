@@ -70,12 +70,6 @@ struct MedicalRecordsView: View {
                     ToastView(toast: Toast(message: "new_record_added".localized, type: .addNewRecords), isShowing: $showToast)
                         .padding(.top, 70)
                 }
-                AccountOverlayView(
-                    isShown: $navigationManager.showAccountView,
-                    namespace: accountOverlayNamespace,
-                    heroID: "accountOverlayHero"
-                )
-                .zIndex(2)
 
                 NavigationLink(
                     destination: NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet),

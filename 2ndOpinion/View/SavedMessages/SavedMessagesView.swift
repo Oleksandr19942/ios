@@ -111,12 +111,6 @@ struct SavedMessagesView: View {
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 
-            AccountOverlayView(
-                isShown: $navigationManager.showAccountView,
-                namespace: accountOverlayNamespace,
-                heroID: "accountOverlayHero"
-            )
-
             if isChatListPresented {
                 ChatListView(
                     selectedItem: .savedMessages,

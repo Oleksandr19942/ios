@@ -76,20 +76,12 @@ struct UserProfileHeaderView: View {
                     .opacity(hasProfileChanges ? 1 : 0.56)
                     .disabled(!hasProfileChanges)
                 } else {
-                    if let accountOverlayNamespace {
-                        UniversalCircleButton(action: onAccountTap) {
-                            ZStack {
-                                UserAvatarView()
-                                if !navigationManager.showAccountView {
-                                    Color.clear
-                                        .frame(width: 44, height: 44)
-                                        .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
-                                }
-                            }
-                        }
-                    } else {
-                        UniversalCircleButton(action: onAccountTap) {
-                            UserAvatarView()
+                    ZStack {
+                        UserAvatarView(showsAccountMenu: true)
+                        if let accountOverlayNamespace, !navigationManager.showAccountView {
+                            Color.clear
+                                .frame(width: 44, height: 44)
+                                .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
                         }
                     }
                 }

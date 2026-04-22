@@ -124,43 +124,20 @@ struct MedicalRecordsHeaderView: View {
                                 addNewRecordImage
                             }
                         }
-                        .padding(.trailing, 16)
+                        .padding(.trailing, 8)
                     }
                 }
 
                 if showMenuButton {
-                    if let accountOverlayNamespace {
-                        UniversalCircleButton(action: {
-                            hideKeyboard()
-                            DispatchQueue.main.async {
-                                withAnimation(.spring()) {
-                                    navigationManager.showAccountView = true
-                                }
-                            }
-                        }) {
-                            ZStack {
-                                UserAvatarView()
-                                if !navigationManager.showAccountView {
-                                    Color.clear
-                                        .frame(width: 44, height: 44)
-                                        .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
-                                }
-                            }
+                    ZStack {
+                        UserAvatarView(showsAccountMenu: true)
+                        if let accountOverlayNamespace, !navigationManager.showAccountView {
+                            Color.clear
+                                .frame(width: 44, height: 44)
+                                .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
                         }
-                        .padding(.trailing, 16)
-                    } else {
-                        UniversalCircleButton(action: {
-                            hideKeyboard()
-                            DispatchQueue.main.async {
-                                withAnimation(.spring()) {
-                                    navigationManager.showAccountView = true
-                                }
-                            }
-                        }) {
-                            UserAvatarView()
-                        }
-                        .padding(.trailing, 16)
                     }
+                    .padding(.trailing, 16)
                }
             }
             .overlay(

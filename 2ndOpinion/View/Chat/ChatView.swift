@@ -64,11 +64,6 @@ struct ChatView: View {
     private var overlaysLayer: some View {
         SummaryPopupsOverlay(summeryViewModel: summeryViewModel)
         GenerateSummaryButtonOverlay(chatViewModel: chatViewModel, summeryViewModel: summeryViewModel)
-        AccountOverlayView(
-            isShown: $navigationManager.showAccountView,
-            namespace: accountOverlayNamespace,
-            heroID: "accountOverlayHero"
-        )
         if summeryViewModel.isUpdateSummary {
             SummaryUpdatingToastView(message:"updating_summary".localized)
                 .padding(.bottom, 52)

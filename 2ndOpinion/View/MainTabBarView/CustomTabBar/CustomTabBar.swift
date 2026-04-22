@@ -18,8 +18,8 @@ struct CustomTabBar: View {
     private let tabBarHeight: CGFloat = 64
     private let collapsedInputSize: CGFloat = 64
     private let collapsedHorizontalInset: CGFloat = 16
-    private let expandAnimation: Animation = .smooth(duration: 0.38)
-    private let collapseAnimation: Animation = .smooth(duration: 0.48)
+    private let expandAnimation: Animation = .smooth(duration: 0.25)
+    private let collapseAnimation: Animation = .smooth(duration: 0.32)
     private let tabSelectionAnimation: Animation = .smooth(duration: 0.26)
     @State private var isKeyboardVisible = false
     @Namespace private var morphNamespace

@@ -36,6 +36,8 @@ struct MainTabContainerView: View {
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = -8
     private let fileUploadMenuTapThroughHeight: CGFloat = 320
+    private let messageInputExpandAnimationDuration: TimeInterval = 0.35
+    private let messageInputCollapseAnimationDuration: TimeInterval = 0.43
 
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 96
@@ -270,7 +272,7 @@ struct MainTabContainerView: View {
                 shouldSkipNextSearchChatCreation = true
                 if modernSelection != .search {
                     // Let tab bar expand animation complete before switching heavy TabView content.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + messageInputExpandAnimationDuration) {
                         guard token == inputExpansionTransitionToken,
                               isMessageInputExpanded,
                               modernSelection != .search else { return }
@@ -280,7 +282,7 @@ struct MainTabContainerView: View {
             } else {
                 if modernSelection == .search {
                     // Delay heavy tab swap slightly so collapse animation can complete smoothly.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + messageInputCollapseAnimationDuration) {
                         guard token == inputExpansionTransitionToken,
                               !isMessageInputExpanded,
                               modernSelection == .search else { return }

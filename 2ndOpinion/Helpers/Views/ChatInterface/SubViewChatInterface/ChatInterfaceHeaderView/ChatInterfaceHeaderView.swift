@@ -122,7 +122,6 @@ struct ChatInterfaceHeaderView: View {
                                 .matchedGeometryEffect(id: accountOverlayHeroID, in: accountOverlayNamespace)
                         }
                     }
-                    .frame(width: 44, height: 44)
                 } else {
                     UniversalCircleButton(action: onCreateChatButtonTap) {
                         Image(.sideBarChat)

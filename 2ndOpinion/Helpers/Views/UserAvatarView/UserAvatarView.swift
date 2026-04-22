@@ -33,12 +33,7 @@ struct UserAvatarView: View {
                     AccountView(isPresented: accountMenuBinding)
                         .frame(width: UIScreen.main.bounds.width - 32, alignment: .trailing)
                 } label: {
-                    UniversalCircleButton(action: {
-                        accountMenuBinding.wrappedValue.toggle()
-                    }, size: 44) {
-                        avatarContent
-                            .frame(width: size, height: size)
-                    }
+                    menuLabelButton
                 }
             }
             .frame(width: 44, height: 44, alignment: .topTrailing)
@@ -53,10 +48,22 @@ struct UserAvatarView: View {
         }
     }
 
+    private var menuLabelButton: some View {
+        UniversalCircleButton(action: {
+            accountMenuBinding.wrappedValue.toggle()
+        }, size: 44) {
+            avatarContent
+                .frame(width: size, height: size)
+        }
+    }
+
     @ViewBuilder
     private var avatarContent: some View {
+        let avatarImage = userViewModel.user?.avatar?.toImage() ?? userViewModel.activeAccount?.avatar?.toImage()
+        let initials = userViewModel.user?.initials ?? userViewModel.activeAccount?.initials ?? ""
+
         Group {
-            if let avatarImage = userViewModel.user?.avatar?.toImage() {
+            if let avatarImage {
                 Image(uiImage: avatarImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -64,7 +71,7 @@ struct UserAvatarView: View {
                     .clipShape(Circle())
             } else {
                 ZStack {
-                    Text(userViewModel.user?.initials ?? "")
+                    Text(initials)
                         .foregroundColor(.grey153)
                         .customFont(style: .bodyLRegular)
                 }
@@ -94,36 +101,42 @@ struct ExpandableGlassMenu<Content: View, Label: View>: View, Animatable {
 
         let resolvedWidth = labelSize.width + (widthDiff * contentOpacity)
         let resolvedHeight = labelSize.height + (heightDiff * contentOpacity)
+        let isCollapsed = progress <= 0.001
 
         if #available(iOS 26.0, *) {
-            ZStack(alignment: alignment) {
-                content
-                    .compositingGroup()
-                    .scaleEffect(contentScale)
-                    .blur(radius: 14 * blurProgress)
-                    .opacity(contentOpacity)
-                    .onGeometryChange(for: CGSize.self) { proxy in
-                        proxy.size
-                    } action: { newValue in
-                        contentSize = newValue
-                    }
-                    .fixedSize()
-                    .frame(width: resolvedWidth, height: resolvedHeight)
-                
+            if isCollapsed {
                 label
-                    .compositingGroup()
-                    .blur(radius: 14 * blurProgress)
-                    .opacity(1 - labelOpacity)
                     .frame(width: labelSize.width, height: labelSize.height)
+            } else {
+                ZStack(alignment: alignment) {
+                    content
+                        .compositingGroup()
+                        .scaleEffect(contentScale)
+                        .blur(radius: 14 * blurProgress)
+                        .opacity(contentOpacity)
+                        .onGeometryChange(for: CGSize.self) { proxy in
+                            proxy.size
+                        } action: { newValue in
+                            contentSize = newValue
+                        }
+                        .fixedSize()
+                        .frame(width: resolvedWidth, height: resolvedHeight)
+                    
+                    label
+                        .compositingGroup()
+                        .blur(radius: 14 * blurProgress)
+                        .opacity(1 - labelOpacity)
+                        .frame(width: labelSize.width, height: labelSize.height)
+                }
+                .compositingGroup()
+                .clipShape(.rect(cornerRadius: cornerRadius))
+                .scaleEffect(
+                    x: 1 - (blurProgress * 0.35),
+                    y: 1 + (blurProgress * 0.45),
+                    anchor: scaleAnchor
+                )
+                .offset(y: offset * blurProgress)
             }
-            .compositingGroup()
-            .clipShape(.rect(cornerRadius: cornerRadius))
-            .scaleEffect(
-                x: 1 - (blurProgress * 0.35),
-                y: 1 + (blurProgress * 0.45),
-                anchor: scaleAnchor
-            )
-            .offset(y: offset * blurProgress)
         } else {
             // Fallback on earlier versions
         }

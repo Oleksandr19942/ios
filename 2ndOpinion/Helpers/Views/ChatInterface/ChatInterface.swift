@@ -332,6 +332,7 @@ struct ChatInterface: View {
                     }
                 }
             }
+            .zIndex(10)
             if isSavedMessages && chatViewModel.savedItems.isEmpty {
                 savedMessagesEmptyState
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -342,6 +343,7 @@ struct ChatInterface: View {
             if !isSavedMessages {
                 if chatViewModel.messagesData.isEmpty {
                     EmptyStateChatView(isVisible: true)
+                        .zIndex(1)
                 }
             }
             

@@ -35,7 +35,6 @@ struct MainTabContainerView: View {
 
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = -8
-    private let fileUploadMenuTapThroughHeight: CGFloat = 320
     private let messageInputExpandAnimationDuration: TimeInterval = 0.35
     private let messageInputCollapseAnimationDuration: TimeInterval = 0.43
 
@@ -216,26 +215,6 @@ struct MainTabContainerView: View {
             }
         }
         .animation(.smooth(duration: 0.28), value: navigationManager.shouldShowCustomTabBar)
-        .overlay(alignment: .top) {
-            if accessoryShowOptions {
-                VStack(spacing: 0) {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            accessoryShowOptions = false
-                        }
-
-                    Color.clear
-                        .frame(
-                            height: UIApplication.bottomSafeAreaInset
-                            + tabBarHeight
-                            + fileUploadMenuTapThroughHeight
-                        )
-                        .allowsHitTesting(false)
-                }
-                .ignoresSafeArea()
-            }
-        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             isKeyboardVisible = !isKeyboardHiding(notification: notification)
         }

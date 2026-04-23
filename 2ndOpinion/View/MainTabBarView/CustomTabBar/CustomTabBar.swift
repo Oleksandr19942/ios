@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CustomTabBar: View {
     @EnvironmentObject private var navigationManager: NavigationManager
+    @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @Binding var activeTab: MainTab
     @Binding var isMessageInputExpanded: Bool
     @Binding var messageText: String
@@ -28,17 +29,26 @@ struct CustomTabBar: View {
     private let accountMenuCloseAnimationDuration: TimeInterval = 0.4
     @State private var isKeyboardVisible = false
     @Namespace private var morphNamespace
+
+    private var hasSelectedAttachments: Bool {
+        !selectedFiles.isEmpty
+        || !selectedImages.isEmpty
+        || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty
+    }
     
     var body: some View {
         GeometryReader { geo in
             let isMessageFieldFocused = focusedField.wrappedValue == .message
+            let shouldShowLeadingCollapseControl = isMessageInputExpanded
+                && !isMessageFieldFocused
+                && !hasSelectedAttachments
             let leftReservedWidth = isMessageInputExpanded
-                ? (isMessageFieldFocused ? 0 : collapsedInputSize)
+                ? (shouldShowLeadingCollapseControl ? collapsedInputSize : 0)
                 : collapsedInputSize
             let horizontalGap: CGFloat = isMessageInputExpanded ? 0 : 12
             let expandedInputWidth = max(geo.size.width - leftReservedWidth - horizontalGap, tabBarHeight)
             HStack(spacing: horizontalGap) {
-                tabBarMorph(size: geo.size)
+                tabBarMorph(size: geo.size, shouldShowCollapseButton: shouldShowLeadingCollapseControl)
                 messageInputCapsule(expandedWidth: expandedInputWidth)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -53,10 +63,8 @@ struct CustomTabBar: View {
     }
 
     @ViewBuilder
-    private func tabBarMorph(size: CGSize) -> some View {
+    private func tabBarMorph(size: CGSize, shouldShowCollapseButton: Bool) -> some View {
         let regularWidth = max(size.width - collapsedInputSize - 12, 0)
-        let isMessageFieldFocused = focusedField.wrappedValue == .message
-        let shouldShowCollapseButton = isMessageInputExpanded && !isMessageFieldFocused
         let morphingWidth = isMessageInputExpanded
             ? (shouldShowCollapseButton ? collapsedInputSize : 0)
             : regularWidth
@@ -100,6 +108,7 @@ struct CustomTabBar: View {
                 .buttonStyle(.plain)
                 .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
                 .padding(.leading, 16)
+                .allowsHitTesting(!showOptions)
                 .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
             }
         }
@@ -148,6 +157,7 @@ struct CustomTabBar: View {
             )
             .offset(y: isMessageInputExpanded ? 0 : 3)
             .allowsHitTesting(isMessageInputExpanded)
+            .zIndex(showOptions ? 100 : 0)
             .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
 
 

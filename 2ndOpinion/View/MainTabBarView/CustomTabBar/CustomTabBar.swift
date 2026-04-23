@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct CustomTabBar: View {
+    @EnvironmentObject private var navigationManager: NavigationManager
+    @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @Binding var activeTab: MainTab
     @Binding var isMessageInputExpanded: Bool
     @Binding var messageText: String
@@ -11,28 +13,42 @@ struct CustomTabBar: View {
     @Binding var selectedImages: [UIImage]
     var focusedField: FocusState<ChatFocusField?>.Binding
     var sendMessageAction: () async -> Void
+    var isSavedMessagesInput: Bool = false
+    var inputPlaceholderText: String? = nil
+    var showOptionsFileButton: Bool = true
+    var shouldTriggerSelectionForActiveTab: Bool = false
 
     var onTabSelected: (MainTab) -> Void
 
     private let tabBarHeight: CGFloat = 64
     private let collapsedInputSize: CGFloat = 64
     private let collapsedHorizontalInset: CGFloat = 16
-    private let expandAnimation: Animation = .smooth(duration: 0.38)
-    private let collapseAnimation: Animation = .smooth(duration: 0.48)
+    private let expandAnimation: Animation = .smooth(duration: 0.25)
+    private let collapseAnimation: Animation = .smooth(duration: 0.32)
     private let tabSelectionAnimation: Animation = .smooth(duration: 0.26)
+    private let accountMenuCloseAnimationDuration: TimeInterval = 0.4
     @State private var isKeyboardVisible = false
     @Namespace private var morphNamespace
+
+    private var hasSelectedAttachments: Bool {
+        !selectedFiles.isEmpty
+        || !selectedImages.isEmpty
+        || !medicalRecordsViewModel.selectedMedicalRecordIds.isEmpty
+    }
     
     var body: some View {
         GeometryReader { geo in
             let isMessageFieldFocused = focusedField.wrappedValue == .message
+            let shouldShowLeadingCollapseControl = isMessageInputExpanded
+                && !isMessageFieldFocused
+                && !hasSelectedAttachments
             let leftReservedWidth = isMessageInputExpanded
-                ? (isMessageFieldFocused ? 0 : collapsedInputSize)
+                ? (shouldShowLeadingCollapseControl ? collapsedInputSize : 0)
                 : collapsedInputSize
             let horizontalGap: CGFloat = isMessageInputExpanded ? 0 : 12
             let expandedInputWidth = max(geo.size.width - leftReservedWidth - horizontalGap, tabBarHeight)
             HStack(spacing: horizontalGap) {
-                tabBarMorph(size: geo.size)
+                tabBarMorph(size: geo.size, shouldShowCollapseButton: shouldShowLeadingCollapseControl)
                 messageInputCapsule(expandedWidth: expandedInputWidth)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -47,10 +63,8 @@ struct CustomTabBar: View {
     }
 
     @ViewBuilder
-    private func tabBarMorph(size: CGSize) -> some View {
+    private func tabBarMorph(size: CGSize, shouldShowCollapseButton: Bool) -> some View {
         let regularWidth = max(size.width - collapsedInputSize - 12, 0)
-        let isMessageFieldFocused = focusedField.wrappedValue == .message
-        let shouldShowCollapseButton = isMessageInputExpanded && !isMessageFieldFocused
         let morphingWidth = isMessageInputExpanded
             ? (shouldShowCollapseButton ? collapsedInputSize : 0)
             : regularWidth
@@ -69,8 +83,21 @@ struct CustomTabBar: View {
 
             if shouldShowCollapseButton {
                 Button {
-                    withAnimation(collapseAnimation) {
-                        isMessageInputExpanded = false
+                    if isSavedMessagesInput {
+                        closeAccountMenuIfNeeded {
+                            withAnimation(collapseAnimation) {
+                                isMessageInputExpanded = false
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                onTabSelected(activeTab)
+                            }
+                        }
+                    } else {
+                        closeAccountMenuIfNeeded {
+                            withAnimation(collapseAnimation) {
+                                isMessageInputExpanded = false
+                            }
+                        }
                     }
                 } label: {
                     Image(activeTab.icon)
@@ -81,6 +108,7 @@ struct CustomTabBar: View {
                 .buttonStyle(.plain)
                 .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
                 .padding(.leading, 16)
+                .allowsHitTesting(!showOptions)
                 .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
             }
         }
@@ -104,14 +132,20 @@ struct CustomTabBar: View {
                 focusedField: focusedField,
                 isSearchActive: false,
                 sendMessage: { await sendMessageAction() },
-                showOptionsFileButton: true,
+                showOptionsFileButton: showOptionsFileButton,
                 trailingAccessoryIcon: nil,
                 trailingAccessoryAction: nil,
                 showToast: { _, _ in },
-                isSavedMessages: false,
+                isSavedMessages: isSavedMessagesInput,
+                placeholderText: inputPlaceholderText,
                 horizontalPadding: isMessageFieldFocused ? 16 : 8,
                 trailingPadding: 16,
                 fileUploadMenuHorizontalOffset: isMessageFieldFocused ? 0 : -56
+            )
+            .simultaneousGesture(
+                TapGesture().onEnded {
+                    closeAccountMenuIfNeeded()
+                }
             )
             .padding(.bottom, isKeyboardVisible ? 16 : 0)
             .frame(width: expandedWidth)
@@ -123,10 +157,12 @@ struct CustomTabBar: View {
             )
             .offset(y: isMessageInputExpanded ? 0 : 3)
             .allowsHitTesting(isMessageInputExpanded)
+            .zIndex(showOptions ? 100 : 0)
             .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
 
 
             Button {
+                closeAccountMenuIfNeeded()
                 withAnimation(expandAnimation) {
                     isMessageInputExpanded = true
                 }
@@ -156,11 +192,35 @@ struct CustomTabBar: View {
     }
 
     private func selectTab(_ tab: MainTab) {
-        guard activeTab != tab || isMessageInputExpanded else { return }
+        if activeTab == tab && !isMessageInputExpanded {
+            if shouldTriggerSelectionForActiveTab {
+                closeAccountMenuIfNeeded()
+                onTabSelected(tab)
+            }
+            return
+        }
 
+        closeAccountMenuIfNeeded()
         activeTab = tab
         isMessageInputExpanded = false
         onTabSelected(tab)
+    }
+
+    private func closeAccountMenuIfNeeded(completion: (() -> Void)? = nil) {
+        guard navigationManager.showAccountView else {
+            completion?()
+            return
+        }
+
+        withAnimation(.snappy(duration: accountMenuCloseAnimationDuration, extraBounce: 0.05)) {
+            navigationManager.showAccountView = false
+        }
+
+        if let completion {
+            DispatchQueue.main.asyncAfter(deadline: .now() + accountMenuCloseAnimationDuration) {
+                completion()
+            }
+        }
     }
 }
 

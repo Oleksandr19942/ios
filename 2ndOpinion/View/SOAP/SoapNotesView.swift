@@ -34,16 +34,26 @@ struct SoapNotesView: View {
 
                 headerView
                     .zIndex(1)
-
-                AccountOverlayView(
-                    isShown: $navigationManager.showAccountView,
-                    namespace: accountOverlayNamespace,
-                    heroID: "accountOverlayHero"
-                )
-                    .zIndex(2)
             }
             .navigationBarHidden(true)
             .background(Color.background)
+            .onChange(of: summeryViewModel.isSearchActive) { _, isActive in
+                if isActive {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        navigationManager.isSoapSearchPresented = true
+                    }
+                } else {
+                    // Wait for keyboard dismiss animation before showing the tab bar again.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            navigationManager.isSoapSearchPresented = false
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                navigationManager.isSoapSearchPresented = summeryViewModel.isSearchActive
+            }
             .onChange(of: userViewModel.user) { newUser in
                 Task {
                     guard let userId = newUser?.id else { return }
@@ -55,6 +65,9 @@ struct SoapNotesView: View {
                     )
                 }
             }
+        }
+        .onDisappear {
+            navigationManager.isSoapSearchPresented = false
         }
     }
 
@@ -198,20 +211,12 @@ struct SoapNotesView: View {
                         }
 
                         Spacer()
-                        UniversalCircleButton(action: {
-                            DispatchQueue.main.async {
-                                withAnimation(.spring()) {
-                                    navigationManager.showAccountView = true
-                                }
-                            }
-                        }) {
-                            ZStack {
-                                UserAvatarView()
-                                if !navigationManager.showAccountView {
-                                    Color.clear
-                                        .frame(width: 44, height: 44)
-                                        .matchedGeometryEffect(id: "accountOverlayHero", in: accountOverlayNamespace)
-                                }
+                        ZStack {
+                            UserAvatarView(showsAccountMenu: true)
+                            if !navigationManager.showAccountView {
+                                Color.clear
+                                    .frame(width: 44, height: 44)
+                                    .matchedGeometryEffect(id: "accountOverlayHero", in: accountOverlayNamespace)
                             }
                         }
                     }

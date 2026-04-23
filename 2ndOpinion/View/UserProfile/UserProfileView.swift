@@ -295,12 +295,6 @@ struct UserProfile: View {
                         .offset(y: -UIApplication.topSafeAreaInset)
                 }
                 .zIndex(1)
-                AccountOverlayView(
-                    isShown: $navigationManager.showAccountView,
-                    namespace: accountOverlayNamespace,
-                    heroID: "accountOverlayHero"
-                )
-                    .zIndex(2)
             }
             .onChange(of: navigationManager.userProfileEditResetTrigger) { _, _ in
                 guard isEditMode else { return }

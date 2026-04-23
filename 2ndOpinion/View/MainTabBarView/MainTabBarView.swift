@@ -35,7 +35,8 @@ struct MainTabContainerView: View {
 
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = -8
-    private let fileUploadMenuTapThroughHeight: CGFloat = 320
+    private let messageInputExpandAnimationDuration: TimeInterval = 0.35
+    private let messageInputCollapseAnimationDuration: TimeInterval = 0.43
 
     private var blurBackdropHeight: CGFloat {
         UIApplication.bottomSafeAreaInset + 96
@@ -171,11 +172,7 @@ struct MainTabContainerView: View {
         .toolbarBackground(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if #available(iOS 26.0, *) {
-                if !navigationManager.isChatListPresentedInChat
-                    && !navigationManager.isFilesPresentedInChat
-                    && !navigationManager.isSoapDetailsFlowPresented
-                    && !navigationManager.isMedicalRecordDetailsFlowPresented
-                    && !navigationManager.isUserProfileDetailsFlowPresented {
+                if navigationManager.shouldShowCustomTabBar {
                     ZStack(alignment: .bottom) {
                         if shouldShowBottomBackdropBlur {
                             DirectionalBlurView(edge: .bottom)
@@ -217,31 +214,7 @@ struct MainTabContainerView: View {
                 }
             }
         }
-        .animation(.smooth(duration: 0.28), value: navigationManager.isChatListPresentedInChat)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isFilesPresentedInChat)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isSoapDetailsFlowPresented)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isMedicalRecordDetailsFlowPresented)
-        .animation(.smooth(duration: 0.28), value: navigationManager.isUserProfileDetailsFlowPresented)
-        .overlay(alignment: .top) {
-            if accessoryShowOptions {
-                VStack(spacing: 0) {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            accessoryShowOptions = false
-                        }
-
-                    Color.clear
-                        .frame(
-                            height: UIApplication.bottomSafeAreaInset
-                            + tabBarHeight
-                            + fileUploadMenuTapThroughHeight
-                        )
-                        .allowsHitTesting(false)
-                }
-                .ignoresSafeArea()
-            }
-        }
+        .animation(.smooth(duration: 0.28), value: navigationManager.shouldShowCustomTabBar)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             isKeyboardVisible = !isKeyboardHiding(notification: notification)
         }
@@ -278,7 +251,7 @@ struct MainTabContainerView: View {
                 shouldSkipNextSearchChatCreation = true
                 if modernSelection != .search {
                     // Let tab bar expand animation complete before switching heavy TabView content.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + messageInputExpandAnimationDuration) {
                         guard token == inputExpansionTransitionToken,
                               isMessageInputExpanded,
                               modernSelection != .search else { return }
@@ -288,7 +261,7 @@ struct MainTabContainerView: View {
             } else {
                 if modernSelection == .search {
                     // Delay heavy tab swap slightly so collapse animation can complete smoothly.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + messageInputCollapseAnimationDuration) {
                         guard token == inputExpansionTransitionToken,
                               !isMessageInputExpanded,
                               modernSelection == .search else { return }

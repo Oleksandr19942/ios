@@ -29,20 +29,25 @@ struct SavedMessagesView: View {
     @State private var selectedDocumentURLs: [URL] = []
     @State private var selectedImages: [UIImage] = []
     @State private var isChatListPresented = false
+    @State private var isMessageInputExpanded = true
     @Namespace private var accountOverlayNamespace
+    private let tabBarBottomPadding: CGFloat = -8
+
+    private var blurBackdropHeight: CGFloat {
+        UIApplication.bottomSafeAreaInset + 96
+    }
+
+    private var activeTabBinding: Binding<MainTab> {
+        Binding(
+            get: { navigationManager.lastActiveMainTab },
+            set: { navigationManager.lastActiveMainTab = $0 }
+        )
+    }
     
     @FocusState private var focusedField: ChatFocusField?
 
-    private var resolvedTrailingAccessoryIcon: ImageResource? {
-        if #available(iOS 26.0, *) {
-            return navigationManager.savedMessagesTrailingAccessoryIcon ?? .sideBarChat
-        }
-
-        return nil
-    }
-
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 if isSearchActive {
                     SearchBarView(
@@ -63,12 +68,7 @@ struct SavedMessagesView: View {
                     chatViewModel: chatViewModel,
                     searchText: $searchText,
                     isSearchActive: $isSearchActive,
-                    messageText: $messageText,
                     showOptions: $showOptions,
-                    isFilePickerPresented: $isFilePickerPresented,
-                    showPhotoPicker: $showPhotoPicker,
-                    selectedDocumentURLs: $selectedDocumentURLs,
-                    selectedImages: $selectedImages,
                     selectedMainTab: .notes,
                     onSelectMainTab: switchMainSection,
                     onLeadingHeaderButtonTap: {
@@ -92,30 +92,50 @@ struct SavedMessagesView: View {
                     },
                     accountOverlayNamespace: accountOverlayNamespace,
                     accountOverlayHeroID: "accountOverlayHero",
-                    isSavedMessages: true,
-                    sendMessageAction: {
-                        saveMessage()
-                    },
-                    showFileOptions: true,
-                    trailingAccessoryIcon: resolvedTrailingAccessoryIcon,
-                    trailingAccessoryAction: {
-                        if #available(iOS 26.0, *) {
-                            chatViewModel.skipNextRefreshChatData = true
-                            navigationManager.opensChatRouteOnSearchTab = false
-                            navigationManager.navigate(to: .chat)
-                        }
-                    }
+                    isSavedMessages: true
                 )
                 .transition(.opacity)
                 .defaultScrollAnchor(.bottomLeading)
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 
-            AccountOverlayView(
-                isShown: $navigationManager.showAccountView,
-                namespace: accountOverlayNamespace,
-                heroID: "accountOverlayHero"
-            )
+            if #available(iOS 26.0, *) {
+                if navigationManager.shouldShowCustomTabBar {
+                    ZStack(alignment: .bottom) {
+                        DirectionalBlurView(edge: .bottom)
+                            .frame(height: blurBackdropHeight)
+                            .offset(y: UIApplication.bottomSafeAreaInset)
+                            .ignoresSafeArea(edges: .bottom)
+                            .allowsHitTesting(false)
+
+                        CustomTabBar(
+                            activeTab: activeTabBinding,
+                            isMessageInputExpanded: $isMessageInputExpanded,
+                            messageText: $messageText,
+                            showOptions: $showOptions,
+                            isFilePickerPresented: $isFilePickerPresented,
+                            showPhotoPicker: $showPhotoPicker,
+                            selectedFiles: $selectedDocumentURLs,
+                            selectedImages: $selectedImages,
+                            focusedField: $focusedField,
+                            sendMessageAction: {
+                                saveMessage()
+                            },
+                            isSavedMessagesInput: true,
+                            inputPlaceholderText: "Save note...".localized,
+                            showOptionsFileButton: true,
+                            shouldTriggerSelectionForActiveTab: true,
+                            onTabSelected: { tab in
+                                navigationManager.opensChatRouteOnSearchTab = false
+                                navigationManager.lastActiveMainTab = tab
+                                navigationManager.navigate(to: .chat)
+                            }
+                        )
+                        .padding(.bottom, tabBarBottomPadding)
+                    }
+                    .zIndex(5)
+                }
+            }
 
             if isChatListPresented {
                 ChatListView(
@@ -169,7 +189,7 @@ struct SavedMessagesView: View {
         navigationManager.navigate(to: .chat)
         await chatViewModel.createAndSetupChat(for: userId)
     }
-    
+
     private func saveMessage() {
         let trimmedText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasLocalAttachments = !selectedDocumentURLs.isEmpty || !selectedImages.isEmpty
@@ -183,12 +203,11 @@ struct SavedMessagesView: View {
         guard !trimmedText.isEmpty || !(filesToSend ?? []).isEmpty else { return }
 
         let currentDate = Date()
-        
         fileUploadViewModel.uploadedFileUrl.removeAll()
         messageText = ""
         selectedDocumentURLs.removeAll()
         selectedImages.removeAll()
-        
+
         let tempNote = Note(
             id: UUID().uuidString,
             userId: userViewModel.user?.id ?? "",
@@ -196,12 +215,13 @@ struct SavedMessagesView: View {
             files: filesToSend,
             createdAt: Temporal.DateTime(currentDate)
         )
-        self.chatViewModel.savedItems.append(.note(tempNote))
-        self.chatViewModel.lastSavedNoteId = tempNote.id
+        chatViewModel.savedItems.append(.note(tempNote))
+        chatViewModel.lastSavedNoteId = tempNote.id
+
         Task {
             guard let userID = userViewModel.user?.id else { return }
             await chatViewModel.addSavedMessage(message: tempNote, userID: userID)
-            self.chatViewModel.lastSavedNoteId = nil
+            chatViewModel.lastSavedNoteId = nil
         }
     }
 }

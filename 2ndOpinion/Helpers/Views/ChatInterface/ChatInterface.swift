@@ -66,14 +66,10 @@ struct ChatInterface: View {
             ? "files_empty_state".localized
             : String(format: "files_count".localized, count)
     }
-
-    private var headerBackdropHeight: CGFloat {
-        UIApplication.topSafeAreaInset + 132
-    }
     
     private var chatMessagesBottomPadding: CGFloat {
         if isKeyboardVisible {
-            return 92
+            return 98
         }
 
         return 46
@@ -360,6 +356,7 @@ struct ChatInterface: View {
             )
             .zIndex(100)
         }
+        .background(Color.background)
         .onChange(of: isSearchActive) { _, isActive in
             guard !isSavedMessages else { return }
 

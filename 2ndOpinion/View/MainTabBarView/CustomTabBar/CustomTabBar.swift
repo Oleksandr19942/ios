@@ -161,27 +161,51 @@ struct CustomTabBar: View {
             .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
 
 
-            Button {
-                closeAccountMenuIfNeeded()
-                withAnimation(expandAnimation) {
-                    isMessageInputExpanded = true
+            Group {
+                if #available(iOS 26.0, *) {
+                    Button {
+                        closeAccountMenuIfNeeded()
+                        withAnimation(expandAnimation) {
+                            isMessageInputExpanded = true
+                        }
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(Color.clear)
+                            Image(.sideBarChat)
+                                .renderingMode(.original)
+                                .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
+                        }
+                        .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+                        .contentShape(Circle())
+                    }
+                    .buttonStyle(.glass)
+                    .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+                    .clipShape(Circle())
+                } else {
+                    Button {
+                        closeAccountMenuIfNeeded()
+                        withAnimation(expandAnimation) {
+                            isMessageInputExpanded = true
+                        }
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(Color.clear)
+                            Image(.sideBarChat)
+                                .renderingMode(.original)
+                                .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
+                        }
+                        .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+                        .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+                    .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+                    .fixedSize()
+                    .contentShape(Circle())
                 }
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Color.clear)
-                    Image(.sideBarChat)
-                        .renderingMode(.original)
-                        .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
-                }
-                .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
-                .contentShape(Circle())
             }
-            .buttonStyle(.plain)
-            .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
-            .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
-            .fixedSize()
-            .contentShape(Circle())
             .opacity(isMessageInputExpanded ? 0 : 1)
             .scaleEffect(isMessageInputExpanded ? 0.94 : 1, anchor: .leading)
             .allowsHitTesting(!isMessageInputExpanded)

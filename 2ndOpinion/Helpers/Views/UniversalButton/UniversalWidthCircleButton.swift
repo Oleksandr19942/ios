@@ -1,0 +1,88 @@
+//
+//  UniversalWidthCircleButton.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 23.04.2026.
+//
+
+
+import SwiftUI
+
+struct UniversalWidthCircleButton<Content: View>: View {
+    let action: () -> Void
+    let backgroundColor: Color?
+    let content: () -> Content
+
+    init(
+        action: @escaping () -> Void,
+        backgroundColor: Color? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.action = action
+        self.backgroundColor = backgroundColor
+        self.content = content
+    }
+    
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(action: action) {
+                Group {
+                    if let backgroundColor {
+                        content()
+                            .frame(height: 32)
+                            .background(shape.fill(backgroundColor))
+                    } else {
+                        content()
+                            .frame(height: 44)
+                    }
+                }
+                .contentShape(shape)
+            }
+            .buttonStyle(.glass)
+            .frame(height: backgroundColor == nil ? 44 : 32)
+            .clipShape(shape)
+            .contentShape(shape)
+            .fixedSize(horizontal: true, vertical: true)
+        } else {
+            Button(action: action) {
+                Group {
+                    if let backgroundColor {
+                        content()
+                            .padding(.horizontal, 8)
+                            .frame(height: 32)
+                            .background(shape.fill(backgroundColor))
+                    } else {
+                        content()
+                            .padding(.horizontal, 12)
+                            .frame(height: 44)
+                    }
+                }
+                .contentShape(shape)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+#Preview("UniversalWidthCircleButton") {
+    VStack(spacing: 12) {
+        UniversalWidthCircleButton(action: {}) {
+            Text("Cancel")
+                .foregroundColor(.blue)
+                .font(.system(size: 17, weight: .semibold))
+        }
+
+        UniversalWidthCircleButton(action: {}, backgroundColor: Color.black.opacity(0.06)) {
+            Text("Done")
+                .foregroundColor(.primary)
+                .font(.system(size: 15, weight: .medium))
+                .padding(.horizontal, 8)
+        }
+    }
+    .padding()
+    .background(Color(.systemBackground))
+}

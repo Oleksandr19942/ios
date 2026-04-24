@@ -22,6 +22,8 @@ struct CustomTextFieldView: View {
             }
             .padding(.horizontal)
             .frame(height: 48)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.grey242, lineWidth: 1)

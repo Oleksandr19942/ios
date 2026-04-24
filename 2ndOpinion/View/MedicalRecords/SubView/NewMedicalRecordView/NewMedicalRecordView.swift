@@ -242,6 +242,7 @@ struct NewMedicalRecordView: View {
             }
 
         }
+        .background(Color.background)
         .fullScreenCover(item: $fieldToEdit) { field in
             EditFieldMedicalRecordsView(
                 title: field == "title".localized ? "record_title".localized : "reason_title".localized,

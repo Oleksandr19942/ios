@@ -31,9 +31,10 @@ struct ContentView: View {
                     userViewModel.lastOnboardingStep = step
                     Task {
                         if let id = await userViewModel.authManager.getSignedUserIdIfExist() {
-                              await userViewModel.loadUserProfile(userId: id)
-                          }
-                      }
+                            await userViewModel.loadUserProfile(userId: id)
+                            await loadInitialData(for: id)
+                        }
+                    }
                 })
             } else if userViewModel.isProfileLoading {
                 CustomProgressView()
@@ -55,13 +56,7 @@ struct ContentView: View {
                 await appleHealthViewModel.saveAppleHealthOnLaunch()
 
                 if let userId = userViewModel.user?.id {
-                    await fileListViewModel.fetchFiles(byUserId: userId)
-                    summeryViewModel.startListening(userId: userId)
-                    await summeryViewModel.fetchSummariesForUser(
-                        userId: userId,
-                        modelContext: modelContext,
-                        networkMonitor: networkMonitor
-                    )
+                    await loadInitialData(for: userId)
                 }
             }
         }
@@ -142,6 +137,17 @@ struct ContentView: View {
             UserDefaults.standard.removeObject(forKey: "onboardingStep")
             userViewModel.hasCompletedOnboarding = true
         }
+    }
+
+    private func loadInitialData(for userId: String) async {
+        userViewModel.refreshChatData()
+        await fileListViewModel.fetchFiles(byUserId: userId)
+        summeryViewModel.startListening(userId: userId)
+        await summeryViewModel.fetchSummariesForUser(
+            userId: userId,
+            modelContext: modelContext,
+            networkMonitor: networkMonitor
+        )
     }
 }
 

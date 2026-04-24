@@ -115,6 +115,7 @@ struct FilesView: View {
             }
         }
         .padding(.top, topPadding)
+        .background(Color.background)
         .sheet(item: $selectedFileUrl) { fileUrl in
             ImageViewFullScreen(fileUrl: fileUrl)
         }

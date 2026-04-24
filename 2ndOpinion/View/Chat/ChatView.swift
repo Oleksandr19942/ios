@@ -34,7 +34,6 @@ struct ChatView: View {
     @State private var isSearchActive = false
     @State private var showOptions = false
     @State private var isChatListPresented = false
-    @State private var hasPerformedInitialChatRefresh = false
     @Namespace private var accountOverlayNamespace
 
     // MARK: - Focus State
@@ -94,14 +93,6 @@ struct ChatView: View {
                     accountOverlayHeroID: "accountOverlayHero",
                     isSavedMessages: false
                 )
-                .task {
-                    guard !hasPerformedInitialChatRefresh else { return }
-                    hasPerformedInitialChatRefresh = true
-                    if !chatViewModel.skipNextRefreshChatData {
-                        userViewModel.refreshChatData()
-                    }
-                    chatViewModel.skipNextRefreshChatData = false
-                }
                 .task(id: searchText) {
                     guard isSearchActive else { return }
                     try? await Task.sleep(nanoseconds: ChatViewConstants.searchDebounceNanoseconds)

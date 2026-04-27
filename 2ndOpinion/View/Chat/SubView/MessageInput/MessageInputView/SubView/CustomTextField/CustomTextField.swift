@@ -69,7 +69,7 @@ struct CustomTextField: View {
     private var uploadButton: some View {
         UniversalCircleButtonWhite(
             action: onUploadTap,
-            backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+            backgroundColor: nil
         ) {
             Image(.icAddFile)
                 .font(.system(size: 16, weight: .semibold))

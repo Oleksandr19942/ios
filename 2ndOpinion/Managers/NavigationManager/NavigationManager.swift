@@ -19,6 +19,7 @@ class NavigationManager: ObservableObject {
     @Published var isSoapDetailsFlowPresented: Bool = false
     @Published var isMedicalRecordDetailsFlowPresented: Bool = false
     @Published var isUserProfileDetailsFlowPresented: Bool = false
+    @Published var isUserProfileEditModeActive: Bool = false
     @Published var isSoapSearchPresented: Bool = false
     @Published var isMedicalRecordsSearchPresented: Bool = false
 
@@ -31,6 +32,7 @@ class NavigationManager: ObservableObject {
         && !isSoapDetailsFlowPresented
         && !isMedicalRecordDetailsFlowPresented
         && !isUserProfileDetailsFlowPresented
+        && !isUserProfileEditModeActive
         && !isSoapSearchPresented
         && !isMedicalRecordsSearchPresented
     }

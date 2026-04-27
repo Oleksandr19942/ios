@@ -302,6 +302,7 @@ struct UserProfile: View {
             }
             .onChange(of: isEditMode) { _, isEditing in
                 navigationManager.isUserProfileDetailsFlowPresented = isEditing
+                navigationManager.isUserProfileEditModeActive = isEditing
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if editingUserMetric != nil {
@@ -327,6 +328,10 @@ struct UserProfile: View {
             }
             .onAppear {
                 navigationManager.isUserProfileDetailsFlowPresented = isEditMode
+                navigationManager.isUserProfileEditModeActive = isEditMode
+            }
+            .onDisappear {
+                navigationManager.isUserProfileEditModeActive = false
             }
         }
     }

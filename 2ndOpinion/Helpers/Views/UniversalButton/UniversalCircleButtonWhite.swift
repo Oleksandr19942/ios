@@ -18,7 +18,7 @@ struct UniversalCircleButtonWhite<Content: View>: View {
     init(
         action: @escaping () -> Void,
         size: CGFloat = 32,
-        backgroundColor: Color? = Color.black.opacity(0.04),
+        backgroundColor: Color? = nil,
         hitAreaPadding: CGFloat = 12,
         @ViewBuilder content: @escaping () -> Content
     ) {
@@ -35,27 +35,38 @@ struct UniversalCircleButtonWhite<Content: View>: View {
             Color.clear
                 .frame(width: size, height: size)
                 .overlay {
-                    Button(action: action) {
-                        content()
-                            .frame(width: size, height: size)
-                            .background {
-                                if let backgroundColor {
-                                    shape.fill(backgroundColor)
+                    if backgroundColor == nil {
+                        Button(action: action) {
+                            content()
+                                .frame(width: size, height: size)
+                                .contentShape(shape)
+                        }
+                        .buttonStyle(.plain)
+                        .clipShape(shape)
+                        .frame(width: size, height: size)
+                    } else {
+                        Button(action: action) {
+                            content()
+                                .frame(width: size, height: size)
+                                .background {
+                                    if let backgroundColor {
+                                        shape.fill(backgroundColor)
+                                    }
                                 }
-                            }
-                            .contentShape(shape)
-                    }
-                    .buttonStyle(
-                        InteractiveGlassStyle(
-                            shape: shape,
-                            tintOpacity: 1,
-                            scale: 1.08,
-                            width: size,
-                            height: size
+                                .contentShape(shape)
+                        }
+                        .buttonStyle(
+                            InteractiveGlassStyle(
+                                shape: shape,
+                                tintOpacity: 1,
+                                scale: 1.08,
+                                width: size,
+                                height: size
+                            )
                         )
-                    )
-                    .clipShape(shape)
-                    .frame(width: size, height: size)
+                        .clipShape(shape)
+                        .frame(width: size, height: size)
+                    }
                 }
                 .clipShape(shape)
                 .contentShape(shape)

@@ -21,6 +21,7 @@ struct ChatView: View {
     var showsBottomInput: Bool = true
     var trailingAccessoryIcon: ImageResource? = nil
     var trailingAccessoryAction: (() -> Void)? = nil
+    var externalShowOptions: Binding<Bool>? = nil
     // MARK: - Environment Objects
     
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -39,6 +40,10 @@ struct ChatView: View {
     // MARK: - Focus State
     
     @FocusState private var focusedField: Bool
+
+    private var showOptionsBinding: Binding<Bool> {
+        externalShowOptions ?? $showOptions
+    }
 
     // MARK: - Body
     
@@ -68,7 +73,7 @@ struct ChatView: View {
                     chatViewModel: chatViewModel,
                     searchText: $searchText,
                     isSearchActive: $isSearchActive,
-                    showOptions: $showOptions,
+                    showOptions: showOptionsBinding,
                     isChatListPresented: isChatListPresented,
                     selectedMainTab: .chat,
                     onSelectMainTab: switchMainSection,
@@ -150,7 +155,7 @@ struct ChatView: View {
         focusedField = false
         isSearchActive = false
         searchText = ""
-        showOptions = false
+        showOptionsBinding.wrappedValue = false
         chatViewModel.isSelectingMessages = false
         chatViewModel.selectedMessageIDs.removeAll()
         summeryViewModel.hideSummaryPopups()
@@ -163,7 +168,7 @@ struct ChatView: View {
         focusedField = false
         isSearchActive = false
         searchText = ""
-        showOptions = false
+        showOptionsBinding.wrappedValue = false
         chatViewModel.isSelectingMessages = false
         chatViewModel.selectedMessageIDs.removeAll()
         summeryViewModel.hideSummaryPopups()

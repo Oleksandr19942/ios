@@ -33,12 +33,12 @@ struct UniversalWidthCircleButton<Content: View>: View {
                 Group {
                     if let backgroundColor {
                         content()
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, 16)
                             .frame(height: 32)
                             .background(shape.fill(backgroundColor))
                     } else {
                         content()
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, 16)
                             .frame(height: 44)
                     }
                 }

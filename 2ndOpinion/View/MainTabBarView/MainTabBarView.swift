@@ -132,14 +132,13 @@ struct MainTabContainerView: View {
                 ChatView(
                     isMessageInputExpanded: isMessageInputExpanded,
                     showsBottomInput: false,
-                    trailingAccessoryIcon: selectedTab.icon,
-                    trailingAccessoryAction: {
+                    trailingAccessoryIcon: selectedTab.icon, trailingAccessoryAction: {
                         var transaction = Transaction()
                         transaction.animation = nil
                         withTransaction(transaction) {
                             modernSelection = ModernTabSelection(tab: selectedTab)
                         }
-                    }
+                    }, externalShowOptions: $accessoryShowOptions
                 )
                 .toolbar(Visibility.hidden, for: .tabBar)
                 .toolbarBackground(Visibility.hidden, for: .tabBar)
@@ -293,10 +292,9 @@ struct MainTabContainerView: View {
                     ChatView(
                         isMessageInputExpanded: isMessageInputExpanded,
                         showsBottomInput: false,
-                        trailingAccessoryIcon: selectedTab.icon,
-                        trailingAccessoryAction: {
+                        trailingAccessoryIcon: selectedTab.icon, trailingAccessoryAction: {
                             isMessageInputExpanded = false
-                        }
+                        }, externalShowOptions: $accessoryShowOptions
                     )
                 } else {
                     switch selectedTab {

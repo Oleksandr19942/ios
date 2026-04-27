@@ -15,10 +15,11 @@ struct ReasonListView: View {
     @FocusState var isTextFieldFocused: Bool
     
     var body: some View {
-        List {
+        VStack(spacing: 0) {
             ForEach(reasons.indices, id: \.self) { index in
                 let reason = reasons[index]
-                Button(action: { selectedReason = reason
+                Button(action: {
+                    selectedReason = reason
                     if reason != "Other".localized {
                         text = reason
                     } else {
@@ -28,31 +29,37 @@ struct ReasonListView: View {
                     HStack {
                         Text(reason)
                             .customFont(style: .bodyLRegular)
+                            .foregroundColor(.black)
                         Spacer()
                         if reason == selectedReason {
                             Image(systemName: "checkmark")
                                 .foregroundColor(Color.blue43)
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .frame(height: 48)
                 }
-                .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
-                .listRowSeparator(index == reasons.count - 1 ? .hidden : .visible, edges: .bottom)
+
+                if index < reasons.count - 1 {
+                    Divider()
+                        .padding(.leading, 16)
+                }
             }
-            
+
             if selectedReason == "Other".localized {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 4) {
                         Text("Description".localized)
-                            .customFont(style: TypographyStyle.bodySMedium)
+                            .customFont(style: .bodySMedium)
                         Text("(min 10 characters)".localized)
-                            .customFont(style: TypographyStyle.bodySMedium)
+                            .customFont(style: .bodySMedium)
                             .foregroundColor(.gray)
                     }
                     .padding(.top, 4)
                     .padding(.vertical, 2)
                     .padding(.horizontal)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    
+
                     TextField(placeholder, text: $text)
                         .customFont(style: .bodyLRegular)
                         .foregroundColor(.black)
@@ -68,17 +75,19 @@ struct ReasonListView: View {
                         )
                         .padding(.horizontal)
                         .focused($isTextFieldFocused)
-                    
+
                     Text("DescribeReason".localized)
-                        .customFont(style: TypographyStyle.bodyMRegularLH)
+                        .customFont(style: .bodyMRegularLH)
                         .foregroundColor(.gray)
                         .padding(.horizontal)
                 }
+                .padding(.vertical, 12)
                 .padding(.top, 12)
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
             }
         }
-        .listStyle(PlainListStyle())
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal)
+        .padding(.top)
     }
 }

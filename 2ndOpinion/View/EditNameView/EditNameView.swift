@@ -12,6 +12,11 @@ struct EditNameView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var navigationManager: NavigationManager
     @State private var showUnsavedChangesModal = false
+    let addsSheetTopPadding: Bool
+
+    init(addsSheetTopPadding: Bool = false) {
+        self.addsSheetTopPadding = addsSheetTopPadding
+    }
     
     var body: some View {
         ZStack {
@@ -32,11 +37,13 @@ struct EditNameView: View {
                     onRightTap: {
                         Task {
                             await userViewModel.saveUser()
-                            dismiss()
+                            await MainActor.run {
+                                dismiss()
+                            }
                         }
                     }
                 )
-                .padding(.top, 8)
+                .padding(.top, addsSheetTopPadding ? 24 : 8)
                 ScrollView {
                     UniversalSectionView {
                         EditableRowNameView(title: "First", placeholder: "FirstNamePlaceholder", text: $userViewModel.firstName, maxLength: 32)

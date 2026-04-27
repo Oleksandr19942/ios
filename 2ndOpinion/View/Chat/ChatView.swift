@@ -21,6 +21,7 @@ struct ChatView: View {
     var showsBottomInput: Bool = true
     var trailingAccessoryIcon: ImageResource? = nil
     var trailingAccessoryAction: (() -> Void)? = nil
+    var externalShowOptions: Binding<Bool>? = nil
     // MARK: - Environment Objects
     
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -34,12 +35,15 @@ struct ChatView: View {
     @State private var isSearchActive = false
     @State private var showOptions = false
     @State private var isChatListPresented = false
-    @State private var hasPerformedInitialChatRefresh = false
     @Namespace private var accountOverlayNamespace
 
     // MARK: - Focus State
     
     @FocusState private var focusedField: Bool
+
+    private var showOptionsBinding: Binding<Bool> {
+        externalShowOptions ?? $showOptions
+    }
 
     // MARK: - Body
     
@@ -69,7 +73,7 @@ struct ChatView: View {
                     chatViewModel: chatViewModel,
                     searchText: $searchText,
                     isSearchActive: $isSearchActive,
-                    showOptions: $showOptions,
+                    showOptions: showOptionsBinding,
                     isChatListPresented: isChatListPresented,
                     selectedMainTab: .chat,
                     onSelectMainTab: switchMainSection,
@@ -94,14 +98,6 @@ struct ChatView: View {
                     accountOverlayHeroID: "accountOverlayHero",
                     isSavedMessages: false
                 )
-                .task {
-                    guard !hasPerformedInitialChatRefresh else { return }
-                    hasPerformedInitialChatRefresh = true
-                    if !chatViewModel.skipNextRefreshChatData {
-                        userViewModel.refreshChatData()
-                    }
-                    chatViewModel.skipNextRefreshChatData = false
-                }
                 .task(id: searchText) {
                     guard isSearchActive else { return }
                     try? await Task.sleep(nanoseconds: ChatViewConstants.searchDebounceNanoseconds)
@@ -159,7 +155,7 @@ struct ChatView: View {
         focusedField = false
         isSearchActive = false
         searchText = ""
-        showOptions = false
+        showOptionsBinding.wrappedValue = false
         chatViewModel.isSelectingMessages = false
         chatViewModel.selectedMessageIDs.removeAll()
         summeryViewModel.hideSummaryPopups()
@@ -172,7 +168,7 @@ struct ChatView: View {
         focusedField = false
         isSearchActive = false
         searchText = ""
-        showOptions = false
+        showOptionsBinding.wrappedValue = false
         chatViewModel.isSelectingMessages = false
         chatViewModel.selectedMessageIDs.removeAll()
         summeryViewModel.hideSummaryPopups()

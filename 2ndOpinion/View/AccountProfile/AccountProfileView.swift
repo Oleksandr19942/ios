@@ -156,8 +156,8 @@ struct AccountProfileView: View {
                     showAlert = true
                 }
             }
-            .navigationDestination(isPresented: $navigateToEditName) {
-                EditNameView()
+            .sheet(isPresented: $navigateToEditName) {
+                EditNameView(addsSheetTopPadding: true)
             }
             .alert(isPresented: $showAlert) {
                 Alert(

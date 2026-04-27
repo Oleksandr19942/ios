@@ -99,42 +99,40 @@ struct SavedMessagesView: View {
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 
-            if #available(iOS 26.0, *) {
-                if navigationManager.shouldShowCustomTabBar {
-                    ZStack(alignment: .bottom) {
-                        DirectionalBlurView(edge: .bottom)
-                            .frame(height: blurBackdropHeight)
-                            .offset(y: UIApplication.bottomSafeAreaInset)
-                            .ignoresSafeArea(edges: .bottom)
-                            .allowsHitTesting(false)
+            if navigationManager.shouldShowCustomTabBar {
+                ZStack(alignment: .bottom) {
+                    DirectionalBlurView(edge: .bottom)
+                        .frame(height: blurBackdropHeight)
+                        .offset(y: UIApplication.bottomSafeAreaInset)
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
 
-                        CustomTabBar(
-                            activeTab: activeTabBinding,
-                            isMessageInputExpanded: $isMessageInputExpanded,
-                            messageText: $messageText,
-                            showOptions: $showOptions,
-                            isFilePickerPresented: $isFilePickerPresented,
-                            showPhotoPicker: $showPhotoPicker,
-                            selectedFiles: $selectedDocumentURLs,
-                            selectedImages: $selectedImages,
-                            focusedField: $focusedField,
-                            sendMessageAction: {
-                                saveMessage()
-                            },
-                            isSavedMessagesInput: true,
-                            inputPlaceholderText: "Save note...".localized,
-                            showOptionsFileButton: true,
-                            shouldTriggerSelectionForActiveTab: true,
-                            onTabSelected: { tab in
-                                navigationManager.opensChatRouteOnSearchTab = false
-                                navigationManager.lastActiveMainTab = tab
-                                navigationManager.navigate(to: .chat)
-                            }
-                        )
-                        .padding(.bottom, tabBarBottomPadding)
-                    }
-                    .zIndex(5)
+                    CustomTabBar(
+                        activeTab: activeTabBinding,
+                        isMessageInputExpanded: $isMessageInputExpanded,
+                        messageText: $messageText,
+                        showOptions: $showOptions,
+                        isFilePickerPresented: $isFilePickerPresented,
+                        showPhotoPicker: $showPhotoPicker,
+                        selectedFiles: $selectedDocumentURLs,
+                        selectedImages: $selectedImages,
+                        focusedField: $focusedField,
+                        sendMessageAction: {
+                            saveMessage()
+                        },
+                        isSavedMessagesInput: true,
+                        inputPlaceholderText: "Save note...".localized,
+                        showOptionsFileButton: true,
+                        shouldTriggerSelectionForActiveTab: true,
+                        onTabSelected: { tab in
+                            navigationManager.opensChatRouteOnSearchTab = false
+                            navigationManager.lastActiveMainTab = tab
+                            navigationManager.navigate(to: .chat)
+                        }
+                    )
+                    .padding(.bottom, tabBarBottomPadding)
                 }
+                .zIndex(5)
             }
 
             if isChatListPresented {

@@ -142,6 +142,9 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
         }
 
         func refreshSystemBackground(for control: UISegmentedControl) {
+            guard #available(iOS 26.0, *) else {
+                return
+            }
             let selectionView = control.subviews.last
             for subview in control.subviews where subview is UIImageView {
                 subview.alpha = subview == selectionView ? 1 : 0

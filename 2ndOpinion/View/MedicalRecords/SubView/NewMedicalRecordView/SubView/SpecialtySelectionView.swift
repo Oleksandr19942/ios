@@ -95,6 +95,10 @@ struct SpecialtySelectionView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .padding(.horizontal)
                     .padding(.top, showSearch ? 8 : 8)
 
                     if showApplyButton {
@@ -105,6 +109,7 @@ struct SpecialtySelectionView: View {
                         .padding(.horizontal)
                     }
                 }
+                .background(Color.background)
             }
             .navigationBarHidden(true)
 

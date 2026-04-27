@@ -98,6 +98,7 @@ struct EditFieldMedicalRecordsView: View {
                     
                     Spacer()
                 }
+                .background(Color.background)
             }
             
             if showUnsavedChangesAlert {

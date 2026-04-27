@@ -64,7 +64,28 @@ struct ExpandableGlassMenu<Content: View, Label: View>: View, Animatable {
                 .offset(y: offset * blurProgress)
             }
         } else {
-            // Fallback on earlier versions
+            if isCollapsed {
+                label
+                    .frame(width: labelSize.width, height: labelSize.height)
+            } else {
+                ZStack(alignment: alignment) {
+                    content
+                        .opacity(contentOpacity)
+                        .onGeometryChange(for: CGSize.self) { proxy in
+                            proxy.size
+                        } action: { newValue in
+                            contentSize = newValue
+                        }
+                        .fixedSize()
+                        .frame(width: resolvedWidth, height: resolvedHeight)
+
+                    label
+                        .opacity(1 - labelOpacity)
+                        .frame(width: labelSize.width, height: labelSize.height)
+                }
+                .clipShape(.rect(cornerRadius: cornerRadius))
+                .offset(y: offset * blurProgress)
+            }
         }
     }
 

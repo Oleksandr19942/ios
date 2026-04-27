@@ -19,8 +19,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
 
     private var resolvedInitialMainTab: MainTab? {
-        guard #available(iOS 26.0, *) else { return nil }
-        return navigationManager.lastActiveMainTab
+        navigationManager.lastActiveMainTab
     }
 
     var body: some View {
@@ -31,9 +30,10 @@ struct ContentView: View {
                     userViewModel.lastOnboardingStep = step
                     Task {
                         if let id = await userViewModel.authManager.getSignedUserIdIfExist() {
-                              await userViewModel.loadUserProfile(userId: id)
-                          }
-                      }
+                            await userViewModel.loadUserProfile(userId: id)
+                            await loadInitialData(for: id)
+                        }
+                    }
                 })
             } else if userViewModel.isProfileLoading {
                 CustomProgressView()
@@ -55,13 +55,7 @@ struct ContentView: View {
                 await appleHealthViewModel.saveAppleHealthOnLaunch()
 
                 if let userId = userViewModel.user?.id {
-                    await fileListViewModel.fetchFiles(byUserId: userId)
-                    summeryViewModel.startListening(userId: userId)
-                    await summeryViewModel.fetchSummariesForUser(
-                        userId: userId,
-                        modelContext: modelContext,
-                        networkMonitor: networkMonitor
-                    )
+                    await loadInitialData(for: userId)
                 }
             }
         }
@@ -71,14 +65,10 @@ struct ContentView: View {
     private var mainAppFlow: some View {
         switch navigationManager.activeRoute {
         case .chat:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         case .savedMessages:
             SavedMessagesView(
                 openSavedMessages: Binding(
@@ -92,14 +82,10 @@ struct ContentView: View {
                 openSideBar: nil
             )
         default:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         }
     }
 
@@ -115,14 +101,10 @@ struct ContentView: View {
         case .location:
             SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         }
     }
 
@@ -142,6 +124,17 @@ struct ContentView: View {
             UserDefaults.standard.removeObject(forKey: "onboardingStep")
             userViewModel.hasCompletedOnboarding = true
         }
+    }
+
+    private func loadInitialData(for userId: String) async {
+        userViewModel.refreshChatData()
+        await fileListViewModel.fetchFiles(byUserId: userId)
+        summeryViewModel.startListening(userId: userId)
+        await summeryViewModel.fetchSummariesForUser(
+            userId: userId,
+            modelContext: modelContext,
+            networkMonitor: networkMonitor
+        )
     }
 }
 

@@ -47,7 +47,6 @@ struct MessageInputView: View {
     @State private var showCamera = false
     @State private var imageTempFileURLs: [URL] = []
     @State private var showMedicalRecordsSheet = false
-    @State private var showMainTabContainer = false
     @State private var keyboardTransitionAnimation: Animation = .easeInOut(duration: 0.25)
     @StateObject private var voiceInputManager = VoiceInputManager()
 
@@ -159,9 +158,6 @@ struct MessageInputView: View {
             .ignoresSafeArea(.all)
             .statusBar(hidden: true)
         }
-        .fullScreenCover(isPresented: $showMainTabContainer) {
-            MainTabContainerView()
-        }
         .onChange(of: selectedItems) { newItems in
             handleImageSelection(newItems: newItems)
         }
@@ -235,13 +231,6 @@ struct MessageInputView: View {
                         backgroundColor: .blue43
                     ) {
                         Image(.updateNote)
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                } else if !shouldShowInlineChatButtons, #unavailable(iOS 26.0) {
-                    UniversalCircleButton(action: {
-                        showMainTabContainer = true
-                    }, size: 48, cornerRadius: 24) {
-                        Image(systemName: "xmark")
                             .font(.system(size: 16, weight: .semibold))
                     }
                 }

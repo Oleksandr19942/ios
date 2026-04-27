@@ -77,12 +77,19 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
                     Color.clear
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(
+                    InteractiveGlassStyle(
+                        shape: shape,
+                        tintOpacity: 1,
+                        scale: 1.0,
+                        width: nil,
+                        height: nil
+                    )
+                )
                 .allowsHitTesting(false)
             }
             .clipShape(shape)
             .contentShape(shape)
-            .fixedSize(horizontal: true, vertical: true)
             .scaleEffect(isAnySidePressed ? 1.2 : 1.0)
             .animation(.spring(duration: 0.48, bounce: 0.26), value: isAnySidePressed)
         } else {

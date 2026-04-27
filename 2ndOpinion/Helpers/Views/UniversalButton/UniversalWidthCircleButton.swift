@@ -33,20 +33,29 @@ struct UniversalWidthCircleButton<Content: View>: View {
                 Group {
                     if let backgroundColor {
                         content()
+                            .padding(.horizontal, 8)
                             .frame(height: 32)
                             .background(shape.fill(backgroundColor))
                     } else {
                         content()
+                            .padding(.horizontal, 8)
                             .frame(height: 44)
                     }
                 }
                 .contentShape(shape)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(
+                InteractiveGlassStyle(
+                    shape: shape,
+                    tintOpacity: 1,
+                    scale: 1.08,
+                    width: nil,
+                    height: nil
+                )
+            )
             .frame(height: backgroundColor == nil ? 44 : 32)
             .clipShape(shape)
             .contentShape(shape)
-            .fixedSize(horizontal: true, vertical: true)
         } else {
             Button(action: action) {
                 Group {

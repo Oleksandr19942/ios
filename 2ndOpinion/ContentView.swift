@@ -19,8 +19,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
 
     private var resolvedInitialMainTab: MainTab? {
-        guard #available(iOS 26.0, *) else { return nil }
-        return navigationManager.lastActiveMainTab
+        navigationManager.lastActiveMainTab
     }
 
     var body: some View {
@@ -66,14 +65,10 @@ struct ContentView: View {
     private var mainAppFlow: some View {
         switch navigationManager.activeRoute {
         case .chat:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         case .savedMessages:
             SavedMessagesView(
                 openSavedMessages: Binding(
@@ -87,14 +82,10 @@ struct ContentView: View {
                 openSideBar: nil
             )
         default:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         }
     }
 
@@ -110,14 +101,10 @@ struct ContentView: View {
         case .location:
             SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
         case .chat:
-            if #available(iOS 26.0, *) {
-                MainTabContainerView(
-                    opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                    initialTab: resolvedInitialMainTab
-                )
-            } else {
-                ChatView()
-            }
+            MainTabContainerView(
+                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                initialTab: resolvedInitialMainTab
+            )
         }
     }
 

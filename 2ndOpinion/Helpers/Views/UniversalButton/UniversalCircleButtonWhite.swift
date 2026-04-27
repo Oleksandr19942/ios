@@ -45,13 +45,20 @@ struct UniversalCircleButtonWhite<Content: View>: View {
                             }
                             .contentShape(shape)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(
+                        InteractiveGlassStyle(
+                            shape: shape,
+                            tintOpacity: 1,
+                            scale: 1.08,
+                            width: size,
+                            height: size
+                        )
+                    )
                     .clipShape(shape)
                     .frame(width: size, height: size)
                 }
                 .clipShape(shape)
                 .contentShape(shape)
-                .fixedSize()
                 .padding(hitAreaPadding)
                 .contentShape(Rectangle())
                 .padding(-hitAreaPadding)

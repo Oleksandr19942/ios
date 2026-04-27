@@ -26,23 +26,22 @@ struct UniversalCircleButton<Content: View>: View {
     }
     
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        
         if #available(iOS 26.0, *) {
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            Color.clear
-                .frame(width: size, height: size)
-                .overlay {
-                    Button(action: action) {
-                        content()
-                            .frame(width: size, height: size)
-                            .contentShape(shape)
-                    }
-                    .buttonStyle(.glass)
-                    .clipShape(shape)
+            Button(action: action) {
+                content()
                     .frame(width: size, height: size)
-                }
-                .clipShape(shape)
-                .contentShape(shape)
-                .fixedSize()
+            }
+            .buttonStyle(
+                InteractiveGlassStyle(
+                    shape: shape,
+                    tintOpacity: 1,
+                    scale: 1.3,
+                    width: size,
+                    height: size
+                )
+            )
         } else {
             Button(action: action) {
                 content()
@@ -55,13 +54,9 @@ struct UniversalCircleButton<Content: View>: View {
     }
 }
 
-#Preview("UniversalCircleButton") {
-    ZStack {
-        Color(.systemBackground)
-            .ignoresSafeArea()
-        UniversalCircleButton(action: {}) {
-            Image(systemName: "arrow.left")
-                .font(.system(size: 16, weight: .semibold))
-        }
+#Preview {
+    UniversalCircleButton(action: {}) {
+        Image(systemName: "arrow.left")
+            .font(.system(size: 16, weight: .semibold))
     }
 }

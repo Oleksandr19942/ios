@@ -68,8 +68,14 @@ struct MainTabContainerView: View {
         self.opensOnSearch = opensOnSearch
 
         let resolvedInitialTab = initialTab ?? .profile
+        let initialInputExpanded: Bool
+        if #available(iOS 26.0, *) {
+            initialInputExpanded = opensOnSearch
+        } else {
+            initialInputExpanded = true
+        }
         _selectedTab = State(initialValue: resolvedInitialTab)
-        _isMessageInputExpanded = State(initialValue: opensOnSearch)
+        _isMessageInputExpanded = State(initialValue: initialInputExpanded)
         _modernSelection = State(
             initialValue: opensOnSearch ? .search : ModernTabSelection(tab: resolvedInitialTab)
         )
@@ -283,39 +289,85 @@ struct MainTabContainerView: View {
     private var legacyTabContainer: some View {
         VStack(spacing: 0) {
             Group {
-                switch selectedTab {
-                case .profile:
-                    UserProfile()
-                case .records:
-                    MedicalRecordsView(
-                        openMedecalRecordsView: .constant(true),
-                        onExploreAIComplete: handleExploreAICompletion
+                if isMessageInputExpanded {
+                    ChatView(
+                        isMessageInputExpanded: isMessageInputExpanded,
+                        showsBottomInput: false,
+                        trailingAccessoryIcon: selectedTab.icon,
+                        trailingAccessoryAction: {
+                            isMessageInputExpanded = false
+                        }
                     )
-                case .summaries:
-                    SoapNotesView()
+                } else {
+                    switch selectedTab {
+                    case .profile:
+                        UserProfile()
+                    case .records:
+                        MedicalRecordsView(
+                            openMedecalRecordsView: .constant(true),
+                            onExploreAIComplete: handleExploreAICompletion
+                        )
+                    case .summaries:
+                        SoapNotesView()
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom) {
-                MainTabBarView(
-                    selectedTab: $selectedTab,
-                    onAnyTabTap: {
-                        closeAccountOverlayIfNeeded()
-                        navigationManager.triggerUserProfileEditReset()
-                    },
-                    onTrailingButtonTap: {
-                        closeAccountOverlayIfNeeded()
-                        navigationManager.triggerUserProfileEditReset()
-                        dismiss()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if navigationManager.shouldShowCustomTabBar {
+                    ZStack(alignment: .bottom) {
+                        if shouldShowBottomBackdropBlur {
+                            DirectionalBlurView(edge: .bottom)
+                                .frame(height: blurBackdropHeight)
+                                .offset(y: UIApplication.bottomSafeAreaInset)
+                                .ignoresSafeArea(edges: .bottom)
+                                .allowsHitTesting(false)
+                        }
+
+                        if isMessageInputExpanded {
+                            CustomTabBar(
+                                activeTab: $selectedTab,
+                                isMessageInputExpanded: $isMessageInputExpanded,
+                                messageText: $accessoryMessageText,
+                                showOptions: $accessoryShowOptions,
+                                isFilePickerPresented: $accessoryIsFilePickerPresented,
+                                showPhotoPicker: $accessoryShowPhotoPicker,
+                                selectedFiles: $accessorySelectedFiles,
+                                selectedImages: $accessorySelectedImages,
+                                focusedField: $accessoryFocusedField,
+                                sendMessageAction: {
+                                    await sendAccessoryMessage()
+                                },
+                                shouldTriggerSelectionForActiveTab: true,
+                                onTabSelected: { tab in
+                                    closeAccountOverlayIfNeeded()
+                                    navigationManager.triggerUserProfileEditReset()
+                                    selectedTab = tab
+                                }
+                            )
+                            .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        } else {
+                            MainTabBarView(
+                                selectedTab: $selectedTab,
+                                onAnyTabTap: {
+                                    closeAccountOverlayIfNeeded()
+                                    navigationManager.triggerUserProfileEditReset()
+                                },
+                                onTrailingButtonTap: {
+                                    closeAccountOverlayIfNeeded()
+                                    navigationManager.triggerUserProfileEditReset()
+                                    withAnimation(.smooth(duration: 0.25)) {
+                                        isMessageInputExpanded = true
+                                    }
+                                }
+                            )
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, tabBarBottomPadding)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
                     }
-                )
-                .padding(.horizontal, 16)
-                .padding(.bottom, tabBarBottomPadding)
-                .background(alignment: .bottom) {
-                    DirectionalBlurView(edge: .bottom)
-                        .frame(height: blurBackdropHeight)
-                        .offset(y: UIApplication.bottomSafeAreaInset + tabBarBottomPadding)
-                        .allowsHitTesting(false)
+                    .transition(.offset(y: 24).combined(with: .opacity))
                 }
             }
         }

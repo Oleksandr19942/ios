@@ -168,7 +168,7 @@ struct ChatInterface: View {
                     .onChange(of: chatViewModel.isCurrentChatWaitingForResponse) {
                         guard chatViewModel.isCurrentChatWaitingForResponse else { return }
                         scrollAfter(delay: 0.05) {
-                            scrollViewProxy.scrollTo("shimmerLoading", anchor: .bottom)
+                            scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
                         }
                     }
                     .onChange(of: summeryViewModel.isFetchingChatSummaries) {
@@ -196,7 +196,12 @@ struct ChatInterface: View {
                     }
                     .onChange(of: chatViewModel.messagesData.last?.id) { _, _ in
                         guard !isSavedMessages else { return }
-                        scheduleInitialBottomScrollIfNeeded(proxy: scrollViewProxy)
+                        guard !isSearchActive, !chatViewModel.isSelectingMessages else { return }
+                        scrollAfter(delay: 0.05) {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                scrollViewProxy.scrollTo("bottomSpacer", anchor: .bottom)
+                            }
+                        }
                     }
                     .onChange(of: chatViewModel.isLoadingPagination) { _, isLoading in
                         guard !isSavedMessages, !isLoading else { return }

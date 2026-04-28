@@ -11,7 +11,12 @@ import FirebaseCrashlytics
 
 @MainActor
 extension ChatViewModel {
-    func fetchMessagesForChat(chatId: String, limit: Int = 300, reset: Bool = false) async {
+    func fetchMessagesForChat(
+        chatId: String,
+        limit: Int = 300,
+        reset: Bool = false,
+        applyOnlyIfActiveChat: Bool = false
+    ) async {
         isLoadingPagination = true
         errorMessage = nil
 
@@ -22,6 +27,11 @@ extension ChatViewModel {
                 nextToken: reset ? nil : nextToken
             )
             let normalizedMessages = normalizedMessagesForDisplay(fetchedMessages)
+            
+            if applyOnlyIfActiveChat, self.chat?.id != chatId {
+                isLoadingPagination = false
+                return
+            }
 
             nextToken = newNextToken
 

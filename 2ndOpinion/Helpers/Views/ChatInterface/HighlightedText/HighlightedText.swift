@@ -38,6 +38,30 @@ struct HighlightedText: View {
     private var cleanedMessage: String {
         message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
+    private var selectableTextRenderKey: String {
+        "\(messageId)|\(searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())|\(cleanedMessage)"
+    }
+    private var lastUserMessageId: String? {
+        chatViewModel.messagesData.last(where: { $0.isUser })?.id
+    }
+    private var medicalRecordMap: [String: MedicalRecord] {
+        Dictionary(uniqueKeysWithValues: medicalRecordsViewModel.allRecords.map { ($0.id, $0) })
+    }
+    private var containsUserContextAction: Bool {
+        guard let actions else { return false }
+        return actions.contains { action in
+            switch action.action {
+            case .createNewUser, .connectAppleHealth, .changeUser:
+                return true
+            default:
+                return false
+            }
+        }
+    }
+    private var shouldRenderContextActions: Bool {
+        guard showContextActions, !isPendingSummaryPlaceholder else { return false }
+        return isUser ? containsUserContextAction : true
+    }
     private var isSummaryOnlyMessage: Bool {
         summary != nil && cleanedMessage.isEmpty
     }
@@ -105,12 +129,12 @@ struct HighlightedText: View {
                             with: .bodyLRegular
                         ),
                         style: .bodyLRegular,
-                        id: "\(messageId)_\(searchText)"
+                        renderKey: selectableTextRenderKey
                     )
+                    .equatable()
                     
                     if isUser,
-                       let lastUserMessage = chatViewModel.messagesData.last(where: { $0.isUser }),
-                       lastUserMessage.id == messageId {
+                       lastUserMessageId == messageId {
                         MessageSendErrorView()
                             .environmentObject(chatViewModel)
                     }
@@ -124,7 +148,8 @@ struct HighlightedText: View {
             
             if let medicalRecords = medicalRecords, !medicalRecords.isEmpty {
                 ForEach(medicalRecords, id: \.self) { recordId in
-                    if let record = medicalRecordsViewModel.allRecords.first(where: { $0.id == recordId }) {
+                    if let recordId,
+                       let record = medicalRecordMap[recordId] {
                         MedicalRecordRowView(file: record, customBackground: Color.black.opacity(0.04), showBorder: false, customHeight: 64, useSheet: true, openMedecalRecordsView: .constant(false))
                             .frame(width: 270)
                             .padding(.vertical, 4)
@@ -176,7 +201,7 @@ struct HighlightedText: View {
                 }
             }
             
-            if showContextActions && !isPendingSummaryPlaceholder {
+            if shouldRenderContextActions {
                 MessageContextActionsView(
                     isUser: isUser,
                     messageId: messageId,
@@ -195,16 +220,6 @@ struct HighlightedText: View {
                 .padding(.top, (isTopPadding ?? false) ? -12 : 0)
             }
         }
-        .onAppear {
-            if cleanedMessage.count > 140 {
-                hideKeyboard()
-            }
-        }
-        .onAppear {
-            if cleanedMessage.count > 140 {
-                hideKeyboard()
-            }
-        }
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {
                 SoapNoteDetailsView(summery: selected, summeryViewModel: summeryViewModel, isSheetPresentation: true)
@@ -215,7 +230,11 @@ struct HighlightedText: View {
     private var orderedFileItems: [FileItem] {
         guard let files = files else { return [] }
         let nonNilFiles = files.compactMap { $0 }
-        let uploadedOrderStrings = fileUploadViewModel.uploadedOrder.map { $0.absoluteString }
+        let uploadedOrderIndexByURL = Dictionary(
+            uniqueKeysWithValues: fileUploadViewModel.uploadedOrder.enumerated().map { index, url in
+                (url.absoluteString, index)
+            }
+        )
 
         return nonNilFiles.map { file -> FileItem in
             let isImage = file.type?.lowercased().hasPrefix("image") == true ||
@@ -238,8 +257,8 @@ struct HighlightedText: View {
             case .image(_, let url): url
             case .pdf(let file): file.avatar ?? file.link ?? ""
             }
-            let index1 = uploadedOrderStrings.firstIndex(of: url1) ?? Int.max
-            let index2 = uploadedOrderStrings.firstIndex(of: url2) ?? Int.max
+            let index1 = uploadedOrderIndexByURL[url1] ?? Int.max
+            let index2 = uploadedOrderIndexByURL[url2] ?? Int.max
             return index1 < index2
         }
     }

@@ -83,7 +83,7 @@ struct CustomTextField: View {
                 action: {
                 chatViewModel.cancelMessageProcessing()
             },
-                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+                backgroundColor: Color.black.opacity(0.04)
             ) {
                 Image(.stopTextAnimating)
                     .font(.system(size: 16, weight: .semibold))
@@ -109,7 +109,7 @@ struct CustomTextField: View {
             UniversalCircleButtonWhite(
                 action: {
                     guard canSendMessage else { return }
-                    onSendTap()
+                    handleSendTap()
                 },
                 backgroundColor: showsInlineChatButtons ? .blue43 : nil
             ) {
@@ -126,6 +126,14 @@ struct CustomTextField: View {
 //                    .foregroundStyle(.black)
 //            }
         }
+    }
+
+    private func handleSendTap() {
+        withAnimation(layoutAnimation) {
+            showOptions = false
+            focusedField.wrappedValue = nil
+        }
+        onSendTap()
     }
 
     var body: some View {

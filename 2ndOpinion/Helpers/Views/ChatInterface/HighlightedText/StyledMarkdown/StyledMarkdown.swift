@@ -9,8 +9,25 @@ import SwiftUI
 import UIKit
 
 struct StyledMarkdown {
+    private static let parseCache: NSCache<NSString, NSAttributedString> = {
+        let cache = NSCache<NSString, NSAttributedString>()
+        cache.countLimit = 500
+        return cache
+    }()
+
     static func parse(_ text: String, searchText: String = "", with style: TypographyStyle) -> NSMutableAttributedString {
         let normalizedText = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let normalizedSearchText = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let cacheKey = makeCacheKey(
+            text: normalizedText,
+            searchText: normalizedSearchText,
+            style: style
+        )
+
+        if let cached = parseCache.object(forKey: cacheKey) {
+            return NSMutableAttributedString(attributedString: cached)
+        }
+
         let lines = normalizedText.components(separatedBy: "\n")
         let result = NSMutableAttributedString()
 
@@ -44,9 +61,19 @@ struct StyledMarkdown {
             lineIndex += 1
         }
 
-        applySearchHighlight(to: result, searchText: searchText)
+        applySearchHighlight(to: result, searchText: normalizedSearchText)
+        parseCache.setObject(NSAttributedString(attributedString: result), forKey: cacheKey)
 
         return result
+    }
+
+    private static func makeCacheKey(text: String, searchText: String, style: TypographyStyle) -> NSString {
+        var hasher = Hasher()
+        hasher.combine(text)
+        hasher.combine(searchText)
+        hasher.combine(style.cacheKey)
+        let digest = hasher.finalize()
+        return "\(style.cacheKey)|\(searchText)|\(text.count)|\(digest)" as NSString
     }
 
     private static func makeStyledLine(_ line: String, style: TypographyStyle) -> NSAttributedString {

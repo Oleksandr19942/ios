@@ -4,6 +4,7 @@ import SwiftData
 
 @main
 struct SecondOpinionApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var userViewModel: UserViewModel
     @StateObject private var accountSessionManager: AccountSessionManager
     @StateObject private var medicationInfoViewModel: MedicationInfoViewModel
@@ -96,7 +97,10 @@ struct SecondOpinionApp: App {
                 .environment(networkMonitor)
                 .modelContainer(modelContainer.container)
                 .environmentObject(pushManager)
-
+                .onChange(of: scenePhase) { _, newPhase in
+                    guard newPhase == .active else { return }
+                    MetaAnalyticsManager.shared.requestTrackingAuthorizationIfNeeded()
+                }
         }
     }
 }

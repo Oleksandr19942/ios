@@ -17,6 +17,7 @@ struct ContentView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
+    @State private var hasLoggedOnboardingStart = false
 
     private var resolvedInitialMainTab: MainTab? {
         navigationManager.lastActiveMainTab
@@ -94,6 +95,11 @@ struct ContentView: View {
         switch userViewModel.lastOnboardingStep ?? .login {
         case .login:
             LoginView(onFinish: goToNextStep)
+                .onAppear {
+                    guard !hasLoggedOnboardingStart else { return }
+                    hasLoggedOnboardingStart = true
+                    MetaAnalyticsManager.shared.logOnboardingStarted()
+                }
         case .appleHealth:
             SyncAppleHealthView(onFinish: goToNextStep)
         case .accountProfile:
@@ -109,6 +115,8 @@ struct ContentView: View {
     }
 
     private func goToNextStep(_ completedStep: OnboardingStep) {
+        MetaAnalyticsManager.shared.logOnboardingStepCompleted(step: completedStep.analyticsName)
+
         let nextStep: OnboardingStep? = switch completedStep {
         case .login: .appleHealth
         case .appleHealth: .accountProfile
@@ -123,6 +131,7 @@ struct ContentView: View {
         } else {
             UserDefaults.standard.removeObject(forKey: "onboardingStep")
             userViewModel.hasCompletedOnboarding = true
+            MetaAnalyticsManager.shared.logOnboardingCompleted()
         }
     }
 

@@ -14,3 +14,20 @@ enum OnboardingStep: Int {
     case location
     case chat
 }
+
+extension OnboardingStep {
+    var analyticsName: String {
+        switch self {
+        case .login:
+            return "login"
+        case .appleHealth:
+            return "apple_health"
+        case .accountProfile:
+            return "account_profile"
+        case .location:
+            return "location"
+        case .chat:
+            return "chat"
+        }
+    }
+}

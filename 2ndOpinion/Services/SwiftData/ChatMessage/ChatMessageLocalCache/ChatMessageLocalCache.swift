@@ -89,11 +89,15 @@ final class ChatMessageLocalCache {
         guard !latestMessageById.isEmpty else { return }
         let incomingIds = Set(latestMessageById.keys)
         let allMessages = try modelContext.fetch(FetchDescriptor<ChatDataMessage>())
-        let existingById = Dictionary(
-            uniqueKeysWithValues: allMessages
-                .filter { incomingIds.contains($0.id) }
-                .map { ($0.id, $0) }
-        )
+        var existingById: [String: ChatDataMessage] = [:]
+        var duplicateExistingMessages: [ChatDataMessage] = []
+        for cachedMessage in allMessages where incomingIds.contains(cachedMessage.id) {
+            if existingById[cachedMessage.id] == nil {
+                existingById[cachedMessage.id] = cachedMessage
+            } else {
+                duplicateExistingMessages.append(cachedMessage)
+            }
+        }
 
         for (id, message) in latestMessageById {
             if let existing = existingById[id] {
@@ -110,6 +114,11 @@ final class ChatMessageLocalCache {
                 modelContext.insert(message)
             }
         }
+        
+        for duplicate in duplicateExistingMessages {
+            modelContext.delete(duplicate)
+        }
+
         try modelContext.save()
     }
     

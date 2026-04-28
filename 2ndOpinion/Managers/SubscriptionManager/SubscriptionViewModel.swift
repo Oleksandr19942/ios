@@ -119,6 +119,7 @@ class SubscriptionViewModel: ObservableObject {
                 switch verificationResult {
                 case .verified(let transaction):
                     await handleVerifiedTransaction(transaction)
+                    logPurchaseEvent(for: product)
                     await transaction.finish()
                 case .unverified(_, let error):
                     errorMessage = "Transaction unverified: \(error.localizedDescription)"
@@ -215,5 +216,16 @@ class SubscriptionViewModel: ObservableObject {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Error in sendSubscriptionIdToBackend(): \(error.localizedDescription)")
         }
+    }
+
+    private func logPurchaseEvent(for product: Product) {
+        guard let currencyCode = product.priceFormatStyle.locale.currency?.identifier else {
+            return
+        }
+        MetaAnalyticsManager.shared.logPurchase(
+            amount: product.price,
+            currencyCode: currencyCode,
+            productID: product.id
+        )
     }
 }

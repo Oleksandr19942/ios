@@ -83,7 +83,7 @@ struct CustomTextField: View {
                 action: {
                 chatViewModel.cancelMessageProcessing()
             },
-                backgroundColor: showsInlineChatButtons ? Color.black.opacity(0.04) : nil
+                backgroundColor: Color.black.opacity(0.04)
             ) {
                 Image(.stopTextAnimating)
                     .font(.system(size: 16, weight: .semibold))

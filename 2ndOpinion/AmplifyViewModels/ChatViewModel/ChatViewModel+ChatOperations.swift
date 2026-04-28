@@ -43,9 +43,37 @@ extension ChatViewModel {
         showHTTPErrorView = false
         stopListening()
         resetCurrentChat(cancelStreaming: false)
-        await fetchMessagesForChat(chatId: chat.id)
+
+        let targetChatId = chat.id
+
+        if let cachedMessages = try? await localCache.fetchMessages(forChatId: targetChatId),
+           self.chat?.id == targetChatId {
+            let normalizedCachedMessages = normalizedMessagesForDisplay(cachedMessages)
+            messagesData = normalizedCachedMessages
+            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            if normalizedCachedMessages.isEmpty {
+                clearStoredAIResponseID(for: targetChatId)
+            }
+        }
+
         restoreBackgroundStreamIfNeeded(for: chat.id)
         startListening()
+
+        switchChatRefreshTask?.cancel()
+        switchChatRefreshTask = Task { [weak self] in
+            guard let self = self else { return }
+            await self.fetchMessagesForChat(
+                chatId: targetChatId,
+                reset: true,
+                applyOnlyIfActiveChat: true
+            )
+            await MainActor.run {
+                if self.chat?.id == targetChatId {
+                    self.restoreBackgroundStreamIfNeeded(for: targetChatId)
+                }
+            }
+        }
+
         withAnimation(.easeInOut(duration: 0.5)) {
             self.showMenu = false
         }

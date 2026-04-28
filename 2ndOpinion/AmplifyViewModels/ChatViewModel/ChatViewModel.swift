@@ -54,6 +54,7 @@ class ChatViewModel: ObservableObject {
     var skipNextRefreshChatData = false
     @Published var scrollToBottomRequested = false
     @Published private(set) var pinnedChatIDs: Set<String> = []
+    var switchChatRefreshTask: Task<Void, Never>?
 
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let firstChatIdKey = "firstMessages"

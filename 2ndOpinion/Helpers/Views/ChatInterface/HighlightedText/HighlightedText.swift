@@ -195,16 +195,6 @@ struct HighlightedText: View {
                 .padding(.top, (isTopPadding ?? false) ? -12 : 0)
             }
         }
-        .onAppear {
-            if cleanedMessage.count > 140 {
-                hideKeyboard()
-            }
-        }
-        .onAppear {
-            if cleanedMessage.count > 140 {
-                hideKeyboard()
-            }
-        }
         .sheet(isPresented: $summeryViewModel.isShowingDetailsSheet) {
             if let selected = summeryViewModel.selectedSummary {
                 SoapNoteDetailsView(summery: selected, summeryViewModel: summeryViewModel, isSheetPresentation: true)

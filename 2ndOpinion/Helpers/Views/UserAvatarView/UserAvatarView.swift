@@ -56,21 +56,15 @@ struct UserAvatarView: View {
                 }
             }
             .onAppear(perform: refreshAvatarCache)
-            .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in
-                refreshAvatarCache()
-            }
-            .onChange(of: userViewModel.activeAccount?.initials) { _, _ in
-                refreshAvatarCache()
-            }
+            .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in refreshAvatarCache() }
+            .onChange(of: userViewModel.activeAccount?.initials) { _, _ in refreshAvatarCache() }
+            .onChange(of: userViewModel.user?.avatar) { _, _ in refreshAvatarCache() }
         } else {
             avatarContent
                 .onAppear(perform: refreshAvatarCache)
-                .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in
-                    refreshAvatarCache()
-                }
-                .onChange(of: userViewModel.activeAccount?.initials) { _, _ in
-                    refreshAvatarCache()
-                }
+                .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in refreshAvatarCache() }
+                .onChange(of: userViewModel.activeAccount?.initials) { _, _ in refreshAvatarCache() }
+                .onChange(of: userViewModel.user?.avatar) { _, _ in refreshAvatarCache() }
         }
     }
 
@@ -104,7 +98,16 @@ struct UserAvatarView: View {
     }
 
     private func refreshAvatarCache() {
-        cachedAvatarImage = userViewModel.activeAccount?.avatar?.toImage()
         cachedInitials = userViewModel.activeAccount?.initials ?? ""
+        // Prefer userViewModel.user.avatar when it's the same person — it's always up-to-date
+        // after a save, whereas activeAccount is a separate Amplify model and may lag behind.
+        let isSamePerson = userViewModel.user?.id == userViewModel.activeAccount?.id
+        let avatar = isSamePerson
+            ? (userViewModel.user?.avatar ?? userViewModel.activeAccount?.avatar)
+            : userViewModel.activeAccount?.avatar
+        let userID = userViewModel.activeAccount?.id ?? userViewModel.user?.id
+        Task {
+            cachedAvatarImage = await AvatarStorageService.loadImage(from: avatar, userID: userID)
+        }
     }
 }

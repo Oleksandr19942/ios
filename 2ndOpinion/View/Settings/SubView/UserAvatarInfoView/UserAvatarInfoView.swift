@@ -12,12 +12,14 @@ struct UserAvatarInfoView: View {
     @Binding var selectedImage: UIImage?
     @Binding var isShowingPhotoPicker: Bool
     var onEditTap: () -> Void = {}
-    
+
+    @State private var resolvedAvatarImage: UIImage?
+
     var body: some View {
         VStack(spacing: 8) {
             ZStack(alignment: .bottomTrailing) {
-                if let avatar = userViewModel.user?.avatar?.toImage() {
-                    Image(uiImage: avatar)
+                if let image = resolvedAvatarImage {
+                    Image(uiImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 96, height: 96)
@@ -27,13 +29,13 @@ struct UserAvatarInfoView: View {
                         Image(.rectangle)
                             .resizable()
                             .frame(width: 96, height: 96)
-                        
+
                         Text(userViewModel.user?.initials ?? "")
                             .foregroundColor(.grey153)
                             .customFont(style: .h1Regular)
                     }
                 }
-                
+
                 Image(.pencil)
                     .resizable()
                     .frame(width: 32, height: 32)
@@ -42,20 +44,20 @@ struct UserAvatarInfoView: View {
             .onTapGesture {
                 isShowingPhotoPicker.toggle()
             }
-            
+
             Text(userViewModel.user?.displayableName ?? "")
                 .foregroundColor(.black)
                 .multilineTextAlignment(.center)
                 .customFont(style: .h2Semi)
                 .padding(.horizontal)
-            
+
             Text(userViewModel.user?.email ?? "")
                 .foregroundColor(Color.black.opacity(0.56))
                 .multilineTextAlignment(.center)
                 .font(.system(size: 16, weight: .regular))
                 .lineSpacing(4)
                 .padding(.horizontal)
-            
+
 //            UniversalWidthCircleButton(
 //                action: onEditTap,
 //                backgroundColor: Color.black.opacity(0.04)
@@ -66,20 +68,27 @@ struct UserAvatarInfoView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 16)
+        .task(id: userViewModel.user?.avatar) {
+            resolvedAvatarImage = await AvatarStorageService.loadImage(
+                from: userViewModel.user?.avatar,
+                userID: userViewModel.user?.id
+            )
+        }
         .onChange(of: selectedImage) { newImage in
-            if let newAvatar = newImage {
-                if let avatarString = newAvatar.toPngString() {
-                    Task {
-                        await updateUserAvatar(with: avatarString)
-                    }
-                }
-            }
+            guard let newAvatar = newImage else { return }
+            resolvedAvatarImage = newAvatar
+            Task { await uploadAndSaveAvatar(newAvatar) }
         }
     }
-    
-    private func updateUserAvatar(with avatarString: String) async {
-        guard var user = userViewModel.user else { return }
-        user.avatar = avatarString
-        await userViewModel.updateUser(user: user)
+
+    private func uploadAndSaveAvatar(_ image: UIImage) async {
+        guard var user = userViewModel.user, !user.id.isEmpty else { return }
+        do {
+            let path = try await AvatarStorageService.upload(image, userID: user.id)
+            user.avatar = path
+            await userViewModel.updateUser(user: user)
+        } catch {
+            print("Avatar upload failed: \(error)")
+        }
     }
 }

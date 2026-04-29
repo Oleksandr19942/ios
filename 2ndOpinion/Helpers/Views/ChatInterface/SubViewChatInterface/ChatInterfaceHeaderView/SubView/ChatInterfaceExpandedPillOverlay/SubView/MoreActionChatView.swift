@@ -10,7 +10,7 @@ import SwiftUI
 struct MoreActionChatView: View {
     let pinTitle: String
     let onPinTap: () -> Void
-    let onShareTap: () -> Void
+    let onReportTap: () -> Void
     let onDeleteTap: () -> Void
 
     var body: some View {
@@ -21,14 +21,14 @@ struct MoreActionChatView: View {
                 action: onPinTap,
                 foregroundColor: .primary
             )
-            .padding(.top, 4)
+            .padding(.top, 8)
             
-//            CustomMenuButton(
-//                title: "Share".localized,
-//                icon: "shareChatConversations",
-//                action: onShareTap,
-//                foregroundColor: .primary
-//            )
+            CustomMenuButton(
+                title: "Report".localized,
+                icon: "reportBug",
+                action: onReportTap,
+                foregroundColor: .primary
+            )
 
             CustomMenuButton(
                 title: "Delete".localized,
@@ -36,7 +36,7 @@ struct MoreActionChatView: View {
                 action: onDeleteTap,
                 foregroundColor: .red
             )
-            .padding(.bottom, 4)
+            .padding(.bottom, 8)
         }
         .frame(width: 238)
         .glassCardStyle(cornerRadius: 32, shadow: .bottom)
@@ -47,7 +47,7 @@ struct MoreActionChatView: View {
     MoreActionChatView(
         pinTitle: "Pin conversation",
         onPinTap: {},
-        onShareTap: {},
+        onReportTap: {},
         onDeleteTap: {}
     )
 }

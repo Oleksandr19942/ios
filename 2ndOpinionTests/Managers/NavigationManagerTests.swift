@@ -53,4 +53,11 @@ final class NavigationManagerTests: XCTestCase {
         sut.navigate(to: .savedMessages)
         XCTAssertEqual(sut.activeRoute, .savedMessages)
     }
+
+    func testShouldShowCustomTabBar_WhenBugReportPresented_ReturnsFalse() {
+        sut.isBugReportPresentedInChat = true
+
+        XCTAssertFalse(sut.shouldShowCustomTabBar)
+    }
+
 }

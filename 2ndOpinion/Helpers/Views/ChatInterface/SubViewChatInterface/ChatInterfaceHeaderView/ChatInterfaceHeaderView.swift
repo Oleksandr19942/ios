@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ChatInterfaceHeaderView: View {
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var userViewModel: UserViewModel
     private static let contentTopSpacing: CGFloat = 8
     private static let defaultCenterContentWidth: CGFloat = 128
     private static let ukrainianCenterContentWidth: CGFloat = 153
@@ -31,6 +32,8 @@ struct ChatInterfaceHeaderView: View {
     let accountOverlayHeroID: String
     let isMenuShown: Bool
     let isShowingFiles: Bool
+
+    @State private var resolvedAvatarImage: UIImage?
 
     private var shouldShowChatNotesSegmentedControl: Bool {
         if isSavedMessages {
@@ -132,14 +135,20 @@ struct ChatInterfaceHeaderView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
+        .onAppear { refreshAvatar() }
+        .onChange(of: userViewModel.user?.avatar) { _, _ in refreshAvatar() }
+        .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in refreshAvatar() }
     }
 
-    private var resolvedAvatarImage: UIImage? {
-        if let avatar = user?.avatar?.toImage() {
-            return avatar
+    private func refreshAvatar() {
+        let isSamePerson = userViewModel.user?.id == (user?.id ?? activeAccount?.id)
+        let avatar = isSamePerson
+            ? (userViewModel.user?.avatar ?? user?.avatar ?? activeAccount?.avatar)
+            : (user?.avatar ?? activeAccount?.avatar)
+        let userID = user?.id ?? activeAccount?.id
+        Task {
+            resolvedAvatarImage = await AvatarStorageService.loadImage(from: avatar, userID: userID)
         }
-
-        return activeAccount?.avatar?.toImage()
     }
 
     private var resolvedInitials: String {

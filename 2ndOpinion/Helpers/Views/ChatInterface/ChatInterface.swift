@@ -51,6 +51,7 @@ struct ChatInterface: View {
     @State private var isKeyboardShowTransitionInProgress = false
     @State private var isKeyboardVisible = false
     @State private var lastKeyboardShowAnimation: Animation = .easeOut(duration: 0.25)
+    @State private var resolvedPillAvatarImage: UIImage?
 
     private var shouldShowInlineSearchBar: Bool {
         !isSavedMessages && isSearchActive
@@ -279,6 +280,7 @@ struct ChatInterface: View {
             
             ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
                 .padding(.top, 64)
+                .zIndex(1000)
                 .onChange(of: isShowingToast) { _, newValue in
                     if newValue {
                         let delay: TimeInterval = toastType == .saved ? 3 : 2
@@ -315,20 +317,6 @@ struct ChatInterface: View {
                         chatViewModel.togglePinnedState(for: chat)
                     }
                 },
-                onShareTap: {
-                    dismissContextMenu {
-                        let messages = chatViewModel.messagesData
-                        let topic = chatViewModel.chat?.topic
-                        let userName = userViewModel.user?.displayableName
-                        if let pdfURL = ChatConversationPdfExporter.export(
-                            messages: messages,
-                            chatTopic: topic,
-                            userName: userName
-                        ) {
-                            ShareHelper.shareFileURL(pdfURL)
-                        }
-                    }
-                },
                 onDeleteTap: {
                     dismissContextMenu {
                         hideKeyboard()
@@ -339,6 +327,11 @@ struct ChatInterface: View {
                     dismissContextMenu {
                         showFilesView = true
                     }
+                },
+                onBugReportSent: {
+                    toastMessage = "Feedback sent".localized
+                    toastType = .feedback
+                    isShowingToast = true
                 }
             )
             .zIndex(20)
@@ -362,6 +355,9 @@ struct ChatInterface: View {
             .zIndex(100)
         }
         .background(Color.background)
+        .onAppear { refreshPillAvatar() }
+        .onChange(of: userViewModel.user?.avatar) { _, _ in refreshPillAvatar() }
+        .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in refreshPillAvatar() }
         .onChange(of: isSearchActive) { _, isActive in
             guard !isSavedMessages else { return }
 
@@ -563,11 +559,12 @@ struct ChatInterface: View {
         .padding(.horizontal, 8)
     }
 
-    private var resolvedPillAvatarImage: UIImage? {
-        if let avatar = userViewModel.user?.avatar?.toImage() {
-            return avatar
+    private func refreshPillAvatar() {
+        let avatar = userViewModel.user?.avatar ?? userViewModel.activeAccount?.avatar
+        let userID = userViewModel.user?.id ?? userViewModel.activeAccount?.id
+        Task {
+            resolvedPillAvatarImage = await AvatarStorageService.loadImage(from: avatar, userID: userID)
         }
-        return userViewModel.activeAccount?.avatar?.toImage()
     }
 
     private var resolvedPillInitials: String {

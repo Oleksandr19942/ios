@@ -28,6 +28,10 @@ struct CustomTabBar: View {
     private let tabSelectionAnimation: Animation = .smooth(duration: 0.26)
     private let accountMenuCloseAnimationDuration: TimeInterval = 0.4
     @State private var isKeyboardVisible = false
+    @State private var tabBarScaleX: CGFloat = 1.0
+    @State private var tabBarScaleY: CGFloat = 1.0
+    @State private var tabBarGlassHighlightOpacity: Double = 0.0
+    @State private var tabBarPulseTask: Task<Void, Never>? = nil
     @Namespace private var morphNamespace
 
     private var hasSelectedAttachments: Bool {
@@ -77,7 +81,12 @@ struct CustomTabBar: View {
                 ) { tab in
                     selectTab(tab)
                 }
-                .glassCardStyle(cornerRadius: tabBarHeight / 2, shadow: .bottom)
+                .glassCardStyle(cornerRadius: tabBarHeight / 2, shadow: .none)
+                .overlay(
+                    RoundedRectangle(cornerRadius: tabBarHeight / 2, style: .continuous)
+                        .fill(Color.white.opacity(tabBarGlassHighlightOpacity))
+                        .allowsHitTesting(false)
+                )
                 .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .leading)))
             }
 
@@ -106,13 +115,34 @@ struct CustomTabBar: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+                .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .none)
                 .padding(.leading, 16)
                 .allowsHitTesting(!showOptions)
                 .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
             }
         }
         .frame(width: morphingWidth, height: tabBarHeight, alignment: .center)
+        .scaleEffect(x: tabBarScaleX, y: tabBarScaleY, anchor: .center)
+        .onChange(of: activeTab) { _, _ in
+            guard !isMessageInputExpanded else { return }
+            tabBarPulseTask?.cancel()
+            tabBarPulseTask = Task { @MainActor in
+                withAnimation(.easeOut(duration: 0.10)) {
+                    tabBarScaleX = 1.065
+                    tabBarScaleY = 1.10
+                    tabBarGlassHighlightOpacity = 0.18
+                }
+                try? await Task.sleep(for: .seconds(0.10))
+                guard !Task.isCancelled else { return }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.65)) {
+                    tabBarScaleX = 1.0
+                    tabBarScaleY = 1.0
+                }
+                withAnimation(.easeIn(duration: 0.24)) {
+                    tabBarGlassHighlightOpacity = 0.0
+                }
+            }
+        }
         .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
         .animation(.smooth(duration: 0.2), value: shouldShowCollapseButton)
     }

@@ -93,7 +93,7 @@ struct ToastView: View {
                 }
                 .padding()
                 .background(toast.type.backgroundColor)
-                .cornerRadius(12)
+                .cornerRadius(16)
                 .padding(.horizontal, 20)
                 .transition(.opacity)
             }

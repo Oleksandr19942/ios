@@ -11,6 +11,7 @@
 import SwiftUI
 
 struct ChatInterfaceExpandedPillOverlay: View {
+    @EnvironmentObject private var navigationManager: NavigationManager
     @Binding var isShown: Bool
     let isSavedMessages: Bool
     let chatTopic: String?
@@ -21,19 +22,21 @@ struct ChatInterfaceExpandedPillOverlay: View {
     let onSearchTap: () -> Void
     let onRenameTap: () -> Void
     let onPinConversationTap: () -> Void
-    let onShareTap: () -> Void
     let onDeleteTap: () -> Void
     let onFilesTap: () -> Void
+    let onBugReportSent: () -> Void
 
     @State private var isShowingMoreActions = false
     @State private var shouldRenderMenu = false
     @State private var isMenuExpanded = false
+    @State private var showBugReportOverlay = false
 
     private let collapsedWidth: CGFloat = 200
     private let collapsedHeight: CGFloat = 44
     private let expandedHeight: CGFloat = 200
     private let menuHorizontalPadding: CGFloat = 10
     private static let contentTopSpacing: CGFloat = 8
+    private static let overlayCloseAnimationDuration: TimeInterval = 0.3
 
     private var menuAnimation: Animation {
         .spring(response: 0.44, dampingFraction: 0.92, blendDuration: 0.1)
@@ -60,7 +63,7 @@ struct ChatInterfaceExpandedPillOverlay: View {
                                     MoreActionChatView(
                                         pinTitle: pinActionTitle,
                                         onPinTap: onPinConversationTap,
-                                        onShareTap: onShareTap,
+                                        onReportTap: presentBugReportOverlay,
                                         onDeleteTap: onDeleteTap
                                     )
                                 }
@@ -73,9 +76,32 @@ struct ChatInterfaceExpandedPillOverlay: View {
                     .padding(.top, Self.contentTopSpacing)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+
+                if showBugReportOverlay {
+                    Color.black.opacity(0.5)
+                        .ignoresSafeArea()
+                        .onTapGesture { showBugReportOverlay = false }
+
+                    VStack {
+                        Spacer(minLength: 0)
+                        ReportBugsView(
+                            onClose: { showBugReportOverlay = false },
+                            onSubmitSuccess: onBugReportSent
+                        )
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: showBugReportOverlay) { _, isPresented in
+            navigationManager.isBugReportPresentedInChat = isPresented
+        }
+        .onDisappear {
+            navigationManager.isBugReportPresentedInChat = false
+        }
         .onChange(of: isShown) { _, newValue in
             if newValue {
                 shouldRenderMenu = true
@@ -184,13 +210,22 @@ struct ChatInterfaceExpandedPillOverlay: View {
     }
 
     private func closeMenu() {
-         isShowingMoreActions = false
+        isShowingMoreActions = false
         withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
             isMenuExpanded = false
             isShown = false
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             shouldRenderMenu = false
+        }
+    }
+
+    private func presentBugReportOverlay() {
+        closeMenu()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.overlayCloseAnimationDuration) {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showBugReportOverlay = true
+            }
         }
     }
 }

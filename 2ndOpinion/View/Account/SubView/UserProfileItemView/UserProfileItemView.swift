@@ -10,12 +10,14 @@ import SwiftUI
 struct UserProfileItemView: View {
     let user: User
     @ObservedObject var userViewModel: UserViewModel
-    
+
+    @State private var avatarImage: UIImage?
+
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
                 HStack(spacing: 16) {
-                    if let avatarImage = user.avatar?.toImage() {
+                    if let avatarImage {
                         Image(uiImage: avatarImage)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
@@ -66,5 +68,20 @@ struct UserProfileItemView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 48, alignment: .center)
+        .task(id: effectiveAvatar) {
+            avatarImage = await AvatarStorageService.loadImage(from: effectiveAvatar, userID: user.id)
+        }
+        .onChange(of: userViewModel.user?.avatar) { _, _ in
+            guard user.id == userViewModel.user?.id else { return }
+            Task {
+                avatarImage = await AvatarStorageService.loadImage(from: effectiveAvatar, userID: user.id)
+            }
+        }
+    }
+
+    // When this row belongs to the currently signed-in user, prefer userViewModel.user.avatar
+    // because it is updated immediately after a save while the Amplify User object lags behind.
+    private var effectiveAvatar: String? {
+        user.id == userViewModel.user?.id ? (userViewModel.user?.avatar ?? user.avatar) : user.avatar
     }
 }

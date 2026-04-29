@@ -88,6 +88,14 @@
 "Are you sure you want to leave? Changes you made will not be saved." = "Are you sure you want to leave? Changes you made will not be saved.";
 "Leave" = "Leave";
 "Stay" = "Stay";
+"Report" = "Report";
+"Report a bug" = "Report a bug";
+"What happened?" = "What happened?";
+"Describe the issue you encountered..." = "Describe the issue you encountered...";
+"Any information you share may be reviewed to help improve 2ND Opinion. If you have additional questions, contact us." = "Any information you share may be reviewed to help improve 2ND Opinion. If you have additional questions, contact us.";
+"Send" = "Send";
+"Failed to send bug report." = "Failed to send bug report.";
+"Feedback sent" = "Feedback sent";
 "name" = "name";
 "gender" = "gender";
 "date of birth" = "date of birth";

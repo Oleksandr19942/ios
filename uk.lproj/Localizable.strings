@@ -88,6 +88,14 @@
 "Are you sure you want to leave? Changes you made will not be saved." = "Ви впевнені, що хочете вийти? Зміни, які ви зробили, не буде збережено.";
 "Leave" = "Вийти";
 "Stay" = "Залишитися";
+"Report" = "Повідомити";
+"Report a bug" = "Повідомити про помилку";
+"What happened?" = "Що сталося?";
+"Describe the issue you encountered..." = "Опишіть проблему, з якою ви зіткнулися...";
+"Any information you share may be reviewed to help improve 2ND Opinion. If you have additional questions, contact us." = "Надана вами інформація може бути використана для покращення 2ND Opinion. Маєте запитання — зв’яжіться з нами.";
+"Send" = "Надіслати";
+"Failed to send bug report." = "Не вдалося надіслати повідомлення про помилку.";
+"Feedback sent" = "Відгук надіслано";
 "name" = "ім'я";
 "gender" = "стать";
 "date of birth" = "дата народження";

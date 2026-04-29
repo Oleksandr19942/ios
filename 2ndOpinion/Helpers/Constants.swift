@@ -52,4 +52,5 @@ struct Constants {
         specialtiesKeys.map { $0.localized }
     }
     static let BackgroundBackgroundSecondary: Color = Color(red: 0.97, green: 0.97, blue: 0.97)
+    static let SurfaceSurfaceElevated: Color = Color(red: 0.98, green: 0.98, blue: 0.98)
 }

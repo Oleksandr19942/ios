@@ -16,6 +16,7 @@ class NavigationManager: ObservableObject {
     @Published var opensChatRouteOnSearchTab: Bool = true
     @Published var isChatListPresentedInChat: Bool = false
     @Published var isFilesPresentedInChat: Bool = false
+    @Published var isBugReportPresentedInChat: Bool = false
     @Published var isSoapDetailsFlowPresented: Bool = false
     @Published var isMedicalRecordDetailsFlowPresented: Bool = false
     @Published var isUserProfileDetailsFlowPresented: Bool = false
@@ -29,6 +30,7 @@ class NavigationManager: ObservableObject {
     var shouldShowCustomTabBar: Bool {
         !isChatListPresentedInChat
         && !isFilesPresentedInChat
+        && !isBugReportPresentedInChat
         && !isSoapDetailsFlowPresented
         && !isMedicalRecordDetailsFlowPresented
         && !isUserProfileDetailsFlowPresented

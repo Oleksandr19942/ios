@@ -198,8 +198,49 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
     let corners: UIRectCorner
     let onTap: () -> Void
     @ViewBuilder let contextMenu: () -> ContextMenuContent
+
+    private var contextMenuPreviewShape: RoundedCorner {
+        RoundedCorner(radius: 16, corners: .allCorners)
+    }
+
+    private var contextMenuPreviewWidth: CGFloat {
+        min(UIScreen.main.bounds.width - 32, 360)
+    }
     
     var body: some View {
+        if #available(iOS 16.0, *) {
+            interactiveRow
+                .contextMenu {
+                    contextMenu()
+                } preview: {
+                    contextMenuPreview
+                }
+        } else {
+            interactiveRow
+                .contextMenu {
+                    contextMenu()
+                }
+        }
+    }
+
+    private var interactiveRow: some View {
+        rowCard(
+            shape: RoundedCorner(radius: 32, corners: corners),
+            showsDivider: !isLast
+        )
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onTap()
+            }
+    }
+
+    private var contextMenuPreview: some View {
+        rowCard(shape: contextMenuPreviewShape, showsDivider: false)
+            .frame(width: contextMenuPreviewWidth, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func rowCard(shape: RoundedCorner, showsDivider: Bool) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -228,19 +269,13 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             
-            if !isLast {
+            if showsDivider {
                 Divider()
-                    .padding(.leading, isPinned ? 44 : 16)
+                    .padding(.horizontal)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            onTap()
-        }
-        .background(Color.white)
-        .clipShape(RoundedCorner(radius: 32, corners: corners))
-        .contextMenu {
-            contextMenu()
-        }
+        .background(shape.fill(Color.white))
+        .clipShape(shape)
+        .compositingGroup()
     }
 }

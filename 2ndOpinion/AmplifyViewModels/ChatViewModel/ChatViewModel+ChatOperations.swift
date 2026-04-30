@@ -49,8 +49,7 @@ extension ChatViewModel {
         if let cachedMessages = try? await localCache.fetchMessages(forChatId: targetChatId),
            self.chat?.id == targetChatId {
             let normalizedCachedMessages = normalizedMessagesForDisplay(cachedMessages)
-            messagesData = normalizedCachedMessages
-            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            messagesData = normalizedCachedMessages.chronologicallyOrdered()
             if normalizedCachedMessages.isEmpty {
                 clearStoredAIResponseID(for: targetChatId)
             }

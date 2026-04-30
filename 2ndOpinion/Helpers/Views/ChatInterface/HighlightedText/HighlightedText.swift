@@ -173,7 +173,7 @@ struct HighlightedText: View {
                             DocumentsRowView(
                                 file: file,
                                 showButton: false,
-                                colorBackground: false,
+                                colorBackground: true,
                                 isLocal: false,
                                 dismissKeyboardBeforeOpen: true,
                                 selectedFiles: .constant([]),

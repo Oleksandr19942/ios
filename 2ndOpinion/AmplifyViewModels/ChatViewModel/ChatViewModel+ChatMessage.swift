@@ -47,7 +47,7 @@ extension ChatViewModel {
                 }
                 messagesData = normalizedMessagesForDisplay(messagesData)
             }
-            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            messagesData = messagesData.chronologicallyOrdered()
             if messagesData.filter({ $0.chatId == chatId }).isEmpty {
                 clearStoredAIResponseID(for: chatId)
             }

@@ -15,9 +15,7 @@ extension ChatViewModel {
     }
 
     func normalizedMessagesForDisplay(_ messages: [ChatDataMessage]) -> [ChatDataMessage] {
-        let sortedMessages = messages.sorted {
-            ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast)
-        }
+        let sortedMessages = messages.chronologicallyOrdered()
 
         var normalizedMessages: [ChatDataMessage] = []
         for message in sortedMessages {
@@ -322,7 +320,7 @@ extension ChatViewModel {
         let ownerId = await resolveOwnerId(for: chatId)
         let chatMessageIDs = messagesData
             .filter { $0.chatId == chatId && $0.id != assistantMessageId }
-            .sorted { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            .chronologicallyOrdered()
             .map(\.id)
 
         return ChatAIConversationRunRequest(
@@ -583,7 +581,7 @@ extension ChatViewModel {
         if chat?.id == chatId,
            messagesData.contains(where: { $0.id == id }) == false {
             messagesData.append(message)
-            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            messagesData = messagesData.chronologicallyOrdered()
         }
     }
 
@@ -644,7 +642,7 @@ extension ChatViewModel {
 
         let chatMessages = messagesData
             .filter { $0.chatId == normalizedChatId }
-            .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
+            .chronologicallyOrdered()
 
         guard let latestUserMessage = chatMessages.reversed().first(where: { $0.isUser }),
               let originalId = normalizedOriginalId(for: latestUserMessage),

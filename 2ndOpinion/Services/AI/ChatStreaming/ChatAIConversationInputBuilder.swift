@@ -30,7 +30,7 @@ struct ChatAIConversationInputBuilder {
 
         let chatMessages = messagesData
             .filter { $0.chatId == chatId }
-            .sorted { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            .chronologicallyOrdered()
         let historyMessages = chatMessages.filter { message in
             guard let originalId else { return true }
             return message.originalId != originalId

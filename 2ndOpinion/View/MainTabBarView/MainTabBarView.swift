@@ -7,6 +7,7 @@
 
 
 import SwiftUI
+import FirebaseCrashlytics
 
 struct MainTabContainerView: View {
     @Environment(\.dismiss) private var dismiss
@@ -447,6 +448,18 @@ struct MainTabContainerView: View {
                 uploadedMetadataByPath: uploadedMetadataByPath
             )
         }
+        await chatViewModel.persistMessagesToLocal([localMessage])
+        let messageToSendToBackend = localMessage.toChatMessage()
+        let chatIdForLogging = chatId
+        let messageIdForLogging = localMessage.id
+        Task {
+            let success = await chatViewModel.saveMessageToDatabase(messageToSendToBackend)
+            if !success {
+                Crashlytics.crashlytics().log(
+                    "User message backend save failed; chatId=\(chatIdForLogging), messageId=\(messageIdForLogging)"
+                )
+            }
+        }
 
         await chatViewModel.sendMessageStream(
             chatId: chatId,
@@ -458,8 +471,6 @@ struct MainTabContainerView: View {
             medicalRecords: selectedMedicalIds,
             originalId: originalId
         )
-        await chatViewModel.persistMessagesToLocal([localMessage])
-        await chatViewModel.saveMessageToDatabase(localMessage.toChatMessage())
         fileUploadViewModel.clearUploadedState()
     }
 

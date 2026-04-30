@@ -797,7 +797,7 @@ class ChatViewModel: ObservableObject {
         if self.chat?.id == chatId,
            messagesData.contains(where: { $0.id == assistantMessageId }) == false {
             messagesData.append(assistantMessage)
-            messagesData.sort { ($0.createdAt ?? Date.distantPast) < ($1.createdAt ?? Date.distantPast) }
+            messagesData = messagesData.chronologicallyOrdered()
         }
 
         let hasVisibleContent = assistantMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false

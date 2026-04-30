@@ -18,9 +18,9 @@
 		0E9112CB2EA910D500C4EC70 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9112CA2EA910D500C4EC70 /* FirebaseRemoteConfig */; };
 		0EC3EB7F2DEF320F009E3D28 /* CalendarDatePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0EC3EB7E2DEF320F009E3D28 /* CalendarDatePicker */; };
 		0EF334C02F2B7AC20044536A /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = AABBCC992F2A000000000001 /* Amplify */; };
-		0F1000012F2A100000000001 /* FBSDKCoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000042F2A100000000001 /* FBSDKCoreKit */; };
-		0F1000022F2A100000000001 /* FBSDKCoreKit_Basics in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000052F2A100000000001 /* FBSDKCoreKit_Basics */; };
-		0F1000032F2A100000000001 /* FBSDKCoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000062F2A100000000001 /* FBSDKCoreKit */; };
+		0F1000012F2A100000000001 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000042F2A100000000001 /* FacebookCore */; };
+		0F1000022F2A100000000001 /* FacebookBasics in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000052F2A100000000001 /* FacebookBasics */; };
+		0F1000032F2A100000000001 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1000062F2A100000000001 /* FacebookCore */; };
 		78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE21F5D8A28AEEA66898A4EF /* Pods_2ndOpinion.framework */; };
 		8F3EF13D2C82731700FC1F4B /* Amplify in Frameworks */ = {isa = PBXBuildFile; productRef = 8F3EF13C2C82731700FC1F4B /* Amplify */; };
 		8F4C23812ED65A32005401E6 /* AWSAPIPlugin in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4C236A2ED65A32005401E6 /* AWSAPIPlugin */; };
@@ -137,8 +137,8 @@
 				8F4C23902ED65A32005401E6 /* FirebaseCrashlytics in Frameworks */,
 				8F4C23912ED65A32005401E6 /* Pods_2ndOpinion.framework in Frameworks */,
 				8F4C23922ED65A32005401E6 /* Lottie in Frameworks */,
-				0F1000012F2A100000000001 /* FBSDKCoreKit in Frameworks */,
-				0F1000022F2A100000000001 /* FBSDKCoreKit_Basics in Frameworks */,
+				0F1000012F2A100000000001 /* FacebookCore in Frameworks */,
+				0F1000022F2A100000000001 /* FacebookBasics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -164,7 +164,7 @@
 				0E9112C52EA910D500C4EC70 /* FirebaseCrashlytics in Frameworks */,
 				78E56399609629890CE9CA0F /* Pods_2ndOpinion.framework in Frameworks */,
 				0E3E3B772E83EDE400A21A26 /* Lottie in Frameworks */,
-				0F1000032F2A100000000001 /* FBSDKCoreKit in Frameworks */,
+				0F1000032F2A100000000001 /* FacebookCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,8 +257,8 @@
 				8F4C237B2ED65A32005401E6 /* FirebaseFirestore */,
 				8F4C237C2ED65A32005401E6 /* FirebaseMessaging */,
 				8F4C237D2ED65A32005401E6 /* FirebaseRemoteConfig */,
-				0F1000042F2A100000000001 /* FBSDKCoreKit */,
-				0F1000052F2A100000000001 /* FBSDKCoreKit_Basics */,
+				0F1000042F2A100000000001 /* FacebookCore */,
+				0F1000052F2A100000000001 /* FacebookBasics */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8F4C23982ED65A32005401E6 /* 2ndOpinionDev.app */;
@@ -300,7 +300,7 @@
 				0E9112C62EA910D500C4EC70 /* FirebaseFirestore */,
 				0E9112C82EA910D500C4EC70 /* FirebaseMessaging */,
 				0E9112CA2EA910D500C4EC70 /* FirebaseRemoteConfig */,
-				0F1000062F2A100000000001 /* FBSDKCoreKit */,
+				0F1000062F2A100000000001 /* FacebookCore */,
 			);
 			productName = 2ndOpinion;
 			productReference = 8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */;

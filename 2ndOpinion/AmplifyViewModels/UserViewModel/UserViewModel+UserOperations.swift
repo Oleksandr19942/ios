@@ -118,12 +118,28 @@ extension UserViewModel {
         do {
             let updatedUserData = try await userRepository.updateUser(user)
             self.user = updatedUserData
+            syncAmplifyUserCaches(with: updatedUserData)
         } catch {
             self.errorMessage = "Failed to update user: \(error)"
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Error in updateUser(): \(error.localizedDescription)")
         }
         isLoading = false
+    }
+
+    /// Keeps Amplify `User` caches aligned with freshly updated profile data.
+    /// This ensures views reading `activeAccount` / `associatedAccounts` show
+    /// current names immediately after profile save.
+    private func syncAmplifyUserCaches(with updatedUserData: UserDataModel) {
+        let amplifyUser = updatedUserData.toAmplifyUser()
+
+        if activeAccount?.id == amplifyUser.id {
+            activeAccount = amplifyUser
+        }
+
+        if let index = associatedAccounts.firstIndex(where: { $0.id == amplifyUser.id }) {
+            associatedAccounts[index] = amplifyUser
+        }
     }
 
     enum UserProfileMetric {

@@ -8,6 +8,12 @@
 	</array>
 	<key>CFBundleGetInfoString</key>
 	<string></string>
+	<key>FacebookAppID</key>
+	<string>1480253130428772</string>
+	<key>FacebookClientToken</key>
+	<string>f2e1994d9b109f7512b4b671752ec54a</string>
+	<key>FacebookDisplayName</key>
+	<string>2nd Opinion</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -38,5 +44,42 @@
 		<key>UILaunchScreen</key>
 		<string></string>
 	</dict>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>We use your data to measure ad performance and improve your experience.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>4fzdc2evr5.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>4pfyvq9l8r.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>b9bk5wbcq9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>3l6bd9hu43.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>f38h382jlk.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

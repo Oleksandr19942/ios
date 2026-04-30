@@ -32,7 +32,10 @@ struct UniversalHeaderView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 24, height: 24)
+                            .frame(width: 44, height: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 } else {
                     UniversalCircleButton(action: {
                         onLeftTap?()
@@ -63,6 +66,8 @@ struct UniversalHeaderView: View {
                             .scaledToFit()
                             .frame(width: 24, height: 24)
                             .foregroundColor(isRightDisabled ? .gray : activeRightColor)
+                            .frame(width: 44, height: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(isRightDisabled)

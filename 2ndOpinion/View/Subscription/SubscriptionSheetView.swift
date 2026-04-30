@@ -40,6 +40,9 @@ struct SubscriptionSheetView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .onAppear {
+            MetaAnalyticsManager.shared.logPaywallViewed(source: "subscription_sheet")
+        }
     }
 }
 

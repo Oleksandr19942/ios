@@ -22,6 +22,7 @@ final class PushManager: NSObject, ObservableObject, UNUserNotificationCenterDel
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         FirebaseApp.configure()
+        MetaAnalyticsManager.shared.configureIfAvailable(application: application, launchOptions: launchOptions)
         
         UNUserNotificationCenter.current().delegate = self
         Messaging.messaging().delegate = self

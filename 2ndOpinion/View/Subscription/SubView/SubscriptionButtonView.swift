@@ -17,6 +17,13 @@ struct SubscriptionButtonView: View {
                     print("Yearly product not found")
                     return
                 }
+                if let currencyCode = product.priceFormatStyle.locale.currency?.identifier {
+                    MetaAnalyticsManager.shared.logInitiateCheckout(
+                        productID: product.id,
+                        amount: product.price,
+                        currencyCode: currencyCode
+                    )
+                }
                 await subscriptionViewModel.purchase(product: product)
             }
         }) {

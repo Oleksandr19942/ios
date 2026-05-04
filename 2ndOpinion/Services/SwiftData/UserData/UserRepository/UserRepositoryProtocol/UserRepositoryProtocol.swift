@@ -1,0 +1,15 @@
+//
+//  UserRepositoryProtocol.swift
+//  2ndOpinion
+//
+//  Created by Oleksandr Metelev on 19.02.2025.
+//
+
+import Foundation
+
+@MainActor
+protocol UserRepository {
+    func fetchUsers() async throws -> [UserDataModel]
+    func fetchUserByID(_ userID: String) async throws -> UserDataModel?
+    func updateUser(_ user: UserDataModel) async throws -> UserDataModel
+}

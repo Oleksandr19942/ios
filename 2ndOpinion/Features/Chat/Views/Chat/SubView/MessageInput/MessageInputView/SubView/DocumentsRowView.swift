@@ -167,7 +167,6 @@ struct DocumentsRowView: View {
             if let mediaLoaderViewModel = mediaLoaderViewModel {
                 DocumentViewFullScreen(mediaLoaderViewModel: mediaLoaderViewModel)
                     .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
             }
         }
         .onChange(of: mediaLoaderViewModel?.fileSize) { newSize in

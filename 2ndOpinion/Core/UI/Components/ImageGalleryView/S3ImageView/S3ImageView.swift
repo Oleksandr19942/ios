@@ -108,13 +108,6 @@ struct S3ImageView: View {
                         .if(clipShapeEnabled) { view in
                             view.clipShape(RoundedRectangle(cornerRadius: 12))
                         }
-                        .background {
-                            if showsBackground && !isFullScreen {
-                                Color(hex: "EBF5FF")
-                                    .cornerRadius(12)
-                                    .padding(-8)
-                            }
-                        }
                 }
             } else if let pdfData = mediaLoaderViewModel.pdfData,
                       let pdfDocument = PDFDocument(data: pdfData),
@@ -127,13 +120,6 @@ struct S3ImageView: View {
                     .clipped()
                     .if(clipShapeEnabled) { view in
                         view.clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .background {
-                        if showsBackground && !isFullScreen {
-                            Color(hex: "EBF5FF")
-                                .cornerRadius(12)
-                                .padding(-8)
-                        }
                     }
             } else if mediaLoaderViewModel.isLoading {
                 CustomProgressView()

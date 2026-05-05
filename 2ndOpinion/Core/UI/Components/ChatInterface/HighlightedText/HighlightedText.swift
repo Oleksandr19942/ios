@@ -184,7 +184,6 @@ struct HighlightedText: View {
                         }
                     }
                 }
-                .background(Color.white)
             }
             
             if let summary = summary {

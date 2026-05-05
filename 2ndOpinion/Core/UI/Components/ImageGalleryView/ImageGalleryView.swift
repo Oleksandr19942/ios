@@ -28,7 +28,12 @@ struct ImageGalleryView: View {
     
     var body: some View {
         HStack(alignment: .top) {
-            S3ImageView(fileUrl: imageUrls[0], maxWidth: 260, maxHeight: 260)
+            S3ImageView(
+                fileUrl: imageUrls[0],
+                maxWidth: 254,
+                maxHeight: 254,
+                showsBackground: false
+            )
         }
         .onTapGesture {
             if showOptions {
@@ -51,7 +56,6 @@ struct ImageGalleryView: View {
         }
         .sheet(item: $selectedImage) { url in
             ImageViewFullScreen(fileUrl: url)
-                .presentationDragIndicator(.visible)
         }
     }
 }

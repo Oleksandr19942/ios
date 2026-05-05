@@ -21,7 +21,7 @@ struct ImageViewFullScreen: View {
     
     var body: some View {
         ZStack {
-            Color.white
+            Color.background
                 .edgesIgnoringSafeArea(.all)
             
             if let cachedImage = cachedImage {
@@ -43,6 +43,7 @@ struct ImageViewFullScreen: View {
                     }
                     Spacer()
                 }
+                .padding(.top, 8)
                 Spacer()
             }
             .padding()

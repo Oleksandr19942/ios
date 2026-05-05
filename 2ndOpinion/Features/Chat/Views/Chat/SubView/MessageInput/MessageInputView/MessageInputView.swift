@@ -298,12 +298,14 @@ struct MessageInputView: View {
             guard let user = userViewModel.user else { return }
             let userId = user.id
             let chatId = chatViewModel.chat?.id ?? ""
+            let filesToUpload = selectedFiles
+            let imageFilesToUpload = imageTempFileURLs
             
-            for fileURL in selectedFiles {
+            for fileURL in filesToUpload {
                 fileUploadViewModel.uploadFile(fileURL: fileURL, fileName: fileURL.lastPathComponent, userId: userId, chatId: chatId)
             }
             
-            for tempFileURL in imageTempFileURLs {
+            for tempFileURL in imageFilesToUpload {
                 fileUploadViewModel.uploadFile(fileURL: tempFileURL, fileName: tempFileURL.lastPathComponent, userId: userId, chatId: chatId)
             }
             
@@ -315,12 +317,15 @@ struct MessageInputView: View {
                     continuation.resume()
                 }
             }
+
+            await MainActor.run {
+                selectedFiles.removeAll()
+                selectedImages.removeAll()
+                imageTempFileURLs.removeAll()
+                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
+            }
             
             await sendMessage()
-            selectedFiles.removeAll()
-            selectedImages.removeAll()
-            imageTempFileURLs.removeAll()
-            medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
         }
     }
     

@@ -13,29 +13,29 @@ struct DocumentViewFullScreen: View {
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        ZStack {
+        VStack(spacing: 0) {
+            HStack {
+                UniversalCircleButton(action: {
+                    dismiss()
+                }) {
+                    Image(.arrowLeft)
+                        .font(.system(size: 16, weight: .semibold))
+                }
+                Spacer()
+            }
+            .padding(.horizontal)
+            .padding(.top, 16)
+            .padding(.bottom, 8)
+
             if let data = mediaLoaderViewModel.pdfData, let pdfDocument = PDFDocument(data: data) {
                 PDFKitView(document: pdfDocument)
-                    .edgesIgnoringSafeArea(.all)
             } else {
                 CustomProgressView()
                     .padding()
-            }
-
-            VStack {
-                HStack {
-                    UniversalCircleButton(action: {
-                        dismiss()
-                    }) {
-                        Image(.arrowLeft)
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                    Spacer()
-                }
-                .padding()
-                Spacer()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
         }
+        .background(Color.background)
     }
 }
 
@@ -45,19 +45,10 @@ struct PDFKitView: UIViewRepresentable {
     func makeUIView(context: Context) -> PDFView {
         let pdfView = PDFView()
         pdfView.document = document
-        pdfView.autoScales = false
-        
-        pdfView.minScaleFactor = 0.5
-        pdfView.maxScaleFactor = 4.0
-        
-        if let page = document.page(at: 0) {
-            let pageBounds = page.bounds(for: .mediaBox)
-            let screenWidth = UIScreen.main.bounds.width
-            let scaleToFitWidth = screenWidth / pageBounds.width
-            pdfView.scaleFactor = scaleToFitWidth
-        }
+        pdfView.autoScales = true
         
         pdfView.displayMode = .singlePageContinuous
+        pdfView.displayDirection = .vertical
         pdfView.usePageViewController(false)
         pdfView.displaysPageBreaks = false
         pdfView.isUserInteractionEnabled = true
@@ -67,5 +58,6 @@ struct PDFKitView: UIViewRepresentable {
 
     func updateUIView(_ uiView: PDFView, context: Context) {
         uiView.document = document
+        uiView.autoScales = true
     }
 }

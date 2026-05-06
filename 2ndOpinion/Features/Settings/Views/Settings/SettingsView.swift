@@ -79,8 +79,13 @@ struct SettingsView: View {
                                 SettingsSectionHeaderView(title: "CONNECTED APPS".localized)
                                     .padding(.bottom, -6)
                                 UniversalSectionView {
-                                    UniversalRowView(title: "AppleHealth".localized,subtitle: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? "Connected".localized : "NotConnected".localized, subtitleColor: (healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) ? .green : .red, leadingImage: .ahSettings) {
-                                        if !(healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) ) {
+                                    UniversalRowView(
+                                        title: "AppleHealth".localized,
+                                        subtitle: healthKitManager.isHealthKitActive ? "Connected".localized : "NotConnected".localized,
+                                        subtitleColor: healthKitManager.isHealthKitActive ? .green : .red,
+                                        leadingImage: .ahSettings
+                                    ) {
+                                        if !healthKitManager.isHealthKitActive {
                                             navigateToAppleHealthSync = true
                                         }
                                     }
@@ -259,6 +264,9 @@ struct SettingsView: View {
                     .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
                     .padding(.top, 200)
                 }
+            }
+            .task {
+                _ = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
             }
             .sheet(isPresented: $showSyncLocation) {
                 SyncLocationView(userViewModel: userViewModel)

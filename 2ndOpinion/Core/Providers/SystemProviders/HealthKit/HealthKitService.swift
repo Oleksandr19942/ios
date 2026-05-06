@@ -15,7 +15,7 @@ class HealthKitService: ObservableObject {
     
     private init() {}
     
-    var isHealthKitActive: Bool = false
+    @Published var isHealthKitActive: Bool = false
     var alcoholConsumptionType: AlcoholConsumptionTypes = .none
     var activityLevel: ActivityLevelTypes = .none
     var isDataFetched = false

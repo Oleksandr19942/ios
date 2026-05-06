@@ -154,12 +154,16 @@ struct ChatList: View {
             },
             contextMenu: {
                 EditChatView(
+                    isPinned: chatViewModel.isChatPinned(chat),
                     onRename: {
                         selectedChatForRename = chat
                         chatViewModel.forceFullWidthSidebar = true
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                             showRenamePopup = true
                         }
+                    },
+                    onUnpin: {
+                        chatViewModel.removePinnedState(for: chat)
                     },
                     onDelete: {
                         selectedChatForDeletion = chat

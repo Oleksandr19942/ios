@@ -256,17 +256,23 @@ class ChatViewModel: ObservableObject {
         pinnedChatIDs.contains(chat.id)
     }
 
-    func togglePinnedState(for chat: ChatData) {
+    static let maxPinnedChats = 3
+
+    /// Returns `false` when the chat cannot be pinned because the limit is reached.
+    @discardableResult
+    func togglePinnedState(for chat: ChatData) -> Bool {
         var updatedPinnedChatIDs = pinnedChatIDs
 
         if updatedPinnedChatIDs.contains(chat.id) {
             updatedPinnedChatIDs.remove(chat.id)
         } else {
+            guard updatedPinnedChatIDs.count < Self.maxPinnedChats else { return false }
             updatedPinnedChatIDs.insert(chat.id)
         }
 
         pinnedChatIDs = updatedPinnedChatIDs
         UserDefaults.standard.setPinnedChatIds(updatedPinnedChatIDs.sorted(), forUserId: chat.userId)
+        return true
     }
 
     func removePinnedState(for chat: ChatData) {

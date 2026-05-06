@@ -45,6 +45,7 @@ struct ChatInterface: View {
     @State private var showRenamePopup = false
     @State private var showDeletePopup = false
     @State private var showFilesView = false
+    @State private var showPinLimitAlert = false
     @State private var pendingInitialBottomScrollChatId: String?
     @State private var initialBottomScrollSequence = 0
     @State private var isKeyboardHideTransitionInProgress = false
@@ -314,7 +315,10 @@ struct ChatInterface: View {
                 onPinConversationTap: {
                     dismissContextMenu {
                         guard let chat = chatViewModel.chat else { return }
-                        chatViewModel.togglePinnedState(for: chat)
+                        let pinned = chatViewModel.togglePinnedState(for: chat)
+                        if !pinned {
+                            showPinLimitAlert = true
+                        }
                     }
                 },
                 onDeleteTap: {
@@ -355,6 +359,11 @@ struct ChatInterface: View {
             .zIndex(100)
         }
         .background(Color.background)
+        .alert("pin_limit_title".localized, isPresented: $showPinLimitAlert) {
+            Button("OK".localized, role: .cancel) {}
+        } message: {
+            Text("pin_limit_message".localized)
+        }
         .onAppear { refreshPillAvatar() }
         .onChange(of: userViewModel.user?.avatar) { _, _ in refreshPillAvatar() }
         .onChange(of: userViewModel.activeAccount?.avatar) { _, _ in refreshPillAvatar() }

@@ -53,6 +53,9 @@
 "Rename conversation" = "Перейменувати чат";
 "Pin conversation" = "Закріпити чат";
 "Unpin conversation" = "Відкріпити чат";
+"pin_limit_title" = "Ліміт закріплення";
+"pin_limit_message" = "Можна закріпити максимум 3 чати. Відкріпіть один, щоб закріпити інший.";
+"Unpin" = "Відкріпити";
 "Save changes" = "Зберегти зміни";
 "Update" = "Оновити";
 "PDF" = "PDF";

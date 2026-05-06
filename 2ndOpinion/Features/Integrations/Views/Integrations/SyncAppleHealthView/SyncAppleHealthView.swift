@@ -60,6 +60,7 @@ struct SyncAppleHealthView: View {
         }
 
         if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
+            healthKitManager.isHealthKitActive = true
             proceedAfterAuthorization(success: true)
             return
         }
@@ -69,9 +70,11 @@ struct SyncAppleHealthView: View {
             DispatchQueue.main.async {
                 if success, self.healthKitManager.isHealthDataAuthorized(for: self.healthKitManager.allTypes) {
                     print("✅ Authorization successful.")
+                    self.healthKitManager.isHealthKitActive = true
                     self.proceedAfterAuthorization(success: true)
                 } else {
                     print("❌ Authorization failed or partial.")
+                    self.healthKitManager.isHealthKitActive = false
                     self.isLoading = false
                     self.showHealthKitAlert = true
                 }

@@ -266,7 +266,7 @@ struct SettingsView: View {
                 }
             }
             .task {
-                _ = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+                healthKitManager.refreshHealthKitActiveState()
             }
             .sheet(isPresented: $showSyncLocation) {
                 SyncLocationView(userViewModel: userViewModel)

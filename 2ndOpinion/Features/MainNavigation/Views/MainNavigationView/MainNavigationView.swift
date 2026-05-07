@@ -375,13 +375,14 @@ struct MainTabContainerView: View {
     private func handleExploreAICompletion() {
         if #available(iOS 26.0, *) {
             shouldSkipNextSearchChatCreation = true
-            var transaction = Transaction()
-            transaction.animation = nil
-            withTransaction(transaction) {
-                modernSelection = .search
+            withAnimation(.smooth(duration: 0.25)) {
+                isMessageInputExpanded = true
             }
+            setModernSelectionWithoutAnimation(.search)
         } else {
-            dismiss()
+            withAnimation(.smooth(duration: 0.25)) {
+                isMessageInputExpanded = true
+            }
         }
     }
 

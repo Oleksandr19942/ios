@@ -15,7 +15,7 @@ class HealthKitService: ObservableObject {
     
     private init() {}
     
-    var isHealthKitActive: Bool = false
+    @Published var isHealthKitActive: Bool = false
     var alcoholConsumptionType: AlcoholConsumptionTypes = .none
     var activityLevel: ActivityLevelTypes = .none
     var isDataFetched = false
@@ -276,6 +276,10 @@ class HealthKitService: ObservableObject {
         HKHealthStore.isHealthDataAvailable()
         && isHealthDataAuthorized(for: allTypes)
     }
+
+    func refreshHealthKitActiveState() {
+        isHealthKitActive = isHealthDataAuthorized(for: allTypes)
+    }
     
     func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
@@ -297,10 +301,12 @@ class HealthKitService: ObservableObject {
             
             if self.isHealthDataAuthorized(for: self.allTypes) {
                 print("Authorization successful.")
+                self.isHealthKitActive = true
                 await self.readAllHealthData()
                 return true
             } else {
                 print("Authorization denied or partial access granted.")
+                self.isHealthKitActive = false
                 return false
             }
             
@@ -798,7 +804,6 @@ class HealthKitService: ObservableObject {
         
         if !deniedPermissions.isEmpty {
         }
-        isHealthKitActive = hasAtLeastOneAuthorized
         return hasAtLeastOneAuthorized
     }
     

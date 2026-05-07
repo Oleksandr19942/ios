@@ -169,13 +169,13 @@ struct UserProfile: View {
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity ?? "title_not_set".localized, showImage: false, leadingImage: .calendarMr) {
+                                UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .calendarMr) {
                                     guard isEditMode else { return }
                                     selectedType = .ethnicity
                                 }
                                 UniversalDivider(leadingPadding: 50, trailingPadding: 16)
                                 if userViewModel.user?.accountType != .child {
-                                    UniversalRowView(title: "Smoking".localized, subtitle:userViewModel.user?.smoking ?? "title_not_set".localized, showImage: false, leadingImage: .userSmoking) {
+                                    UniversalRowView(title: "Smoking".localized, subtitle: userViewModel.user?.smoking?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .userSmoking) {
                                         guard isEditMode else { return }
                                         selectedType = .smoking
                                     }

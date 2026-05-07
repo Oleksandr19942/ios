@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct EditChatView: View {
+    var isPinned: Bool = false
     var onRename: (() -> Void)? = nil
+    var onUnpin: (() -> Void)? = nil
     var onDelete: (() -> Void)? = nil
     
     var body: some View {
@@ -21,6 +23,17 @@ struct EditChatView: View {
                 },
                 foregroundColor: .primary
             )
+
+            if isPinned {
+                CustomMenuButton(
+                    title: "Unpin".localized,
+                    icon: "pinChat",
+                    action: {
+                        onUnpin?()
+                    },
+                    foregroundColor: .primary
+                )
+            }
 
             CustomMenuButton(
                 title: "Delete".localized,

@@ -134,8 +134,8 @@
 
 //MARK: ACCOUNTPROFILE
 "confirm" = "Підтвердити";
-"account_information" = "Інформація про акаунт";
-"verify_information" = "Будь ласка, перевірте свої особисті дані.";
+"account_information" = "Завершіть свій профіль";
+"verify_information" = "Ваші дані допомагають нам підтвердити вашу особу та персоналізувати ваші інсайти щодо здоров'я.";
 "name" = "Ім'я";
 "please_specify" = "Будь ласка, вкажіть";
 "gender" = "Стать";
@@ -176,6 +176,7 @@
 "onboarding.slide.summaries.subtitle" = "Отримуйте змістовні висновки, адаптовані до ваших запитів щодо здоров’я.";
 "continue_with_google" = "Продовжити з Google";
 "continue_with_apple" = "Продовжити з Apple";
+"login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";
 
 //MARK: MEDICALRECORDS
 "no_health_records" = "Медична карта порожня";

@@ -130,8 +130,8 @@
 
 //MARK: ACCOUNTPROFILE
 "confirm" = "Confirm";
-"account_information" = "Account Information";
-"verify_information" = "Please verify your personal information.";
+"account_information" = "Complete your profile";
+"verify_information" = "Your details help us verify your identity and personalize your health insights.";
 "name" = "Name";
 "please_specify" = "Please specify";
 "gender" = "Gender";
@@ -172,6 +172,7 @@
 "onboarding.slide.summaries.subtitle" = "Receive comprehensive insights tailored to your health concerns.";
 "continue_with_google" = "Continue with Google";
 "continue_with_apple" = "Continue with Apple";
+"login_consent_text" = "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy";
 
 
 //MARK: MEDICALRECORDS

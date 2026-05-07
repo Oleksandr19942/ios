@@ -1,5 +1,5 @@
 //
-//  FCMTokenViewModel.swift
+//  FCMTokenService.swift
 //  2ndOpinion
 //
 //  Created by Oleksandr Metelev on 22.10.2025.
@@ -10,7 +10,7 @@ import Foundation
 import FirebaseCrashlytics
 
 @MainActor
-class FCMTokenViewModel: ObservableObject {
+class FCMTokenService: ObservableObject {
     private var deviceTokenTask: Task<Void, Never>? = nil
     
     func observeDeviceToken(pushManager: PushService, userId: String) {

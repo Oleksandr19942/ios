@@ -23,18 +23,20 @@ struct LoginConsentView: View {
     }
     
     private var consentText: AttributedString {
+        let termsText = String(localized: "TermsOfService")
+        let privacyText = String(localized: "PrivacyPolicy")
         var text = AttributedString(
-            "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy"
+            String(localized: "login_consent_text")
         )
         
-        if let termsRange = text.range(of: "Terms of Service"),
+        if let termsRange = text.range(of: termsText),
            let termsURL = URL(string: Constants.terms) {
             text[termsRange].link = termsURL
             text[termsRange].font = .system(size: 12, weight: .medium, design: .default)
             text[termsRange].foregroundColor = .black
         }
         
-        if let privacyRange = text.range(of: "Privacy Policy"),
+        if let privacyRange = text.range(of: privacyText),
            let privacyURL = URL(string: Constants.privacy) {
             text[privacyRange].link = privacyURL
             text[privacyRange].font = .system(size: 12, weight: .medium, design: .default)

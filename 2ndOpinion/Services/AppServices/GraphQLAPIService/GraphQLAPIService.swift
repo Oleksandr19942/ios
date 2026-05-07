@@ -1,5 +1,5 @@
 //
-//  GraphQLAPIManager.swift
+//  GraphQLAPIService.swift
 //  2ndOpinion
 //
 //  Created by AI Assistant on 04.02.2026.

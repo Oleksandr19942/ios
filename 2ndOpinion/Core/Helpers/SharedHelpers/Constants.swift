@@ -53,8 +53,10 @@ struct Constants {
     }
     
     static let BackgroundBackgroundSecondary: Color = Color(red: 0.97, green: 0.97, blue: 0.97)
+    static let ForegroundForegroundPrimary: Color = Color(red: 0.04, green: 0.04, blue: 0.04)
     static let ForegroundForegroundSecondary: Color = Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.56)
     static let SurfaceSurfacePrimary: Color = .white
     static let SurfaceSurfaceElevated: Color = Color(red: 0.98, green: 0.98, blue: 0.98)
+    static let RadiusRadius24: CGFloat = 24
     static let RadiusRadiusFull: CGFloat = 9999
 }

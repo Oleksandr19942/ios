@@ -18,22 +18,27 @@ struct AuthButtonView: View {
         Button(action: {
             action(authType)
         }) {
-            HStack {
+            HStack(alignment: .center, spacing: 0) {
                 Image(imageName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 20, height: 20)
+                
                 Text(title.localized)
                     .foregroundColor(.black)
-                    .customFont(style: .buttonL)
+                    .font(.system(size: 16, weight: .medium, design: .default))
                     .padding(.leading)
             }
-            .frame(maxWidth: .infinity, maxHeight: 44)
-            .background(.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .background(Constants.SurfaceSurfacePrimary)
+            .cornerRadius(Constants.RadiusRadiusFull)
         }
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(.grey224), lineWidth: 1)
+            RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull)
+                .inset(by: 0.5)
+                .stroke(Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.08), lineWidth: 1)
         )
     }
 }

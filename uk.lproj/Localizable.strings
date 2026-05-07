@@ -170,6 +170,10 @@
 //MARK: LOGIN
 "onboarding_title" = "2ND Opinion: Знання для кращих рішень";
 "onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
+"Medical records" = "Медичні записи";
+"onboarding.slide.chat.subtitle" = "Обговоріть проблему зі здоров’ям або будь-яке питання, пов’язане з вашим самопочуттям.";
+"onboarding.slide.medical_records.subtitle" = "Отримуйте більш персоналізовані відповіді на основі вашої історії здоров’я.";
+"onboarding.slide.summaries.subtitle" = "Отримуйте змістовні висновки, адаптовані до ваших запитів щодо здоров’я.";
 "continue_with_google" = "Продовжити з Google";
 "continue_with_apple" = "Продовжити з Apple";
 

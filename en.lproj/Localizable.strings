@@ -45,7 +45,7 @@
 
 //MARK: SyncLocationView
 "Discover local care" = "Discover local care";
-"Share your location subtitle" = "Share your location with us to quickly find clinics, hospitals, and healthcare providers in your area.";
+"Share your location subtitle" = "Share your location to quickly find clinics and healthcare providers in your area.";
 "Share location" = "Share location";
 
 //MARK: PopUp
@@ -698,9 +698,10 @@
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";
+"Skip" = "Skip";
 "SkipForNow" = "Skip for now";
 "ConnectAppleHealth" = "Power your experience";
-"AppleHealthAccessInfo" = "Connect Apple Health to get accurate, data-driven insights that reflect your most recent health data.";
+"AppleHealthAccessInfo" = "Connect Apple Health to get insights powered by your latest health data.";
 "HealthDataAccessTitle" = "Health Data Access";
 "HealthDataAccessMessage" = "To improve recommendations and diagnosis, we need access to your Apple Health data. Please enable it in Settings.";
 "GoToSettings" = "Go to Settings";

@@ -13,37 +13,36 @@ struct SyncAppleHealthView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject var healthKitManager = HealthKitService.shared
     @State private var showHealthKitAlert = false
-
-    var isFromProfile: Bool = false
-    var onFinish: ((OnboardingStep) -> Void)? = nil
-    var onProfileFinish: ((Bool) -> Void)? = nil
-    
     @State private var isLoading = false
 
+    var isFromProfile: Bool = false
+    var onBack: (() -> Void)? = nil
+    var onFinish: ((OnboardingStep) -> Void)? = nil
+    var onProfileFinish: ((Bool) -> Void)? = nil
+
     var body: some View {
-        VStack {
-            Spacer()
-            FeatureIconView(imageName: "apple_health_logo")
+        VStack(spacing: 0) {
+            onboardingHeader
             FeatureDescriptionView(
                 title: "ConnectAppleHealth".localized,
                 subtitle: "AppleHealthAccessInfo".localized
             )
             Spacer()
+            FeatureIconView(imageName: "apple_health_logo")
+            Spacer()
             FeatureActionButtonsView(
                 primaryTitle: "connect_apple_health".localized,
-                secondaryTitle: "SkipForNow".localized,
-                onPrimaryAction: authorizeAppleHealth,
-                onSecondaryAction: skipAction
+                onPrimaryAction: authorizeAppleHealth
             )
-            Spacer().frame(height: 24)
         }
         .navigationBarBackButtonHidden(true)
-        .padding()
+        .padding(.horizontal, 16)
+        .background(Color.background)
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert
         }
         .overlay {
-            if isFromProfile, isLoading {
+            if isLoading {
                 ZStack {
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()
@@ -51,13 +50,30 @@ struct SyncAppleHealthView: View {
                 }
             }
         }
+    }
 
+    @ViewBuilder
+    private var onboardingHeader: some View {
+        if !isFromProfile {
+            HStack {
+                if let onBack {
+                    UniversalCircleButton(action: onBack) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                }
+                Spacer()
+                UniversalWidthCircleButton(action: skipAction) {
+                    Text("Skip".localized)
+                        .font(.system(size: 15, weight: .medium))
+                }
+            }
+            .padding(.top, 16)
+        }
     }
 
     private func authorizeAppleHealth() {
-        if isFromProfile {
-            isLoading = true
-        }
+        isLoading = true
 
         if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
             proceedAfterAuthorization(success: true)
@@ -66,7 +82,7 @@ struct SyncAppleHealthView: View {
 
         Task {
             let success = await healthKitManager.requestAuthorization()
-            DispatchQueue.main.async {
+            await MainActor.run {
                 if success, self.healthKitManager.isHealthDataAuthorized(for: self.healthKitManager.allTypes) {
                     print("✅ Authorization successful.")
                     self.proceedAfterAuthorization(success: true)
@@ -80,14 +96,12 @@ struct SyncAppleHealthView: View {
     }
 
     private func proceedAfterAuthorization(success: Bool) {
-        if success,
-           healthKitManager.isHealthKitActive,
-           let userId = userViewModel.user?.id {
-
+        if success, healthKitManager.isHealthKitActive {
             Task { @MainActor in
-                await appleHealthViewModel.saveAppleHealth()
+                await appleHealthViewModel.saveAppleHealthOnLaunch()
             }
         }
+        isLoading = false
         if isFromProfile {
             onProfileFinish?(success)
             dismiss()

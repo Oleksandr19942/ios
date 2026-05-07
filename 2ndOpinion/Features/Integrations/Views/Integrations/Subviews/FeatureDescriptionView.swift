@@ -12,16 +12,17 @@ struct FeatureDescriptionView: View {
     let subtitle: String
     
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .customFont(style: .h2Semi)
-                .multilineTextAlignment(.center)
+                .font(.system(size: 32, weight: .semibold))
+                .kerning(0.5)
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
 
             Text(subtitle)
-                .foregroundColor(Color.black.opacity(0.56))
-                .customFont(style: .bodyXLRegular)
-                .multilineTextAlignment(.center)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundColor(Constants.ForegroundForegroundSecondary)
         }
+        .padding(.top, 16)
     }
 }
 

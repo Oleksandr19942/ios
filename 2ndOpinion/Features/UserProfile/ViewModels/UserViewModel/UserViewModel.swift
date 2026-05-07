@@ -154,35 +154,36 @@ class UserViewModel: ObservableObject {
                 Crashlytics.crashlytics().log("loadUserProfile: user not found for id \(userId)")
                 isProfileComplete = false
                 hasCompletedOnboarding = false
-                lastOnboardingStep = .appleHealth
+                lastOnboardingStep = .accountProfile
                 return
             }
             
-            isProfileComplete = loadedUser.isProfileComplete
-            
-            if isProfileComplete {
+            if !skipOnboardingCheck,
+               let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
+               let savedStep = OnboardingStep(rawValue: stepRaw) {
+                isProfileComplete = false
+                hasCompletedOnboarding = false
+                lastOnboardingStep = savedStep
+            } else if loadedUser.isProfileComplete {
+                isProfileComplete = true
                 hasCompletedOnboarding = true
                 lastOnboardingStep = .chat
                 UserDefaults.standard.removeObject(forKey: "onboardingStep")
             } else if !skipOnboardingCheck {
-                if let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
-                   let step = OnboardingStep(rawValue: stepRaw) {
-                    lastOnboardingStep = step
-                } else {
-                    lastOnboardingStep = .appleHealth
-                    UserDefaults.standard.set(
-                        OnboardingStep.appleHealth.rawValue,
-                        forKey: "onboardingStep"
-                    )
-                }
+                isProfileComplete = false
                 hasCompletedOnboarding = false
+                lastOnboardingStep = .accountProfile
+                UserDefaults.standard.set(
+                    OnboardingStep.accountProfile.rawValue,
+                    forKey: "onboardingStep"
+                )
             }
         } catch {
             Crashlytics.crashlytics().log("Unexpected error in loadUserProfile: \(error.localizedDescription)")
             user = nil
             isProfileComplete = false
             hasCompletedOnboarding = false
-            lastOnboardingStep = .appleHealth
+            lastOnboardingStep = .accountProfile
         }
     }
     

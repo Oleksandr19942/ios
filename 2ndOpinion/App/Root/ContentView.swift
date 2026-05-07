@@ -100,12 +100,19 @@ struct ContentView: View {
                     hasLoggedOnboardingStart = true
                     MetaAnalyticsService.shared.logOnboardingStarted()
                 }
-        case .appleHealth:
-            SyncAppleHealthView(onFinish: goToNextStep)
         case .accountProfile:
             AccountProfileView(onFinish: goToNextStep)
+        case .appleHealth:
+            SyncAppleHealthView(
+                onBack: { goToPreviousStep(.appleHealth) },
+                onFinish: goToNextStep
+            )
         case .location:
-            SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
+            SyncLocationView(
+                userViewModel: userViewModel,
+                onBack: { goToPreviousStep(.location) },
+                onFinish: goToNextStep
+            )
         case .chat:
             MainTabContainerView(
                 opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
@@ -118,9 +125,9 @@ struct ContentView: View {
         MetaAnalyticsService.shared.logOnboardingStepCompleted(step: completedStep.analyticsName)
 
         let nextStep: OnboardingStep? = switch completedStep {
-        case .login: .appleHealth
-        case .appleHealth: .accountProfile
-        case .accountProfile: .location
+        case .login: .accountProfile
+        case .accountProfile: .appleHealth
+        case .appleHealth: .location
         case .location: .chat
         case .chat: nil
         }
@@ -133,6 +140,18 @@ struct ContentView: View {
             userViewModel.hasCompletedOnboarding = true
             MetaAnalyticsService.shared.logOnboardingCompleted()
         }
+    }
+
+    private func goToPreviousStep(_ currentStep: OnboardingStep) {
+        let previousStep: OnboardingStep? = switch currentStep {
+        case .appleHealth: .accountProfile
+        case .location: .appleHealth
+        default: nil
+        }
+
+        guard let step = previousStep else { return }
+        UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
+        userViewModel.lastOnboardingStep = step
     }
 
     private func loadInitialData(for userId: String) async {

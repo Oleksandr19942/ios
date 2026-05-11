@@ -59,6 +59,9 @@
 "Rename conversation" = "Rename conversation";
 "Pin conversation" = "Pin conversation";
 "Unpin conversation" = "Unpin conversation";
+"pin_limit_title" = "Pin Limit Reached";
+"pin_limit_message" = "You can pin a maximum of 3 conversations. Unpin one to pin another.";
+"Unpin" = "Unpin";
 "Save changes" = "Save changes";
 "Update" = "Update";
 "PDF" = "PDF";

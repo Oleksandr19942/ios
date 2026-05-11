@@ -94,6 +94,7 @@ struct SyncAppleHealthView: View {
             defer { isLoading = false }
 
             if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
+                healthKitManager.isHealthKitActive = true
                 await finishConnectionAfterAuthorized(userGrantedAccess: true)
                 return
             }

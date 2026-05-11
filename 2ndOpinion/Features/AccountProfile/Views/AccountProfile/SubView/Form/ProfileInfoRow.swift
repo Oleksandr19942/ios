@@ -4,7 +4,6 @@ struct ProfileInfoRow: View {
     let title: String
     let value: String
     var leadingSystemIcon: String? = nil
-    var trailingIcon: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -29,14 +28,6 @@ struct ProfileInfoRow: View {
                         .foregroundColor(Constants.ForegroundForegroundSecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
-
-                    if let icon = trailingIcon {
-                        Image(systemName: icon)
-                            .font(.system(size: 14))
-                            .foregroundColor(Color.black.opacity(0.32))
-                            .frame(width: 20, height: 20)
-                            .padding(.leading, 4)
-                    }
                 }
             }
             .padding(.horizontal, 16)

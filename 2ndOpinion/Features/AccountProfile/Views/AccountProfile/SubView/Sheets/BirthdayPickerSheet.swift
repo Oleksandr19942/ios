@@ -39,8 +39,7 @@ struct BirthdayPickerSheet: View {
                 isEnabled: hasDateChanged
             )
         }
-        .background(Color.background)
-        .clipShape(RoundedRectangle(cornerRadius: 32))
+        .glassCardStyle(cornerRadius: 32, shadow: .top)
         .onAppear {
             hasDateChanged = false
         }
@@ -54,8 +53,6 @@ func sheetToolbar(title: String, onClose: @escaping () -> Void) -> some View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(.black)
                 .frame(width: 44, height: 44)
-                .background(Color.black.opacity(0.04))
-                .clipShape(Circle())
         }
 
         Spacer()
@@ -77,16 +74,27 @@ func sheetFooter(
     action: @escaping () -> Void,
     isEnabled: Bool = true
 ) -> some View {
-    Button(action: action) {
+    let shape = Capsule()
+    
+    return Button(action: action) {
         Text("Done".localized)
             .font(.system(size: 16, weight: .medium))
-            .foregroundColor(isEnabled ? .white : Color.black.opacity(0.32))
+            .foregroundColor(isEnabled ? .white : Constants.ForegroundForegroundTertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(isEnabled ? Color.blue43 : Color.black.opacity(0.04))
+            .background(isEnabled ? Color.blue43 : Constants.FillsFillsSecondary)
             .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
-            .clipShape(Capsule())
+            .clipShape(shape)
     }
+    .buttonStyle(
+        InteractiveGlassStyle(
+            shape: shape,
+            tintOpacity: 1,
+            scale: 1.02,
+            width: nil,
+            height: nil
+        )
+    )
     .disabled(!isEnabled)
     .padding(16)
 }

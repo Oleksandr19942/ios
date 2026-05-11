@@ -31,7 +31,7 @@ struct ProfileAvatarView: View {
             .overlay(Circle().stroke(Color.black.opacity(0.04), lineWidth: 1))
 
             Button { viewModel.isPhotoPickerPresented = true } label: {
-                Text("Change")
+                Text("Add photo".localized)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(.black)
                     .padding(.horizontal, 12)

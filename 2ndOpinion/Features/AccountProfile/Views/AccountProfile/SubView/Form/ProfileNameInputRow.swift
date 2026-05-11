@@ -8,12 +8,12 @@ struct ProfileNameInputRow: View {
     var focusedField: FocusState<AccountProfileNameField?>.Binding
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             Text(title)
                 .font(.system(size: 16))
-                .foregroundColor(.black)
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 12)
 
             TextField(placeholder, text: $text)
                 .font(.system(size: 16))
@@ -27,10 +27,10 @@ struct ProfileNameInputRow: View {
                 Button { text = "" } label: {
                     Image(.deleteNameProfile)
                         .frame(width: 20, height: 20)
-                        .frame(width: 24, height: 24)
                 }
                 .contentShape(Rectangle())
                 .transition(.move(edge: .leading).combined(with: .opacity))
+                .padding(.leading, 4)
             }
         }
         .animation(.easeInOut(duration: 0.2), value: text.isEmpty)

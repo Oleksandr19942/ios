@@ -107,7 +107,6 @@ struct AccountProfileView: View {
                 title: "DateOfBirth".localized,
                 value: viewModel.birthdayDisplayValue == "please_specify".localized ? "" : viewModel.birthdayDisplayValue,
                 leadingSystemIcon: "dateProfile",
-                trailingIcon: viewModel.birthdayDisplayValue == "please_specify".localized ? "chevron.right" : nil,
                 action: { viewModel.toggleBirthdayPicker() }
             )
             .cardStyle()
@@ -116,10 +115,6 @@ struct AccountProfileView: View {
                 title: "gender".localized,
                 value: viewModel.selectedGenderDisplayValue,
                 leadingSystemIcon: "sexProfile",
-                trailingIcon: {
-                    let gender = viewModel.selectedGenderDisplayValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                    return gender.isEmpty || gender == "please_specify".localized ? "chevron.right" : nil
-                }(),
                 action: { viewModel.isGenderPickerPresented = true }
             )
             .cardStyle()

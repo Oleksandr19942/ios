@@ -8,7 +8,6 @@ import SwiftUI
 struct GenderPickerSheet: View {
 
     @ObservedObject var viewModel: AccountProfileViewModel
-    /// The currently saved gender value (raw string from backend).
     let currentGender: String?
     @State private var selectedGenderRawValue: String?
 
@@ -41,8 +40,7 @@ struct GenderPickerSheet: View {
                 isEnabled: selectedGenderRawValue != nil && selectedGenderRawValue != currentGender
             )
         }
-        .background(Color.background)
-        .clipShape(RoundedRectangle(cornerRadius: 32))
+        .glassCardStyle(cornerRadius: 32, shadow: .top)
     }
 
     private var genderList: some View {
@@ -52,7 +50,7 @@ struct GenderPickerSheet: View {
 
                 if index < viewModel.genderOptions.count - 1 {
                     Divider()
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 16)
                 }
             }
         }
@@ -76,9 +74,8 @@ struct GenderPickerSheet: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(.checkMarkTop)
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(Color.blue43)
                         .frame(width: 20, height: 20)
                 }
             }

@@ -47,6 +47,10 @@
 "Discover local care" = "Discover local care";
 "Share your location subtitle" = "Share your location to quickly find clinics and healthcare providers in your area.";
 "Share location" = "Share location";
+"LocationAccessDeniedTitle" = "Location access is off";
+"LocationAccessDeniedMessage" = "To find care near you, allow location access in Settings.";
+"LocationResolutionFailedTitle" = "Couldn’t get your location";
+"LocationResolutionFailedMessage" = "Check your connection and GPS, then try again.";
 
 //MARK: PopUp
 "Delete conversation?" = "Delete conversation?";
@@ -167,9 +171,12 @@
 "onboarding_title" = "2ND Opinion: Informed Patients, Smarter Decisions";
 "onboarding_subtitle" = "AI-powered insights to help you understand your health.";
 "Medical records" = "Medical records";
+"onboarding.slide.chat.title" = "Chat";
 "onboarding.slide.chat.subtitle" = "Talk through a health concern or explore any health-related topic.";
+"onboarding.slide.medical_records.title" = "Medical records";
 "onboarding.slide.medical_records.subtitle" = "Get more personalized responses based on your health history.";
-"onboarding.slide.summaries.subtitle" = "Receive comprehensive insights tailored to your health concerns.";
+"onboarding.slide.summaries.title" = "Summaries";
+"onboarding.slide.summaries.subtitle" = "Receive detailed insights tailored to your health concerns.";
 "continue_with_google" = "Continue with Google";
 "continue_with_apple" = "Continue with Apple";
 "login_consent_text" = "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy";

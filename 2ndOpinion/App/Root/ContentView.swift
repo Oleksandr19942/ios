@@ -53,7 +53,7 @@ struct ContentView: View {
         .onAppear {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()
-                await appleHealthViewModel.saveAppleHealthOnLaunch()
+                await appleHealthViewModel.syncHealthKitDataFromDevice()
 
                 if let userId = userViewModel.user?.id {
                     await loadInitialData(for: userId)

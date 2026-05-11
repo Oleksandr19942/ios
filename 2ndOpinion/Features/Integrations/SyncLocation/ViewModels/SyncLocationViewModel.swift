@@ -16,22 +16,23 @@ final class SyncLocationViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private let userViewModel: UserViewModel
-    private let maxWaitTime: UInt64 = 7_000_000_000
 
     init(userViewModel: UserViewModel) {
         self.userViewModel = userViewModel
     }
 
+    @discardableResult
     func updateUserLocation(
         city: String?,
         country: String? = nil,
         zip: String? = nil,
         latitude: Double?,
         longitude: Double?
-    ) async {
+    ) async -> Bool {
         guard let latitude = latitude, let longitude = longitude else {
             Crashlytics.crashlytics().log("updateUserLocation failed: missing coordinates")
-            return
+            updateSuccess = false
+            return false
         }
 
         isUpdating = true
@@ -39,11 +40,15 @@ final class SyncLocationViewModel: ObservableObject {
 
         guard let userDataModel = userViewModel.user else {
             Crashlytics.crashlytics().log("updateUserLocation failed: user not found")
-            return
+            updateSuccess = false
+            return false
         }
 
+        updateSuccess = false
+        errorMessage = nil
+
         do {
-            var amplifyUser = userDataModel.toAmplifyUser() 
+            var amplifyUser = userDataModel.toAmplifyUser()
             amplifyUser.location = Location(
                 country: country,
                 city: city,
@@ -66,11 +71,14 @@ final class SyncLocationViewModel: ObservableObject {
                │ Longitude: \(longitude)
                └──────────────────────────────
                """)
+            return true
         } catch {
             print("❌ Failed to update user location:", error)
             errorMessage = error.localizedDescription
+            updateSuccess = false
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to update user location: \(error.localizedDescription)")
+            return false
         }
     }
 }

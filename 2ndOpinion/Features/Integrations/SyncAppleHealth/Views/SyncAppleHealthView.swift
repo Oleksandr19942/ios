@@ -11,14 +11,28 @@ struct SyncAppleHealthView: View {
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
     @Environment(\.dismiss) private var dismiss
-    @StateObject var healthKitManager = HealthKitService.shared
+    @StateObject private var healthKitManager: HealthKitService
     @State private var showHealthKitAlert = false
     @State private var isLoading = false
 
-    var isFromProfile: Bool = false
-    var onBack: (() -> Void)? = nil
-    var onFinish: ((OnboardingStep) -> Void)? = nil
-    var onProfileFinish: ((Bool) -> Void)? = nil
+    var isFromProfile: Bool
+    var onBack: (() -> Void)?
+    var onFinish: ((OnboardingStep) -> Void)?
+    var onProfileFinish: ((Bool) -> Void)?
+
+    init(
+        healthKitManager: HealthKitService = .shared,
+        isFromProfile: Bool = false,
+        onBack: (() -> Void)? = nil,
+        onFinish: ((OnboardingStep) -> Void)? = nil,
+        onProfileFinish: ((Bool) -> Void)? = nil
+    ) {
+        _healthKitManager = StateObject(wrappedValue: healthKitManager)
+        self.isFromProfile = isFromProfile
+        self.onBack = onBack
+        self.onFinish = onFinish
+        self.onProfileFinish = onProfileFinish
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,17 +41,17 @@ struct SyncAppleHealthView: View {
                 title: "ConnectAppleHealth".localized,
                 subtitle: "AppleHealthAccessInfo".localized
             )
-            Spacer()
             FeatureIconView(imageName: "apple_health_logo")
             Spacer()
             FeatureActionButtonsView(
                 primaryTitle: "connect_apple_health".localized,
-                onPrimaryAction: authorizeAppleHealth
+                onPrimaryAction: authorizeAppleHealth,
+                isPrimaryEnabled: !isLoading
             )
         }
         .navigationBarBackButtonHidden(true)
         .padding(.horizontal, 16)
-        .background(Color.background)
+        .background(Constants.BackgroundBackgroundSecondary)
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert
         }
@@ -73,37 +87,37 @@ struct SyncAppleHealthView: View {
     }
 
     private func authorizeAppleHealth() {
-        isLoading = true
+        guard !isLoading else { return }
 
-        if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
-            proceedAfterAuthorization(success: true)
-            return
-        }
+        Task { @MainActor in
+            isLoading = true
+            defer { isLoading = false }
 
-        Task {
-            let success = await healthKitManager.requestAuthorization()
-            await MainActor.run {
-                if success, self.healthKitManager.isHealthDataAuthorized(for: self.healthKitManager.allTypes) {
-                    print("✅ Authorization successful.")
-                    self.proceedAfterAuthorization(success: true)
-                } else {
-                    print("❌ Authorization failed or partial.")
-                    self.isLoading = false
-                    self.showHealthKitAlert = true
-                }
+            if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
+                await finishConnectionAfterAuthorized(userGrantedAccess: true)
+                return
+            }
+
+            let requestSucceeded = await healthKitManager.requestAuthorization()
+            let fullyAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
+
+            if requestSucceeded && fullyAuthorized {
+                print("✅ Authorization successful.")
+                await finishConnectionAfterAuthorized(userGrantedAccess: true)
+            } else {
+                print("❌ Authorization failed or partial.")
+                showHealthKitAlert = true
             }
         }
     }
 
-    private func proceedAfterAuthorization(success: Bool) {
-        if success, healthKitManager.isHealthKitActive {
-            Task { @MainActor in
-                await appleHealthViewModel.saveAppleHealthOnLaunch()
-            }
+    private func finishConnectionAfterAuthorized(userGrantedAccess: Bool) async {
+        if userGrantedAccess, healthKitManager.isHealthKitActive {
+            await appleHealthViewModel.syncHealthKitDataFromDevice()
         }
-        isLoading = false
+
         if isFromProfile {
-            onProfileFinish?(success)
+            onProfileFinish?(userGrantedAccess)
             dismiss()
         } else {
             onFinish?(.appleHealth)

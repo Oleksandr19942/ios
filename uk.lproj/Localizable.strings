@@ -46,6 +46,10 @@
 "Discover local care" = "Допомога поруч";
 "Share your location subtitle" = "Поділіться своїм місцезнаходженням, щоб швидко знайти клініки та медичних спеціалістів у вашому районі.";
 "Share location" = "Поділитися місцем розташування";
+"LocationAccessDeniedTitle" = "Доступ до геолокації вимкнено";
+"LocationAccessDeniedMessage" = "Щоб знайти допомогу поруч, дозвольте доступ до місцезнаходження в Налаштуваннях.";
+"LocationResolutionFailedTitle" = "Не вдалося визначити місцезнаходження";
+"LocationResolutionFailedMessage" = "Перевірте з’єднання та GPS і спробуйте ще раз.";
 
 //MARK: PopUp
 "Delete conversation?" = "Видалити розмову?";
@@ -171,9 +175,12 @@
 "onboarding_title" = "2ND Opinion: Знання для кращих рішень";
 "onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
 "Medical records" = "Медичні записи";
-"onboarding.slide.chat.subtitle" = "Обговоріть проблему зі здоров’ям або будь-яке питання, пов’язане з вашим самопочуттям.";
-"onboarding.slide.medical_records.subtitle" = "Отримуйте більш персоналізовані відповіді на основі вашої історії здоров’я.";
-"onboarding.slide.summaries.subtitle" = "Отримуйте змістовні висновки, адаптовані до ваших запитів щодо здоров’я.";
+"onboarding.slide.chat.title" = "Чат";
+"onboarding.slide.chat.subtitle" = "Обговоріть проблему зі здоров’ям або будь-яку тему про здоров’я";
+"onboarding.slide.medical_records.title" = "Медичні записи";
+"onboarding.slide.medical_records.subtitle" = "Отримуйте більш персоналізовані відповіді на основі вашої історії здоров’я";
+"onboarding.slide.summaries.title" = "Підсумки";
+"onboarding.slide.summaries.subtitle" = "Отримуйте детальні висновки, адаптовані до ваших запитів щодо здоров’я";
 "continue_with_google" = "Продовжити з Google";
 "continue_with_apple" = "Продовжити з Apple";
 "login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";

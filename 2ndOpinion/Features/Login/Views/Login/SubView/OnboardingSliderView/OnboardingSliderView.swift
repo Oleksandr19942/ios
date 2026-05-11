@@ -10,7 +10,8 @@ import SwiftUI
 struct OnboardingSlide {
     let title: String
     let subtitle: String
-    let systemImageName: String
+    let image: String
+    let subImage: String
 }
 
 struct OnboardingSliderView: View {
@@ -39,6 +40,7 @@ struct OnboardingSliderView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, 24)
+                .padding(.top, 16)
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .onChange(of: selectedSlideIndex) { oldValue, newValue in
                     onSlideChanged(oldValue, newValue)
@@ -76,11 +78,11 @@ private struct SlideIndicatorView: View {
                         Rectangle()
                             .foregroundColor(.clear)
                             .frame(maxWidth: .infinity, minHeight: 4, maxHeight: 4)
-                            .background(Color.black.opacity(0.06))
+                            .background(Constants.FillsFillsPrimary)
                             .cornerRadius(9999)
                         
                         Capsule()
-                            .fill(Color.black)
+                            .background(Constants.AccentsBrand)
                             .frame(width: geometry.size.width * progressForIndex(index))
                     }
                 }
@@ -96,27 +98,36 @@ private struct SlideCardView: View {
     let slide: OnboardingSlide
     
     var body: some View {
-        ZStack(alignment: .top) {
-            Image(systemName: slide.systemImageName)
-                .font(.system(size: 48, weight: .semibold))
-                .foregroundColor(.black.opacity(0.72))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-
-            VStack(spacing: 8) {
-                Text(slide.title)
-                    .font(.system(size: 40, weight: .semibold, design: .default))
-                    .kerning(0.5)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: 8) {
+            Image(slide.image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 342, height: 318)
+            
+            HStack(spacing: 4) {
+                Image(slide.subImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
                 
-                Text(slide.subtitle)
-                    .font(.system(size: 17, weight: .regular, design: .default))
-                    .foregroundColor(Color.black.opacity(0.56))
+                Text(slide.title)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, 8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.04))
+            .cornerRadius(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(slide.subtitle)
+                .font(.system(size: 32, weight: .semibold))
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
+                .kerning(0.5)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

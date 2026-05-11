@@ -12,7 +12,29 @@ struct AuthButtonView: View {
     let imageName: String
     let title: String
     let authType: AuthType
+    let backgroundColor: Color
+    let titleColor: Color
     let action: (AuthType) -> Void
+    
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull, style: .continuous)
+    }
+
+    init(
+        imageName: String,
+        title: String,
+        authType: AuthType,
+        backgroundColor: Color = Constants.SurfaceSurfacePrimary,
+        titleColor: Color = .black,
+        action: @escaping (AuthType) -> Void
+    ) {
+        self.imageName = imageName
+        self.title = title
+        self.authType = authType
+        self.backgroundColor = backgroundColor
+        self.titleColor = titleColor
+        self.action = action
+    }
 
     var body: some View {
         Button(action: {
@@ -22,23 +44,28 @@ struct AuthButtonView: View {
                 Image(imageName)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 20, height: 20)
+                    .frame(width: 24, height: 24)
                 
                 Text(title.localized)
-                    .foregroundColor(.black)
+                    .foregroundColor(titleColor)
                     .font(.system(size: 16, weight: .medium, design: .default))
                     .padding(.leading)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 12)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .center)
-            .background(Constants.SurfaceSurfacePrimary)
-            .cornerRadius(Constants.RadiusRadiusFull)
+            .background(
+                shape.fill(backgroundColor)
+            )
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull)
-                .inset(by: 0.5)
-                .stroke(Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.08), lineWidth: 1)
+        .buttonStyle(
+            InteractiveGlassStyle(
+                shape: shape,
+                tintOpacity: 1,
+                scale: 1.3,
+                width: nil,
+                height: nil
+            )
         )
     }
 }

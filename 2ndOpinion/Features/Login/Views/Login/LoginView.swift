@@ -22,19 +22,22 @@ struct LoginView: View {
     
     private let slides: [OnboardingSlide] = [
         OnboardingSlide(
-            title: "Chat".localized,
+            title: "onboarding.slide.chat.title".localized,
             subtitle: "onboarding.slide.chat.subtitle".localized,
-            systemImageName: "stethoscope"
+            image: "onboarding1",
+            subImage: "onboardingChat"
         ),
         OnboardingSlide(
-            title: "Medical records".localized,
+            title: "onboarding.slide.medical_records.title".localized,
             subtitle: "onboarding.slide.medical_records.subtitle".localized,
-            systemImageName: "heart.text.square"
+            image: "onboarding1",
+            subImage: "onboardingMR"
         ),
         OnboardingSlide(
-            title: "Summaries".localized,
+            title: "onboarding.slide.summaries.title".localized,
             subtitle: "onboarding.slide.summaries.subtitle".localized,
-            systemImageName: "clock.arrow.trianglehead.counterclockwise.rotate.90"
+            image: "onboarding1",
+            subImage: "onboardingSummary"
         )
     ]
     
@@ -78,6 +81,8 @@ struct LoginView: View {
                         imageName: "appleLogo",
                         title: "continue_with_apple",
                         authType: .apple,
+                        backgroundColor: Constants.AuthAppleButtonBackground,
+                        titleColor: .white,
                         action: continueWith
                     )
 
@@ -111,6 +116,7 @@ struct LoginView: View {
               CustomProgressView()
             }
         }
+        .background(Constants.BackgroundBackgroundSecondary)
         .task(id: viewModel.selectedSlideIndex) {
             while !Task.isCancelled && viewModel.slideProgress < 1 {
                 try? await Task.sleep(nanoseconds: SliderConfig.tickNanoseconds)

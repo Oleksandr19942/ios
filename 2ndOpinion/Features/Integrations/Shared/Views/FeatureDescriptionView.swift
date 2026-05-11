@@ -10,7 +10,7 @@ import SwiftUI
 struct FeatureDescriptionView: View {
     let title: String
     let subtitle: String
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
@@ -22,7 +22,7 @@ struct FeatureDescriptionView: View {
                 .font(.system(size: 17, weight: .regular))
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
         }
-        .padding(.top, 16)
+        .padding(.top, 24)
     }
 }
 
@@ -32,4 +32,3 @@ struct FeatureDescriptionView: View {
         subtitle: "AppleHealthAccessInfo"
     )
 }
-

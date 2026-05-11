@@ -262,7 +262,6 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showSyncLocation) {
                 SyncLocationView(userViewModel: userViewModel)
-                    .environmentObject(userViewModel)
             }
             .sheet(isPresented: $navigateToAppleHealthSync) {
                 SyncAppleHealthView(

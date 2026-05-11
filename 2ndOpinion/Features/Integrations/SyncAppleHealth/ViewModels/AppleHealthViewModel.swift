@@ -5,7 +5,6 @@
 //  Created by Oleksandr Metelev on 16.12.2025.
 //
 
-
 import Foundation
 import Amplify
 import FirebaseCrashlytics
@@ -15,10 +14,10 @@ final class AppleHealthViewModel: ObservableObject {
     @Published var isSaving = false
     @Published var saveSuccess = false
     @Published var errorMessage: String?
-    
+
     let healthManager: HealthKitService
     let userViewModel: UserViewModel
-    
+
     init(
         healthManager: HealthKitService = .shared,
         userViewModel: UserViewModel
@@ -26,7 +25,7 @@ final class AppleHealthViewModel: ObservableObject {
         self.healthManager = healthManager
         self.userViewModel = userViewModel
     }
-    
+
     func saveAppleHealth(
         isConnected: Bool? = nil
     ) async -> Bool {
@@ -39,7 +38,7 @@ final class AppleHealthViewModel: ObservableObject {
         do {
             let payload = buildPayload()
             let jsonString = try AppleHealthPayloadSerializer.jsonString(from: payload)
-            
+
             guard let ownerId = await getOwnerId() else {
                 errorMessage = "No logged in user"
                 Crashlytics.crashlytics().log("saveAppleHealth failed: no ownerId")
@@ -65,9 +64,7 @@ final class AppleHealthViewModel: ObservableObject {
         }
     }
 
-    func saveAppleHealthOnLaunch(
-        isConnected: Bool? = nil
-    ) async {
+    func syncHealthKitDataFromDevice(isConnected: Bool? = nil) async {
         guard let user = userViewModel.user else { return }
         guard user.accountType == .main else { return }
         if healthManager.canFetchHealthData() {

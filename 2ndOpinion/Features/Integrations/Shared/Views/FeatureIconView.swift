@@ -9,17 +9,17 @@ import SwiftUI
 
 struct FeatureIconView: View {
     let imageName: String
-    var size: CGFloat = 72
-    
+    var width: CGFloat = 342
+    var height: CGFloat = 458
+
     var body: some View {
         Image(imageName)
             .resizable()
             .scaledToFit()
-            .frame(width: size, height: size)
+            .frame(width: width, height: height)
     }
 }
 
 #Preview {
     FeatureIconView(imageName: "apple_health_logo")
 }
-

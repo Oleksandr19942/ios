@@ -23,10 +23,10 @@ struct LoginConsentView: View {
     }
     
     private var consentText: AttributedString {
-        let termsText = String(localized: "TermsOfService")
-        let privacyText = String(localized: "PrivacyPolicy")
+        let termsText = "TermsOfService".localized
+        let privacyText = "PrivacyPolicy".localized
         var text = AttributedString(
-            String(localized: "login_consent_text")
+            "login_consent_text".localized
         )
         
         if let termsRange = text.range(of: termsText),

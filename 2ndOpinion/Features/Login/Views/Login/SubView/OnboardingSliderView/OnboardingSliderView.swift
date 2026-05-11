@@ -15,6 +15,10 @@ struct OnboardingSlide {
 }
 
 struct OnboardingSliderView: View {
+    private enum GestureConfig {
+        static let tapTranslationThreshold: CGFloat = 10
+    }
+
     let slides: [OnboardingSlide]
     @Binding var selectedSlideIndex: Int
     let progressForIndex: (Int) -> CGFloat
@@ -23,7 +27,7 @@ struct OnboardingSliderView: View {
     let onNextTap: () -> Void
     
     var body: some View {
-        ZStack {
+        GeometryReader { geometry in
             VStack(spacing: 16) {
                 SlideIndicatorView(
                     slidesCount: slides.count,
@@ -46,22 +50,21 @@ struct OnboardingSliderView: View {
                     onSlideChanged(oldValue, newValue)
                 }
             }
-            
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(Color.black.opacity(0.001))
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+            .contentShape(Rectangle())
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0).onEnded { value in
+                    let isTap = abs(value.translation.width) < GestureConfig.tapTranslationThreshold &&
+                        abs(value.translation.height) < GestureConfig.tapTranslationThreshold
+
+                    guard isTap else { return }
+
+                    if value.startLocation.x < geometry.size.width / 2 {
                         onPreviousTap()
-                    }
-                
-                Rectangle()
-                    .fill(Color.black.opacity(0.001))
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    } else {
                         onNextTap()
                     }
-            }
+                }
+            )
         }
     }
 }
@@ -74,6 +77,8 @@ private struct SlideIndicatorView: View {
         HStack(spacing: 8) {
             ForEach(0..<slidesCount, id: \.self) { index in
                 GeometryReader { geometry in
+                    let clampedProgress = min(max(progressForIndex(index), 0), 1)
+
                     ZStack(alignment: .leading) {
                         Rectangle()
                             .foregroundColor(.clear)
@@ -83,7 +88,7 @@ private struct SlideIndicatorView: View {
                         
                         Capsule()
                             .fill(Constants.AccentsBrand)
-                            .frame(width: geometry.size.width * progressForIndex(index))
+                            .frame(width: geometry.size.width * clampedProgress)
                     }
                 }
                 .frame(height: 4)

@@ -18,6 +18,14 @@ struct ContentView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
     @State private var hasLoggedOnboardingStart = false
+    @State private var isForwardTransition = true
+
+    private var slideTransition: AnyTransition {
+        .asymmetric(
+            insertion: .move(edge: isForwardTransition ? .trailing : .leading),
+            removal: .move(edge: isForwardTransition ? .leading : .trailing)
+        )
+    }
 
     private var resolvedInitialMainTab: MainTab? {
         navigationManager.lastActiveMainTab
@@ -42,6 +50,8 @@ struct ContentView: View {
                 mainAppFlow
             } else {
                 onboardingFlow
+                    .id(userViewModel.lastOnboardingStep)
+                    .transition(slideTransition)
             }
         }
         .sheet(isPresented: $navigationManager.showSettingsView) {
@@ -132,13 +142,16 @@ struct ContentView: View {
         case .chat: nil
         }
 
-        if let step = nextStep {
-            UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
-            userViewModel.lastOnboardingStep = step
-        } else {
-            UserDefaults.standard.removeObject(forKey: "onboardingStep")
-            userViewModel.hasCompletedOnboarding = true
-            MetaAnalyticsService.shared.logOnboardingCompleted()
+        isForwardTransition = true
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            if let step = nextStep {
+                UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
+                userViewModel.lastOnboardingStep = step
+            } else {
+                UserDefaults.standard.removeObject(forKey: "onboardingStep")
+                userViewModel.hasCompletedOnboarding = true
+                MetaAnalyticsService.shared.logOnboardingCompleted()
+            }
         }
     }
 
@@ -150,8 +163,11 @@ struct ContentView: View {
         }
 
         guard let step = previousStep else { return }
-        UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
-        userViewModel.lastOnboardingStep = step
+        isForwardTransition = false
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
+            userViewModel.lastOnboardingStep = step
+        }
     }
 
     private func loadInitialData(for userId: String) async {

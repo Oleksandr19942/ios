@@ -82,7 +82,7 @@ private struct SlideIndicatorView: View {
                             .cornerRadius(9999)
                         
                         Capsule()
-                            .background(Constants.AccentsBrand)
+                            .fill(Constants.AccentsBrand)
                             .frame(width: geometry.size.width * progressForIndex(index))
                     }
                 }

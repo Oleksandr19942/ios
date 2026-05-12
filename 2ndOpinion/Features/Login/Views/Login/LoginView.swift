@@ -12,7 +12,7 @@ struct LoginView: View {
         static let tickNanoseconds: UInt64 = 30_000_000
         static let progressStep: CGFloat = 0.01
     }
-
+    
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject private var viewModel: LoginViewModel
     @State private var selectedWebsiteURL: URL?
@@ -30,7 +30,7 @@ struct LoginView: View {
         OnboardingSlide(
             title: "onboarding.slide.medical_records.title".localized,
             subtitle: "onboarding.slide.medical_records.subtitle".localized,
-            image: "onboarding1",
+            image: "onboarding2",
             subImage: "onboardingMR"
         ),
         OnboardingSlide(
@@ -54,7 +54,7 @@ struct LoginView: View {
     init(onFinish: @escaping (OnboardingStep) -> Void) {
         self.init(onFinish: onFinish, viewModel: LoginViewModel())
     }
-
+    
     var body: some View {
         ZStack {
             VStack {
@@ -74,8 +74,8 @@ struct LoginView: View {
                         viewModel.goToNextSlide(totalSlides: slides.count)
                     }
                 )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                
                 VStack {
                     AuthButtonView(
                         imageName: "appleLogo",
@@ -85,9 +85,9 @@ struct LoginView: View {
                         titleColor: .white,
                         action: continueWith
                     )
-
+                    
                     Spacer().frame(height: 12)
-
+                    
                     AuthButtonView(
                         imageName: "googleLogo",
                         title: "continue_with_google",
@@ -113,9 +113,19 @@ struct LoginView: View {
             if viewModel.isLoading {
                 Color.black.opacity(0.25)
                     .ignoresSafeArea()
-              CustomProgressView()
+                CustomProgressView()
             }
         }
+        .background(
+            LinearGradient(
+                stops: [
+                    Gradient.Stop(color: Color(red: 0, green: 0.57, blue: 0.72).opacity(0.08), location: 0.00),
+                    Gradient.Stop(color: Color(red: 0, green: 0.57, blue: 0.72).opacity(0), location: 0.40),
+                ],
+                startPoint: UnitPoint(x: 0.5, y: 0),
+                endPoint: UnitPoint(x: 0.5, y: 1)
+            )
+        )
         .background(Constants.BackgroundBackgroundSecondary)
         .task(id: viewModel.selectedSlideIndex) {
             while !Task.isCancelled && viewModel.slideProgress < 1 {

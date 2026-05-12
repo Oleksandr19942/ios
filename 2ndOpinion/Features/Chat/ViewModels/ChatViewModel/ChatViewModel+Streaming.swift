@@ -585,6 +585,54 @@ extension ChatViewModel {
         }
     }
 
+    private func determineFlowState(using instructions: String) async throws -> FlowCategoryState {
+        let recentMessages = messagesData
+            .filter { $0.chatId == chat?.id }
+            .chronologicallyOrdered()
+            .suffix(10)
+
+        let conversationText = recentMessages
+            .map { ($0.isUser ? "User" : "Assistant") + ": " + ($0.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "") }
+            .joined(separator: "\n")
+
+        let input = conversationText.isEmpty ? "No conversation yet." : conversationText
+
+        let result = try await requestOneTurn(
+            input: input,
+            previousResponseID: nil,
+            instructions: instructions,
+            tools: []
+        )
+
+        guard let outputText = result.finalOutputText,
+              !outputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AIConfigServiceError.emptyFlowState
+        }
+
+        return try parseFlowStateJSON(outputText)
+    }
+
+    private func parseFlowStateJSON(_ text: String) throws -> FlowCategoryState {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let startIndex = trimmed.firstIndex(of: "{"),
+              let endIndex = trimmed.lastIndex(of: "}") else {
+            throw AIConfigServiceError.unknownFlowState(trimmed)
+        }
+
+        let jsonString = String(trimmed[startIndex...endIndex])
+        guard let data = jsonString.data(using: String.Encoding.utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rawFlowState = json["flowState"] as? String else {
+            throw AIConfigServiceError.unknownFlowState(trimmed)
+        }
+
+        guard let state = FlowCategoryState(backendValue: rawFlowState) else {
+            throw AIConfigServiceError.unknownFlowState(rawFlowState)
+        }
+
+        return state
+    }
+
     private func ensureAIConfigurationLoaded(for userId: String) async throws {
         if !aiConfigLoaded {
             let result = try await aiConfigService.fetchConfig()
@@ -595,7 +643,9 @@ extension ChatViewModel {
         let normalizedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         if !normalizedUserId.isEmpty {
             do {
-                let prompt = try await aiConfigService.fetchSystemPrompt(userId: normalizedUserId)
+                let flowStateInstructions = try await aiConfigService.fetchFlowStatePrompt(userId: normalizedUserId)
+                let flowState = try await determineFlowState(using: flowStateInstructions)
+                let prompt = try await aiConfigService.fetchFlowCategoryPrompt(userId: normalizedUserId, flowState: flowState)
                 aiConfiguration.systemPrompt = prompt
             } catch {
             }

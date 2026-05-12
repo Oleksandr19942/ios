@@ -1,192 +1,180 @@
-//
-//  AccountInformation.swift
-//  2ndOpinion
-//
-//  Created by Nikandr on 18.09.2024.
-//
-
 import SwiftUI
+import SwiftData
+import Combine
 
 struct AccountProfileView: View {
-    @StateObject var healthKitManager = HealthKitService.shared
-    @EnvironmentObject var userViewModel: UserViewModel
-    @EnvironmentObject var chatViewModel: ChatViewModel
-    @EnvironmentObject var pushManager: PushService
+
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var userViewModel: UserViewModel
+    @EnvironmentObject private var chatViewModel: ChatViewModel
+    @EnvironmentObject private var pushManager: PushService
     @Environment(NetworkMonitor.self) private var networkMonitor
-    @StateObject private var FCMTokenVM = FCMTokenViewModel()
-    
-    var onFinish: ((OnboardingStep) -> Void)? = nil
-    
-    @State private var navigateToEditName = false
-    @State private var isHealthDataAuthorized = false
-    @State private var selectGender = false
-    @State private var actions = [
-        "male".localized,
-        "female".localized,
-        "prefer_not_to_say".localized
-    ]
-    
-    @State private var birthday: String?
-    @State private var gender = ""
-    @State private var isBirthdayPickerVisible: Bool = false
-    @State private var showAlert = false
-    
+
+    var onFinish: ((OnboardingStep) -> Void)?
+
+    @StateObject private var viewModel: AccountProfileViewModel
+    @State private var pickedImage: UIImage?
+    @FocusState private var focusedField: AccountProfileNameField?
+
+    init(
+        viewModel: AccountProfileViewModel,
+        onFinish: ((OnboardingStep) -> Void)? = nil
+    ) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+        self.onFinish = onFinish
+    }
+
+    @MainActor
+    init(onFinish: ((OnboardingStep) -> Void)? = nil) {
+        _viewModel = StateObject(wrappedValue: AccountProfileViewModel())
+        self.onFinish = onFinish
+    }
+
     var body: some View {
         NavigationStack {
-            VStack() {
-                ScrollView {
-                    AccountHeaderView()
-                    UniversalSectionView {
-                        VStack(spacing: 0) {
-                            HStack {
-                                Text("name".localized)
-                                    .customFont(style: .bodyLRegular16_20)
-                                Spacer()
-                                Text(userViewModel.user?.displayName?.lowercased() == "unknown" ? "please_specify".localized : (userViewModel.user?.displayName ?? ""))
-                                    .customFont(style: .bodyLRegular16_20)
-                                    .foregroundColor(.gray)
-                                Image(.arrowRightGray)
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 44)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                navigateToEditName = true
-                                isBirthdayPickerVisible = false
-                            }
-                            
-                            UniversalDivider()
-                            
-                            BirthdayPickerView(
-                                birthday: $birthday,
-                                isPickerVisible: $isBirthdayPickerVisible,
-                                user: userViewModel.user,
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                isHealthDataAuthorized: isHealthDataAuthorized,
-                                isSpecialCaseAccount: true
-                            )
-                            .padding(.horizontal, 16)
-                            .frame(height: isBirthdayPickerVisible ? nil : 44)
-                            .animation(.easeInOut, value: isBirthdayPickerVisible)
-                            
-                            UniversalDivider()
-                            HStack {
-                                Text("gender".localized)
-                                    .customFont(style: .bodyLRegular16_20)
-                                Spacer()
-                                Text(userViewModel.user?.gender ?? "please_specify".localized)
-                                    .customFont(style: .bodyLRegular16_20)
-                                    .foregroundColor(.gray)
-                                Image(.arrowRightGray)
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 44)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                selectGender = true
-                                isBirthdayPickerVisible = false
-                            }
-                            .actionSheet(isPresented: $selectGender) {
-                                ActionSheet(
-                                    title: Text("gender".localized),
-                                    message: Text("select_gender_message".localized),
-                                    buttons: actionSheetButtons()
-                                )
-                            }
-                        }
-                    }
-                    .padding(.top, 16)
-                    .onAppear {
+            VStack(spacing: 0) {
+                scrollContent
+                ContinueButton(
+                    isDisabled: viewModel.isFormIncomplete,
+                    action: {
+                        focusedField = nil
                         Task {
-                            await userViewModel.updateLanguage(LanguageService.shared.currentLanguage)
-                        }
-                        if let userId = userViewModel.user?.id {
-                            FCMTokenVM.observeDeviceToken(pushManager: pushManager, userId: userId)
-                        }
-                        Task {
-                            await HealthKitSyncService.shared.updateAllFromHealthKit(
-                                healthKitWeight: Double(healthKitManager.weight),
-                                healthKitHeight: Double(healthKitManager.height),
-                                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                healthKitGender: healthKitManager.biologicalSex,
-                                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                                sleepHoursToday: healthKitManager.sleepLevel.description,
-                                bloodType: healthKitManager.bloodType,
-                                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                                isConnected: healthKitManager.isHealthKitActive,
-                                userViewModel: userViewModel
-                            )
+                            await viewModel.commitName()
+                            chatViewModel.showMenu = false
+                            onFinish?(.accountProfile)
                         }
                     }
-                    if !isBirthdayPickerVisible && userViewModel.isFormIncomplete {
-                        HStack {
-                            Text(userViewModel.user?.incompleteFieldsMessage ?? "")
-                                .customFont(style: .bodySRegular)
-                                .foregroundColor(Color(hex: "#FF3B2F"))
-                                .font(.footnote)
-                                .padding(.horizontal, 16)
-                            Spacer()
-                        }
-                    }
-                }
-                Spacer()
-                
-                Button(action: {
-                    Task {
-                        chatViewModel.showMenu = false
-                        onFinish?(.accountProfile)
-                    }
-                }) {
-                    Text("confirm".localized)
-                        .customFont(style: .buttonL)
-                        .frame(height: 48)
-                        .frame(maxWidth: .infinity)
-                        .background(userViewModel.isFormIncomplete ? Color(.gray) : Color(.blue43))
-                        .foregroundColor(.white)
-                        .cornerRadius(12)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 26)
-                }
-                .disabled(userViewModel.isFormIncomplete)
-            }
-            .background(Color.background)
-            .onChange(of: userViewModel.user) { user in
-                if let user = user, user.birthday == nil {
-                    showAlert = true
-                }
-            }
-            .sheet(isPresented: $navigateToEditName) {
-                ProfileNameEditorView(addsSheetTopPadding: true)
-            }
-            .alert(isPresented: $showAlert) {
-                Alert(
-                    title: Text("important".localized),
-                    message: Text("minimum_age_message".localized),
-                    dismissButton: .default(Text("OK"))
                 )
             }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .background(Color.background)
+            .task {
+                viewModel.attachDependencies(userViewModel: userViewModel, pushManager: pushManager)
+                await viewModel.performInitialSetup()
+            }
+            .onChange(of: userViewModel.user) { _, user in
+                viewModel.handleUserChange(user)
+                viewModel.refreshDerivedState()
+            }
+            .onChange(of: pickedImage) { _, image in
+                guard let image else { return }
+                pickedImage = nil
+                Task { await viewModel.handlePickedImage(image) }
+            }
+            .sheet(isPresented: $viewModel.isPhotoPickerPresented) {
+                PhotoPicker(selectedImage: $pickedImage)
+            }
+            .overlay { birthdayPickerOverlay }
+            .overlay { genderPickerOverlay }
+            .alert("important".localized, isPresented: $viewModel.showMinAgeAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("minimum_age_message".localized)
+            }
             .overlay {
-                if !networkMonitor.isConnected {
-                    NetworkErrorLabel()
-                }
+                if !networkMonitor.isConnected { NetworkErrorLabel() }
             }
         }
     }
-    
-    private func actionSheetButtons() -> [ActionSheet.Button] {
-        var buttons: [ActionSheet.Button] = actions.map { text in
-                .default(Text(text), action: {
-                    gender = text
-                    if var updatedUser = userViewModel.user {
-                        updatedUser.gender = gender
-                        Task {
-                            await userViewModel.updateUser(user: updatedUser)
-                        }
-                    }
-                })
+
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(spacing: 32) {
+                ProfileHeaderView(onBack: { dismiss() })
+                ProfileAvatarView(viewModel: viewModel)
+                formSection
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+            .padding(.bottom, 24)
         }
-        buttons.append(.cancel())
-        return buttons
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .onTapGesture { focusedField = nil }
     }
+
+    private var formSection: some View {
+        VStack(spacing: 8) {
+            ProfileNameCard(
+                firstName: $viewModel.firstName,
+                lastName: $viewModel.lastName,
+                focusedField: $focusedField
+            )
+            .id("nameCard")
+
+            ProfileInfoRow(
+                title: "DateOfBirth".localized,
+                value: viewModel.birthdayDisplayValue == "please_specify".localized ? "" : viewModel.birthdayDisplayValue,
+                leadingSystemIcon: "dateProfile",
+                action: { viewModel.toggleBirthdayPicker() }
+            )
+            .cardStyle()
+
+            ProfileInfoRow(
+                title: "gender".localized,
+                value: viewModel.selectedGenderDisplayValue,
+                leadingSystemIcon: "sexProfile",
+                action: { viewModel.isGenderPickerPresented = true }
+            )
+            .cardStyle()
+            
+            if viewModel.isFormIncomplete {
+                ValidationMessageView(message: viewModel.incompleteFieldsMessage)
+            }
+        }
+    }
+
+    private var birthdayPickerOverlay: some View {
+        BottomOverlaySheet(
+            isPresented: viewModel.isBirthdayPickerVisible,
+            onDismiss: { viewModel.isBirthdayPickerVisible = false }
+        ) {
+            BirthdayPickerSheet(viewModel: viewModel)
+        }
+    }
+
+    private var genderPickerOverlay: some View {
+        BottomOverlaySheet(
+            isPresented: viewModel.isGenderPickerPresented,
+            onDismiss: { viewModel.isGenderPickerPresented = false }
+        ) {
+            GenderPickerSheet(
+                viewModel: viewModel,
+                currentGender: viewModel.selectedGenderRawValue
+            )
+        }
+    }
+}
+
+#Preview {
+    let container = UserDataModelContainer(inMemory: true).container
+    let networkMonitor = NetworkMonitor()
+    let chatViewModel = ChatViewModel(modelContext: container.mainContext, networkMonitor: networkMonitor)
+    let userViewModel = UserViewModel(
+        userRepository: MockUserRepository(),
+        chatViewModel: chatViewModel,
+        networkMonitor: networkMonitor
+    )
+    userViewModel.user = UserDataModel(
+        id: "preview",
+        displayName: "",
+        firstName: "",
+        lastName: "",
+        gender: "",
+        birthday: ""
+    )
+
+    let pushService = PushService()
+    let viewModel = AccountProfileViewModel(
+        userViewModel: userViewModel,
+        pushManager: pushService
+    )
+
+    return AccountProfileView(viewModel: viewModel, onFinish: { _ in })
+        .environmentObject(userViewModel)
+        .environmentObject(chatViewModel)
+        .environmentObject(pushService)
+        .environment(networkMonitor)
+        .modelContainer(container)
 }

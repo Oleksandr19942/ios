@@ -32,6 +32,70 @@ struct AIConfigService {
         }
     }
 
+    func fetchFlowStatePrompt(userId: String) async throws -> String {
+        let trimmedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedUserId.isEmpty else {
+            throw AIConfigServiceError.emptyUserId
+        }
+
+        let request = GraphQLRequest<FlowStatePromptQueryResponse>(
+            document: """
+            query GetFlowStatePrompt($userId: String!) {
+              getFlowStatePrompt(userId: $userId)
+            }
+            """,
+            variables: ["userId": trimmedUserId],
+            responseType: FlowStatePromptQueryResponse.self
+        )
+
+        let result = try await Amplify.API.query(request: request)
+        switch result {
+        case .success(let payload):
+            guard let prompt = payload.getFlowStatePrompt,
+                  !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw AIConfigServiceError.emptyFlowState
+            }
+            return prompt
+        case .failure(let error):
+            throw AIConfigServiceError.graphQL("\(error.localizedDescription). details: \(String(describing: error))")
+        }
+    }
+
+    func fetchFlowCategoryPrompt(userId: String, flowState: FlowCategoryState? = nil) async throws -> String {
+        let trimmedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedUserId.isEmpty else {
+            throw AIConfigServiceError.emptyUserId
+        }
+
+        var variables: [String: Any] = ["userId": trimmedUserId]
+        if let flowState {
+            variables["flowState"] = flowState.rawValue
+        }
+
+        let request = GraphQLRequest<FlowCategoryPromptQueryResponse>(
+            document: """
+            query GetFlowCategoryPrompt($userId: String!, $flowState: GetFlowCategoryPromptFlowState) {
+              getFlowCategoryPrompt(userId: $userId, flowState: $flowState)
+            }
+            """,
+            variables: variables,
+            responseType: FlowCategoryPromptQueryResponse.self
+        )
+
+        let result = try await Amplify.API.query(request: request)
+        switch result {
+        case .success(let payload):
+            if let prompt = payload.getFlowCategoryPrompt?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+               !prompt.isEmpty {
+                return prompt
+            }
+            throw AIConfigServiceError.emptyFlowCategoryPrompt
+        case .failure(let error):
+            throw AIConfigServiceError.graphQL("\(error.localizedDescription). details: \(String(describing: error))")
+        }
+    }
+
     func fetchSystemPrompt(userId: String) async throws -> String {
         let trimmedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedUserId.isEmpty else {
@@ -150,6 +214,9 @@ enum AIConfigServiceError: LocalizedError {
     case emptyConfig
     case emptyUserId
     case emptySystemPrompt
+    case emptyFlowState
+    case unknownFlowState(String)
+    case emptyFlowCategoryPrompt
     case invalidUTF8
     case graphQL(String)
 
@@ -161,6 +228,12 @@ enum AIConfigServiceError: LocalizedError {
             return "User id is empty."
         case .emptySystemPrompt:
             return "System prompt is empty."
+        case .emptyFlowState:
+            return "Flow state prompt is empty."
+        case .unknownFlowState(let raw):
+            return "Unknown flow state: \(raw)."
+        case .emptyFlowCategoryPrompt:
+            return "Flow category prompt is empty."
         case .invalidUTF8:
             return "Invalid AI config encoding."
         case .graphQL(let message):
@@ -204,6 +277,14 @@ private struct AIModelConfigQueryResponse: Decodable {
 
 private struct SystemPromptQueryResponse: Decodable {
     let getSystemPrompt: String?
+}
+
+private struct FlowStatePromptQueryResponse: Decodable {
+    let getFlowStatePrompt: String?
+}
+
+private struct FlowCategoryPromptQueryResponse: Decodable {
+    let getFlowCategoryPrompt: String?
 }
 
 private struct EncryptedKeyPayload: Decodable {

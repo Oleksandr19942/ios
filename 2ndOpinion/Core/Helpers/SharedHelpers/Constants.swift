@@ -51,6 +51,17 @@ struct Constants {
     static var specialties: [String] {
         specialtiesKeys.map { $0.localized }
     }
+    
     static let BackgroundBackgroundSecondary: Color = Color(red: 0.97, green: 0.97, blue: 0.97)
+    static let ForegroundForegroundPrimary: Color = Color(red: 0.04, green: 0.04, blue: 0.04)
+    static let ForegroundForegroundSecondary: Color = Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.56)
+    static let SurfaceSurfacePrimary: Color = .white
     static let SurfaceSurfaceElevated: Color = Color(red: 0.98, green: 0.98, blue: 0.98)
+    static let RadiusRadius24: CGFloat = 24
+    static let RadiusRadiusFull: CGFloat = 9999
+    static let AccentsBrand: Color = Color(red: 0.11, green: 0.62, blue: 0.86)
+    static let FillsFillsPrimary: Color = .black.opacity(0.06)
+    static let AuthAppleButtonBackground: Color = Color(red: 38 / 255, green: 38 / 255, blue: 38 / 255)
+    static let FillsFillsSecondary: Color = .black.opacity(0.04)
+    static let ForegroundForegroundTertiary: Color = Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.32)
 }

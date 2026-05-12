@@ -1,5 +1,5 @@
 //
-//  FCMTokenViewModelTests.swift
+//  FCMTokenServiceTests.swift
 //  2ndOpinionTests
 //
 //  Created by Unit Tests on 29.01.2026.
@@ -10,17 +10,17 @@ import Amplify
 @testable import _ndOpinion
 
 @MainActor
-final class FCMTokenViewModelTests: XCTestCase {
+final class FCMTokenServiceTests: XCTestCase {
     
     // MARK: - Properties
     
-    private var sut: FCMTokenViewModel!
+    private var sut: FCMTokenService!
     
     // MARK: - Setup & Teardown
     
     override func setUp() async throws {
         try await super.setUp()
-        sut = FCMTokenViewModel()
+        sut = FCMTokenService()
     }
     
     override func tearDown() async throws {
@@ -63,7 +63,7 @@ final class FCMTokenViewModelTests: XCTestCase {
     
     func testViewModel_CanBeCreatedAndDestroyed() {
         // Given
-        var viewModel: FCMTokenViewModel? = FCMTokenViewModel()
+        var viewModel: FCMTokenService? = FCMTokenService()
         XCTAssertNotNil(viewModel)
         
         // When
@@ -76,8 +76,8 @@ final class FCMTokenViewModelTests: XCTestCase {
     
     func testMultipleInstances_IndependentLifecycles() {
         // Given
-        let vm1 = FCMTokenViewModel()
-        let vm2 = FCMTokenViewModel()
+        let vm1 = FCMTokenService()
+        let vm2 = FCMTokenService()
         
         // Then - both should exist independently
         XCTAssertNotNil(vm1)

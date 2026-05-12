@@ -36,6 +36,7 @@
 "PROFILES" = "ПРОФІЛІ";
 "Manage profile" = "Керувати профілем";
 "Add profile" = "Додати профіль";
+"Add photo" = "Додати фото";
 "Log out" = "Вийти";
 "Delete account" = "Видалити акаунт";
 "AccountSettings" = "Налаштування";
@@ -43,9 +44,13 @@
 "Child profile" = "Дитячий профіль";
 
 //MARK: SyncLocationView
-"Discover local care" = "Медична допомога поруч";
-"Share your location subtitle" = "Поділіться своїм розташуванням та отримайте доступ до клінік, лікарень та медичних фахівців поруч із вами.";
+"Discover local care" = "Допомога поруч";
+"Share your location subtitle" = "Поділіться своїм місцезнаходженням, щоб швидко знайти клініки та медичних спеціалістів у вашому районі.";
 "Share location" = "Поділитися місцем розташування";
+"LocationAccessDeniedTitle" = "Доступ до геолокації вимкнено";
+"LocationAccessDeniedMessage" = "Щоб знайти допомогу поруч, дозвольте доступ до місцезнаходження в Налаштуваннях.";
+"LocationResolutionFailedTitle" = "Не вдалося визначити місцезнаходження";
+"LocationResolutionFailedMessage" = "Перевірте з’єднання та GPS і спробуйте ще раз.";
 
 //MARK: PopUp
 "Delete conversation?" = "Видалити розмову?";
@@ -137,8 +142,8 @@
 
 //MARK: ACCOUNTPROFILE
 "confirm" = "Підтвердити";
-"account_information" = "Інформація про акаунт";
-"verify_information" = "Будь ласка, перевірте свої особисті дані.";
+"account_information" = "Завершіть свій профіль";
+"verify_information" = "Ваші дані допомагають нам підтвердити вашу особу та персоналізувати ваші інсайти щодо здоров'я.";
 "name" = "Ім'я";
 "please_specify" = "Будь ласка, вкажіть";
 "gender" = "Стать";
@@ -173,8 +178,16 @@
 //MARK: LOGIN
 "onboarding_title" = "2ND Opinion: Знання для кращих рішень";
 "onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
+"Medical records" = "Медичні записи";
+"onboarding.slide.chat.title" = "Чат";
+"onboarding.slide.chat.subtitle" = "Обговоріть проблему зі здоров’ям або будь-яку тему про здоров’я";
+"onboarding.slide.medical_records.title" = "Медичні записи";
+"onboarding.slide.medical_records.subtitle" = "Отримуйте більш персоналізовані відповіді на основі вашої історії здоров’я";
+"onboarding.slide.summaries.title" = "Підсумки";
+"onboarding.slide.summaries.subtitle" = "Отримуйте детальні висновки, адаптовані до ваших запитів щодо здоров’я";
 "continue_with_google" = "Продовжити з Google";
 "continue_with_apple" = "Продовжити з Apple";
+"login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";
 
 //MARK: MEDICALRECORDS
 "no_health_records" = "Медична карта порожня";
@@ -699,8 +712,9 @@
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";
 "SkipForNow" = "Пропустити зараз";
+"Skip" = "Пропустити";
 "ConnectAppleHealth" = "Покращте свій досвід";
-"AppleHealthAccessInfo" = "Під’єднайте Apple Health та отримуйте точніші поради засновані на актуальних даних про ваше здоров’я.";
+"AppleHealthAccessInfo" = "Під’єднайте Apple Health, щоб отримувати інсайти на основі ваших найновіших даних про здоров’я.";
 "HealthDataAccessTitle" = "Доступ до даних здоров’я";
 "HealthDataAccessMessage" = "Щоб покращити рекомендації та діагностику, нам потрібен доступ до ваших даних Apple Health. Будь ласка, увімкніть його в Налаштуваннях.";
 "GoToSettings" = "Перейти до налаштувань";

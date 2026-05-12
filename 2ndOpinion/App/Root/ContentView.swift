@@ -18,6 +18,14 @@ struct ContentView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
     @State private var hasLoggedOnboardingStart = false
+    @State private var isForwardTransition = true
+
+    private var slideTransition: AnyTransition {
+        .asymmetric(
+            insertion: .move(edge: isForwardTransition ? .trailing : .leading),
+            removal: .move(edge: isForwardTransition ? .leading : .trailing)
+        )
+    }
 
     private var resolvedInitialMainTab: MainTab? {
         navigationManager.lastActiveMainTab
@@ -42,6 +50,8 @@ struct ContentView: View {
                 mainAppFlow
             } else {
                 onboardingFlow
+                    .id(userViewModel.lastOnboardingStep)
+                    .transition(slideTransition)
             }
         }
         .sheet(isPresented: $navigationManager.showSettingsView) {
@@ -53,7 +63,7 @@ struct ContentView: View {
         .onAppear {
             Task {
                 await userViewModel.validateSessionAndLoadProfile()
-                await appleHealthViewModel.saveAppleHealthOnLaunch()
+                await appleHealthViewModel.syncHealthKitDataFromDevice()
 
                 if let userId = userViewModel.user?.id {
                     await loadInitialData(for: userId)
@@ -100,12 +110,19 @@ struct ContentView: View {
                     hasLoggedOnboardingStart = true
                     MetaAnalyticsService.shared.logOnboardingStarted()
                 }
-        case .appleHealth:
-            SyncAppleHealthView(onFinish: goToNextStep)
         case .accountProfile:
             AccountProfileView(onFinish: goToNextStep)
+        case .appleHealth:
+            SyncAppleHealthView(
+                onBack: { goToPreviousStep(.appleHealth) },
+                onFinish: goToNextStep
+            )
         case .location:
-            SyncLocationView(userViewModel: userViewModel, onFinish: goToNextStep)
+            SyncLocationView(
+                userViewModel: userViewModel,
+                onBack: { goToPreviousStep(.location) },
+                onFinish: goToNextStep
+            )
         case .chat:
             MainTabContainerView(
                 opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
@@ -118,20 +135,38 @@ struct ContentView: View {
         MetaAnalyticsService.shared.logOnboardingStepCompleted(step: completedStep.analyticsName)
 
         let nextStep: OnboardingStep? = switch completedStep {
-        case .login: .appleHealth
-        case .appleHealth: .accountProfile
-        case .accountProfile: .location
+        case .login: .accountProfile
+        case .accountProfile: .appleHealth
+        case .appleHealth: .location
         case .location: .chat
         case .chat: nil
         }
 
-        if let step = nextStep {
+        isForwardTransition = true
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            if let step = nextStep {
+                UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
+                userViewModel.lastOnboardingStep = step
+            } else {
+                UserDefaults.standard.removeObject(forKey: "onboardingStep")
+                userViewModel.hasCompletedOnboarding = true
+                MetaAnalyticsService.shared.logOnboardingCompleted()
+            }
+        }
+    }
+
+    private func goToPreviousStep(_ currentStep: OnboardingStep) {
+        let previousStep: OnboardingStep? = switch currentStep {
+        case .appleHealth: .accountProfile
+        case .location: .appleHealth
+        default: nil
+        }
+
+        guard let step = previousStep else { return }
+        isForwardTransition = false
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
             UserDefaults.standard.set(step.rawValue, forKey: "onboardingStep")
             userViewModel.lastOnboardingStep = step
-        } else {
-            UserDefaults.standard.removeObject(forKey: "onboardingStep")
-            userViewModel.hasCompletedOnboarding = true
-            MetaAnalyticsService.shared.logOnboardingCompleted()
         }
     }
 

@@ -1764,6 +1764,177 @@
             "primaryKeyFieldName": "id",
             "sortKeyFieldNames": []
           }
+        },
+        "BugReport": {
+          "name": "BugReport",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "description": {
+              "name": "description",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "category": {
+              "name": "category",
+              "isArray": false,
+              "type": {
+                "enum": "BugReportCategory"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "status": {
+              "name": "status",
+              "isArray": false,
+              "type": {
+                "enum": "BugReportStatus"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "priority": {
+              "name": "priority",
+              "isArray": false,
+              "type": {
+                "enum": "BugReportPriority"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "appVersion": {
+              "name": "appVersion",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "deviceInfo": {
+              "name": "deviceInfo",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "osVersion": {
+              "name": "osVersion",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "steps": {
+              "name": "steps",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "attachments": {
+              "name": "attachments",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            }
+          },
+          "syncable": true,
+          "pluralName": "BugReports",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "bugReportsByUserIdAndCreatedAt",
+                "queryField": "listBugReportByUserIdAndCreatedAt",
+                "fields": [
+                  "userId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "bugReportsByOwnerAndCreatedAt",
+                "queryField": "listBugReportByOwnerAndCreatedAt",
+                "fields": [
+                  "owner",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "sub",
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
         }
       },
       "enums": {
@@ -1783,6 +1954,55 @@
             "jpg",
             "txt",
             "docx"
+          ]
+        },
+        "BugReportCategory": {
+          "name": "BugReportCategory",
+          "values": [
+            "ui",
+            "performance",
+            "crash",
+            "data",
+            "other"
+          ]
+        },
+        "BugReportStatus": {
+          "name": "BugReportStatus",
+          "values": [
+            "open",
+            "in_progress",
+            "resolved",
+            "closed"
+          ]
+        },
+        "BugReportPriority": {
+          "name": "BugReportPriority",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "GetFlowCategoryPromptFlowState": {
+          "name": "GetFlowCategoryPromptFlowState",
+          "values": [
+            "non_medical",
+            "emergency",
+            "educational",
+            "clinical_triage_profile_check",
+            "clinical_triage_no_profile",
+            "clinical_triage_switch_profile",
+            "unclear_input",
+            "category_physical_symptoms",
+            "category_injury",
+            "category_mental_health",
+            "category_chronic_condition",
+            "category_general_wellness",
+            "category_multiple",
+            "context_questions",
+            "create_summary",
+            "end_of_triage"
           ]
         },
         "CustomFilesTypeKind": {
@@ -2502,6 +2722,12 @@
           "type": "String",
           "isRequired": false
         },
+        "getAiModelConfigV2": {
+          "name": "getAiModelConfigV2",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false
+        },
         "searchSpecialistClinic": {
           "name": "searchSpecialistClinic",
           "isArray": false,
@@ -2528,6 +2754,42 @@
           "type": "String",
           "isRequired": false,
           "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "getFlowStatePrompt": {
+          "name": "getFlowStatePrompt",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "getFlowCategoryPrompt": {
+          "name": "getFlowCategoryPrompt",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "flowState": {
+              "name": "flowState",
+              "isArray": false,
+              "type": {
+                "enum": "GetFlowCategoryPromptFlowState"
+              },
+              "isRequired": false
+            },
             "userId": {
               "name": "userId",
               "isArray": false,

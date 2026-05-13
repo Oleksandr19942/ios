@@ -52,7 +52,6 @@ struct AccountView: View {
                     }
                 }
             )
-            .padding(.horizontal, 8)
 
             VStack(spacing: 16) {
                 ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in
@@ -114,7 +113,7 @@ struct AccountView: View {
         .padding(.top, 6)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .sheet(isPresented: $showSubscriptionSheet) {
-            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+            SubscriptionView(showSheet: $showSubscriptionSheet)
         }
     }
 

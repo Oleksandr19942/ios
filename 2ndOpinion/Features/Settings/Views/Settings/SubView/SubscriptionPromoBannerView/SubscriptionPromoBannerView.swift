@@ -69,7 +69,7 @@ struct SubscriptionPromoBannerView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .sheet(isPresented: $showSubscriptionSheet) {
-                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                SubscriptionView(showSheet: $showSubscriptionSheet)
             }
         }
     }

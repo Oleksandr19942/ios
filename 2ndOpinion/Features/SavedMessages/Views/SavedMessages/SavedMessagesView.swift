@@ -190,22 +190,21 @@ struct SavedMessagesView: View {
 
     private func saveMessage() {
         let trimmedText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hasLocalAttachments = !selectedDocumentURLs.isEmpty || !selectedImages.isEmpty
-        guard !trimmedText.isEmpty || hasLocalAttachments else { return }
-
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let filesToSend: [customFilesType]? = hasLocalAttachments
-            ? uploadedFileUrls.map { customFilesType(link: $0) }
-            : nil
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+            ? nil
+            : uploadedFileUrls.map { customFilesType(link: $0) }
+
+        defer {
+            fileUploadViewModel.uploadedFileUrl.removeAll()
+            messageText = ""
+            selectedDocumentURLs.removeAll()
+            selectedImages.removeAll()
+        }
 
         guard !trimmedText.isEmpty || !(filesToSend ?? []).isEmpty else { return }
 
         let currentDate = Date()
-        fileUploadViewModel.uploadedFileUrl.removeAll()
-        messageText = ""
-        selectedDocumentURLs.removeAll()
-        selectedImages.removeAll()
-
         let tempNote = Note(
             id: UUID().uuidString,
             userId: userViewModel.user?.id ?? "",

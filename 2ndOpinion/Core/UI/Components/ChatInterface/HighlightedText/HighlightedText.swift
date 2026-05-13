@@ -229,11 +229,13 @@ struct HighlightedText: View {
     private var orderedFileItems: [FileItem] {
         guard let files = files else { return [] }
         let nonNilFiles = files.compactMap { $0 }
-        let uploadedOrderIndexByURL = Dictionary(
-            uniqueKeysWithValues: fileUploadViewModel.uploadedOrder.enumerated().map { index, url in
-                (url.absoluteString, index)
+        var uploadedOrderIndexByURL: [String: Int] = [:]
+        for (index, url) in fileUploadViewModel.uploadedOrder.enumerated() {
+            let key = url.absoluteString
+            if uploadedOrderIndexByURL[key] == nil {
+                uploadedOrderIndexByURL[key] = index
             }
-        )
+        }
 
         return nonNilFiles.map { file -> FileItem in
             let isImage = file.type?.lowercased().hasPrefix("image") == true ||

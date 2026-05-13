@@ -91,7 +91,7 @@ struct MessageContextActionsView: View {
                 }
             }
             .sheet(isPresented: $showSubscriptionSheet) {
-                SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+                SubscriptionView(showSheet: $showSubscriptionSheet)
             }
             .sheet(isPresented: $showAppleHealthSync) {
                 SyncAppleHealthView(

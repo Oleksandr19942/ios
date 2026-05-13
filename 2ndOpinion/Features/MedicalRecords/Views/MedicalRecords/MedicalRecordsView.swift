@@ -355,7 +355,7 @@ struct MedicalRecordsView: View {
         if !isOpenedFromSheet {
             Color.clear
                 .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
-                    SubscriptionSheetView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
+                    SubscriptionView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
                         .environmentObject(subscriptionViewModel)
                 }
         }

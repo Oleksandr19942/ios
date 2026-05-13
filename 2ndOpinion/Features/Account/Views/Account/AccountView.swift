@@ -114,7 +114,7 @@ struct AccountView: View {
         .padding(.top, 6)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .sheet(isPresented: $showSubscriptionSheet) {
-            SubscriptionSheetView(showSheet: $showSubscriptionSheet)
+            SubscriptionView(showSheet: $showSubscriptionSheet)
         }
     }
 

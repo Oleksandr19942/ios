@@ -123,6 +123,12 @@ struct ContentView: View {
                 onBack: { goToPreviousStep(.location) },
                 onFinish: goToNextStep
             )
+        case .subscription:
+            SubscriptionView(
+                showSheet: .constant(false),
+                onBack: { goToPreviousStep(.subscription) },
+                onFinish: goToNextStep
+            )
         case .chat:
             MainTabContainerView(
                 opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
@@ -138,7 +144,8 @@ struct ContentView: View {
         case .login: .accountProfile
         case .accountProfile: .appleHealth
         case .appleHealth: .location
-        case .location: .chat
+        case .location: .subscription
+        case .subscription: .chat
         case .chat: nil
         }
 
@@ -159,6 +166,7 @@ struct ContentView: View {
         let previousStep: OnboardingStep? = switch currentStep {
         case .appleHealth: .accountProfile
         case .location: .appleHealth
+        case .subscription: .location
         default: nil
         }
 

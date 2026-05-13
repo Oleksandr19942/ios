@@ -9,10 +9,11 @@ import Foundation
 
 enum OnboardingStep: Int {
     case login = 0
-    case appleHealth
-    case accountProfile
-    case location
-    case chat
+    case appleHealth = 1
+    case accountProfile = 2
+    case location = 3
+    case chat = 4
+    case subscription = 5
 }
 
 extension OnboardingStep {
@@ -26,6 +27,8 @@ extension OnboardingStep {
             return "account_profile"
         case .location:
             return "location"
+        case .subscription:
+            return "subscription"
         case .chat:
             return "chat"
         }

@@ -25,7 +25,10 @@ struct ProfileChildRow: View {
                     .foregroundColor(text.isEmpty ? .gray : Color.black.opacity(0.56))
                     .multilineTextAlignment(.trailing)
 
-                Image(.arrowRightGray) .padding(.leading, 4) 
+                if text.isEmpty {
+                    Image(.arrowRightGray)
+                        .padding(.leading, 4)
+                }
             }
             .frame(height: 44)
             .padding(.horizontal, 16)

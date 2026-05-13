@@ -41,7 +41,8 @@ struct SubscriptionView: View {
             .onChange(of: subscriptionViewModel.isPremiumUser) { isPremium in
                 guard isPremium else { return }
                 if isOnboarding {
-                    onFinish?(.subscription)
+                    // TODO: Restore .subscription when subscription onboarding step returns.
+                    onFinish?(.chat)
                 } else {
                     showSheet = false
                 }
@@ -73,7 +74,10 @@ struct SubscriptionView: View {
             }
             Spacer()
             if onFinish != nil {
-                UniversalWidthCircleButton(action: { onFinish?(.subscription) }) {
+                UniversalWidthCircleButton(action: {
+                    // TODO: Restore .subscription when subscription onboarding step returns.
+                    onFinish?(.chat)
+                }) {
                     Text("Skip".localized)
                         .font(.system(size: 15, weight: .medium))
                 }

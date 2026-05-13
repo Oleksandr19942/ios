@@ -8,32 +8,63 @@
 import SwiftUI
 
 struct EditNameChildView: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     @State private var showUnsavedChangesModal = false
-    
+
     @Binding var firstName: String
     @Binding var middleName: String
     @Binding var lastName: String
-    
-    @State private var initialFirstName: String = ""
-    @State private var initialMiddleName: String = ""
-    @State private var initialLastName: String = ""
-    
+
+    @State private var initialFirstName: String
+    @State private var initialMiddleName: String
+    @State private var initialLastName: String
+
+    init(firstName: Binding<String>, middleName: Binding<String>, lastName: Binding<String>) {
+        _firstName = firstName
+        _middleName = middleName
+        _lastName = lastName
+        _initialFirstName = State(initialValue: firstName.wrappedValue)
+        _initialMiddleName = State(initialValue: middleName.wrappedValue)
+        _initialLastName = State(initialValue: lastName.wrappedValue)
+    }
+
+    // MARK: - Derived State
+
+    private var hasUnsavedChanges: Bool {
+        firstName != initialFirstName ||
+        middleName != initialMiddleName ||
+        lastName != initialLastName
+    }
+
+    private var isFormValid: Bool {
+        !trimmedFirstName.isEmpty && !trimmedLastName.isEmpty
+    }
+
+    private var trimmedFirstName: String {
+        firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var trimmedMiddleName: String {
+        middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var trimmedLastName: String {
+        lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // MARK: - Body
+
     var body: some View {
         ZStack {
-            VStack() {
+            VStack {
                 UniversalHeaderView(
                     leftImage: "arrow_left",
                     rightText: "Done".localized,
                     title: "NameTitle".localized,
-                    isRightDisabled: !hasUnsavedChanges() || !isFormValid(),
+                    isRightDisabled: !hasUnsavedChanges || !isFormValid,
                     activeRightColor: .blue43,
-                    onLeftTap: {
-                        handleDismiss()
-                    },
-                    onRightTap: {
-                        presentationMode.wrappedValue.dismiss()
-                    }
+                    onLeftTap: handleDismiss,
+                    onRightTap: commitName
                 )
                 ScrollView {
                     UniversalSectionView {
@@ -43,21 +74,16 @@ struct EditNameChildView: View {
                         UniversalDivider()
                         EditableRowNameView(title: "Last", placeholder: "LastNamePlaceholder", text: $lastName)
                     }
-                    .onAppear {
-                        initialFirstName = firstName
-                        initialMiddleName = middleName
-                        initialLastName = lastName
-                    }
                 }
-           
             }
+
             if showUnsavedChangesModal {
                 UnsavedChangesModalView(
                     onLeave: {
                         firstName = initialFirstName
                         middleName = initialMiddleName
                         lastName = initialLastName
-                        presentationMode.wrappedValue.dismiss()
+                        dismiss()
                     },
                     onStay: {
                         showUnsavedChangesModal = false
@@ -68,23 +94,22 @@ struct EditNameChildView: View {
         .background(Color.background)
         .navigationBarBackButtonHidden(true)
     }
-    
-    private func hasUnsavedChanges() -> Bool {
-        return firstName != initialFirstName ||
-        middleName != initialMiddleName ||
-        lastName != initialLastName
-    }
-    
-    private func isFormValid() -> Bool {
-        return !firstName.trimmingCharacters(in: .whitespaces).isEmpty &&
-               !lastName.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-    
+
+    // MARK: - Private
+
     private func handleDismiss() {
-        if hasUnsavedChanges() {
+        if hasUnsavedChanges {
             showUnsavedChangesModal = true
         } else {
-            presentationMode.wrappedValue.dismiss()
+            dismiss()
         }
+    }
+
+    private func commitName() {
+        guard isFormValid else { return }
+        firstName = trimmedFirstName
+        middleName = trimmedMiddleName
+        lastName = trimmedLastName
+        dismiss()
     }
 }

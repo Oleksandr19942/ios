@@ -13,7 +13,8 @@ enum OnboardingStep: Int {
     case accountProfile = 2
     case location = 3
     case chat = 4
-    case subscription = 5
+    // TODO: Restore subscription onboarding step later.
+    // case subscription = 5
 }
 
 extension OnboardingStep {
@@ -27,8 +28,9 @@ extension OnboardingStep {
             return "account_profile"
         case .location:
             return "location"
-        case .subscription:
-            return "subscription"
+        // TODO: Restore subscription onboarding step later.
+        // case .subscription:
+        //     return "subscription"
         case .chat:
             return "chat"
         }

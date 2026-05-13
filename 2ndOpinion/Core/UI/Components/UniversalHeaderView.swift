@@ -32,7 +32,7 @@ struct UniversalHeaderView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 24, height: 24)
-                            .frame(width: 44, height: 44, alignment: .leading)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -66,7 +66,7 @@ struct UniversalHeaderView: View {
                             .scaledToFit()
                             .frame(width: 24, height: 24)
                             .foregroundColor(isRightDisabled ? .gray : activeRightColor)
-                            .frame(width: 44, height: 44, alignment: .trailing)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

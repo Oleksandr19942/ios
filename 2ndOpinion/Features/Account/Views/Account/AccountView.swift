@@ -52,7 +52,6 @@ struct AccountView: View {
                     }
                 }
             )
-            .padding(.horizontal, 8)
 
             VStack(spacing: 16) {
                 ForEach(userViewModel.sortedAssociatedAccounts, id: \.id) { user in

@@ -37,6 +37,9 @@
 "Manage profile" = "Керувати профілем";
 "Add profile" = "Додати профіль";
 "Add photo" = "Додати фото";
+"avatar_change_photo" = "Змінити фото";
+"avatar_choose_from_gallery" = "Обрати з галереї";
+"avatar_remove_photo" = "Видалити";
 "Log out" = "Вийти";
 "Delete account" = "Видалити акаунт";
 "AccountSettings" = "Налаштування";

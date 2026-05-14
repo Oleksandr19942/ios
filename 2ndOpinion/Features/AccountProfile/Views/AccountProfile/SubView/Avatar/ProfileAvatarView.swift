@@ -30,8 +30,8 @@ struct ProfileAvatarView: View {
             }
             .overlay(Circle().stroke(Color.black.opacity(0.04), lineWidth: 1))
 
-            Button { viewModel.isPhotoPickerPresented = true } label: {
-                Text("Add photo".localized)
+            Button { viewModel.isAvatarMenuPresented = true } label: {
+                Text(viewModel.avatarImage != nil ? "avatar_change_photo".localized : "Add photo".localized)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(.black)
                     .padding(.horizontal, 12)
@@ -39,6 +39,30 @@ struct ProfileAvatarView: View {
                     .background(Color.black.opacity(0.04))
                     .clipShape(Capsule())
             }
+            .overlay(alignment: .top) {
+                if viewModel.isAvatarMenuPresented {
+                    AvatarPhotoMenuView(
+                        hasPhoto: viewModel.avatarImage != nil,
+                        onGallery: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isPhotoPickerPresented = true
+                        },
+                        onCamera: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isCameraPresented = true
+                        },
+                        onRemove: {
+                            viewModel.isAvatarMenuPresented = false
+                            Task { await viewModel.removeAvatar() }
+                        }
+                    )
+                    .frame(width: 228)
+                    .offset(y: -8)
+                    .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+                }
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.isAvatarMenuPresented)
+        .zIndex(1)
     }
 }

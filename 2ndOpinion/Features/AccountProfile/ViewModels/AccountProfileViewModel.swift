@@ -33,6 +33,8 @@ final class AccountProfileViewModel: ObservableObject {
     @Published var isBirthdayPickerVisible = false
     @Published var selectedBirthdayDate = Date()
     @Published var isPhotoPickerPresented = false
+    @Published var isCameraPresented = false
+    @Published var isAvatarMenuPresented = false
     @Published var isGenderPickerPresented = false
     @Published var showMinAgeAlert = false
     @Published var avatarUploadErrorMessage: String?
@@ -233,6 +235,14 @@ final class AccountProfileViewModel: ObservableObject {
     }
 
     // MARK: - Avatar
+
+    func removeAvatar() async {
+        guard let userViewModel, let user else { return }
+        avatarImage = nil
+        user.avatar = nil
+        await userViewModel.updateUser(user: user)
+        await AvatarStorageService.remove(userID: user.id)
+    }
 
     func handlePickedImage(_ image: UIImage) async {
         guard let userViewModel, let user else { return }

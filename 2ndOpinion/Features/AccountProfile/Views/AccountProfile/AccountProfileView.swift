@@ -64,6 +64,9 @@ struct AccountProfileView: View {
             .sheet(isPresented: $viewModel.isPhotoPickerPresented) {
                 PhotoPicker(selectedImage: $pickedImage)
             }
+            .sheet(isPresented: $viewModel.isCameraPresented) {
+                CameraPickerView(selectedImage: $pickedImage)
+            }
             .overlay { birthdayPickerOverlay }
             .overlay { genderPickerOverlay }
             .alert("important".localized, isPresented: $viewModel.showMinAgeAlert) {
@@ -91,7 +94,10 @@ struct AccountProfileView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .onTapGesture { focusedField = nil }
+        .onTapGesture {
+            focusedField = nil
+            viewModel.isAvatarMenuPresented = false
+        }
     }
 
     private var formSection: some View {
@@ -113,7 +119,7 @@ struct AccountProfileView: View {
 
             ProfileInfoRow(
                 title: "gender".localized,
-                value: viewModel.selectedGenderDisplayValue,
+                value: viewModel.selectedGenderDisplayValue.isEmpty ? "please_specify".localized : viewModel.selectedGenderDisplayValue,
                 leadingSystemIcon: "sexProfile",
                 action: { viewModel.isGenderPickerPresented = true }
             )

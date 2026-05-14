@@ -9,12 +9,12 @@ import SwiftUI
 
 struct LoginView: View {
     private enum SliderConfig {
-        static let tickNanoseconds: UInt64 = 30_000_000
-        static let progressStep: CGFloat = 0.01
+        static let slideDurationSeconds: TimeInterval = 10
+        static let slideDurationNanoseconds: UInt64 = 10_000_000_000
     }
     
     private enum Layout {
-        static let authBlockVerticalOffset: CGFloat = 16
+        static let authBlockVerticalOffset: CGFloat = 20
     }
     
     @EnvironmentObject var userViewModel: UserViewModel
@@ -65,8 +65,12 @@ struct LoginView: View {
                 OnboardingSliderView(
                     slides: slides,
                     selectedSlideIndex: $viewModel.selectedSlideIndex,
-                    progressForIndex: { index in
-                        viewModel.progress(for: index)
+                    progressForIndex: { index, date in
+                        viewModel.progress(
+                            for: index,
+                            at: date,
+                            slideDuration: SliderConfig.slideDurationSeconds
+                        )
                     },
                     onSlideChanged: { oldValue, newValue in
                         viewModel.handleSelectedSlideChange(oldValue: oldValue, newValue: newValue)
@@ -132,13 +136,9 @@ struct LoginView: View {
         )
         .background(Constants.BackgroundBackgroundSecondary)
         .task(id: viewModel.selectedSlideIndex) {
-            while !Task.isCancelled && viewModel.slideProgress < 1 {
-                try? await Task.sleep(nanoseconds: SliderConfig.tickNanoseconds)
-                await viewModel.tickAutoSlide(
-                    totalSlides: slides.count,
-                    progressStep: SliderConfig.progressStep
-                )
-            }
+            try? await Task.sleep(nanoseconds: SliderConfig.slideDurationNanoseconds)
+            guard !Task.isCancelled else { return }
+            await viewModel.goToNextSlide(totalSlides: slides.count)
         }
         .alert(
             "Something went wrong".localized,

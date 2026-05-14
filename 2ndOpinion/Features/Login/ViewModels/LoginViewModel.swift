@@ -11,7 +11,7 @@ import SwiftUI
 final class LoginViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var selectedSlideIndex = 0
-    @Published var slideProgress: CGFloat = 0
+    @Published private var slideStartDate = Date()
     @Published var error: LoginErrorState?
     
     private let authService: AuthServicing
@@ -40,14 +40,6 @@ final class LoginViewModel: ObservableObject {
         error = nil
     }
     
-    func tickAutoSlide(totalSlides: Int, progressStep: CGFloat) {
-        guard !isLoading else { return }
-        slideProgress += progressStep
-        if slideProgress >= 1 {
-            goToNextSlide(totalSlides: totalSlides)
-        }
-    }
-    
     func goToNextSlide(totalSlides: Int) {
         guard totalSlides > 0 else { return }
         let nextIndex = selectedSlideIndex + 1
@@ -67,13 +59,16 @@ final class LoginViewModel: ObservableObject {
         resetProgress()
     }
     
-    func progress(for index: Int) -> CGFloat {
+    func progress(for index: Int, at date: Date, slideDuration: TimeInterval) -> CGFloat {
         if index < selectedSlideIndex { return 1 }
-        if index == selectedSlideIndex { return min(max(slideProgress, 0), 1) }
+        if index == selectedSlideIndex {
+            let elapsed = date.timeIntervalSince(slideStartDate)
+            return min(max(CGFloat(elapsed / slideDuration), 0), 1)
+        }
         return 0
     }
     
     private func resetProgress() {
-        slideProgress = 0
+        slideStartDate = Date()
     }
 }

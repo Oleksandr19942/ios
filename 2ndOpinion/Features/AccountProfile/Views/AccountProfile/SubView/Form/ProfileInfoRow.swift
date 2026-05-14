@@ -23,11 +23,16 @@ struct ProfileInfoRow: View {
 
                     Spacer()
 
-                    Text(value)
-                        .font(.system(size: 16))
-                        .foregroundColor(Constants.ForegroundForegroundSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    HStack(spacing: 4) {
+                        Text(value)
+                            .font(.system(size: 16))
+                            .foregroundColor(Constants.ForegroundForegroundSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+
+                        Image(.arrowRightGray)
+                            .frame(width: 20, height: 20)
+                    }
                 }
             }
             .padding(.horizontal, 16)

@@ -49,6 +49,14 @@ enum AvatarStorageService {
         return avatar.toImage()
     }
 
+    /// Removes the avatar from S3 and clears the local cache.
+    static func remove(userID: String) async {
+        let path = storagePath(for: userID)
+        _ = try? await Amplify.Storage.remove(path: .fromString(path))
+        let url = localCacheURL(userID: userID)
+        try? FileManager.default.removeItem(at: url)
+    }
+
     // MARK: - Helpers
 
     static func isStoragePath(_ string: String) -> Bool {

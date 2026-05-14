@@ -23,17 +23,17 @@ struct ProfileNameInputRow: View {
                 .autocorrectionDisabled(true)
                 .focused(focusedField, equals: field)
             
-            if !text.isEmpty {
-                Button { text = "" } label: {
-                    Image(.deleteNameProfile)
-                        .frame(width: 20, height: 20)
-                }
-                .contentShape(Rectangle())
-                .transition(.move(edge: .leading).combined(with: .opacity))
-                .padding(.leading, 4)
+            Button { text = "" } label: {
+                Image(.deleteNameProfile)
+                    .frame(width: 20, height: 20)
             }
+            .contentShape(Rectangle())
+            .padding(.leading, 4)
+            .opacity(text.isEmpty ? 0 : 1)
+            .scaleEffect(text.isEmpty ? 0.7 : 1)
+            .animation(.easeInOut(duration: 0.2), value: text.isEmpty)
+            .allowsHitTesting(!text.isEmpty)
         }
-        .animation(.easeInOut(duration: 0.2), value: text.isEmpty)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(minHeight: 52)

@@ -30,6 +30,5 @@ struct ContinueButton: View {
         .disabled(isDisabled)
         .padding(.top, 16)
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 }

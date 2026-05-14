@@ -1,5 +1,13 @@
 import SwiftUI
 
+struct AvatarMenuButtonBoundsKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>?
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = nextValue() ?? value
+    }
+}
+
 struct ProfileAvatarView: View {
     @ObservedObject var viewModel: AccountProfileViewModel
 
@@ -39,30 +47,8 @@ struct ProfileAvatarView: View {
                     .background(Color.black.opacity(0.04))
                     .clipShape(Capsule())
             }
-            .overlay(alignment: .top) {
-                if viewModel.isAvatarMenuPresented {
-                    AvatarPhotoMenuView(
-                        hasPhoto: viewModel.avatarImage != nil,
-                        onGallery: {
-                            viewModel.isAvatarMenuPresented = false
-                            viewModel.isPhotoPickerPresented = true
-                        },
-                        onCamera: {
-                            viewModel.isAvatarMenuPresented = false
-                            viewModel.isCameraPresented = true
-                        },
-                        onRemove: {
-                            viewModel.isAvatarMenuPresented = false
-                            Task { await viewModel.removeAvatar() }
-                        }
-                    )
-                    .frame(width: 228)
-                    .offset(y: -8)
-                    .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
-                }
-            }
+            .anchorPreference(key: AvatarMenuButtonBoundsKey.self, value: .bounds) { $0 }
         }
         .animation(.easeInOut(duration: 0.2), value: viewModel.isAvatarMenuPresented)
-        .zIndex(1)
     }
 }

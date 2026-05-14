@@ -214,6 +214,7 @@ struct MainTabContainerView: View {
                             }
                         )
                         .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
+                        .tabBarShadow()
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                     .transition(.offset(y: 24).combined(with: .opacity))
@@ -345,6 +346,7 @@ struct MainTabContainerView: View {
                                 }
                             )
                             .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
+                        .tabBarShadow()
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         } else {
                             MainTabBarView(
@@ -363,6 +365,7 @@ struct MainTabContainerView: View {
                             )
                             .padding(.horizontal, 16)
                             .padding(.bottom, tabBarBottomPadding)
+                            .tabBarShadow()
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                     }
@@ -521,6 +524,12 @@ struct MainTabContainerView: View {
     private var dismissTabLabel: some View {
         Image(.sideBarChat)
             .renderingMode(.original)
+    }
+}
+
+private extension View {
+    func tabBarShadow() -> some View {
+        shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
     }
 }
 

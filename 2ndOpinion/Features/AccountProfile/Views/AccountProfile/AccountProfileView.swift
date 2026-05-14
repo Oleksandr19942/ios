@@ -67,6 +67,9 @@ struct AccountProfileView: View {
             .sheet(isPresented: $viewModel.isCameraPresented) {
                 CameraPickerView(selectedImage: $pickedImage)
             }
+            .overlayPreferenceValue(AvatarMenuButtonBoundsKey.self) { buttonBounds in
+                avatarMenuOverlay(buttonBounds)
+            }
             .overlay { birthdayPickerOverlay }
             .overlay { genderPickerOverlay }
             .alert("important".localized, isPresented: $viewModel.showMinAgeAlert) {
@@ -124,6 +127,48 @@ struct AccountProfileView: View {
                 action: { viewModel.isGenderPickerPresented = true }
             )
             .cardStyle()
+        }
+    }
+
+    private func avatarMenuOverlay(_ buttonBounds: Anchor<CGRect>?) -> some View {
+        GeometryReader { proxy in
+            if viewModel.isAvatarMenuPresented, let buttonBounds {
+                let buttonFrame = proxy[buttonBounds]
+                let menuWidth: CGFloat = 228
+
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            viewModel.isAvatarMenuPresented = false
+                        }
+
+                    AvatarPhotoMenuView(
+                        hasPhoto: viewModel.avatarImage != nil,
+                        onGallery: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isPhotoPickerPresented = true
+                        },
+                        onCamera: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isCameraPresented = true
+                        },
+                        onRemove: {
+                            viewModel.isAvatarMenuPresented = false
+                            Task { await viewModel.removeAvatar() }
+                        }
+                    )
+                    .frame(width: menuWidth)
+                    .offset(
+                        x: buttonFrame.midX - menuWidth / 2,
+                        y: buttonFrame.minY - 8
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+                }
+                .animation(.easeInOut(duration: 0.2), value: viewModel.isAvatarMenuPresented)
+            }
         }
     }
 

@@ -111,7 +111,10 @@ struct ContentView: View {
                     MetaAnalyticsService.shared.logOnboardingStarted()
                 }
         case .accountProfile:
-            AccountProfileView(onFinish: goToNextStep)
+            AccountProfileView(
+                onBack: { goBackToLogin() },
+                onFinish: goToNextStep
+            )
         case .appleHealth:
             SyncAppleHealthView(
                 onBack: { goToPreviousStep(.appleHealth) },
@@ -161,6 +164,13 @@ struct ContentView: View {
                 userViewModel.hasCompletedOnboarding = true
                 MetaAnalyticsService.shared.logOnboardingCompleted()
             }
+        }
+    }
+
+    private func goBackToLogin() {
+        isForwardTransition = false
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            userViewModel.openLogIn = true
         }
     }
 

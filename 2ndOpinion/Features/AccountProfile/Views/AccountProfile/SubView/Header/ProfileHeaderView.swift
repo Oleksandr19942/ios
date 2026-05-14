@@ -5,15 +5,14 @@ struct ProfileHeaderView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Spacer(minLength: 44)
-//            HStack {
-//                UniversalCircleButton(action: onBack) {
-//                    Image(systemName: "chevron.left")
-//                        .font(.system(size: 18, weight: .medium))
-//                        .foregroundColor(.black)
-//                }
-//                Spacer()
-//            }
+            HStack {
+                UniversalCircleButton(action: onBack) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundColor(.black)
+                }
+                Spacer()
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("account_information".localized)

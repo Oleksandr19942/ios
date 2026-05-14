@@ -154,6 +154,10 @@
 "select_gender_message" = "Виберіть стать, призначену при народженні.";
 "continue" = "Продовжити";
 "Continue" = "Продовжити";
+"cancel_onboarding_alert_title" = "Ви впевнені, що хочете вийти?";
+"cancel_onboarding_alert_message" = "Ваш акаунт буде видалено назавжди, і ви повернетесь на екран входу. Цю дію неможливо скасувати.";
+"cancel_onboarding_confirm" = "Так, видалити";
+"cancel_onboarding_dismiss" = "Ні, продовжити";
 "important" = "ВАЖЛИВО";
 "minimum_age_message" = "Мінімально допустимий вік — 16 років.";
 "male" = "Чоловіча";

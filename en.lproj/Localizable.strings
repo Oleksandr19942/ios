@@ -150,6 +150,10 @@
 "select_gender_message" = "Select your gender assigned at birth.";
 "continue" = "Continue";
 "Continue" = "Continue";
+"cancel_onboarding_alert_title" = "Are you sure you want to exit?";
+"cancel_onboarding_alert_message" = "Your account will be permanently deleted and you'll be returned to the login screen. This action cannot be undone.";
+"cancel_onboarding_confirm" = "Yes, delete";
+"cancel_onboarding_dismiss" = "No, continue";
 "important" = "IMPORTANT";
 "minimum_age_message" = "A minimum allowed age is 16.";
 "male" = "Male";

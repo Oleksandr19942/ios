@@ -13,6 +13,10 @@ struct LoginView: View {
         static let progressStep: CGFloat = 0.01
     }
     
+    private enum Layout {
+        static let authBlockVerticalOffset: CGFloat = 16
+    }
+    
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject private var viewModel: LoginViewModel
     @State private var selectedWebsiteURL: URL?
@@ -105,7 +109,7 @@ struct LoginView: View {
                     )
                 }
                 .padding(.horizontal, 24)
-                Spacer().frame(height: 8)
+                .offset(y: Layout.authBlockVerticalOffset)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .disabled(viewModel.isLoading)

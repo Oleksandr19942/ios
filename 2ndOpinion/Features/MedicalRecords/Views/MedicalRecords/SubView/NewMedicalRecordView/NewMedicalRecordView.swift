@@ -73,7 +73,6 @@ struct NewMedicalRecordView: View {
                                     createMedicalRecordViewModel.reset()
                                     attachmentViewModel.tempAttachments.removeAll()
                                     attachmentViewModel.consumeAttachmentLimitFlag()
-                                    fileUploadViewModel.uploadedFileUrl.removeAll()
                                 }
                             }
                         }
@@ -338,16 +337,17 @@ struct NewMedicalRecordView: View {
     
     func uploadAllAttachments(userId: String, chatId: String) async -> [String] {
         var uploadedUrls: [String] = []
-        
+
+        fileUploadViewModel.clearUploadedState()
+
         for attachment in attachmentViewModel.newLocalAttachments {
             switch attachment {
             case .image(_, let url), .document(let url):
                 let fileName = url.lastPathComponent
-                
+
                 await withCheckedContinuation { continuation in
-                    fileUploadViewModel.uploadedFileUrl = []
                     fileUploadViewModel.uploadFile(fileURL: url, fileName: fileName, userId: userId, chatId: chatId)
-                    
+
                     Task {
                         while fileUploadViewModel.isUploading {
                             try? await Task.sleep(nanoseconds: 100_000_000)
@@ -358,12 +358,13 @@ struct NewMedicalRecordView: View {
                         } else {
                             print("❌ Failed to get uploaded URL for: \(fileName)")
                         }
+                        fileUploadViewModel.clearUploadedState()
                         continuation.resume()
                     }
                 }
             }
         }
-        
+
         return uploadedUrls
     }
 }

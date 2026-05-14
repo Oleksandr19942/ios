@@ -15,7 +15,7 @@ struct ProfileHeaderView: View {
 //                Spacer()
 //            }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("account_information".localized)
                     .font(.system(size: 32, weight: .semibold))
                     .kerning(0.5)
@@ -29,6 +29,7 @@ struct ProfileHeaderView: View {
 
                 Text("verify_information".localized)
                     .font(.system(size: 17))
+                    .lineSpacing(7)
                     .foregroundColor(Constants.ForegroundForegroundSecondary)
                     .lineLimit(nil)
                     .multilineTextAlignment(.leading)

@@ -15,7 +15,12 @@ struct ProfileNameInputRow: View {
 
             Spacer(minLength: 12)
 
-            TextField(placeholder, text: $text)
+            TextField(
+                "",
+                text: $text,
+                prompt: Text(placeholder)
+                    .foregroundColor(Constants.ForegroundForegroundTertiary)
+            )
                 .font(.system(size: 16))
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
                 .multilineTextAlignment(.trailing)
@@ -23,17 +28,16 @@ struct ProfileNameInputRow: View {
                 .autocorrectionDisabled(true)
                 .focused(focusedField, equals: field)
             
-            Button { text = "" } label: {
-                Image(.deleteNameProfile)
-                    .frame(width: 20, height: 20)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(.deleteNameProfile)
+                        .frame(width: 20, height: 20)
+                }
+                .contentShape(Rectangle())
+                .padding(.leading, 4)
             }
-            .contentShape(Rectangle())
-            .padding(.leading, 4)
-            .opacity(text.isEmpty ? 0 : 1)
-            .scaleEffect(text.isEmpty ? 0.7 : 1)
-            .animation(.easeInOut(duration: 0.2), value: text.isEmpty)
-            .allowsHitTesting(!text.isEmpty)
         }
+        .animation(nil, value: text.isEmpty)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(minHeight: 52)

@@ -146,8 +146,10 @@
 "name" = "Name";
 "please_specify" = "Please specify";
 "gender" = "Gender";
+"sex" = "Sex";
 "select_gender_message" = "Select your gender assigned at birth.";
 "continue" = "Continue";
+"Continue" = "Continue";
 "important" = "IMPORTANT";
 "minimum_age_message" = "A minimum allowed age is 16.";
 "male" = "Male";
@@ -755,6 +757,7 @@
 "FirstNamePlaceholder" = "First Name";
 "OptionalPlaceholder" = "Optional";
 "LastNamePlaceholder" = "Last Name";
+"please_enter" = "Please enter";
 "EmptyNameAlert" = "First Name and Last Name should not be empty";
 "OK" = "OK";
 "Cancel" = "Cancel";

@@ -6,6 +6,10 @@ struct ProfileInfoRow: View {
     var leadingSystemIcon: String? = nil
     let action: () -> Void
 
+    private var valueColor: Color {
+        value == "please_specify".localized ? Constants.ForegroundForegroundTertiary : Constants.ForegroundForegroundSecondary
+    }
+
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
@@ -22,11 +26,12 @@ struct ProfileInfoRow: View {
                         .foregroundColor(.black)
 
                     Spacer()
-
+                        .foregroundColor(Constants.ForegroundForegroundTertiary)
+                        .foregroundColor(Constants.ForegroundForegroundSecondary)
                     HStack(spacing: 4) {
                         Text(value)
                             .font(.system(size: 16))
-                            .foregroundColor(Constants.ForegroundForegroundSecondary)
+                            .foregroundColor(valueColor)
                             .lineLimit(1)
                             .truncationMode(.tail)
 

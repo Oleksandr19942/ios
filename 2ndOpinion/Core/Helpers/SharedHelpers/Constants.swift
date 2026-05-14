@@ -64,4 +64,5 @@ struct Constants {
     static let AuthAppleButtonBackground: Color = Color(red: 38 / 255, green: 38 / 255, blue: 38 / 255)
     static let FillsFillsSecondary: Color = .black.opacity(0.04)
     static let ForegroundForegroundTertiary: Color = Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.32)
+    static let BorderBorderSubtle: Color = .white.opacity(0.16)
 }

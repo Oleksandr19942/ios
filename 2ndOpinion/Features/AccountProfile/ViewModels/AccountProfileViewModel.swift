@@ -40,7 +40,6 @@ final class AccountProfileViewModel: ObservableObject {
     @Published var avatarUploadErrorMessage: String?
     @Published private(set) var birthdayDisplayValue = "please_specify".localized
     @Published private(set) var selectedGenderDisplayValue = "please_specify".localized
-    @Published private(set) var incompleteFieldsMessage = ""
     @Published private(set) var isFormIncomplete = true
 
     // MARK: - Private
@@ -281,24 +280,6 @@ final class AccountProfileViewModel: ObservableObject {
         let isNameMissing = trimmedFirstName.isEmpty || trimmedLastName.isEmpty
         let isGenderMissing = selectedGenderOption == nil
         let isBirthdayMissing = userViewModel.user?.birthday == nil
-
-        var missingFields: [String] = []
-        if isNameMissing { missingFields.append("name".localized) }
-        if isGenderMissing { missingFields.append("gender".localized) }
-        if isBirthdayMissing { missingFields.append("date of birth".localized) }
-
-        switch missingFields.count {
-        case 0:
-            incompleteFieldsMessage = ""
-        case 1:
-            incompleteFieldsMessage = String(format: "one_field_missing".localized, missingFields[0])
-        case 2:
-            incompleteFieldsMessage = String(format: "two_fields_missing".localized, missingFields[0], missingFields[1])
-        case 3:
-            incompleteFieldsMessage = "three_fields_missing".localized
-        default:
-            incompleteFieldsMessage = "all_fields_missing".localized
-        }
 
         isFormIncomplete = isNameMissing || isGenderMissing || isBirthdayMissing
     }

@@ -150,8 +150,10 @@
 "name" = "Ім'я";
 "please_specify" = "Будь ласка, вкажіть";
 "gender" = "Стать";
+"sex" = "Стать";
 "select_gender_message" = "Виберіть стать, призначену при народженні.";
 "continue" = "Продовжити";
+"Continue" = "Продовжити";
 "important" = "ВАЖЛИВО";
 "minimum_age_message" = "Мінімально допустимий вік — 16 років.";
 "male" = "Чоловіча";
@@ -757,6 +759,7 @@
 "FirstNamePlaceholder" = "Ім'я";
 "OptionalPlaceholder" = "За бажанням";
 "LastNamePlaceholder" = "Прізвище";
+"please_enter" = "Будь ласка, введіть";
 "EmptyNameAlert" = "Ім'я та прізвище не повинні бути порожніми";
 "OK" = "OK";
 "Cancel" = "Скасувати";

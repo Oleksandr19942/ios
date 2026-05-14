@@ -111,23 +111,19 @@ struct AccountProfileView: View {
 
             ProfileInfoRow(
                 title: "DateOfBirth".localized,
-                value: viewModel.birthdayDisplayValue == "please_specify".localized ? "" : viewModel.birthdayDisplayValue,
+                value: viewModel.birthdayDisplayValue,
                 leadingSystemIcon: "dateProfile",
                 action: { viewModel.toggleBirthdayPicker() }
             )
             .cardStyle()
 
             ProfileInfoRow(
-                title: "gender".localized,
-                value: viewModel.selectedGenderDisplayValue.isEmpty ? "please_specify".localized : viewModel.selectedGenderDisplayValue,
+                title: "sex".localized,
+                value: viewModel.selectedGenderDisplayValue,
                 leadingSystemIcon: "sexProfile",
                 action: { viewModel.isGenderPickerPresented = true }
             )
             .cardStyle()
-            
-            if viewModel.isFormIncomplete {
-                ValidationMessageView(message: viewModel.incompleteFieldsMessage)
-            }
         }
     }
 

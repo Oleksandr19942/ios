@@ -35,7 +35,7 @@ struct ChildProfileForm: View {
     private var birthdayRow: some View {
         ProfileInfoRow(
             title: "DateOfBirth".localized,
-            value: viewModel.birthday ?? "",
+            value: viewModel.birthday ?? "please_specify".localized,
             leadingSystemIcon: "dateProfile",
             action: { viewModel.toggleBirthdayPicker() }
         )
@@ -44,7 +44,7 @@ struct ChildProfileForm: View {
     private var genderRow: some View {
         ProfileInfoRow(
             title: "gender".localized,
-            value: viewModel.gender,
+            value: viewModel.genderDisplayValue,
             leadingSystemIcon: "sexProfile",
             action: { viewModel.showGenderPicker() }
         )

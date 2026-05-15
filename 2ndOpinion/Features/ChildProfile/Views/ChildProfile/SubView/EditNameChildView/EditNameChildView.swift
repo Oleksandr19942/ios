@@ -68,11 +68,11 @@ struct EditNameChildView: View {
                 )
                 ScrollView {
                     UniversalSectionView {
-                        EditableRowNameView(title: "First", placeholder: "FirstNamePlaceholder", text: $firstName)
+                        EditableRowNameView(title: "First", placeholder: "FirstNamePlaceholder", text: $firstName, maxLength: 15)
                         UniversalDivider()
-                        EditableRowNameView(title: "Middle", placeholder: "OptionalPlaceholder", text: $middleName)
+                        EditableRowNameView(title: "Middle", placeholder: "OptionalPlaceholder", text: $middleName, maxLength: 15)
                         UniversalDivider()
-                        EditableRowNameView(title: "Last", placeholder: "LastNamePlaceholder", text: $lastName)
+                        EditableRowNameView(title: "Last", placeholder: "LastNamePlaceholder", text: $lastName, maxLength: 15)
                     }
                 }
             }

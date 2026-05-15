@@ -103,6 +103,10 @@ final class ChildProfileViewModel: ObservableObject {
         "\(firstName) \(lastName)".trimmingCharacters(in: .whitespaces)
     }
 
+    var genderDisplayValue: String {
+        gender.isEmpty ? "please_specify".localized : gender
+    }
+
     private var trimmedFirstName: String {
         firstName.trimmingCharacters(in: .whitespacesAndNewlines)
     }

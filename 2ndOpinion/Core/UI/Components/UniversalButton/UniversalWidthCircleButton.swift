@@ -56,6 +56,7 @@ struct UniversalWidthCircleButton<Content: View>: View {
             .frame(height: backgroundColor == nil ? 44 : 32)
             .clipShape(shape)
             .contentShape(shape)
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         } else {
             Button(action: action) {
                 Group {
@@ -73,6 +74,7 @@ struct UniversalWidthCircleButton<Content: View>: View {
                 .contentShape(shape)
             }
             .buttonStyle(.plain)
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         }
     }
 }

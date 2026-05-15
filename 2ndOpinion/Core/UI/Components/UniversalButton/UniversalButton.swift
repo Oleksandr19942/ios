@@ -42,6 +42,7 @@ struct UniversalCircleButton<Content: View>: View {
                     height: size
                 )
             )
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         } else {
             Button(action: action) {
                 content()
@@ -50,6 +51,7 @@ struct UniversalCircleButton<Content: View>: View {
                     .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             }
             .buttonStyle(.plain)
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         }
     }
 }

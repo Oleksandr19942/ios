@@ -24,6 +24,8 @@ struct BirthdayPickerSheet: View {
             )
             .datePickerStyle(.graphical)
             .labelsHidden()
+            .tint(Constants.AccentsBrand)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

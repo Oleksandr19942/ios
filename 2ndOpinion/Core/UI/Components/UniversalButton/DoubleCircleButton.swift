@@ -92,6 +92,7 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
             .contentShape(shape)
             .scaleEffect(isAnySidePressed ? 1.2 : 1.0)
             .animation(.spring(duration: 0.48, bounce: 0.26), value: isAnySidePressed)
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         } else {
             HStack(spacing: 0) {
                 Button(action: leftAction) {
@@ -111,6 +112,7 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
             .frame(height: height)
             .glassCardStyle(cornerRadius: cornerRadius)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
         }
     }
 }

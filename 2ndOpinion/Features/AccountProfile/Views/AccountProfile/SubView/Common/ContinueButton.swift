@@ -10,12 +10,12 @@ struct ContinueButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("confirm".localized)
+            Text("Continue".localized)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.white)
+                .foregroundColor(isDisabled ? Constants.ForegroundForegroundTertiary : .white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
-                .background(isDisabled ? Color.black.opacity(0.04) : Color.blue43)
+                .background(isDisabled ? Constants.FillsFillsPrimary : Color.blue43)
                 .clipShape(shape)
         }
         .buttonStyle(
@@ -30,6 +30,5 @@ struct ContinueButton: View {
         .disabled(isDisabled)
         .padding(.top, 16)
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 }

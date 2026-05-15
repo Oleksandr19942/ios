@@ -20,6 +20,7 @@ struct FeatureDescriptionView: View {
 
             Text(subtitle)
                 .font(.system(size: 17, weight: .regular))
+                .lineSpacing(7)
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
         }
         .padding(.top, 24)

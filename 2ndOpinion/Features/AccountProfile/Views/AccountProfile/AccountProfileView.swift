@@ -10,23 +10,32 @@ struct AccountProfileView: View {
     @EnvironmentObject private var pushManager: PushService
     @Environment(NetworkMonitor.self) private var networkMonitor
 
+    var onBack: (() -> Void)?
     var onFinish: ((OnboardingStep) -> Void)?
 
     @StateObject private var viewModel: AccountProfileViewModel
     @State private var pickedImage: UIImage?
     @FocusState private var focusedField: AccountProfileNameField?
+    @State private var showCancelAlert = false
+    @State private var isDeletingAccount = false
 
     init(
         viewModel: AccountProfileViewModel,
+        onBack: (() -> Void)? = nil,
         onFinish: ((OnboardingStep) -> Void)? = nil
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.onBack = onBack
         self.onFinish = onFinish
     }
 
     @MainActor
-    init(onFinish: ((OnboardingStep) -> Void)? = nil) {
+    init(
+        onBack: (() -> Void)? = nil,
+        onFinish: ((OnboardingStep) -> Void)? = nil
+    ) {
         _viewModel = StateObject(wrappedValue: AccountProfileViewModel())
+        self.onBack = onBack
         self.onFinish = onFinish
     }
 
@@ -64,6 +73,12 @@ struct AccountProfileView: View {
             .sheet(isPresented: $viewModel.isPhotoPickerPresented) {
                 PhotoPicker(selectedImage: $pickedImage)
             }
+            .sheet(isPresented: $viewModel.isCameraPresented) {
+                CameraPickerView(selectedImage: $pickedImage)
+            }
+            .overlayPreferenceValue(AvatarMenuButtonBoundsKey.self) { buttonBounds in
+                avatarMenuOverlay(buttonBounds)
+            }
             .overlay { birthdayPickerOverlay }
             .overlay { genderPickerOverlay }
             .alert("important".localized, isPresented: $viewModel.showMinAgeAlert) {
@@ -71,16 +86,50 @@ struct AccountProfileView: View {
             } message: {
                 Text("minimum_age_message".localized)
             }
+            .alert("cancel_onboarding_alert_title".localized, isPresented: $showCancelAlert) {
+                Button("cancel_onboarding_confirm".localized, role: .destructive) {
+                    Task { await handleAccountDeletion() }
+                }
+                Button("cancel_onboarding_dismiss".localized, role: .cancel) {}
+            } message: {
+                Text("cancel_onboarding_alert_message".localized)
+            }
             .overlay {
                 if !networkMonitor.isConnected { NetworkErrorLabel() }
             }
+            .overlay {
+                if isDeletingAccount {
+                    ZStack {
+                        Color.black.opacity(0.2)
+                            .ignoresSafeArea()
+                        CustomProgressView()
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: isDeletingAccount)
         }
+    }
+
+    @MainActor
+    private func handleAccountDeletion() async {
+        UserDefaults.standard.set(OnboardingStep.accountProfile.rawValue, forKey: "onboardingStep")
+        isDeletingAccount = true
+        await userViewModel.deleteMainUser()
+        isDeletingAccount = false
+        onBack?()
     }
 
     private var scrollContent: some View {
         ScrollView {
             VStack(spacing: 32) {
-                ProfileHeaderView(onBack: { dismiss() })
+                ProfileHeaderView(onBack: {
+                    if onBack != nil {
+                        showCancelAlert = true
+                    } else {
+                        dismiss()
+                    }
+                })
                 ProfileAvatarView(viewModel: viewModel)
                 formSection
             }
@@ -91,7 +140,10 @@ struct AccountProfileView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .onTapGesture { focusedField = nil }
+        .onTapGesture {
+            focusedField = nil
+            viewModel.isAvatarMenuPresented = false
+        }
     }
 
     private var formSection: some View {
@@ -105,22 +157,60 @@ struct AccountProfileView: View {
 
             ProfileInfoRow(
                 title: "DateOfBirth".localized,
-                value: viewModel.birthdayDisplayValue == "please_specify".localized ? "" : viewModel.birthdayDisplayValue,
+                value: viewModel.birthdayDisplayValue,
                 leadingSystemIcon: "dateProfile",
                 action: { viewModel.toggleBirthdayPicker() }
             )
             .cardStyle()
 
             ProfileInfoRow(
-                title: "gender".localized,
+                title: "sex".localized,
                 value: viewModel.selectedGenderDisplayValue,
                 leadingSystemIcon: "sexProfile",
                 action: { viewModel.isGenderPickerPresented = true }
             )
             .cardStyle()
-            
-            if viewModel.isFormIncomplete {
-                ValidationMessageView(message: viewModel.incompleteFieldsMessage)
+        }
+    }
+
+    private func avatarMenuOverlay(_ buttonBounds: Anchor<CGRect>?) -> some View {
+        GeometryReader { proxy in
+            if viewModel.isAvatarMenuPresented, let buttonBounds {
+                let buttonFrame = proxy[buttonBounds]
+                let menuWidth: CGFloat = 228
+
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            viewModel.isAvatarMenuPresented = false
+                        }
+
+                    AvatarPhotoMenuView(
+                        hasPhoto: viewModel.avatarImage != nil,
+                        onGallery: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isPhotoPickerPresented = true
+                        },
+                        onCamera: {
+                            viewModel.isAvatarMenuPresented = false
+                            viewModel.isCameraPresented = true
+                        },
+                        onRemove: {
+                            viewModel.isAvatarMenuPresented = false
+                            Task { await viewModel.removeAvatar() }
+                        }
+                    )
+                    .frame(width: menuWidth)
+                    .offset(
+                        x: buttonFrame.midX - menuWidth / 2,
+                        y: buttonFrame.minY - 8
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+                }
+                .animation(.easeInOut(duration: 0.2), value: viewModel.isAvatarMenuPresented)
             }
         }
     }

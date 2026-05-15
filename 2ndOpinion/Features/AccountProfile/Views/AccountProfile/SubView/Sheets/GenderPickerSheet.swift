@@ -19,7 +19,7 @@ struct GenderPickerSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetToolbar(title: "gender".localized) {
+            sheetToolbar(title: "sex".localized) {
                 viewModel.isGenderPickerPresented = false
             }
 

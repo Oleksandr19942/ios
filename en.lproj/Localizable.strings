@@ -38,6 +38,9 @@
 "Manage profile" = "Manage profile";
 "Add profile" = "Add profile";
 "Add photo" = "Add photo";
+"avatar_change_photo" = "Change photo";
+"avatar_choose_from_gallery" = "Choose from gallery";
+"avatar_remove_photo" = "Remove";
 "Log out" = "Log out";
 "Delete account" = "Delete account";
 "AccountSettings" = "Settings";
@@ -143,8 +146,14 @@
 "name" = "Name";
 "please_specify" = "Please specify";
 "gender" = "Gender";
+"sex" = "Sex";
 "select_gender_message" = "Select your gender assigned at birth.";
 "continue" = "Continue";
+"Continue" = "Continue";
+"cancel_onboarding_alert_title" = "Are you sure you want to exit?";
+"cancel_onboarding_alert_message" = "Your account will be permanently deleted and you'll be returned to the login screen. This action cannot be undone.";
+"cancel_onboarding_confirm" = "Yes, delete";
+"cancel_onboarding_dismiss" = "No, continue";
 "important" = "IMPORTANT";
 "minimum_age_message" = "A minimum allowed age is 16.";
 "male" = "Male";
@@ -176,11 +185,11 @@
 "onboarding_subtitle" = "AI-powered insights to help you understand your health.";
 "Medical records" = "Medical records";
 "onboarding.slide.chat.title" = "Chat";
-"onboarding.slide.chat.subtitle" = "Talk through a health concern or explore any health-related topic.";
+"onboarding.slide.chat.subtitle" = "Talk through a health concern or explore any health-related topic";
 "onboarding.slide.medical_records.title" = "Medical records";
-"onboarding.slide.medical_records.subtitle" = "Get more personalized responses based on your health history.";
+"onboarding.slide.medical_records.subtitle" = "Get more personalized responses based on your health history";
 "onboarding.slide.summaries.title" = "Summaries";
-"onboarding.slide.summaries.subtitle" = "Receive detailed insights tailored to your health concerns.";
+"onboarding.slide.summaries.subtitle" = "Receive detailed insights tailored to your health concerns";
 "continue_with_google" = "Continue with Google";
 "continue_with_apple" = "Continue with Apple";
 "login_consent_text" = "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy";
@@ -752,6 +761,7 @@
 "FirstNamePlaceholder" = "First Name";
 "OptionalPlaceholder" = "Optional";
 "LastNamePlaceholder" = "Last Name";
+"please_enter" = "Please enter";
 "EmptyNameAlert" = "First Name and Last Name should not be empty";
 "OK" = "OK";
 "Cancel" = "Cancel";

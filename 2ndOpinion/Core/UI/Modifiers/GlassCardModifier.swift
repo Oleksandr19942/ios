@@ -17,20 +17,8 @@ struct GlassCardModifier: ViewModifier {
         case none
     }
 
-    private var shadowYOffset: CGFloat {
-        switch shadowType {
-        case .bottom: 3
-        case .top: -3
-        case .none: 0
-        }
-    }
-
-    private var ambientShadowColor: Color {
-        shadowType == .none ? .clear : .black.opacity(0.04)
-    }
-
-    private var contactShadowColor: Color {
-        shadowType == .none ? .clear : .black.opacity(0.07)
+    private var shadowColor: Color {
+        shadowType == .none ? .clear : .black.opacity(0.12)
     }
 
     private var shape: RoundedRectangle {
@@ -67,16 +55,10 @@ struct GlassCardModifier: ViewModifier {
             .background(backgroundView)
             .clipShape(shape)
             .shadow(
-                color: ambientShadowColor,
-                radius: shadowType == .none ? 0 : 7,
+                color: shadowColor,
+                radius: shadowType == .none ? 0 : 40,
                 x: 0,
-                y: shadowYOffset
-            )
-            .shadow(
-                color: contactShadowColor,
-                radius: shadowType == .none ? 0 : 1.5,
-                x: 0,
-                y: shadowYOffset == 0 ? 0 : shadowYOffset * 0.5
+                y: shadowType == .none ? 0 : 8
             )
     }
 }

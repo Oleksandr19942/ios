@@ -67,5 +67,6 @@ struct AuthButtonView: View {
                 height: nil
             )
         )
+        .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
     }
 }

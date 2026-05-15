@@ -28,7 +28,6 @@ struct FeatureActionButtonsView: View {
             .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52, alignment: .center)
             .background(shape.fill(Color("blue43")))
         }
-        .padding(.bottom, 8)
         .buttonStyle(
             InteractiveGlassStyle(
                 shape: shape,

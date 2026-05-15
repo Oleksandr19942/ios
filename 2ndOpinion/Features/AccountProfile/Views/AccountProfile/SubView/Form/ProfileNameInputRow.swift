@@ -15,7 +15,12 @@ struct ProfileNameInputRow: View {
 
             Spacer(minLength: 12)
 
-            TextField(placeholder, text: $text)
+            TextField(
+                "",
+                text: $text,
+                prompt: Text(placeholder)
+                    .foregroundColor(Constants.ForegroundForegroundTertiary)
+            )
                 .font(.system(size: 16))
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
                 .multilineTextAlignment(.trailing)
@@ -29,11 +34,10 @@ struct ProfileNameInputRow: View {
                         .frame(width: 20, height: 20)
                 }
                 .contentShape(Rectangle())
-                .transition(.move(edge: .leading).combined(with: .opacity))
                 .padding(.leading, 4)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: text.isEmpty)
+        .animation(nil, value: text.isEmpty)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(minHeight: 52)

@@ -21,7 +21,7 @@ struct OnboardingSliderView: View {
 
     let slides: [OnboardingSlide]
     @Binding var selectedSlideIndex: Int
-    let progressForIndex: (Int) -> CGFloat
+    let progressForIndex: (Int, Date) -> CGFloat
     let onSlideChanged: (Int, Int) -> Void
     let onPreviousTap: () -> Void
     let onNextTap: () -> Void
@@ -71,31 +71,33 @@ struct OnboardingSliderView: View {
 
 private struct SlideIndicatorView: View {
     let slidesCount: Int
-    let progressForIndex: (Int) -> CGFloat
+    let progressForIndex: (Int, Date) -> CGFloat
     
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<slidesCount, id: \.self) { index in
-                GeometryReader { geometry in
-                    let clampedProgress = min(max(progressForIndex(index), 0), 1)
+        TimelineView(.animation) { timeline in
+            HStack(spacing: 8) {
+                ForEach(0..<slidesCount, id: \.self) { index in
+                    GeometryReader { geometry in
+                        let clampedProgress = min(max(progressForIndex(index, timeline.date), 0), 1)
 
-                    ZStack(alignment: .leading) {
-                        Rectangle()
-                            .foregroundColor(.clear)
-                            .frame(maxWidth: .infinity, minHeight: 4, maxHeight: 4)
-                            .background(Constants.FillsFillsPrimary)
-                            .cornerRadius(9999)
-                        
-                        Capsule()
-                            .fill(Constants.AccentsBrand)
-                            .frame(width: geometry.size.width * clampedProgress)
+                        ZStack(alignment: .leading) {
+                            Rectangle()
+                                .foregroundColor(.clear)
+                                .frame(maxWidth: .infinity, minHeight: 3, maxHeight: 3)
+                                .background(Constants.FillsFillsPrimary)
+                                .cornerRadius(9999)
+
+                            Capsule()
+                                .fill(Constants.AccentsBrand)
+                                .frame(width: geometry.size.width * clampedProgress)
+                        }
                     }
+                    .frame(height: 3)
                 }
-                .frame(height: 4)
             }
+            .frame(height: 3)
+            .frame(maxWidth: .infinity)
         }
-        .frame(height: 4)
-        .frame(maxWidth: .infinity)
     }
 }
 

@@ -62,7 +62,7 @@ struct CustomTextField: View {
     }
 
     private var textFieldTopPadding: CGFloat {
-        0
+        8
     }
 
     @ViewBuilder
@@ -198,7 +198,7 @@ struct CustomTextField: View {
                     TextField("", text: textFieldBinding, prompt: Text(placeholderKey.localized).foregroundStyle(Color.black.opacity(0.32)), axis: .vertical)
                         .textFieldStyle(PlainTextFieldStyle())
                         .tint(.black)
-                        .padding(.top, textFieldTopPadding)
+                        .padding(.top, showsInlineChatButtons ? textFieldTopPadding : 0)
                         .padding(.leading, 4)
                         .frame(
                             maxWidth: .infinity,

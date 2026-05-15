@@ -96,6 +96,7 @@ struct ChatView: View {
                     },
                     accountOverlayNamespace: accountOverlayNamespace,
                     accountOverlayHeroID: "accountOverlayHero",
+                    onViewNotesFromToast: { switchMainSection(to: .notes) },
                     isSavedMessages: false
                 )
                 .task(id: searchText) {

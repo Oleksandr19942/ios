@@ -32,6 +32,8 @@ struct ChatInterface: View {
     let onCreateChatButtonTap: () -> Void
     let accountOverlayNamespace: Namespace.ID
     let accountOverlayHeroID: String
+    /// Wire from main chat so "View notes" matches header Notes tab (teardown + navigate). Optional for Notes-only screens.
+    var onViewNotesFromToast: (() -> Void)? = nil
     
     @FocusState private var searchFieldIsFocused: Bool
     
@@ -279,7 +281,11 @@ struct ChatInterface: View {
                 }
             }
             
-            ToastView(toast: Toast(message: toastMessage, type: toastType), isShowing: $isShowingToast)
+            ToastView(
+                toast: Toast(message: toastMessage, type: toastType),
+                isShowing: $isShowingToast,
+                onViewNotesTap: onViewNotesFromToast
+            )
                 .padding(.top, 64)
                 .zIndex(1000)
                 .onChange(of: isShowingToast) { _, newValue in

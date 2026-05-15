@@ -189,9 +189,9 @@
 "onboarding_subtitle" = "AI-поради, які допомагають зрозуміти ваш стан здоров’я.";
 "Medical records" = "Медичні записи";
 "onboarding.slide.chat.title" = "Чат";
-"onboarding.slide.chat.subtitle" = "Обговоріть проблему зі здоров’ям або будь-яку тему про здоров’я";
+"onboarding.slide.chat.subtitle" = "Обговорюйте своє самопочуття та інші теми про здоров’я";
 "onboarding.slide.medical_records.title" = "Медичні записи";
-"onboarding.slide.medical_records.subtitle" = "Отримуйте більш персоналізовані відповіді на основі вашої історії здоров’я";
+"onboarding.slide.medical_records.subtitle" = "Отримуйте поради з урахуванням вашої історії здоров’я";
 "onboarding.slide.summaries.title" = "Підсумки";
 "onboarding.slide.summaries.subtitle" = "Отримуйте детальні висновки, адаптовані до ваших запитів щодо здоров’я";
 "continue_with_google" = "Продовжити з Google";

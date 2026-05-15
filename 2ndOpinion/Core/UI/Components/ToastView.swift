@@ -58,6 +58,8 @@ struct ToastView: View {
     
     let toast: Toast
     @Binding var isShowing: Bool
+    /// Preferred path from chat (matches `ChatView.switchMainSection(to: .notes)`). Falls back to `navigate(to: .savedMessages)` when nil.
+    var onViewNotesTap: (() -> Void)? = nil
     
     var body: some View {
         VStack {
@@ -83,12 +85,17 @@ struct ToastView: View {
                             withAnimation {
                                 isShowing = false
                             }
-                            navigationManager.navigate(to: .savedMessages)
+                            if let onViewNotesTap {
+                                onViewNotesTap()
+                            } else {
+                                navigationManager.navigate(to: .savedMessages)
+                            }
                         } label: {
                             Text("View notes".localized)
                                 .customFont(style: .bodyMMedium)
                                 .foregroundColor(.white)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding()

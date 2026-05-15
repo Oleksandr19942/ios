@@ -43,7 +43,6 @@ struct OnboardingSliderView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.horizontal, 24)
                 .padding(.top, 16)
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .onChange(of: selectedSlideIndex) { oldValue, newValue in
@@ -103,21 +102,39 @@ private struct SlideIndicatorView: View {
 
 private struct SlideCardView: View {
     let slide: OnboardingSlide
-    
+
     var body: some View {
         VStack(spacing: 8) {
             Image(slide.image)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 342, height: 318)
+                .frame(maxWidth: .infinity)
+                .frame(maxHeight: 318)
             
+            SlideTextContentView(
+                title: slide.title,
+                subtitle: slide.subtitle,
+                image: slide.subImage
+            )
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}
+
+private struct SlideTextContentView: View {
+    let title: String
+    let subtitle: String
+    let image: String
+
+    var body: some View {
+        VStack(spacing: 8) {
             HStack(spacing: 4) {
-                Image(slide.subImage)
+                Image(image)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 20, height: 20)
-                
-                Text(slide.title)
+
+                Text(title)
                     .font(.system(size: 17, weight: .medium))
                     .foregroundColor(Constants.ForegroundForegroundPrimary)
                     .multilineTextAlignment(.leading)
@@ -128,13 +145,13 @@ private struct SlideCardView: View {
             .cornerRadius(12)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(slide.subtitle)
+            Text(subtitle)
                 .font(.system(size: 32, weight: .semibold))
                 .foregroundColor(Constants.ForegroundForegroundPrimary)
                 .kerning(0.5)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 24)
     }
 }

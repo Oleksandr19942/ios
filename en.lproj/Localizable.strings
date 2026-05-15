@@ -38,7 +38,7 @@
 "Manage profile" = "Manage profile";
 "Add profile" = "Add profile";
 "Add photo" = "Add photo";
-"avatar_change_photo" = "Change photo";
+"avatar_change_photo" = "Change";
 "avatar_choose_from_gallery" = "Choose from gallery";
 "avatar_remove_photo" = "Remove";
 "Log out" = "Log out";
@@ -150,12 +150,12 @@
 "select_gender_message" = "Select your gender assigned at birth.";
 "continue" = "Continue";
 "Continue" = "Continue";
-"cancel_onboarding_alert_title" = "Are you sure you want to exit?";
-"cancel_onboarding_alert_message" = "Your account will be permanently deleted and you'll be returned to the login screen. This action cannot be undone.";
-"cancel_onboarding_confirm" = "Yes, delete";
-"cancel_onboarding_dismiss" = "No, continue";
+"cancel_onboarding_alert_title" = "Are you sure you want to leave?";
+"cancel_onboarding_alert_message" = "Your progress won't be saved, and you'll be returned to the login screen.";
+"cancel_onboarding_confirm" = "Yes, leave";
+"cancel_onboarding_dismiss" = "No, stay";
 "important" = "IMPORTANT";
-"minimum_age_message" = "A minimum allowed age is 16.";
+"minimum_age_message" = "Minimum allowed age is 16.";
 "male" = "Male";
 "female" = "Female";
 "prefer_not_to_say" = "Prefer not to say";

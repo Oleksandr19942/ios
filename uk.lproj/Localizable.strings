@@ -37,7 +37,7 @@
 "Manage profile" = "Керувати профілем";
 "Add profile" = "Додати профіль";
 "Add photo" = "Додати фото";
-"avatar_change_photo" = "Змінити фото";
+"avatar_change_photo" = "Змінити";
 "avatar_choose_from_gallery" = "Обрати з галереї";
 "avatar_remove_photo" = "Видалити";
 "Log out" = "Вийти";
@@ -145,7 +145,7 @@
 
 //MARK: ACCOUNTPROFILE
 "confirm" = "Підтвердити";
-"account_information" = "Завершіть свій профіль";
+"account_information" = "Завершіть профіль";
 "verify_information" = "Ваші дані допомагають нам підтвердити вашу особу та персоналізувати ваші інсайти щодо здоров'я.";
 "name" = "Ім'я";
 "please_specify" = "Будь ласка, вкажіть";
@@ -155,9 +155,9 @@
 "continue" = "Продовжити";
 "Continue" = "Продовжити";
 "cancel_onboarding_alert_title" = "Ви впевнені, що хочете вийти?";
-"cancel_onboarding_alert_message" = "Ваш акаунт буде видалено назавжди, і ви повернетесь на екран входу. Цю дію неможливо скасувати.";
-"cancel_onboarding_confirm" = "Так, видалити";
-"cancel_onboarding_dismiss" = "Ні, продовжити";
+"cancel_onboarding_alert_message" = "Ваш прогрес не буде збережено, і ви повернетесь на екран входу.";
+"cancel_onboarding_confirm" = "Так, вийти";
+"cancel_onboarding_dismiss" = "Ні, залишитись";
 "important" = "ВАЖЛИВО";
 "minimum_age_message" = "Мінімально допустимий вік — 16 років.";
 "male" = "Чоловіча";

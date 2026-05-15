@@ -19,7 +19,6 @@ struct ProfileHeaderView: View {
                     .font(.system(size: 32, weight: .semibold))
                     .kerning(0.5)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
                     .allowsTightening(true)
                     .layoutPriority(1)
                     .multilineTextAlignment(.leading)
@@ -36,6 +35,8 @@ struct ProfileHeaderView: View {
                     .layoutPriority(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.top, 8)
+            .padding(.leading, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -72,31 +72,38 @@ func sheetToolbar(title: String, onClose: @escaping () -> Void) -> some View {
     .padding(.bottom, 12)
 }
 
+@ViewBuilder
 func sheetFooter(
     action: @escaping () -> Void,
     isEnabled: Bool = true
 ) -> some View {
     let shape = Capsule()
-    
-    return Button(action: action) {
+    let button = Button(action: action) {
         Text("Done".localized)
             .font(.system(size: 16, weight: .medium))
             .foregroundColor(isEnabled ? .white : Constants.ForegroundForegroundTertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(isEnabled ? Color.blue43 : Constants.FillsFillsSecondary)
+            .background(isEnabled ? Color.blue43 : Constants.FillsFillsPrimaryButton)
             .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
             .clipShape(shape)
     }
-    .buttonStyle(
-        InteractiveGlassStyle(
-            shape: shape,
-            tintOpacity: 1,
-            scale: 1.02,
-            width: nil,
-            height: nil
-        )
-    )
     .disabled(!isEnabled)
+
+    Group {
+        if isEnabled {
+            button.buttonStyle(
+                InteractiveGlassStyle(
+                    shape: shape,
+                    tintOpacity: 1,
+                    scale: 1.02,
+                    width: nil,
+                    height: nil
+                )
+            )
+        } else {
+            button.buttonStyle(.plain)
+        }
+    }
     .padding(16)
 }

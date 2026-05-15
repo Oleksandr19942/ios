@@ -13,10 +13,6 @@ struct LoginView: View {
         static let slideDurationNanoseconds: UInt64 = 10_000_000_000
     }
     
-    private enum Layout {
-        static let authBlockVerticalOffset: CGFloat = 20
-    }
-    
     @EnvironmentObject var userViewModel: UserViewModel
     @StateObject private var viewModel: LoginViewModel
     @State private var selectedWebsiteURL: URL?
@@ -36,13 +32,13 @@ struct LoginView: View {
             subtitle: "onboarding.slide.medical_records.subtitle".localized,
             image: "onboarding2",
             subImage: "onboardingMR"
-        ),
-        OnboardingSlide(
-            title: "onboarding.slide.summaries.title".localized,
-            subtitle: "onboarding.slide.summaries.subtitle".localized,
-            image: "onboarding1",
-            subImage: "onboardingSummary"
         )
+//        OnboardingSlide(
+//            title: "onboarding.slide.summaries.title".localized,
+//            subtitle: "onboarding.slide.summaries.subtitle".localized,
+//            image: "onboarding1",
+//            subImage: "onboardingSummary"
+//        )
     ]
     
     @MainActor
@@ -113,7 +109,6 @@ struct LoginView: View {
                     )
                 }
                 .padding(.horizontal, 24)
-                .offset(y: Layout.authBlockVerticalOffset)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .disabled(viewModel.isLoading)

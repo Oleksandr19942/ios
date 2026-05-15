@@ -36,7 +36,6 @@ final class AccountProfileViewModel: ObservableObject {
     @Published var isCameraPresented = false
     @Published var isAvatarMenuPresented = false
     @Published var isGenderPickerPresented = false
-    @Published var showMinAgeAlert = false
     @Published var avatarUploadErrorMessage: String?
     @Published private(set) var birthdayDisplayValue = "please_specify".localized
     @Published private(set) var selectedGenderDisplayValue = "please_specify".localized
@@ -46,7 +45,6 @@ final class AccountProfileViewModel: ObservableObject {
 
     private let fcmTokenVM = FCMTokenService()
     private var isLoaded = false
-    private var hasShownMinAgeAlert = false
     private(set) var userViewModel: UserViewModel?
     private var pushManager: PushService?
 
@@ -220,16 +218,6 @@ final class AccountProfileViewModel: ObservableObject {
 
     func selectGender(_ option: GenderOption) async {
         await userViewModel?.updateUserProfile(for: .gender, value: option.rawValue)
-        refreshDerivedState()
-    }
-
-    // MARK: - User Change Handling
-
-    /// Shows the min-age alert only once per ViewModel lifetime.
-    func handleUserChange(_ user: UserDataModel?) {
-        guard !hasShownMinAgeAlert, user?.birthday == nil else { return }
-        hasShownMinAgeAlert = true
-        showMinAgeAlert = true
         refreshDerivedState()
     }
 

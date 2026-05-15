@@ -61,8 +61,7 @@ struct AccountProfileView: View {
                 viewModel.attachDependencies(userViewModel: userViewModel, pushManager: pushManager)
                 await viewModel.performInitialSetup()
             }
-            .onChange(of: userViewModel.user) { _, user in
-                viewModel.handleUserChange(user)
+            .onChange(of: userViewModel.user) { _, _ in
                 viewModel.refreshDerivedState()
             }
             .onChange(of: pickedImage) { _, image in
@@ -81,11 +80,6 @@ struct AccountProfileView: View {
             }
             .overlay { birthdayPickerOverlay }
             .overlay { genderPickerOverlay }
-            .alert("important".localized, isPresented: $viewModel.showMinAgeAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("minimum_age_message".localized)
-            }
             .alert("cancel_onboarding_alert_title".localized, isPresented: $showCancelAlert) {
                 Button("cancel_onboarding_confirm".localized, role: .destructive) {
                     Task { await handleAccountDeletion() }
@@ -120,6 +114,10 @@ struct AccountProfileView: View {
         onBack?()
     }
 
+    private var isNameFieldFocused: Bool {
+        focusedField != nil
+    }
+
     private var scrollContent: some View {
         ScrollView {
             VStack(spacing: 32) {
@@ -130,9 +128,19 @@ struct AccountProfileView: View {
                         dismiss()
                     }
                 })
-                ProfileAvatarView(viewModel: viewModel)
+
+                if !isNameFieldFocused {
+                    ProfileAvatarView(viewModel: viewModel)
+                        .transition(
+                            .opacity
+                                .combined(with: .scale(scale: 0.92, anchor: .top))
+                                .combined(with: .move(edge: .top))
+                        )
+                }
+
                 formSection
             }
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: isNameFieldFocused)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
             .padding(.top, 16)
@@ -144,33 +152,54 @@ struct AccountProfileView: View {
             focusedField = nil
             viewModel.isAvatarMenuPresented = false
         }
+        .onChange(of: focusedField) { _, field in
+            if field != nil {
+                viewModel.isAvatarMenuPresented = false
+            }
+        }
     }
 
     private var formSection: some View {
-        VStack(spacing: 8) {
+        VStack() {
             ProfileNameCard(
                 firstName: $viewModel.firstName,
                 lastName: $viewModel.lastName,
                 focusedField: $focusedField
             )
             .id("nameCard")
+            .padding(.bottom, 16)
 
             ProfileInfoRow(
                 title: "DateOfBirth".localized,
                 value: viewModel.birthdayDisplayValue,
                 leadingSystemIcon: "dateProfile",
-                action: { viewModel.toggleBirthdayPicker() }
+                action: { performProfileInfoRowAction { viewModel.toggleBirthdayPicker() } }
             )
             .cardStyle()
+            Text("minimum_age_message".localized)
+              .font(.system(size: 12))
+              .foregroundColor(Constants.ForegroundForegroundSecondary)
+              .frame(maxWidth: .infinity, alignment: .topLeading)
+              .padding(.leading, 16)
 
             ProfileInfoRow(
                 title: "sex".localized,
                 value: viewModel.selectedGenderDisplayValue,
                 leadingSystemIcon: "sexProfile",
-                action: { viewModel.isGenderPickerPresented = true }
+                action: { performProfileInfoRowAction { viewModel.isGenderPickerPresented = true } }
             )
             .cardStyle()
+            .padding(.top, 16)
         }
+    }
+
+    private func performProfileInfoRowAction(_ action: () -> Void) {
+        guard focusedField == nil else {
+            focusedField = nil
+            hideKeyboard()
+            return
+        }
+        action()
     }
 
     private func avatarMenuOverlay(_ buttonBounds: Anchor<CGRect>?) -> some View {

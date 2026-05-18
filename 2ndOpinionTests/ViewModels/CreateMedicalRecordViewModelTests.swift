@@ -36,8 +36,6 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isSaving)
         XCTAssertFalse(sut.didCreateRecord)
         XCTAssertNil(sut.errorMessage)
-        XCTAssertFalse(sut.isShowingNewRecordView)
-        XCTAssertFalse(sut.isEditingRecord)
     }
 
     // MARK: - isRecordValid Tests

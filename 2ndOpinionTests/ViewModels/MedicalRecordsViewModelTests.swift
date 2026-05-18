@@ -60,8 +60,6 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.searchText, "")
         XCTAssertFalse(sut.isSearching)
         XCTAssertFalse(sut.isSearchActive)
-        XCTAssertFalse(sut.showSearchBar)
-        XCTAssertEqual(sut.scrollOffset, 0)
         XCTAssertTrue(sut.selectedAttachments.isEmpty)
         XCTAssertNil(sut.notesFilter)
         XCTAssertNil(sut.startDate)

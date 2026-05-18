@@ -94,42 +94,7 @@ struct MedicalRecordFilterView: View {
                 ApplyButton(isEnabled: medicalRecordsViewModel.hasActiveFilters) {
                     Task {
                         guard let user = userViewModel.user else { return }
-                        
-                        let isAttachment: Bool? = {
-                            if medicalRecordsViewModel.selectedAttachments.contains(.noAttachments) {
-                                return false
-                            } else if !medicalRecordsViewModel.selectedAttachments.isEmpty {
-                                return true
-                            } else {
-                                return nil
-                            }
-                        }()
-                        
-                        medicalRecordsViewModel.activeFilters = .init(
-                            sortBy: medicalRecordsViewModel.sortBy,
-                            hasNotes: medicalRecordsViewModel.notesFilter,
-                            hasAttachment: isAttachment,
-                            startDate: medicalRecordsViewModel.startDate,
-                            endDate: medicalRecordsViewModel.endDate,
-                            specialty: medicalRecordsViewModel.selectedSpecialty
-                        )
-                        
-                        if let sort = medicalRecordsViewModel.sortBy {
-                            await medicalRecordsViewModel.fetchMedicalRecordsSorted(
-                                userId: user.id,
-                                sortBy: sort
-                            )
-                        } else {
-                            await medicalRecordsViewModel.searchMedicalRecords(
-                                userId: user.id,
-                                query: medicalRecordsViewModel.selectedSpecialty.isEmpty ? nil : medicalRecordsViewModel.selectedSpecialty,
-                                from: medicalRecordsViewModel.startDate,
-                                to: medicalRecordsViewModel.endDate,
-                                limit: nil,
-                                isNotes: medicalRecordsViewModel.notesFilter,
-                                isAttachment: isAttachment
-                            )
-                        }
+                        medicalRecordsViewModel.applyFilters(userId: user.id)
                         isPresented = false
                     }
                 }

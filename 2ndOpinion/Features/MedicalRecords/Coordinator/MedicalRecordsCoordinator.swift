@@ -43,11 +43,11 @@ final class MedicalRecordsCoordinator: ObservableObject {
 
         searchPresentationCancellable = medicalRecordsViewModel.$isSearchActive
             .removeDuplicates()
-            .sink { [weak self] _ in
+            .sink { [weak self] isActive in
                 guard let self else { return }
-                dependencies.medicalRecordsViewModel.syncMedicalRecordsSearchPresentation(
-                    with: dependencies.navigationManager
-                )
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    self.dependencies.navigationManager.isMedicalRecordsSearchPresented = isActive
+                }
             }
 
         recordCreatedCancellable = createMedicalRecordViewModel.$didCreateRecord
@@ -61,18 +61,15 @@ final class MedicalRecordsCoordinator: ObservableObject {
 
     func tearDown() {
         dependencies.navigationManager.isMedicalRecordsSearchPresented = false
-        dependencies.medicalRecordsViewModel.activeFilters = .init()
         dependencies.medicalRecordsViewModel.resetFilters()
     }
 
     func presentAddRecord() {
         let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
-        let createMedicalRecordViewModel = dependencies.createMedicalRecordViewModel
         let subscriptionViewModel = dependencies.subscriptionViewModel
 
         switch medicalRecordsViewModel.addRecordAction(isPremiumUser: subscriptionViewModel.isPremiumUser) {
         case .showNewRecord:
-            createMedicalRecordViewModel.isShowingNewRecordView = true
             route = .newRecord
         case .showSubscription:
             subscriptionViewModel.showSubscriptionSheet = true
@@ -85,7 +82,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
 
         createMedicalRecordViewModel.load(from: record)
         attachmentViewModel.mapFromCustomFiles(record.attachments?.compactMap { $0 } ?? [])
-        createMedicalRecordViewModel.isEditingRecord = true
         route = .editRecord
     }
 
@@ -114,8 +110,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
 
     func clearRoute() {
         route = nil
-        dependencies.createMedicalRecordViewModel.isShowingNewRecordView = false
-        dependencies.createMedicalRecordViewModel.isEditingRecord = false
     }
 
     private func handleRecordCreated() async {

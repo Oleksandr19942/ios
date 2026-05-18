@@ -53,10 +53,12 @@ struct MedicalRecordsListContentView: View {
             ? "no_health_records".localized
             : "no_search_results".localized,
             subtitle: "no_health_records_subtitle".localized,
-            buttonTitle: "add_medical_record".localized
-        ) {
-            coordinator.presentAddRecord()
-        }
+            buttonTitle: nil /*"add_medical_record".localized*/,
+            onAdd: nil
+        )
+//        {
+//            coordinator.presentAddRecord()
+//        }
     }
 
     private var recordsCountSubtitle: String {

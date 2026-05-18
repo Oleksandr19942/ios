@@ -6,7 +6,8 @@
 import SwiftUI
 
 struct MedicalRecordsAddButton<MenuContent: View>: View {
-    var hasMultipleRecords: Bool
+    @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
+
     var actionSearchRecords: (() -> Void)?
     var addNewRecordImage: Image
     private let menuContentBuilder: (@escaping (@escaping () -> Void) -> Void) -> MenuContent
@@ -15,21 +16,23 @@ struct MedicalRecordsAddButton<MenuContent: View>: View {
     @State private var isMenuOpen: Bool = false
     @State private var measuredLabelSize: CGSize
 
+    private var shouldShowDoubleCircleButton: Bool {
+        medicalRecordsViewModel.allRecords.count > 0
+    }
+
+    private var defaultLabelSize: CGSize {
+        shouldShowDoubleCircleButton ? CGSize(width: 88, height: 44) : CGSize(width: 44, height: 44)
+    }
+
     init(
-        hasMultipleRecords: Bool,
         actionSearchRecords: (() -> Void)? = nil,
         addNewRecordImage: Image,
         @ViewBuilder menuContent: @escaping (@escaping (@escaping () -> Void) -> Void) -> MenuContent
     ) {
-        self.hasMultipleRecords = hasMultipleRecords
         self.actionSearchRecords = actionSearchRecords
         self.addNewRecordImage = addNewRecordImage
         self.menuContentBuilder = menuContent
-        _measuredLabelSize = State(
-            initialValue: hasMultipleRecords
-                ? CGSize(width: 88, height: 44)
-                : CGSize(width: 44, height: 44)
-        )
+        _measuredLabelSize = State(initialValue: CGSize(width: 44, height: 44))
     }
 
     private func setMenuOpen(_ open: Bool) {
@@ -66,23 +69,35 @@ struct MedicalRecordsAddButton<MenuContent: View>: View {
             } label: {
                 buttonLabel
                     .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-                        if size != measuredLabelSize { measuredLabelSize = size }
+                        let target = defaultLabelSize
+                        let resolved = size == .zero ? target : size
+                        if resolved != measuredLabelSize {
+                            measuredLabelSize = resolved
+                        }
                     }
             }
         }
         .frame(width: measuredLabelSize.width, height: measuredLabelSize.height, alignment: .topLeading)
+        .onChange(of: shouldShowDoubleCircleButton) { _, _ in
+            measuredLabelSize = defaultLabelSize
+        }
     }
 
     @ViewBuilder
     private var buttonLabel: some View {
-        if hasMultipleRecords {
+        if shouldShowDoubleCircleButton {
             DoubleCircleButton(
                 leftAction: { setMenuOpen(!isMenuOpen) },
-                rightAction: { actionSearchRecords?() }
+                rightAction: {
+                    if isMenuOpen { setMenuOpen(false) }
+                    actionSearchRecords?()
+                },
             ) {
                 addNewRecordImage
+                    .frame(width: 24, height: 24)
             } rightContent: {
                 Image(.search)
+                    .frame(width: 24, height: 24)
             }
         } else {
             UniversalCircleButton(action: { setMenuOpen(!isMenuOpen) }) {

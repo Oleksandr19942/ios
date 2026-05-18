@@ -85,10 +85,6 @@ struct MedicalRecordsHeaderOverlayView: View {
         )
     }
 
-    private var totalRecordsCount: Int {
-        medicalRecordsViewModel.filesByMonth.reduce(0) { $0 + $1.files.count }
-    }
-
     private var defaultHeader: some View {
         MedicalRecordsHeaderView(
             openMedecalRecordsView: $openMedecalRecordsView,
@@ -108,8 +104,7 @@ struct MedicalRecordsHeaderOverlayView: View {
             showAddNewRecordButton: true,
             hideFilterAddButtoms: medicalRecordsViewModel.filesByMonth.isEmpty,
             showBackButton: false,
-            accountOverlayNamespace: accountOverlayNamespace,
-            hasMultipleRecords: totalRecordsCount > 1
+            accountOverlayNamespace: accountOverlayNamespace
         )
     }
 }

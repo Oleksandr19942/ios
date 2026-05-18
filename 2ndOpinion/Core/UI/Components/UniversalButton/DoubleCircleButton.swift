@@ -17,7 +17,12 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
     
     let leftContent: () -> Left
     let rightContent: () -> Right
-    @State private var isAnySidePressed: Bool = false
+    @State private var isLeftPressed: Bool = false
+    @State private var isRightPressed: Bool = false
+
+    private var isAnySidePressed: Bool {
+        isLeftPressed || isRightPressed
+    }
     
     init(
         leftAction: @escaping () -> Void,
@@ -38,38 +43,20 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
     var body: some View {
         if #available(iOS 26.0, *) {
             let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            HStack(spacing: 0) {
+            HStack(spacing: 16) {
                 Button(action: leftAction) {
                     leftContent()
                         .frame(height: height)
-                        .padding(.leading, 16)
+                        .padding(.leading, 10)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { _ in
-                            isAnySidePressed = true
-                        }
-                        .onEnded { _ in
-                            isAnySidePressed = false
-                        }
-                )
 
                 Button(action: rightAction) {
                     rightContent()
                         .frame(height: height)
-                        .padding(.horizontal, 16)
+                        .padding(.trailing, 10)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { _ in
-                            isAnySidePressed = true
-                        }
-                        .onEnded { _ in
-                            isAnySidePressed = false
-                        }
-                )
             }
             .frame(height: height)
             .background {
@@ -89,7 +76,6 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
                 .allowsHitTesting(false)
             }
             .clipShape(shape)
-            .contentShape(shape)
             .scaleEffect(isAnySidePressed ? 1.2 : 1.0)
             .animation(.spring(duration: 0.48, bounce: 0.26), value: isAnySidePressed)
             .shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
@@ -99,13 +85,15 @@ struct DoubleCircleButton<Left: View, Right: View>: View {
                     leftContent()
                         .frame(height: height)
                         .padding(.leading, 16)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                
+
                 Button(action: rightAction) {
                     rightContent()
                         .frame(height: height)
                         .padding(.horizontal, 16)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

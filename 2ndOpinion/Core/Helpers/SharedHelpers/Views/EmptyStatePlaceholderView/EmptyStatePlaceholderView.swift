@@ -72,6 +72,6 @@ struct EmptyStatePlaceholderView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.bottom, bottomPadding)
+        .padding(.bottom, 132/*bottomPadding*/)
     }
 }

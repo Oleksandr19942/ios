@@ -32,7 +32,6 @@ struct MedicalRecordsHeaderView: View {
     var showBackButton: Bool = true
     var accountOverlayNamespace: Namespace.ID? = nil
     var accountOverlayHeroID: String = "accountOverlayHero"
-    var hasMultipleRecords: Bool = false
 
     private var shouldShowLeadingSearchButton: Bool {
         showActions &&
@@ -62,7 +61,6 @@ struct MedicalRecordsHeaderView: View {
             HStack {
                 if shouldShowAddNewRecordButton {
                     MedicalRecordsAddButton(
-                        hasMultipleRecords: hasMultipleRecords,
                         actionSearchRecords: actionSearchRecords,
                         addNewRecordImage: addNewRecordImage
                     ) { closeAndPerform in

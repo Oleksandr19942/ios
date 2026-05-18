@@ -13,6 +13,9 @@ struct MedicalRecordsHeaderView: View {
     var dismissAction: (() -> Void)? = nil
     var actionSearchRecords: (() -> Void)? = nil
     var actionAddNewRecords: (() -> Void)? = nil
+    var actionSelectFromGallery: (() -> Void)? = nil
+    var actionTakePhoto: (() -> Void)? = nil
+    var actionSelectFromFiles: (() -> Void)? = nil
     var actionFilteRecords: (() -> Void)? = nil
     var saveAction: (() -> Void)? = nil
     var showSaveButton: Bool = false
@@ -29,6 +32,7 @@ struct MedicalRecordsHeaderView: View {
     var showBackButton: Bool = true
     var accountOverlayNamespace: Namespace.ID? = nil
     var accountOverlayHeroID: String = "accountOverlayHero"
+    var hasMultipleRecords: Bool = false
 
     private var shouldShowLeadingSearchButton: Bool {
         showActions &&
@@ -57,10 +61,17 @@ struct MedicalRecordsHeaderView: View {
             
             HStack {
                 if shouldShowAddNewRecordButton {
-                    UniversalCircleButton(action: {
-                        actionAddNewRecords?()
-                    }) {
-                        addNewRecordImage
+                    MedicalRecordsAddButton(
+                        hasMultipleRecords: hasMultipleRecords,
+                        actionSearchRecords: actionSearchRecords,
+                        addNewRecordImage: addNewRecordImage
+                    ) { closeAndPerform in
+                        AddRecordMenuView(
+                            closeAndPerform: closeAndPerform,
+                            actionSelectFromGallery: actionSelectFromGallery,
+                            actionTakePhoto: actionTakePhoto,
+                            actionSelectFromFiles: actionSelectFromFiles
+                        )
                     }
                     .padding(.leading, 16)
                 }

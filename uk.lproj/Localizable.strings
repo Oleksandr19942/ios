@@ -39,6 +39,8 @@
 "Add photo" = "Додати фото";
 "avatar_change_photo" = "Змінити";
 "avatar_choose_from_gallery" = "Обрати з галереї";
+"select_from_gallery" = "Обрати з галереї";
+"select_from_files" = "Обрати з файлів";
 "avatar_remove_photo" = "Видалити";
 "Log out" = "Вийти";
 "Delete account" = "Видалити акаунт";

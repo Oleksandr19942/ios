@@ -85,6 +85,10 @@ struct MedicalRecordsHeaderOverlayView: View {
         )
     }
 
+    private var totalRecordsCount: Int {
+        medicalRecordsViewModel.filesByMonth.reduce(0) { $0 + $1.files.count }
+    }
+
     private var defaultHeader: some View {
         MedicalRecordsHeaderView(
             openMedecalRecordsView: $openMedecalRecordsView,
@@ -93,9 +97,10 @@ struct MedicalRecordsHeaderOverlayView: View {
                     medicalRecordsViewModel.isSearchActive = true
                 }
             },
-            actionAddNewRecords: {
-                coordinator.presentAddRecord()
-            },
+            actionAddNewRecords: { coordinator.presentAddRecord() },
+            actionSelectFromGallery: { coordinator.presentAddRecord() },
+            actionTakePhoto: { coordinator.presentAddRecord() },
+            actionSelectFromFiles: { coordinator.presentAddRecord() },
             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
             title: "",
             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
@@ -103,7 +108,8 @@ struct MedicalRecordsHeaderOverlayView: View {
             showAddNewRecordButton: true,
             hideFilterAddButtoms: medicalRecordsViewModel.filesByMonth.isEmpty,
             showBackButton: false,
-            accountOverlayNamespace: accountOverlayNamespace
+            accountOverlayNamespace: accountOverlayNamespace,
+            hasMultipleRecords: totalRecordsCount > 1
         )
     }
 }

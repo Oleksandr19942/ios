@@ -40,6 +40,8 @@
 "Add photo" = "Add photo";
 "avatar_change_photo" = "Change";
 "avatar_choose_from_gallery" = "Choose from gallery";
+"select_from_gallery" = "Select from gallery";
+"select_from_files" = "Select from files";
 "avatar_remove_photo" = "Remove";
 "Log out" = "Log out";
 "Delete account" = "Delete account";

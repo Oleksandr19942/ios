@@ -196,9 +196,9 @@
 
 
 //MARK: MEDICALRECORDS
-"no_health_records" = "No medical records yet";
-"no_health_records_subtitle" = "Add test results, scans, or doctor's notes for more accurate insights.";
-"add_medical_record" = "Add medical record";
+"no_health_records" = "No health records yet";
+"no_health_records_subtitle" = "Add test results, scans, or clinical notes for more accurate insights.";
+"add_medical_record" = "Add health record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
 "Explore with AI" = "Explore with AI";

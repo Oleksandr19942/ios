@@ -15,34 +15,27 @@ struct MedicalRecordsListContentView: View {
     var topContentInset: CGFloat
 
     var body: some View {
-        Group {
+        ZStack {
             if medicalRecordsViewModel.filesByYear.isEmpty {
                 emptyState
             } else {
                 recordsList
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var emptyState: some View {
-        VStack(spacing: 0) {
-            Color.clear
-                .frame(height: topContentInset)
-
-            EmptyStatePlaceholderView(
-                imageName: "emptyStateMD",
-                title: medicalRecordsViewModel.searchText.isEmpty
-                    ? "no_health_records".localized
-                    : "no_search_results".localized,
-                subtitle: "no_health_records_subtitle".localized,
-                buttonTitle: "add_medical_record".localized
-            ) {
-                coordinator.presentAddRecord()
-            }
-
-            Spacer(minLength: 0)
+        EmptyStatePlaceholderView(
+            imageName: "emptyStateMD",
+            title: medicalRecordsViewModel.searchText.isEmpty
+            ? "no_health_records".localized
+            : "no_search_results".localized,
+            subtitle: "no_health_records_subtitle".localized,
+            buttonTitle: "add_medical_record".localized
+        ) {
+            coordinator.presentAddRecord()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var recordsList: some View {

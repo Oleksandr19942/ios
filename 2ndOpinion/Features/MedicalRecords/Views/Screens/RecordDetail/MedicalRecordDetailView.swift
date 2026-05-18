@@ -29,6 +29,14 @@ struct MedicalRecordDetailView: View {
         medicalRecordsViewModel.searchResults.first { $0.id == file.id } ?? file
     }
 
+    private var exploreAIService: MedicalRecordExploreAIService {
+        MedicalRecordExploreAIService(
+            userViewModel: userViewModel,
+            chatViewModel: chatViewModel,
+            medicalRecordsViewModel: medicalRecordsViewModel
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             ScrollView {
@@ -61,9 +69,13 @@ struct MedicalRecordDetailView: View {
                     Menu {
                         Button {
                             presentationMode.wrappedValue.dismiss()
-                            openMedecalRecordsView = false
                             Task {
-                                await handleExploreAI(fileIds: [currentFile.id], records: [currentFile])
+                                await exploreAIService.send(
+                                    fileIds: [currentFile.id],
+                                    records: [currentFile],
+                                    onExploreAIComplete: onExploreAIComplete,
+                                    dismissMedicalRecords: { openMedecalRecordsView = false }
+                                )
                             }
                         } label: {
                             Label("Explore with AI".localized, image: "contextMenuChat")
@@ -121,45 +133,6 @@ struct MedicalRecordDetailView: View {
                 navigationManager.isMedicalRecordDetailsFlowPresented = false
             }
         }
-    }
-    
-    @MainActor
-    func handleExploreAI(fileIds: [String], records: [MedicalRecord]? = nil) async {
-        guard let user = userViewModel.user,
-              let chatId = chatViewModel.chat?.id else {
-            return
-        }
-        records?.forEach { medicalRecordsViewModel.upsertRecord($0) }
-        chatViewModel.skipNextRefreshChatData = true
-        chatViewModel.scrollToBottomRequested = true
-        onExploreAIComplete?()
-        let originalId = UUID().uuidString
-        let ownerId = await chatViewModel.resolveOwnerId(for: chatId)
-        let newMessage = ChatDataMessage(
-            id: UUID().uuidString,
-            chatId: chatId,
-            userId: user.id,
-            content: nil,
-            medicalRecords: fileIds,
-            isUser: true,
-            createdAt: Date(),
-            originalId: originalId,
-            owner: ownerId
-        )
-        
-        chatViewModel.messagesData.append(newMessage)
-        await chatViewModel.persistMessagesToLocal([newMessage])
-        await chatViewModel.saveMessageToDatabase(newMessage.toChatMessage())
-        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
-        
-        await chatViewModel.sendMessageStream(
-            chatId: chatId,
-            message: nil,
-            userId: user.id,
-            files: nil,
-            medicalRecords: fileIds,
-            originalId: originalId
-        )
     }
 }
 

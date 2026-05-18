@@ -70,6 +70,21 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertNil(sut.sortBy)
     }
     
+    // MARK: - addRecordAction Tests
+
+    func testAddRecordAction_premiumUser_returnsShowNewRecord() {
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: true), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserWithNoRecords_returnsShowNewRecord() {
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserWithExistingRecords_returnsShowSubscription() {
+        sut.upsertRecord(MedicalRecord(id: "existing-record"))
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showSubscription)
+    }
+
     // MARK: - toggleSelection Tests
     
     func testToggleSelection_AddRecord() {

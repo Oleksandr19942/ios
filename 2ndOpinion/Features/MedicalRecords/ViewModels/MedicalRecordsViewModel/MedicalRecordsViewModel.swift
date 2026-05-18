@@ -43,6 +43,21 @@ final class MedicalRecordsViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+
+        $searchText
+            .debounce(for: .milliseconds(350), scheduler: DispatchQueue.main)
+            .removeDuplicates()
+            .sink { [weak self] query in
+                guard let self, let userId = userViewModel.user?.id else { return }
+                Task {
+                    await self.searchMedicalRecords(
+                        userId: userId,
+                        query: query.isEmpty ? nil : query,
+                        limit: nil
+                    )
+                }
+            }
+            .store(in: &cancellables)
     }
     
     func clearRecords() {

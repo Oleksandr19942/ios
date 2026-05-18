@@ -31,6 +31,13 @@ enum DateFormatterHelper {
         formatter.dateFormat = "yyyy"
         return formatter.string(from: date)
     }
+
+    static func formattedMonthYear(year: Int, month: Int) -> String {
+        guard year != 0, (1 ... 12).contains(month) else { return "" }
+
+        let monthName = String(format: "month.name.%02d", month).localized
+        return "\(monthName) \(year)"
+    }
     
     static func formattedDateLong(_ date: Date?) -> String {
         guard let date = date else { return "" }

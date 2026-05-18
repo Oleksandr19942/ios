@@ -15,14 +15,35 @@ struct MedicalRecordsListContentView: View {
     var topContentInset: CGFloat
 
     var body: some View {
-        ZStack {
-            if medicalRecordsViewModel.filesByYear.isEmpty {
+        ScrollView {
+            Color.clear
+                .frame(height: topContentInset)
+
+            recordsHeader
+
+            if medicalRecordsViewModel.filesByMonth.isEmpty {
                 emptyState
             } else {
                 recordsList
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var recordsHeader: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Health Records".localized)
+                .font(.system(size: 32, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading)
+
+            Text(recordsCountSubtitle)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(Constants.LabelsVibrantSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading)
+        }
+        .padding(.bottom, medicalRecordsViewModel.filesByMonth.isEmpty ? 64 : 16)
     }
 
     private var emptyState: some View {
@@ -38,31 +59,29 @@ struct MedicalRecordsListContentView: View {
         }
     }
 
+    private var recordsCountSubtitle: String {
+        let count = medicalRecordsViewModel.allRecords.count
+        return count == 0
+            ? "no_records".localized
+            : String(format: "records_count".localized, count)
+    }
+
     private var recordsList: some View {
-        ScrollView {
-            Color.clear
-                .frame(height: topContentInset)
-
-            Text("Health Records".localized)
-                .font(.system(size: 32, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading)
-                .padding(.top, 16)
-
-            ForEach(medicalRecordsViewModel.filesByYear, id: \.year) { yearGroup in
-                Section {
-                    ForEach(yearGroup.files, id: \.id) { file in
-                        MedicalRecordsListRowView(
-                            file: file,
-                            isSelectionMode: isSelectionMode,
-                            openMedecalRecordsView: $openMedecalRecordsView,
-                            medicalRecordsViewModel: medicalRecordsViewModel,
-                            coordinator: coordinator,
-                            screenActions: screenActions
-                        )
-                    }
-                } header: {
-                    DateHeaderView(dateText: "\(yearGroup.year)")
+        ForEach(medicalRecordsViewModel.filesByMonth, id: \.period) { monthGroup in
+            Section {
+                ForEach(monthGroup.files, id: \.id) { file in
+                    MedicalRecordsListRowView(
+                        file: file,
+                        isSelectionMode: isSelectionMode,
+                        openMedecalRecordsView: $openMedecalRecordsView,
+                        medicalRecordsViewModel: medicalRecordsViewModel,
+                        coordinator: coordinator,
+                        screenActions: screenActions
+                    )
+                }
+            } header: {
+                if !monthGroup.period.displayTitle.isEmpty {
+                    DateHeaderView(dateText: monthGroup.period.displayTitle)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

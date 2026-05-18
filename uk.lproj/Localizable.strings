@@ -201,6 +201,8 @@
 //MARK: MEDICALRECORDS
 "no_health_records" = "Медичних записів ще немає";
 "no_health_records_subtitle" = "Додайте результати аналізів, знімки або клінічні нотатки для точніших висновків.";
+"no_records" = "Немає записів";
+"records_count" = "%d записів";
 "add_medical_record" = "Додати медичний запис";
 "NoAttachmentsAdded" = "Матеріали відсутні";
 "AddAttachment" = "Додати файл";
@@ -717,6 +719,20 @@
 "and" = "та";
 
 "month" = "місяць";
+
+//MARK: Calendar month names (nominative)
+"month.name.01" = "Січень";
+"month.name.02" = "Лютий";
+"month.name.03" = "Березень";
+"month.name.04" = "Квітень";
+"month.name.05" = "Травень";
+"month.name.06" = "Червень";
+"month.name.07" = "Липень";
+"month.name.08" = "Серпень";
+"month.name.09" = "Вересень";
+"month.name.10" = "Жовтень";
+"month.name.11" = "Листопад";
+"month.name.12" = "Грудень";
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";

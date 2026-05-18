@@ -13,13 +13,9 @@ struct DateHeaderView: View {
     var body: some View {
         HStack(alignment: .center) {
             Text(dateText)
-                .customFont(style: .h3Semi)
-                .foregroundStyle(Color.black)
-            
-            Rectangle()
-                .fill(Color.grey224)
-                .frame(height: 1)
-                .padding(.leading, 8)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal)
     }

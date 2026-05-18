@@ -26,6 +26,8 @@ struct UserProfile: View {
     @State private var isEditMode = false
     @State private var initialEditSnapshot: ProfileSnapshot?
     
+    private let topContentInset: CGFloat = 64
+    
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
@@ -33,8 +35,7 @@ struct UserProfile: View {
                     ZStack(alignment: .top) {
                         VStack(alignment: .leading) {
                             Color.clear
-                                .frame(height: 0)
-                                .padding(.top, 86)
+                                .frame(height: topContentInset)
 
                             if !isEditMode {
                                 Text("Health Profile".localized)

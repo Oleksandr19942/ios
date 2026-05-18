@@ -43,7 +43,6 @@ struct SoapNotesView: View {
                         navigationManager.isSoapSearchPresented = true
                     }
                 } else {
-                    // Wait for keyboard dismiss animation before showing the tab bar again.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             navigationManager.isSoapSearchPresented = false
@@ -99,7 +98,6 @@ struct SoapNotesView: View {
                         .font(.system(size: 32, weight: .bold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading)
-                        .padding(.top, 16)
 
                     LazyVStack(spacing: 6) {
                         ForEach(summaryViewModel.allSummaries, id: \.id) { summary in

@@ -15,18 +15,25 @@ struct MedicalRecordsHeaderOverlayView: View {
 
     var isOpenedFromSheet: Bool
     var headerTopSpacing: CGFloat
+    var headerContentHeight: CGFloat
     var accountOverlayNamespace: Namespace.ID
 
     var body: some View {
-        Group {
-            if !isOpenedFromSheet && medicalRecordsViewModel.isSearchActive {
-                searchHeader
-            } else if isOpenedFromSheet {
-                sheetHeader
-            } else {
-                defaultHeader
+        VStack(spacing: 0) {
+            Group {
+                if !isOpenedFromSheet && medicalRecordsViewModel.isSearchActive {
+                    searchHeader
+                } else if isOpenedFromSheet {
+                    sheetHeader
+                } else {
+                    defaultHeader
+                }
             }
+
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(height: headerContentHeight, alignment: .top)
         .background(alignment: .top) {
             if !isOpenedFromSheet {
                 DirectionalBlurView(edge: .top)
@@ -81,7 +88,7 @@ struct MedicalRecordsHeaderOverlayView: View {
     private var defaultHeader: some View {
         MedicalRecordsHeaderView(
             openMedecalRecordsView: $openMedecalRecordsView,
-            actionSearchRecords: medicalRecordsViewModel.filesByYear.isEmpty ? nil : {
+            actionSearchRecords: medicalRecordsViewModel.filesByMonth.isEmpty ? nil : {
                 withAnimation(.spring()) {
                     medicalRecordsViewModel.isSearchActive = true
                 }
@@ -93,7 +100,8 @@ struct MedicalRecordsHeaderOverlayView: View {
             title: "",
             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,
             showMenuButton: true,
-            hideFilterAddButtoms: medicalRecordsViewModel.filesByYear.isEmpty,
+            showAddNewRecordButton: true,
+            hideFilterAddButtoms: medicalRecordsViewModel.filesByMonth.isEmpty,
             showBackButton: false,
             accountOverlayNamespace: accountOverlayNamespace
         )

@@ -337,14 +337,14 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.allRecords.count, sut.searchResults.count)
     }
     
-    // MARK: - filesByYear Tests
+    // MARK: - filesByMonth Tests
     
-    func testFilesByYear_EmptyRecords() {
+    func testFilesByMonth_EmptyRecords() {
         // Given
         XCTAssertTrue(sut.searchResults.isEmpty)
         
         // When
-        let result = sut.filesByYear
+        let result = sut.filesByMonth
         
         // Then
         XCTAssertTrue(result.isEmpty)

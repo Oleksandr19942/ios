@@ -9,6 +9,15 @@ import Combine
 import FirebaseCrashlytics
 import Foundation
 
+struct MedicalRecordMonthPeriod: Hashable {
+    let year: Int
+    let month: Int
+
+    var displayTitle: String {
+        DateFormatterHelper.formattedMonthYear(year: year, month: month)
+    }
+}
+
 @MainActor
 final class MedicalRecordsViewModel: ObservableObject {
     @Published var searchResults: [MedicalRecord] = []
@@ -93,14 +102,27 @@ final class MedicalRecordsViewModel: ObservableObject {
         selectedSpecialty.isEmpty ? nil : selectedSpecialty
     }
 
-    var filesByYear: [(year: Int, files: [MedicalRecord])] {
+    var filesByMonth: [(period: MedicalRecordMonthPeriod, files: [MedicalRecord])] {
         let calendar = Calendar.current
-        let grouped = Dictionary(grouping: allRecords) { record -> Int in
-            guard let date = record.createdAt?.foundationDate else { return 0 }
-            return calendar.component(.year, from: date)
+        let grouped = Dictionary(grouping: allRecords) { record -> MedicalRecordMonthPeriod in
+            guard let date = record.createdAt?.foundationDate else {
+                return MedicalRecordMonthPeriod(year: 0, month: 0)
+            }
+            let components = calendar.dateComponents([.year, .month], from: date)
+            return MedicalRecordMonthPeriod(
+                year: components.year ?? 0,
+                month: components.month ?? 0
+            )
         }
-        return grouped.map { (year: $0.key, files: $0.value) }
-            .sorted { $0.year > $1.year }
+
+        return grouped
+            .map { (period: $0.key, files: $0.value.sorted { ($0.createdAt ?? .now()) > ($1.createdAt ?? .now()) }) }
+            .sorted { lhs, rhs in
+                if lhs.period.year != rhs.period.year {
+                    return lhs.period.year > rhs.period.year
+                }
+                return lhs.period.month > rhs.period.month
+            }
     }
 
     var allRecords: [MedicalRecord] {

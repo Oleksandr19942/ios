@@ -7,6 +7,7 @@ import SwiftUI
 
 /// Screen layer: composes feature subviews and owns navigation / sheets.
 struct MedicalRecordsScreen: View {
+    @EnvironmentObject private var subscriptionViewModel: SubscriptionViewModel
     @ObservedObject var coordinator: MedicalRecordsCoordinator
     let dependencies: MedicalRecordsDependencies
     let screenActions: MedicalRecordsScreenActions
@@ -42,6 +43,7 @@ struct MedicalRecordsScreen: View {
                     openMedecalRecordsView: $openMedecalRecordsView,
                     isOpenedFromSheet: isOpenedFromSheet,
                     headerTopSpacing: Self.headerTopSpacing,
+                    headerContentHeight: Self.topContentInset,
                     accountOverlayNamespace: accountOverlayNamespace
                 )
                 .zIndex(1)
@@ -82,9 +84,9 @@ struct MedicalRecordsScreen: View {
                 MedicalRecordFilterView(isPresented: sortFilterSheetBinding)
                     .presentationDetents(isCompactLayout ? [] : [.fraction(0.75)])
             }
-            .sheet(isPresented: subscriptionSheetBinding) {
-                SubscriptionView(showSheet: subscriptionSheetBinding)
-                    .environmentObject(dependencies.subscriptionViewModel)
+            .sheet(isPresented: $subscriptionViewModel.showSubscriptionSheet) {
+                SubscriptionView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
+                    .environmentObject(subscriptionViewModel)
             }
         }
         .onDisappear {
@@ -96,16 +98,6 @@ struct MedicalRecordsScreen: View {
         Binding(
             get: { dependencies.medicalRecordsViewModel.showSortFilter },
             set: { dependencies.medicalRecordsViewModel.showSortFilter = $0 }
-        )
-    }
-
-    private var subscriptionSheetBinding: Binding<Bool> {
-        Binding(
-            get: {
-                guard !isOpenedFromSheet else { return false }
-                return dependencies.subscriptionViewModel.showSubscriptionSheet
-            },
-            set: { dependencies.subscriptionViewModel.showSubscriptionSheet = $0 }
         )
     }
 

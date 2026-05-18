@@ -11,7 +11,6 @@ import Amplify
 struct MedicalRecordRowView: View {
     let file: MedicalRecord
     var customBackground: Color? = nil
-    var showBorder: Bool = true
     var customHeight: CGFloat? = 74
     var useSheet: Bool = false
     @Binding var openMedecalRecordsView: Bool
@@ -97,14 +96,6 @@ struct MedicalRecordRowView: View {
             .frame(height: customHeight)
             .background(customBackground ?? Color.white)
             .cornerRadius(20)
-            .overlay(
-                Group {
-                    if showBorder {
-                        RoundedRectangle(cornerRadius: 20)
-                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                    }
-                }
-            )
             
             if let onDelete = onDelete {
                 Button(action: onDelete) {

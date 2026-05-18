@@ -198,6 +198,8 @@
 //MARK: MEDICALRECORDS
 "no_health_records" = "No health records yet";
 "no_health_records_subtitle" = "Add test results, scans, or clinical notes for more accurate insights.";
+"no_records" = "No records";
+"records_count" = "%d records";
 "add_medical_record" = "Add health record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
@@ -715,6 +717,20 @@
 "and" = "and";
 
 "month" = "month";
+
+//MARK: Calendar month names (nominative)
+"month.name.01" = "January";
+"month.name.02" = "February";
+"month.name.03" = "March";
+"month.name.04" = "April";
+"month.name.05" = "May";
+"month.name.06" = "June";
+"month.name.07" = "July";
+"month.name.08" = "August";
+"month.name.09" = "September";
+"month.name.10" = "October";
+"month.name.11" = "November";
+"month.name.12" = "December";
 
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";

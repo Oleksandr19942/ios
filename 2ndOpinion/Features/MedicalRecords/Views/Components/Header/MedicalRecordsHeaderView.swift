@@ -24,6 +24,7 @@ struct MedicalRecordsHeaderView: View {
     var saveButtonTitle: String = "Done".localized
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     var showMenuButton: Bool = false
+    var showAddNewRecordButton: Bool = false
     var hideFilterAddButtoms: Bool = false
     var showBackButton: Bool = true
     var accountOverlayNamespace: Namespace.ID? = nil
@@ -41,13 +42,29 @@ struct MedicalRecordsHeaderView: View {
     private var shouldShowLeadingFilterButton: Bool {
         showActions && !hideFilterAddButtoms && !showSaveButton && !showBackButton && !useCancelTextButton
     }
-    
+
+    private var shouldShowAddNewRecordButton: Bool {
+        showAddNewRecordButton &&
+        actionAddNewRecords != nil &&
+        showActions &&
+        !showSaveButton
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Color.clear
                 .frame(height: 8)
-
+            
             HStack {
+                if shouldShowAddNewRecordButton {
+                    UniversalCircleButton(action: {
+                        actionAddNewRecords?()
+                    }) {
+                        addNewRecordImage
+                    }
+                    .padding(.leading, 16)
+                }
+
                 if useCancelTextButton {
                     UniversalWidthCircleButton(action: {
                         if let dismissAction = dismissAction {
@@ -75,33 +92,33 @@ struct MedicalRecordsHeaderView: View {
                     .padding(.leading, 16)
                 }
 
-                if shouldShowLeadingSearchButton && shouldShowLeadingFilterButton {
-                    DoubleCircleButton(
-                        leftAction: {
-                            actionSearchRecords?()
-                        },
-                        rightAction: {
-                            actionFilteRecords?()
-                        }
-                    ) {
-                        Image(.search)
-                    } rightContent: {
-                        ZStack(alignment: .topTrailing) {
-                            Image(.filterMedicalRecord)
-                            
-                            if activeFiltersCount > 0 {
-                                Text("\(activeFiltersCount)")
-                                    .customFont(style: .bodyMRegular)
-                                    .foregroundColor(.white)
-                                    .padding(5)
-                                    .background(Color.blue43)
-                                    .clipShape(Circle())
-                                    .offset(x: 8, y: -8)
-                            }
-                        }
-                    }
-                    .padding(.leading, 16)
-                }
+//                if shouldShowLeadingSearchButton && shouldShowLeadingFilterButton {
+//                    DoubleCircleButton(
+//                        leftAction: {
+//                            actionSearchRecords?()
+//                        },
+//                        rightAction: {
+//                            actionFilteRecords?()
+//                        }
+//                    ) {
+//                        Image(.search)
+//                    } rightContent: {
+//                        ZStack(alignment: .topTrailing) {
+//                            Image(.filterMedicalRecord)
+//                            
+//                            if activeFiltersCount > 0 {
+//                                Text("\(activeFiltersCount)")
+//                                    .customFont(style: .bodyMRegular)
+//                                    .foregroundColor(.white)
+//                                    .padding(5)
+//                                    .background(Color.blue43)
+//                                    .clipShape(Circle())
+//                                    .offset(x: 8, y: -8)
+//                            }
+//                        }
+//                    }
+//                    .padding(.leading, 16)
+//                }
 
                 Spacer()
 
@@ -116,15 +133,6 @@ struct MedicalRecordsHeaderView: View {
                         }
                         .disabled(isSaveDisabled)
                         .padding(.trailing)
-                    } else {
-                        HStack(spacing: 8) {
-                            UniversalCircleButton(action: {
-                                actionAddNewRecords?()
-                            }) {
-                                addNewRecordImage
-                            }
-                        }
-                        .padding(.trailing, 8)
                     }
                 }
 
@@ -140,11 +148,12 @@ struct MedicalRecordsHeaderView: View {
                     .padding(.trailing, 16)
                }
             }
-            .overlay(
+            .overlay {
                 Text(title)
                     .customFont(style: .bodyLSemiCustom)
                     .frame(maxWidth: .infinity, alignment: .center)
-            )
+                    .allowsHitTesting(false)
+            }
             .frame(height: 40)
         }
     }

@@ -66,4 +66,5 @@ struct Constants {
     static let FillsFillsSecondary: Color = .black.opacity(0.04)
     static let ForegroundForegroundTertiary: Color = Color(red: 0.04, green: 0.04, blue: 0.04).opacity(0.32)
     static let BorderBorderSubtle: Color = .white.opacity(0.16)
+    static let LabelsVibrantSecondary: Color = Color(red: 0.45, green: 0.45, blue: 0.45)
 }

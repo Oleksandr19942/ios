@@ -21,7 +21,6 @@ struct MedicalRecordDetailView: View {
     var onExploreAIComplete: (() -> Void)? = nil
     var isPresentedAsSheet: Bool = false 
     
-    @State private var selectedImageUrl: String?
     @State private var isEditingRecord = false
     @State private var isProcessing = false
 
@@ -41,20 +40,16 @@ struct MedicalRecordDetailView: View {
         ZStack(alignment: .topTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    MedicalRecordDetailsView(file: currentFile, selectedImageUrl: $selectedImageUrl, isPresentedAsSheet: isPresentedAsSheet)
+                    MedicalRecordDetailsView(file: currentFile, isPresentedAsSheet: isPresentedAsSheet)
                         .padding(.top, 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
-                .fullScreenCover(item: $selectedImageUrl) { url in
-                    ImageViewFullScreen(fileUrl: url)
-                }
             }
-            .navigationTitle("Record Details".localized)
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         presentationMode.wrappedValue.dismiss()
                     } label: {
@@ -64,8 +59,8 @@ struct MedicalRecordDetailView: View {
                             .frame(width: 20, height: 20)
                     }
                 }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
+
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
                             presentationMode.wrappedValue.dismiss()
@@ -86,7 +81,7 @@ struct MedicalRecordDetailView: View {
                             attachmentViewModel.mapFromCustomFiles(currentFile.attachments?.compactMap { $0 } ?? [])
                             isEditingRecord = true
                         } label: {
-                            Label("Edit".localized, image: "contextMenuEdit")
+                            Label("Edit".localized, image: "editMedicalRecord")
                         }
 
                         Button(role: .destructive) {
@@ -98,7 +93,7 @@ struct MedicalRecordDetailView: View {
                                 presentationMode.wrappedValue.dismiss()
                             }
                         } label: {
-                            Label("Delete".localized, image: "contextMenuDelete")
+                            Label("Delete Record".localized, image: "contextMenuDelete")
                         }
                     } label: {
                         Image(.addNewVisits)
@@ -123,6 +118,7 @@ struct MedicalRecordDetailView: View {
                     .ignoresSafeArea()
             }
         }
+        .background(Constants.BackgroundBackgroundSecondary)
         .onAppear {
             if !isPresentedAsSheet {
                 navigationManager.isMedicalRecordDetailsFlowPresented = true

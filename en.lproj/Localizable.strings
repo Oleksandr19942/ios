@@ -198,6 +198,7 @@
 
 
 //MARK: MEDICALRECORDS
+"Delete Record" = "Delete record";
 "no_health_records" = "No health records yet";
 "no_health_records_subtitle" = "Add test results, scans, or clinical notes for more accurate insights.";
 "no_records" = "No records";
@@ -935,3 +936,8 @@
 "specialty_other" = "Other";
 "files_empty_state" = "No files";
 "files_count" = "%d files";
+
+//MARK: DocumentViewer
+"document_viewer_error_message" = "An error occurred during processing. Please try again.";
+"document_viewer_retry" = "Retry";
+"of" = "of";

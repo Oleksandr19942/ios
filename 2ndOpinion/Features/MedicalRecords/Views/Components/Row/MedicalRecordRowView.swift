@@ -13,6 +13,7 @@ struct MedicalRecordRowView: View {
     var customBackground: Color? = nil
     var customHeight: CGFloat? = 66
     var useSheet: Bool = false
+    var allowsNavigation: Bool = true
     @Binding var openMedecalRecordsView: Bool
     var onDelete: (() -> Void)? = nil
     var onExploreAIComplete: (() -> Void)? = nil
@@ -46,7 +47,9 @@ struct MedicalRecordRowView: View {
     
     var body: some View {
         Group {
-            if useSheet {
+            if !allowsNavigation {
+                rowContent()
+            } else if useSheet {
                 rowContent()
                     .onTapGesture {
                         showSheet = true
@@ -68,13 +71,6 @@ struct MedicalRecordRowView: View {
         ZStack(alignment: .topTrailing) {
             HStack(alignment: .center, spacing: 0) {
                 ZStack {
-                    if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
-                        RoundedRectangle(cornerRadius: 12)
-                            .frame(width: 36, height: 36)
-                            .rotationEffect(.degrees(25))
-                            .zIndex(0)
-                    }
-                    
                     if let imageUrl = attachmentImageUrl {
                         S3ImageView(fileUrl: imageUrl, isFullScreen: false)
                             .frame(width: 36, height: 36)
@@ -99,6 +95,12 @@ struct MedicalRecordRowView: View {
             .frame(height: customHeight)
             .background(customBackground ?? Color.white)
             .cornerRadius(24)
+            .overlay(
+                RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
+                    .inset(by: 0.5)
+                    .stroke(.black.opacity(0.04), lineWidth: 1)
+                
+            )
             
             if let onDelete = onDelete {
                 Button(action: onDelete) {

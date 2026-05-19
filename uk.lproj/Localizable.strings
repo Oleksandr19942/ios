@@ -140,7 +140,7 @@
 "Back" = "Назад";
 "Cancel" = "Скасувати";
 "Search" = "Пошук";
-"%d of %d" = "%d of %d";
+"%d of %d" = "%d з %d";
 "Select message" = "Виберіть повідомлення";
 "%d Selected" = "Вибрано %d";
 "2ND Opinion" = "2ND Opinion";
@@ -201,6 +201,7 @@
 "login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";
 
 //MARK: MEDICALRECORDS
+"Delete Record" = "Видалити запис";
 "no_health_records" = "Медичних записів ще немає";
 "no_health_records_subtitle" = "Додайте результати аналізів, знімки або клінічні нотатки для точніших висновків.";
 "no_records" = "Немає записів";
@@ -938,3 +939,8 @@
 "specialty_other" = "Інше";
 "files_empty_state" = "Немає файлів";
 "files_count" = "%d файлів";
+
+//MARK: DocumentViewer
+"document_viewer_error_message" = "Під час обробки сталася помилка. Спробуйте знову.";
+"document_viewer_retry" = "Спробувати ще раз";
+"of" = "з";

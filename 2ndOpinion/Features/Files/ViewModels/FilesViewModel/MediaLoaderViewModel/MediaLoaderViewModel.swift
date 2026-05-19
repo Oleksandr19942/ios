@@ -58,6 +58,15 @@ class MediaLoaderViewModel: ObservableObject {
         self.isFailed = false
         loadLocalFile(from: localURL)
     }
+
+    init() {
+        self.fileKey = nil
+        self.storagePath = nil
+        self.directURL = nil
+        self.cacheIdentifier = nil
+        self.fileSize = nil
+        self.isFailed = false
+    }
     
     private static func extractFileKey(from url: String) -> String {
         let components = url.split(separator: "/")

@@ -116,29 +116,30 @@ private struct MedicalRecordsListRowView: View {
                 openMedecalRecordsView: $openMedecalRecordsView,
                 onExploreAIComplete: screenActions.onExploreAIComplete
             )
-            .contextMenu {
-                CustomMenuView(
-                    isMenuVisible: $isContextMenuVisible,
-                    onExploreAI: {
-                        Task {
-                            await coordinator.exploreAI(
-                                fileIds: [file.id],
-                                records: [file],
-                                actions: screenActions
-                            )
-                        }
-                    },
-                    onDelete: {
-                        Task {
-                            await coordinator.deleteRecord(file)
-                        }
-                    },
-                    onEdit: {
-                        coordinator.beginEditing(file)
-                    }
-                )
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal)
+//            .contextMenu {
+//                CustomMenuView(
+//                    isMenuVisible: $isContextMenuVisible,
+//                    onExploreAI: {
+//                        Task {
+//                            await coordinator.exploreAI(
+//                                fileIds: [file.id],
+//                                records: [file],
+//                                actions: screenActions
+//                            )
+//                        }
+//                    },
+//                    onDelete: {
+//                        Task {
+//                            await coordinator.deleteRecord(file)
+//                        }
+//                    },
+//                    onEdit: {
+//                        coordinator.beginEditing(file)
+//                    }
+//                )
+//            }
         }
     }
 

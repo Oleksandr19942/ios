@@ -11,7 +11,7 @@ import Amplify
 struct MedicalRecordRowView: View {
     let file: MedicalRecord
     var customBackground: Color? = nil
-    var customHeight: CGFloat? = 74
+    var customHeight: CGFloat? = 66
     var useSheet: Bool = false
     @Binding var openMedecalRecordsView: Bool
     var onDelete: (() -> Void)? = nil
@@ -58,6 +58,7 @@ struct MedicalRecordRowView: View {
                 NavigationLink(destination: MedicalRecordDetailView(file: file, openMedecalRecordsView: $openMedecalRecordsView, onExploreAIComplete: onExploreAIComplete)) {
                     rowContent()
                 }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -65,37 +66,39 @@ struct MedicalRecordRowView: View {
     @ViewBuilder
     private func rowContent() -> some View {
         ZStack(alignment: .topTrailing) {
-            HStack {
+            HStack(alignment: .center, spacing: 0) {
                 ZStack {
                     if let attachments = file.attachments?.compactMap({ $0 }), attachments.count > 1 {
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.gray.opacity(0.5), lineWidth: 1)
-                            .frame(width: 48, height: 48)
+                        RoundedRectangle(cornerRadius: 12)
+                            .frame(width: 36, height: 36)
                             .rotationEffect(.degrees(25))
                             .zIndex(0)
                     }
                     
                     if let imageUrl = attachmentImageUrl {
                         S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-                            .frame(width: 48, height: 48)
-                            .cornerRadius(8)
+                            .frame(width: 36, height: 36)
+                            .cornerRadius(12)
                             .clipped()
                             .zIndex(1)
                     } else {
                         Image(.icEsMd)
                             .resizable()
-                            .frame(width: 48, height: 48)
+                            .cornerRadius(12)
+                            .frame(width: 36, height: 36)
                             .zIndex(1)
                     }
                 }
                 
                 MedicalRecordInfoView(file: file)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal)
             .padding(.vertical, 13)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: customHeight)
             .background(customBackground ?? Color.white)
-            .cornerRadius(20)
+            .cornerRadius(24)
             
             if let onDelete = onDelete {
                 Button(action: onDelete) {
@@ -106,5 +109,6 @@ struct MedicalRecordRowView: View {
                 .offset(x: -8, y: 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

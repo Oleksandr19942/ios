@@ -230,7 +230,7 @@ struct CustomTabBar: View {
                         .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+                    .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .none)
                     .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
                     .fixedSize()
                     .contentShape(Circle())

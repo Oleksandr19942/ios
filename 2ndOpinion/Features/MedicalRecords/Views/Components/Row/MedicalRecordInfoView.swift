@@ -13,36 +13,16 @@ struct MedicalRecordInfoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(file.title ?? "")
-                .customFont(style: .bodyLRegular)
-                .foregroundColor(Color.black)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
                 .lineLimit(1)
                 .truncationMode(.tail)
             
-            HStack(spacing: 4) {
-                Text("\(DateFormatterHelper.formattedDateDayNumber(file.createdAt?.foundationDate))")
-                    .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: .bodyMRegular)
-                
-                Text("•")
-                    .foregroundColor(Color(hex: "#999999"))
-                
-                Image(.attachFiles)
-                    .resizable()
-                    .frame(width: 16, height: 16)
-                
-                Text("\(Set(file.attachments?.compactMap { $0?.link ?? $0?.fileId } ?? []).count)")
-                    .foregroundColor(Color(hex: "#999999"))
-                    .customFont(style: .bodyMRegular)
-                
-                Spacer()
-                
-                if let notes = file.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Image(.icFilesMedicals)
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                }
-            }
+            
+            Text(DateFormatterHelper.formattedDateDayMonthYear(file.createdAt?.foundationDate))
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(Constants.ForegroundForegroundSecondary)
         }
-        .padding(.leading, 8)
+        .padding(.leading, 16)
     }
 }

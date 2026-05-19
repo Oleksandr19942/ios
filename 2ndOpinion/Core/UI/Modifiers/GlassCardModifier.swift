@@ -17,8 +17,24 @@ struct GlassCardModifier: ViewModifier {
         case none
     }
 
+    private static let bottomShadowColor = Color.black.opacity(0.12)
+    private static let bottomShadowRadius: CGFloat = 40
+    private static let bottomShadowY: CGFloat = 8
+
     private var shadowColor: Color {
-        shadowType == .none ? .clear : .black.opacity(0.12)
+        Self.shadowColor(for: shadowType)
+    }
+
+    fileprivate static func shadowColor(for shadowType: ShadowType) -> Color {
+        shadowType == .none ? .clear : bottomShadowColor
+    }
+
+    fileprivate static func shadowRadius(for shadowType: ShadowType) -> CGFloat {
+        shadowType == .none ? 0 : bottomShadowRadius
+    }
+
+    fileprivate static func shadowY(for shadowType: ShadowType) -> CGFloat {
+        shadowType == .none ? 0 : bottomShadowY
     }
 
     private var shape: RoundedRectangle {
@@ -56,9 +72,9 @@ struct GlassCardModifier: ViewModifier {
             .clipShape(shape)
             .shadow(
                 color: shadowColor,
-                radius: shadowType == .none ? 0 : 40,
+                radius: Self.shadowRadius(for: shadowType),
                 x: 0,
-                y: shadowType == .none ? 0 : 8
+                y: Self.shadowY(for: shadowType)
             )
     }
 }
@@ -73,6 +89,15 @@ extension View {
                 cornerRadius: cornerRadius,
                 shadowType: shadow
             )
+        )
+    }
+
+    func glassCardShadow(_ shadow: GlassCardModifier.ShadowType = .bottom) -> some View {
+        self.shadow(
+            color: GlassCardModifier.shadowColor(for: shadow),
+            radius: GlassCardModifier.shadowRadius(for: shadow),
+            x: 0,
+            y: GlassCardModifier.shadowY(for: shadow)
         )
     }
 }

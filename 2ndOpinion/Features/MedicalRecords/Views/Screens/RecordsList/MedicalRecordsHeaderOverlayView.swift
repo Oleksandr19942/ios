@@ -93,10 +93,10 @@ struct MedicalRecordsHeaderOverlayView: View {
                     medicalRecordsViewModel.isSearchActive = true
                 }
             },
-            actionAddNewRecords: { coordinator.presentAddRecord() },
-            actionSelectFromGallery: { coordinator.presentAddRecord() },
-            actionTakePhoto: { coordinator.presentAddRecord() },
-            actionSelectFromFiles: { coordinator.presentAddRecord() },
+            actionAddNewRecords: { },
+            actionSelectFromGallery: { },
+            actionTakePhoto: { },
+            actionSelectFromFiles: { },
             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
             title: "",
             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,

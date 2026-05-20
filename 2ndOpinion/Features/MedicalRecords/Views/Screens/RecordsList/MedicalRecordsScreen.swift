@@ -70,16 +70,6 @@ struct MedicalRecordsScreen: View {
             .padding(.top, additionalTopPadding)
             .background(Color.background)
             .animation(.easeInOut(duration: 0.3), value: dependencies.medicalRecordsViewModel.isSearchActive)
-            .navigationDestination(item: $coordinator.route) { route in
-                switch route {
-                case .newRecord:
-                    NewMedicalRecordView(isPresentedAsSheet: isPresentedAsSheet)
-                        .onDisappear { coordinator.clearRoute() }
-                case .editRecord:
-                    NewMedicalRecordView(isEditMode: true, isPresentedAsSheet: isPresentedAsSheet)
-                        .onDisappear { coordinator.clearRoute() }
-                }
-            }
             .sheet(isPresented: sortFilterSheetBinding) {
                 MedicalRecordFilterView(isPresented: sortFilterSheetBinding)
                     .presentationDetents(isCompactLayout ? [] : [.fraction(0.75)])

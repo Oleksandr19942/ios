@@ -53,12 +53,9 @@ struct MedicalRecordsListContentView: View {
             ? "no_health_records".localized
             : "no_search_results".localized,
             subtitle: "no_health_records_subtitle".localized,
-            buttonTitle: nil /*"add_medical_record".localized*/,
+            buttonTitle: nil,
             onAdd: nil
         )
-//        {
-//            coordinator.presentAddRecord()
-//        }
     }
 
     private var recordsCountSubtitle: String {
@@ -118,28 +115,6 @@ private struct MedicalRecordsListRowView: View {
             )
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal)
-//            .contextMenu {
-//                CustomMenuView(
-//                    isMenuVisible: $isContextMenuVisible,
-//                    onExploreAI: {
-//                        Task {
-//                            await coordinator.exploreAI(
-//                                fileIds: [file.id],
-//                                records: [file],
-//                                actions: screenActions
-//                            )
-//                        }
-//                    },
-//                    onDelete: {
-//                        Task {
-//                            await coordinator.deleteRecord(file)
-//                        }
-//                    },
-//                    onEdit: {
-//                        coordinator.beginEditing(file)
-//                    }
-//                )
-//            }
         }
     }
 

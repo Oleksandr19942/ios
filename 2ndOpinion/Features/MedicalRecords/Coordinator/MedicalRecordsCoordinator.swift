@@ -8,14 +8,6 @@ import SwiftUI
 
 @MainActor
 final class MedicalRecordsCoordinator: ObservableObject {
-    enum Route: Hashable, Identifiable {
-        case newRecord
-        case editRecord
-
-        var id: Self { self }
-    }
-
-    @Published var route: Route?
     @Published var showToast = false
     @Published var isProcessing = false
 
@@ -64,27 +56,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
         dependencies.medicalRecordsViewModel.resetFilters()
     }
 
-    func presentAddRecord() {
-        let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
-        let subscriptionViewModel = dependencies.subscriptionViewModel
-
-        switch medicalRecordsViewModel.addRecordAction(isPremiumUser: subscriptionViewModel.isPremiumUser) {
-        case .showNewRecord:
-            route = .newRecord
-        case .showSubscription:
-            subscriptionViewModel.showSubscriptionSheet = true
-        }
-    }
-
-    func beginEditing(_ record: MedicalRecord) {
-        let createMedicalRecordViewModel = dependencies.createMedicalRecordViewModel
-        let attachmentViewModel = dependencies.attachmentViewModel
-
-        createMedicalRecordViewModel.load(from: record)
-        attachmentViewModel.mapFromCustomFiles(record.attachments?.compactMap { $0 } ?? [])
-        route = .editRecord
-    }
-
     func deleteRecord(_ record: MedicalRecord) async {
         let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
 
@@ -106,10 +77,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
             onExploreAIComplete: actions.onExploreAIComplete,
             dismissMedicalRecords: actions.dismissMedicalRecords
         )
-    }
-
-    func clearRoute() {
-        route = nil
     }
 
     private func handleRecordCreated() async {

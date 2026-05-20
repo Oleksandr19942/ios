@@ -17,33 +17,15 @@ struct SavedMessagesView: View {
     @EnvironmentObject var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject var navigationManager: NavigationService
     @Binding var openSavedMessages: Bool
+    @Binding var showOptions: Bool
     var openSideBar: (() -> Void)?
-    
-    @State private var messageText: String = ""
+
     @State private var searchText = ""
     @State private var isSearching = false
     @State private var isSearchActive = false
-    @State private var isFilePickerPresented = false
-    @State private var showPhotoPicker = false
-    @State private var showOptions = false
-    @State private var selectedDocumentURLs: [URL] = []
-    @State private var selectedImages: [UIImage] = []
     @State private var isChatListPresented = false
-    @State private var isMessageInputExpanded = true
     @Namespace private var accountOverlayNamespace
-    private let tabBarBottomPadding: CGFloat = -8
 
-    private var blurBackdropHeight: CGFloat {
-        UIApplication.bottomSafeAreaInset + 96
-    }
-
-    private var activeTabBinding: Binding<MainTab> {
-        Binding(
-            get: { navigationManager.lastActiveMainTab },
-            set: { navigationManager.lastActiveMainTab = $0 }
-        )
-    }
-    
     @FocusState private var focusedField: ChatFocusField?
 
     var body: some View {
@@ -99,42 +81,6 @@ struct SavedMessagesView: View {
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
 
-            if navigationManager.shouldShowCustomTabBar {
-                ZStack(alignment: .bottom) {
-                    DirectionalBlurView(edge: .bottom)
-                        .frame(height: blurBackdropHeight)
-                        .offset(y: UIApplication.bottomSafeAreaInset)
-                        .ignoresSafeArea(edges: .bottom)
-                        .allowsHitTesting(false)
-
-                    CustomTabBar(
-                        activeTab: activeTabBinding,
-                        isMessageInputExpanded: $isMessageInputExpanded,
-                        messageText: $messageText,
-                        showOptions: $showOptions,
-                        isFilePickerPresented: $isFilePickerPresented,
-                        showPhotoPicker: $showPhotoPicker,
-                        selectedFiles: $selectedDocumentURLs,
-                        selectedImages: $selectedImages,
-                        focusedField: $focusedField,
-                        sendMessageAction: {
-                            saveMessage()
-                        },
-                        isSavedMessagesInput: true,
-                        inputPlaceholderText: "Save note...".localized,
-                        showOptionsFileButton: true,
-                        shouldTriggerSelectionForActiveTab: true,
-                        onTabSelected: { tab in
-                            navigationManager.opensChatRouteOnSearchTab = false
-                            navigationManager.lastActiveMainTab = tab
-                            navigationManager.navigate(to: .chat)
-                        }
-                    )
-                    .padding(.bottom, tabBarBottomPadding)
-                }
-                .zIndex(5)
-            }
-
             if isChatListPresented {
                 ChatList(
                     selectedItem: .savedMessages,
@@ -188,41 +134,11 @@ struct SavedMessagesView: View {
         await chatViewModel.createAndSetupChat(for: userId)
     }
 
-    private func saveMessage() {
-        let trimmedText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
-            ? nil
-            : uploadedFileUrls.map { customFilesType(link: $0) }
-
-        defer {
-            fileUploadViewModel.uploadedFileUrl.removeAll()
-            messageText = ""
-            selectedDocumentURLs.removeAll()
-            selectedImages.removeAll()
-        }
-
-        guard !trimmedText.isEmpty || !(filesToSend ?? []).isEmpty else { return }
-
-        let currentDate = Date()
-        let tempNote = Note(
-            id: UUID().uuidString,
-            userId: userViewModel.user?.id ?? "",
-            content: trimmedText.isEmpty ? nil : trimmedText,
-            files: filesToSend,
-            createdAt: Temporal.DateTime(currentDate)
-        )
-        chatViewModel.savedItems.append(.note(tempNote))
-        chatViewModel.lastSavedNoteId = tempNote.id
-
-        Task {
-            guard let userID = userViewModel.user?.id else { return }
-            await chatViewModel.addSavedMessage(message: tempNote, userID: userID)
-            chatViewModel.lastSavedNoteId = nil
-        }
-    }
 }
 
 #Preview {
-    SavedMessagesView(openSavedMessages: .constant(true))
+    SavedMessagesView(
+        openSavedMessages: .constant(true),
+        showOptions: .constant(false)
+    )
 }

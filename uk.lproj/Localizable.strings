@@ -200,6 +200,16 @@
 "continue_with_apple" = "Продовжити з Apple";
 "login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";
 
+//MARK: EDIT MEDICAL RECORD REASONS
+"reason.checkup" = "Планове обстеження";
+"reason.new_symptoms" = "Нові симптоми";
+"reason.chronic_condition" = "Хронічний стан";
+"reason.injury" = "Травма";
+"reason.hospital_care" = "Стаціонарне лікування";
+"reason.sexual_health" = "Статеве здоров'я";
+"reason.other" = "Інше";
+"edit.notes.placeholder" = "Нотатки (необов'язково)";
+
 //MARK: MEDICALRECORDS
 "Delete Record" = "Видалити запис";
 "no_health_records" = "Медичних записів ще немає";

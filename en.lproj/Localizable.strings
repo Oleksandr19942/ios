@@ -197,6 +197,16 @@
 "login_consent_text" = "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy";
 
 
+//MARK: EDIT MEDICAL RECORD REASONS
+"reason.checkup" = "Checkup";
+"reason.new_symptoms" = "New symptoms";
+"reason.chronic_condition" = "Chronic condition";
+"reason.injury" = "Injury";
+"reason.hospital_care" = "Hospital care";
+"reason.sexual_health" = "Sexual health";
+"reason.other" = "Other";
+"edit.notes.placeholder" = "Notes (optional)";
+
 //MARK: MEDICALRECORDS
 "Delete Record" = "Delete record";
 "no_health_records" = "No health records yet";

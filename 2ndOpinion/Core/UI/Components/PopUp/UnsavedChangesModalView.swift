@@ -13,8 +13,10 @@ struct UnsavedChangesModalView: View {
 
     var body: some View {
         ZStack {
-            Color.clear
+            Color.black.opacity(0.2)
                 .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onStay)
 
             VStack(spacing: 8) {
                 Text("Unsaved changes".localized)

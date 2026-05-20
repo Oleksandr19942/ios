@@ -23,7 +23,7 @@ enum DateFormatterHelper {
         formatter.dateStyle = .medium
         return formatter.string(from: date)
     }
-    
+
     static func formattedDateYear(_ date: Date?) -> String {
         guard let date = date else { return "" }
         let formatter = DateFormatter()

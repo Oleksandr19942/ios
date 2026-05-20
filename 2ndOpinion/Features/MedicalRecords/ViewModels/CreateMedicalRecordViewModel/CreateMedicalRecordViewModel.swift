@@ -32,6 +32,7 @@ final class CreateMedicalRecordViewModel: ObservableObject {
     private var initialNotes: String = ""
     private var initialDate: Date = Date()
     private(set) var initialAttachmentCount: Int = 0
+    private var originalAttachments: [customFilesType?]?
 
     private let repository: MedicalRecordsRepository
 
@@ -134,27 +135,11 @@ final class CreateMedicalRecordViewModel: ObservableObject {
         }
     }
 
-    func updateRecord(with attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
+    func updateRecord(in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
         guard let id else { return false }
 
         isSaving = true
         errorMessage = nil
-        let limitedAttachments = Array(attachments.prefix(Self.maxAttachmentsPerRecord))
-
-        let fileObjects = limitedAttachments.map { fileId in
-            customFilesType(
-                fileId: fileId,
-                link: nil,
-                name: nil,
-                thumbnail: nil,
-                avatar: nil,
-                type: nil,
-                kind: nil,
-                informationType: nil,
-                structuredInformation: nil,
-                description: nil
-            )
-        }
 
         let updatedRecord = MedicalRecord(
             id: id,
@@ -163,25 +148,14 @@ final class CreateMedicalRecordViewModel: ObservableObject {
             reason: reason,
             specialty: specialty,
             notes: notes,
-            attachments: fileObjects,
+            attachments: originalAttachments,
             createdAt: Temporal.DateTime(selectedDate),
             owner: owner
         )
 
         do {
-            var updated = try await repository.updateRecord(updatedRecord)
+            let updated = try await repository.updateRecord(updatedRecord)
             medicalRecordsViewModel.upsertRecord(updated)
-
-            if !limitedAttachments.isEmpty {
-                let processedAttachments = await addAttachments(to: id, files: limitedAttachments)
-                if let processedAttachments {
-                    updated.attachments = processedAttachments
-                    medicalRecordsViewModel.upsertRecord(updated)
-                }
-                isSaving = false
-                return processedAttachments != nil
-            }
-
             isSaving = false
             return true
         } catch {
@@ -190,6 +164,7 @@ final class CreateMedicalRecordViewModel: ObservableObject {
             return false
         }
     }
+
 
     func addAttachments(to recordId: String, files: [String]) async -> [customFilesType?]? {
         let limitedFiles = Array(files.prefix(Self.maxAttachmentsPerRecord))
@@ -223,6 +198,7 @@ final class CreateMedicalRecordViewModel: ObservableObject {
         errorMessage = nil
         owner = nil
         userId = nil
+        originalAttachments = nil
     }
 
     private func logError(_ error: Error, context: String) {
@@ -249,6 +225,7 @@ extension CreateMedicalRecordViewModel {
         attachments = record.attachments?.compactMap { attachment in
             attachment?.link ?? attachment?.fileId
         } ?? []
+        originalAttachments = record.attachments
         owner = record.owner
         userId = record.userId
 

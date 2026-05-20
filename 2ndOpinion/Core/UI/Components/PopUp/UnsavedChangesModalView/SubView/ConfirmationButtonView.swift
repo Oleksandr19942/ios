@@ -25,7 +25,6 @@ struct ConfirmationButtonView: View {
                 .frame(maxWidth: .infinity)
                 .background(backgroundColor)
                 .foregroundColor(foregroundColor)
-                .overlay(borderOverlay)
                 .cornerRadius(22)
         }
     }
@@ -45,17 +44,6 @@ struct ConfirmationButtonView: View {
             return .white
         case .borderedWhite:
             return .black
-        }
-    }
-
-    private var borderOverlay: some View {
-        Group {
-            if style == .borderedWhite {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray.opacity(0.5), lineWidth: 1)
-            } else {
-                EmptyView()
-            }
         }
     }
 }

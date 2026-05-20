@@ -104,7 +104,12 @@ struct MedicalRecordDetailView: View {
                 }
             }
             NavigationLink(
-                destination: NewMedicalRecordView(isEditMode: true),
+                destination: EditMedicalRecordView(
+                    recordViewModel: createMedicalRecordViewModel,
+                    listViewModel: medicalRecordsViewModel,
+                    file: currentFile,
+                    isPresented: $isEditingRecord
+                ),
                 isActive: $isEditingRecord,
                 label: { EmptyView() }
             )

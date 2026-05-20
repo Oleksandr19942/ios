@@ -11,7 +11,6 @@ struct ImageViewFullScreen: View {
     
     @StateObject private var viewModel: ImageViewerViewModel
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var navigationManager: NavigationService
     
     init(attachments: [customFilesType], initialIndex: Int = 0) {
         _viewModel = StateObject(wrappedValue: ImageViewerViewModel(attachments: attachments, initialIndex: initialIndex))
@@ -57,8 +56,6 @@ struct ImageViewFullScreen: View {
         }
         .navigationBarHidden(true)
         .background(Constants.BackgroundBackgroundSecondary)
-        .onAppear { navigationManager.isFileViewerPresented = true }
-        .onDisappear { navigationManager.isFileViewerPresented = false }
     }
     
     @ViewBuilder

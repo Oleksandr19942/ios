@@ -12,7 +12,6 @@ import HealthKit
 extension HealthKitService {
     func reset() {
         // MARK: - Basic Info
-        self.isHealthKitActive = false
         self.isDataFetched = false
         self.alcoholConsumptionType = .none
         self.activityLevel = .none

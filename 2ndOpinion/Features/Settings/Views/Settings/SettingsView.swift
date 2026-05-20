@@ -81,11 +81,11 @@ struct SettingsView: View {
                                 UniversalSectionView {
                                     UniversalRowView(
                                         title: "AppleHealth".localized,
-                                        subtitle: healthKitManager.isHealthKitActive ? "Connected".localized : "NotConnected".localized,
-                                        subtitleColor: healthKitManager.isHealthKitActive ? .green : .red,
+                                        subtitle: userViewModel.user?.isConnected == true ? "Connected".localized : "NotConnected".localized,
+                                        subtitleColor: userViewModel.user?.isConnected == true ? .green : .red,
                                         leadingImage: .ahSettings
                                     ) {
-                                        if !healthKitManager.isHealthKitActive {
+                                        if userViewModel.user?.isConnected != true {
                                             navigateToAppleHealthSync = true
                                         }
                                     }
@@ -273,26 +273,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $navigateToAppleHealthSync) {
                 SyncAppleHealthView(
-                    isFromProfile: true,
-                    onProfileFinish: { didConnect in
-                        if didConnect {
-                            Task {
-                                await HealthKitSyncService.shared.updateAllFromHealthKit(
-                                    healthKitWeight: Double(healthKitManager.weight),
-                                    healthKitHeight: Double(healthKitManager.height),
-                                    healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                                    healthKitGender: healthKitManager.biologicalSex,
-                                    healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                                    healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                                    sleepHoursToday: healthKitManager.sleepLevel.description,
-                                    bloodType: healthKitManager.bloodType,
-                                    isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                                    isConnected: healthKitManager.isHealthKitActive,
-                                    userViewModel: userViewModel
-                                )
-                            }
-                        }
-                    }
+                    isFromProfile: true
                 )
                 .environmentObject(userViewModel)
             }

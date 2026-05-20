@@ -95,27 +95,7 @@ struct MessageContextActionsView: View {
             }
             .sheet(isPresented: $showAppleHealthSync) {
                 SyncAppleHealthView(
-                    isFromProfile: true,
-                    onProfileFinish: { didConnect in
-                        if didConnect {
-                            let manager = HealthKitService.shared
-                            Task {
-                                await HealthKitSyncService.shared.updateAllFromHealthKit(
-                                    healthKitWeight: Double(manager.weight),
-                                    healthKitHeight: Double(manager.height),
-                                    healthKitDateOfBirth: manager.dateOfBirth,
-                                    healthKitGender: manager.biologicalSex,
-                                    healthKitAlcoholConsumption: manager.alcoholConsumptionType.rawValue,
-                                    healthKitActivityLevel: manager.activityLevel.rawValue,
-                                    sleepHoursToday: manager.sleepLevel.description,
-                                    bloodType: manager.bloodType,
-                                    isHealthDataAuthorized: manager.isHealthDataAuthorized(for: manager.allTypes),
-                                    isConnected: manager.isHealthKitActive,
-                                    userViewModel: userViewModel
-                                )
-                            }
-                        }
-                    }
+                    isFromProfile: true
                 )
                 .environmentObject(userViewModel)
                 .environmentObject(appleHealthViewModel)

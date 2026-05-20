@@ -173,12 +173,28 @@ struct MainTabContainerView: View {
             } label: {
                 tabLabel(for: .summaries)
             }
+
+            Tab(value: ModernTabSelection.savedMessages) {
+                SavedMessagesView(
+                    openSavedMessages: Binding(
+                        get: { navigationManager.activeRoute == .savedMessages },
+                        set: { isOpen in
+                            if !isOpen { navigationManager.navigate(to: .chat) }
+                        }
+                    ),
+                    openSideBar: nil
+                )
+                .toolbar(Visibility.hidden, for: .tabBar)
+                .toolbarBackground(Visibility.hidden, for: .tabBar)
+            } label: {
+                EmptyView()
+            }
         }
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if #available(iOS 26.0, *) {
-                if navigationManager.shouldShowCustomTabBar {
+                if navigationManager.shouldShowCustomTabBar && modernSelection != .savedMessages {
                     ZStack(alignment: .bottom) {
                         if shouldShowBottomBackdropBlur {
                             DirectionalBlurView(edge: .bottom)
@@ -241,12 +257,31 @@ struct MainTabContainerView: View {
                 selectedTab = .summaries
                 isMessageInputExpanded = false
                 navigationManager.lastActiveMainTab = .summaries
+            case .savedMessages:
+                navigationManager.navigate(to: .savedMessages)
             case .search:
                 if shouldSkipNextSearchChatCreation {
                     shouldSkipNextSearchChatCreation = false
                 } else {
                     dismiss()
                 }
+                break
+            }
+        }
+        .onChange(of: navigationManager.activeRoute) { _, route in
+            guard #available(iOS 26.0, *) else { return }
+            switch route {
+            case .savedMessages:
+                if modernSelection != .savedMessages {
+                    setModernSelectionWithoutAnimation(.savedMessages)
+                }
+            case .chat:
+                if modernSelection == .savedMessages {
+                    shouldSkipNextSearchChatCreation = true
+                    setModernSelectionWithoutAnimation(.search)
+                    isMessageInputExpanded = true
+                }
+            default:
                 break
             }
         }
@@ -538,6 +573,7 @@ private func isKeyboardHiding(notification: Notification) -> Bool {
 
 private enum ModernTabSelection: Hashable {
     case search
+    case savedMessages
     case profile
     case records
     case summaries

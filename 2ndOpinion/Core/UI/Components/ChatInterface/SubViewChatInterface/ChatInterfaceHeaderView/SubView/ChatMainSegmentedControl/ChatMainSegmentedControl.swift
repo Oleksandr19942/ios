@@ -11,10 +11,7 @@ struct ChatMainSegmentedControl: View {
     let selectedTab: ChatMainTab
     let onSelect: (ChatMainTab) -> Void
 
-    private static let selectionPropagationDelay: TimeInterval = 0.3
-
     @State private var selectedIndex: Int
-    @State private var selectionWorkItem: DispatchWorkItem?
 
     init(
         selectedTab: ChatMainTab,
@@ -31,26 +28,28 @@ struct ChatMainSegmentedControl: View {
             selectedIndex: $selectedIndex,
             height: 44
         )
+        .onAppear {
+            syncSelectedIndex(with: selectedTab)
+        }
         .onChange(of: selectedTab) { _, newValue in
-            let newIndex = Self.index(for: newValue)
-            if selectedIndex != newIndex {
-                selectedIndex = newIndex
-            }
+            syncSelectedIndex(with: newValue)
         }
         .onChange(of: selectedIndex) { _, newIndex in
             guard ChatMainTab.allCases.indices.contains(newIndex) else { return }
             let newTab = ChatMainTab.allCases[newIndex]
             guard newTab != selectedTab else { return }
-            selectionWorkItem?.cancel()
-            let workItem = DispatchWorkItem {
-                onSelect(newTab)
-            }
-            selectionWorkItem = workItem
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.selectionPropagationDelay, execute: workItem)
+            onSelect(newTab)
         }
-        .onDisappear {
-            selectionWorkItem?.cancel()
-            selectionWorkItem = nil
+    }
+
+    private func syncSelectedIndex(with tab: ChatMainTab) {
+        let newIndex = Self.index(for: tab)
+        guard selectedIndex != newIndex else { return }
+
+        var transaction = Transaction()
+        transaction.animation = nil
+        withTransaction(transaction) {
+            selectedIndex = newIndex
         }
     }
 

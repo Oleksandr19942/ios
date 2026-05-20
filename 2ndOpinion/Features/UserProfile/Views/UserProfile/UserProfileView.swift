@@ -240,10 +240,12 @@ struct UserProfile: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear {
                         Task {
-                            await HealthKitSyncService.shared.updateAllFromHealthKitOncePerDay(
-                                healthKitManager: healthKitManager,
-                                userViewModel: userViewModel
-                            )
+                            if userViewModel.user?.isConnected == true {
+                                await HealthKitSyncService.shared.updateAllFromHealthKitOncePerDay(
+                                    healthKitManager: healthKitManager,
+                                    userViewModel: userViewModel
+                                )
+                            }
                         }
                     }
                     .navigationDestination(isPresented: $navigateToEditName) {

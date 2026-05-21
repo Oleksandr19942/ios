@@ -32,10 +32,7 @@ struct EditMedicalRecordNavBar: View {
                 Spacer()
 
                 UniversalCircleButtonWhite(
-                    action: {
-                        guard isSaveEnabled else { return }
-                        onSave()
-                    },
+                    action: onSave,
                     size: 44,
                     backgroundColor: isSaveEnabled ? Color.blue43 : Constants.FillsFillsPrimary,
                     hitAreaPadding: 0

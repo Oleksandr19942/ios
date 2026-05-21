@@ -38,11 +38,11 @@ struct EditMedicalRecordView: View {
     }
 
     private var isSaveEnabled: Bool {
-        recordViewModel.isRecordValid && recordViewModel.hasChangesFromInitial
+        recordViewModel.isEditSaveEnabled
     }
 
     private var hasUnsavedChanges: Bool {
-        recordViewModel.hasChangesFromInitial
+        recordViewModel.hasEditChangesFromInitial
     }
 
     private var datePickerOverlay: some View {
@@ -134,6 +134,7 @@ struct EditMedicalRecordView: View {
     }
 
     private func saveRecord() {
+        guard isSaveEnabled else { return }
         isProcessing = true
         Task {
             let success = await recordViewModel.updateRecord(in: listViewModel)

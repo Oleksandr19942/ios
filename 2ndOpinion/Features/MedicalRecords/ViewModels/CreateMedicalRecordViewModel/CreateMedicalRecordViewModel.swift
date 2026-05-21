@@ -57,6 +57,22 @@ final class CreateMedicalRecordViewModel: ObservableObject {
         !Calendar.current.isDate(selectedDate, inSameDayAs: initialDate)
     }
 
+    var isEditRecordValid: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var hasEditChangesFromInitial: Bool {
+        title != initialTitle ||
+        reason != initialReason ||
+        notes != initialNotes ||
+        !Calendar.current.isDate(selectedDate, inSameDayAs: initialDate)
+    }
+
+    var isEditSaveEnabled: Bool {
+        isEditRecordValid && hasEditChangesFromInitial
+    }
+
     func valueFor(field: String) -> String {
         guard let key = MedicalRecordField.fromLocalized(field) else { return "" }
         switch key {

@@ -15,7 +15,7 @@ struct FileUploadBannerView: View {
     private var allUploadsFinished: Bool { createMedicalRecordViewModel.allUploadsFinished }
     private var hasPartialUploadResult: Bool { createMedicalRecordViewModel.hasPartialUploadResult }
     private var uploadedCount: Int { createMedicalRecordViewModel.uploadedCount }
-    private var progress: Double { createMedicalRecordViewModel.overallUploadProgress }
+    private var progress: Double { createMedicalRecordViewModel.displayProgress }
     private var itemCount: Int { createMedicalRecordViewModel.uploadItems.count }
 
     private var bannerIcon: ImageResource {
@@ -113,7 +113,7 @@ struct FileUploadBannerView: View {
                     .fill(Self.progressGradient)
                     .frame(width: geo.size.width * CGFloat(progress), height: 3)
                     .cornerRadius(3)
-                    .animation(.easeInOut(duration: 0.3), value: progress)
+                    .animation(.easeInOut(duration: 0.2), value: progress)
             }
         }
         .frame(height: 3)
@@ -172,6 +172,7 @@ struct FileUploadBannerView: View {
             Text("\(Int(progress * 100))%")
                 .font(.system(size: 14))
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
+                .contentTransition(.numericText())
 
             if let seconds = createMedicalRecordViewModel.estimatedSecondsRemaining {
                 uploadSubtitleSeparator

@@ -9,7 +9,6 @@ import Foundation
 import SwiftUI
 
 extension CreateMedicalRecordViewModel {
-
     var overallUploadProgress: Double {
         guard !uploadItems.isEmpty else { return 0 }
         let total = uploadItems.reduce(0.0) { acc, item in
@@ -23,14 +22,13 @@ extension CreateMedicalRecordViewModel {
     }
 
     var allUploadsFinished: Bool {
-        !uploadItems.isEmpty && uploadItems.allSatisfy { $0.state == .uploaded }
+        !uploadItems.isEmpty && !isUploadingFromFiles && uploadItems.allSatisfy { $0.state == .uploaded }
     }
 
     var uploadedCount: Int {
         uploadItems.filter { $0.state == .uploaded }.count
     }
 
-    /// Upload session ended with at least one success and at least one failure (e.g. 2 of 3).
     var hasPartialUploadResult: Bool {
         guard !uploadItems.isEmpty, !isUploadingFromFiles else { return false }
         let uploaded = uploadedCount
@@ -38,18 +36,25 @@ extension CreateMedicalRecordViewModel {
     }
 
     var estimatedSecondsRemaining: Int? {
-        guard isUploadingFromFiles else { return nil }
-        let fraction = overallUploadProgress
-        guard fraction > 0.01, fraction < 1, let started = uploadStartedAt else { return nil }
-        let elapsed = Date().timeIntervalSince(started)
-        let remaining = elapsed * (1 - fraction) / fraction
-        return max(1, Int(ceil(remaining)))
+        guard isUploadingFromFiles, displayProgress > 0.01, displayProgress < 0.995 else { return nil }
+
+        if isWaitingForBackend {
+            guard let started = backendCallStartedAt else { return nil }
+            let phaseFraction = (displayProgress - 0.6) / 0.39
+            guard phaseFraction > 0.01 else { return nil }
+            let elapsed = Date().timeIntervalSince(started)
+            let remaining = elapsed * (1.0 - phaseFraction) / phaseFraction
+            return max(1, Int(ceil(remaining)))
+        } else {
+            guard let started = uploadStartedAt else { return nil }
+            let elapsed = Date().timeIntervalSince(started)
+            guard elapsed > 0 else { return nil }
+            // At displayProgress == 0.6 (S3 just finished), remaining = 0 → clamp to 1
+            let remaining = elapsed * max(0.6 - displayProgress, 0) / max(displayProgress, 0.01)
+            return max(1, Int(ceil(remaining)))
+        }
     }
 
-    // MARK: - Public API
-
-    /// Uploads attachments to S3, then calls createMedicalRecordFromFile mutation.
-    /// Returns true if all uploads succeeded.
     @discardableResult
     func startUploadFromFiles(
         _ attachments: [TempAttachment],
@@ -60,6 +65,7 @@ extension CreateMedicalRecordViewModel {
 
         uploadItems = attachments.map { FileUploadItem(attachment: $0) }
         uploadStartedAt = Date()
+        displayProgress = 0
         isUploadingFromFiles = true
 
         var uploadedPaths: [String] = []
@@ -78,6 +84,10 @@ extension CreateMedicalRecordViewModel {
         }
 
         if !uploadedPaths.isEmpty {
+            backendCallStartedAt = Date()
+            isWaitingForBackend = true
+            startBackendProgressAnimation()
+
             do {
                 let results = try await repository.createMedicalRecordsFromFiles(
                     files: uploadedPaths,
@@ -101,6 +111,9 @@ extension CreateMedicalRecordViewModel {
             } catch {
                 logUploadError(error)
             }
+
+            stopBackendProgressAnimation()
+            isWaitingForBackend = false
         }
 
         isUploadingFromFiles = false
@@ -112,9 +125,14 @@ extension CreateMedicalRecordViewModel {
     }
 
     func clearUploadItems() {
+        progressAnimTask?.cancel()
+        progressAnimTask = nil
         uploadItems = []
         isUploadingFromFiles = false
+        isWaitingForBackend = false
+        displayProgress = 0
         uploadStartedAt = nil
+        backendCallStartedAt = nil
     }
 
     // MARK: - Private
@@ -135,11 +153,13 @@ extension CreateMedicalRecordViewModel {
             for await progress in await uploadTask.progress {
                 if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
                     uploadItems[i].state = .uploading(progress: progress.fractionCompleted)
+                    displayProgress = overallUploadProgress * 0.6
                 }
             }
             let path = try await uploadTask.value
             if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
                 uploadItems[i].state = .uploaded
+                displayProgress = overallUploadProgress * 0.6
             }
             return path
         } catch {
@@ -149,6 +169,31 @@ extension CreateMedicalRecordViewModel {
             logUploadError(error)
             return nil
         }
+    }
+
+    private func startBackendProgressAnimation() {
+        displayProgress = min(displayProgress + 0.01, 0.99)
+        let startValue = displayProgress
+        let duration: Double = 45.0
+        let startTime = Date()
+
+        progressAnimTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { break }
+                let elapsed = Date().timeIntervalSince(startTime)
+                let t = min(elapsed / duration, 1.0)
+                let eased = 1 - pow(1 - t, 2)
+                self.displayProgress = startValue + eased * (0.99 - startValue)
+                if t >= 1.0 { break }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+    }
+
+    private func stopBackendProgressAnimation() {
+        progressAnimTask?.cancel()
+        progressAnimTask = nil
+        displayProgress = 1.0
     }
 
     private func applyCreateResults(_ results: [MedicalRecordFromFileResult]) {

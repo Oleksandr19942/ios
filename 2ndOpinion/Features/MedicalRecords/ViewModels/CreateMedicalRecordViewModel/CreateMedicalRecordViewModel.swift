@@ -25,7 +25,11 @@ final class CreateMedicalRecordViewModel: ObservableObject {
 
     @Published var uploadItems: [FileUploadItem] = []
     @Published var isUploadingFromFiles: Bool = false
+    @Published var isWaitingForBackend: Bool = false
+    @Published var displayProgress: Double = 0
     var uploadStartedAt: Date?
+    var backendCallStartedAt: Date?
+    var progressAnimTask: Task<Void, Never>?
 
     private var owner: String?
     private var userId: String?

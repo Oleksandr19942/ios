@@ -17,6 +17,9 @@ struct MedicalRecordsHeaderOverlayView: View {
     var headerTopSpacing: CGFloat
     var headerContentHeight: CGFloat
     var accountOverlayNamespace: Namespace.ID
+    var onSelectFromGallery: () -> Void
+    var onTakePhoto: () -> Void
+    var onSelectFromFiles: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -93,10 +96,10 @@ struct MedicalRecordsHeaderOverlayView: View {
                     medicalRecordsViewModel.isSearchActive = true
                 }
             },
-            actionAddNewRecords: { },
-            actionSelectFromGallery: { },
-            actionTakePhoto: { },
-            actionSelectFromFiles: { },
+            actionAddNewRecords: {},
+            actionSelectFromGallery: onSelectFromGallery,
+            actionTakePhoto: onTakePhoto,
+            actionSelectFromFiles: onSelectFromFiles,
             actionFilteRecords: { medicalRecordsViewModel.showSortFilter = true },
             title: "",
             activeFiltersCount: medicalRecordsViewModel.activeFilters.count,

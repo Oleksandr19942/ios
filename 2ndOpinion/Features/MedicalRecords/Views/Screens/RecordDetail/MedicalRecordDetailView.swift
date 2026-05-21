@@ -19,8 +19,8 @@ struct MedicalRecordDetailView: View {
     let file: MedicalRecord
     @Binding var openMedecalRecordsView: Bool
     var onExploreAIComplete: (() -> Void)? = nil
-    var isPresentedAsSheet: Bool = false 
-    
+    var isPresentedAsSheet: Bool = false
+
     @State private var isEditingRecord = false
     @State private var isProcessing = false
 
@@ -36,73 +36,41 @@ struct MedicalRecordDetailView: View {
         )
     }
 
+    private static let headerContentHeight: CGFloat = 48
+
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    Color.clear
+                        .frame(height: Self.headerContentHeight)
+
                     MedicalRecordDetailsView(file: currentFile, isPresentedAsSheet: isPresentedAsSheet)
                         .padding(.top, 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        presentationMode.wrappedValue.dismiss()
-                    } label: {
-                        Image(.arrowLeft)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                    }
-                }
 
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            presentationMode.wrappedValue.dismiss()
-                            Task {
-                                await exploreAIService.send(
-                                    fileIds: [currentFile.id],
-                                    records: [currentFile],
-                                    onExploreAIComplete: onExploreAIComplete,
-                                    dismissMedicalRecords: { openMedecalRecordsView = false }
-                                )
-                            }
-                        } label: {
-                            Label("Explore with AI".localized, image: "contextMenuChat")
-                        }
+            VStack(spacing: 0) {
+                MedicalRecordsHeaderView(
+                    openMedecalRecordsView: $openMedecalRecordsView,
+                    dismissAction: { presentationMode.wrappedValue.dismiss() },
+                    title: currentFile.title ?? "",
+                    showActions: true,
+                    showTrailingActionsMenu: true,
+                    onExploreAI: exploreWithAI,
+                    onEditRecord: beginEditing,
+                    onDeleteRecord: deleteRecord,
+                    hideFilterAddButtoms: true,
+                    showBackButton: true
+                )
 
-                        Button {
-                            createMedicalRecordViewModel.load(from: currentFile)
-                            attachmentViewModel.mapFromCustomFiles(currentFile.attachments?.compactMap { $0 } ?? [])
-                            isEditingRecord = true
-                        } label: {
-                            Label("Edit".localized, image: "editMedicalRecord")
-                        }
-
-                        Button(role: .destructive) {
-                            Task {
-                                isProcessing = true
-                                await medicalRecordsViewModel.removeAllAttachments(from: currentFile.id)
-                                await medicalRecordsViewModel.removeMedicalRecord(by: currentFile.id)
-                                isProcessing = false
-                                presentationMode.wrappedValue.dismiss()
-                            }
-                        } label: {
-                            Label("Delete Record".localized, image: "contextMenuDelete")
-                        }
-                    } label: {
-                        Image(.addNewVisits)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
-                    }
-                }
+                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .zIndex(1)
+
             NavigationLink(
                 destination: EditMedicalRecordView(
                     recordViewModel: createMedicalRecordViewModel,
@@ -124,6 +92,7 @@ struct MedicalRecordDetailView: View {
             }
         }
         .background(Constants.BackgroundBackgroundSecondary)
+        .navigationBarHidden(true)
         .onAppear {
             if !isPresentedAsSheet {
                 navigationManager.isMedicalRecordDetailsFlowPresented = true
@@ -133,6 +102,34 @@ struct MedicalRecordDetailView: View {
             if !isPresentedAsSheet && !isEditingRecord {
                 navigationManager.isMedicalRecordDetailsFlowPresented = false
             }
+        }
+    }
+
+    private func exploreWithAI() {
+        presentationMode.wrappedValue.dismiss()
+        Task {
+            await exploreAIService.send(
+                fileIds: [currentFile.id],
+                records: [currentFile],
+                onExploreAIComplete: onExploreAIComplete,
+                dismissMedicalRecords: { openMedecalRecordsView = false }
+            )
+        }
+    }
+
+    private func beginEditing() {
+        createMedicalRecordViewModel.load(from: currentFile)
+        attachmentViewModel.mapFromCustomFiles(currentFile.attachments?.compactMap { $0 } ?? [])
+        isEditingRecord = true
+    }
+
+    private func deleteRecord() {
+        Task {
+            isProcessing = true
+            await medicalRecordsViewModel.removeAllAttachments(from: currentFile.id)
+            await medicalRecordsViewModel.removeMedicalRecord(by: currentFile.id)
+            isProcessing = false
+            presentationMode.wrappedValue.dismiss()
         }
     }
 }
@@ -146,7 +143,7 @@ private var mockMedicalRecord: MedicalRecord {
         customFilesType(link: "https://example.com/file1.pdf"),
         customFilesType(link: "https://example.com/image1.jpg")
     ]
-    
+
     return MedicalRecord(
         title: "Sample Medical Record",
         reason: "Routine check-upPatient reports mild headache.Patient reports mild headache.Patient reports mild headache.Patient reports mild headache.",

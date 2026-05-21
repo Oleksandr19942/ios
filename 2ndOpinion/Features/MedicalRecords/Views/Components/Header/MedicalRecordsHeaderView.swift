@@ -28,10 +28,22 @@ struct MedicalRecordsHeaderView: View {
     var addNewRecordImage: Image = Image(.addMedicalRecordBlue)
     var showMenuButton: Bool = false
     var showAddNewRecordButton: Bool = false
+    var showTrailingActionsMenu: Bool = false
+    var onExploreAI: (() -> Void)? = nil
+    var onEditRecord: (() -> Void)? = nil
+    var onDeleteRecord: (() -> Void)? = nil
     var hideFilterAddButtoms: Bool = false
     var showBackButton: Bool = true
     var accountOverlayNamespace: Namespace.ID? = nil
     var accountOverlayHeroID: String = "accountOverlayHero"
+
+    private var shouldShowTrailingActionsMenu: Bool {
+        showTrailingActionsMenu &&
+        showActions &&
+        onExploreAI != nil &&
+        onEditRecord != nil &&
+        onDeleteRecord != nil
+    }
 
     private var shouldShowLeadingSearchButton: Bool {
         showActions &&
@@ -145,6 +157,26 @@ struct MedicalRecordsHeaderView: View {
                     }
                 }
 
+                if shouldShowTrailingActionsMenu {
+                    ExpandableGlassMenuButton(menuAlignment: .topTrailing) { setMenuOpen, isMenuOpen in
+                        UniversalCircleButton(action: { setMenuOpen(!isMenuOpen) }) {
+                            Image(.addNewVisits)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 24, height: 24)
+                        }
+                    } menuContent: { closeAndPerform in
+                        MedicalRecordDetailActionsMenuView(
+                            closeAndPerform: closeAndPerform,
+                            onExploreAI: { onExploreAI?() },
+                            onEdit: { onEditRecord?() },
+                            onDelete: { onDeleteRecord?() }
+                        )
+                    }
+                    .padding(.trailing, 16)
+                    .zIndex(2)
+                }
+
                 if showMenuButton {
                     ZStack {
                         UserAvatarView(showsAccountMenu: true)
@@ -157,7 +189,7 @@ struct MedicalRecordsHeaderView: View {
                     .padding(.trailing, 16)
                }
             }
-            .overlay {
+            .background {
                 Text(title)
                     .customFont(style: .bodyLSemiCustom)
                     .frame(maxWidth: .infinity, alignment: .center)

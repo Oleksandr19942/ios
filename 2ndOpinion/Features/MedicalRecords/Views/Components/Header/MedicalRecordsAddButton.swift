@@ -12,10 +12,6 @@ struct MedicalRecordsAddButton<MenuContent: View>: View {
     var addNewRecordImage: Image
     private let menuContentBuilder: (@escaping (@escaping () -> Void) -> Void) -> MenuContent
 
-    @State private var menuProgress: CGFloat = 0
-    @State private var isMenuOpen: Bool = false
-    @State private var measuredLabelSize: CGSize
-
     private var shouldShowDoubleCircleButton: Bool {
         medicalRecordsViewModel.allRecords.count > 0
     }
@@ -32,59 +28,24 @@ struct MedicalRecordsAddButton<MenuContent: View>: View {
         self.actionSearchRecords = actionSearchRecords
         self.addNewRecordImage = addNewRecordImage
         self.menuContentBuilder = menuContent
-        _measuredLabelSize = State(initialValue: CGSize(width: 44, height: 44))
-    }
-
-    private func setMenuOpen(_ open: Bool) {
-        withAnimation(.snappy(duration: 0.55, extraBounce: 0.05)) {
-            isMenuOpen = open
-            menuProgress = open ? 1 : 0
-        }
-    }
-
-    private func closeAndPerform(_ action: @escaping () -> Void) {
-        setMenuOpen(false)
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(0.55))
-            action()
-        }
     }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            if isMenuOpen {
-                Color.black.opacity(0.001)
-                    .contentShape(Rectangle())
-                    .frame(width: 4000, height: 4000)
-                    .onTapGesture { setMenuOpen(false) }
-            }
-
-            ExpandableGlassMenu(
-                alignment: .topLeading,
-                progress: menuProgress,
-                labelSize: measuredLabelSize,
-                cornerRadius: 32
-            ) {
-                menuContentBuilder(closeAndPerform)
-            } label: {
-                buttonLabel
-                    .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-                        let target = defaultLabelSize
-                        let resolved = size == .zero ? target : size
-                        if resolved != measuredLabelSize {
-                            measuredLabelSize = resolved
-                        }
-                    }
-            }
-        }
-        .frame(width: measuredLabelSize.width, height: measuredLabelSize.height, alignment: .topLeading)
-        .onChange(of: shouldShowDoubleCircleButton) { _, _ in
-            measuredLabelSize = defaultLabelSize
+        ExpandableGlassMenuButton(
+            menuAlignment: .topLeading,
+            defaultLabelSize: defaultLabelSize
+        ) { setMenuOpen, isMenuOpen in
+            buttonLabel(setMenuOpen: setMenuOpen, isMenuOpen: isMenuOpen)
+        } menuContent: { closeAndPerform in
+            menuContentBuilder(closeAndPerform)
         }
     }
 
     @ViewBuilder
-    private var buttonLabel: some View {
+    private func buttonLabel(
+        setMenuOpen: @escaping (Bool) -> Void,
+        isMenuOpen: Bool
+    ) -> some View {
         if shouldShowDoubleCircleButton {
             DoubleCircleButton(
                 leftAction: { setMenuOpen(!isMenuOpen) },

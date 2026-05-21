@@ -20,6 +20,8 @@ struct MedicalRecordsScreen: View {
 
     @Namespace private var accountOverlayNamespace
     @State private var isCompactLayout = false
+    @State private var activeAttachmentPicker: MedicalRecordAttachmentPicker?
+    @State private var showAttachmentLimitAlert = false
 
     private static let headerTopSpacing: CGFloat = 8
     private static let topContentInset: CGFloat = 64
@@ -44,7 +46,10 @@ struct MedicalRecordsScreen: View {
                     isOpenedFromSheet: isOpenedFromSheet,
                     headerTopSpacing: Self.headerTopSpacing,
                     headerContentHeight: Self.topContentInset,
-                    accountOverlayNamespace: accountOverlayNamespace
+                    accountOverlayNamespace: accountOverlayNamespace,
+                    onSelectFromGallery: { presentAttachmentPicker(.photoLibrary) },
+                    onTakePhoto: { presentAttachmentPicker(.camera) },
+                    onSelectFromFiles: { presentAttachmentPicker(.documents) }
                 )
                 .zIndex(1)
 
@@ -78,9 +83,29 @@ struct MedicalRecordsScreen: View {
                 SubscriptionView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
                     .environmentObject(subscriptionViewModel)
             }
+            .medicalRecordAttachmentPickers(
+                activePicker: $activeAttachmentPicker,
+                attachmentService: dependencies.attachmentViewModel
+            )
+            .alert(
+                "Maximum 5 attachments per medical record.".localized,
+                isPresented: $showAttachmentLimitAlert
+            ) {
+                Button("OK", role: .cancel) {}
+            }
         }
         .onDisappear {
             coordinator.tearDown()
+        }
+    }
+
+    private func presentAttachmentPicker(_ source: MedicalRecordAttachmentPicker) {
+        coordinator.requestAttachmentPicker(source) { allowedSource in
+            guard dependencies.attachmentViewModel.canAddMoreAttachments else {
+                showAttachmentLimitAlert = true
+                return
+            }
+            activeAttachmentPicker = allowedSource
         }
     }
 

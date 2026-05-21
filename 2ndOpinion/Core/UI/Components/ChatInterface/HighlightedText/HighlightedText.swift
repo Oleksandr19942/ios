@@ -150,7 +150,7 @@ struct HighlightedText: View {
                 ForEach(medicalRecords, id: \.self) { recordId in
                     if let recordId,
                        let record = medicalRecordMap[recordId] {
-                        MedicalRecordRowView(file: record, customBackground: Color.black.opacity(0.04), customHeight: 64, useSheet: true, openMedecalRecordsView: .constant(false))
+                        MedicalRecordRowView(file: record, customBackground: .white, customHeight: 64, useSheet: true, openMedecalRecordsView: .constant(false))
                             .frame(width: 270)
                             .padding(.vertical, 4)
                     }

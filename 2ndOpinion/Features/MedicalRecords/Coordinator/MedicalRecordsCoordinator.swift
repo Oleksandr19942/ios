@@ -56,6 +56,21 @@ final class MedicalRecordsCoordinator: ObservableObject {
         dependencies.medicalRecordsViewModel.resetFilters()
     }
 
+    func requestAttachmentPicker(
+        _ source: MedicalRecordAttachmentPicker,
+        onAllowed: @escaping (MedicalRecordAttachmentPicker) -> Void
+    ) {
+        let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
+        let subscriptionViewModel = dependencies.subscriptionViewModel
+
+        switch medicalRecordsViewModel.addRecordAction(isPremiumUser: subscriptionViewModel.isPremiumUser) {
+        case .showNewRecord:
+            onAllowed(source)
+        case .showSubscription:
+            subscriptionViewModel.showSubscriptionSheet = true
+        }
+    }
+
     func deleteRecord(_ record: MedicalRecord) async {
         let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
 

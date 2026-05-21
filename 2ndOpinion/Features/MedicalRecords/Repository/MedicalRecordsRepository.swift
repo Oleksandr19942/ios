@@ -8,6 +8,7 @@ import Foundation
 
 protocol MedicalRecordsRepository {
     func fetchRecords(userId: String) async throws -> [MedicalRecord]
+    func fetchRecord(id: String) async throws -> MedicalRecord?
     func searchRecords(
         userId: String,
         query: String?,
@@ -50,6 +51,16 @@ final class DefaultMedicalRecordsRepository: MedicalRecordsRepository {
             return response.elements.sorted {
                 ($0.createdAt ?? .now()) > ($1.createdAt ?? .now())
             }
+        case .failure(let error):
+            throw MedicalRecordsRepositoryError(message: error.errorDescription)
+        }
+    }
+
+    func fetchRecord(id: String) async throws -> MedicalRecord? {
+        let result = try await Amplify.API.query(request: .get(MedicalRecord.self, byId: id))
+        switch result {
+        case .success(let record):
+            return record
         case .failure(let error):
             throw MedicalRecordsRepositoryError(message: error.errorDescription)
         }

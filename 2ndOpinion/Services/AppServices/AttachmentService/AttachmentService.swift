@@ -38,7 +38,6 @@ class AttachmentService: ObservableObject {
             try data.write(to: fileURL)
             tempAttachments.append(.image(image, fileURL))
             imageHashes.insert(hash)
-            print("✅ Added new image")
         } catch {
             print("❌ Error saving image: \(error)")
         }

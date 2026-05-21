@@ -8,7 +8,6 @@ import SwiftUI
 
 @MainActor
 final class MedicalRecordsCoordinator: ObservableObject {
-    @Published var showToast = false
     @Published var isProcessing = false
     @Published var showUploadsBanner = false
     @Published var showUploadsSheet = false
@@ -16,7 +15,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
     private let dependencies: MedicalRecordsDependencies
     private let exploreAIService: MedicalRecordExploreAIService
     private var searchPresentationCancellable: AnyCancellable?
-    private var recordCreatedCancellable: AnyCancellable?
     private var isStarted = false
 
     init(dependencies: MedicalRecordsDependencies) {
@@ -33,7 +31,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
         isStarted = true
 
         let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
-        let createMedicalRecordViewModel = dependencies.createMedicalRecordViewModel
 
         searchPresentationCancellable = medicalRecordsViewModel.$isSearchActive
             .removeDuplicates()
@@ -42,12 +39,6 @@ final class MedicalRecordsCoordinator: ObservableObject {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     self.dependencies.navigationManager.isMedicalRecordsSearchPresented = isActive
                 }
-            }
-
-        recordCreatedCancellable = createMedicalRecordViewModel.$didCreateRecord
-            .filter { $0 }
-            .sink { [weak self] _ in
-                Task { await self?.handleRecordCreated() }
             }
 
         dependencies.navigationManager.isMedicalRecordsSearchPresented = medicalRecordsViewModel.isSearchActive
@@ -122,22 +113,5 @@ final class MedicalRecordsCoordinator: ObservableObject {
             onExploreAIComplete: actions.onExploreAIComplete,
             dismissMedicalRecords: actions.dismissMedicalRecords
         )
-    }
-
-    private func handleRecordCreated() async {
-        let userViewModel = dependencies.userViewModel
-        let medicalRecordsViewModel = dependencies.medicalRecordsViewModel
-        let createMedicalRecordViewModel = dependencies.createMedicalRecordViewModel
-
-        guard let user = userViewModel.user else { return }
-
-        await medicalRecordsViewModel.fetchMedicalRecords(userId: user.id)
-        showToast = true
-
-        try? await Task.sleep(for: .seconds(3))
-        withAnimation {
-            showToast = false
-        }
-        createMedicalRecordViewModel.didCreateRecord = false
     }
 }

@@ -21,7 +21,6 @@ final class CreateMedicalRecordViewModel: ObservableObject {
     @Published var attachments: [String] = []
     @Published var selectedDate: Date = Date()
     @Published var isSaving: Bool = false
-    @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
 
     @Published var uploadItems: [FileUploadItem] = []
@@ -116,20 +115,18 @@ final class CreateMedicalRecordViewModel: ObservableObject {
 
         do {
             var created = try await repository.createRecord(newRecord)
-            medicalRecordsViewModel.upsertRecord(created)
 
             if !created.id.isEmpty && !limitedAttachments.isEmpty {
                 let processedAttachments = await addAttachments(to: created.id, files: limitedAttachments)
                 if let processedAttachments {
                     created.attachments = processedAttachments
-                    medicalRecordsViewModel.upsertRecord(created)
-                    didCreateRecord = true
+                    medicalRecordsViewModel.upsertRecordWithHighlight(created)
                 }
                 isSaving = false
                 return processedAttachments != nil
             }
 
-            didCreateRecord = true
+            medicalRecordsViewModel.upsertRecordWithHighlight(created)
             isSaving = false
             return true
         } catch {

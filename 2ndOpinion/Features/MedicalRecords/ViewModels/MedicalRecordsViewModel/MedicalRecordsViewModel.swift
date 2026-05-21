@@ -7,7 +7,7 @@
 
 import Combine
 import FirebaseCrashlytics
-import Foundation
+import SwiftUI
 
 struct MedicalRecordMonthPeriod: Hashable {
     let year: Int
@@ -134,6 +134,49 @@ final class MedicalRecordsViewModel: ObservableObject {
             searchResults[index] = record
         } else {
             searchResults.insert(record, at: 0)
+        }
+    }
+
+    func upsertRecordWithHighlight(_ record: MedicalRecord) {
+        withAnimation(.spring(response: 0.46, dampingFraction: 0.84)) {
+            upsertRecord(record)
+        }
+    }
+
+    func addCreatedRecordsAnimated(recordIds: [String], userId: String) async {
+        let ids = recordIds.filter { !$0.isEmpty }
+        guard !ids.isEmpty else { return }
+
+        if hasActiveFilters || !searchText.isEmpty || sortBy != nil {
+            await fetchMedicalRecords(userId: userId)
+            return
+        }
+
+        var fetchedRecords: [MedicalRecord] = []
+        await withTaskGroup(of: MedicalRecord?.self) { group in
+            for id in ids {
+                group.addTask { [repository] in
+                    try? await repository.fetchRecord(id: id)
+                }
+            }
+            for await record in group {
+                if let record { fetchedRecords.append(record) }
+            }
+        }
+
+        let newRecords = fetchedRecords
+            .filter { record in !searchResults.contains(where: { $0.id == record.id }) }
+            .sorted { ($0.createdAt ?? .now()) > ($1.createdAt ?? .now()) }
+
+        guard !newRecords.isEmpty else { return }
+
+        for (index, record) in newRecords.enumerated() {
+            if index > 0 {
+                try? await Task.sleep(for: .milliseconds(90))
+            }
+            withAnimation(.spring(response: 0.46, dampingFraction: 0.84)) {
+                upsertRecord(record)
+            }
         }
     }
 

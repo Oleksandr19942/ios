@@ -84,7 +84,20 @@ extension CreateMedicalRecordViewModel {
                     userId: userId
                 )
                 applyCreateResults(results)
-                await medicalRecordsViewModel.fetchMedicalRecords(userId: userId)
+
+                let createdRecordIds = results.compactMap { result -> String? in
+                    guard result.success == true, let id = result.medicalRecordId, !id.isEmpty else {
+                        return nil
+                    }
+                    return id
+                }
+
+                if !createdRecordIds.isEmpty {
+                    await medicalRecordsViewModel.addCreatedRecordsAnimated(
+                        recordIds: createdRecordIds,
+                        userId: userId
+                    )
+                }
             } catch {
                 logUploadError(error)
             }

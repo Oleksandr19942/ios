@@ -34,7 +34,6 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
         XCTAssertEqual(sut.notes, "")
         XCTAssertEqual(sut.attachments, [])
         XCTAssertFalse(sut.isSaving)
-        XCTAssertFalse(sut.didCreateRecord)
         XCTAssertNil(sut.errorMessage)
     }
 

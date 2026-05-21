@@ -14,6 +14,8 @@ struct MedicalRecordsListContentView: View {
     var isSelectionMode: Bool
     var topContentInset: CGFloat
 
+    private static let recordInsertAnimation = Animation.spring(response: 0.46, dampingFraction: 0.84)
+
     var body: some View {
         ScrollView {
             Color.clear
@@ -23,6 +25,7 @@ struct MedicalRecordsListContentView: View {
 
             if medicalRecordsViewModel.filesByMonth.isEmpty {
                 emptyState
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
                 recordsList
             }
@@ -77,11 +80,13 @@ struct MedicalRecordsListContentView: View {
                         coordinator: coordinator,
                         screenActions: screenActions
                     )
+                    .transition(.opacity)
                 }
             } header: {
                 if !monthGroup.period.displayTitle.isEmpty {
                     DateHeaderView(dateText: monthGroup.period.displayTitle)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .transition(.opacity)
                 }
             }
         }

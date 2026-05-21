@@ -173,9 +173,8 @@ struct FileUploadBannerView: View {
                 .font(.system(size: 14))
                 .foregroundColor(Constants.ForegroundForegroundSecondary)
 
-            uploadSubtitleSeparator
-
             if let seconds = createMedicalRecordViewModel.estimatedSecondsRemaining {
+                uploadSubtitleSeparator
                 Text(String(format: "upload.banner.time_left".localized, seconds))
                     .font(.system(size: 14))
                     .foregroundColor(Constants.ForegroundForegroundSecondary)

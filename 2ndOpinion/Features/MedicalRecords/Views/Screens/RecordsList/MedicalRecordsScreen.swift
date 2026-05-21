@@ -74,10 +74,6 @@ struct MedicalRecordsScreen: View {
                 if dependencies.medicalRecordsViewModel.isLoading || coordinator.isProcessing {
                     loadingOverlay
                 }
-
-                if coordinator.showToast {
-                    toastOverlay
-                }
             }
             .background {
                 GeometryReader { geometry in
@@ -145,13 +141,5 @@ struct MedicalRecordsScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea()
         }
-    }
-
-    private var toastOverlay: some View {
-        ToastView(
-            toast: Toast(message: "new_record_added".localized, type: .addNewRecords),
-            isShowing: $coordinator.showToast
-        )
-        .padding(.top, 70)
     }
 }

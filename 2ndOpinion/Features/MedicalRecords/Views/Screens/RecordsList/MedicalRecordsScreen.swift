@@ -5,9 +5,10 @@
 
 import SwiftUI
 
-/// Screen layer: composes feature subviews and owns navigation / sheets.
 struct MedicalRecordsScreen: View {
     @EnvironmentObject private var subscriptionViewModel: SubscriptionViewModel
+    @Environment(NetworkMonitor.self) private var networkMonitor
+
     @ObservedObject var coordinator: MedicalRecordsCoordinator
     let dependencies: MedicalRecordsDependencies
     let screenActions: MedicalRecordsScreenActions
@@ -21,13 +22,30 @@ struct MedicalRecordsScreen: View {
     @Namespace private var accountOverlayNamespace
     @State private var isCompactLayout = false
     @State private var activeAttachmentPicker: MedicalRecordAttachmentPicker?
-    @State private var showAttachmentLimitAlert = false
 
     private static let headerTopSpacing: CGFloat = 8
     private static let topContentInset: CGFloat = 64
     private static let compactHeightThreshold: CGFloat = 700
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            navigationStack
+
+            if coordinator.showUploadsBanner {
+                FileUploadBannerView(
+                    createMedicalRecordViewModel: dependencies.createMedicalRecordViewModel,
+                    isConnected: networkMonitor.isConnected,
+                    onExpand: { coordinator.showUploadsSheet = true },
+                    onDismiss: { coordinator.dismissUploads() }
+                )
+                .padding(.bottom, 70)
+                .zIndex(10)
+            }
+        }
+        .animation(.spring(duration: 0.35), value: coordinator.showUploadsBanner)
+    }
+
+    private var navigationStack: some View {
         NavigationStack {
             ZStack(alignment: .top) {
                 MedicalRecordsListContentView(
@@ -75,6 +93,11 @@ struct MedicalRecordsScreen: View {
             .padding(.top, additionalTopPadding)
             .background(Color.background)
             .animation(.easeInOut(duration: 0.3), value: dependencies.medicalRecordsViewModel.isSearchActive)
+            .onChange(of: activeAttachmentPicker) { oldValue, newValue in
+                let attachments = dependencies.attachmentViewModel.tempAttachments
+                attachments.forEach { dependencies.attachmentViewModel.remove($0) }
+                coordinator.handleFilesFromPicker(attachments)
+            }
             .sheet(isPresented: sortFilterSheetBinding) {
                 MedicalRecordFilterView(isPresented: sortFilterSheetBinding)
                     .presentationDetents(isCompactLayout ? [] : [.fraction(0.75)])
@@ -83,16 +106,17 @@ struct MedicalRecordsScreen: View {
                 SubscriptionView(showSheet: $subscriptionViewModel.showSubscriptionSheet)
                     .environmentObject(subscriptionViewModel)
             }
+            .sheet(isPresented: $coordinator.showUploadsSheet) {
+                FileUploadsSheetView(
+                    createMedicalRecordViewModel: dependencies.createMedicalRecordViewModel,
+                    isConnected: networkMonitor.isConnected,
+                    onDismiss: { coordinator.showUploadsSheet = false }
+                )
+            }
             .medicalRecordAttachmentPickers(
                 activePicker: $activeAttachmentPicker,
                 attachmentService: dependencies.attachmentViewModel
             )
-            .alert(
-                "Maximum 5 attachments per medical record.".localized,
-                isPresented: $showAttachmentLimitAlert
-            ) {
-                Button("OK", role: .cancel) {}
-            }
         }
         .onDisappear {
             coordinator.tearDown()
@@ -101,10 +125,6 @@ struct MedicalRecordsScreen: View {
 
     private func presentAttachmentPicker(_ source: MedicalRecordAttachmentPicker) {
         coordinator.requestAttachmentPicker(source) { allowedSource in
-            guard dependencies.attachmentViewModel.canAddMoreAttachments else {
-                showAttachmentLimitAlert = true
-                return
-            }
             activeAttachmentPicker = allowedSource
         }
     }

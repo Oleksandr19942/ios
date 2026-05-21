@@ -10,6 +10,8 @@ import SwiftUI
 final class MedicalRecordsCoordinator: ObservableObject {
     @Published var showToast = false
     @Published var isProcessing = false
+    @Published var showUploadsBanner = false
+    @Published var showUploadsSheet = false
 
     private let dependencies: MedicalRecordsDependencies
     private let exploreAIService: MedicalRecordExploreAIService
@@ -69,6 +71,34 @@ final class MedicalRecordsCoordinator: ObservableObject {
         case .showSubscription:
             subscriptionViewModel.showSubscriptionSheet = true
         }
+    }
+
+    func handleFilesFromPicker(_ attachments: [TempAttachment]) {
+        guard !attachments.isEmpty else {
+            return
+        }
+        guard let userId = dependencies.userViewModel.user?.id else {
+            return
+        }
+
+        let createVM = dependencies.createMedicalRecordViewModel
+        let medicalRecordsVM = dependencies.medicalRecordsViewModel
+
+        withAnimation { showUploadsBanner = true }
+        Task { [weak self] in
+            guard let self else { return }
+            let succeeded = await createVM.startUploadFromFiles(
+                attachments,
+                userId: userId,
+                in: medicalRecordsVM
+            )
+        }
+    }
+
+    func dismissUploads() {
+        withAnimation { showUploadsBanner = false }
+        showUploadsSheet = false
+        dependencies.createMedicalRecordViewModel.clearUploadItems()
     }
 
     func deleteRecord(_ record: MedicalRecord) async {

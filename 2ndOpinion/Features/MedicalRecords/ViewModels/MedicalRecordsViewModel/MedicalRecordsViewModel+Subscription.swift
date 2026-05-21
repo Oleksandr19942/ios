@@ -12,9 +12,11 @@ enum AddMedicalRecordAction: Equatable {
 
 extension MedicalRecordsViewModel {
     func addRecordAction(isPremiumUser: Bool) -> AddMedicalRecordAction {
-        if isPremiumUser || allRecords.isEmpty {
-            return .showNewRecord
-        }
-        return .showSubscription
+        // Paywall check disabled
+        // if isPremiumUser || allRecords.isEmpty {
+        //     return .showNewRecord
+        // }
+        // return .showSubscription
+        return .showNewRecord
     }
 }

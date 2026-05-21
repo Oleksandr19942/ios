@@ -951,3 +951,23 @@
 "document_viewer_error_message" = "An error occurred during processing. Please try again.";
 "document_viewer_retry" = "Retry";
 "of" = "of";
+
+//MARK: FileUpload
+"upload.banner.uploading" = "Uploading %d %@...";
+"upload.banner.item" = "item";
+"upload.banner.items" = "items";
+"upload.banner.paused" = "Uploads paused";
+"upload.banner.no_connection" = "No connection";
+"upload.banner.progress" = "%d%% complete";
+"upload.banner.time_left" = "%d sec left";
+"upload.banner.complete" = "Upload complete";
+"upload.banner.complete_subtitle" = "All files uploaded";
+"upload.banner.partial_subtitle" = "%d out of %d %@ uploaded";
+"upload.sheet.title" = "Uploads";
+"upload.sheet.no_connection_title" = "No connection";
+"upload.sheet.no_connection_subtitle" = "Uploads are paused. They'll resume when you're back online.";
+"upload.item.waiting" = "Waiting...";
+"upload.item.uploading" = "Uploading...";
+"upload.item.uploaded" = "Uploaded";
+"upload.item.waiting_network" = "Waiting for network";
+"upload.item.failed" = "Failed";

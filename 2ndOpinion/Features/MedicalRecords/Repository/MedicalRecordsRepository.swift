@@ -29,6 +29,7 @@ protocol MedicalRecordsRepository {
     func updateRecord(_ record: MedicalRecord) async throws -> MedicalRecord
     func addAttachments(recordId: String, files: [String]) async throws -> [customFilesType?]?
     func deleteAttachment(fileId: String) async throws
+    func createMedicalRecordsFromFiles(files: [String], userId: String) async throws -> [MedicalRecordFromFileResult]
 }
 
 struct MedicalRecordsRepositoryError: LocalizedError {
@@ -281,6 +282,34 @@ final class DefaultMedicalRecordsRepository: MedicalRecordsRepository {
             guard !result.deleteFile.isEmpty else {
                 throw MedicalRecordsRepositoryError(message: "deleteFile returned empty string")
             }
+        case .failure(let error):
+            throw MedicalRecordsRepositoryError(message: error.errorDescription)
+        }
+    }
+
+    func createMedicalRecordsFromFiles(files: [String], userId: String) async throws -> [MedicalRecordFromFileResult] {
+        let mutation = """
+        mutation CreateMedicalRecordFromFile($files: [String]!, $userId: String!) {
+          createMedicalRecordFromFile(files: $files, userId: $userId) {
+            medicalRecordId
+            title
+            success
+            error
+            fileName
+          }
+        }
+        """
+
+        let request = GraphQLRequest<CreateMedicalRecordFromFileResponse>(
+            document: mutation,
+            variables: ["files": files, "userId": userId],
+            responseType: CreateMedicalRecordFromFileResponse.self
+        )
+
+        let result = try await Amplify.API.mutate(request: request)
+        switch result {
+        case .success(let response):
+            return response.createMedicalRecordFromFile ?? []
         case .failure(let error):
             throw MedicalRecordsRepositoryError(message: error.errorDescription)
         }

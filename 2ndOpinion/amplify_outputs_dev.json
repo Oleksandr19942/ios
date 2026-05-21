@@ -30,11 +30,17 @@
       ],
       "redirect_sign_in_uri": [
         "myapp://",
-        "http://localhost:5173//profile"
+        "http://localhost:5173//profile",
+        "https://2ndopinions.ai/profile",
+        "https://www.2ndopinions.ai/profile",
+        "https://app.2ndopinions.ai/profile"
       ],
       "redirect_sign_out_uri": [
         "myapp://",
-        "http://localhost:5173//"
+        "http://localhost:5173//",
+        "https://2ndopinions.ai/",
+        "https://www.2ndopinions.ai/",
+        "https://app.2ndopinions.ai/"
       ],
       "response_type": "code",
       "scopes": [
@@ -678,6 +684,13 @@
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": true
+            },
+            "dateOfRecord": {
+              "name": "dateOfRecord",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
             },
             "createdAt": {
               "name": "createdAt",
@@ -1991,9 +2004,7 @@
             "emergency",
             "educational",
             "clinical_triage_profile_check",
-            "clinical_triage_no_profile",
-            "clinical_triage_switch_profile",
-            "unclear_input",
+            "clinical_triage_action_needed",
             "category_physical_symptoms",
             "category_injury",
             "category_mental_health",
@@ -2142,6 +2153,46 @@
             },
             "description": {
               "name": "description",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
+        "MedicalRecordFromFileResult": {
+          "name": "MedicalRecordFromFileResult",
+          "fields": {
+            "medicalRecordId": {
+              "name": "medicalRecordId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false,
+              "attributes": []
+            },
+            "title": {
+              "name": "title",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "success": {
+              "name": "success",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
+            "error": {
+              "name": "error",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "fileName": {
+              "name": "fileName",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -2800,6 +2851,30 @@
         }
       },
       "mutations": {
+        "createMedicalRecordFromFile": {
+          "name": "createMedicalRecordFromFile",
+          "isArray": true,
+          "type": {
+            "nonModel": "MedicalRecordFromFileResult"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "files": {
+              "name": "files",
+              "isArray": true,
+              "type": "String",
+              "isRequired": false,
+              "isArrayNullable": false
+            },
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
         "addAttachmentsToMedicalRecord": {
           "name": "addAttachmentsToMedicalRecord",
           "isArray": false,

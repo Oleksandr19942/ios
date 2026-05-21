@@ -24,6 +24,10 @@ final class CreateMedicalRecordViewModel: ObservableObject {
     @Published var didCreateRecord: Bool = false
     @Published var errorMessage: String?
 
+    @Published var uploadItems: [FileUploadItem] = []
+    @Published var isUploadingFromFiles: Bool = false
+    var uploadStartedAt: Date?
+
     private var owner: String?
     private var userId: String?
     private var initialTitle: String = ""
@@ -34,7 +38,7 @@ final class CreateMedicalRecordViewModel: ObservableObject {
     private(set) var initialAttachmentCount: Int = 0
     private var originalAttachments: [customFilesType?]?
 
-    private let repository: MedicalRecordsRepository
+    let repository: MedicalRecordsRepository
 
     init(repository: MedicalRecordsRepository = DefaultMedicalRecordsRepository()) {
         self.repository = repository

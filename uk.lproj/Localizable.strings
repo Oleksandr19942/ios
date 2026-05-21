@@ -954,3 +954,23 @@
 "document_viewer_error_message" = "Під час обробки сталася помилка. Спробуйте знову.";
 "document_viewer_retry" = "Спробувати ще раз";
 "of" = "з";
+
+//MARK: FileUpload
+"upload.banner.uploading" = "Завантаження %d %@...";
+"upload.banner.item" = "файлу";
+"upload.banner.items" = "файлів";
+"upload.banner.paused" = "Призупинено";
+"upload.banner.no_connection" = "Немає з'єднання";
+"upload.banner.progress" = "%d%% завершено";
+"upload.banner.time_left" = "%d с залишилося";
+"upload.banner.complete" = "Завантаження завершено";
+"upload.banner.complete_subtitle" = "Усі файли завантажено";
+"upload.banner.partial_subtitle" = "Завантажено %d з %d %@";
+"upload.sheet.title" = "Завантаження";
+"upload.sheet.no_connection_title" = "Немає з'єднання";
+"upload.sheet.no_connection_subtitle" = "Завантаження призупинено. Воно відновиться, коли з'явиться мережа.";
+"upload.item.waiting" = "Очікування...";
+"upload.item.uploading" = "Завантажується...";
+"upload.item.uploaded" = "Завантажено";
+"upload.item.waiting_network" = "Очікування мережі";
+"upload.item.failed" = "Помилка";

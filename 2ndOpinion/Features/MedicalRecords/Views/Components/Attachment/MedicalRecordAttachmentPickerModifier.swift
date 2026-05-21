@@ -13,7 +13,6 @@ enum MedicalRecordAttachmentPicker: Identifiable {
     var id: Self { self }
 }
 
-/// Presents gallery, camera, and document pickers for the medical records add-attachment flow.
 struct MedicalRecordAttachmentPickerModifier: ViewModifier {
     @Binding var activePicker: MedicalRecordAttachmentPicker?
     let attachmentService: AttachmentService
@@ -22,21 +21,21 @@ struct MedicalRecordAttachmentPickerModifier: ViewModifier {
         content
             .sheet(item: photoLibraryBinding) { _ in
                 MultiImagePicker { images in
-                    activePicker = nil
                     images.forEach { attachmentService.addImage($0) }
+                    activePicker = nil
                 }
             }
             .fullScreenCover(item: cameraBinding) { _ in
                 ImagePicker(sourceType: .camera) { image in
-                    activePicker = nil
                     attachmentService.addImage(image)
+                    activePicker = nil
                 }
                 .ignoresSafeArea()
             }
             .sheet(item: documentsBinding) { _ in
                 DocumentPicker { urls in
-                    activePicker = nil
                     urls.forEach { attachmentService.addDocument(from: $0) }
+                    activePicker = nil
                 }
             }
     }

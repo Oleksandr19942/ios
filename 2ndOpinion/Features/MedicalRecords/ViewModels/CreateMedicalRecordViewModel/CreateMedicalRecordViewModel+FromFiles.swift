@@ -35,6 +35,24 @@ extension CreateMedicalRecordViewModel {
         return uploaded > 0 && uploaded < uploadItems.count
     }
 
+    func uploadStatusContext(isConnected: Bool) -> FileUploadStatusText.Context {
+        FileUploadStatusText.Context(
+            isUploading: isUploadingFromFiles,
+            allUploadsFinished: allUploadsFinished,
+            hasPartialUploadResult: hasPartialUploadResult,
+            uploadedCount: uploadedCount,
+            itemCount: uploadItems.count,
+            isConnected: isConnected
+        )
+    }
+
+    func uploadRowStatusText(for item: FileUploadItem, isConnected: Bool) -> String {
+        FileUploadStatusText.rowSubtitle(
+            for: item,
+            context: uploadStatusContext(isConnected: isConnected)
+        )
+    }
+
     var estimatedSecondsRemaining: Int? {
         guard isUploadingFromFiles, displayProgress > 0.01, displayProgress < 0.995 else { return nil }
 

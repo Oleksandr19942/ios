@@ -90,6 +90,7 @@ struct FileUploadsSheetView: View {
                 VStack(spacing: 0) {
                     FileUploadRowView(
                         item: item,
+                        createMedicalRecordViewModel: createMedicalRecordViewModel,
                         isConnected: isConnected,
                         onCancel: {
                             createMedicalRecordViewModel.cancelUploadItem(id: item.id)
@@ -118,6 +119,7 @@ struct FileUploadsSheetView: View {
 
 struct FileUploadRowView: View {
     let item: FileUploadItem
+    @ObservedObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     var isConnected: Bool
     var onCancel: () -> Void
 
@@ -205,7 +207,7 @@ struct FileUploadRowView: View {
                     .foregroundStyle(Constants.AccentsRed)
             }
         default:
-            Text(statusText)
+            Text(createMedicalRecordViewModel.uploadRowStatusText(for: item, isConnected: isConnected))
                 .font(.system(size: 14))
                 .foregroundStyle(Color.secondary)
         }
@@ -225,18 +227,6 @@ struct FileUploadRowView: View {
         }
     }
 
-    private var statusText: String {
-        switch item.state {
-        case .uploading(let progress):
-            return String(format: "upload.banner.progress".localized, Int(progress * 100))
-        case .waitingForNetwork:
-            return isConnected
-                ? "upload.item.waiting".localized
-                : "upload.item.waiting_network".localized
-        default:
-            return item.state.statusText
-        }
-    }
 }
 
 // MARK: - CircularProgressView

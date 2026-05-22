@@ -13,11 +13,11 @@ struct MedicalRecordDetailActionsMenuView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            menuRow(
-                icon: "contextMenuChat",
-                title: "Explore with AI".localized,
-                action: onExploreAI
-            )
+//            menuRow(
+//                icon: "contextMenuChat",
+//                title: "Explore with AI".localized,
+//                action: onExploreAI
+//            )
             menuRow(
                 icon: "contextMenuEdit",
                 title: "Edit".localized,

@@ -67,7 +67,7 @@ struct MedicalRecordDetailsView: View {
                 infoRow(
                     icon: .iconCalendar,
                     label: "Date of record".localized,
-                    value: DateFormatterHelper.formattedDateLong(createdAt)
+                    value: DateFormatterHelper.formattedDateDayMonthYear(createdAt)
                 )
             }
         }

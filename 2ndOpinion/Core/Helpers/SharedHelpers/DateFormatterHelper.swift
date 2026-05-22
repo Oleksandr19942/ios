@@ -59,7 +59,7 @@ enum DateFormatterHelper {
     static func formattedDateDayMonthYear(_ date: Date?) -> String {
         guard let date = date else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
+        formatter.locale = Locale(identifier: "en_GB")
         formatter.dateFormat = "d MMMM yyyy"
         return formatter.string(from: date)
     }

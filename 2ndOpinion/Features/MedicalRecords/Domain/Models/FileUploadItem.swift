@@ -47,22 +47,42 @@ struct FileUploadItem: Identifiable {
     let id: UUID
     let fileName: String
     let fileURL: URL
+    let fileSizeBytes: Int64
     var thumbnail: UIImage?
     var state: FileUploadItemState
 
     init(attachment: TempAttachment) {
         self.id = UUID()
+        let fileURL: URL
         switch attachment {
         case .image(let image, let url):
             self.fileName = url.lastPathComponent
-            self.fileURL = url
+            fileURL = url
             self.thumbnail = image
         case .document(let url):
             self.fileName = url.lastPathComponent
-            self.fileURL = url
+            fileURL = url
             self.thumbnail = nil
         }
+        self.fileURL = fileURL
+        self.fileSizeBytes = Self.fileSizeBytes(at: fileURL)
         self.state = .waiting
+    }
+
+    func uploadProgressSizeLabel(progress: Double) -> String {
+        let clamped = min(max(progress, 0), 1)
+        let uploadedBytes = Int64((Double(fileSizeBytes) * clamped).rounded())
+        let uploaded = FileUploadByteFormatting.megabytesLabel(bytes: uploadedBytes)
+        let total = FileUploadByteFormatting.megabytesLabel(bytes: fileSizeBytes)
+        return "\(uploaded) / \(total)"
+    }
+
+    private static func fileSizeBytes(at url: URL) -> Int64 {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attributes[.size] as? NSNumber else {
+            return 0
+        }
+        return size.int64Value
     }
 
     var progressSubtitle: String {

@@ -138,24 +138,10 @@ struct FileUploadBannerView: View {
     }
 
     private var subtitleText: String {
-        if allUploadsFinished {
-            return "upload.banner.complete_subtitle".localized
-        }
-        if hasPartialUploadResult {
-            let unit = itemCount == 1
-                ? "upload.banner.item".localized
-                : "upload.banner.items".localized
-            return String(
-                format: "upload.banner.partial_subtitle".localized,
-                uploadedCount,
-                itemCount,
-                unit
-            )
-        }
-        if !isConnected {
-            return "upload.banner.no_connection".localized
-        }
-        return String(format: "upload.banner.progress".localized, Int(progress * 100))
+        FileUploadStatusText.bannerSubtitle(
+            context: createMedicalRecordViewModel.uploadStatusContext(isConnected: isConnected),
+            overallProgress: progress
+        )
     }
 
     @ViewBuilder

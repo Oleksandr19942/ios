@@ -54,7 +54,8 @@ struct MedicalRecordsScreen: View {
                     screenActions: screenActions,
                     openMedecalRecordsView: $openMedecalRecordsView,
                     isSelectionMode: isSelectionMode,
-                    topContentInset: Self.topContentInset
+                    topContentInset: Self.topContentInset,
+                    isPresentedAsSheet: isPresentedAsSheet
                 )
 
                 MedicalRecordsHeaderOverlayView(

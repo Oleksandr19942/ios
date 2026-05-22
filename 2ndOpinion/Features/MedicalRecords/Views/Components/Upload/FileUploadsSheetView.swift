@@ -53,25 +53,28 @@ struct FileUploadsSheetView: View {
     // MARK: - No Connection Banner
 
     private var noConnectionBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "icloud.slash")
-                .font(.system(size: 20))
-                .foregroundStyle(Color.secondary)
-                .frame(width: 24, height: 24)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(.noConnectionMD)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
 
-            VStack(alignment: .leading, spacing: 2) {
                 Text("upload.sheet.no_connection_title".localized)
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color.primary)
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
 
-                Text("upload.sheet.no_connection_subtitle".localized)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Color.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
 
-            Spacer()
+            Text("upload.sheet.no_connection_subtitle".localized)
+                .font(.system(size: 14))
+                .foregroundColor(Constants.ForegroundForegroundSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 36)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(Constants.FillsFillsPrimary)
@@ -129,9 +132,7 @@ struct FileUploadRowView: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
 
-                Text(statusText)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Color.secondary)
+                statusView
             }
             .padding(.horizontal, 4)
 
@@ -184,8 +185,29 @@ struct FileUploadRowView: View {
 
     private var shouldShowOverlay: Bool {
         switch item.state {
-        case .uploaded: return false
+        case .uploaded, .failed: return false
         default: return true
+        }
+    }
+
+    @ViewBuilder
+    private var statusView: some View {
+        switch item.state {
+        case .failed:
+            HStack(spacing: 4) {
+                Image(.failedToSend)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+
+                Text(item.state.statusText)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Constants.AccentsRed)
+            }
+        default:
+            Text(statusText)
+                .font(.system(size: 14))
+                .foregroundStyle(Color.secondary)
         }
     }
 
@@ -276,6 +298,18 @@ private struct CircularProgressView: View {
         createMedicalRecordViewModel: makePreviewVM(items: [
             ("CT_Scan_Brain.pdf",      .uploaded),
             ("BloodPanel_March.pdf",   .uploaded)
+        ]),
+        isConnected: true,
+        onDismiss: {}
+    )
+}
+
+#Preview("Failed") {
+    FileUploadsSheetView(
+        createMedicalRecordViewModel: makePreviewVM(items: [
+            ("PET_Results_JaneDoe.pdf", .failed("Network error")),
+            ("IMG_4520.jpg",            .uploaded),
+            ("FluoroscopyResults.pdf",  .uploaded)
         ]),
         isConnected: true,
         onDismiss: {}

@@ -13,6 +13,7 @@ struct MedicalRecordsListContentView: View {
     @Binding var openMedecalRecordsView: Bool
     var isSelectionMode: Bool
     var topContentInset: CGFloat
+    var isPresentedAsSheet: Bool = false
 
     private static let recordInsertAnimation = Animation.spring(response: 0.46, dampingFraction: 0.84)
 
@@ -69,33 +70,55 @@ struct MedicalRecordsListContentView: View {
     }
 
     private var recordsList: some View {
-        ForEach(medicalRecordsViewModel.filesByMonth, id: \.period) { monthGroup in
-            Section {
-                ForEach(monthGroup.files, id: \.id) { file in
-                    MedicalRecordsListRowView(
-                        file: file,
-                        isSelectionMode: isSelectionMode,
-                        openMedecalRecordsView: $openMedecalRecordsView,
-                        medicalRecordsViewModel: medicalRecordsViewModel,
-                        coordinator: coordinator,
-                        screenActions: screenActions
+        VStack(alignment: .leading, spacing: 24) {
+            ForEach(medicalRecordsViewModel.filesByMonth, id: \.period) { monthGroup in
+                VStack(alignment: .leading, spacing: 8) {
+                    if !monthGroup.period.displayTitle.isEmpty {
+                        DateHeaderView(dateText: monthGroup.period.displayTitle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .transition(.opacity)
+                    }
+
+                    VStack(spacing: 0) {
+                        ForEach(monthGroup.files, id: \.id) { file in
+                            MedicalRecordsListRowView(
+                                file: file,
+                                isSelectionMode: isSelectionMode,
+                                isPresentedAsSheet: isPresentedAsSheet,
+                                openMedecalRecordsView: $openMedecalRecordsView,
+                                medicalRecordsViewModel: medicalRecordsViewModel,
+                                coordinator: coordinator,
+                                screenActions: screenActions
+                            )
+                            .transition(.opacity)
+
+                            if file.id != monthGroup.files.last?.id {
+                                Rectangle()
+                                    .fill(Color.black.opacity(0.08))
+                                    .frame(height: 1)
+                                    .padding(.leading, 68)
+                            }
+                        }
+                    }
+                    .background(Color.white)
+                    .cornerRadius(24)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24)
+                            .inset(by: 0.5)
+                            .stroke(Color.black.opacity(0.04), lineWidth: 1)
                     )
-                    .transition(.opacity)
-                }
-            } header: {
-                if !monthGroup.period.displayTitle.isEmpty {
-                    DateHeaderView(dateText: monthGroup.period.displayTitle)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transition(.opacity)
+                    .padding(.horizontal)
                 }
             }
         }
+        .padding(.bottom, 64)
     }
 }
 
 private struct MedicalRecordsListRowView: View {
     let file: MedicalRecord
     let isSelectionMode: Bool
+    let isPresentedAsSheet: Bool
     @Binding var openMedecalRecordsView: Bool
     @ObservedObject var medicalRecordsViewModel: MedicalRecordsViewModel
     @ObservedObject var coordinator: MedicalRecordsCoordinator
@@ -104,9 +127,27 @@ private struct MedicalRecordsListRowView: View {
     @State private var isContextMenuVisible = false
 
     var body: some View {
+        if isPresentedAsSheet {
+            Button {
+                medicalRecordsViewModel.toggleSelection(for: file.id)
+            } label: {
+                rowContent
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+        } else {
+            rowContent
+        }
+    }
+
+    private var rowContent: some View {
         HStack {
             if isSelectionMode {
-                selectionToggle
+                if isPresentedAsSheet {
+                    selectionIndicator
+                } else {
+                    selectionToggle
+                }
             }
 
             if let sortBy = medicalRecordsViewModel.sortBy {
@@ -115,12 +156,26 @@ private struct MedicalRecordsListRowView: View {
 
             MedicalRecordRowView(
                 file: file,
+                allowsNavigation: !isPresentedAsSheet, showCard: false,
                 openMedecalRecordsView: $openMedecalRecordsView,
                 onExploreAIComplete: screenActions.onExploreAIComplete
             )
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
         }
+    }
+
+    private var selectionIndicator: some View {
+        Image(
+            systemName: medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id)
+                ? "checkmark.circle.fill"
+                : "circle"
+        )
+        .resizable()
+        .frame(width: 20, height: 20)
+        .foregroundColor(
+            medicalRecordsViewModel.selectedMedicalRecordIds.contains(file.id) ? .blue43 : .gray
+        )
+        .padding(.leading)
     }
 
     private var selectionToggle: some View {

@@ -60,6 +60,7 @@ struct Constants {
     static let RadiusRadius24: CGFloat = 24
     static let RadiusRadiusFull: CGFloat = 9999
     static let AccentsBrand: Color = Color(red: 0.11, green: 0.62, blue: 0.86)
+    static let AccentsRed: Color = Color(red: 1, green: 0.22, blue: 0.24)
     static let FillsFillsPrimary: Color = .black.opacity(0.06)
     static let FillsFillsPrimaryButton: Color = .black.opacity(0.12)
     static let AuthAppleButtonBackground: Color = Color(red: 38 / 255, green: 38 / 255, blue: 38 / 255)

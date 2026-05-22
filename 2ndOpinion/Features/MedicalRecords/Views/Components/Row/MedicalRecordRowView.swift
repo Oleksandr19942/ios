@@ -14,6 +14,7 @@ struct MedicalRecordRowView: View {
     var customHeight: CGFloat? = 66
     var useSheet: Bool = false
     var allowsNavigation: Bool = true
+    var showCard: Bool = true
     @Binding var openMedecalRecordsView: Bool
     var onDelete: (() -> Void)? = nil
     var onExploreAIComplete: (() -> Void)? = nil
@@ -85,23 +86,24 @@ struct MedicalRecordRowView: View {
                             .zIndex(1)
                     }
                 }
-                
+
                 MedicalRecordInfoView(file: file)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal)
-            .padding(.vertical, 13)
+            .padding(.vertical, showCard ? 13 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: customHeight)
-            .background(customBackground ?? Color.white)
-            .cornerRadius(24)
-            .overlay(
-                RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
-                    .inset(by: 0.5)
-                    .stroke(.black.opacity(0.04), lineWidth: 1)
-                
-            )
-            
+            .frame(height: showCard ? customHeight : nil)
+            .background(showCard ? (customBackground ?? Color.white) : Color.clear)
+            .cornerRadius(showCard ? 24 : 0)
+            .overlay {
+                if showCard {
+                    RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
+                        .inset(by: 0.5)
+                        .stroke(.black.opacity(0.04), lineWidth: 1)
+                }
+            }
+
             if let onDelete = onDelete {
                 Button(action: onDelete) {
                     Image(.deleteFiles)

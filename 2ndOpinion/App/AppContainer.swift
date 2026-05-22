@@ -16,7 +16,7 @@ final class AppContainer: ObservableObject {
     let linkListManager = LinkListService()
     let medicalRecordsViewModel: MedicalRecordsViewModel
     let summaryViewModel: SummaryViewModel
-    let createMedicalRecordViewModel = CreateMedicalRecordViewModel()
+    let createMedicalRecordViewModel: CreateMedicalRecordViewModel
     let attachmentViewModel = AttachmentService()
     let subscriptionViewModel = SubscriptionViewModel()
     let websiteManager = WebsiteService()
@@ -53,8 +53,15 @@ final class AppContainer: ObservableObject {
         self.appleHealthViewModel = AppleHealthViewModel(userViewModel: userViewModel)
         self.medicationInfoViewModel = MedicationInfoViewModel(userViewModel: userViewModel)
 
-        let medicalRecordsViewModel = MedicalRecordsViewModel(userViewModel: userViewModel)
+        let medicalRecordsRepository = DefaultMedicalRecordsRepository()
+        let medicalRecordsViewModel = MedicalRecordsViewModel(
+            userViewModel: userViewModel,
+            repository: medicalRecordsRepository
+        )
         self.medicalRecordsViewModel = medicalRecordsViewModel
+        self.createMedicalRecordViewModel = CreateMedicalRecordViewModel(
+            repository: medicalRecordsRepository
+        )
 
         let fileNetworkService = FileNetworkManager()
         let fileLocalCache = FileLocalCache(modelContext: mainContext)

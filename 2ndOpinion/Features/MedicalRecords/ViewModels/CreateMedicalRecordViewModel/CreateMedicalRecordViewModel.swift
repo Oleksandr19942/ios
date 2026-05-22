@@ -5,12 +5,12 @@
 //  Created by Oleksandr Metelev on 11.06.2025.
 //
 
-import Foundation
 import Amplify
 import FirebaseCrashlytics
+import Foundation
 
 @MainActor
-class CreateMedicalRecordViewModel: ObservableObject {
+final class CreateMedicalRecordViewModel: ObservableObject {
     static let maxAttachmentsPerRecord = 5
 
     @Published var id: String? = nil
@@ -20,6 +20,17 @@ class CreateMedicalRecordViewModel: ObservableObject {
     @Published var notes: String = ""
     @Published var attachments: [String] = []
     @Published var selectedDate: Date = Date()
+    @Published var isSaving: Bool = false
+    @Published var errorMessage: String?
+
+    @Published var uploadItems: [FileUploadItem] = []
+    @Published var isUploadingFromFiles: Bool = false
+    @Published var isWaitingForBackend: Bool = false
+    @Published var displayProgress: Double = 0
+    var uploadStartedAt: Date?
+    var backendCallStartedAt: Date?
+    var progressAnimTask: Task<Void, Never>?
+
     private var owner: String?
     private var userId: String?
     private var initialTitle: String = ""
@@ -28,12 +39,14 @@ class CreateMedicalRecordViewModel: ObservableObject {
     private var initialNotes: String = ""
     private var initialDate: Date = Date()
     private(set) var initialAttachmentCount: Int = 0
-    @Published var isSaving: Bool = false
-    @Published var didCreateRecord: Bool = false
-    @Published var errorMessage: String?
-    @Published var isShowingNewRecordView = false
-    @Published var isEditingRecord = false
-    
+    private var originalAttachments: [customFilesType?]?
+
+    let repository: MedicalRecordsRepository
+
+    init(repository: MedicalRecordsRepository = DefaultMedicalRecordsRepository()) {
+        self.repository = repository
+    }
+
     var isRecordValid: Bool {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !specialty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
@@ -47,7 +60,23 @@ class CreateMedicalRecordViewModel: ObservableObject {
         notes != initialNotes ||
         !Calendar.current.isDate(selectedDate, inSameDayAs: initialDate)
     }
-    
+
+    var isEditRecordValid: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var hasEditChangesFromInitial: Bool {
+        title != initialTitle ||
+        reason != initialReason ||
+        notes != initialNotes ||
+        !Calendar.current.isDate(selectedDate, inSameDayAs: initialDate)
+    }
+
+    var isEditSaveEnabled: Bool {
+        isEditRecordValid && hasEditChangesFromInitial
+    }
+
     func valueFor(field: String) -> String {
         guard let key = MedicalRecordField.fromLocalized(field) else { return "" }
         switch key {
@@ -70,19 +99,29 @@ class CreateMedicalRecordViewModel: ObservableObject {
         isSaving = true
         errorMessage = nil
         let limitedAttachments = Array(attachments.prefix(Self.maxAttachmentsPerRecord))
-        
+
         guard let ownerId = await getOwnerId() else {
             Crashlytics.crashlytics().log("createRecord failed: no logged in user")
-            print("No logged in user")
             errorMessage = "No logged in user"
             isSaving = false
             return false
         }
-        
+
         let fileObjects = limitedAttachments.map { fileId in
-            customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
+            customFilesType(
+                fileId: fileId,
+                link: nil,
+                name: nil,
+                thumbnail: nil,
+                avatar: nil,
+                type: nil,
+                kind: nil,
+                informationType: nil,
+                structuredInformation: nil,
+                description: nil
+            )
         }
-        
+
         let newRecord = MedicalRecord(
             userId: userId,
             title: title,
@@ -93,55 +132,35 @@ class CreateMedicalRecordViewModel: ObservableObject {
             createdAt: Temporal.DateTime(selectedDate),
             owner: ownerId
         )
-        
-        do {
-            let result = try await Amplify.API.mutate(request: .create(newRecord))
-            
-            switch result {
-            case .success(var created):
-                print("✅ Created MedicalRecord: \(created)")
-                medicalRecordsViewModel.upsertRecord(created)
 
-                if !created.id.isEmpty && !limitedAttachments.isEmpty {
-                    let processedAttachments = await self.addAttachments(to: created.id, files: limitedAttachments)
-                    if let processedAttachments {
-                        created.attachments = processedAttachments
-                        medicalRecordsViewModel.upsertRecord(created)
-                        didCreateRecord = true
-                    }
-                    isSaving = false
-                    return processedAttachments != nil
+        do {
+            var created = try await repository.createRecord(newRecord)
+
+            if !created.id.isEmpty && !limitedAttachments.isEmpty {
+                let processedAttachments = await addAttachments(to: created.id, files: limitedAttachments)
+                if let processedAttachments {
+                    created.attachments = processedAttachments
+                    medicalRecordsViewModel.upsertRecordWithHighlight(created)
                 }
-                didCreateRecord = true
                 isSaving = false
-                return true
-                
-            case .failure(let error):
-                Crashlytics.crashlytics().log("Failed to create medical record: \(error.errorDescription)")
-                Crashlytics.crashlytics().record(error: error)
-                errorMessage = error.errorDescription
-                isSaving = false
-                return false
+                return processedAttachments != nil
             }
+
+            medicalRecordsViewModel.upsertRecordWithHighlight(created)
+            isSaving = false
+            return true
         } catch {
-            Crashlytics.crashlytics().log("Unexpected error in createRecord: \(error.localizedDescription)")
-            Crashlytics.crashlytics().record(error: error)
-            errorMessage = error.localizedDescription
+            logError(error, context: "createRecord")
             isSaving = false
             return false
         }
     }
-    
-    @MainActor
-    func updateRecord(with attachments: [String], in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
-        guard let id = id else { return false }
+
+    func updateRecord(in medicalRecordsViewModel: MedicalRecordsViewModel) async -> Bool {
+        guard let id else { return false }
+
         isSaving = true
         errorMessage = nil
-        let limitedAttachments = Array(attachments.prefix(Self.maxAttachmentsPerRecord))
-
-        let fileObjects = limitedAttachments.map { fileId in
-            customFilesType(fileId: fileId, link: nil, name: nil, thumbnail: nil, avatar: nil, type: nil, kind: nil, informationType: nil, structuredInformation: nil, description: nil)
-        }
 
         let updatedRecord = MedicalRecord(
             id: id,
@@ -150,145 +169,45 @@ class CreateMedicalRecordViewModel: ObservableObject {
             reason: reason,
             specialty: specialty,
             notes: notes,
-            attachments: fileObjects,
+            attachments: originalAttachments,
             createdAt: Temporal.DateTime(selectedDate),
             owner: owner
         )
 
         do {
-            let result = try await Amplify.API.mutate(request: .update(updatedRecord))
-
-            switch result {
-            case .success(var updated):
-                print("✅ Updated MedicalRecord: \(updated)")
-                medicalRecordsViewModel.upsertRecord(updated)
-
-                if !limitedAttachments.isEmpty {
-                    let processedAttachments = await addAttachments(to: id, files: limitedAttachments)
-                    if let processedAttachments {
-                        updated.attachments = processedAttachments
-                        medicalRecordsViewModel.upsertRecord(updated)
-                    }
-                    isSaving = false
-                    return processedAttachments != nil
-                } else {
-                    isSaving = false
-                    return true
-                }
-
-            case .failure(let error):
-                Crashlytics.crashlytics().log("Failed to update medical record: \(error.errorDescription)")
-                Crashlytics.crashlytics().record(error: error)
-                errorMessage = error.errorDescription
-                isSaving = false
-                return false
-            }
+            let updated = try await repository.updateRecord(updatedRecord)
+            medicalRecordsViewModel.upsertRecord(updated)
+            isSaving = false
+            return true
         } catch {
-            Crashlytics.crashlytics().log("Unexpected error in updateRecord: \(error.localizedDescription)")
-            Crashlytics.crashlytics().record(error: error)
-            errorMessage = error.localizedDescription
+            logError(error, context: "updateRecord")
             isSaving = false
             return false
         }
     }
 
+
     func addAttachments(to recordId: String, files: [String]) async -> [customFilesType?]? {
         let limitedFiles = Array(files.prefix(Self.maxAttachmentsPerRecord))
 
-        let mutation = """
-        mutation AddAttachments($medicalRecordId: String!, $files: [String]) {
-          addAttachmentsToMedicalRecord(medicalRecordId: $medicalRecordId, files: $files) {
-            id
-            attachments {
-              fileId
-              link
-              name
-              thumbnail
-              avatar
-              type
-              kind
-              informationType
-              structuredInformation
-              description
-            }
-          }
-        }
-        """
-
-        let request = GraphQLRequest<AddAttachmentsResponse>(
-            document: mutation,
-            variables: [
-                "medicalRecordId": recordId,
-                "files": limitedFiles
-            ],
-            responseType: AddAttachmentsResponse.self
-        )
-
         do {
-            let response = try await Amplify.API.mutate(request: request)
-
-            switch response {
-            case .success(let updatedRecord):
-                print("✅ Attachments updated: \(updatedRecord.attachments ?? [])")
-                return updatedRecord.attachments
-            case .failure(let error):
-                Crashlytics.crashlytics().log("Failed to add attachments: \(error.errorDescription)")
-                Crashlytics.crashlytics().record(error: error)
-                errorMessage = error.errorDescription
-                return nil
-            }
+            return try await repository.addAttachments(recordId: recordId, files: limitedFiles)
         } catch {
-            Crashlytics.crashlytics().log("Unexpected error in addAttachments: \(error.localizedDescription)")
-            Crashlytics.crashlytics().record(error: error)
-            errorMessage = error.localizedDescription
+            logError(error, context: "addAttachments")
             return nil
         }
     }
 
     func deleteAttachments(id: String) async -> Bool {
-        let mutation = """
-        mutation DeleteFile($id: String!) {
-            deleteFile(id: $id)
-        }
-        """
-
-        let variables: [String: Any] = ["id": id]
-
-        let request = GraphQLRequest<DeleteFileResponse>(
-            document: mutation,
-            variables: variables,
-            responseType: DeleteFileResponse.self
-        )
-
         do {
-            let response = try await Amplify.API.mutate(request: request)
-            
-            switch response {
-            case .success(let result):
-                if !result.deleteFile.isEmpty {
-                    print("✅ File deleted: \(result.deleteFile)")
-                    return true
-                } else {
-                    Crashlytics.crashlytics().log("deleteAttachments warning: deleteFile returned empty string")
-                    print("⚠️ deleteFile returned empty string")
-                    return false
-                }
-                
-            case .failure(let error):
-                Crashlytics.crashlytics().log("Failed to delete attachment: \(error.errorDescription)")
-                Crashlytics.crashlytics().record(error: error)
-                errorMessage = error.errorDescription
-                return false
-            }
-            
+            try await repository.deleteAttachment(fileId: id)
+            return true
         } catch {
-            Crashlytics.crashlytics().log("Unexpected error in deleteAttachments: \(error.localizedDescription)")
-            Crashlytics.crashlytics().record(error: error)
-            errorMessage = error.localizedDescription
+            logError(error, context: "deleteAttachments")
             return false
         }
     }
-    
+
     func reset() {
         id = nil
         title = ""
@@ -300,28 +219,42 @@ class CreateMedicalRecordViewModel: ObservableObject {
         errorMessage = nil
         owner = nil
         userId = nil
+        originalAttachments = nil
+    }
+
+    private func logError(_ error: Error, context: String) {
+        let description: String
+        if let repositoryError = error as? MedicalRecordsRepositoryError {
+            description = repositoryError.message
+        } else {
+            description = error.localizedDescription
+        }
+        errorMessage = description
+        Crashlytics.crashlytics().record(error: error)
+        Crashlytics.crashlytics().log("\(context): \(description)")
     }
 }
 
 extension CreateMedicalRecordViewModel {
     func load(from record: MedicalRecord) {
-        self.id = record.id
-        self.title = record.title ?? ""
-        self.specialty = record.specialty ?? ""
-        self.reason = record.reason ?? ""
-        self.notes = record.notes ?? ""
-        self.selectedDate = record.createdAt?.foundationDate ?? Date()
-        self.attachments = record.attachments?.compactMap { attachment in
+        id = record.id
+        title = record.title ?? ""
+        specialty = record.specialty ?? ""
+        reason = record.reason ?? ""
+        notes = record.notes ?? ""
+        selectedDate = record.createdAt?.foundationDate ?? Date()
+        attachments = record.attachments?.compactMap { attachment in
             attachment?.link ?? attachment?.fileId
         } ?? []
-        self.owner = record.owner
-        self.userId = record.userId
+        originalAttachments = record.attachments
+        owner = record.owner
+        userId = record.userId
 
-        self.initialTitle = self.title
-        self.initialSpecialty = self.specialty
-        self.initialReason = self.reason
-        self.initialNotes = self.notes
-        self.initialDate = self.selectedDate
-        self.initialAttachmentCount = self.attachments.count
+        initialTitle = title
+        initialSpecialty = specialty
+        initialReason = reason
+        initialNotes = notes
+        initialDate = selectedDate
+        initialAttachmentCount = attachments.count
     }
 }

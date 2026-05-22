@@ -199,19 +199,11 @@ struct CustomTabBar: View {
                             isMessageInputExpanded = true
                         }
                     } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.clear)
-                            Image(.sideBarChat)
-                                .renderingMode(.original)
-                                .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
-                        }
-                        .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
-                        .contentShape(Circle())
+                        chatTriggerButtonLabel
                     }
                     .buttonStyle(.glass)
                     .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
-                    .clipShape(Circle())
+                    .clipShape(RoundedRectangle(cornerRadius: collapsedInputSize / 2, style: .continuous))
                 } else {
                     Button {
                         closeAccountMenuIfNeeded()
@@ -219,21 +211,12 @@ struct CustomTabBar: View {
                             isMessageInputExpanded = true
                         }
                     } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.clear)
-                            Image(.sideBarChat)
-                                .renderingMode(.original)
-                                .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
-                        }
-                        .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
-                        .contentShape(Circle())
+                        chatTriggerButtonLabel
                     }
                     .buttonStyle(.plain)
-                    .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .bottom)
+                    .glassCardStyle(cornerRadius: collapsedInputSize / 2, shadow: .none)
                     .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
                     .fixedSize()
-                    .contentShape(Circle())
                 }
             }
             .opacity(isMessageInputExpanded ? 0 : 1)
@@ -243,6 +226,21 @@ struct CustomTabBar: View {
         }
         .frame(width: isMessageInputExpanded ? expandedWidth : collapsedInputSize, alignment: .leading)
         .animation(isMessageInputExpanded ? expandAnimation : collapseAnimation, value: isMessageInputExpanded)
+    }
+
+    private var chatTriggerButtonLabel: some View {
+        VStack(spacing: 6) {
+            Image(.openChat)
+                .renderingMode(.original)
+                .matchedGeometryEffect(id: "chatTriggerIcon", in: morphNamespace)
+
+            Text("Chat".localized)
+                .font(.system(size: 10, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
+        }
+        .frame(width: collapsedInputSize, height: collapsedInputSize, alignment: .center)
+        .contentShape(RoundedRectangle(cornerRadius: collapsedInputSize / 2, style: .continuous))
     }
 
     private func selectTab(_ tab: MainTab) {

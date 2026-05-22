@@ -72,32 +72,11 @@ struct ContentView: View {
         }
     }
 
-    @ViewBuilder
     private var mainAppFlow: some View {
-        switch navigationManager.activeRoute {
-        case .chat:
-            MainTabContainerView(
-                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                initialTab: resolvedInitialMainTab
-            )
-        case .savedMessages:
-            SavedMessagesView(
-                openSavedMessages: Binding(
-                    get: { navigationManager.activeRoute == .savedMessages },
-                    set: { isOpen in
-                        if !isOpen {
-                            navigationManager.navigate(to: .chat)
-                        }
-                    }
-                ),
-                openSideBar: nil
-            )
-        default:
-            MainTabContainerView(
-                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
-                initialTab: resolvedInitialMainTab
-            )
-        }
+        MainTabContainerView(
+            opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+            initialTab: resolvedInitialMainTab
+        )
     }
 
     @ViewBuilder

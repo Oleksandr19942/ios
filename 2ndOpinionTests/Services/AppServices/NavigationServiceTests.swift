@@ -11,11 +11,11 @@ import XCTest
 @MainActor
 final class NavigationServiceTests: XCTestCase {
 
-    private var sut: NavigationManager!
+    private var sut: NavigationService!
 
     override func setUp() async throws {
         try await super.setUp()
-        sut = NavigationManager()
+        sut = NavigationService()
     }
 
     override func tearDown() async throws {
@@ -52,6 +52,14 @@ final class NavigationServiceTests: XCTestCase {
     func testNavigate_ChangesActiveRoute() {
         sut.navigate(to: .savedMessages)
         XCTAssertEqual(sut.activeRoute, .savedMessages)
+    }
+
+    func testNavigate_SyncsChatMainSegmentIndex() {
+        sut.navigate(to: .savedMessages)
+        XCTAssertEqual(sut.chatMainSegmentIndex, 1)
+
+        sut.navigate(to: .chat)
+        XCTAssertEqual(sut.chatMainSegmentIndex, 0)
     }
 
     func testShouldShowCustomTabBar_WhenBugReportPresented_ReturnsFalse() {

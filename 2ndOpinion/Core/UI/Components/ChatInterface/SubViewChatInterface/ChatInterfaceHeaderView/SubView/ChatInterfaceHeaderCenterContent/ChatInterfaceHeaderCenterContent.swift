@@ -39,7 +39,7 @@ struct ChatInterfaceHeaderCenterContent: View {
                     showsDisclosure: false
                 )
             } else if shouldShowChatNotesSegmentedControl {
-                ChatMainSegmentedControl(selectedTab: selectedMainTab) { tab in
+                ChatMainSegmentedControl(screenTab: selectedMainTab) { tab in
                     onSelectMainTab(tab)
                 }
             } else {

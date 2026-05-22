@@ -34,10 +34,7 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
         XCTAssertEqual(sut.notes, "")
         XCTAssertEqual(sut.attachments, [])
         XCTAssertFalse(sut.isSaving)
-        XCTAssertFalse(sut.didCreateRecord)
         XCTAssertNil(sut.errorMessage)
-        XCTAssertFalse(sut.isShowingNewRecordView)
-        XCTAssertFalse(sut.isEditingRecord)
     }
 
     // MARK: - isRecordValid Tests
@@ -171,5 +168,25 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
         sut.load(from: record)
 
         XCTAssertEqual(sut.attachments, ["https://example.com/existing.pdf"])
+    }
+
+    func testIsEditSaveEnabled_withoutSpecialty_enablesAfterEditableFieldChanges() {
+        let record = MedicalRecord(
+            id: "record-id",
+            userId: "user-id",
+            title: "Title",
+            reason: "Reason",
+            specialty: "",
+            notes: "Notes",
+            createdAt: Temporal.DateTime(Date()),
+            owner: "owner-id"
+        )
+
+        sut.load(from: record)
+
+        XCTAssertFalse(sut.isEditSaveEnabled)
+
+        sut.notes = "Updated notes"
+        XCTAssertTrue(sut.isEditSaveEnabled)
     }
 }

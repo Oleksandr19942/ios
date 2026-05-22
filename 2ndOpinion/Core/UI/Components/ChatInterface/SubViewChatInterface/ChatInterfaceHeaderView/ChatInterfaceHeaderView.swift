@@ -109,6 +109,7 @@ struct ChatInterfaceHeaderView: View {
                     isShowingFiles: isShowingFiles
                 )
                 .frame(width: centerContentWidth, height: 44)
+                .contentShape(Rectangle())
                 .allowsHitTesting(!isShowingFiles)
 
                 Spacer(minLength: 0)

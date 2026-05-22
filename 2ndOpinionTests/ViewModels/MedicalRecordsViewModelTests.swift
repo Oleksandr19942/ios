@@ -60,8 +60,6 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.searchText, "")
         XCTAssertFalse(sut.isSearching)
         XCTAssertFalse(sut.isSearchActive)
-        XCTAssertFalse(sut.showSearchBar)
-        XCTAssertEqual(sut.scrollOffset, 0)
         XCTAssertTrue(sut.selectedAttachments.isEmpty)
         XCTAssertNil(sut.notesFilter)
         XCTAssertNil(sut.startDate)
@@ -70,6 +68,28 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertNil(sut.sortBy)
     }
     
+    // MARK: - addRecordAction Tests
+
+    func testAddRecordAction_premiumUser_returnsShowNewRecord() {
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: true), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserWithNoRecords_returnsShowNewRecord() {
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserBelowRecordLimit_returnsShowNewRecord() {
+        sut.upsertRecord(MedicalRecord(id: "existing-record"))
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserAtRecordLimit_returnsShowSubscription() {
+        for index in 0..<30 {
+            sut.upsertRecord(MedicalRecord(id: "record-\(index)"))
+        }
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showSubscription)
+    }
+
     // MARK: - toggleSelection Tests
     
     func testToggleSelection_AddRecord() {
@@ -324,14 +344,14 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.allRecords.count, sut.searchResults.count)
     }
     
-    // MARK: - filesByYear Tests
+    // MARK: - filesByMonth Tests
     
-    func testFilesByYear_EmptyRecords() {
+    func testFilesByMonth_EmptyRecords() {
         // Given
         XCTAssertTrue(sut.searchResults.isEmpty)
         
         // When
-        let result = sut.filesByYear
+        let result = sut.filesByMonth
         
         // Then
         XCTAssertTrue(result.isEmpty)

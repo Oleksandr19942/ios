@@ -12,22 +12,22 @@ import Amplify
 @MainActor
 final class SoapDetailsServiceTests: XCTestCase {
     private var mockAPI: MockGraphQLAPI!
-    private var summeryVM: SummeryViewModel!
+    private var summaryVM: SummaryViewModel!
 
     override func setUp() async throws {
         try await super.setUp()
         mockAPI = MockGraphQLAPI()
-        summeryVM = SummeryViewModel(api: mockAPI)
+        summaryVM = SummaryViewModel(api: mockAPI)
     }
 
     override func tearDown() async throws {
-        summeryVM = nil
+        summaryVM = nil
         mockAPI = nil
         try await super.tearDown()
     }
 
     func testJsonToEditableText_EmptyJsonReturnsEmpty() {
-        let manager = makeManager()
+        let manager = makeService()
 
         XCTAssertEqual(manager.jsonToEditableText("{}"), "")
         XCTAssertEqual(manager.jsonToEditableText(""), "")
@@ -35,7 +35,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testEditableTextToJSON_ReturnsStructuredJson() {
-        let manager = makeManager()
+        let manager = makeService()
 
         let text = "smoking: Never\nsleep: Good"
         let json = manager.editableTextToJSON(text, fallback: nil)
@@ -47,7 +47,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testNormalizeOptionalArray_RemovesEmptyEntries() {
-        let manager = makeManager()
+        let manager = makeService()
 
         let normalized = manager.normalizeOptionalArray(["", "  ", "Value", nil])
         XCTAssertEqual(normalized?.compactMap { $0 }, ["Value"])
@@ -56,10 +56,10 @@ final class SoapDetailsServiceTests: XCTestCase {
     func testCurrentSummary_PrefersUpdatedSummaryFromAllSummaries() {
         let summary = makeSummary(id: "summary-1", title: "Original")
         let updated = makeSummary(id: "summary-1", title: "Updated from allSummaries")
-        summeryVM.allSummaries = [updated]
-        summeryVM.selectedSummary = makeSummary(id: "summary-1", title: "Selected")
+        summaryVM.allSummaries = [updated]
+        summaryVM.selectedSummary = makeSummary(id: "summary-1", title: "Selected")
 
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
 
         XCTAssertEqual(manager.currentSummary.title, "Updated from allSummaries")
     }
@@ -67,19 +67,19 @@ final class SoapDetailsServiceTests: XCTestCase {
     func testCurrentSummary_FallsBackToSelectedSummary() {
         let summary = makeSummary(id: "summary-1", title: "Original")
         let selected = makeSummary(id: "summary-1", title: "Selected")
-        summeryVM.selectedSummary = selected
+        summaryVM.selectedSummary = selected
 
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
 
         XCTAssertEqual(manager.currentSummary.title, "Selected")
     }
 
     func testCurrentSummary_FallsBackToInitialSummaryWhenNoOverridesExist() {
         let summary = makeSummary(id: "summary-1", title: "Original")
-        summeryVM.allSummaries = [makeSummary(id: "another-id", title: "Other")]
-        summeryVM.selectedSummary = makeSummary(id: "another-id", title: "Selected Other")
+        summaryVM.allSummaries = [makeSummary(id: "another-id", title: "Other")]
+        summaryVM.selectedSummary = makeSummary(id: "another-id", title: "Selected Other")
 
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
 
         XCTAssertEqual(manager.currentSummary.title, "Original")
     }
@@ -91,7 +91,7 @@ final class SoapDetailsServiceTests: XCTestCase {
             locations: "Head",
             sensation: "Sharp"
         )
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
 
         manager.handleEditTap()
 
@@ -106,7 +106,7 @@ final class SoapDetailsServiceTests: XCTestCase {
 
     func testCancelEditing_ResetsEditingState() {
         let summary = makeSummary(onset: "gradual, 2026-01-10", locations: "Back", sensation: "Dull")
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
         manager.handleEditTap()
         manager.showUnsavedChangesModal = true
 
@@ -123,7 +123,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testCurrentOnsetString_JoinsSortedOptionsAndDate() {
-        let manager = makeManager()
+        let manager = makeService()
         manager.editingOnsetOptionKeys = ["sudden", "intermittent"]
         manager.editingOnsetDateString = "2026-03-10"
 
@@ -136,7 +136,7 @@ final class SoapDetailsServiceTests: XCTestCase {
             onset: "sudden,2026-02-01",
             additionalComments: ["Note"]
         )
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
         manager.handleEditTap()
         manager.updateEditingSummary { editing in
             editing.chiefComplaint = "  Pain  "
@@ -148,7 +148,7 @@ final class SoapDetailsServiceTests: XCTestCase {
 
     func testHasUnsavedChanges_ReturnsTrueForActualFieldChange() {
         let summary = makeSummary(chiefComplaint: "Pain", heartRate: "80")
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
         manager.handleEditTap()
         manager.updateEditingSummary { editing in
             editing.heartRate = "95"
@@ -158,7 +158,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testParseJSON_ConvertsBoolAndIgnoresEmptyStrings() {
-        let manager = makeManager()
+        let manager = makeService()
 
         let parsed = manager.parseJSON(from: #"{"smoking":false,"sleep":"Good","empty":""}"#)
 
@@ -168,13 +168,13 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testEditableTextToJSON_ReturnsRawTextWhenFormatIsNotKeyValue() {
-        let manager = makeManager()
+        let manager = makeService()
 
         XCTAssertEqual(manager.editableTextToJSON("free text", fallback: nil), "free text")
     }
 
     func testEditableTextToJSON_ReturnsFallbackWhenNoValidKeysWereParsed() {
-        let manager = makeManager()
+        let manager = makeService()
 
         XCTAssertEqual(
             manager.editableTextToJSON(" : value ", fallback: #"{"old":"value"}"#),
@@ -189,7 +189,7 @@ final class SoapDetailsServiceTests: XCTestCase {
             primaryDiagnosis: "Migraine",
             safety: ["Return if worse"]
         )
-        let manager = makeManager(summary: summary)
+        let manager = makeService(summary: summary)
 
         XCTAssertTrue(manager.hasPatientInfo(summary))
         XCTAssertTrue(manager.hasSubjectiveInfo(summary))
@@ -198,7 +198,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testHasValidData_ReturnsTrueForBooleanJSONAndFalseForEmptyObject() {
-        let manager = makeManager()
+        let manager = makeService()
 
         XCTAssertTrue(manager.hasValidData(#"{"flag":true}"#))
         XCTAssertFalse(manager.hasValidData("{}"))
@@ -207,8 +207,8 @@ final class SoapDetailsServiceTests: XCTestCase {
 
 // MARK: - Helpers
 private extension SoapDetailsServiceTests {
-    func makeManager(summary: SummeryInChat? = nil) -> SoapDetailsManager {
-        SoapDetailsManager(summery: summary ?? makeSummary(), summeryViewModel: summeryVM)
+    func makeService(summary: SummeryInChat? = nil) -> SoapDetailsService {
+        SoapDetailsService(summary: summary ?? makeSummary(), summaryViewModel: summaryVM)
     }
 
     func makeSummary(

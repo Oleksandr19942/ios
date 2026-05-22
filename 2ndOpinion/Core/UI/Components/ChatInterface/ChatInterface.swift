@@ -105,6 +105,7 @@ struct ChatInterface: View {
                                 )
                                 .frame(height: 120)
                                 .ignoresSafeArea(edges: .top)
+                                .allowsHitTesting(false)
                             topOverlayView
                         }
                     }

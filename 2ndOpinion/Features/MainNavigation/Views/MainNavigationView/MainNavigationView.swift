@@ -7,6 +7,7 @@
 
 
 import SwiftUI
+import Amplify
 import FirebaseCrashlytics
 
 struct MainTabContainerView: View {
@@ -27,12 +28,19 @@ struct MainTabContainerView: View {
     @State private var accessoryShowPhotoPicker = false
     @State private var accessorySelectedFiles: [URL] = []
     @State private var accessorySelectedImages: [UIImage] = []
+    @State private var savedMessageText = ""
+    @State private var savedMessageShowOptions = false
+    @State private var savedMessageIsFilePickerPresented = false
+    @State private var savedMessageShowPhotoPicker = false
+    @State private var savedMessageSelectedFiles: [URL] = []
+    @State private var savedMessageSelectedImages: [UIImage] = []
     @State private var shouldSkipNextSearchChatCreation = false
     @State private var isMessageInputExpanded = false
     @State private var previousTabBarHiddenAppearance: Bool?
     @State private var isKeyboardVisible = false
     @State private var inputExpansionTransitionToken = 0
     @FocusState private var accessoryFocusedField: ChatFocusField?
+    @FocusState private var savedMessageFocusedField: ChatFocusField?
 
     private let tabBarHeight: CGFloat = 64
     private let tabBarBottomPadding: CGFloat = -8
@@ -173,12 +181,31 @@ struct MainTabContainerView: View {
             } label: {
                 tabLabel(for: .summaries)
             }
+
+            Tab(value: ModernTabSelection.savedMessages) {
+                SavedMessagesView(
+                    openSavedMessages: Binding(
+                        get: { navigationManager.activeRoute == .savedMessages },
+                        set: { isOpen in
+                            if !isOpen { navigationManager.navigate(to: .chat) }
+                        }
+                    ),
+                    showOptions: $savedMessageShowOptions,
+                    openSideBar: nil
+                )
+                .toolbar(Visibility.hidden, for: .tabBar)
+                .toolbarBackground(Visibility.hidden, for: .tabBar)
+            } label: {
+                EmptyView()
+            }
         }
+        .animation(ChatMainSectionTransition.animation, value: modernSelection)
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if #available(iOS 26.0, *) {
                 if navigationManager.shouldShowCustomTabBar {
+                    let onSavedMessages = modernSelection == .savedMessages
                     ZStack(alignment: .bottom) {
                         if shouldShowBottomBackdropBlur {
                             DirectionalBlurView(edge: .bottom)
@@ -191,30 +218,43 @@ struct MainTabContainerView: View {
                         CustomTabBar(
                             activeTab: $selectedTab,
                             isMessageInputExpanded: $isMessageInputExpanded,
-                            messageText: $accessoryMessageText,
-                            showOptions: $accessoryShowOptions,
-                            isFilePickerPresented: $accessoryIsFilePickerPresented,
-                            showPhotoPicker: $accessoryShowPhotoPicker,
-                            selectedFiles: $accessorySelectedFiles,
-                            selectedImages: $accessorySelectedImages,
-                            focusedField: $accessoryFocusedField,
+                            messageText: onSavedMessages ? $savedMessageText : $accessoryMessageText,
+                            showOptions: onSavedMessages ? $savedMessageShowOptions : $accessoryShowOptions,
+                            isFilePickerPresented: onSavedMessages ? $savedMessageIsFilePickerPresented : $accessoryIsFilePickerPresented,
+                            showPhotoPicker: onSavedMessages ? $savedMessageShowPhotoPicker : $accessoryShowPhotoPicker,
+                            selectedFiles: onSavedMessages ? $savedMessageSelectedFiles : $accessorySelectedFiles,
+                            selectedImages: onSavedMessages ? $savedMessageSelectedImages : $accessorySelectedImages,
+                            focusedField: onSavedMessages ? $savedMessageFocusedField : $accessoryFocusedField,
                             sendMessageAction: {
-                                await sendAccessoryMessage()
+                                if onSavedMessages {
+                                    saveSavedMessage()
+                                } else {
+                                    await sendAccessoryMessage()
+                                }
                             },
+                            isSavedMessagesInput: onSavedMessages,
+                            inputPlaceholderText: onSavedMessages ? "Save note...".localized : nil,
+                            showOptionsFileButton: true,
+                            shouldTriggerSelectionForActiveTab: onSavedMessages,
                             onTabSelected: { tab in
                                 isMessageInputExpanded = false
-                                switch tab {
-                                case .profile:
-                                    modernSelection = .profile
-                                case .records:
-                                    modernSelection = .records
-                                case .summaries:
-                                    modernSelection = .summaries
+                                if modernSelection == .savedMessages {
+                                    setModernSelectionWithoutAnimation(ModernTabSelection(tab: tab))
+                                    navigationManager.navigate(to: .chat)
+                                } else {
+                                    switch tab {
+                                    case .profile:
+                                        modernSelection = .profile
+                                    case .records:
+                                        modernSelection = .records
+                                    case .summaries:
+                                        modernSelection = .summaries
+                                    }
                                 }
                             }
                         )
                         .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
-                        .tabBarShadow()
+                        .glassCardShadow()
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                     .transition(.offset(y: 24).combined(with: .opacity))
@@ -241,6 +281,9 @@ struct MainTabContainerView: View {
                 selectedTab = .summaries
                 isMessageInputExpanded = false
                 navigationManager.lastActiveMainTab = .summaries
+            case .savedMessages:
+                navigationManager.navigate(to: .savedMessages)
+                isMessageInputExpanded = true
             case .search:
                 if shouldSkipNextSearchChatCreation {
                     shouldSkipNextSearchChatCreation = false
@@ -250,7 +293,12 @@ struct MainTabContainerView: View {
                 break
             }
         }
+        .onChange(of: navigationManager.activeRoute) { _, route in
+            guard #available(iOS 26.0, *) else { return }
+            applyAnimatedChatMainRouteChange(for: route)
+        }
         .onChange(of: isMessageInputExpanded) { _, expanded in
+            guard modernSelection != .savedMessages else { return }
             inputExpansionTransitionToken += 1
             let token = inputExpansionTransitionToken
 
@@ -287,10 +335,43 @@ struct MainTabContainerView: View {
         }
     }
 
+    @available(iOS 26.0, *)
+    private func applyAnimatedChatMainRouteChange(for route: Route) {
+        withAnimation(ChatMainSectionTransition.animation) {
+            switch route {
+            case .savedMessages:
+                if modernSelection != .savedMessages {
+                    modernSelection = .savedMessages
+                }
+            case .chat:
+                if modernSelection == .savedMessages {
+                    shouldSkipNextSearchChatCreation = true
+                    modernSelection = .search
+                    isMessageInputExpanded = true
+                }
+            default:
+                break
+            }
+        }
+    }
+
     private var legacyTabContainer: some View {
-        VStack(spacing: 0) {
+        let onSavedMessages = navigationManager.activeRoute == .savedMessages
+        return VStack(spacing: 0) {
             Group {
-                if isMessageInputExpanded {
+                if onSavedMessages {
+                    SavedMessagesView(
+                        openSavedMessages: Binding(
+                            get: { navigationManager.activeRoute == .savedMessages },
+                            set: { isOpen in
+                                if !isOpen { navigationManager.navigateToChatMainSection(.chat) }
+                            }
+                        ),
+                        showOptions: $savedMessageShowOptions,
+                        openSideBar: nil
+                    )
+                    .transition(.opacity)
+                } else if isMessageInputExpanded {
                     ChatView(
                         isMessageInputExpanded: isMessageInputExpanded,
                         showsBottomInput: false,
@@ -298,6 +379,7 @@ struct MainTabContainerView: View {
                             isMessageInputExpanded = false
                         }, externalShowOptions: $accessoryShowOptions
                     )
+                    .transition(.opacity)
                 } else {
                     switch selectedTab {
                     case .profile:
@@ -312,6 +394,7 @@ struct MainTabContainerView: View {
                     }
                 }
             }
+            .animation(ChatMainSectionTransition.animation, value: navigationManager.activeRoute)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if navigationManager.shouldShowCustomTabBar {
@@ -324,29 +407,42 @@ struct MainTabContainerView: View {
                                 .allowsHitTesting(false)
                         }
 
-                        if isMessageInputExpanded {
+                        if onSavedMessages || isMessageInputExpanded {
                             CustomTabBar(
                                 activeTab: $selectedTab,
                                 isMessageInputExpanded: $isMessageInputExpanded,
-                                messageText: $accessoryMessageText,
-                                showOptions: $accessoryShowOptions,
-                                isFilePickerPresented: $accessoryIsFilePickerPresented,
-                                showPhotoPicker: $accessoryShowPhotoPicker,
-                                selectedFiles: $accessorySelectedFiles,
-                                selectedImages: $accessorySelectedImages,
-                                focusedField: $accessoryFocusedField,
+                                messageText: onSavedMessages ? $savedMessageText : $accessoryMessageText,
+                                showOptions: onSavedMessages ? $savedMessageShowOptions : $accessoryShowOptions,
+                                isFilePickerPresented: onSavedMessages ? $savedMessageIsFilePickerPresented : $accessoryIsFilePickerPresented,
+                                showPhotoPicker: onSavedMessages ? $savedMessageShowPhotoPicker : $accessoryShowPhotoPicker,
+                                selectedFiles: onSavedMessages ? $savedMessageSelectedFiles : $accessorySelectedFiles,
+                                selectedImages: onSavedMessages ? $savedMessageSelectedImages : $accessorySelectedImages,
+                                focusedField: onSavedMessages ? $savedMessageFocusedField : $accessoryFocusedField,
                                 sendMessageAction: {
-                                    await sendAccessoryMessage()
+                                    if onSavedMessages {
+                                        saveSavedMessage()
+                                    } else {
+                                        await sendAccessoryMessage()
+                                    }
                                 },
-                                shouldTriggerSelectionForActiveTab: true,
+                                isSavedMessagesInput: onSavedMessages,
+                                inputPlaceholderText: onSavedMessages ? "Save note...".localized : nil,
+                                showOptionsFileButton: true,
+                                shouldTriggerSelectionForActiveTab: onSavedMessages,
                                 onTabSelected: { tab in
                                     closeAccountOverlayIfNeeded()
                                     navigationManager.triggerUserProfileEditReset()
-                                    selectedTab = tab
+                                    if onSavedMessages {
+                                        navigationManager.opensChatRouteOnSearchTab = false
+                                        selectedTab = tab
+                                        navigationManager.navigate(to: .chat)
+                                    } else {
+                                        selectedTab = tab
+                                    }
                                 }
                             )
                             .padding(.bottom, isKeyboardVisible ? 0 : tabBarBottomPadding)
-                        .tabBarShadow()
+                            .glassCardShadow()
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         } else {
                             MainTabBarView(
@@ -365,7 +461,6 @@ struct MainTabContainerView: View {
                             )
                             .padding(.horizontal, 16)
                             .padding(.bottom, tabBarBottomPadding)
-                            .tabBarShadow()
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                     }
@@ -478,6 +573,40 @@ struct MainTabContainerView: View {
         fileUploadViewModel.clearUploadedState()
     }
 
+    private func saveSavedMessage() {
+        let trimmedText = savedMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+            ? nil
+            : uploadedFileUrls.map { customFilesType(link: $0) }
+
+        defer {
+            fileUploadViewModel.uploadedFileUrl.removeAll()
+            savedMessageText = ""
+            savedMessageSelectedFiles.removeAll()
+            savedMessageSelectedImages.removeAll()
+        }
+
+        guard !trimmedText.isEmpty || !(filesToSend ?? []).isEmpty else { return }
+
+        let currentDate = Date()
+        let tempNote = Note(
+            id: UUID().uuidString,
+            userId: userViewModel.user?.id ?? "",
+            content: trimmedText.isEmpty ? nil : trimmedText,
+            files: filesToSend,
+            createdAt: Temporal.DateTime(currentDate)
+        )
+        chatViewModel.savedItems.append(.note(tempNote))
+        chatViewModel.lastSavedNoteId = tempNote.id
+
+        Task {
+            guard let userID = userViewModel.user?.id else { return }
+            await chatViewModel.addSavedMessage(message: tempNote, userID: userID)
+            chatViewModel.lastSavedNoteId = nil
+        }
+    }
+
     private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
         let fileName = URL(string: urlString)?.lastPathComponent
 
@@ -527,12 +656,6 @@ struct MainTabContainerView: View {
     }
 }
 
-private extension View {
-    func tabBarShadow() -> some View {
-        shadow(color: .black.opacity(0.12), radius: 40, x: 0, y: 8)
-    }
-}
-
 private func isKeyboardHiding(notification: Notification) -> Bool {
     guard let userInfo = notification.userInfo,
           let frameValue = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue else {
@@ -545,6 +668,7 @@ private func isKeyboardHiding(notification: Notification) -> Bool {
 
 private enum ModernTabSelection: Hashable {
     case search
+    case savedMessages
     case profile
     case records
     case summaries

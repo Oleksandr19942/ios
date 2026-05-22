@@ -10,6 +10,7 @@ public struct MedicalRecord: Model {
   public var specialty: String?
   public var notes: String?
   public var attachments: [customFilesType?]?
+  public var dateOfRecord: Temporal.DateTime?
   public var createdAt: Temporal.DateTime?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
@@ -21,6 +22,7 @@ public struct MedicalRecord: Model {
       specialty: String? = nil,
       notes: String? = nil,
       attachments: [customFilesType?]? = nil,
+      dateOfRecord: Temporal.DateTime? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil) {
     self.init(id: id,
@@ -30,6 +32,7 @@ public struct MedicalRecord: Model {
       specialty: specialty,
       notes: notes,
       attachments: attachments,
+      dateOfRecord: dateOfRecord,
       createdAt: createdAt,
       owner: owner,
       updatedAt: nil)
@@ -41,6 +44,7 @@ public struct MedicalRecord: Model {
       specialty: String? = nil,
       notes: String? = nil,
       attachments: [customFilesType?]? = nil,
+      dateOfRecord: Temporal.DateTime? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
@@ -51,6 +55,7 @@ public struct MedicalRecord: Model {
       self.specialty = specialty
       self.notes = notes
       self.attachments = attachments
+      self.dateOfRecord = dateOfRecord
       self.createdAt = createdAt
       self.owner = owner
       self.updatedAt = updatedAt

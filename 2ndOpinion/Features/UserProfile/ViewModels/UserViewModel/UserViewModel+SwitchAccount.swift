@@ -18,6 +18,8 @@ extension UserViewModel {
     }
 
     func switchAccountAsync(selectedAccount: User) async {
+        await MediaImagePipeline.shared.clearAllCaches()
+
         self.activeAccount = selectedAccount
         self.errorMessage = nil
         isLoading = true

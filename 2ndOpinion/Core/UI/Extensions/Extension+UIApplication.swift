@@ -18,6 +18,19 @@ extension UIApplication {
         stabilizedSafeAreaInsets.bottom
     }
 
+    /// Matches `MainNavigationView` custom tab bar layout.
+    static let customTabBarHeight: CGFloat = 64
+    static let customTabBarBottomPadding: CGFloat = -8
+    static let uploadBannerSpacingAboveTabBar: CGFloat = 12
+
+    /// Bottom inset when the overlay is pinned to the screen bottom (no `safeAreaInset` for the tab bar).
+    static var uploadBannerBottomPaddingFromScreenBottom: CGFloat {
+        bottomSafeAreaInset
+            + customTabBarHeight
+            + customTabBarBottomPadding
+            + uploadBannerSpacingAboveTabBar
+    }
+
     static var hasPresentedViewController: Bool {
         guard let rootViewController = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })

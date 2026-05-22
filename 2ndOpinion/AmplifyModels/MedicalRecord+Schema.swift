@@ -12,6 +12,7 @@ extension MedicalRecord {
     case specialty
     case notes
     case attachments
+    case dateOfRecord
     case createdAt
     case owner
     case updatedAt
@@ -44,6 +45,7 @@ extension MedicalRecord {
       .field(medicalRecord.specialty, is: .optional, ofType: .string),
       .field(medicalRecord.notes, is: .optional, ofType: .string),
       .field(medicalRecord.attachments, is: .optional, ofType: .embeddedCollection(of: customFilesType.self)),
+      .field(medicalRecord.dateOfRecord, is: .optional, ofType: .dateTime),
       .field(medicalRecord.createdAt, is: .optional, ofType: .dateTime),
       .field(medicalRecord.owner, is: .optional, ofType: .string),
       .field(medicalRecord.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -76,6 +78,9 @@ extension ModelPath where ModelType == MedicalRecord {
     }
   public var notes: FieldPath<String>   {
       string("notes") 
+    }
+  public var dateOfRecord: FieldPath<Temporal.DateTime>   {
+      datetime("dateOfRecord") 
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

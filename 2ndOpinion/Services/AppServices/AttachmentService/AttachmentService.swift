@@ -12,8 +12,6 @@ class AttachmentService: ObservableObject {
     static let maxAttachmentsPerRecord = 5
 
     @Published var tempAttachments: [TempAttachment] = []
-    @Published private(set) var hasBeenModified: Bool = false
-    @Published private(set) var didReachAttachmentLimit: Bool = false
 
     private(set) var imageHashes: Set<Int> = []
     private(set) var documentPaths: Set<String> = []
@@ -22,19 +20,8 @@ class AttachmentService: ObservableObject {
         tempAttachments.count < Self.maxAttachmentsPerRecord
     }
 
-    private func notifyLimitReached() {
-        didReachAttachmentLimit = true
-    }
-
-    func consumeAttachmentLimitFlag() {
-        didReachAttachmentLimit = false
-    }
-
     func addImage(_ image: UIImage) {
-        guard canAddMoreAttachments else {
-            notifyLimitReached()
-            return
-        }
+        guard canAddMoreAttachments else { return }
 
         guard let data = image.jpegData(compressionQuality: 0.8) else { return }
         let hash = data.hashValue
@@ -51,18 +38,13 @@ class AttachmentService: ObservableObject {
             try data.write(to: fileURL)
             tempAttachments.append(.image(image, fileURL))
             imageHashes.insert(hash)
-            hasBeenModified = true
-            print("✅ Added new image")
         } catch {
             print("❌ Error saving image: \(error)")
         }
     }
 
     func addDocument(from url: URL) {
-        guard canAddMoreAttachments else {
-            notifyLimitReached()
-            return
-        }
+        guard canAddMoreAttachments else { return }
 
         guard url.startAccessingSecurityScopedResource() else {
             print("⚠️ Cannot access: \(url.lastPathComponent)")
@@ -85,7 +67,6 @@ class AttachmentService: ObservableObject {
             try FileManager.default.copyItem(at: url, to: destinationURL)
             tempAttachments.append(.document(destinationURL))
             documentPaths.insert(destinationURL.path)
-            hasBeenModified = true
             print("📎 Added document: \(url.lastPathComponent)")
         } catch {
             print("❌ Failed to copy: \(error)")
@@ -94,11 +75,7 @@ class AttachmentService: ObservableObject {
 
     func remove(_ attachment: TempAttachment) {
         tempAttachments.removeAll { $0 == attachment }
-        hasBeenModified = true
         refreshHashesAndPaths()
-        if canAddMoreAttachments {
-            didReachAttachmentLimit = false
-        }
     }
 
     func refreshHashesAndPaths() {
@@ -145,8 +122,6 @@ class AttachmentService: ObservableObject {
         tempAttachments.removeAll()
         imageHashes.removeAll()
         documentPaths.removeAll()
-        hasBeenModified = false
-        didReachAttachmentLimit = false
 
         for file in files.prefix(Self.maxAttachmentsPerRecord) {
             guard let urlString = file.link ?? file.fileId,

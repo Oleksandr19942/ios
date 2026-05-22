@@ -40,6 +40,8 @@
 "Add photo" = "Add photo";
 "avatar_change_photo" = "Change";
 "avatar_choose_from_gallery" = "Choose from gallery";
+"select_from_gallery" = "Select from gallery";
+"select_from_files" = "Select from files";
 "avatar_remove_photo" = "Remove";
 "Log out" = "Log out";
 "Delete account" = "Delete account";
@@ -195,10 +197,23 @@
 "login_consent_text" = "By continuing, you certify you are over the age of 16 and agree to the Terms of Service and Privacy Policy";
 
 
+//MARK: EDIT MEDICAL RECORD REASONS
+"reason.checkup" = "Checkup";
+"reason.new_symptoms" = "New symptoms";
+"reason.chronic_condition" = "Chronic condition";
+"reason.injury" = "Injury";
+"reason.hospital_care" = "Hospital care";
+"reason.sexual_health" = "Sexual health";
+"reason.other" = "Other";
+"edit.notes.placeholder" = "Notes (optional)";
+
 //MARK: MEDICALRECORDS
-"no_health_records" = "No medical records yet";
-"no_health_records_subtitle" = "Add test results, scans, or doctor's notes for more accurate insights.";
-"add_medical_record" = "Add medical record";
+"Delete Record" = "Delete record";
+"no_health_records" = "No health records yet";
+"no_health_records_subtitle" = "Add test results, scans, or clinical notes for more accurate insights.";
+"no_records" = "No records";
+"records_count" = "%d records";
+"add_medical_record" = "Add health record";
 "NoAttachmentsAdded" = "No attachments added";
 "AddAttachment" = "Add attachment";
 "Explore with AI" = "Explore with AI";
@@ -716,6 +731,20 @@
 
 "month" = "month";
 
+//MARK: Calendar month names (nominative)
+"month.name.01" = "January";
+"month.name.02" = "February";
+"month.name.03" = "March";
+"month.name.04" = "April";
+"month.name.05" = "May";
+"month.name.06" = "June";
+"month.name.07" = "July";
+"month.name.08" = "August";
+"month.name.09" = "September";
+"month.name.10" = "October";
+"month.name.11" = "November";
+"month.name.12" = "December";
+
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Connect Apple Health";
 "Skip" = "Skip";
@@ -917,3 +946,28 @@
 "specialty_other" = "Other";
 "files_empty_state" = "No files";
 "files_count" = "%d files";
+
+//MARK: DocumentViewer
+"document_viewer_error_message" = "An error occurred during processing. Please try again.";
+"document_viewer_retry" = "Retry";
+"of" = "of";
+
+//MARK: FileUpload
+"upload.banner.uploading" = "Uploading %d %@...";
+"upload.banner.item" = "item";
+"upload.banner.items" = "items";
+"upload.banner.paused" = "Uploads paused";
+"upload.banner.no_connection" = "No connection";
+"upload.banner.progress" = "%d%% complete";
+"upload.banner.time_left" = "%d sec left";
+"upload.banner.complete" = "Upload complete";
+"upload.banner.complete_subtitle" = "All files uploaded";
+"upload.banner.partial_subtitle" = "%d out of %d %@ uploaded";
+"upload.sheet.title" = "Uploads";
+"upload.sheet.no_connection_title" = "No connection";
+"upload.sheet.no_connection_subtitle" = "Uploads are paused. They'll resume when you're back online.";
+"upload.item.waiting" = "Waiting...";
+"upload.item.uploading" = "Uploading...";
+"upload.item.uploaded" = "Uploaded";
+"upload.item.waiting_network" = "Waiting for network";
+"upload.item.failed" = "Failed";

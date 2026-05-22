@@ -39,6 +39,8 @@
 "Add photo" = "Додати фото";
 "avatar_change_photo" = "Змінити";
 "avatar_choose_from_gallery" = "Обрати з галереї";
+"select_from_gallery" = "Обрати з галереї";
+"select_from_files" = "Обрати з файлів";
 "avatar_remove_photo" = "Видалити";
 "Log out" = "Вийти";
 "Delete account" = "Видалити акаунт";
@@ -138,7 +140,7 @@
 "Back" = "Назад";
 "Cancel" = "Скасувати";
 "Search" = "Пошук";
-"%d of %d" = "%d of %d";
+"%d of %d" = "%d з %d";
 "Select message" = "Виберіть повідомлення";
 "%d Selected" = "Вибрано %d";
 "2ND Opinion" = "2ND Opinion";
@@ -198,9 +200,22 @@
 "continue_with_apple" = "Продовжити з Apple";
 "login_consent_text" = "Продовжуючи, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з Умовами надання послуг та Політикою конфіденційності.";
 
+//MARK: EDIT MEDICAL RECORD REASONS
+"reason.checkup" = "Планове обстеження";
+"reason.new_symptoms" = "Нові симптоми";
+"reason.chronic_condition" = "Хронічний стан";
+"reason.injury" = "Травма";
+"reason.hospital_care" = "Стаціонарне лікування";
+"reason.sexual_health" = "Статеве здоров'я";
+"reason.other" = "Інше";
+"edit.notes.placeholder" = "Нотатки (необов'язково)";
+
 //MARK: MEDICALRECORDS
-"no_health_records" = "Медична карта порожня";
-"no_health_records_subtitle" = "Додайте результати аналізів, знімки або нотатки лікаря для точніших рекомендацій.";
+"Delete Record" = "Видалити запис";
+"no_health_records" = "Медичних записів ще немає";
+"no_health_records_subtitle" = "Додайте результати аналізів, знімки або клінічні нотатки для точніших висновків.";
+"no_records" = "Немає записів";
+"records_count" = "%d записів";
 "add_medical_record" = "Додати медичний запис";
 "NoAttachmentsAdded" = "Матеріали відсутні";
 "AddAttachment" = "Додати файл";
@@ -718,6 +733,20 @@
 
 "month" = "місяць";
 
+//MARK: Calendar month names (nominative)
+"month.name.01" = "Січень";
+"month.name.02" = "Лютий";
+"month.name.03" = "Березень";
+"month.name.04" = "Квітень";
+"month.name.05" = "Травень";
+"month.name.06" = "Червень";
+"month.name.07" = "Липень";
+"month.name.08" = "Серпень";
+"month.name.09" = "Вересень";
+"month.name.10" = "Жовтень";
+"month.name.11" = "Листопад";
+"month.name.12" = "Грудень";
+
 //MARK: SyncAppleHealth
 "connect_apple_health" = "Підключити Apple Health";
 "SkipForNow" = "Пропустити зараз";
@@ -920,3 +949,28 @@
 "specialty_other" = "Інше";
 "files_empty_state" = "Немає файлів";
 "files_count" = "%d файлів";
+
+//MARK: DocumentViewer
+"document_viewer_error_message" = "Під час обробки сталася помилка. Спробуйте знову.";
+"document_viewer_retry" = "Спробувати ще раз";
+"of" = "з";
+
+//MARK: FileUpload
+"upload.banner.uploading" = "Завантаження %d %@...";
+"upload.banner.item" = "файлу";
+"upload.banner.items" = "файлів";
+"upload.banner.paused" = "Призупинено";
+"upload.banner.no_connection" = "Немає з'єднання";
+"upload.banner.progress" = "%d%% завершено";
+"upload.banner.time_left" = "%d с залишилося";
+"upload.banner.complete" = "Завантаження завершено";
+"upload.banner.complete_subtitle" = "Усі файли завантажено";
+"upload.banner.partial_subtitle" = "Завантажено %d з %d %@";
+"upload.sheet.title" = "Завантаження";
+"upload.sheet.no_connection_title" = "Немає з'єднання";
+"upload.sheet.no_connection_subtitle" = "Завантаження призупинено. Воно відновиться, коли з'явиться мережа.";
+"upload.item.waiting" = "Очікування...";
+"upload.item.uploading" = "Завантажується...";
+"upload.item.uploaded" = "Завантажено";
+"upload.item.waiting_network" = "Очікування мережі";
+"upload.item.failed" = "Помилка";

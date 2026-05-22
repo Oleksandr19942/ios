@@ -199,6 +199,7 @@ struct MainTabContainerView: View {
                 EmptyView()
             }
         }
+        .animation(ChatMainSectionTransition.animation, value: modernSelection)
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -294,20 +295,7 @@ struct MainTabContainerView: View {
         }
         .onChange(of: navigationManager.activeRoute) { _, route in
             guard #available(iOS 26.0, *) else { return }
-            switch route {
-            case .savedMessages:
-                if modernSelection != .savedMessages {
-                    setModernSelectionWithoutAnimation(.savedMessages)
-                }
-            case .chat:
-                if modernSelection == .savedMessages {
-                    shouldSkipNextSearchChatCreation = true
-                    setModernSelectionWithoutAnimation(.search)
-                    isMessageInputExpanded = true
-                }
-            default:
-                break
-            }
+            applyAnimatedChatMainRouteChange(for: route)
         }
         .onChange(of: isMessageInputExpanded) { _, expanded in
             guard modernSelection != .savedMessages else { return }
@@ -347,6 +335,26 @@ struct MainTabContainerView: View {
         }
     }
 
+    @available(iOS 26.0, *)
+    private func applyAnimatedChatMainRouteChange(for route: Route) {
+        withAnimation(ChatMainSectionTransition.animation) {
+            switch route {
+            case .savedMessages:
+                if modernSelection != .savedMessages {
+                    modernSelection = .savedMessages
+                }
+            case .chat:
+                if modernSelection == .savedMessages {
+                    shouldSkipNextSearchChatCreation = true
+                    modernSelection = .search
+                    isMessageInputExpanded = true
+                }
+            default:
+                break
+            }
+        }
+    }
+
     private var legacyTabContainer: some View {
         let onSavedMessages = navigationManager.activeRoute == .savedMessages
         return VStack(spacing: 0) {
@@ -356,12 +364,13 @@ struct MainTabContainerView: View {
                         openSavedMessages: Binding(
                             get: { navigationManager.activeRoute == .savedMessages },
                             set: { isOpen in
-                                if !isOpen { navigationManager.navigate(to: .chat) }
+                                if !isOpen { navigationManager.navigateToChatMainSection(.chat) }
                             }
                         ),
                         showOptions: $savedMessageShowOptions,
                         openSideBar: nil
                     )
+                    .transition(.opacity)
                 } else if isMessageInputExpanded {
                     ChatView(
                         isMessageInputExpanded: isMessageInputExpanded,
@@ -370,6 +379,7 @@ struct MainTabContainerView: View {
                             isMessageInputExpanded = false
                         }, externalShowOptions: $accessoryShowOptions
                     )
+                    .transition(.opacity)
                 } else {
                     switch selectedTab {
                     case .profile:
@@ -384,6 +394,7 @@ struct MainTabContainerView: View {
                     }
                 }
             }
+            .animation(ChatMainSectionTransition.animation, value: navigationManager.activeRoute)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if navigationManager.shouldShowCustomTabBar {

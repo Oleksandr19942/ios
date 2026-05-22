@@ -30,7 +30,7 @@ struct MedicalRecordDetailActionsMenuView: View {
                 isDestructive: true
             )
         }
-        .frame(width: 238)
+        .frame(width: 222)
         .padding(8)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
     }

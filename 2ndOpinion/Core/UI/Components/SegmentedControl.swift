@@ -12,6 +12,9 @@ struct SegmentedControl: View {
     let items: [String]
     @Binding var selectedIndex: Int
     var height: CGFloat = 48
+    var playsSelectionPulse: Bool = true
+    var selectionAlignmentGeneration: Int = 0
+    var syncSelectionFromBinding: Bool = true
 
     private var controlHeight: CGFloat {
         max(36, height)
@@ -21,7 +24,10 @@ struct SegmentedControl: View {
         SegmentedControlRepresentable(
             items: items,
             selectedIndex: $selectedIndex,
-            height: controlHeight
+            height: controlHeight,
+            playsSelectionPulse: playsSelectionPulse,
+            selectionAlignmentGeneration: selectionAlignmentGeneration,
+            syncSelectionFromBinding: syncSelectionFromBinding
         )
         .frame(height: controlHeight)
         .fixedSize(horizontal: true, vertical: false)
@@ -33,7 +39,11 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
     let items: [String]
     @Binding var selectedIndex: Int
     let height: CGFloat
+    let playsSelectionPulse: Bool
+    let selectionAlignmentGeneration: Int
+    let syncSelectionFromBinding: Bool
     private let horizontalSegmentPadding: CGFloat = 24
+    private let userInteractionCooldown: TimeInterval = 0.32
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -43,17 +53,31 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
         let control = UISegmentedControl(items: items)
         context.coordinator.configure(control)
         updateSegments(for: control, forceTitles: true)
+        context.coordinator.applySelectedIndex(selectedIndex, to: control, animated: false)
         return control
     }
 
     func updateUIView(_ uiView: UISegmentedControl, context: Context) {
         context.coordinator.parent = self
-        updateSegments(for: uiView, forceTitles: false)
-        if uiView.selectedSegmentIndex != selectedIndex {
-            uiView.selectedSegmentIndex = selectedIndex
+
+        if !context.coordinator.isUserInteracting {
+            updateSegments(for: uiView, forceTitles: false)
         }
-        context.coordinator.refreshSystemBackground(for: uiView)
-        context.coordinator.previousSelectedIndex = selectedIndex
+
+        guard syncSelectionFromBinding else { return }
+
+        if context.coordinator.lastAlignmentGeneration != selectionAlignmentGeneration {
+            context.coordinator.lastAlignmentGeneration = selectionAlignmentGeneration
+            context.coordinator.isUserInteracting = false
+            context.coordinator.applySelectedIndex(selectedIndex, to: uiView, animated: false)
+        } else if uiView.selectedSegmentIndex != selectedIndex {
+            let animated = !context.coordinator.isUserInteracting
+            context.coordinator.applySelectedIndex(selectedIndex, to: uiView, animated: animated)
+        }
+    }
+
+    static func dismantleUIView(_ uiView: UISegmentedControl, coordinator: Coordinator) {
+        coordinator.isUserInteracting = false
     }
 
     func sizeThatFits(
@@ -80,15 +104,15 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
             control.setWidth(ceil(titleWidth + horizontalSegmentPadding), forSegmentAt: index)
         }
 
-        let safeIndex = min(max(0, selectedIndex), max(0, items.count - 1))
-        control.selectedSegmentIndex = safeIndex
         control.selectedSegmentTintColor = UIColor(Color.black.opacity(0.06))
     }
 
     final class Coordinator: NSObject {
         var parent: SegmentedControlRepresentable
-        /// Kept in sync from ``updateUIView`` so programmatic `selectedIndex` changes don’t skew pulse logic.
         var previousSelectedIndex: Int?
+        var isUserInteracting = false
+        var lastAlignmentGeneration = -1
+        var isApplyingSelectionProgrammatically = false
 
         init(parent: SegmentedControlRepresentable) {
             self.parent = parent
@@ -121,33 +145,68 @@ private struct SegmentedControlRepresentable: UIViewRepresentable {
             control.addTarget(self, action: #selector(tabSelected(_:)), for: .valueChanged)
 
             DispatchQueue.main.async {
-                self.refreshSystemBackground(for: control)
+                self.hideDuplicateSegmentBackgrounds(for: control)
+            }
+        }
+
+        func applySelectedIndex(_ index: Int, to control: UISegmentedControl, animated: Bool) {
+            guard control.selectedSegmentIndex != index else {
+                previousSelectedIndex = index
+                return
+            }
+
+            isApplyingSelectionProgrammatically = true
+            control.removeTarget(self, action: #selector(tabSelected(_:)), for: .valueChanged)
+
+            let updates = {
+                control.selectedSegmentIndex = index
+                self.previousSelectedIndex = index
+            }
+
+            if animated {
+                updates()
+            } else {
+                UIView.performWithoutAnimation(updates)
+            }
+
+            control.addTarget(self, action: #selector(tabSelected(_:)), for: .valueChanged)
+            isApplyingSelectionProgrammatically = false
+
+            DispatchQueue.main.async {
+                self.hideDuplicateSegmentBackgrounds(for: control)
             }
         }
 
         @objc
         func tabSelected(_ control: UISegmentedControl) {
+            guard !isApplyingSelectionProgrammatically else { return }
             let index = control.selectedSegmentIndex
             guard parent.items.indices.contains(index) else { return }
-            let shouldAnimatePulse = previousSelectedIndex != index
+            let shouldAnimatePulse = parent.playsSelectionPulse && previousSelectedIndex != index
+
+            isUserInteracting = true
             previousSelectedIndex = index
             parent.selectedIndex = index
-            refreshSystemBackground(for: control)
 
-            guard shouldAnimatePulse else { return }
-            DispatchQueue.main.async { [weak control] in
-                guard let control, !control.isTracking else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + parent.userInteractionCooldown) { [weak self, weak control] in
+                guard let self, let control else { return }
+                self.isUserInteracting = false
+                self.hideDuplicateSegmentBackgrounds(for: control)
+
+                guard shouldAnimatePulse, !control.isTracking else { return }
                 TabSelectionPulseAnimation.apply(to: control.layer)
             }
         }
 
-        func refreshSystemBackground(for control: UISegmentedControl) {
-            guard #available(iOS 26.0, *) else {
-                return
-            }
+        func hideDuplicateSegmentBackgrounds(for control: UISegmentedControl) {
+            guard #available(iOS 26.0, *) else { return }
+
             let selectionView = control.subviews.last
             for subview in control.subviews where subview is UIImageView {
-                subview.alpha = subview == selectionView ? 1 : 0
+                guard subview !== selectionView else { continue }
+                if subview.alpha != 0 {
+                    subview.alpha = 0
+                }
             }
         }
     }

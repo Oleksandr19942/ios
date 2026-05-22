@@ -54,6 +54,14 @@ final class NavigationServiceTests: XCTestCase {
         XCTAssertEqual(sut.activeRoute, .savedMessages)
     }
 
+    func testNavigate_SyncsChatMainSegmentIndex() {
+        sut.navigate(to: .savedMessages)
+        XCTAssertEqual(sut.chatMainSegmentIndex, 1)
+
+        sut.navigate(to: .chat)
+        XCTAssertEqual(sut.chatMainSegmentIndex, 0)
+    }
+
     func testShouldShowCustomTabBar_WhenBugReportPresented_ReturnsFalse() {
         sut.isBugReportPresentedInChat = true
 

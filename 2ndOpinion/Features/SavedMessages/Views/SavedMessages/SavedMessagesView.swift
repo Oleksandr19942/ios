@@ -123,7 +123,7 @@ struct SavedMessagesView: View {
         showOptions = false
         focusedField = nil
         hideKeyboard()
-        navigationManager.navigate(to: .chat)
+        navigationManager.navigateToChatMainSection(.chat)
     }
 
     @MainActor

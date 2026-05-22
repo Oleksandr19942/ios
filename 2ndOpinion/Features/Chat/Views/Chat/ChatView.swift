@@ -161,7 +161,7 @@ struct ChatView: View {
         chatViewModel.selectedMessageIDs.removeAll()
         summaryViewModel.hideSummaryPopups()
         hideKeyboard()
-        navigationManager.navigate(to: .savedMessages)
+        navigationManager.navigateToChatMainSection(.savedMessages)
     }
 
     @MainActor

@@ -8,52 +8,73 @@
 import SwiftUI
 
 struct ChatMainSegmentedControl: View {
-    let selectedTab: ChatMainTab
+    @EnvironmentObject private var navigationManager: NavigationService
+
+    let screenTab: ChatMainTab
     let onSelect: (ChatMainTab) -> Void
 
-    @State private var selectedIndex: Int
+    @State private var selectionWorkItem: DispatchWorkItem?
 
-    init(
-        selectedTab: ChatMainTab,
-        onSelect: @escaping (ChatMainTab) -> Void
-    ) {
-        self.selectedTab = selectedTab
-        self.onSelect = onSelect
-        _selectedIndex = State(initialValue: Self.index(for: selectedTab))
+    private var isActiveScreen: Bool {
+        switch screenTab {
+        case .chat:
+            navigationManager.activeRoute == .chat
+        case .notes:
+            navigationManager.activeRoute == .savedMessages
+        }
+    }
+
+    private var showsSegmentedControl: Bool {
+        isActiveScreen || navigationManager.isChatMainScreenTransitionActive
     }
 
     var body: some View {
-        SegmentedControl(
-            items: ChatMainTab.allCases.map(\.title),
-            selectedIndex: $selectedIndex,
-            height: 44
+        Group {
+            if showsSegmentedControl {
+                SegmentedControl(
+                    items: ChatMainTab.allCases.map(\.title),
+                    selectedIndex: segmentIndexBinding,
+                    height: 44,
+                    playsSelectionPulse: false,
+                    syncSelectionFromBinding: isActiveScreen
+                )
+            } else {
+                Color.clear
+            }
+        }
+        .frame(height: 44)
+        .onDisappear {
+            selectionWorkItem?.cancel()
+            selectionWorkItem = nil
+            navigationManager.endChatMainScreenTransition()
+        }
+    }
+
+    private var segmentIndexBinding: Binding<Int> {
+        Binding(
+            get: { navigationManager.chatMainSegmentIndex },
+            set: { newIndex in
+                guard isActiveScreen else { return }
+                guard ChatMainTab.allCases.indices.contains(newIndex) else { return }
+                let newTab = ChatMainTab.allCases[newIndex]
+                guard newTab != screenTab else { return }
+
+                navigationManager.chatMainSegmentIndex = newIndex
+                navigationManager.beginChatMainScreenTransition()
+                selectionWorkItem?.cancel()
+
+                let workItem = DispatchWorkItem {
+                    onSelect(newTab)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + ChatMainSectionTransition.duration) {
+                        navigationManager.endChatMainScreenTransition()
+                    }
+                }
+                selectionWorkItem = workItem
+                DispatchQueue.main.asyncAfter(
+                    deadline: .now() + ChatMainSectionTransition.duration,
+                    execute: workItem
+                )
+            }
         )
-        .onAppear {
-            syncSelectedIndex(with: selectedTab)
-        }
-        .onChange(of: selectedTab) { _, newValue in
-            syncSelectedIndex(with: newValue)
-        }
-        .onChange(of: selectedIndex) { _, newIndex in
-            guard ChatMainTab.allCases.indices.contains(newIndex) else { return }
-            let newTab = ChatMainTab.allCases[newIndex]
-            guard newTab != selectedTab else { return }
-            onSelect(newTab)
-        }
-    }
-
-    private func syncSelectedIndex(with tab: ChatMainTab) {
-        let newIndex = Self.index(for: tab)
-        guard selectedIndex != newIndex else { return }
-
-        var transaction = Transaction()
-        transaction.animation = nil
-        withTransaction(transaction) {
-            selectedIndex = newIndex
-        }
-    }
-
-    private static func index(for tab: ChatMainTab) -> Int {
-        ChatMainTab.allCases.firstIndex(of: tab) ?? 0
     }
 }

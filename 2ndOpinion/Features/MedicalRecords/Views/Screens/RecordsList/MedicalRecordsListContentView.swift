@@ -16,22 +16,76 @@ struct MedicalRecordsListContentView: View {
     var isPresentedAsSheet: Bool = false
 
     private static let recordInsertAnimation = Animation.spring(response: 0.46, dampingFraction: 0.84)
+    private static let prefetchMonthGroupLimit = 2
+    private static let prefetchRecordLimit = 16
+    private static let prefetchDebounceNanoseconds: UInt64 = 400_000_000
+
+    @State private var prefetchDebounceTask: Task<Void, Never>?
 
     var body: some View {
         ScrollView {
-            Color.clear
-                .frame(height: topContentInset)
+            LazyVStack(alignment: .leading, spacing: 0) {
+                Color.clear
+                    .frame(height: topContentInset)
 
-            recordsHeader
+                recordsHeader
 
-            if medicalRecordsViewModel.filesByMonth.isEmpty {
-                emptyState
-                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
-            } else {
-                recordsList
+                if medicalRecordsViewModel.filesByMonth.isEmpty {
+                    emptyState
+                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                } else {
+                    recordsList
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { prefetchVisibleThumbnails() }
+        .onChange(of: thumbnailPrefetchToken) { _, _ in
+            schedulePrefetchVisibleThumbnails()
+        }
+        .onDisappear {
+            prefetchDebounceTask?.cancel()
+            prefetchDebounceTask = nil
+        }
+    }
+
+    private var thumbnailPrefetchToken: String {
+        Self.recordsForThumbnailPrefetch(from: medicalRecordsViewModel.filesByMonth)
+            .map(\.id)
+            .joined(separator: ",")
+    }
+
+    private func schedulePrefetchVisibleThumbnails() {
+        prefetchDebounceTask?.cancel()
+        prefetchDebounceTask = Task {
+            try? await Task.sleep(nanoseconds: Self.prefetchDebounceNanoseconds)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                prefetchVisibleThumbnails()
+            }
+        }
+    }
+
+    private func prefetchVisibleThumbnails() {
+        let requests = Self.recordsForThumbnailPrefetch(from: medicalRecordsViewModel.filesByMonth)
+            .compactMap { record -> MediaImageRequest? in
+                guard let url = MedicalRecordAttachmentURLResolver.imageUrl(for: record) else { return nil }
+                return .listThumbnail(fileUrl: url)
+            }
+
+        MediaImagePipeline.shared.prefetch(requests, maxCount: Self.prefetchRecordLimit)
+    }
+
+    /// First screenful of list rows (recent months only) — avoids prefetching the entire library.
+    static func recordsForThumbnailPrefetch(
+        from filesByMonth: [(period: MedicalRecordMonthPeriod, files: [MedicalRecord])]
+    ) -> [MedicalRecord] {
+        Array(
+            filesByMonth
+                .prefix(prefetchMonthGroupLimit)
+                .flatMap(\.files)
+                .prefix(prefetchRecordLimit)
+        )
     }
 
     private var recordsHeader: some View {
@@ -97,6 +151,7 @@ struct MedicalRecordsListContentView: View {
                                     .fill(Color.black.opacity(0.08))
                                     .frame(height: 1)
                                     .padding(.leading, 68)
+                                    .padding(.trailing, 16)
                             }
                         }
                     }

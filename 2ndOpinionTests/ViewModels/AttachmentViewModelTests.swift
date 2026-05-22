@@ -12,11 +12,11 @@ import UIKit
 @MainActor
 final class AttachmentViewModelTests: XCTestCase {
 
-    private var sut: AttachmentViewModel!
+    private var sut: AttachmentService!
 
     override func setUp() async throws {
         try await super.setUp()
-        sut = AttachmentViewModel()
+        sut = AttachmentService()
     }
 
     override func tearDown() async throws {

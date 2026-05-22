@@ -192,10 +192,12 @@ struct MedicalRecordsHeaderView: View {
             .background {
                 Text(title)
                     .customFont(style: .bodyLSemiCustom)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, 80)
                     .allowsHitTesting(false)
             }
-            .frame(height: 40)
         }
     }
 }

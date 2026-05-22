@@ -16,6 +16,12 @@ private enum MediaState {
 struct S3ImageView: View {
 
     @StateObject private var loader: MediaLoaderViewModel
+    @State private var thumbnailImage: UIImage?
+
+    private let fileUrl: String?
+    private let usesThumbnailPipeline: Bool
+    private let thumbnailMaxPixelSize: CGFloat
+    private let showsLoadingIndicator: Bool
     private let isFullScreen: Bool
     private let maxWidth: CGFloat?
     private let maxHeight: CGFloat?
@@ -33,10 +39,16 @@ struct S3ImageView: View {
         isPreview: Bool = false,
         showsBackground: Bool = true,
         clipShapeEnabled: Bool = true,
+        thumbnailMaxPixelSize: CGFloat? = nil,
+        showsLoadingIndicator: Bool = true,
         onMediaLoaded: ((UIImage?, Data?) -> Void)? = nil
     ) {
+        let usesPipeline = thumbnailMaxPixelSize != nil && fileUrl != nil && !(fileUrl?.isEmpty ?? true)
+
         let vm: MediaLoaderViewModel
-        if let fileUrl, !fileUrl.isEmpty {
+        if usesPipeline {
+            vm = MediaLoaderViewModel()
+        } else if let fileUrl, !fileUrl.isEmpty {
             vm = MediaLoaderViewModel(fileUrl: fileUrl)
         } else if let localURL {
             vm = MediaLoaderViewModel(localURL: localURL)
@@ -45,6 +57,10 @@ struct S3ImageView: View {
         }
         _loader = StateObject(wrappedValue: vm)
 
+        self.fileUrl = fileUrl
+        self.usesThumbnailPipeline = usesPipeline
+        self.thumbnailMaxPixelSize = thumbnailMaxPixelSize ?? 72
+        self.showsLoadingIndicator = showsLoadingIndicator
         self.isFullScreen = isFullScreen
         self.maxWidth = maxWidth
         self.maxHeight = maxHeight
@@ -55,20 +71,50 @@ struct S3ImageView: View {
 
     var body: some View {
         Group {
+            if usesThumbnailPipeline {
+                thumbnailBody
+            } else {
+                fullLoaderBody
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var thumbnailBody: some View {
+        Group {
+            if let thumbnailImage {
+                mediaContent(for: thumbnailImage)
+            } else {
+                thumbnailPlaceholder
+            }
+        }
+        .task(id: fileUrl) {
+            thumbnailImage = nil
+            guard let fileUrl, !fileUrl.isEmpty else { return }
+            thumbnailImage = await MediaImagePipeline.shared.thumbnail(
+                for: fileUrl,
+                maxPixelSize: thumbnailMaxPixelSize
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var fullLoaderBody: some View {
+        Group {
             switch mediaState {
             case .loading:
-                CustomProgressView()
-                    .padding(.leading)
+                if showsLoadingIndicator {
+                    CustomProgressView()
+                        .padding(.leading)
+                } else {
+                    thumbnailPlaceholder
+                }
 
             case .media(let image):
                 mediaContent(for: image)
 
             case .empty:
-                Image(.icPdf)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 48, height: 48)
-                    .padding(.leading, 8)
+                emptyPlaceholder
             }
         }
         .task(id: loader.isLoading) {
@@ -76,6 +122,24 @@ struct S3ImageView: View {
             guard loader.image != nil || loader.pdfData != nil else { return }
             onMediaLoaded?(loader.image, loader.pdfData)
         }
+    }
+
+    private var thumbnailPlaceholder: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color(.systemFill))
+            .overlay(
+                Image(systemName: "photo")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.secondary)
+            )
+    }
+
+    private var emptyPlaceholder: some View {
+        Image(systemName: "doc.text")
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Color.secondary)
+            .frame(width: 36, height: 36)
+            .padding(.leading, 8)
     }
 
     private var mediaState: MediaState {

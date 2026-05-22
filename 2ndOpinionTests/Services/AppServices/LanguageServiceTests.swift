@@ -21,33 +21,33 @@ final class LanguageServiceTests: XCTestCase {
     // MARK: - Shared Instance Tests
 
     func testShared_ReturnsSameInstance() {
-        let instance1 = LanguageManager.shared
-        let instance2 = LanguageManager.shared
+        let instance1 = LanguageService.shared
+        let instance2 = LanguageService.shared
         XCTAssertTrue(instance1 === instance2)
     }
 
     // MARK: - displayLanguage Tests
 
     func testDisplayLanguage_UK_ReturnsUkrainian() {
-        let sut = LanguageManager.shared
+        let sut = LanguageService.shared
         XCTAssertEqual(sut.displayLanguage("uk"), "Українська")
         XCTAssertEqual(sut.displayLanguage("Українська"), "Українська")
     }
 
     func testDisplayLanguage_EN_ReturnsEnglish() {
-        let sut = LanguageManager.shared
+        let sut = LanguageService.shared
         XCTAssertEqual(sut.displayLanguage("en"), "English")
         XCTAssertEqual(sut.displayLanguage("English"), "English")
     }
 
     func testDisplayLanguage_Unknown_ReturnsEnglish() {
-        let sut = LanguageManager.shared
+        let sut = LanguageService.shared
         XCTAssertEqual(sut.displayLanguage("de"), "English")
         XCTAssertEqual(sut.displayLanguage("unknown"), "English")
     }
 
     func testDisplayLanguage_CaseInsensitive() {
-        let sut = LanguageManager.shared
+        let sut = LanguageService.shared
         XCTAssertEqual(sut.displayLanguage("UK"), "Українська")
         XCTAssertEqual(sut.displayLanguage("EN"), "English")
     }

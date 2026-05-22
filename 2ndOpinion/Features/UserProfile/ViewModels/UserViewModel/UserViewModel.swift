@@ -334,6 +334,9 @@ class UserViewModel: ObservableObject {
         user = nil
         activeAccount = nil
         associatedAccounts.removeAll()
+        Task {
+            await MediaImagePipeline.shared.clearAllCaches()
+        }
     }
     
     func clearUserActiveUser() {
@@ -368,6 +371,9 @@ class UserViewModel: ObservableObject {
             )
         } else {
             await authManager.signOut {
+                Task {
+                    await MediaImagePipeline.shared.clearAllCaches()
+                }
                 self.hasCompletedOnboarding = false
                 self.lastOnboardingStep = .login
                 UserDefaults.standard.removeObject(forKey: "onboardingStep")

@@ -139,10 +139,10 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: isChatListPresented) { _, isPresented in
-            navigationManager.isChatListPresentedInChat = isPresented
+            navigationManager.isChatListOverlayPresented = isPresented
         }
         .onDisappear {
-            navigationManager.isChatListPresentedInChat = false
+            navigationManager.isChatListOverlayPresented = false
         }
     }
     

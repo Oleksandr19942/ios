@@ -78,8 +78,15 @@ final class MedicalRecordsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showNewRecord)
     }
 
-    func testAddRecordAction_freeUserWithExistingRecords_returnsShowSubscription() {
+    func testAddRecordAction_freeUserBelowRecordLimit_returnsShowNewRecord() {
         sut.upsertRecord(MedicalRecord(id: "existing-record"))
+        XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showNewRecord)
+    }
+
+    func testAddRecordAction_freeUserAtRecordLimit_returnsShowSubscription() {
+        for index in 0..<30 {
+            sut.upsertRecord(MedicalRecord(id: "record-\(index)"))
+        }
         XCTAssertEqual(sut.addRecordAction(isPremiumUser: false), .showSubscription)
     }
 

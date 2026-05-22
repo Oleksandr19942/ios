@@ -10,6 +10,7 @@ import SwiftData
 import Amplify
 import FirebaseCrashlytics
 
+@MainActor
 final class MessageRepository: ChatMessageService {
     private let networkService: ChatMessageNetworkService
     private let localCache: ChatMessageLocalCache

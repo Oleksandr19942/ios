@@ -58,6 +58,16 @@ struct FileUploadBannerView: View {
 
     private var headerRow: some View {
         HStack(spacing: 12) {
+            expandableBannerContent
+            closeButton
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    /// Icon, titles, trailing chevron — one hit target (excluding the dismiss button).
+    private var expandableBannerContent: some View {
+        HStack(spacing: 12) {
             Image(bannerIcon)
                 .resizable()
                 .scaledToFit()
@@ -71,23 +81,15 @@ struct FileUploadBannerView: View {
 
                 subtitleView
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onExpand)
-
-            Spacer(minLength: 0)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onExpand)
-
-            closeButton
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Image(.openSheetFiles)
                 .scaledToFit()
                 .frame(width: 20, height: 20)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onExpand)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onExpand)
     }
 
     private var closeButton: some View {

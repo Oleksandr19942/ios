@@ -18,13 +18,13 @@ final class SummeryViewModelTests: XCTestCase {
     
     // MARK: - Properties
     
-    private var sut: SummeryViewModel!
+    private var sut: SummaryViewModel!
     
     // MARK: - Setup & Teardown
     
     override func setUp() async throws {
         try await super.setUp()
-        sut = SummeryViewModel()
+        sut = SummaryViewModel()
     }
     
     override func tearDown() async throws {

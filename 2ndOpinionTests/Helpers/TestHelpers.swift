@@ -172,8 +172,13 @@ func createInMemoryModelContainer() -> ModelContainer {
         FileDataModel.self,
         UserDataModel.self,
         ChatDataMessage.self,
-        ChatData.self
+        ChatData.self,
+        SummaryDataModel.self
     ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    return try! ModelContainer(for: schema, configurations: [configuration])
+    do {
+        return try ModelContainer(for: schema, configurations: [configuration])
+    } catch {
+        fatalError("Failed to create in-memory ModelContainer for tests: \(error)")
+    }
 }

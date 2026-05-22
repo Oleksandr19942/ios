@@ -11,11 +11,11 @@ import XCTest
 @MainActor
 final class LinkListServiceTests: XCTestCase {
 
-    private var sut: LinkListManager!
+    private var sut: LinkListService!
 
     override func setUp() async throws {
         try await super.setUp()
-        sut = LinkListManager()
+        sut = LinkListService()
     }
 
     override func tearDown() async throws {

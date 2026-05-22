@@ -17,23 +17,25 @@ final class ChatMessageLocalCache {
     }
 
     func fetchChats(forUserId userId: String) throws -> [ChatData] {
+        let targetUserId = userId
         let descriptor = FetchDescriptor<ChatData>(
-            predicate: #Predicate { chat in
-                chat.userId == userId &&
+            predicate: #Predicate<ChatData> { chat in
+                chat.userId == targetUserId &&
                 (chat.topic == nil || chat.topic != "Saved Messages")
-            },
-            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+            }
         )
 
-        return try modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor).sorted {
+            ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast)
+        }
     }
     
     func saveChat(_ chat: ChatData) async throws {
-        let chatId = chat.id
+        let targetChatId = chat.id
 
         let fetchDescriptor = FetchDescriptor<ChatData>(
-            predicate: #Predicate { (existing: ChatData) -> Bool in
-                existing.id == chatId
+            predicate: #Predicate<ChatData> { existing in
+                existing.id == targetChatId
             }
         )
         if let existing = try modelContext.fetch(fetchDescriptor).first {
@@ -50,9 +52,10 @@ final class ChatMessageLocalCache {
     }
     
     func deleteChat(withId chatId: String) async throws {
+        let targetChatId = chatId
         let fetchDescriptor = FetchDescriptor<ChatData>(
-            predicate: #Predicate { (existing: ChatData) -> Bool in
-                existing.id == chatId
+            predicate: #Predicate<ChatData> { existing in
+                existing.id == targetChatId
             }
         )
         if let chat = try modelContext.fetch(fetchDescriptor).first {
@@ -62,23 +65,23 @@ final class ChatMessageLocalCache {
     }
 
     func fetchMessages(forChatId chatId: String) async throws -> [ChatDataMessage] {
+        let targetChatId = chatId
         let descriptor = FetchDescriptor<ChatDataMessage>(
-            predicate: #Predicate { $0.chatId == chatId },
-            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+            predicate: #Predicate<ChatDataMessage> { message in
+                message.chatId == targetChatId
+            }
         )
-        let messages = try modelContext.fetch(descriptor)
-        return messages
+        return try modelContext.fetch(descriptor).chronologicallyOrdered()
     }
 
     func fetchBookmarkedMessages(forUserId userId: String) async throws -> [ChatDataMessage] {
+        let targetUserId = userId
         let descriptor = FetchDescriptor<ChatDataMessage>(
-            predicate: #Predicate { message in
-                message.isBookmarked == true && message.userId == userId
-            },
-            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+            predicate: #Predicate<ChatDataMessage> { message in
+                message.isBookmarked == true && message.userId == targetUserId
+            }
         )
-        let messages = try modelContext.fetch(descriptor)
-        return messages
+        return try modelContext.fetch(descriptor).chronologicallyOrdered()
     }
     
     func saveMessages(_ messages: [ChatDataMessage]) async throws {

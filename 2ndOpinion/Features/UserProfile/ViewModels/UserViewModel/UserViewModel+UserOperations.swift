@@ -43,6 +43,7 @@ extension UserViewModel {
             switch result {
             case .success(let response):
                 print("Delete user successful: \(response)")
+                await MediaImagePipeline.shared.clearAllCaches()
                 await AuthService().signOut {
                     print("SignOut completed after deletion")
                 }

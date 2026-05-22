@@ -22,30 +22,9 @@ struct MedicalRecordRowView: View {
     @State private var showSheet = false
     
     private var attachmentImageUrl: String? {
-        if let attachments = file.attachments?.compactMap({ $0 }) {
-            for attachment in attachments {
-                if let avatar = attachment.avatar, !avatar.isEmpty {
-                    return avatar
-                }
-            }
-            for attachment in attachments {
-                if let link = attachment.link, isImageUrl(link) {
-                    return link
-                }
-            }
-            for attachment in attachments {
-                if let fileId = attachment.fileId, isImageUrl(fileId) {
-                    return fileId
-                }
-            }
-        }
-        return nil
+        MedicalRecordAttachmentURLResolver.imageUrl(for: file)
     }
-    
-    private func isImageUrl(_ url: String) -> Bool {
-        FileTypeResolver.isImageURL(url)
-    }
-    
+
     var body: some View {
         Group {
             if !allowsNavigation {
@@ -73,11 +52,16 @@ struct MedicalRecordRowView: View {
             HStack(alignment: .center, spacing: 0) {
                 ZStack {
                     if let imageUrl = attachmentImageUrl {
-                        S3ImageView(fileUrl: imageUrl, isFullScreen: false)
-                            .frame(width: 36, height: 36)
-                            .cornerRadius(12)
-                            .clipped()
-                            .zIndex(1)
+                        S3ImageView(
+                            fileUrl: imageUrl,
+                            isFullScreen: false,
+                            thumbnailMaxPixelSize: MediaImageRequest.listThumbnailPixelSize,
+                            showsLoadingIndicator: false
+                        )
+                        .frame(width: 36, height: 36)
+                        .cornerRadius(12)
+                        .clipped()
+                        .zIndex(1)
                     } else {
                         Image(.icEsMd)
                             .resizable()
@@ -114,5 +98,6 @@ struct MedicalRecordRowView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }

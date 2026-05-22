@@ -11,11 +11,11 @@ import XCTest
 @MainActor
 final class NavigationServiceTests: XCTestCase {
 
-    private var sut: NavigationManager!
+    private var sut: NavigationService!
 
     override func setUp() async throws {
         try await super.setUp()
-        sut = NavigationManager()
+        sut = NavigationService()
     }
 
     override func tearDown() async throws {

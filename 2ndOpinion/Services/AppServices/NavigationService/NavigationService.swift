@@ -14,7 +14,8 @@ class NavigationService: ObservableObject {
     @Published var savedMessagesTrailingAccessoryIcon: ImageResource?
     @Published var lastActiveMainTab: MainTab = .profile
     @Published var opensChatRouteOnSearchTab: Bool = true
-    @Published var isChatListPresentedInChat: Bool = false
+    /// True while the chat-list overlay is shown (from chat or saved messages).
+    @Published var isChatListOverlayPresented: Bool = false
     @Published var isFilesPresentedInChat: Bool = false
     @Published var isBugReportPresentedInChat: Bool = false
     @Published var isSoapDetailsFlowPresented: Bool = false
@@ -28,7 +29,7 @@ class NavigationService: ObservableObject {
     @Published var userProfileEditResetTrigger: Int = 0
 
     var shouldShowCustomTabBar: Bool {
-        !isChatListPresentedInChat
+        !isChatListOverlayPresented
         && !isFilesPresentedInChat
         && !isBugReportPresentedInChat
         && !isSoapDetailsFlowPresented

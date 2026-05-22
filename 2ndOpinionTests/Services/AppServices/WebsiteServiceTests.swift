@@ -11,11 +11,11 @@ import XCTest
 @MainActor
 final class WebsiteServiceTests: XCTestCase {
 
-    private var sut: WebsiteManager!
+    private var sut: WebsiteService!
 
     override func setUp() async throws {
         try await super.setUp()
-        sut = WebsiteManager()
+        sut = WebsiteService()
     }
 
     override func tearDown() async throws {

@@ -51,6 +51,7 @@ struct SavedMessagesView: View {
                     searchText: $searchText,
                     isSearchActive: $isSearchActive,
                     showOptions: $showOptions,
+                    isChatListPresented: isChatListPresented,
                     selectedMainTab: .notes,
                     onSelectMainTab: switchMainSection,
                     onLeadingHeaderButtonTap: {
@@ -97,6 +98,12 @@ struct SavedMessagesView: View {
                 .transition(.move(edge: .leading))
                 .zIndex(10)
             }
+        }
+        .onChange(of: isChatListPresented) { _, isPresented in
+            navigationManager.isChatListOverlayPresented = isPresented
+        }
+        .onDisappear {
+            navigationManager.isChatListOverlayPresented = false
         }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)

@@ -127,7 +127,10 @@ struct MedicalRecordDetailView: View {
     }
 
     private func beginEditing() {
-        createMedicalRecordViewModel.load(from: currentFile)
+        createMedicalRecordViewModel.load(
+            from: currentFile,
+            profileBirthday: userViewModel.medicalRecordProfileBirthday
+        )
         attachmentViewModel.mapFromCustomFiles(currentFile.attachments?.compactMap { $0 } ?? [])
         isEditingRecord = true
     }

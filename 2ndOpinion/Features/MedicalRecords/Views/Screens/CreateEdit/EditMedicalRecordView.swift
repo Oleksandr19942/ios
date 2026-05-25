@@ -9,6 +9,7 @@ import Amplify
 import SwiftUI
 
 struct EditMedicalRecordView: View {
+    @EnvironmentObject private var userViewModel: UserViewModel
     @ObservedObject var recordViewModel: CreateMedicalRecordViewModel
     @ObservedObject var listViewModel: MedicalRecordsViewModel
     let file: MedicalRecord
@@ -45,6 +46,12 @@ struct EditMedicalRecordView: View {
         recordViewModel.hasEditChangesFromInitial
     }
 
+    private var recordDateAllowedRange: ClosedRange<Date> {
+        MedicalRecordRecordDateRange.allowedRange(
+            profileBirthday: userViewModel.medicalRecordProfileBirthday
+        )
+    }
+
     private var datePickerOverlay: some View {
         BottomOverlaySheet(
             isPresented: showDatePicker,
@@ -52,6 +59,7 @@ struct EditMedicalRecordView: View {
         ) {
             EditMedicalRecordDatePickerSheet(
                 selectedDate: $recordViewModel.selectedDate,
+                allowedRange: recordDateAllowedRange,
                 onDismiss: { showDatePicker = false }
             )
         }
@@ -79,7 +87,7 @@ struct EditMedicalRecordView: View {
                             reasons: reasonOptions,
                             reason: $recordViewModel.reason,
                             selectedDate: $recordViewModel.selectedDate,
-                            onDateTap: { showDatePicker = true }
+                            onDateTap: presentDatePicker
                         )
 
                         MedicalRecordRowView(
@@ -114,7 +122,7 @@ struct EditMedicalRecordView: View {
             if showUnsavedChanges {
                 UnsavedChangesModalView(
                     onLeave: {
-                        recordViewModel.reset()
+                        recordViewModel.reset(profileBirthday: userViewModel.medicalRecordProfileBirthday)
                         isPresented = false
                     },
                     onStay: {
@@ -123,6 +131,14 @@ struct EditMedicalRecordView: View {
                 )
             }
         }
+    }
+
+    private func presentDatePicker() {
+        recordViewModel.selectedDate = MedicalRecordRecordDateRange.clamp(
+            recordViewModel.selectedDate,
+            to: recordDateAllowedRange
+        )
+        showDatePicker = true
     }
 
     private func handleBack() {

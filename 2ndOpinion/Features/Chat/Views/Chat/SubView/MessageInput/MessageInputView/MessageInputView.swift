@@ -191,7 +191,7 @@ struct MessageInputView: View {
                 isSelectionMode: .constant(true),
                 isOpenedFromSheet: true,
                 isPresentedAsSheet: true,
-                additionalTopPadding: 16
+                additionalTopPadding: 8
             )
         }
     }
@@ -322,9 +322,8 @@ struct MessageInputView: View {
                 selectedFiles.removeAll()
                 selectedImages.removeAll()
                 imageTempFileURLs.removeAll()
-                medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
             }
-            
+
             await sendMessage()
         }
     }

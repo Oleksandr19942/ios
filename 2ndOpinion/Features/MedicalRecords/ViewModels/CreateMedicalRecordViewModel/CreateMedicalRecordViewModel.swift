@@ -208,13 +208,13 @@ final class CreateMedicalRecordViewModel: ObservableObject {
         }
     }
 
-    func reset() {
+    func reset(profileBirthday: String? = nil) {
         id = nil
         title = ""
         reason = ""
         specialty = ""
         notes = ""
-        selectedDate = Date()
+        selectedDate = Self.defaultSelectedDate(profileBirthday: profileBirthday)
         isSaving = false
         errorMessage = nil
         owner = nil
@@ -236,13 +236,28 @@ final class CreateMedicalRecordViewModel: ObservableObject {
 }
 
 extension CreateMedicalRecordViewModel {
-    func load(from record: MedicalRecord) {
+    static func defaultSelectedDate(
+        profileBirthday: String?,
+        referenceDate: Date = Date()
+    ) -> Date {
+        let allowedRange = MedicalRecordRecordDateRange.allowedRange(
+            profileBirthday: profileBirthday,
+            referenceDate: referenceDate
+        )
+        return MedicalRecordRecordDateRange.clamp(referenceDate, to: allowedRange)
+    }
+
+    func load(from record: MedicalRecord, profileBirthday: String?) {
         id = record.id
         title = record.title ?? ""
         specialty = record.specialty ?? ""
         reason = record.reason ?? ""
         notes = record.notes ?? ""
-        selectedDate = record.createdAt?.foundationDate ?? Date()
+        let allowedRange = MedicalRecordRecordDateRange.allowedRange(profileBirthday: profileBirthday)
+        selectedDate = MedicalRecordRecordDateRange.clamp(
+            record.createdAt?.foundationDate ?? Date(),
+            to: allowedRange
+        )
         attachments = record.attachments?.compactMap { attachment in
             attachment?.link ?? attachment?.fileId
         } ?? []

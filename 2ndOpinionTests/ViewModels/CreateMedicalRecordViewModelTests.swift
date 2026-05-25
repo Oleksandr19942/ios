@@ -165,7 +165,7 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
             owner: "owner-id"
         )
 
-        sut.load(from: record)
+        sut.load(from: record, profileBirthday: nil)
 
         XCTAssertEqual(sut.attachments, ["https://example.com/existing.pdf"])
     }
@@ -182,7 +182,7 @@ final class CreateMedicalRecordViewModelTests: XCTestCase {
             owner: "owner-id"
         )
 
-        sut.load(from: record)
+        sut.load(from: record, profileBirthday: nil)
 
         XCTAssertFalse(sut.isEditSaveEnabled)
 

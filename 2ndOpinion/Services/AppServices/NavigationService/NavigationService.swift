@@ -5,6 +5,7 @@
 //  Created by Oleksandr Metelev on 06.11.2025.
 //
 
+import Combine
 import SwiftUI
 
 enum ChatMainSectionTransition {
@@ -12,14 +13,19 @@ enum ChatMainSectionTransition {
     static var animation: Animation { .easeInOut(duration: duration) }
 }
 
-class NavigationService: ObservableObject {
+enum UploadDeepLink {
+    case complete
+    case review
+}
+
+@MainActor
+final class NavigationService: ObservableObject {
     @Published var showSettingsView: Bool = false
     @Published var showAccountView: Bool = false
     @Published var showChildProfile: Bool = false
     @Published var savedMessagesTrailingAccessoryIcon: ImageResource?
     @Published var lastActiveMainTab: MainTab = .profile
     @Published var opensChatRouteOnSearchTab: Bool = true
-    /// True while the chat-list overlay is shown (from chat or saved messages).
     @Published var isChatListOverlayPresented: Bool = false
     @Published var isFilesPresentedInChat: Bool = false
     @Published var isBugReportPresentedInChat: Bool = false
@@ -29,11 +35,30 @@ class NavigationService: ObservableObject {
     @Published var isUserProfileEditModeActive: Bool = false
     @Published var isSoapSearchPresented: Bool = false
     @Published var isMedicalRecordsSearchPresented: Bool = false
+    @Published var shouldOpenUploadsSheetOnRecordsTab: Bool = false
+    @Published var pendingUploadDeepLink: UploadDeepLink?
+    @Published var isFullScreenMediaViewerPresented: Bool = false
 
     @Published var activeRoute: Route = .chat
     @Published var chatMainSegmentIndex: Int = 0
     @Published var isChatMainScreenTransitionActive = false
     @Published var userProfileEditResetTrigger: Int = 0
+
+    private var deepLinkCancellables = Set<AnyCancellable>()
+
+    init() {
+        NotificationCenter.default.publisher(for: .uploadCompleteDeepLinkTapped)
+            .sink { [weak self] _ in self?.setPendingUploadDeepLink(.complete) }
+            .store(in: &deepLinkCancellables)
+
+        NotificationCenter.default.publisher(for: .uploadReviewDeepLinkTapped)
+            .sink { [weak self] _ in self?.setPendingUploadDeepLink(.review) }
+            .store(in: &deepLinkCancellables)
+    }
+
+    func setPendingUploadDeepLink(_ link: UploadDeepLink) {
+        pendingUploadDeepLink = link
+    }
 
     var shouldShowCustomTabBar: Bool {
         !isChatListOverlayPresented
@@ -45,6 +70,7 @@ class NavigationService: ObservableObject {
         && !isUserProfileEditModeActive
         && !isSoapSearchPresented
         && !isMedicalRecordsSearchPresented
+        && !isFullScreenMediaViewerPresented
     }
 
     func navigate(to route: Route) {

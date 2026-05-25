@@ -38,12 +38,20 @@ struct MedicalRecordDetailView: View {
 
     private static let headerContentHeight: CGFloat = 48
 
+    private var headerTopPadding: CGFloat {
+        isPresentedAsSheet ? 16 : 0
+    }
+
+    private var scrollHeaderSpacerHeight: CGFloat {
+        Self.headerContentHeight + headerTopPadding
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Color.clear
-                        .frame(height: Self.headerContentHeight)
+                        .frame(height: scrollHeaderSpacerHeight)
 
                     MedicalRecordDetailsView(file: currentFile, isPresentedAsSheet: isPresentedAsSheet)
                         .padding(.top, 16)
@@ -58,13 +66,14 @@ struct MedicalRecordDetailView: View {
                     dismissAction: { presentationMode.wrappedValue.dismiss() },
                     title: currentFile.title ?? "",
                     showActions: true,
-                    showTrailingActionsMenu: true,
+                    showTrailingActionsMenu: !isPresentedAsSheet,
                     onExploreAI: exploreWithAI,
                     onEditRecord: beginEditing,
                     onDeleteRecord: deleteRecord,
                     hideFilterAddButtoms: true,
                     showBackButton: true
                 )
+                .padding(.top, headerTopPadding)
 
                 Spacer(minLength: 0)
             }

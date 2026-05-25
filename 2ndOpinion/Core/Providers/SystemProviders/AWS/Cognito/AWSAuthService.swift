@@ -10,6 +10,7 @@ import AWSCognitoAuthPlugin
 import AWSAPIPlugin
 import AWSS3StoragePlugin
 import AWSPluginsCore
+import FirebaseCrashlytics
 import SwiftUI
 
 enum AuthType: String {
@@ -19,8 +20,10 @@ enum AuthType: String {
 
 class AWSInitializer {
     static let shared = AWSInitializer()
-    
+    private(set) var isConfigured = false
+
     func configureAmplfy() {
+        guard !isConfigured else { return }
         do {
             try Amplify.add(plugin: AWSCognitoAuthPlugin())
             try Amplify.add(plugin: AWSAPIPlugin(modelRegistration: AmplifyModels()))
@@ -28,13 +31,12 @@ class AWSInitializer {
             try Amplify.add(plugin: storagePlugin)
             #if APP_DEV
             try Amplify.configure(with: .resource(named: "amplify_outputs_dev"))
-            print("Initialized Amplify DEV")
             #else
             try Amplify.configure(with: .resource(named: "amplify_outputs_prod"))
-            print("Initialized Amplify PROD")
             #endif
+            isConfigured = true
         } catch {
-            print("Unable to configure Amplify \(error)")
+            Crashlytics.crashlytics().record(error: error)
         }
     }
 }

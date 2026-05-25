@@ -971,3 +971,13 @@
 "upload.item.uploaded" = "Uploaded";
 "upload.item.waiting_network" = "Waiting for network";
 "upload.item.failed" = "Failed";
+
+//MARK: Upload Notifications
+"upload.notification.complete.title" = "Uploads complete";
+"upload.notification.complete.body" = "Your files are now available in Health Records.";
+"upload.notification.partial.title" = "Uploads complete";
+"upload.notification.partial.body" = "Some files couldn't be uploaded. Tap to review";
+"upload.notification.failed.title" = "Uploads failed";
+"upload.notification.failed.body" = "Your files couldn't be uploaded. Tap to review";
+"upload.notification.fallback.title" = "Upload status";
+"upload.notification.fallback.body" = "Tap to check your Health Records upload results";

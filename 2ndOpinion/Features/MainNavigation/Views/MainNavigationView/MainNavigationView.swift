@@ -132,6 +132,23 @@ struct MainTabContainerView: View {
                 UITabBar.appearance().isHidden = false
             }
         }
+        .task {
+            applyUploadDeepLinkIfNeeded()
+        }
+        .onChange(of: navigationManager.pendingUploadDeepLink) { _, _ in
+            applyUploadDeepLinkIfNeeded()
+        }
+    }
+
+    private func applyUploadDeepLinkIfNeeded() {
+        guard let link = navigationManager.pendingUploadDeepLink else { return }
+        selectedTab = .records
+        modernSelection = .records
+        navigationManager.lastActiveMainTab = .records
+        if link == .review {
+            navigationManager.shouldOpenUploadsSheetOnRecordsTab = true
+        }
+        navigationManager.pendingUploadDeepLink = nil
     }
 
     @available(iOS 26.0, *)
@@ -497,6 +514,13 @@ struct MainTabContainerView: View {
             return
         }
 
+        let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds
+        medicalRecordsViewModel.selectedMedicalRecordIds.removeAll()
+
+        let localDocumentURLs = accessorySelectedFiles
+        accessorySelectedFiles.removeAll()
+        accessorySelectedImages.removeAll()
+
         let currentMessageText = accessoryMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         accessoryMessageText = ""
 
@@ -509,7 +533,6 @@ struct MainTabContainerView: View {
             uploadedMetadataByPath: uploadedMetadataByPath
         )
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
-        let selectedMedicalIds = medicalRecordsViewModel.selectedMedicalRecordIds.compactMap { $0 }
 
         guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
             return
@@ -566,7 +589,7 @@ struct MainTabContainerView: View {
             userId: userId,
             files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
             attachedFiles: attachedFiles,
-            localDocumentURLs: accessorySelectedFiles,
+            localDocumentURLs: localDocumentURLs,
             medicalRecords: selectedMedicalIds,
             originalId: originalId
         )

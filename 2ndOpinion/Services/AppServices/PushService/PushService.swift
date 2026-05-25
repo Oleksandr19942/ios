@@ -5,6 +5,8 @@
 //  Created by Oleksandr Metelev on 22.10.2025.
 //
 
+import Amplify
+import AWSS3StoragePlugin
 import SwiftUI
 import FirebaseCore
 import FirebaseMessaging
@@ -13,9 +15,10 @@ import FirebaseCrashlytics
 
 final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDelegate, UIApplicationDelegate {
     @Published var fcmToken: String?
-    
+
     private var pendingHandlers: [(String) -> Void] = []
     private let handlersQueue = DispatchQueue(label: "PushService.handlersQueue")
+    private let uploadJobRecovery = UploadJobRecoveryService()
 
     func application(
         _ application: UIApplication,
@@ -28,6 +31,7 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         Messaging.messaging().delegate = self
         
         requestNotificationPermission()
+        recoverOrphanedJobIfNeeded()
         return true
     }
     
@@ -48,6 +52,53 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         Messaging.messaging().apnsToken = deviceToken
     }
     
+    func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void
+    ) {
+        AWSInitializer.shared.configureAmplfy()
+
+        let callOnce = CallOnce(completionHandler)
+
+        var bgTaskID = UIBackgroundTaskIdentifier.invalid
+        bgTaskID = UIApplication.shared.beginBackgroundTask {
+            UIApplication.shared.endBackgroundTask(bgTaskID)
+            callOnce()
+        }
+
+        Task {
+            defer {
+                UIApplication.shared.endBackgroundTask(bgTaskID)
+                callOnce()
+            }
+
+            await Amplify.Storage.handleBackgroundEvents(identifier: identifier)
+
+            guard let job = UploadJobStore.shared.claimPendingJob() else { return }
+
+            await uploadJobRecovery.process(job: job, notify: true)
+        }
+    }
+
+    private func recoverOrphanedJobIfNeeded() {
+        guard let job = UploadJobStore.shared.claimPendingJob() else { return }
+        guard uploadJobRecovery.shouldRecoverOrphanedJob(job) else {
+            UploadJobStore.shared.save(job)
+            return
+        }
+
+        var bgTaskID = UIBackgroundTaskIdentifier.invalid
+        bgTaskID = UIApplication.shared.beginBackgroundTask {
+            UIApplication.shared.endBackgroundTask(bgTaskID)
+        }
+
+        Task {
+            defer { UIApplication.shared.endBackgroundTask(bgTaskID) }
+            await uploadJobRecovery.process(job: job, notify: false)
+        }
+    }
+
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         Crashlytics.crashlytics().log("Failed to register for push notifications: \(error.localizedDescription)")
         print("❌ Failed to register for push notifications: \(error)")
@@ -69,6 +120,22 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
                 pendingHandlers.append(handler)
             }
         }
+    }
+}
+
+private final class CallOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var called = false
+    private let body: () -> Void
+
+    init(_ body: @escaping () -> Void) { self.body = body }
+
+    func callAsFunction() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !called else { return }
+        called = true
+        body()
     }
 }
 
@@ -107,10 +174,18 @@ extension PushService {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let userInfo = response.notification.request.content.userInfo
-        if let url = URL(string: "https://apps.apple.com/app/id6560104742") {
+        let categoryIdentifier = response.notification.request.content.categoryIdentifier
+
+        if categoryIdentifier == UploadLocalNotificationService.uploadReviewCategory
+            || categoryIdentifier == UploadLocalNotificationService.uploadCompleteCategory {
             DispatchQueue.main.async {
-                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                UploadDeepLinkEvents.post(for: categoryIdentifier)
+            }
+        } else {
+            if let url = URL(string: "https://apps.apple.com/app/id6560104742") {
+                DispatchQueue.main.async {
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                }
             }
         }
 

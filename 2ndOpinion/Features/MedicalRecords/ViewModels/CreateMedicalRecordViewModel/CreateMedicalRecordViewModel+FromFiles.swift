@@ -80,19 +80,36 @@ extension CreateMedicalRecordViewModel {
         in medicalRecordsViewModel: MedicalRecordsViewModel
     ) async -> Bool {
         guard !attachments.isEmpty else { return false }
+        guard !isUploadingFromFiles else { return false }
+        let itemsWithPaths: [(item: FileUploadItem, s3Path: String)] = attachments.map {
+            let item = FileUploadItem(attachment: $0)
+            let fileName = normalizeUploadFileName(item.fileName)
+            return (item, "public/users/\(userId)/medical-records/\(fileName)")
+        }
 
-        uploadItems = attachments.map { FileUploadItem(attachment: $0) }
+        uploadItems = itemsWithPaths.map { $0.item }
         uploadStartedAt = Date()
         displayProgress = 0
         isUploadingFromFiles = true
 
+        UploadJobStore.shared.save(
+            PendingUploadJob(
+                s3Paths: [],
+                userId: userId,
+                startedAt: Date()
+            )
+        )
+        defer { UploadJobStore.shared.clear() }
+
+        UploadLocalNotificationService.scheduleFallback()
+
         var uploadedPaths: [String] = []
 
         await withTaskGroup(of: (UUID, String?).self) { group in
-            for item in uploadItems {
+            for (item, s3Path) in itemsWithPaths {
                 group.addTask { [weak self] in
                     guard let self else { return (item.id, nil) }
-                    let path = await self.uploadSingleFile(item: item, userId: userId)
+                    let path = await self.uploadSingleFile(item: item, s3Path: s3Path)
                     return (item.id, path)
                 }
             }
@@ -100,6 +117,7 @@ extension CreateMedicalRecordViewModel {
                 if let path { uploadedPaths.append(path) }
             }
         }
+        UploadJobStore.shared.markS3PhaseCompleted(successfulPaths: uploadedPaths)
 
         if !uploadedPaths.isEmpty {
             backendCallStartedAt = Date()
@@ -128,6 +146,9 @@ extension CreateMedicalRecordViewModel {
                 }
             } catch {
                 logUploadError(error)
+                for i in uploadItems.indices where uploadItems[i].state == .uploaded {
+                    uploadItems[i].state = .failed(error.localizedDescription)
+                }
             }
 
             stopBackendProgressAnimation()
@@ -135,6 +156,13 @@ extension CreateMedicalRecordViewModel {
         }
 
         isUploadingFromFiles = false
+        UploadLocalNotificationService.updateFallback(
+            result: UploadNotificationResult.fromFinishedUpload(
+                allUploadsFinished: allUploadsFinished,
+                hasPartialUploadResult: hasPartialUploadResult
+            )
+        )
+
         return allUploadsFinished
     }
 
@@ -155,15 +183,12 @@ extension CreateMedicalRecordViewModel {
 
     // MARK: - Private
 
-    private func uploadSingleFile(item: FileUploadItem, userId: String) async -> String? {
+    private func uploadSingleFile(item: FileUploadItem, s3Path: String) async -> String? {
         guard let idx = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
         uploadItems[idx].state = .uploading(progress: 0)
 
-        let fileName = normalizeUploadFileName(item.fileName)
-        let filePath = "public/users/\(userId)/medical-records/\(fileName)"
-
         let uploadTask = Amplify.Storage.uploadFile(
-            path: .fromString(filePath),
+            path: .fromString(s3Path),
             local: item.fileURL
         )
 
@@ -179,6 +204,7 @@ extension CreateMedicalRecordViewModel {
                 uploadItems[i].state = .uploaded
                 displayProgress = overallUploadProgress * 0.6
             }
+            UploadJobStore.shared.appendUploadedPath(path)
             return path
         } catch {
             if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {

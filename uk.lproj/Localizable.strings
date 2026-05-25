@@ -963,7 +963,7 @@
 "upload.banner.no_connection" = "Немає з'єднання";
 "upload.banner.progress" = "%d%% завершено";
 "upload.banner.time_left" = "%d с залишилося";
-"upload.banner.complete" = "Завантаження завершено";
+"upload.banner.complete" = "Процес завершено";
 "upload.banner.complete_subtitle" = "Усі файли завантажено";
 "upload.banner.partial_subtitle" = "Завантажено %d з %d %@";
 "upload.sheet.title" = "Завантаження";
@@ -974,3 +974,13 @@
 "upload.item.uploaded" = "Завантажено";
 "upload.item.waiting_network" = "Очікування мережі";
 "upload.item.failed" = "Помилка";
+
+//MARK: Upload Notifications
+"upload.notification.complete.title" = "Завантаження завершено";
+"upload.notification.complete.body" = "Ваші файли тепер доступні в Health Records.";
+"upload.notification.partial.title" = "Завантаження завершено";
+"upload.notification.partial.body" = "Деякі файли не вдалося завантажити. Торкніться, щоб переглянути";
+"upload.notification.failed.title" = "Помилка завантаження";
+"upload.notification.failed.body" = "Файли не вдалося завантажити. Торкніться, щоб переглянути";
+"upload.notification.fallback.title" = "Статус завантаження";
+"upload.notification.fallback.body" = "Торкніться, щоб перевірити результати завантаження в Health Records";

@@ -132,6 +132,23 @@ struct MainTabContainerView: View {
                 UITabBar.appearance().isHidden = false
             }
         }
+        .task {
+            applyUploadDeepLinkIfNeeded()
+        }
+        .onChange(of: navigationManager.pendingUploadDeepLink) { _, _ in
+            applyUploadDeepLinkIfNeeded()
+        }
+    }
+
+    private func applyUploadDeepLinkIfNeeded() {
+        guard let link = navigationManager.pendingUploadDeepLink else { return }
+        selectedTab = .records
+        modernSelection = .records
+        navigationManager.lastActiveMainTab = .records
+        if link == .review {
+            navigationManager.shouldOpenUploadsSheetOnRecordsTab = true
+        }
+        navigationManager.pendingUploadDeepLink = nil
     }
 
     @available(iOS 26.0, *)

@@ -46,7 +46,7 @@ struct FileUploadBannerView: View {
 
             headerRow
 
-            if isUploading && isConnected {
+            if (isUploading && isConnected) || allUploadsFinished {
                 uploadProgressBar
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onExpand)

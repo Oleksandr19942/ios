@@ -7,6 +7,7 @@ import SwiftUI
 
 struct MedicalRecordsScreen: View {
     @EnvironmentObject private var subscriptionViewModel: SubscriptionViewModel
+    @EnvironmentObject private var navigationManager: NavigationService
     @Environment(NetworkMonitor.self) private var networkMonitor
 
     @ObservedObject var coordinator: MedicalRecordsCoordinator
@@ -31,7 +32,7 @@ struct MedicalRecordsScreen: View {
         ZStack(alignment: .bottom) {
             navigationStack
 
-            if coordinator.showUploadsBanner {
+            if coordinator.showUploadsBanner && !navigationManager.isMedicalRecordDetailsFlowPresented {
                 FileUploadBannerView(
                     createMedicalRecordViewModel: dependencies.createMedicalRecordViewModel,
                     isConnected: networkMonitor.isConnected,
@@ -43,6 +44,7 @@ struct MedicalRecordsScreen: View {
             }
         }
         .animation(.spring(duration: 0.35), value: coordinator.showUploadsBanner)
+        .animation(.spring(duration: 0.35), value: navigationManager.isMedicalRecordDetailsFlowPresented)
     }
 
     private var navigationStack: some View {
@@ -91,6 +93,7 @@ struct MedicalRecordsScreen: View {
             .background(Color.background)
             .animation(.easeInOut(duration: 0.3), value: dependencies.medicalRecordsViewModel.isSearchActive)
             .onChange(of: activeAttachmentPicker) { oldValue, newValue in
+                guard newValue == nil, oldValue != nil else { return }
                 let attachments = dependencies.attachmentViewModel.tempAttachments
                 attachments.forEach { dependencies.attachmentViewModel.remove($0) }
                 coordinator.handleFilesFromPicker(attachments)

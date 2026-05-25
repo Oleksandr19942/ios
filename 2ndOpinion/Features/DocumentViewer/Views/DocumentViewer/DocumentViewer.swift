@@ -13,6 +13,7 @@ struct DocumentViewFullScreen: View {
     @State private var currentPDFPage = 1
     @State private var totalPDFPages = 0
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var navigationManager: NavigationService
 
     init(mediaLoaderViewModel: MediaLoaderViewModel) {
         _viewModel = StateObject(wrappedValue: DocumentViewerViewModel(loader: mediaLoaderViewModel))
@@ -27,6 +28,8 @@ struct DocumentViewFullScreen: View {
         .ignoresSafeArea(edges: .bottom)
         .navigationBarHidden(true)
         .background(Constants.BackgroundBackgroundSecondary.ignoresSafeArea())
+        .onAppear { navigationManager.isFullScreenMediaViewerPresented = true }
+        .onDisappear { navigationManager.isFullScreenMediaViewerPresented = false }
     }
 
     @ViewBuilder

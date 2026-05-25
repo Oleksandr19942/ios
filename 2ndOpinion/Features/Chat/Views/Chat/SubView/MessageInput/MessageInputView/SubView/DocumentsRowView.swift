@@ -85,7 +85,8 @@ struct DocumentsRowView: View {
                     Image(.icPdf)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 48, height: 48)
+                        .frame(width: 36, height: 36)
+                        .cornerRadius(12)
                         .padding(.leading, 8)
                 }
                 
@@ -131,8 +132,8 @@ struct DocumentsRowView: View {
                 }
             }
             .frame(height: 60)
-            .background(colorBackground ? Color.white : Color.black.opacity(0.04))
-            .cornerRadius(12)
+            .background(Color.white)
+            .cornerRadius(Constants.RadiusRadius24)
             .onTapGesture {
                 if $showOptions.wrappedValue {
                     $showOptions.wrappedValue = false

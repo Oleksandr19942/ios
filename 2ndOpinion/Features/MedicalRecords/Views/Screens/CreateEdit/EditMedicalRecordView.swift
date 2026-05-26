@@ -39,6 +39,10 @@ struct EditMedicalRecordView: View {
         listViewModel.searchResults.first { $0.id == file.id } ?? file
     }
 
+    private var attachments: [customFilesType] {
+        currentFile.attachments?.compactMap { $0 } ?? []
+    }
+
     private var isSaveEnabled: Bool {
         recordViewModel.isEditSaveEnabled
     }
@@ -91,11 +95,17 @@ struct EditMedicalRecordView: View {
                             onDateTap: presentDatePicker
                         )
 
-                        MedicalRecordRowView(
-                            file: currentFile,
-                            allowsNavigation: false,
-                            openMedecalRecordsView: .constant(false)
-                        )
+                        NavigationLink(
+                            destination: ImageViewFullScreen(attachments: attachments)
+                        ) {
+                            MedicalRecordRowView(
+                                file: currentFile,
+                                allowsNavigation: false,
+                                openMedecalRecordsView: .constant(false)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(attachments.isEmpty)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)

@@ -37,14 +37,15 @@ struct MedicalRecordsScreen: View {
                     createMedicalRecordViewModel: dependencies.createMedicalRecordViewModel,
                     isConnected: networkMonitor.isConnected,
                     onExpand: { coordinator.showUploadsSheet = true },
-                    onDismiss: { coordinator.dismissUploads() }
+                    onDismiss: { coordinator.dismissUploadsBanner() }
                 )
                 .padding(.bottom, 70)
                 .zIndex(10)
+                .transition(FileUploadBannerAnimation.slideTransition)
             }
         }
-        .animation(.spring(duration: 0.35), value: coordinator.showUploadsBanner)
-        .animation(.spring(duration: 0.35), value: navigationManager.isMedicalRecordDetailsFlowPresented)
+        .animation(FileUploadBannerAnimation.presentDismiss, value: coordinator.showUploadsBanner)
+        .animation(FileUploadBannerAnimation.presentDismiss, value: navigationManager.isMedicalRecordDetailsFlowPresented)
     }
 
     private var navigationStack: some View {
@@ -94,7 +95,7 @@ struct MedicalRecordsScreen: View {
             .animation(.easeInOut(duration: 0.3), value: dependencies.medicalRecordsViewModel.isSearchActive)
             .onChange(of: activeAttachmentPicker) { oldValue, newValue in
                 guard newValue == nil, oldValue != nil else { return }
-                let attachments = dependencies.attachmentViewModel.tempAttachments
+                let attachments = dependencies.attachmentViewModel.newLocalAttachments
                 attachments.forEach { dependencies.attachmentViewModel.remove($0) }
                 coordinator.handleFilesFromPicker(attachments)
             }
@@ -125,6 +126,7 @@ struct MedicalRecordsScreen: View {
 
     private func presentAttachmentPicker(_ source: MedicalRecordAttachmentPicker) {
         coordinator.requestAttachmentPicker(source) { allowedSource in
+            dependencies.attachmentViewModel.clearAll()
             activeAttachmentPicker = allowedSource
         }
     }

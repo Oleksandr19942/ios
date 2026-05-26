@@ -5,6 +5,17 @@
 
 import SwiftUI
 
+enum FileUploadBannerAnimation {
+    static let presentDismiss = Animation.spring(response: 0.42, dampingFraction: 0.86)
+
+    static var slideTransition: AnyTransition {
+        .asymmetric(
+            insertion: .move(edge: .bottom).combined(with: .opacity),
+            removal: .move(edge: .bottom).combined(with: .opacity)
+        )
+    }
+}
+
 struct FileUploadBannerView: View {
     @ObservedObject var createMedicalRecordViewModel: CreateMedicalRecordViewModel
     var isConnected: Bool

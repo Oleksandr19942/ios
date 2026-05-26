@@ -10,6 +10,7 @@ import SwiftUI
 
 struct EditMedicalRecordView: View {
     @EnvironmentObject private var userViewModel: UserViewModel
+    @EnvironmentObject private var attachmentViewModel: AttachmentService
     @ObservedObject var recordViewModel: CreateMedicalRecordViewModel
     @ObservedObject var listViewModel: MedicalRecordsViewModel
     let file: MedicalRecord
@@ -123,6 +124,7 @@ struct EditMedicalRecordView: View {
                 UnsavedChangesModalView(
                     onLeave: {
                         recordViewModel.reset(profileBirthday: userViewModel.medicalRecordProfileBirthday)
+                        attachmentViewModel.clearAll()
                         isPresented = false
                     },
                     onStay: {
@@ -157,6 +159,7 @@ struct EditMedicalRecordView: View {
             await MainActor.run {
                 isProcessing = false
                 if success {
+                    attachmentViewModel.clearAll()
                     isPresented = false
                 }
             }

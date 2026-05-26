@@ -214,12 +214,15 @@ final class CreateMedicalRecordViewModel: ObservableObject {
         reason = ""
         specialty = ""
         notes = ""
+        attachments = []
         selectedDate = Self.defaultSelectedDate(profileBirthday: profileBirthday)
         isSaving = false
         errorMessage = nil
         owner = nil
         userId = nil
         originalAttachments = nil
+        initialAttachmentCount = 0
+        clearUploadItems()
     }
 
     private func logError(_ error: Error, context: String) {

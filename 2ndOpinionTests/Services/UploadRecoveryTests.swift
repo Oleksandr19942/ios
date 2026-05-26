@@ -8,51 +8,96 @@ import XCTest
 
 final class UploadRecoveryTests: XCTestCase {
 
-    private let recoveryService = UploadJobRecoveryService(repository: DefaultMedicalRecordsRepository())
+    private let jobStore = UploadJobStore.shared
+    private var recoveryService: UploadJobRecoveryService!
 
     override func setUp() {
         super.setUp()
-        UploadJobStore.shared.clear()
+        jobStore.clearAllStateForTests()
+        UploadRecoveryUIRefreshCoordinator.shared.resetForTests()
+        recoveryService = UploadJobRecoveryService(
+            repository: DefaultMedicalRecordsRepository(),
+            jobStore: jobStore
+        )
     }
 
     override func tearDown() {
-        UploadJobStore.shared.clear()
+        jobStore.clearAllStateForTests()
+        UploadRecoveryUIRefreshCoordinator.shared.resetForTests()
         super.tearDown()
     }
 
+    // MARK: - Job store
+
     func testMarkS3PhaseCompleted_withSuccessfulPaths_setsUploadedAt() {
-        UploadJobStore.shared.save(makeJob(s3Paths: []))
+        jobStore.save(makeJob(s3Paths: []))
 
-        UploadJobStore.shared.markS3PhaseCompleted(successfulPaths: ["public/users/u/file.pdf"])
+        jobStore.markS3PhaseCompleted(successfulPaths: ["public/users/u/file.pdf"])
 
-        let job = UploadJobStore.shared.loadPendingJob()
+        let job = jobStore.loadPendingJob()
         XCTAssertEqual(job?.s3Paths, ["public/users/u/file.pdf"])
         XCTAssertNotNil(job?.s3UploadedAt)
     }
 
     func testMarkS3PhaseCompleted_withEmptyPaths_clearsUploadedAt() {
-        UploadJobStore.shared.save(
+        jobStore.save(
             makeJob(s3Paths: ["stale"], s3UploadedAt: Date())
         )
 
-        UploadJobStore.shared.markS3PhaseCompleted(successfulPaths: [])
+        jobStore.markS3PhaseCompleted(successfulPaths: [])
 
-        let job = UploadJobStore.shared.loadPendingJob()
+        let job = jobStore.loadPendingJob()
         XCTAssertEqual(job?.s3Paths, [])
         XCTAssertNil(job?.s3UploadedAt)
     }
 
     func testAppendUploadedPath_accumulatesUniquePaths() {
-        UploadJobStore.shared.save(makeJob(s3Paths: []))
+        jobStore.save(makeJob(s3Paths: []))
 
-        UploadJobStore.shared.appendUploadedPath("path-a")
-        UploadJobStore.shared.appendUploadedPath("path-a")
-        UploadJobStore.shared.appendUploadedPath("path-b")
+        jobStore.appendUploadedPath("path-a")
+        jobStore.appendUploadedPath("path-a")
+        jobStore.appendUploadedPath("path-b")
 
-        XCTAssertEqual(UploadJobStore.shared.loadPendingJob()?.s3Paths, ["path-a", "path-b"])
+        XCTAssertEqual(jobStore.loadPendingJob()?.s3Paths, ["path-a", "path-b"])
+    }
+
+    // MARK: - State machine / recovery decision
+
+    func testRecoveryDecision_whenBatchCompleted_skips() {
+        let job = makeJob(s3Paths: ["path"], s3UploadedAt: Date())
+        let decision = UploadBatchStateMachine.recoveryDecision(
+            job: job,
+            phase: .completed(at: Date())
+        )
+        XCTAssertEqual(decision, .skipAlreadyCompleted)
     }
 
     func testShouldRecoverOrphanedJob_whenS3PhaseCompletedWithPaths_returnsTrue() {
+        let job = makeJob(s3Paths: ["path"], s3UploadedAt: Date())
+        XCTAssertTrue(recoveryService.shouldRecoverOrphanedJob(job))
+    }
+
+    func testShouldRecoverOrphanedJob_whenBatchAlreadyCompleted_returnsFalse() {
+        jobStore.completeGraphQL(paths: ["path-a", "path-b"])
+        let job = makeJob(s3Paths: ["path-b", "path-a"], s3UploadedAt: Date())
+        XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
+    }
+
+    func testShouldRecoverOrphanedJob_whenGraphQLInFlightWithinGrace_returnsFalse() {
+        jobStore.beginGraphQL(paths: ["path"])
+        let job = makeJob(s3Paths: ["path"], s3UploadedAt: Date())
+        XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
+    }
+
+    func testShouldRecoverOrphanedJob_whenGraphQLInFlightGraceExpired_returnsTrue() {
+        let startedAt = Date().addingTimeInterval(-(UploadRecovery.inFlightGraphQLGracePeriod + 5))
+        jobStore.replaceBatchRecordsForTests([
+            UploadBatchRecord(
+                batchKey: UploadBatchStateMachine.batchKey(for: ["path"]),
+                phase: .inFlight(startedAt: startedAt),
+                updatedAt: startedAt
+            )
+        ])
         let job = makeJob(s3Paths: ["path"], s3UploadedAt: Date())
         XCTAssertTrue(recoveryService.shouldRecoverOrphanedJob(job))
     }
@@ -75,13 +120,71 @@ final class UploadRecoveryTests: XCTestCase {
         XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
     }
 
-    func testShouldRecoverOrphanedJob_whenTimedOutWithoutPaths_returnsFalse() {
-        let job = makeJob(
-            s3Paths: [],
-            startedAt: Date().addingTimeInterval(-(UploadRecovery.orphanJobTimeout + 1))
-        )
-        XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
+    func testCompleteGraphQL_marksBatchCompleted() {
+        let paths = ["path-a", "path-b"]
+        jobStore.completeGraphQL(paths: paths)
+        XCTAssertTrue(jobStore.isBatchCompleted(paths: paths))
     }
+
+    func testFailGraphQL_clearsInFlightState() {
+        let paths = ["path"]
+        jobStore.beginGraphQL(paths: paths)
+        XCTAssertNotNil(jobStore.batchPhase(for: paths))
+
+        jobStore.failGraphQL(paths: paths)
+        XCTAssertNil(jobStore.batchPhase(for: paths))
+    }
+
+    // MARK: - Prune
+
+    func testPrune_removesBatchesOlderThanTTL() {
+        let expired = Date().addingTimeInterval(-(UploadRecovery.batchTTL + 60))
+        let fresh = Date()
+        let records = [
+            UploadBatchRecord(batchKey: "old", phase: .completed(at: expired), updatedAt: expired),
+            UploadBatchRecord(batchKey: "new", phase: .completed(at: fresh), updatedAt: fresh)
+        ]
+
+        let pruned = UploadBatchStateMachine.prune(records: records, now: Date())
+
+        XCTAssertEqual(pruned.map(\.batchKey), ["new"])
+    }
+
+    func testPrune_keepsOnlyMaxStoredBatches() {
+        let now = Date()
+        let records = (0..<UploadRecovery.maxStoredBatches + 10).map { index in
+            UploadBatchRecord(
+                batchKey: "batch-\(index)",
+                phase: .completed(at: now),
+                updatedAt: now.addingTimeInterval(TimeInterval(-index))
+            )
+        }
+
+        let pruned = UploadBatchStateMachine.prune(records: records, now: now)
+
+        XCTAssertEqual(pruned.count, UploadRecovery.maxStoredBatches)
+        XCTAssertEqual(pruned.first?.batchKey, "batch-0")
+    }
+
+    func testPersistBatchRecords_appliesPruneOnSave() {
+        let now = Date()
+        let records = (0..<UploadRecovery.maxStoredBatches + 3).map { index in
+            UploadBatchRecord(
+                batchKey: "batch-\(index)",
+                phase: .completed(at: now),
+                updatedAt: now.addingTimeInterval(TimeInterval(-index))
+            )
+        }
+        jobStore.replaceBatchRecordsForTests(records)
+
+        XCTAssertEqual(jobStore.allBatchRecordsForTests().count, UploadRecovery.maxStoredBatches)
+        XCTAssertNil(
+            jobStore.batchPhase(for: ["batch-\(UploadRecovery.maxStoredBatches + 2)"])
+        )
+        XCTAssertNotNil(jobStore.batchPhase(for: ["batch-0"]))
+    }
+
+    // MARK: - Notification mapping
 
     func testFromCreateResults_allSucceeded() {
         let results = [
@@ -110,6 +213,8 @@ final class UploadRecoveryTests: XCTestCase {
     func testFromCreateResults_empty_returnsAllSucceeded() {
         XCTAssertEqual(UploadNotificationResult.fromCreateResults([]), .allSucceeded)
     }
+
+    // MARK: - Helpers
 
     private func makeJob(
         s3Paths: [String],

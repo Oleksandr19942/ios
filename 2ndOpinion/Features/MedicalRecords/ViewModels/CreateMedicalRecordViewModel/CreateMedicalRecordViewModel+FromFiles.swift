@@ -67,7 +67,6 @@ extension CreateMedicalRecordViewModel {
             guard let started = uploadStartedAt else { return nil }
             let elapsed = Date().timeIntervalSince(started)
             guard elapsed > 0 else { return nil }
-            // At displayProgress == 0.6 (S3 just finished), remaining = 0 → clamp to 1
             let remaining = elapsed * max(0.6 - displayProgress, 0) / max(displayProgress, 0.01)
             return max(1, Int(ceil(remaining)))
         }
@@ -99,7 +98,6 @@ extension CreateMedicalRecordViewModel {
                 startedAt: Date()
             )
         )
-        defer { UploadJobStore.shared.clear() }
 
         UploadLocalNotificationService.scheduleFallback()
 
@@ -119,16 +117,23 @@ extension CreateMedicalRecordViewModel {
         }
         UploadJobStore.shared.markS3PhaseCompleted(successfulPaths: uploadedPaths)
 
+        if uploadedPaths.isEmpty {
+            UploadJobStore.shared.clear()
+        }
+
         if !uploadedPaths.isEmpty {
             backendCallStartedAt = Date()
             isWaitingForBackend = true
             startBackendProgressAnimation()
 
             do {
+                UploadJobStore.shared.beginGraphQL(paths: uploadedPaths)
                 let results = try await repository.createMedicalRecordsFromFiles(
                     files: uploadedPaths,
                     userId: userId
                 )
+                UploadJobStore.shared.completeGraphQL(paths: uploadedPaths)
+                UploadJobStore.shared.clear()
                 applyCreateResults(results)
 
                 let createdRecordIds = results.compactMap { result -> String? in
@@ -145,6 +150,7 @@ extension CreateMedicalRecordViewModel {
                     )
                 }
             } catch {
+                UploadJobStore.shared.failGraphQL(paths: uploadedPaths)
                 logUploadError(error)
                 for i in uploadItems.indices where uploadItems[i].state == .uploaded {
                     uploadItems[i].state = .failed(error.localizedDescription)
@@ -156,12 +162,16 @@ extension CreateMedicalRecordViewModel {
         }
 
         isUploadingFromFiles = false
-        UploadLocalNotificationService.updateFallback(
-            result: UploadNotificationResult.fromFinishedUpload(
-                allUploadsFinished: allUploadsFinished,
-                hasPartialUploadResult: hasPartialUploadResult
+        if allUploadsFinished {
+            UploadLocalNotificationService.cancelAll()
+        } else {
+            UploadLocalNotificationService.updateFallback(
+                result: UploadNotificationResult.fromFinishedUpload(
+                    allUploadsFinished: allUploadsFinished,
+                    hasPartialUploadResult: hasPartialUploadResult
+                )
             )
-        )
+        }
 
         return allUploadsFinished
     }

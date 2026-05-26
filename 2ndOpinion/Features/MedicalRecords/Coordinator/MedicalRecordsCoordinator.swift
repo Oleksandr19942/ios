@@ -102,7 +102,7 @@ final class MedicalRecordsCoordinator: ObservableObject {
             (createVM.isUploadingFromFiles ||
              createVM.allUploadsFinished ||
              createVM.hasPartialUploadResult) {
-            withAnimation { showUploadsBanner = true }
+            setUploadsBannerVisible(true)
         }
     }
 
@@ -144,7 +144,7 @@ final class MedicalRecordsCoordinator: ObservableObject {
             self?.endUploadBackgroundTask()
         }
 
-        withAnimation { showUploadsBanner = true }
+        setUploadsBannerVisible(true)
         Task { [weak self] in
             guard let self else {
                 endUploadBackgroundTask()
@@ -160,11 +160,27 @@ final class MedicalRecordsCoordinator: ObservableObject {
         }
     }
 
-    func dismissUploads() {
+    func dismissUploadsBanner(clearUploadState: Bool = true) {
         autoDismissTask?.cancel()
         autoDismissTask = nil
-        withAnimation { showUploadsBanner = false }
+        setUploadsBannerVisible(false)
+        if clearUploadState {
+            clearUploadSession()
+        }
+    }
+
+    func dismissUploads() {
         showUploadsSheet = false
+        dismissUploadsBanner(clearUploadState: true)
+    }
+
+    private func setUploadsBannerVisible(_ isVisible: Bool) {
+        withAnimation(FileUploadBannerAnimation.presentDismiss) {
+            showUploadsBanner = isVisible
+        }
+    }
+
+    private func clearUploadSession() {
         dependencies.createMedicalRecordViewModel.clearUploadItems()
         UploadLocalNotificationService.cancelAll()
     }
@@ -202,6 +218,7 @@ final class MedicalRecordsCoordinator: ObservableObject {
             )
             UploadLocalNotificationService.schedule(result: result)
         } else if allSucceeded {
+            UploadLocalNotificationService.cancelAll()
             startAutoDismissTimer()
         }
     }
@@ -215,13 +232,24 @@ final class MedicalRecordsCoordinator: ObservableObject {
     }
 
     private func startAutoDismissTimer() {
-        guard !showUploadsSheet,
-              !dependencies.navigationManager.isMedicalRecordDetailsFlowPresented else { return }
+        guard !dependencies.navigationManager.isMedicalRecordDetailsFlowPresented else { return }
         autoDismissTask?.cancel()
         autoDismissTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(5))
             guard !Task.isCancelled else { return }
-            self?.dismissUploads()
+            self?.performAutoDismissAfterSuccess()
+        }
+    }
+
+    /// Scenario 2: after 5s hide the banner; close the sheet only if it is not open.
+    private func performAutoDismissAfterSuccess() {
+        let createVM = dependencies.createMedicalRecordViewModel
+        guard createVM.allUploadsFinished, !createVM.hasPartialUploadResult else { return }
+
+        if showUploadsSheet {
+            dismissUploadsBanner(clearUploadState: false)
+        } else {
+            dismissUploads()
         }
     }
 

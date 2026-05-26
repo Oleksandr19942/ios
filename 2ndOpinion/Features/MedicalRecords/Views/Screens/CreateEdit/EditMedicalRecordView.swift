@@ -10,6 +10,7 @@ import SwiftUI
 
 struct EditMedicalRecordView: View {
     @EnvironmentObject private var userViewModel: UserViewModel
+    @EnvironmentObject private var attachmentViewModel: AttachmentService
     @ObservedObject var recordViewModel: CreateMedicalRecordViewModel
     @ObservedObject var listViewModel: MedicalRecordsViewModel
     let file: MedicalRecord
@@ -36,6 +37,10 @@ struct EditMedicalRecordView: View {
 
     private var currentFile: MedicalRecord {
         listViewModel.searchResults.first { $0.id == file.id } ?? file
+    }
+
+    private var attachments: [customFilesType] {
+        currentFile.attachments?.compactMap { $0 } ?? []
     }
 
     private var isSaveEnabled: Bool {
@@ -90,11 +95,17 @@ struct EditMedicalRecordView: View {
                             onDateTap: presentDatePicker
                         )
 
-                        MedicalRecordRowView(
-                            file: currentFile,
-                            allowsNavigation: false,
-                            openMedecalRecordsView: .constant(false)
-                        )
+                        NavigationLink(
+                            destination: ImageViewFullScreen(attachments: attachments)
+                        ) {
+                            MedicalRecordRowView(
+                                file: currentFile,
+                                allowsNavigation: false,
+                                openMedecalRecordsView: .constant(false)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(attachments.isEmpty)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
@@ -123,6 +134,7 @@ struct EditMedicalRecordView: View {
                 UnsavedChangesModalView(
                     onLeave: {
                         recordViewModel.reset(profileBirthday: userViewModel.medicalRecordProfileBirthday)
+                        attachmentViewModel.clearAll()
                         isPresented = false
                     },
                     onStay: {
@@ -157,6 +169,7 @@ struct EditMedicalRecordView: View {
             await MainActor.run {
                 isProcessing = false
                 if success {
+                    attachmentViewModel.clearAll()
                     isPresented = false
                 }
             }

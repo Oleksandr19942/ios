@@ -118,10 +118,14 @@ class AttachmentService: ObservableObject {
         }
     }
     
-    func mapFromCustomFiles(_ files: [customFilesType]) {
+    func clearAll() {
         tempAttachments.removeAll()
         imageHashes.removeAll()
         documentPaths.removeAll()
+    }
+
+    func mapFromCustomFiles(_ files: [customFilesType]) {
+        clearAll()
 
         for file in files.prefix(Self.maxAttachmentsPerRecord) {
             guard let urlString = file.link ?? file.fileId,

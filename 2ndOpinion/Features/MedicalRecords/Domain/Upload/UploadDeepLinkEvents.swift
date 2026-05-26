@@ -21,9 +21,9 @@ enum UploadDeepLinkEvents {
 
     static func post(for categoryIdentifier: String) {
         switch categoryIdentifier {
-        case UploadLocalNotificationService.uploadReviewCategory:
+        case UploadNotificationCategory.review:
             postReview()
-        case UploadLocalNotificationService.uploadCompleteCategory:
+        case UploadNotificationCategory.complete:
             postComplete()
         default:
             break

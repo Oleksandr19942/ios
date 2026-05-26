@@ -31,7 +31,12 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         Messaging.messaging().delegate = self
         
         requestNotificationPermission()
-        recoverOrphanedJobIfNeeded()
+        Task {
+            await UploadSessionCleanup.onAppLaunch(recovery: uploadJobRecovery)
+            await MainActor.run {
+                self.recoverOrphanedJobIfNeeded()
+            }
+        }
         return true
     }
     
@@ -77,14 +82,24 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
 
             guard let job = UploadJobStore.shared.claimPendingJob() else { return }
 
+            if await uploadJobRecovery.reconcileAndFinalizeIfPossible(job: job) {
+                return
+            }
             await uploadJobRecovery.process(job: job, notify: true)
         }
     }
 
     private func recoverOrphanedJobIfNeeded() {
         guard let job = UploadJobStore.shared.claimPendingJob() else { return }
-        guard uploadJobRecovery.shouldRecoverOrphanedJob(job) else {
-            UploadJobStore.shared.save(job)
+
+        if UploadJobStore.shared.isBatchCompleted(paths: job.s3Paths) {
+            UploadJobStore.shared.clear()
+            return
+        }
+
+        let decision = uploadJobRecovery.recoveryDecision(for: job)
+        guard decision == .recover else {
+            handleSkippedOrphanRecovery(job: job, decision: decision)
             return
         }
 
@@ -95,7 +110,32 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
 
         Task {
             defer { UIApplication.shared.endBackgroundTask(bgTaskID) }
+            if await uploadJobRecovery.reconcileAndFinalizeIfPossible(job: job) {
+                return
+            }
             await uploadJobRecovery.process(job: job, notify: false)
+        }
+    }
+
+    private func handleSkippedOrphanRecovery(
+        job: PendingUploadJob,
+        decision: UploadRecoveryDecision
+    ) {
+        switch decision {
+        case .skipAlreadyCompleted:
+            UploadJobStore.shared.clear()
+        case .skipInFlightGrace:
+            UploadJobStore.shared.save(job)
+            Task {
+                if await uploadJobRecovery.reconcileAndFinalizeIfPossible(job: job) {
+                    return
+                }
+                uploadJobRecovery.scheduleInFlightReconciliation(for: job)
+            }
+        case .skipNoPaths:
+            UploadJobStore.shared.clear()
+        case .skipTooRecent, .recover:
+            UploadJobStore.shared.save(job)
         }
     }
 

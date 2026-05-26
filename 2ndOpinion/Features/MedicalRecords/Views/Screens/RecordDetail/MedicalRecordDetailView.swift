@@ -110,6 +110,7 @@ struct MedicalRecordDetailView: View {
         .onDisappear {
             if !isPresentedAsSheet && !isEditingRecord {
                 navigationManager.isMedicalRecordDetailsFlowPresented = false
+                attachmentViewModel.clearAll()
             }
         }
     }

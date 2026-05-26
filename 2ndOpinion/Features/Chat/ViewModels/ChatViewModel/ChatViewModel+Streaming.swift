@@ -105,6 +105,18 @@ extension ChatViewModel {
         }
 
         let resolvedCurrentUserMessageId = currentUserMessageId(chatId: chatId, originalId: originalId)
+        let pdfDocuments = await aiDocumentAttachmentResolver.resolvePDFDocuments(
+            localDocumentURLs: localDocumentURLs,
+            attachedFiles: attachedFiles
+        )
+        ChatAIDocumentAttachmentDiagnostics.logUnresolvedPDFAttachmentsIfNeeded(
+            chatId: chatId,
+            attachedFiles: attachedFiles,
+            pdfDocuments: pdfDocuments
+        )
+        defer {
+            ChatAIDocumentStaging.removeStagingCopies(at: localDocumentURLs)
+        }
 
         let task = Task { [weak self] in
             guard let self = self else { return }
@@ -116,7 +128,7 @@ extension ChatViewModel {
                     prompt: normalizedMessage,
                     files: normalizedFiles,
                     attachedFiles: attachedFiles,
-                    localDocumentURLs: localDocumentURLs,
+                    pdfDocuments: pdfDocuments,
                     medicalRecords: normalizedMedicalRecords,
                     originalId: originalId,
                     instructions: instructions
@@ -142,7 +154,6 @@ extension ChatViewModel {
                         do {
                             let resolvedMetadata = try await self.aiFileAttachmentEnrichmentManager.enrichAttachedFilesIfNeeded(
                                 attachedFiles: attachedFiles,
-                                localDocumentURLs: localDocumentURLs,
                                 outputFormatter: self.aiOutputFormatter
                             ) { input, previousResponseID, instructions, tools in
                                 try await self.requestOneTurn(
@@ -226,7 +237,7 @@ extension ChatViewModel {
         prompt: String,
         files: [String],
         attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL],
+        pdfDocuments: [ChatAIPDFDocument],
         medicalRecords: [String],
         originalId: String?,
         instructions: String
@@ -238,7 +249,7 @@ extension ChatViewModel {
             prompt: prompt,
             files: files,
             attachedFiles: attachedFiles,
-            localDocumentURLs: localDocumentURLs,
+            pdfDocuments: pdfDocuments,
             medicalRecords: medicalRecords,
             originalId: originalId,
             previousResponseID: initialPreviousResponseID
@@ -267,7 +278,7 @@ extension ChatViewModel {
                 prompt: prompt,
                 files: files,
                 attachedFiles: attachedFiles,
-                localDocumentURLs: localDocumentURLs,
+                pdfDocuments: pdfDocuments,
                 medicalRecords: medicalRecords,
                 originalId: originalId,
                 previousResponseID: nil
@@ -290,7 +301,7 @@ extension ChatViewModel {
         prompt: String,
         files: [String],
         attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL],
+        pdfDocuments: [ChatAIPDFDocument],
         medicalRecords: [String],
         originalId: String?,
         previousResponseID: String?
@@ -300,7 +311,7 @@ extension ChatViewModel {
             prompt: prompt,
             files: files,
             attachedFiles: attachedFiles,
-            localDocumentURLs: localDocumentURLs,
+            pdfDocuments: pdfDocuments,
             medicalRecords: medicalRecords,
             originalId: originalId,
             previousResponseID: previousResponseID,

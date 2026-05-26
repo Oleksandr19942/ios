@@ -26,6 +26,11 @@ struct AppEnvironmentModifier: ViewModifier {
             .environment(container.networkMonitor)
             .modelContainer(container.modelContainer.container)
             .environmentObject(pushManager)
+            .onAppear {
+                UploadRecoveryUIRefreshCoordinator.shared.configure(
+                    medicalRecordsViewModel: container.medicalRecordsViewModel
+                )
+            }
     }
 }
 

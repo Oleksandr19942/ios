@@ -14,7 +14,6 @@ struct ChatAIFileAttachmentEnrichmentManager {
 
     func enrichAttachedFilesIfNeeded(
         attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL],
         outputFormatter: AIOutputFormatter,
         requestOneTurn: @escaping (
             _ input: Any,
@@ -25,10 +24,7 @@ struct ChatAIFileAttachmentEnrichmentManager {
     ) async throws -> [AIResolvedFileMetadata] {
         guard !attachedFiles.isEmpty else { return [] }
 
-        let input = buildFileEnrichmentInput(
-            attachedFiles: attachedFiles,
-            localDocumentURLs: localDocumentURLs
-        )
+        let input = buildFileEnrichmentInput(attachedFiles: attachedFiles)
 
         let result = try await requestOneTurn(
             input,
@@ -116,9 +112,8 @@ struct ChatAIFileAttachmentEnrichmentManager {
         return orderedPaths.compactMap { mergedByPath[$0] }
     }
 
-    private func buildFileEnrichmentInput(
-        attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL]
+    func buildFileEnrichmentInput(
+        attachedFiles: [AIAttachedFileReference]
     ) -> [[String: Any]] {
         var content: [[String: Any]] = []
 
@@ -136,8 +131,6 @@ struct ChatAIFileAttachmentEnrichmentManager {
                 "detail": "high"
             ])
         }
-
-        content.append(contentsOf: inputBuilder.buildLocalPDFInputItems(from: localDocumentURLs))
 
         let remainingFileLines = attachedFiles
             .map(\.accessURL)

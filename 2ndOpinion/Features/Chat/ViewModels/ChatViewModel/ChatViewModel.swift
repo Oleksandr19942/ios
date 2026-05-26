@@ -131,6 +131,10 @@ class ChatViewModel: ObservableObject {
         )
     }
 
+    var aiDocumentAttachmentResolver: ChatAIDocumentAttachmentResolver {
+        ChatAIDocumentAttachmentResolver()
+    }
+
     init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
         self.modelContext = modelContext
         self.aiFileMetadataPersistenceManager = ChatAIFileMetadataPersistenceManager(modelContext: modelContext)

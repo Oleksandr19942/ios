@@ -115,6 +115,7 @@ struct DocumentsRowView: View {
                                     selectedFiles.removeAll { $0 == url }
                                 } else if let fileURL = fileURL {
                                     selectedFiles.removeAll { $0 == fileURL }
+                                    ChatAIDocumentStaging.removeStagingCopy(at: fileURL)
                                     attachmentViewModel.remove(.document(fileURL))
                                 }
                             }
@@ -131,9 +132,17 @@ struct DocumentsRowView: View {
                     
                 }
             }
+            .background(
+                RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
+                    .fill(Color.white)
+            )
+            .overlay {
+                if colorBackground {
+                    RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
+                        .stroke(Constants.FillsFillsSecondary, lineWidth: 1)
+                }
+            }
             .frame(height: 60)
-            .background(Color.white)
-            .cornerRadius(Constants.RadiusRadius24)
             .onTapGesture {
                 if $showOptions.wrappedValue {
                     $showOptions.wrappedValue = false
@@ -155,13 +164,6 @@ struct DocumentsRowView: View {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 }
-            }
-        }
-        .background {
-            if colorBackground {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(  Color.grey224, lineWidth: 1)
-                
             }
         }
         .sheet(item: $activeSheet) { _ in

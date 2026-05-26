@@ -1,5 +1,10 @@
 import Foundation
 
+struct ChatAIPDFDocument: Sendable, Equatable {
+    let filename: String
+    let data: Data
+}
+
 struct AIAttachedFileReference: Sendable {
     let persistentPath: String
     let accessURL: String

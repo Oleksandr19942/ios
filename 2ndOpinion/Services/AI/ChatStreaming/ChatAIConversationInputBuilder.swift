@@ -12,7 +12,7 @@ struct ChatAIConversationInputBuilder {
         prompt: String,
         files: [String],
         attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL],
+        pdfDocuments: [ChatAIPDFDocument],
         medicalRecords: [String],
         originalId: String?,
         previousResponseID _: String?,
@@ -45,6 +45,7 @@ struct ChatAIConversationInputBuilder {
                         file.link?.trimmingCharacters(in: .whitespacesAndNewlines)
                     }.filter { !$0.isEmpty },
                     attachedFiles: [],
+                    pdfDocuments: [],
                     medicalRecords: (message.medicalRecords ?? [])
                         .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                         .filter { !$0.isEmpty },
@@ -67,7 +68,7 @@ struct ChatAIConversationInputBuilder {
             text: normalizedPrompt,
             files: normalizedFiles,
             attachedFiles: attachedFiles,
-            localDocumentURLs: localDocumentURLs,
+            pdfDocuments: pdfDocuments,
             medicalRecords: normalizedMedicalRecords,
             allowImageInputs: true
         ) {
@@ -77,20 +78,30 @@ struct ChatAIConversationInputBuilder {
         return conversation
     }
 
+    func buildPDFInputItems(from documents: [ChatAIPDFDocument]) -> [[String: Any]] {
+        documents.compactMap { document in
+            guard !document.data.isEmpty else { return nil }
+
+            let dataURL = "data:application/pdf;base64,\(document.data.base64EncodedString())"
+            return [
+                "type": "input_file",
+                "filename": document.filename,
+                "file_data": dataURL
+            ]
+        }
+    }
+
     func buildLocalPDFInputItems(from localDocumentURLs: [URL]) -> [[String: Any]] {
-        localDocumentURLs.compactMap { url in
+        let documents = localDocumentURLs.compactMap { url -> ChatAIPDFDocument? in
             guard url.pathExtension.lowercased() == "pdf",
                   let fileData = loadLocalDocumentData(from: url) else {
                 return nil
             }
 
-            let dataURL = "data:application/pdf;base64,\(fileData.base64EncodedString())"
-            return [
-                "type": "input_file",
-                "filename": url.lastPathComponent,
-                "file_data": dataURL
-            ]
+            return ChatAIPDFDocument(filename: url.lastPathComponent, data: fileData)
         }
+
+        return buildPDFInputItems(from: documents)
     }
 
     func attachmentManifestText(for attachedFiles: [AIAttachedFileReference]) -> String? {
@@ -130,28 +141,18 @@ struct ChatAIConversationInputBuilder {
     }
 
     func isImageURLString(_ value: String) -> Bool {
-        let supported: Set<String> = ["jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "bmp", "tiff"]
-        if let url = URL(string: value) {
-            return supported.contains(url.pathExtension.lowercased())
-        }
-
-        let path = value.split(separator: "?").first.map(String.init) ?? value
-        return supported.contains(URL(fileURLWithPath: path).pathExtension.lowercased())
+        ChatAIAttachmentKind.isImage(filenameOrURL: value)
     }
 
     func isPDFURLString(_ value: String) -> Bool {
-        if let url = URL(string: value) {
-            return url.pathExtension.lowercased() == "pdf"
-        }
-        let path = value.split(separator: "?").first.map(String.init) ?? value
-        return URL(fileURLWithPath: path).pathExtension.lowercased() == "pdf"
+        ChatAIAttachmentKind.isPDF(filenameOrURL: value)
     }
 
     private func buildUserInputMessage(
         text: String,
         files: [String],
         attachedFiles: [AIAttachedFileReference],
-        localDocumentURLs: [URL] = [],
+        pdfDocuments: [ChatAIPDFDocument],
         medicalRecords: [String],
         allowImageInputs: Bool
     ) -> [String: Any]? {
@@ -182,7 +183,7 @@ struct ChatAIConversationInputBuilder {
                 ])
             }
 
-            content.append(contentsOf: buildLocalPDFInputItems(from: localDocumentURLs))
+            content.append(contentsOf: buildPDFInputItems(from: pdfDocuments))
         }
 
         let listedFiles = allowImageInputs ? nonImageFiles : normalizedFiles
@@ -194,14 +195,13 @@ struct ChatAIConversationInputBuilder {
             ])
         }
 
-        if allowImageInputs, !attachedFiles.isEmpty {
+        if allowImageInputs, !attachedFiles.isEmpty || !pdfDocuments.isEmpty {
             content.append([
                 "type": "input_text",
-                "text": """
-                Use attached files as context for the medical conversation.
-                Continue the dialogue naturally and address the user's medical concern.
-                Do not reply with status-only messages about file analysis or processing.
-                """
+                "text": attachedFilesConversationInstructions(
+                    hasEmbeddedPDFs: !pdfDocuments.isEmpty,
+                    hasEmbeddedImages: !imageURLs.isEmpty
+                )
             ])
         }
 
@@ -226,6 +226,30 @@ struct ChatAIConversationInputBuilder {
         ]
     }
 
+    private func attachedFilesConversationInstructions(
+        hasEmbeddedPDFs: Bool,
+        hasEmbeddedImages: Bool
+    ) -> String {
+        var capabilities: [String] = []
+        if hasEmbeddedPDFs {
+            capabilities.append("PDF document content provided as input_file parts in this message")
+        }
+        if hasEmbeddedImages {
+            capabilities.append("image attachments provided as input_image parts in this message")
+        }
+
+        let capabilitySummary = capabilities.isEmpty
+            ? "Use any attached file references in this message as medical context."
+            : capabilities.joined(separator: "; ") + "."
+
+        return """
+        \(capabilitySummary)
+        Analyze the attached medical materials and respond to the user's medical concern.
+        Do not claim that files are missing when PDF or image content is present in this message.
+        Continue the dialogue naturally and avoid status-only replies about file processing.
+        """
+    }
+
     private func loadLocalDocumentData(from url: URL) -> Data? {
         let shouldStopAccessing = url.startAccessingSecurityScopedResource()
         defer {
@@ -234,7 +258,13 @@ struct ChatAIConversationInputBuilder {
             }
         }
 
-        return try? Data(contentsOf: url)
+        guard let data = try? Data(contentsOf: url),
+              !data.isEmpty,
+              data.count <= ChatAIDocumentStaging.maxPDFBytes else {
+            return nil
+        }
+
+        return data
     }
 
     private func fileMetadataFieldsInstructions(header: String) -> String {

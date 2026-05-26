@@ -602,8 +602,10 @@ struct MainTabContainerView: View {
         let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
             ? nil
             : uploadedFileUrls.map { customFilesType(link: $0) }
+        let stagedDocumentURLs = savedMessageSelectedFiles
 
         defer {
+            ChatAIDocumentStaging.removeStagingCopies(at: stagedDocumentURLs)
             fileUploadViewModel.uploadedFileUrl.removeAll()
             savedMessageText = ""
             savedMessageSelectedFiles.removeAll()

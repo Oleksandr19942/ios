@@ -929,12 +929,29 @@ struct ChatInterface: View {
         }
         
         let filesToSend: [String]? = messageToRetry.files?.compactMap { $0.link }
-        
+        let attachedFiles = (messageToRetry.files ?? []).compactMap { file -> AIAttachedFileReference? in
+            guard let link = file.link?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !link.isEmpty else {
+                return nil
+            }
+
+            let fallbackName = URL(string: link)?.lastPathComponent ?? link
+            let normalizedName = file.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            return AIAttachedFileReference(
+                persistentPath: link,
+                accessURL: link,
+                name: normalizedName?.isEmpty == false ? normalizedName ?? fallbackName : fallbackName,
+                fileSize: nil
+            )
+        }
+
         await chatViewModel.sendMessageStream(
             chatId: chatId,
             message: messageToRetry.content,
             userId: userId,
             files: filesToSend,
+            attachedFiles: attachedFiles,
             medicalRecords: messageToRetry.medicalRecords,
             originalId: messageToRetry.originalId
         )

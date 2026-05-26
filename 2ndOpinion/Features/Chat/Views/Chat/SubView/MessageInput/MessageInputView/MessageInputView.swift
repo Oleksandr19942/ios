@@ -319,7 +319,6 @@ struct MessageInputView: View {
             }
 
             await MainActor.run {
-                selectedFiles.removeAll()
                 selectedImages.removeAll()
                 imageTempFileURLs.removeAll()
             }
@@ -385,20 +384,25 @@ struct MessageInputView: View {
                     print("Failed to start accessing security-scoped resource for \(url.lastPathComponent)")
                     return nil
                 }
-                
+
+                defer {
+                    url.stopAccessingSecurityScopedResource()
+                }
+
                 do {
                     let fileAttributes = try FileManager.default.attributesOfItem(atPath: url.path)
                     if let fileSize = fileAttributes[.size] as? NSNumber {
                         let fileSizeInBytes = fileSize.intValue
                         let fileSizeInMB = fileSizeInBytes / 1024 / 1024
-                        url.stopAccessingSecurityScopedResource()
-                        return fileSizeInBytes >= 4096 && fileSizeInMB <= 20 ? url : nil
+                        guard fileSizeInBytes >= 4096, fileSizeInMB <= 20 else {
+                            return nil
+                        }
+                        return ChatAIDocumentStaging.stagePDF(from: url)
                     }
                 } catch {
                     print("Error getting file attributes for \(url.lastPathComponent): \(error.localizedDescription)")
                 }
-                
-                url.stopAccessingSecurityScopedResource()
+
                 return nil
             }
             

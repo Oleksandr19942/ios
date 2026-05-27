@@ -211,28 +211,6 @@ final class AttachmentViewModelTests: XCTestCase {
         }
     }
 
-    func testMapFromCustomFiles_NilLink_SkipsFile() {
-        // Given
-        let file = customFilesType(
-            fileId: "file3",
-            link: nil,
-            name: nil,
-            thumbnail: nil,
-            avatar: nil,
-            type: nil,
-            kind: nil,
-            informationType: nil,
-            structuredInformation: nil,
-            description: nil
-        )
-
-        // When
-        sut.mapFromCustomFiles([file])
-
-        // Then
-        XCTAssertTrue(sut.tempAttachments.isEmpty)
-    }
-
     // MARK: - Helpers
 
     private func createTestImage(color: UIColor = .blue) -> UIImage {

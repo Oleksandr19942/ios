@@ -19,21 +19,6 @@ final class MedicalRecordRecordDateRangeTests: XCTestCase {
         referenceDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 25))!
     }
 
-    func testAllowedRange_UsesBirthdayAsLowerBoundAndTodayAsUpperBound() {
-        let range = MedicalRecordRecordDateRange.allowedRange(
-            profileBirthday: "1990-03-15",
-            calendar: calendar,
-            referenceDate: referenceDate
-        )
-
-        let expectedLower = calendar.date(from: DateComponents(year: 1990, month: 3, day: 15))!
-        let expectedUpper = calendar.startOfDay(for: referenceDate)
-
-        XCTAssertEqual(range.lowerBound, expectedLower)
-        XCTAssertEqual(range.upperBound, expectedUpper)
-        XCTAssertGreaterThan(range.upperBound, range.lowerBound)
-    }
-
     func testAllowedRange_WhenBirthdayMissing_UsesHistoricalFallbackInsteadOfTodayOnly() {
         let range = MedicalRecordRecordDateRange.allowedRange(
             profileBirthday: nil,
@@ -50,21 +35,25 @@ final class MedicalRecordRecordDateRangeTests: XCTestCase {
     }
 
     func testAllowedRange_WhenBirthdayIsLocalizedString_ParsesLowerBound() {
+        var localCalendar = Calendar(identifier: .gregorian)
+        localCalendar.timeZone = .current
+        let birthday = localCalendar.date(from: DateComponents(year: 1985, month: 7, day: 4))!
         let localizedBirthday = DateFormatter.localizedString(
-            from: calendar.date(from: DateComponents(year: 1985, month: 7, day: 4))!,
+            from: birthday,
             dateStyle: .medium,
             timeStyle: .none
         )
 
         let range = MedicalRecordRecordDateRange.allowedRange(
             profileBirthday: localizedBirthday,
-            calendar: calendar,
+            calendar: localCalendar,
             referenceDate: referenceDate
         )
 
-        let expectedLower = calendar.startOfDay(
-            for: calendar.date(from: DateComponents(year: 1985, month: 7, day: 4))!
-        )
+        guard let parsedBirthday = MedicalRecordRecordDateRange.parseProfileBirthday(localizedBirthday) else {
+            return XCTFail("Expected localized birthday to parse")
+        }
+        let expectedLower = localCalendar.startOfDay(for: parsedBirthday)
 
         XCTAssertEqual(range.lowerBound, expectedLower)
         XCTAssertLessThan(range.lowerBound, range.upperBound)

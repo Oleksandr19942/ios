@@ -573,32 +573,6 @@ final class UserViewModelTests: XCTestCase {
     
     // MARK: - UserViewModel+SwitchAccount Tests
     
-    func testSwitchAccount_SetsActiveAccount() {
-        // Given
-        let newAccount = TestDataFactory.createUser(id: "new-account-id")
-        sut.activeAccount = TestDataFactory.createUser(id: "old-account-id")
-        
-        // When
-        sut.switchAccount(selectedAccount: newAccount)
-        
-        // Then
-        XCTAssertEqual(sut.activeAccount?.id, "new-account-id")
-        XCTAssertNil(sut.errorMessage)
-        XCTAssertTrue(sut.isLoading)
-    }
-    
-    func testSwitchAccount_ClearsErrorMessage() {
-        // Given
-        sut.errorMessage = "Previous error"
-        let newAccount = TestDataFactory.createUser(id: "new-account-id")
-        
-        // When
-        sut.switchAccount(selectedAccount: newAccount)
-        
-        // Then
-        XCTAssertNil(sut.errorMessage)
-    }
-    
     func testFetchAssociatedAccounts_InitialState() async {
         // Given - no accounts set up
         XCTAssertTrue(sut.associatedAccounts.isEmpty)

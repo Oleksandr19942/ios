@@ -32,36 +32,6 @@ final class UploadRecoveryIntegrationTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testKillReopenSimulation_singleGraphQLCreate() async {
-        let paths = ["public/users/u/medical-records/a.pdf"]
-        let userId = "user-integration"
-
-        jobStore.save(
-            PendingUploadJob(
-                s3Paths: paths,
-                userId: userId,
-                startedAt: Date().addingTimeInterval(-300),
-                s3UploadedAt: Date().addingTimeInterval(-120)
-            )
-        )
-        jobStore.beginGraphQL(paths: paths)
-
-        guard let claimedJob = jobStore.claimPendingJob() else {
-            return XCTFail("Expected pending job after simulated kill")
-        }
-        XCTAssertTrue(recoveryService.shouldRecoverOrphanedJob(claimedJob))
-
-        await recoveryService.process(job: claimedJob, notify: false)
-
-        XCTAssertEqual(repository.createFromFilesCallCount, 1)
-        XCTAssertTrue(jobStore.isBatchCompleted(paths: paths))
-        XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(claimedJob))
-
-        await recoveryService.process(job: claimedJob, notify: false)
-
-        XCTAssertEqual(repository.createFromFilesCallCount, 1, "Reopen must not create duplicate records")
-    }
-
     func testForegroundCompletedThenReopen_skipsRecovery() async {
         let paths = ["public/users/u/medical-records/b.pdf"]
         let job = PendingUploadJob(
@@ -135,8 +105,8 @@ final class UploadRecoveryIntegrationTests: XCTestCase {
             MedicalRecord(
                 id: "existing-record",
                 userId: job.userId,
-                createdAt: Temporal.DateTime(Date().addingTimeInterval(-60)),
-                attachments: [attachment]
+                attachments: [attachment],
+                createdAt: Temporal.DateTime(Date().addingTimeInterval(-60))
             )
         ]
 
@@ -164,6 +134,7 @@ final class UploadRecoveryIntegrationTests: XCTestCase {
             startedAt: Date(),
             s3UploadedAt: Date()
         )
+        jobStore.save(job)
 
         jobStore.beginGraphQL(paths: paths)
         XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))

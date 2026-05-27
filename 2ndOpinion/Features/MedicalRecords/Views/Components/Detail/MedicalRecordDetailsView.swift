@@ -22,6 +22,11 @@ struct MedicalRecordDetailsView: View {
         file.createdAt != nil
     }
 
+    private var hasNotes: Bool {
+        let notes = file.notes?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !(notes?.isEmpty ?? true)
+    }
+
     private var attachments: [customFilesType] {
         file.attachments?.compactMap { $0 } ?? []
     }
@@ -34,6 +39,10 @@ struct MedicalRecordDetailsView: View {
 
             if hasReason || hasDate {
                 infoCard
+            }
+
+            if hasNotes {
+                notesCard
             }
 
             Button {
@@ -71,6 +80,28 @@ struct MedicalRecordDetailsView: View {
                 )
             }
         }
+        .background(Constants.SurfaceSurfacePrimary)
+        .cornerRadius(Constants.RadiusRadius24)
+        .overlay(
+            RoundedRectangle(cornerRadius: Constants.RadiusRadius24)
+                .stroke(Color.black.opacity(0.04), lineWidth: 1)
+        )
+    }
+
+    private var notesCard: some View {
+        let notesText = file.notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("Notes".localized)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(Constants.ForegroundForegroundSecondary)
+
+            Text(notesText)
+                .font(.system(size: 16, weight: .regular))
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background(Constants.SurfaceSurfacePrimary)
         .cornerRadius(Constants.RadiusRadius24)
         .overlay(

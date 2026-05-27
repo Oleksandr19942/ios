@@ -59,25 +59,27 @@ struct MedicalRecordDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
             }
+            .overlay(alignment: .top) {
+                ZStack(alignment: .top) {
+                    Rectangle()
+                        .fill(
+                            LinearGradient(
+                                stops: [
+                                    .init(color: Constants.BackgroundBackgroundSecondary, location: 0.0),
+                                    .init(color: Constants.BackgroundBackgroundSecondary.opacity(0.7), location: 0.4),
+                                    .init(color: Constants.BackgroundBackgroundSecondary.opacity(0.0), location: 1.0)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(height: 120)
+                        .ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false)
 
-            VStack(spacing: 0) {
-                MedicalRecordsHeaderView(
-                    openMedecalRecordsView: $openMedecalRecordsView,
-                    dismissAction: { presentationMode.wrappedValue.dismiss() },
-                    title: currentFile.title ?? "",
-                    showActions: true,
-                    showTrailingActionsMenu: !isPresentedAsSheet,
-                    onExploreAI: exploreWithAI,
-                    onEditRecord: beginEditing,
-                    onDeleteRecord: deleteRecord,
-                    hideFilterAddButtoms: true,
-                    showBackButton: true
-                )
-                .padding(.top, headerTopPadding)
-
-                Spacer(minLength: 0)
+                    topOverlayView
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .zIndex(1)
 
             NavigationLink(
@@ -144,6 +146,22 @@ struct MedicalRecordDetailView: View {
             isProcessing = false
             presentationMode.wrappedValue.dismiss()
         }
+    }
+
+    private var topOverlayView: some View {
+        MedicalRecordsHeaderView(
+            openMedecalRecordsView: $openMedecalRecordsView,
+            dismissAction: { presentationMode.wrappedValue.dismiss() },
+            title: currentFile.title ?? "",
+            showActions: true,
+            showTrailingActionsMenu: !isPresentedAsSheet,
+            onExploreAI: exploreWithAI,
+            onEditRecord: beginEditing,
+            onDeleteRecord: deleteRecord,
+            hideFilterAddButtoms: true,
+            showBackButton: true
+        )
+        .padding(.top, headerTopPadding)
     }
 }
 

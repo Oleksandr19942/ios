@@ -54,7 +54,7 @@ struct MedicalRecordDetailView: View {
                         .frame(height: scrollHeaderSpacerHeight)
 
                     MedicalRecordDetailsView(file: currentFile, isPresentedAsSheet: isPresentedAsSheet)
-                        .padding(.top, 16)
+                        .padding(.top, 12)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)

@@ -470,6 +470,9 @@
 "no_summaries" = "No summaries yet";
 "no_summaries_subtitle" = "Complete a symptom assessment to get a summary with your health overview and recommended actions.";
 "start_symptom_assessment" = "Start symptom assessment";
+"summaries.header.title" = "Summaries";
+"summaries.count.empty" = "No summaries";
+"summaries.count" = "%d summaries";
 
 "years" = "years";
 "summaries.title" = "Summaries";

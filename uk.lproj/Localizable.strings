@@ -470,6 +470,9 @@
 "no_summaries" = "Підсумки відсутні";
 "no_summaries_subtitle" = "Пройдіть оцінку симптомів, щоб отримати підсумок з оглядом вашого стану здоров’я та рекомендованими діями.";
 "start_symptom_assessment" = "Почати оцінку симптомів";
+"summaries.header.title" = "Підсумки";
+"summaries.count.empty" = "Немає підсумків";
+"summaries.count" = "%d підсумків";
 
 "years" = "років";
 "summaries.title" = "Підсумки консультацій";

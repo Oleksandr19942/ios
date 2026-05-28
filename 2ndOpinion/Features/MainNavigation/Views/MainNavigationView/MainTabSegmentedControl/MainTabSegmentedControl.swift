@@ -62,11 +62,11 @@ struct MainTabSegmentedControl: UIViewRepresentable {
         VStack(spacing: 6) {
             Image(tab.icon)
                 .renderingMode(.template)
-                .foregroundStyle(activeTab == tab ? tab.accentColor : Color.black.opacity(0.72))
+                .foregroundStyle(activeTab == tab ? tab.accentColor : Color.black)
 
             Text(tab.title)
                 .font(.system(size: 10, weight: activeTab == tab ? .semibold : .medium))
-                .foregroundStyle(activeTab == tab ? tab.accentColor : Color.black.opacity(0.72))
+                .foregroundStyle(activeTab == tab ? tab.accentColor : Color.black)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

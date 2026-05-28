@@ -26,18 +26,27 @@ struct ChildProfileOverlayContainer: View {
     }
 
     private var activeSheetOverlay: some View {
+        ZStack {
+            birthdayPickerOverlay
+            genderPickerOverlay
+        }
+    }
+
+    private var birthdayPickerOverlay: some View {
         BottomOverlaySheet(
-            isPresented: viewModel.activeSheet != nil,
+            isPresented: viewModel.activeSheet == .birthday,
             onDismiss: { viewModel.dismissSheet() }
         ) {
-            switch viewModel.activeSheet {
-            case .birthday:
-                ChildBirthdayPickerSheet(viewModel: viewModel)
-            case .gender:
-                ChildGenderPickerSheet(viewModel: viewModel, currentGender: viewModel.gender)
-            case nil:
-                EmptyView()
-            }
+            ChildBirthdayPickerSheet(viewModel: viewModel)
+        }
+    }
+
+    private var genderPickerOverlay: some View {
+        BottomOverlaySheet(
+            isPresented: viewModel.activeSheet == .gender,
+            onDismiss: { viewModel.dismissSheet() }
+        ) {
+            ChildGenderPickerSheet(viewModel: viewModel, currentGender: viewModel.gender)
         }
     }
 

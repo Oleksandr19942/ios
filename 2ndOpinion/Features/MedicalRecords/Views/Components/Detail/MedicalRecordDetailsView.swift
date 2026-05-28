@@ -51,7 +51,9 @@ struct MedicalRecordDetailsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(file.title ?? "No title".localized)
                 .font(.system(size: 32, weight: .bold))
-                .lineSpacing(2)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, isPresentedAsSheet ? 24 : 0)
 
             if hasReason || hasDate {

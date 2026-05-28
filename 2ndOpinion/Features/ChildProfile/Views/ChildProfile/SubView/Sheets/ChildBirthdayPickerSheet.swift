@@ -6,7 +6,6 @@
 import SwiftUI
 
 struct ChildBirthdayPickerSheet: View {
-
     @ObservedObject var viewModel: ChildProfileViewModel
     @State private var hasDateChanged = false
 
@@ -16,18 +15,10 @@ struct ChildBirthdayPickerSheet: View {
                 viewModel.dismissSheet()
             }
 
-            DatePicker(
-                "",
+            StableGraphicalDatePickerCard(
                 selection: $viewModel.selectedBirthdayDate,
-                in: viewModel.birthdayDateRange,
-                displayedComponents: [.date]
+                range: viewModel.birthdayDateRange
             )
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .padding(.vertical, 8)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .padding(.horizontal, 16)
             .onChange(of: viewModel.selectedBirthdayDate) { _, _ in
                 hasDateChanged = true
             }

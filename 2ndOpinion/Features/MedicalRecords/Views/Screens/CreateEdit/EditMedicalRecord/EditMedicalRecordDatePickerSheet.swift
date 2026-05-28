@@ -11,25 +11,14 @@ struct EditMedicalRecordDatePickerSheet: View {
     @Binding var selectedDate: Date
     let allowedRange: ClosedRange<Date>
     let onDismiss: () -> Void
-
     var body: some View {
         VStack(spacing: 0) {
             sheetToolbar(title: "date_of_record".localized, onClose: onDismiss)
 
-            DatePicker(
-                "",
+            StableGraphicalDatePickerCard(
                 selection: $selectedDate,
-                in: allowedRange,
-                displayedComponents: [.date]
+                range: allowedRange
             )
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .tint(Constants.AccentsBrand)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .padding(.horizontal, 16)
 
             sheetFooter(action: onDismiss)
         }

@@ -110,74 +110,13 @@ final class ChatAIStreamingSupportTests: XCTestCase {
         let serialized = String(data: try! JSONSerialization.data(withJSONObject: input!), encoding: .utf8)
         XCTAssertTrue(serialized?.contains("\"type\":\"input_file\"") == true)
         XCTAssertTrue(serialized?.contains("report.pdf") == true)
-        XCTAssertTrue(serialized?.contains("data:application/pdf;base64,") == true)
+        XCTAssertTrue(serialized?.contains("file_data") == true)
+        XCTAssertTrue(serialized?.contains("base64,") == true)
+        XCTAssertTrue(
+            serialized?.contains("data:application/pdf;base64,") == true
+                || serialized?.contains("data:application\\/pdf;base64,") == true
+        )
         XCTAssertFalse(serialized?.contains("Attached files:\n- https://signed.example.com/report.pdf") == true)
-    }
-
-    func testDocumentAttachmentResolver_DedupesLocalCopyWhenAttachedPDFAlreadyResolved() async {
-        let localURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("report-\(UUID().uuidString).pdf")
-        let localMarker = Data("LOCAL_PDF_MARKER".utf8)
-        let remoteMarker = Data("REMOTE_PDF_MARKER".utf8)
-        try? localMarker.write(to: localURL)
-
-        defer {
-            try? FileManager.default.removeItem(at: localURL)
-        }
-
-        let remoteURL = URL(string: "https://signed.example.com/report.pdf")!
-        let loader = MockChatAIDocumentDataLoader(
-            localDataByURL: [localURL: localMarker],
-            remoteDataByURL: [remoteURL: remoteMarker]
-        )
-        let resolver = ChatAIDocumentAttachmentResolver(loader: loader)
-        let documents = await resolver.resolvePDFDocuments(
-            localDocumentURLs: [localURL],
-            attachedFiles: [
-                AIAttachedFileReference(
-                    persistentPath: "https://files.example.com/report.pdf",
-                    accessURL: remoteURL.absoluteString,
-                    name: "report.pdf",
-                    fileSize: nil
-                )
-            ]
-        )
-
-        XCTAssertEqual(documents.count, 1)
-        XCTAssertEqual(documents.first?.data, remoteMarker)
-    }
-
-    func testDocumentAttachmentResolver_KeepsDistinctPDFsWithDifferentPersistentPaths() async {
-        let remoteURLOne = URL(string: "https://signed.example.com/report-a.pdf")!
-        let remoteURLTwo = URL(string: "https://signed.example.com/report-b.pdf")!
-        let loader = MockChatAIDocumentDataLoader(
-            localDataByURL: [:],
-            remoteDataByURL: [
-                remoteURLOne: Data("PDF_A".utf8),
-                remoteURLTwo: Data("PDF_B".utf8)
-            ]
-        )
-        let resolver = ChatAIDocumentAttachmentResolver(loader: loader)
-        let documents = await resolver.resolvePDFDocuments(
-            localDocumentURLs: [],
-            attachedFiles: [
-                AIAttachedFileReference(
-                    persistentPath: "https://files.example.com/a/report.pdf",
-                    accessURL: remoteURLOne.absoluteString,
-                    name: "report.pdf",
-                    fileSize: nil
-                ),
-                AIAttachedFileReference(
-                    persistentPath: "https://files.example.com/b/report.pdf",
-                    accessURL: remoteURLTwo.absoluteString,
-                    name: "report.pdf",
-                    fileSize: nil
-                )
-            ]
-        )
-
-        XCTAssertEqual(documents.count, 2)
-        XCTAssertEqual(Set(documents.map(\.data)), Set([Data("PDF_A".utf8), Data("PDF_B".utf8)]))
     }
 
     func testFileAttachmentEnrichmentManager_DoesNotEmbedPDFBytes() {

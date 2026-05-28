@@ -73,9 +73,11 @@ struct SoapNotesView: View {
     private var contentView: some View {
         Group {
             if summaryViewModel.allSummaries.isEmpty {
-                VStack(spacing: 0) {
+                ScrollView {
                     Color.clear
                         .frame(height: Self.topContentInset)
+                    
+                    summariesHeader
 
                     EmptyStatePlaceholderView(
                         imageName: "emptyStateSM",
@@ -84,20 +86,13 @@ struct SoapNotesView: View {
                         buttonTitle: nil,
                         onAdd: nil
                     )
-                    .padding(.bottom, bottomContentPadding)
-
-                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
                 ScrollView {
                     Color.clear
                         .frame(height: Self.topContentInset)
 
-                    Text("Summaries".localized)
-                        .font(.system(size: 32, weight: .bold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.leading)
+                    summariesHeader
 
                     LazyVStack(spacing: 6) {
                         ForEach(summaryViewModel.allSummaries, id: \.id) { summary in
@@ -156,6 +151,29 @@ struct SoapNotesView: View {
                 }
             }
         }
+    }
+    
+    private var summariesHeader: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("summaries.header.title".localized)
+                .font(.system(size: 32, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading)
+            
+            Text(summariesCountSubtitle)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(Constants.LabelsVibrantSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading)
+        }
+        .padding(.bottom, summaryViewModel.allSummaries.isEmpty ? 64 : 16)
+    }
+    
+    private var summariesCountSubtitle: String {
+        let count = summaryViewModel.allSummaries.count
+        return count == 0
+            ? "summaries.count.empty".localized
+            : String(format: "summaries.count".localized, count)
     }
 
     private var headerView: some View {

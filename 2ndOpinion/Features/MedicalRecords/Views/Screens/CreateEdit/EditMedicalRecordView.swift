@@ -50,6 +50,10 @@ struct EditMedicalRecordView: View {
     private var hasUnsavedChanges: Bool {
         recordViewModel.hasEditChangesFromInitial
     }
+    
+    private var isKeyboardOpen: Bool {
+        isTitleFocused || isNotesFocused
+    }
 
     private var recordDateAllowedRange: ClosedRange<Date> {
         MedicalRecordRecordDateRange.allowedRange(
@@ -94,6 +98,15 @@ struct EditMedicalRecordView: View {
                             selectedDate: $recordViewModel.selectedDate,
                             onDateTap: presentDatePicker
                         )
+                        .overlay {
+                            if isKeyboardOpen {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        dismissKeyboard()
+                                    }
+                            }
+                        }
 
                         NavigationLink(
                             destination: ImageViewFullScreen(attachments: attachments)
@@ -105,18 +118,26 @@ struct EditMedicalRecordView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .disabled(attachments.isEmpty)
+                        .overlay {
+                            if isKeyboardOpen {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        dismissKeyboard()
+                                    }
+                            }
+                        }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
                     .padding(.bottom, 40)
-                }
-                .simultaneousGesture(
-                    TapGesture().onEnded {
-                        isTitleFocused = false
-                        isNotesFocused = false
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if isKeyboardOpen {
+                            dismissKeyboard()
+                        }
                     }
-                )
+                }
             }
             .background(Constants.BackgroundBackgroundSecondary)
             .navigationBarHidden(true)
@@ -154,6 +175,7 @@ struct EditMedicalRecordView: View {
     }
 
     private func handleBack() {
+        dismissKeyboard()
         if hasUnsavedChanges {
             showUnsavedChanges = true
         } else {
@@ -163,6 +185,7 @@ struct EditMedicalRecordView: View {
 
     private func saveRecord() {
         guard isSaveEnabled else { return }
+        dismissKeyboard()
         isProcessing = true
         Task {
             let success = await recordViewModel.updateRecord(in: listViewModel)
@@ -174,5 +197,10 @@ struct EditMedicalRecordView: View {
                 }
             }
         }
+    }
+
+    private func dismissKeyboard() {
+        isTitleFocused = false
+        isNotesFocused = false
     }
 }

@@ -470,6 +470,9 @@
 "no_summaries" = "No summaries yet";
 "no_summaries_subtitle" = "Complete a symptom assessment to get a summary with your health overview and recommended actions.";
 "start_symptom_assessment" = "Start symptom assessment";
+"summaries.header.title" = "Summaries";
+"summaries.count.empty" = "No summaries";
+"summaries.count" = "%d summaries";
 
 "years" = "years";
 "summaries.title" = "Summaries";
@@ -964,6 +967,8 @@
 "upload.banner.complete_subtitle" = "All files uploaded";
 "upload.banner.partial_subtitle" = "%d out of %d %@ uploaded";
 "upload.sheet.title" = "Uploads";
+"upload.sheet.empty.title" = "No uploads yet";
+"upload.sheet.empty.subtitle" = "Your uploads will appear here once you add files.";
 "upload.sheet.no_connection_title" = "No connection";
 "upload.sheet.no_connection_subtitle" = "Uploads are paused. They'll resume when you're back online.";
 "upload.item.waiting" = "Waiting...";

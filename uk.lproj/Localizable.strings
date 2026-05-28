@@ -470,6 +470,9 @@
 "no_summaries" = "Підсумки відсутні";
 "no_summaries_subtitle" = "Пройдіть оцінку симптомів, щоб отримати підсумок з оглядом вашого стану здоров’я та рекомендованими діями.";
 "start_symptom_assessment" = "Почати оцінку симптомів";
+"summaries.header.title" = "Підсумки";
+"summaries.count.empty" = "Немає підсумків";
+"summaries.count" = "%d підсумків";
 
 "years" = "років";
 "summaries.title" = "Підсумки консультацій";
@@ -967,6 +970,8 @@
 "upload.banner.complete_subtitle" = "Усі файли завантажено";
 "upload.banner.partial_subtitle" = "Завантажено %d з %d %@";
 "upload.sheet.title" = "Завантаження";
+"upload.sheet.empty.title" = "Ще немає завантажень";
+"upload.sheet.empty.subtitle" = "Ваші завантаження з’являться тут після додавання файлів.";
 "upload.sheet.no_connection_title" = "Немає з'єднання";
 "upload.sheet.no_connection_subtitle" = "Завантаження призупинено. Воно відновиться, коли з'явиться мережа.";
 "upload.item.waiting" = "Очікування...";

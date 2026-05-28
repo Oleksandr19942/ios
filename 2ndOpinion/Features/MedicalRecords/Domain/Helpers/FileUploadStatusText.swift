@@ -8,11 +8,13 @@ import Foundation
 enum FileUploadStatusText {
     struct Context {
         let isUploading: Bool
+        let isWaitingForBackend: Bool
         let allUploadsFinished: Bool
         let hasPartialUploadResult: Bool
         let uploadedCount: Int
         let itemCount: Int
         let isConnected: Bool
+        let displayProgress: Double
     }
 
     static func bannerSubtitle(
@@ -72,7 +74,10 @@ enum FileUploadStatusText {
             case .uploading(let progress):
                 return item.uploadProgressSizeLabel(progress: progress)
             case .uploaded:
-                return item.uploadProgressSizeLabel(progress: 1)
+                let progress = context.isWaitingForBackend
+                    ? min(max(context.displayProgress, 0), 1)
+                    : 1
+                return item.uploadProgressSizeLabel(progress: progress)
             case .waiting, .waitingForNetwork:
                 return item.uploadProgressSizeLabel(progress: 0)
             default:
@@ -86,8 +91,8 @@ enum FileUploadStatusText {
 enum FileUploadByteFormatting {
     private static let megabytesFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
-        formatter.minimumFractionDigits = 1
-        formatter.maximumFractionDigits = 1
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
         formatter.numberStyle = .decimal
         formatter.locale = Locale.current
         return formatter
@@ -96,7 +101,7 @@ enum FileUploadByteFormatting {
     static func megabytesLabel(bytes: Int64) -> String {
         let megabytes = Double(bytes) / 1_048_576.0
         let value = megabytesFormatter.string(from: NSNumber(value: megabytes))
-            ?? String(format: "%.1f", megabytes)
+            ?? String(format: "%.2f", megabytes)
         return "\(value) MB"
     }
 }

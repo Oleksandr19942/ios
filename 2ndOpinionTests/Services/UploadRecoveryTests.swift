@@ -6,6 +6,7 @@
 import XCTest
 @testable import _ndOpinion
 
+@MainActor
 final class UploadRecoveryTests: XCTestCase {
 
     private let jobStore = UploadJobStore.shared
@@ -78,14 +79,18 @@ final class UploadRecoveryTests: XCTestCase {
     }
 
     func testShouldRecoverOrphanedJob_whenBatchAlreadyCompleted_returnsFalse() {
-        jobStore.completeGraphQL(paths: ["path-a", "path-b"])
+        let paths = ["path-a", "path-b"]
+        jobStore.completeGraphQL(paths: paths)
+        XCTAssertTrue(jobStore.isBatchCompleted(paths: paths))
+
         let job = makeJob(s3Paths: ["path-b", "path-a"], s3UploadedAt: Date())
         XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
     }
 
     func testShouldRecoverOrphanedJob_whenGraphQLInFlightWithinGrace_returnsFalse() {
-        jobStore.beginGraphQL(paths: ["path"])
         let job = makeJob(s3Paths: ["path"], s3UploadedAt: Date())
+        jobStore.save(job)
+        jobStore.beginGraphQL(paths: ["path"])
         XCTAssertFalse(recoveryService.shouldRecoverOrphanedJob(job))
     }
 

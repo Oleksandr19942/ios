@@ -54,7 +54,7 @@ struct MedicalRecordDetailView: View {
                         .frame(height: scrollHeaderSpacerHeight)
 
                     MedicalRecordDetailsView(file: currentFile, isPresentedAsSheet: isPresentedAsSheet)
-                        .padding(.top, 16)
+                        .padding(.top, 12)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
@@ -95,11 +95,14 @@ struct MedicalRecordDetailView: View {
             .hidden()
 
             if isProcessing {
-                Color.black.opacity(0.3)
-                    .ignoresSafeArea()
-                CustomProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .ignoresSafeArea()
+                ZStack {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
+                    CustomProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .ignoresSafeArea()
+                }
+                .zIndex(2)
             }
         }
         .background(Constants.BackgroundBackgroundSecondary)
@@ -152,7 +155,7 @@ struct MedicalRecordDetailView: View {
         MedicalRecordsHeaderView(
             openMedecalRecordsView: $openMedecalRecordsView,
             dismissAction: { presentationMode.wrappedValue.dismiss() },
-            title: currentFile.title ?? "",
+            title: "",
             showActions: true,
             showTrailingActionsMenu: !isPresentedAsSheet,
             onExploreAI: exploreWithAI,

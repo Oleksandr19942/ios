@@ -24,8 +24,8 @@ final class UploadBatchReconcilerTests: XCTestCase {
         let record = MedicalRecord(
             id: "record-1",
             userId: "user-1",
-            createdAt: Temporal.DateTime(Date().addingTimeInterval(-60)),
-            attachments: [attachment]
+            attachments: [attachment],
+            createdAt: Temporal.DateTime(Date().addingTimeInterval(-60))
         )
 
         let ids = UploadBatchReconciler.matchingRecordIds(for: job, in: [record])
@@ -47,8 +47,8 @@ final class UploadBatchReconcilerTests: XCTestCase {
         let record = MedicalRecord(
             id: "record-1",
             userId: "user-1",
-            createdAt: Temporal.DateTime(Date()),
-            attachments: [attachment]
+            attachments: [attachment],
+            createdAt: Temporal.DateTime(Date())
         )
 
         XCTAssertNil(UploadBatchReconciler.matchingRecordIds(for: job, in: [record]))

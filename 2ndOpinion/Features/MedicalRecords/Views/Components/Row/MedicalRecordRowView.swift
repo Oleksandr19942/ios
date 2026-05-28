@@ -10,6 +10,7 @@ import Amplify
 
 struct MedicalRecordRowView: View {
     let file: MedicalRecord
+    var displayTitle: String? = nil
     var customBackground: Color? = nil
     var customHeight: CGFloat? = 66
     var useSheet: Bool = false
@@ -71,7 +72,10 @@ struct MedicalRecordRowView: View {
                     }
                 }
 
-                MedicalRecordInfoView(file: file)
+                MedicalRecordInfoView(
+                    file: file,
+                    displayTitle: displayTitle
+                )
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal)

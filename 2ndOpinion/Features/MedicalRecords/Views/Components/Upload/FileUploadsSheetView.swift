@@ -187,7 +187,10 @@ struct FileUploadRowView: View {
 
     private var shouldShowOverlay: Bool {
         switch item.state {
-        case .uploaded, .failed: return false
+        case .uploaded:
+            return createMedicalRecordViewModel.isWaitingForBackend
+        case .failed:
+            return false
         default: return true
         }
     }
@@ -219,6 +222,9 @@ struct FileUploadRowView: View {
         case .uploading(let progress):
             CircularProgressView(progress: progress)
                 .frame(width: 20, height: 20)
+        case .uploaded where createMedicalRecordViewModel.isWaitingForBackend:
+            CircularProgressView(progress: backendProgressForOverlay)
+                .frame(width: 20, height: 20)
         default:
             ProgressView()
                 .progressViewStyle(.circular)
@@ -227,22 +233,27 @@ struct FileUploadRowView: View {
         }
     }
 
+    private var backendProgressForOverlay: Double {
+        min(max(createMedicalRecordViewModel.displayProgress, 0), 1)
+    }
+
 }
 
 // MARK: - CircularProgressView
 
 private struct CircularProgressView: View {
     let progress: Double
+    private var visibleProgress: Double { min(max(progress, 0), 1) }
 
     var body: some View {
         ZStack {
             Circle()
                 .stroke(Color.white.opacity(0.3), lineWidth: 3)
             Circle()
-                .trim(from: 0, to: CGFloat(progress))
+                .trim(from: 0, to: CGFloat(visibleProgress))
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeInOut(duration: 0.2), value: progress)
+                .animation(.easeInOut(duration: 0.2), value: visibleProgress)
         }
     }
 }

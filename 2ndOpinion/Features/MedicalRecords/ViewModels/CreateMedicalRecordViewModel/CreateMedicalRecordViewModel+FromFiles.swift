@@ -38,11 +38,13 @@ extension CreateMedicalRecordViewModel {
     func uploadStatusContext(isConnected: Bool) -> FileUploadStatusText.Context {
         FileUploadStatusText.Context(
             isUploading: isUploadingFromFiles,
+            isWaitingForBackend: isWaitingForBackend,
             allUploadsFinished: allUploadsFinished,
             hasPartialUploadResult: hasPartialUploadResult,
             uploadedCount: uploadedCount,
             itemCount: uploadItems.count,
-            isConnected: isConnected
+            isConnected: isConnected,
+            displayProgress: displayProgress
         )
     }
 
@@ -126,34 +128,63 @@ extension CreateMedicalRecordViewModel {
             isWaitingForBackend = true
             startBackendProgressAnimation()
 
-            do {
-                UploadJobStore.shared.beginGraphQL(paths: uploadedPaths)
-                let results = try await repository.createMedicalRecordsFromFiles(
-                    files: uploadedPaths,
-                    userId: userId
-                )
-                UploadJobStore.shared.completeGraphQL(paths: uploadedPaths)
-                UploadJobStore.shared.clear()
-                applyCreateResults(results)
-
-                let createdRecordIds = results.compactMap { result -> String? in
-                    guard result.success == true, let id = result.medicalRecordId, !id.isEmpty else {
-                        return nil
-                    }
-                    return id
-                }
-
-                if !createdRecordIds.isEmpty {
-                    await medicalRecordsViewModel.addCreatedRecordsAnimated(
-                        recordIds: createdRecordIds,
+            while !Task.isCancelled {
+                do {
+                    UploadJobStore.shared.beginGraphQL(paths: uploadedPaths)
+                    let results = try await repository.createMedicalRecordsFromFiles(
+                        files: uploadedPaths,
                         userId: userId
                     )
-                }
-            } catch {
-                UploadJobStore.shared.failGraphQL(paths: uploadedPaths)
-                logUploadError(error)
-                for i in uploadItems.indices where uploadItems[i].state == .uploaded {
-                    uploadItems[i].state = .failed(error.localizedDescription)
+                    UploadJobStore.shared.completeGraphQL(paths: uploadedPaths)
+                    UploadJobStore.shared.clear()
+                    applyCreateResults(results)
+
+                    let createdRecordIds = results.compactMap { result -> String? in
+                        guard result.success == true, let id = result.medicalRecordId, !id.isEmpty else {
+                            return nil
+                        }
+                        return id
+                    }
+
+                    if !createdRecordIds.isEmpty {
+                        await medicalRecordsViewModel.addCreatedRecordsAnimated(
+                            recordIds: createdRecordIds,
+                            userId: userId
+                        )
+                    }
+                    break
+                } catch {
+                    if shouldRetryBackendCreate(error) {
+                        for i in uploadItems.indices where uploadItems[i].state == .uploaded {
+                            uploadItems[i].state = .waitingForNetwork
+                        }
+                        try? await Task.sleep(for: .seconds(2))
+                        continue
+                    }
+
+                    // The backend might have created records even if the client mutation failed.
+                    // Reconcile with server state before marking rows as failed.
+                    let recovered = await UploadJobRecoveryService(
+                        repository: repository,
+                        jobStore: .shared
+                    ).reconcileAndFinalizeIfPossible(
+                        job: PendingUploadJob(
+                            s3Paths: uploadedPaths,
+                            userId: userId,
+                            startedAt: uploadStartedAt ?? Date(),
+                            s3UploadedAt: Date()
+                        )
+                    )
+                    if recovered {
+                        break
+                    }
+
+                    UploadJobStore.shared.failGraphQL(paths: uploadedPaths)
+                    logUploadError(error)
+                    for i in uploadItems.indices where uploadItems[i].state == .uploaded {
+                        uploadItems[i].state = .failed(error.localizedDescription)
+                    }
+                    break
                 }
             }
 
@@ -194,35 +225,55 @@ extension CreateMedicalRecordViewModel {
     // MARK: - Private
 
     private func uploadSingleFile(item: FileUploadItem, s3Path: String) async -> String? {
-        guard let idx = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
-        uploadItems[idx].state = .uploading(progress: 0)
+        while !Task.isCancelled {
+            guard let idx = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
 
-        let uploadTask = Amplify.Storage.uploadFile(
-            path: .fromString(s3Path),
-            local: item.fileURL
-        )
+            let previousProgress: Double
+            switch uploadItems[idx].state {
+            case .uploading(let progress):
+                previousProgress = progress
+            case .uploaded:
+                return s3Path
+            default:
+                previousProgress = 0
+            }
 
-        do {
-            for await progress in await uploadTask.progress {
-                if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
+            uploadItems[idx].state = .uploading(progress: previousProgress)
+
+            let uploadTask = Amplify.Storage.uploadFile(
+                path: .fromString(s3Path),
+                local: item.fileURL
+            )
+
+            do {
+                for await progress in await uploadTask.progress {
+                    guard let i = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
                     uploadItems[i].state = .uploading(progress: progress.fractionCompleted)
                     displayProgress = overallUploadProgress * 0.6
                 }
-            }
-            let path = try await uploadTask.value
-            if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
-                uploadItems[i].state = .uploaded
-                displayProgress = overallUploadProgress * 0.6
-            }
-            UploadJobStore.shared.appendUploadedPath(path)
-            return path
-        } catch {
-            if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
+
+                let path = try await uploadTask.value
+                if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
+                    uploadItems[i].state = .uploaded
+                    displayProgress = overallUploadProgress * 0.6
+                }
+                UploadJobStore.shared.appendUploadedPath(path)
+                return path
+            } catch {
+                guard let i = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
+                if isRecoverableNetworkUploadError(error) {
+                    uploadItems[i].state = .waitingForNetwork
+                    try? await Task.sleep(for: .seconds(2))
+                    continue
+                }
+
                 uploadItems[i].state = .failed(error.localizedDescription)
+                logUploadError(error)
+                return nil
             }
-            logUploadError(error)
-            return nil
         }
+
+        return nil
     }
 
     private func startBackendProgressAnimation() {
@@ -274,5 +325,43 @@ extension CreateMedicalRecordViewModel {
         Crashlytics.crashlytics().record(error: error)
         Crashlytics.crashlytics().log("createRecordsFromFiles: \(error.localizedDescription)")
         errorMessage = error.localizedDescription
+    }
+
+    private func isRecoverableNetworkUploadError(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain {
+            return true
+        }
+
+        let message = error.localizedDescription.lowercased()
+        return message.contains("offline")
+            || message.contains("network")
+            || message.contains("internet")
+            || message.contains("timed out")
+            || message.contains("not connected")
+    }
+
+    private func shouldRetryBackendCreate(_ error: Error) -> Bool {
+        if isRecoverableNetworkUploadError(error) {
+            return true
+        }
+
+        let message = error.localizedDescription.lowercased()
+        if message.contains("unauthorized")
+            || message.contains("forbidden")
+            || message.contains("validation")
+            || message.contains("invalid")
+            || message.contains("not found") {
+            return false
+        }
+
+        return message.contains("apierror")
+            || message.contains("service")
+            || message.contains("temporar")
+            || message.contains("timeout")
+            || message.contains("cancel")
+            || message.contains("connection")
+            || message.contains("request")
+            || message.contains("unknown")
     }
 }

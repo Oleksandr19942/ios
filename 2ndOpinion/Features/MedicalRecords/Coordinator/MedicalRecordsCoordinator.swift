@@ -81,6 +81,17 @@ final class MedicalRecordsCoordinator: ObservableObject {
             }
             .store(in: &cancellables)
 
+        dependencies.createMedicalRecordViewModel.$uploadItems
+            .map(\.isEmpty)
+            .removeDuplicates()
+            .sink { [weak self] isEmpty in
+                guard let self, isEmpty else { return }
+                if showUploadsBanner {
+                    dismissUploadsBanner(clearUploadState: true)
+                }
+            }
+            .store(in: &cancellables)
+
         $showUploadsSheet
             .removeDuplicates()
             .filter { !$0 }

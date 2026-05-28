@@ -964,6 +964,8 @@
 "upload.banner.complete_subtitle" = "All files uploaded";
 "upload.banner.partial_subtitle" = "%d out of %d %@ uploaded";
 "upload.sheet.title" = "Uploads";
+"upload.sheet.empty.title" = "No uploads yet";
+"upload.sheet.empty.subtitle" = "Your uploads will appear here once you add files.";
 "upload.sheet.no_connection_title" = "No connection";
 "upload.sheet.no_connection_subtitle" = "Uploads are paused. They'll resume when you're back online.";
 "upload.item.waiting" = "Waiting...";

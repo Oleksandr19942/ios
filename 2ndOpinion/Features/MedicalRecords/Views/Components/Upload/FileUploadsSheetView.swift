@@ -19,7 +19,12 @@ struct FileUploadsSheetView: View {
                     if !isConnected {
                         noConnectionBanner
                     }
-                    filesList
+                    if createMedicalRecordViewModel.uploadItems.isEmpty {
+                        emptyState
+                            .padding(.top, 32)
+                    } else {
+                        filesList
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
@@ -111,6 +116,16 @@ struct FileUploadsSheetView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(Color.black.opacity(0.04), lineWidth: 1)
+        )
+    }
+
+    private var emptyState: some View {
+        EmptyStatePlaceholderView(
+            imageName: "emptyStateMD",
+            title: "upload.sheet.empty.title".localized,
+            subtitle: "upload.sheet.empty.subtitle".localized,
+            buttonTitle: nil,
+            onAdd: nil
         )
     }
 }

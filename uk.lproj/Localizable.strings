@@ -967,6 +967,8 @@
 "upload.banner.complete_subtitle" = "Усі файли завантажено";
 "upload.banner.partial_subtitle" = "Завантажено %d з %d %@";
 "upload.sheet.title" = "Завантаження";
+"upload.sheet.empty.title" = "Ще немає завантажень";
+"upload.sheet.empty.subtitle" = "Ваші завантаження з’являться тут після додавання файлів.";
 "upload.sheet.no_connection_title" = "Немає з'єднання";
 "upload.sheet.no_connection_subtitle" = "Завантаження призупинено. Воно відновиться, коли з'явиться мережа.";
 "upload.item.waiting" = "Очікування...";

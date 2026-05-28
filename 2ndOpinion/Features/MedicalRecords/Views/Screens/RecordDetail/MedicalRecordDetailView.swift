@@ -155,7 +155,7 @@ struct MedicalRecordDetailView: View {
         MedicalRecordsHeaderView(
             openMedecalRecordsView: $openMedecalRecordsView,
             dismissAction: { presentationMode.wrappedValue.dismiss() },
-            title: currentFile.title ?? "",
+            title: "",
             showActions: true,
             showTrailingActionsMenu: !isPresentedAsSheet,
             onExploreAI: exploreWithAI,

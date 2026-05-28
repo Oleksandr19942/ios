@@ -31,10 +31,27 @@ struct MedicalRecordDetailsView: View {
         file.attachments?.compactMap { $0 } ?? []
     }
 
+    private var rowAttachmentTitle: String {
+        guard let firstAttachment = attachments.first else {
+            return file.title ?? "No title".localized
+        }
+        if let name = firstAttachment.name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            return name
+        }
+        if let link = firstAttachment.link,
+           let fileName = URL(string: link)?.lastPathComponent,
+           !fileName.isEmpty {
+            return fileName
+        }
+        return file.title ?? "No title".localized
+    }
+
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(file.title ?? "No title".localized)
                 .font(.system(size: 32, weight: .bold))
+                .lineSpacing(2)
                 .padding(.top, isPresentedAsSheet ? 24 : 0)
 
             if hasReason || hasDate {
@@ -49,7 +66,12 @@ struct MedicalRecordDetailsView: View {
                 guard !attachments.isEmpty else { return }
                 isViewingFiles = true
             } label: {
-                MedicalRecordRowView(file: file, allowsNavigation: false, openMedecalRecordsView: .constant(false))
+                MedicalRecordRowView(
+                    file: file,
+                    displayTitle: rowAttachmentTitle,
+                    allowsNavigation: false,
+                    openMedecalRecordsView: .constant(false)
+                )
             }
             .buttonStyle(.plain)
 
@@ -140,6 +162,7 @@ struct MedicalRecordDetailsView: View {
             .padding(.leading, 48)
             .padding(.trailing, 16)
     }
+
 }
 
 #Preview("Default") {

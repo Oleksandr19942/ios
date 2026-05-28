@@ -9,10 +9,11 @@ import SwiftUI
 
 struct MedicalRecordInfoView: View {
     let file: MedicalRecord
+    var displayTitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(file.title ?? "")
+            Text(displayTitle ?? file.title ?? "")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(Constants.ForegroundForegroundPrimary)
                 .lineLimit(1)

@@ -74,6 +74,7 @@ struct FileUploadBannerView: View {
             if shouldShowCloseButton {
                 closeButton
             }
+            expandChevronButton
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -96,14 +97,19 @@ struct FileUploadBannerView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Image(.openSheetFiles)
-                .scaledToFit()
-                .frame(width: 20, height: 20)
         }
-        .padding(.trailing, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onExpand)
+    }
+
+    private var expandChevronButton: some View {
+        Image(.openSheetFiles)
+            .scaledToFit()
+            .frame(width: 20, height: 20)
+            .padding(.trailing, 8)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onExpand)
     }
 
     private var closeButton: some View {

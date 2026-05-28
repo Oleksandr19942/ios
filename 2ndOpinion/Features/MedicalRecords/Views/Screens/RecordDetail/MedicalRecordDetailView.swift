@@ -95,11 +95,14 @@ struct MedicalRecordDetailView: View {
             .hidden()
 
             if isProcessing {
-                Color.black.opacity(0.3)
-                    .ignoresSafeArea()
-                CustomProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .ignoresSafeArea()
+                ZStack {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
+                    CustomProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .ignoresSafeArea()
+                }
+                .zIndex(2)
             }
         }
         .background(Constants.BackgroundBackgroundSecondary)

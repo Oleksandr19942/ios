@@ -33,18 +33,19 @@ struct EmptyStatePlaceholderView: View {
                 .scaledToFit()
                 .frame(width: 132, height: 132)
             
-            Text(title)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(Constants.ForegroundForegroundPrimary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 8)
-            
-            Text(subtitle)
-                .font(.system(size: 17, weight: .regular))
-                .multilineTextAlignment(.center)
-                .foregroundColor(Constants.ForegroundForegroundSecondary)
-                .padding(.horizontal, 28)
-                .padding(.bottom, 24)
+            VStack(spacing: 4) {
+                Text(title)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
+                    .multilineTextAlignment(.center)
+
+                Text(subtitle)
+                    .font(.system(size: 17, weight: .regular))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(0.5)
+                    .foregroundColor(Constants.ForegroundForegroundSecondary)
+                    .padding(.horizontal, 28)
+            }
             
             if let buttonTitle, let onAdd {
                 Button(action: {

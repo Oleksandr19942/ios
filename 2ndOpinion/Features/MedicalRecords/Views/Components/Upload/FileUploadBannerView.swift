@@ -25,6 +25,7 @@ struct FileUploadBannerView: View {
     private var isUploading: Bool { createMedicalRecordViewModel.isUploadingFromFiles }
     private var allUploadsFinished: Bool { createMedicalRecordViewModel.allUploadsFinished }
     private var hasPartialUploadResult: Bool { createMedicalRecordViewModel.hasPartialUploadResult }
+    private var shouldShowCloseButton: Bool { allUploadsFinished || hasPartialUploadResult }
     private var uploadedCount: Int { createMedicalRecordViewModel.uploadedCount }
     private var progress: Double { createMedicalRecordViewModel.displayProgress }
     private var itemCount: Int { createMedicalRecordViewModel.uploadItems.count }
@@ -70,13 +71,14 @@ struct FileUploadBannerView: View {
     private var headerRow: some View {
         HStack(spacing: 12) {
             expandableBannerContent
-            closeButton
+            if shouldShowCloseButton {
+                closeButton
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
     }
 
-    /// Icon, titles, trailing chevron — one hit target (excluding the dismiss button).
     private var expandableBannerContent: some View {
         HStack(spacing: 12) {
             Image(bannerIcon)
@@ -98,6 +100,7 @@ struct FileUploadBannerView: View {
                 .scaledToFit()
                 .frame(width: 20, height: 20)
         }
+        .padding(.trailing, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onExpand)
@@ -109,7 +112,7 @@ struct FileUploadBannerView: View {
                 .scaledToFit()
                 .frame(width: 20, height: 20)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 24, height: 24)
         .contentShape(Rectangle())
         .buttonStyle(.plain)
     }

@@ -102,6 +102,7 @@ struct MedicalRecordsListContentView: View {
                 .padding(.leading)
         }
         .padding(.bottom, medicalRecordsViewModel.filesByMonth.isEmpty ? 64 : 16)
+        .padding(.top, 16)
     }
 
     private var emptyState: some View {

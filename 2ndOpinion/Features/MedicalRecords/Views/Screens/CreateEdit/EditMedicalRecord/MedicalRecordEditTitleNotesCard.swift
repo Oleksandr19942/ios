@@ -51,27 +51,19 @@ struct MedicalRecordEditTitleNotesCard: View {
     }
 
     private var notesField: some View {
-        ZStack(alignment: .topLeading) {
-            TextField(
-                "",
-                text: $notes,
-                axis: .vertical
-            )
-            .font(.system(size: 16))
-            .lineLimit(1...8)
-            .focused($isNotesFocused)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-
-            if notes.isEmpty {
-                Text("edit.notes.placeholder".localized)
-                    .font(.system(size: 16))
-                    .foregroundColor(Constants.ForegroundForegroundTertiary)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 14)
-                    .allowsHitTesting(false)
-            }
-        }
+        TextField(
+            "",
+            text: $notes,
+            prompt: Text("edit.notes.placeholder".localized)
+                .foregroundColor(Constants.ForegroundForegroundTertiary),
+            axis: .vertical
+        )
+        .font(.system(size: 16))
+        .lineLimit(1...8)
+        .lineSpacing(0.5)
+        .focused($isNotesFocused)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 }
 

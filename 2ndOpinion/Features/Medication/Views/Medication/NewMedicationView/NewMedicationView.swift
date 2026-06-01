@@ -365,9 +365,6 @@ struct NewMedicationView: View {
         .onAppear {
             navigationManager.isUserProfileDetailsFlowPresented = true
         }
-        .onDisappear {
-            navigationManager.isUserProfileDetailsFlowPresented = false
-        }
     }
     
     func formRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {

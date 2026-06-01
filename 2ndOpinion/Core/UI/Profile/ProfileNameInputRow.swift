@@ -4,8 +4,9 @@ struct ProfileNameInputRow: View {
     let title: String
     let placeholder: String
     @Binding var text: String
-    let field: AccountProfileNameField
-    var focusedField: FocusState<AccountProfileNameField?>.Binding
+    let field: ProfileNameField
+    var focusedField: FocusState<ProfileNameField?>.Binding
+    var maxLength: Int
 
     var body: some View {
         HStack(spacing: 0) {
@@ -27,7 +28,10 @@ struct ProfileNameInputRow: View {
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled(true)
                 .focused(focusedField, equals: field)
-            
+                .onChange(of: text) {
+                    text = text.limit(maxLength)
+                }
+
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(.deleteNameProfile)

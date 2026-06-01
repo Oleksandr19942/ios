@@ -5,7 +5,7 @@ struct BottomOverlaySheet<SheetContent: View>: View {
     let onDismiss: () -> Void
     @ViewBuilder let sheetContent: () -> SheetContent
 
-    private let bottomPadding: CGFloat = 8
+    private let bottomPadding: CGFloat = 24
 
     private var sheetBottomPadding: CGFloat {
         max(bottomPadding - UIApplication.bottomSafeAreaInset, 0)

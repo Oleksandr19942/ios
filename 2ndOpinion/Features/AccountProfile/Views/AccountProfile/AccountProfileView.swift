@@ -15,7 +15,7 @@ struct AccountProfileView: View {
 
     @StateObject private var viewModel: AccountProfileViewModel
     @State private var pickedImage: UIImage?
-    @FocusState private var focusedField: AccountProfileNameField?
+    @FocusState private var focusedField: ProfileNameField?
     @State private var showCancelAlert = false
     @State private var isDeletingAccount = false
 

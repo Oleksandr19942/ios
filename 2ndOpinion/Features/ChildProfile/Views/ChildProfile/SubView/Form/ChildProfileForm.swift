@@ -7,10 +7,18 @@ import SwiftUI
 
 struct ChildProfileForm: View {
     @ObservedObject var viewModel: ChildProfileViewModel
+    var focusedField: FocusState<ProfileNameField?>.Binding
 
     var body: some View {
         VStack(spacing: 0) {
-            nameRow
+            ProfileNameCard(
+                firstName: $viewModel.firstName,
+                lastName: $viewModel.lastName,
+                focusedField: focusedField,
+                usesCardStyle: false,
+                maxLength: ProfileNameLimits.childField
+            )
+            UniversalDivider()
             birthdayRow
             UniversalDivider()
             genderRow
@@ -23,21 +31,15 @@ struct ChildProfileForm: View {
         )
     }
 
-    private var nameRow: some View {
-        ProfileChildRow(
-            title: "child_first_name".localized,
-            text: viewModel.fullName
-        )
-        .clipShape(RoundedCorner(radius: 22, corners: [.topLeft, .topRight]))
-        .onTapGesture { viewModel.showEditName() }
-    }
-
     private var birthdayRow: some View {
         ProfileInfoRow(
             title: "DateOfBirth".localized,
             value: viewModel.birthday ?? "please_specify".localized,
             leadingSystemIcon: "dateProfile",
-            action: { viewModel.toggleBirthdayPicker() }
+            action: {
+                dismissNameFieldFocus()
+                viewModel.toggleBirthdayPicker()
+            }
         )
     }
 
@@ -46,8 +48,15 @@ struct ChildProfileForm: View {
             title: "gender".localized,
             value: viewModel.genderDisplayValue,
             leadingSystemIcon: "sexProfile",
-            action: { viewModel.showGenderPicker() }
+            action: {
+                dismissNameFieldFocus()
+                viewModel.showGenderPicker()
+            }
         )
         .clipShape(RoundedCorner(radius: 22, corners: [.bottomLeft, .bottomRight]))
+    }
+
+    private func dismissNameFieldFocus() {
+        focusedField.wrappedValue = nil
     }
 }

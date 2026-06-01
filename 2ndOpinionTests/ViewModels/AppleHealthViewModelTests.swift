@@ -318,7 +318,7 @@ final class AppleHealthViewModelTests: XCTestCase {
             waterTemperature: [],
             sleepAnalysis: [],
             sleepChanges: [],
-            sleepHoursToday: [],
+            sleepHoursByWakeDay: [],
             mindfulSession: [],
             electrodermalActivity: [],
             environmentalAudioExposure: [],

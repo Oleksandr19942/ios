@@ -53,6 +53,7 @@ struct MedicationsView: View {
             navigationManager.isUserProfileDetailsFlowPresented = true
         }
         .onDisappear {
+            guard !medicationInfoViewModel.showNewMedication else { return }
             navigationManager.isUserProfileDetailsFlowPresented = false
         }
     }
@@ -62,7 +63,10 @@ struct MedicationsView: View {
         MedicationsHeaderView(
             title: "Medications".localized,
             showDone: false,
-            onBack: { dismiss() },
+            onBack: {
+                navigationManager.isUserProfileDetailsFlowPresented = false
+                dismiss()
+            },
             onAdd: medicationInfoViewModel.medicationInfoList.isEmpty ? nil : {
                 medicationInfoViewModel.createNewMedication()
             }

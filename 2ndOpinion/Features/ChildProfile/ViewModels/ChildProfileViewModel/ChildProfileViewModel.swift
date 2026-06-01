@@ -8,12 +8,6 @@ import SwiftUI
 @MainActor
 final class ChildProfileViewModel: ObservableObject {
 
-    enum Destination: Hashable, Identifiable {
-        case editName
-
-        var id: Self { self }
-    }
-
     enum ActiveSheet: Hashable, Identifiable {
         case birthday
         case gender
@@ -25,14 +19,12 @@ final class ChildProfileViewModel: ObservableObject {
 
     @Published var firstName = ""
     @Published var lastName = ""
-    @Published var middleName = ""
     @Published var gender = ""
     @Published var birthday: String?
 
     // MARK: - Published UI State
 
     @Published var isLoading = false
-    @Published var destination: Destination?
     @Published var activeSheet: ActiveSheet?
     @Published var selectedBirthdayDate = Date()
 
@@ -99,10 +91,6 @@ final class ChildProfileViewModel: ObservableObject {
         birthday != nil
     }
 
-    var fullName: String {
-        "\(firstName) \(lastName)".trimmingCharacters(in: .whitespaces)
-    }
-
     var genderDisplayValue: String {
         gender.isEmpty ? "please_specify".localized : gender
     }
@@ -116,10 +104,6 @@ final class ChildProfileViewModel: ObservableObject {
     }
 
     // MARK: - Actions
-
-    func showEditName() {
-        destination = .editName
-    }
 
     func toggleBirthdayPicker() {
         if activeSheet != .birthday {

@@ -33,7 +33,7 @@ enum AppleHealthPayloadSerializer {
         "pushCount": .sum,
         "nikeFuel": .sum,
         "mindfulSession": .sum,
-        "sleepHoursToday": .sum,
+        "sleepHoursByWakeDay": .latest,
         "swimmingStrokeCount": .sum,
         "inhalerUsage": .sum,
         "insulinDelivery": .sum,

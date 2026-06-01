@@ -368,9 +368,9 @@ extension AppleHealthViewModel {
             sleepChanges: healthManager.sleepChangesSamples.map {
                 TimedValue(date: $0.startDate, value: Double($0.value))
             },
-            sleepHoursToday: healthManager.sleepHoursToday.map {
-                [TimedValue(date: Date(), value: $0)]
-            } ?? [],
+            sleepHoursByWakeDay: healthManager.sleepHoursLast7Days.map {
+                TimedValue(date: $0.date, value: $0.hours)
+            },
             mindfulSession: healthManager.mindfulSessionSamples.map {
                 TimedValue(date: $0.startDate, value: $0.duration)
             },

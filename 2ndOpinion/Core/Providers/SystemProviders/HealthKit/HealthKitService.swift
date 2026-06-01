@@ -28,6 +28,7 @@ class HealthKitService: ObservableObject {
         SleepLevel.getLevel(for: sleepHoursToday)
     }
     var sleepHoursToday: Double? = nil
+    var sleepHoursLast7Days: [(date: Date, hours: Double)] = []
     var weight: Int = 0
     var height: Int = 0
     var stepCountToday: Int = 0

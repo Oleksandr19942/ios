@@ -20,7 +20,8 @@ extension HealthKitService {
         self.bloodType = ""
         self.weight = 0
         self.height = 0
-        self.sleepHoursToday = 0
+        self.sleepHoursToday = nil
+        self.sleepHoursLast7Days.removeAll()
         self.stepCountToday = 0
         self.stepCountYesterday = 0
         self.caloriesBurnedToday = 0

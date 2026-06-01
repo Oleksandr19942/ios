@@ -144,7 +144,8 @@ struct AppleHealthPayload: Codable {
     // MARK: - Mindfulness / Sleep
     let sleepAnalysis: [TimedValue]
     let sleepChanges: [TimedValue]
-    let sleepHoursToday: [TimedValue]
+    /// Total sleep hours per wake-day for the last 7 days (`date` = start of wake-day).
+    let sleepHoursByWakeDay: [TimedValue]
     let mindfulSession: [TimedValue]
 
     // MARK: - Nervous system / Tests

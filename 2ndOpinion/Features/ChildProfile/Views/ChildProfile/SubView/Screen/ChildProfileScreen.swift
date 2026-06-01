@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ChildProfileScreen: View {
     @StateObject private var viewModel: ChildProfileViewModel
+    @FocusState private var focusedField: ProfileNameField?
 
     let isNetworkConnected: Bool
     let onCancel: () -> Void
@@ -26,10 +27,8 @@ struct ChildProfileScreen: View {
             scrollContent
             ChildProfileFooterButton(viewModel: viewModel)
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .background(Color.background)
-        .navigationDestination(item: $viewModel.destination) { destination in
-            destinationView(for: destination)
-        }
         .overlay {
             ChildProfileOverlayContainer(
                 viewModel: viewModel,
@@ -38,16 +37,21 @@ struct ChildProfileScreen: View {
         }
     }
 
+    private func dismissNameFieldFocus() {
+        focusedField = nil
+    }
+
     private var scrollContent: some View {
         ScrollView {
             cancelButton
             ChildProfileHeaderView()
-            ChildProfileForm(viewModel: viewModel)
+            ChildProfileForm(viewModel: viewModel, focusedField: $focusedField)
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .onTapGesture { dismissNameFieldFocus() }
     }
 
     private var cancelButton: some View {
@@ -62,15 +66,4 @@ struct ChildProfileScreen: View {
         .padding(.top)
     }
 
-    @ViewBuilder
-    private func destinationView(for destination: ChildProfileViewModel.Destination) -> some View {
-        switch destination {
-        case .editName:
-            EditNameChildView(
-                firstName: $viewModel.firstName,
-                middleName: $viewModel.middleName,
-                lastName: $viewModel.lastName
-            )
-        }
-    }
 }

@@ -32,7 +32,6 @@ struct ChildProfileFooterButton: View {
             )
         )
         .disabled(!viewModel.isFormValid)
-        .padding(.horizontal, 24)
-        .padding(.bottom, 26)
+        .padding(.horizontal, 16)
     }
 }

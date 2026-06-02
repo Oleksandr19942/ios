@@ -28,15 +28,16 @@ class HealthKitService: ObservableObject {
         SleepLevel.getLevel(for: sleepHoursToday)
     }
     var sleepHoursToday: Double? = nil
-    var sleepHoursLast7Days: [(date: Date, hours: Double)] = []
+    var sleepHoursByDay: [(date: Date, hours: Double)] = []
     var weight: Int = 0
     var height: Int = 0
     var stepCountToday: Int = 0
     var stepCountYesterday: Int = 0
+    /// 30-day daily step totals — used in the payload for AI trend analysis.
+    var stepCountDailySamples: [(date: Date, steps: Double)] = []
     
     var caloriesBurnedToday: Int = 0
     var vo2MaxSamples: [(startDate: Date, vo2max: Double)] = []
-    var smokingStatus: [(startDate: Date, status: Int)] = []
     
     // MARK: Body measurements
     var heightSamples: [(startDate: Date, height: Double)] = []
@@ -171,6 +172,14 @@ class HealthKitService: ObservableObject {
     var underwaterDepthSamples: [(date: Date, meters: Double)] = []
     var waterTemperatureSamples: [(date: Date, celsius: Double)] = []
     
+    // MARK: - Workouts (all activity types, 90-day)
+    var workoutActivityTypeSamples: [(date: Date, value: Double)] = []
+    var workoutDurationSamples: [(date: Date, value: Double)] = []
+    var workoutDistanceSamples: [(date: Date, value: Double)] = []
+    var workoutCaloriesSamples: [(date: Date, value: Double)] = []
+    /// Average heart rate recorded during each workout (0 if not available).
+    var workoutAvgHeartRateSamples: [(date: Date, value: Double)] = []
+
     // MARK: - Running Metrics
     var runningSpeedSamples: [(date: Date, metersPerSecond: Double)] = []
     var runningPowerSamples: [(date: Date, watts: Double)] = []
@@ -318,249 +327,208 @@ class HealthKitService: ObservableObject {
     }
 
     func readAllHealthData() async {
-        let categories: [(String, [() async -> Void])] = [
-
-            // MARK: - User / Basics
-            ("User / Basics", [
-                { await self.readUserData() },
-                { await self.readVO2Max() }
-            ]),
+        let tasks: [() async -> Void] = [
+            // MARK: - Basics / Profile
+            { await self.readUserData() },
+            { await self.readVO2Max() },
 
             // MARK: - Steps & Activity
-            ("Steps & Activity", [
-                { await self.readStepCountYesterday() },
-                { await self.readStepCountToday() },
-                { await self.readCalorieCountToday() },
-                { await self.readActiveEnergy() },
-                { await self.readBasalEnergy() },
-                { await self.readDistanceWalkingRunning() },
-                { await self.readExerciseTime() },
-                { await self.readAppleMoveTime() },
-                { await self.readAppleStandHour() },
-                { await self.readPhysicalEffort() }
-            ]),
+            { await self.readStepCountYesterday() },
+            { await self.readStepCountToday() },
+            { await self.readStepCountDaily() },
+            { await self.readCalorieCountToday() },
+            { await self.readWorkouts() },
+            { await self.readActiveEnergy() },
+            { await self.readBasalEnergy() },
+            { await self.readDistanceWalkingRunning() },
+            { await self.readExerciseTime() },
+            { await self.readAppleMoveTime() },
+            { await self.readAppleStandHour() },
+            { await self.readPhysicalEffort() },
+            { await self.readStandingHours() },
+            { await self.readElectrodermalActivity() },
 
             // MARK: - Heart
-            ("Heart", [
-                { await self.readHeartRate() },
-                { await self.readRestingHeartRate() },
-                { await self.readWalkingHeartRateAverage() },
-                { await self.readHRV() },
-                { await self.readHRVSDNN() },
-                { await self.readBloodPressure() },
-                { await self.readOxygenSaturation() },
-                { await self.readRespiratoryRate() },
-                { await self.readAtrialFibrillationBurden() },
-                { await self.readLowHeartRateEvents() },
-                { await self.readHighHeartRateEvents() },
-                { await self.readIrregularHeartRhythmEvents() },
-                { await self.readLowCardioFitnessEvents() }
-            ]),
+            { await self.readHeartRate() },
+            { await self.readRestingHeartRate() },
+            { await self.readWalkingHeartRateAverage() },
+            { await self.readHRV() },
+            { await self.readBloodPressure() },
+            { await self.readOxygenSaturation() },
+            { await self.readRespiratoryRate() },
+            { await self.readAtrialFibrillationBurden() },
+            { await self.readLowHeartRateEvents() },
+            { await self.readHighHeartRateEvents() },
+            { await self.readIrregularHeartRhythmEvents() },
+            { await self.readLowCardioFitnessEvents() },
+            { await self.readElectrocardiogram() },
+            { await self.readPeripheralPerfusionIndex() },
+            { await self.readHeartRateRecoveryOneMinute() },
 
             // MARK: - Body
-            ("Body", [
-                { await self.readHeight() },
-                { await self.readBodyMass() },
-                { await self.readBodyFatPercentage() },
-                { await self.readLeanBodyMass() },
-                { await self.readBodyMassIndex() },
-                { await self.readWaistCircumference() },
-                { await self.readBodyTemperature() },
-                { await self.readSkinTemperature() },
-                { await self.readBasalBodyTemperature() }
-            ]),
+            { await self.readHeight() },
+            { await self.readBodyMass() },
+            { await self.readBodyFatPercentage() },
+            { await self.readLeanBodyMass() },
+            { await self.readBodyMassIndex() },
+            { await self.readWaistCircumference() },
+            { await self.readBodyTemperature() },
+            { await self.readSkinTemperature() },
+            { await self.readBasalBodyTemperature() },
+
+            // MARK: - Lab / Blood
+            { await self.readGlucose() },
+
+            // MARK: - Respiratory
+            { await self.readForcedVitalCapacity() },
+            { await self.readForcedExpiratoryVolume1() },
+            { await self.readPeakExpiratoryFlowRate() },
+            { await self.readInhalerUsage() },
 
             // MARK: - Nutrition (Macros)
-            ("Nutrition Macros", [
-                { await self.readDietaryWater() },
-                { await self.readDietaryEnergyConsumed() },
-                { await self.readFiberIntake() },
-                { await self.readSodiumIntake() },
-                { await self.readCholesterolIntake() },
-                { await self.readDietaryProtein() },
-                { await self.readDietaryCarbohydrates() },
-                { await self.readDietarySugar() },
-                { await self.readDietaryFatTotal() },
-                { await self.readDietaryFatSaturated() },
-                { await self.readDietaryFatMonounsaturated() },
-                { await self.readDietaryFatPolyunsaturated() },
-                { await self.readDietaryCaffeine() }
-            ]),
-            
-            // MARK: - Nutrition (Vitamins)
-            ("Nutrition Vitamins", [
-                { await self.readDietaryVitaminA() },
-                { await self.readDietaryVitaminB6() },
-                { await self.readDietaryVitaminB12() },
-                { await self.readDietaryVitaminC() },
-                { await self.readDietaryVitaminD() },
-                { await self.readDietaryVitaminE() },
-                { await self.readDietaryVitaminK() },
-                { await self.readDietaryThiamin() },
-                { await self.readDietaryRiboflavin() },
-                { await self.readDietaryNiacin() },
-                { await self.readDietaryFolate() },
-                { await self.readDietaryBiotin() },
-                { await self.readDietaryPantothenicAcid() }
-            ]),
-            
-            // MARK: - Nutrition (Minerals)
-            ("Nutrition Minerals", [
-                { await self.readDietaryCalcium() },
-                { await self.readDietaryIron() },
-                { await self.readDietaryPotassium() },
-                { await self.readDietaryMagnesium() },
-                { await self.readDietaryZinc() },
-                { await self.readDietaryPhosphorus() },
-                { await self.readDietaryIodine() },
-                { await self.readDietarySelenium() },
-                { await self.readDietaryCopper() },
-                { await self.readDietaryManganese() },
-                { await self.readDietaryChromium() },
-                { await self.readDietaryMolybdenum() },
-                { await self.readDietaryChloride() }
-            ]),
+            { await self.readDietaryWater() },
+            { await self.readDietaryEnergyConsumed() },
+            { await self.readFiberIntake() },
+            { await self.readSodiumIntake() },
+            { await self.readCholesterolIntake() },
+            { await self.readDietaryProtein() },
+            { await self.readDietaryCarbohydrates() },
+            { await self.readDietarySugar() },
+            { await self.readDietaryFatTotal() },
+            { await self.readDietaryFatSaturated() },
+            { await self.readDietaryFatMonounsaturated() },
+            { await self.readDietaryFatPolyunsaturated() },
+            { await self.readDietaryCaffeine() },
 
-            // MARK: - Alcohol / Lifestyle / Environment
-            ("Lifestyle / Environment", [
-                { await self.readBloodAlcoholContent() },
-                { await self.readNumberOfAlcoholicBeverages() },
-                { await self.readNumberOfAlcoholicBeveragesSamples() },
-                { await self.readEnvironmentalAudioExposure() },
-                { await self.readHeadphoneAudioExposure() },
-                { await self.readUVExposure() },
-                { await self.readTimeInDaylight() },
-                { await self.readInsulinDelivery() },
-                { await self.readToothbrushingEvent() },
-                { await self.readHandwashingEvent() },
-                { await self.readEnvironmentalSoundReduction() },
-                { await self.readEnvironmentalAudioExposureEvent() },
-                { await self.readHeadphoneAudioExposureEvent() },
-                { await self.readNikeFuel() }
-            ]),
+            // MARK: - Nutrition (Vitamins)
+            { await self.readDietaryVitaminA() },
+            { await self.readDietaryVitaminB6() },
+            { await self.readDietaryVitaminB12() },
+            { await self.readDietaryVitaminC() },
+            { await self.readDietaryVitaminD() },
+            { await self.readDietaryVitaminE() },
+            { await self.readDietaryVitaminK() },
+            { await self.readDietaryThiamin() },
+            { await self.readDietaryRiboflavin() },
+            { await self.readDietaryNiacin() },
+            { await self.readDietaryFolate() },
+            { await self.readDietaryBiotin() },
+            { await self.readDietaryPantothenicAcid() },
+
+            // MARK: - Nutrition (Minerals)
+            { await self.readDietaryCalcium() },
+            { await self.readDietaryIron() },
+            { await self.readDietaryPotassium() },
+            { await self.readDietaryMagnesium() },
+            { await self.readDietaryZinc() },
+            { await self.readDietaryPhosphorus() },
+            { await self.readDietaryIodine() },
+            { await self.readDietarySelenium() },
+            { await self.readDietaryCopper() },
+            { await self.readDietaryManganese() },
+            { await self.readDietaryChromium() },
+            { await self.readDietaryMolybdenum() },
+            { await self.readDietaryChloride() },
+
+            // MARK: - Lifestyle / Environment
+            { await self.readBloodAlcoholContent() },
+            { await self.readNumberOfAlcoholicBeverages() },
+            { await self.readNumberOfAlcoholicBeveragesSamples() },
+            { await self.readEnvironmentalAudioExposure() },
+            { await self.readHeadphoneAudioExposure() },
+            { await self.readUVExposure() },
+            { await self.readTimeInDaylight() },
+            { await self.readInsulinDelivery() },
+            { await self.readToothbrushingEvent() },
+            { await self.readHandwashingEvent() },
+            { await self.readEnvironmentalSoundReduction() },
+            { await self.readEnvironmentalAudioExposureEvent() },
+            { await self.readHeadphoneAudioExposureEvent() },
+            { await self.readNikeFuel() },
 
             // MARK: - Mobility / Walking
-            ("Mobility / Walking", [
-                { await self.readFlightsClimbed() },
-                { await self.readPushCount() },
-                { await self.readAppleWalkingSteadinessEvent() },
-                { await self.readSixMinuteWalkTestDistance() },
-                { await self.readWalkingSpeed() },
-                { await self.readWalkingStepLength() },
-                { await self.readWalkingAsymmetryPercentage() },
-                { await self.readWalkingDoubleSupportPercentage() },
-                { await self.readStairAscentSpeed() },
-                { await self.readStairDescentSpeed() },
-                { await self.readAppleWalkingSteadiness() }
-            ]),
-            
+            { await self.readFlightsClimbed() },
+            { await self.readPushCount() },
+            { await self.readAppleWalkingSteadinessEvent() },
+            { await self.readSixMinuteWalkTestDistance() },
+            { await self.readWalkingSpeed() },
+            { await self.readWalkingStepLength() },
+            { await self.readWalkingAsymmetryPercentage() },
+            { await self.readWalkingDoubleSupportPercentage() },
+            { await self.readStairAscentSpeed() },
+            { await self.readStairDescentSpeed() },
+            { await self.readAppleWalkingSteadiness() },
+
             // MARK: - Running Metrics
-            ("Running Metrics", [
-                { await self.readRunningSpeed() },
-                { await self.readRunningPower() },
-                { await self.readRunningStrideLength() },
-                { await self.readRunningVerticalOscillation() },
-                { await self.readRunningGroundContactTime() }
-            ]),
-            
+            { await self.readRunningSpeed() },
+            { await self.readRunningPower() },
+            { await self.readRunningStrideLength() },
+            { await self.readRunningVerticalOscillation() },
+            { await self.readRunningGroundContactTime() },
+
             // MARK: - Cycling Metrics
-            ("Cycling Metrics", [
-                { await self.readDistanceCycling() },
-                { await self.readCyclingSpeed() },
-                { await self.readCyclingPower() },
-                { await self.readCyclingFunctionalThresholdPower() },
-                { await self.readCyclingCadence() }
-            ]),
-            
+            { await self.readDistanceCycling() },
+            { await self.readCyclingSpeed() },
+            { await self.readCyclingPower() },
+            { await self.readCyclingFunctionalThresholdPower() },
+            { await self.readCyclingCadence() },
+
             // MARK: - Swimming / Water Sports
-            ("Swimming / Water Sports", [
-                { await self.readSwimmingStrokeCount() },
-                { await self.readDistanceSwimming() },
-                { await self.readDistanceDownhillSnowSports() },
-                { await self.readDistanceWheelchair() },
-                { await self.readUnderwaterDepth() },
-                { await self.readWaterTemperature() }
-            ]),
+            { await self.readSwimmingStrokeCount() },
+            { await self.readDistanceSwimming() },
+            { await self.readDistanceDownhillSnowSports() },
+            { await self.readDistanceWheelchair() },
+            { await self.readUnderwaterDepth() },
+            { await self.readWaterTemperature() },
 
-            // MARK: - Mindfulness / Sleep
-            ("Mindfulness / Sleep", [
-                { await self.readSleepAnalysis() },
-                { await self.readSleepChanges() },
-                { await self.readMindfulSession() }
-            ]),
+            // MARK: - Sleep / Mindfulness
+            { await self.readSleepAnalysis() },
+            { await self.readSleepChanges() },
+            { await self.readMindfulSession() },
 
-            // MARK: - Heart / Vitals
-            ("Heart / Vitals", [
-                { await self.readElectrocardiogram() },
-                { await self.readPeripheralPerfusionIndex() },
-                { await self.readHeartRateRecoveryOneMinute() }
-            ]),
-
-            // MARK: - Respiratory / Lung
-            ("Respiratory / Lung", [
-                { await self.readForcedVitalCapacity() },
-                { await self.readForcedExpiratoryVolume1() },
-                { await self.readPeakExpiratoryFlowRate() },
-                { await self.readInhalerUsage() }
-            ]),
-
-            // MARK: - Activity / Nervous system
-            ("Activity / Nervous system", [
-                { await self.readStandingHours() },
-                { await self.readElectrodermalActivity() }
-            ]),
-            
             // MARK: - Reproductive Health
-            ("Reproductive Health", [
-                { await self.readMenstrualFlow() },
-                { await self.readIntermenstrualBleeding() },
-                { await self.readOvulationTestResult() },
-                { await self.readCervicalMucusQuality() },
-                { await self.readSexualActivity() },
-                { await self.readContraceptive() },
-                { await self.readPregnancy() },
-                { await self.readPregnancyTestResult() },
-                { await self.readLactation() },
-                { await self.readInfrequentMenstrualCycles() },
-                { await self.readIrregularMenstrualCycles() },
-                { await self.readProgesteroneTestResult() },
-                { await self.readPersistentIntermenstrualBleeding() },
-                { await self.readProlongedMenstrualPeriods() }
-            ]),
+            { await self.readMenstrualFlow() },
+            { await self.readIntermenstrualBleeding() },
+            { await self.readOvulationTestResult() },
+            { await self.readCervicalMucusQuality() },
+            { await self.readSexualActivity() },
+            { await self.readContraceptive() },
+            { await self.readPregnancy() },
+            { await self.readPregnancyTestResult() },
+            { await self.readLactation() },
+            { await self.readInfrequentMenstrualCycles() },
+            { await self.readIrregularMenstrualCycles() },
+            { await self.readProgesteroneTestResult() },
+            { await self.readPersistentIntermenstrualBleeding() },
+            { await self.readProlongedMenstrualPeriods() },
 
             // MARK: - Symptoms
-            ("Symptoms", [
-                { await self.readNumberOfTimesFallen() },
-                { await self.readAcne() },
-                { await self.readDrySkin() },
-                { await self.readAbdominalCramps() },
-                { await self.readAppetiteChanges() },
-                { await self.readBladderIncontinence() },
-                { await self.readBloating() },
-                { await self.readBreastPain() },
-                { await self.readChestTightnessOrPain() },
-                { await self.readChills() },
-                { await self.readConstipation() },
-                { await self.readCoughing() },
-                { await self.readDiarrhea() },
-                { await self.readDizziness() },
-                { await self.readFainting() },
-                { await self.readFatigue() },
-                { await self.readFever() },
-                { await self.readGeneralizedBodyAche() },
-                { await self.readHeadache() },
-                { await self.readHeartburn() },
-                { await self.readShortnessOfBreath() }
-            ])
+            { await self.readNumberOfTimesFallen() },
+            { await self.readAcne() },
+            { await self.readDrySkin() },
+            { await self.readAbdominalCramps() },
+            { await self.readAppetiteChanges() },
+            { await self.readBladderIncontinence() },
+            { await self.readBloating() },
+            { await self.readBreastPain() },
+            { await self.readChestTightnessOrPain() },
+            { await self.readChills() },
+            { await self.readConstipation() },
+            { await self.readCoughing() },
+            { await self.readDiarrhea() },
+            { await self.readDizziness() },
+            { await self.readFainting() },
+            { await self.readFatigue() },
+            { await self.readFever() },
+            { await self.readGeneralizedBodyAche() },
+            { await self.readHeadache() },
+            { await self.readHeartburn() },
+            { await self.readShortnessOfBreath() }
         ]
 
-        for (_, tasks) in categories {
-            await withTaskGroup(of: Void.self) { group in
-                for task in tasks {
-                    group.addTask {
-                        await task()
-                    }
-                }
+        await withTaskGroup(of: Void.self) { group in
+            for task in tasks {
+                group.addTask { await task() }
             }
         }
         isDataFetched = true
@@ -776,6 +744,9 @@ class HealthKitService: ObservableObject {
         HKCategoryType(.toothbrushingEvent),
         HKCategoryType(.handwashingEvent),
         HKCategoryType(.appleStandHour),
+
+        // MARK: - Workouts
+        HKWorkoutType.workoutType(),
     ]
 
     
@@ -885,191 +856,193 @@ class HealthKitService: ObservableObject {
         
         healthStore.execute(query)
     }
-    
+
+    // MARK: - Generic query helpers
+
+    /// Executes a `HKSampleQuery` for a category type and properly awaits the result.
+    /// All callers are guaranteed to receive data before the `async` function returns.
+    func executeSampleQuery(
+        categoryTypeIdentifier: HKCategoryTypeIdentifier,
+        predicate: NSPredicate? = nil,
+        assign: @escaping ([HKCategorySample]) -> Void
+    ) async {
+        guard let categoryType = HKObjectType.categoryType(forIdentifier: categoryTypeIdentifier) else { return }
+        let effectivePredicate = predicate ?? HKQuery.predicateForSamples(
+            withStart: Calendar.current.startOfDay(for: Date()),
+            end: Date(),
+            options: .strictStartDate
+        )
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let query = HKSampleQuery(
+                sampleType: categoryType,
+                predicate: effectivePredicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                let typed = (samples as? [HKCategorySample]) ?? []
+                DispatchQueue.main.async {
+                    assign(typed)
+                    continuation.resume()
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    // MARK: - Glucose (30-day lookback)
+
+    func readGlucose() async {
+        guard let glucoseType = HKQuantityType.quantityType(forIdentifier: .bloodGlucose) else { return }
+        let start = Calendar.current.date(byAdding: .day, value: -HealthKitSyncPolicy.labLookbackDays, to: Date())
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: Date(), options: .strictStartDate)
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let query = HKSampleQuery(
+                sampleType: glucoseType,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: [sort]
+            ) { [weak self] _, samples, _ in
+                let mapped = (samples as? [HKQuantitySample])?.map {
+                    (date: $0.startDate, mgdL: $0.quantity.doubleValue(for: HKUnit(from: "mg/dL")))
+                } ?? []
+                DispatchQueue.main.async {
+                    self?.glucoseSamples = mapped
+                    continuation.resume()
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    // MARK: - Quantity samples (properly awaited)
+
+    /// Reads quantity samples for a given type.
+    ///
+    /// - Parameters:
+    ///   - lookbackDays: Number of calendar days to include.
+    ///     `1` (default) = today only.
+    ///     Values > 1 produce one statistics bucket per day, so the caller
+    ///     receives up to `lookbackDays` `(Date, Double)` pairs.
     func readQuantitySamples(
         typeIdentifier: HKQuantityTypeIdentifier,
         hkUnit: HKUnit,
+        lookbackDays: Int = 1,
         assignTo: @escaping ([(Date, Double)]) -> Void
     ) async {
         guard let quantityType = HKQuantityType.quantityType(forIdentifier: typeIdentifier) else { return }
 
         let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: Date())
-        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
+        let now = Date()
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))!
+        let startOfDay = calendar.date(byAdding: .day, value: -(lookbackDays - 1), to: calendar.startOfDay(for: now))!
 
-        // Категорії
         let cumulativeTypes: Set<HKQuantityTypeIdentifier> = [
-            .stepCount,
-            .activeEnergyBurned,
-            .basalEnergyBurned,
-            .distanceWalkingRunning,
-            .appleExerciseTime,
-            .appleMoveTime,
-            .appleStandTime,
-            .flightsClimbed,
-            .distanceCycling,
-            .distanceSwimming,
-            .distanceDownhillSnowSports,
-            .distanceWheelchair,
-            .swimmingStrokeCount,
-            .pushCount,
-            .inhalerUsage,
-            .dietaryWater,
-            .dietaryEnergyConsumed,
-            .dietaryProtein,
-            .dietaryCarbohydrates,
-            .dietarySugar,
-            .dietaryFiber,
-            .dietaryFatTotal,
-            .dietaryFatSaturated,
-            .dietaryFatMonounsaturated,
-            .dietaryFatPolyunsaturated,
-            .dietaryCholesterol,
-            .dietarySodium,
-            .dietaryCaffeine,
-            .dietaryVitaminA,
-            .dietaryVitaminB6,
-            .dietaryVitaminB12,
-            .dietaryVitaminC,
-            .dietaryVitaminD,
-            .dietaryVitaminE,
-            .dietaryVitaminK,
-            .dietaryThiamin,
-            .dietaryRiboflavin,
-            .dietaryNiacin,
-            .dietaryFolate,
-            .dietaryBiotin,
-            .dietaryPantothenicAcid,
-            .dietaryCalcium,
-            .dietaryIron,
-            .dietaryMagnesium,
-            .dietaryPotassium,
-            .dietaryZinc,
-            .dietaryPhosphorus,
-            .dietaryIodine,
-            .dietarySelenium,
-            .dietaryCopper,
-            .dietaryManganese,
-            .dietaryChromium,
-            .dietaryMolybdenum,
-            .dietaryChloride,
-            .timeInDaylight,
-            .insulinDelivery,
-            .numberOfTimesFallen,
-            .nikeFuel,
-            .numberOfAlcoholicBeverages
+            .stepCount, .activeEnergyBurned, .basalEnergyBurned,
+            .distanceWalkingRunning, .appleExerciseTime, .appleMoveTime, .appleStandTime,
+            .flightsClimbed, .distanceCycling, .distanceSwimming, .distanceDownhillSnowSports,
+            .distanceWheelchair, .swimmingStrokeCount, .pushCount, .inhalerUsage,
+            .dietaryWater, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates,
+            .dietarySugar, .dietaryFiber, .dietaryFatTotal, .dietaryFatSaturated,
+            .dietaryFatMonounsaturated, .dietaryFatPolyunsaturated, .dietaryCholesterol,
+            .dietarySodium, .dietaryCaffeine, .dietaryVitaminA, .dietaryVitaminB6,
+            .dietaryVitaminB12, .dietaryVitaminC, .dietaryVitaminD, .dietaryVitaminE,
+            .dietaryVitaminK, .dietaryThiamin, .dietaryRiboflavin, .dietaryNiacin,
+            .dietaryFolate, .dietaryBiotin, .dietaryPantothenicAcid, .dietaryCalcium,
+            .dietaryIron, .dietaryMagnesium, .dietaryPotassium, .dietaryZinc, .dietaryPhosphorus,
+            .dietaryIodine, .dietarySelenium, .dietaryCopper, .dietaryManganese, .dietaryChromium,
+            .dietaryMolybdenum, .dietaryChloride, .timeInDaylight, .insulinDelivery,
+            .numberOfTimesFallen, .nikeFuel, .numberOfAlcoholicBeverages
         ]
 
         let discreteTypes: Set<HKQuantityTypeIdentifier> = [
-            .heartRate,
-            .restingHeartRate,
-            .walkingHeartRateAverage,
-            .heartRateVariabilitySDNN,
-            .vo2Max,
-            .height,
-            .bodyMass,
-            .bodyFatPercentage,
-            .leanBodyMass,
-            .bodyMassIndex,
-            .waistCircumference,
-            .bodyTemperature,
-            .appleSleepingWristTemperature,
-            .bloodPressureSystolic,
-            .bloodPressureDiastolic,
-            .bloodGlucose,
-            .oxygenSaturation,
-            .respiratoryRate,
-            .walkingSpeed,
-            .walkingStepLength,
-            .walkingAsymmetryPercentage,
-            .walkingDoubleSupportPercentage,
-            .stairAscentSpeed,
-            .stairDescentSpeed,
-            .atrialFibrillationBurden,
-            .peakExpiratoryFlowRate,
-            .forcedVitalCapacity,
-            .forcedExpiratoryVolume1,
-            .runningSpeed,
-            .runningPower,
-            .runningStrideLength,
-            .runningVerticalOscillation,
-            .runningGroundContactTime,
-            .cyclingSpeed,
-            .cyclingPower,
-            .cyclingFunctionalThresholdPower,
-            .cyclingCadence,
-            .appleWalkingSteadiness,
-            .physicalEffort,
-            .bloodAlcoholContent,
-            .heartRateRecoveryOneMinute,
-            .basalBodyTemperature
+            .heartRate, .restingHeartRate, .walkingHeartRateAverage, .heartRateVariabilitySDNN,
+            .vo2Max, .height, .bodyMass, .bodyFatPercentage, .leanBodyMass, .bodyMassIndex,
+            .waistCircumference, .bodyTemperature, .appleSleepingWristTemperature,
+            .bloodPressureSystolic, .bloodPressureDiastolic, .bloodGlucose,
+            .oxygenSaturation, .respiratoryRate, .walkingSpeed, .walkingStepLength,
+            .walkingAsymmetryPercentage, .walkingDoubleSupportPercentage,
+            .stairAscentSpeed, .stairDescentSpeed, .atrialFibrillationBurden,
+            .peakExpiratoryFlowRate, .forcedVitalCapacity, .forcedExpiratoryVolume1,
+            .runningSpeed, .runningPower, .runningStrideLength, .runningVerticalOscillation,
+            .runningGroundContactTime, .cyclingSpeed, .cyclingPower,
+            .cyclingFunctionalThresholdPower, .cyclingCadence,
+            .appleWalkingSteadiness, .physicalEffort, .bloodAlcoholContent,
+            .heartRateRecoveryOneMinute, .basalBodyTemperature
         ]
 
         let sampleOnlyTypes: Set<HKQuantityTypeIdentifier> = [
-            .sixMinuteWalkTestDistance,
-            .electrodermalActivity,
-            .peripheralPerfusionIndex,
-            .environmentalAudioExposure,
-            .headphoneAudioExposure,
-            .uvExposure,
-            .underwaterDepth,
-            .waterTemperature,
-            .environmentalSoundReduction
+            .sixMinuteWalkTestDistance, .electrodermalActivity, .peripheralPerfusionIndex,
+            .environmentalAudioExposure, .headphoneAudioExposure, .uvExposure,
+            .underwaterDepth, .waterTemperature, .environmentalSoundReduction
         ]
 
-        if sampleOnlyTypes.contains(typeIdentifier) {
-            let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: endOfDay, options: .strictStartDate)
-            let query = HKSampleQuery(
-                sampleType: quantityType,
-                predicate: predicate,
-                limit: HKObjectQueryNoLimit,
-                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
-            ) { _, samples, error in
-                guard let samples = samples as? [HKQuantitySample], error == nil else { return }
-                let mapped = samples.map { ($0.startDate, $0.quantity.doubleValue(for: hkUnit)) }
-                DispatchQueue.main.async { assignTo(mapped) }
-            }
-            healthStore.execute(query)
-
-        } else if cumulativeTypes.contains(typeIdentifier) {
-            let query = HKStatisticsCollectionQuery(
-                quantityType: quantityType,
-                quantitySamplePredicate: nil,
-                options: .cumulativeSum,
-                anchorDate: startOfDay,
-                intervalComponents: DateComponents(day: 1)
-            )
-            query.initialResultsHandler = { _, results, error in
-                guard let results else { return }
-                var daily: [(Date, Double)] = []
-                results.enumerateStatistics(from: startOfDay, to: endOfDay) { stat, _ in
-                    if let sum = stat.sumQuantity()?.doubleValue(for: hkUnit) {
-                        daily.append((stat.startDate, sum))
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if sampleOnlyTypes.contains(typeIdentifier) {
+                let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: endOfDay, options: .strictStartDate)
+                let query = HKSampleQuery(
+                    sampleType: quantityType,
+                    predicate: predicate,
+                    limit: HKObjectQueryNoLimit,
+                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+                ) { _, samples, _ in
+                    let mapped = (samples as? [HKQuantitySample])?.map {
+                        ($0.startDate, $0.quantity.doubleValue(for: hkUnit))
+                    } ?? []
+                    DispatchQueue.main.async {
+                        assignTo(mapped)
+                        continuation.resume()
                     }
                 }
-                DispatchQueue.main.async { assignTo(daily) }
-            }
-            healthStore.execute(query)
+                healthStore.execute(query)
 
-        } else if discreteTypes.contains(typeIdentifier) {
-            let query = HKStatisticsCollectionQuery(
-                quantityType: quantityType,
-                quantitySamplePredicate: nil,
-                options: .discreteAverage,
-                anchorDate: startOfDay,
-                intervalComponents: DateComponents(day: 1)
-            )
-            query.initialResultsHandler = { _, results, error in
-                guard let results else { return }
-                var daily: [(Date, Double)] = []
-                results.enumerateStatistics(from: startOfDay, to: endOfDay) { stat, _ in
-                    if let avg = stat.averageQuantity()?.doubleValue(for: hkUnit) {
-                        daily.append((stat.startDate, avg))
+            } else if cumulativeTypes.contains(typeIdentifier) {
+                let query = HKStatisticsCollectionQuery(
+                    quantityType: quantityType,
+                    quantitySamplePredicate: nil,
+                    options: .cumulativeSum,
+                    anchorDate: startOfDay,
+                    intervalComponents: DateComponents(day: 1)
+                )
+                query.initialResultsHandler = { _, results, _ in
+                    var daily: [(Date, Double)] = []
+                    results?.enumerateStatistics(from: startOfDay, to: endOfDay) { stat, _ in
+                        if let sum = stat.sumQuantity()?.doubleValue(for: hkUnit) {
+                            daily.append((stat.startDate, sum))
+                        }
+                    }
+                    DispatchQueue.main.async {
+                        assignTo(daily)
+                        continuation.resume()
                     }
                 }
-                DispatchQueue.main.async { assignTo(daily) }
+                healthStore.execute(query)
+
+            } else if discreteTypes.contains(typeIdentifier) {
+                let query = HKStatisticsCollectionQuery(
+                    quantityType: quantityType,
+                    quantitySamplePredicate: nil,
+                    options: .discreteAverage,
+                    anchorDate: startOfDay,
+                    intervalComponents: DateComponents(day: 1)
+                )
+                query.initialResultsHandler = { _, results, _ in
+                    var daily: [(Date, Double)] = []
+                    results?.enumerateStatistics(from: startOfDay, to: endOfDay) { stat, _ in
+                        if let avg = stat.averageQuantity()?.doubleValue(for: hkUnit) {
+                            daily.append((stat.startDate, avg))
+                        }
+                    }
+                    DispatchQueue.main.async {
+                        assignTo(daily)
+                        continuation.resume()
+                    }
+                }
+                healthStore.execute(query)
+
+            } else {
+                continuation.resume()
             }
-            healthStore.execute(query)
         }
     }
 

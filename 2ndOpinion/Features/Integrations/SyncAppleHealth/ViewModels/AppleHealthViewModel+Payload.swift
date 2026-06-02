@@ -60,6 +60,23 @@ extension AppleHealthViewModel {
                 TimedValue(date: $0.date, value: $0.bpm)
             },
 
+            // MARK: - Workouts
+            workoutActivityType: healthManager.workoutActivityTypeSamples.map {
+                TimedValue(date: $0.date, value: $0.value)
+            },
+            workoutDuration: healthManager.workoutDurationSamples.map {
+                TimedValue(date: $0.date, value: $0.value)
+            },
+            workoutDistance: healthManager.workoutDistanceSamples.map {
+                TimedValue(date: $0.date, value: $0.value)
+            },
+            workoutCalories: healthManager.workoutCaloriesSamples.map {
+                TimedValue(date: $0.date, value: $0.value)
+            },
+            workoutAvgHeartRate: healthManager.workoutAvgHeartRateSamples.map {
+                TimedValue(date: $0.date, value: $0.value)
+            },
+
             // MARK: - Activity
             activeEnergy: healthManager.activeEnergySamples.map {
                 TimedValue(date: $0.date, value: $0.kcal)
@@ -67,9 +84,9 @@ extension AppleHealthViewModel {
             basalEnergy: healthManager.basalEnergySamples.map {
                 TimedValue(date: $0.date, value: $0.kcal)
             },
-            stepCount: [
-                TimedValue(date: Date(), value: Double(healthManager.stepCountToday))
-            ],
+            stepCount: healthManager.stepCountDailySamples.map {
+                TimedValue(date: $0.date, value: $0.steps)
+            },
             distanceWalkingRunning: healthManager.distanceWalkingRunningSamples.map {
                 TimedValue(date: $0.date, value: $0.meters)
             },
@@ -368,7 +385,7 @@ extension AppleHealthViewModel {
             sleepChanges: healthManager.sleepChangesSamples.map {
                 TimedValue(date: $0.startDate, value: Double($0.value))
             },
-            sleepHoursByWakeDay: healthManager.sleepHoursLast7Days.map {
+            sleepHoursByWakeDay: healthManager.sleepHoursByDay.map {
                 TimedValue(date: $0.date, value: $0.hours)
             },
             mindfulSession: healthManager.mindfulSessionSamples.map {

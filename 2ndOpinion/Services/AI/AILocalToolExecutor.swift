@@ -342,8 +342,8 @@ struct AILocalToolExecutor {
             candidate: arguments["userId"] as? String,
             fallback: context.defaultUserId
         )
-        let limit = normalizedAppleHealthLimit(from: arguments["limit"], defaultValue: 30)
-        let cutoffDate = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date.distantPast
+        let limit = normalizedAppleHealthLimit(from: arguments["limit"], defaultValue: 3)
+        let cutoffDate = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date.distantPast
 
         guard let userId, !userId.isEmpty else {
             return makeErrorJSON(

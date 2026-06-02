@@ -110,7 +110,7 @@ struct AILocalToolSchemaProvider {
     private func getLatestAppleHealthRecordsTool() -> [String: Any] {
         strictTool(
             name: "GetLatestAppleHealthRecords",
-            description: "Fetch the user's Apple Health snapshots for the last 14 days. Always call this tool first when the user asks about their own health, activity, sleep, steps, heart, workouts, recovery, or trends. Prefer retrieving real Apple Health data over giving generic advice. If the user asks what data is available, inspect all returned Apple Health fields, not only specific metrics. The current authenticated user context is injected by the app.",
+            description: "Fetch the user's Apple Health data. Each record contains up to 60 days of daily history for activity (stepCount, distanceWalkingRunning, activeEnergy, basalEnergy), heart (heartRate, hrv, oxygenSaturation, bloodPressure), body (bodyMass, height, bodyFatPercentage), sleep (sleepHoursByWakeDay — one entry per night), and up to 90 days of workout sessions (workoutActivityType, workoutDuration, workoutDistance, workoutCalories, workoutAvgHeartRate — activityType: running=37, cycling=13, walking=52, swimming=46, hiking=24, strength=50, HIIT=71). Always call this tool first when the user asks about their health, activity, sleep, steps, heart, workouts, recovery, or trends. When presenting results, read ALL entries in each array — do not cherry-pick only min/max values. Report the full picture: averages, trends, notable days. The current authenticated user context is injected by the app.",
             properties: [
                 "limit": [
                     "type": ["integer", "null"]

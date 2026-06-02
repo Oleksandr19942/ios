@@ -32,7 +32,13 @@ class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var longitude: Double?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
     @Published var isLoading: Bool = false
+
+    /// Fires on the main thread as soon as location access is confirmed —
+    /// either because it was already granted, or the user just granted it.
+    /// Called before GPS resolution begins, so the caller can navigate away immediately.
+    var onPermissionGranted: (() -> Void)?
     var onLocationUpdated: ((CLLocation, String?, String?, String?) -> Void)?
+
     override init() {
         super.init()
         manager.delegate = self
@@ -46,6 +52,7 @@ class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
             manager.requestWhenInUseAuthorization()
         case .authorizedWhenInUse, .authorizedAlways:
             isAwaitingAuthorizationChoice = false
+            onPermissionGranted?()
             manager.requestLocation()
         case .denied, .restricted:
             isLoading = false
@@ -61,6 +68,7 @@ class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
         authorizationStatus = status
         if status == .authorizedWhenInUse || status == .authorizedAlways {
             isAwaitingAuthorizationChoice = false
+            onPermissionGranted?()
             manager.requestLocation()
         } else {
             isLoading = false
@@ -126,6 +134,8 @@ class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.isLoading = false
+            self.onPermissionGranted = nil
+            self.onLocationUpdated = nil
             self.locationResolutionFailedSignal &+= 1
         }
     }

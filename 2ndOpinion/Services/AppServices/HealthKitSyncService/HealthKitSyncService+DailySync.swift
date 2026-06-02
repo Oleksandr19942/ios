@@ -4,33 +4,23 @@
 //
 //  Created by Oleksandr Metelev on 09.01.2026.
 //
+// NOTE: Daily sync orchestration has been moved to `HealthKitSyncCoordinator`.
+// This file is kept for backward compatibility but its method now delegates
+// to the coordinator so there is a single source of truth.
+//
 
 import SwiftUI
 
 @MainActor
 extension HealthKitSyncService {
-    private enum HealthKitPolicy {
-        static func lastSavedKey(for userId: String) -> String {
-            "healthKit.lastSavedDate.\(userId)"
-        }
-    }
-
+    @available(*, deprecated, message: "Use HealthKitSyncCoordinator.sync(mode: .daily, ...) instead.")
     func updateAllFromHealthKitOncePerDay(
         healthKitManager: HealthKitService,
         userViewModel: UserViewModel
     ) async {
-        guard let user = userViewModel.user else { return }
-        guard user.accountType == .main else { return }
+        guard let user = userViewModel.user, user.accountType == .main else { return }
         guard healthKitManager.canFetchHealthData() else { return }
-        let defaults = UserDefaults.standard
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let key = HealthKitPolicy.lastSavedKey(for: user.id)
-
-        if let lastSaved = defaults.object(forKey: key) as? Date {
-            let lastSavedDay = calendar.startOfDay(for: lastSaved)
-            if lastSavedDay == today { return }
-        }
+        guard HealthKitSyncPolicy.shouldSync(for: user.id, mode: .daily) else { return }
 
         await healthKitManager.readAllHealthData()
         await updateAllFromHealthKit(
@@ -46,6 +36,6 @@ extension HealthKitSyncService {
             isConnected: healthKitManager.isHealthKitActive,
             userViewModel: userViewModel
         )
-        defaults.set(today, forKey: key)
+        HealthKitSyncPolicy.recordSync(for: user.id)
     }
 }

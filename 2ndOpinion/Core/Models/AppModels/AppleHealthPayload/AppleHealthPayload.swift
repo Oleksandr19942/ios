@@ -26,6 +26,13 @@ struct AppleHealthPayload: Codable {
     let lowCardioFitnessEvents: [TimedValue]
     let heartRateRecoveryOneMinute: [TimedValue]
 
+    // MARK: - Workouts (last 90 days, all activity types)
+    let workoutActivityType: [TimedValue]
+    let workoutDuration: [TimedValue] 
+    let workoutDistance: [TimedValue]
+    let workoutCalories: [TimedValue]
+    let workoutAvgHeartRate: [TimedValue]
+
     // MARK: - Activity
     let activeEnergy: [TimedValue]
     let basalEnergy: [TimedValue]
@@ -144,7 +151,6 @@ struct AppleHealthPayload: Codable {
     // MARK: - Mindfulness / Sleep
     let sleepAnalysis: [TimedValue]
     let sleepChanges: [TimedValue]
-    /// Total sleep hours per wake-day for the last 7 days (`date` = start of wake-day).
     let sleepHoursByWakeDay: [TimedValue]
     let mindfulSession: [TimedValue]
 

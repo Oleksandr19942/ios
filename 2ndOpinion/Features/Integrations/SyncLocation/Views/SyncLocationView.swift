@@ -31,36 +31,24 @@ struct SyncLocationView: View {
         self.onFinish = onFinish
     }
 
-    private var isLoading: Bool {
-        locationManager.isLoading || syncLocationViewModel.isUpdating
-    }
-
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                onboardingHeader
-                FeatureDescriptionView(
-                    title: "Discover local care".localized,
-                    subtitle: "Share your location subtitle".localized
-                )
-                Spacer()
-                FeatureIconView(imageName: "location_logo")
-                Spacer()
-                FeatureActionButtonsView(
-                    primaryTitle: "Share location".localized,
-                    onPrimaryAction: shareLocation,
-                    isPrimaryEnabled: !isLoading
-                )
-            }
-            .navigationBarBackButtonHidden(true)
-            .padding(.horizontal, 16)
-
-            if isLoading {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                CustomProgressView()
-            }
+        VStack(spacing: 0) {
+            onboardingHeader
+            FeatureDescriptionView(
+                title: "Discover local care".localized,
+                subtitle: "Share your location subtitle".localized
+            )
+            Spacer()
+            FeatureIconView(imageName: "location_logo")
+            Spacer()
+            FeatureActionButtonsView(
+                primaryTitle: "Share location".localized,
+                onPrimaryAction: shareLocation,
+                isPrimaryEnabled: !locationManager.isLoading
+            )
         }
+        .navigationBarBackButtonHidden(true)
+        .padding(.horizontal, 16)
         .background(Constants.BackgroundBackgroundSecondary)
         .onChange(of: locationManager.accessDeniedSignal) { _, _ in
             presentedAlert = .accessDenied
@@ -119,7 +107,7 @@ struct SyncLocationView: View {
     }
 
     private func shareLocation() {
-        guard !isLoading else { return }
+        guard !locationManager.isLoading else { return }
 
         notificationFeedbackGenerator.prepare()
 
@@ -129,33 +117,34 @@ struct SyncLocationView: View {
         let service = locationManager
         let feedbackGenerator = notificationFeedbackGenerator
 
-        service.onLocationUpdated = { [weak viewModel] loc, city, country, zip in
+        // Navigate immediately once permission is confirmed — before GPS resolves.
+        // `service` stays alive via the onLocationUpdated retain cycle below.
+        service.onPermissionGranted = {
+            service.onPermissionGranted = nil
+            feedbackGenerator.notificationOccurred(.success)
+            if let onFinishAction {
+                onFinishAction(.location)
+            } else {
+                dismissAction()
+            }
+        }
+
+        // API update happens in background after GPS resolves (view is already gone).
+        service.onLocationUpdated = { loc, city, country, zip in
             Task { @MainActor in
-                defer {
-                    service.onLocationUpdated = nil
-                }
-                guard let viewModel else { return }
-                let success = await viewModel.updateUserLocation(
-                    city: city,
-                    country: country,
-                    zip: zip,
-                    latitude: loc.coordinate.latitude,
-                    longitude: loc.coordinate.longitude
-                )
-                if success {
-                    feedbackGenerator.notificationOccurred(.success)
-                    if let onFinishAction {
-                        onFinishAction(.location)
-                    } else {
-                        dismissAction()
-                    }
-                } else {
-                    let message = viewModel.errorMessage
-                        ?? "An error occurred during processing. Please try again.".localized
-                    presentedAlert = .profileUpdateFailed(id: UUID(), message: message)
+                service.onLocationUpdated = nil
+                Task {
+                    _ = await viewModel.updateUserLocation(
+                        city: city,
+                        country: country,
+                        zip: zip,
+                        latitude: loc.coordinate.latitude,
+                        longitude: loc.coordinate.longitude
+                    )
                 }
             }
         }
+
         service.requestLocation()
     }
 

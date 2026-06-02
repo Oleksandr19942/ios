@@ -47,11 +47,9 @@ struct AccountProfileView: View {
                     isDisabled: viewModel.isFormIncomplete,
                     action: {
                         focusedField = nil
-                        Task {
-                            await viewModel.commitName()
-                            chatViewModel.showMenu = false
-                            onFinish?(.accountProfile)
-                        }
+                        Task { await viewModel.commitName() }
+                        chatViewModel.showMenu = false
+                        onFinish?(.accountProfile)
                     }
                 )
             }

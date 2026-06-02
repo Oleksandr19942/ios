@@ -13,7 +13,7 @@ struct SyncAppleHealthView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var healthKitManager: HealthKitService
     @State private var showHealthKitAlert = false
-    @State private var isLoading = false
+    @State private var isAuthorizing = false
 
     var isFromProfile: Bool
     var onBack: (() -> Void)?
@@ -46,7 +46,7 @@ struct SyncAppleHealthView: View {
             FeatureActionButtonsView(
                 primaryTitle: "connect_apple_health".localized,
                 onPrimaryAction: authorizeAppleHealth,
-                isPrimaryEnabled: !isLoading
+                isPrimaryEnabled: !isAuthorizing
             )
         }
         .navigationBarBackButtonHidden(true)
@@ -54,15 +54,6 @@ struct SyncAppleHealthView: View {
         .background(Constants.BackgroundBackgroundSecondary)
         .alert(isPresented: $showHealthKitAlert) {
             healthKitAlert
-        }
-        .overlay {
-            if isLoading {
-                ZStack {
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
-                    CustomProgressView()
-                }
-            }
         }
     }
 
@@ -87,15 +78,15 @@ struct SyncAppleHealthView: View {
     }
 
     private func authorizeAppleHealth() {
-        guard !isLoading else { return }
+        guard !isAuthorizing else { return }
+        isAuthorizing = true
 
         Task { @MainActor in
-            isLoading = true
-            defer { isLoading = false }
+            defer { isAuthorizing = false }
 
             if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
                 healthKitManager.isHealthKitActive = true
-                await finishConnectionAfterAuthorized(userGrantedAccess: true)
+                navigateAfterAuthorization(granted: true)
                 return
             }
 
@@ -104,7 +95,7 @@ struct SyncAppleHealthView: View {
 
             if requestSucceeded && fullyAuthorized {
                 print("✅ Authorization successful.")
-                await finishConnectionAfterAuthorized(userGrantedAccess: true)
+                navigateAfterAuthorization(granted: true)
             } else {
                 print("❌ Authorization failed or partial.")
                 showHealthKitAlert = true
@@ -112,26 +103,21 @@ struct SyncAppleHealthView: View {
         }
     }
 
-    private func finishConnectionAfterAuthorized(userGrantedAccess: Bool) async {
-        if userGrantedAccess, healthKitManager.isHealthKitActive {
-            await appleHealthViewModel.syncHealthKitDataFromDevice()
-            await HealthKitSyncService.shared.updateAllFromHealthKit(
-                healthKitWeight: Double(healthKitManager.weight),
-                healthKitHeight: Double(healthKitManager.height),
-                healthKitDateOfBirth: healthKitManager.dateOfBirth,
-                healthKitGender: healthKitManager.biologicalSex,
-                healthKitAlcoholConsumption: healthKitManager.alcoholConsumptionType.rawValue,
-                healthKitActivityLevel: healthKitManager.activityLevel.rawValue,
-                sleepHoursToday: healthKitManager.sleepLevel.description,
-                bloodType: healthKitManager.bloodType,
-                isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
-                isConnected: healthKitManager.isHealthKitActive,
-                userViewModel: userViewModel
-            )
+    private func navigateAfterAuthorization(granted: Bool) {
+        if granted, healthKitManager.isHealthKitActive {
+            let ahvm = appleHealthViewModel
+            let uvm = userViewModel
+            Task {
+                await HealthKitSyncCoordinator.shared.sync(
+                    mode: .forced,
+                    appleHealthViewModel: ahvm,
+                    userViewModel: uvm
+                )
+            }
         }
 
         if isFromProfile {
-            onProfileFinish?(userGrantedAccess)
+            onProfileFinish?(granted)
             dismiss()
         } else {
             onFinish?(.appleHealth)

@@ -11,6 +11,7 @@ import Amplify
 struct UserProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
+    @EnvironmentObject var appleHealthViewModel: AppleHealthViewModel
     @StateObject var healthKitManager = HealthKitService.shared
     @EnvironmentObject var navigationManager: NavigationService
     
@@ -241,8 +242,9 @@ struct UserProfile: View {
                     .onAppear {
                         Task {
                             if userViewModel.user?.isConnected == true {
-                                await HealthKitSyncService.shared.updateAllFromHealthKitOncePerDay(
-                                    healthKitManager: healthKitManager,
+                                await HealthKitSyncCoordinator.shared.sync(
+                                    mode: .daily,
+                                    appleHealthViewModel: appleHealthViewModel,
                                     userViewModel: userViewModel
                                 )
                             }

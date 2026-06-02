@@ -21,9 +21,10 @@ extension HealthKitService {
         self.weight = 0
         self.height = 0
         self.sleepHoursToday = nil
-        self.sleepHoursLast7Days.removeAll()
+        self.sleepHoursByDay.removeAll()
         self.stepCountToday = 0
         self.stepCountYesterday = 0
+        self.stepCountDailySamples.removeAll()
         self.caloriesBurnedToday = 0
         
         // MARK: - Characteristics
@@ -32,6 +33,7 @@ extension HealthKitService {
         
         // MARK: - Steps / Activity
         self.stepCountSamples.removeAll()
+        self.stepCountDailySamples.removeAll()
         self.activeEnergySamples.removeAll()
         self.basalEnergySamples.removeAll()
         self.distanceWalkingRunningSamples.removeAll()
@@ -95,6 +97,13 @@ extension HealthKitService {
         self.underwaterDepthSamples.removeAll()
         self.waterTemperatureSamples.removeAll()
         
+        // MARK: - Workouts
+        self.workoutActivityTypeSamples.removeAll()
+        self.workoutDurationSamples.removeAll()
+        self.workoutDistanceSamples.removeAll()
+        self.workoutCaloriesSamples.removeAll()
+        self.workoutAvgHeartRateSamples.removeAll()
+
         // MARK: - Running Metrics
         self.runningSpeedSamples.removeAll()
         self.runningPowerSamples.removeAll()

@@ -12,15 +12,11 @@ import Amplify
 
 @MainActor
 final class AppleHealthViewModelTests: XCTestCase {
-    
-    // MARK: - Properties
-    
+
     private var sut: AppleHealthViewModel!
     private var mockUserViewModel: UserViewModel!
     private var mockUserRepository: MockUserRepository!
-    
-    // MARK: - Setup & Teardown
-    
+
     override func setUp() async throws {
         try await super.setUp()
         mockUserRepository = MockUserRepository()
@@ -32,27 +28,23 @@ final class AppleHealthViewModelTests: XCTestCase {
         )
         sut = AppleHealthViewModel(userViewModel: mockUserViewModel)
     }
-    
+
     override func tearDown() async throws {
-        // Clean up UserDefaults
-        UserDefaults.standard.removeObject(forKey: "appleHealth.lastSavedDate")
         sut = nil
         mockUserViewModel = nil
         mockUserRepository = nil
         try await super.tearDown()
     }
-    
-    // MARK: - Helper Methods
-    
+
     private func createChatViewModelForTests() -> (ChatViewModel, NetworkMonitor) {
         let container = createInMemoryModelContainer()
         let context = container.mainContext
         let networkMonitor = NetworkMonitor()
         return (ChatViewModel(modelContext: context, networkMonitor: networkMonitor), networkMonitor)
     }
-    
-    // MARK: - Initialization Tests
-    
+
+    // MARK: - Initialization
+
     func testInit_DefaultValues() {
         XCTAssertFalse(sut.isSaving)
         XCTAssertFalse(sut.saveSuccess)
@@ -60,153 +52,124 @@ final class AppleHealthViewModelTests: XCTestCase {
         XCTAssertNotNil(sut.healthManager)
         XCTAssertNotNil(sut.userViewModel)
     }
-    
-    // MARK: - saveAppleHealth Tests
-    
+
+    // MARK: - saveAppleHealth
+
     func testSaveAppleHealth_NoUser_ReturnsFalse() async {
-        // Given
         mockUserViewModel.user = nil
-        
-        // When
         let result = await sut.saveAppleHealth()
-        
-        // Then
         XCTAssertFalse(result)
     }
-    
-    func testSaveAppleHealth_SetsIsSavingDuringOperation() async {
-        // Given
+
+    func testSaveAppleHealth_ResetsIsSavingAfterCompletion() async {
         let testUser = TestDataFactory.createUserDataModel(id: "test-user-id")
         mockUserViewModel.user = testUser
-        
-        // Before
         XCTAssertFalse(sut.isSaving)
-        
-        // When
         _ = await sut.saveAppleHealth()
-        
-        // After - should be reset
         XCTAssertFalse(sut.isSaving)
     }
-    
-    // MARK: - saveAppleHealthOncePerDay Tests
-    
-    func testSaveAppleHealthOncePerDay_NoUser_DoesNothing() async {
-        // Given
-        mockUserViewModel.user = nil
-        let defaults = UserDefaults.standard
-        let lastSavedBefore = defaults.object(forKey: "appleHealth.lastSavedDate")
-        
-        // When
-        await sut.syncHealthKitDataFromDevice()
-        
-        // Then - should not have set the date
-        let lastSavedAfter = defaults.object(forKey: "appleHealth.lastSavedDate")
-        XCTAssertEqual(lastSavedBefore as? Date, lastSavedAfter as? Date)
-    }
-    
-    func testSaveAppleHealthOncePerDay_ChildAccount_DoesNotSave() async {
-        // Given
-        let childUser = TestDataFactory.createUserDataModel(
-            id: "child-id",
-            accountType: .child
-        )
+
+    func testSaveAppleHealth_ChildAccount_ReturnsFalse() async {
+        let childUser = TestDataFactory.createUserDataModel(id: "child-id", accountType: .child)
         mockUserViewModel.user = childUser
-        
-        // When
-        await sut.syncHealthKitDataFromDevice()
-        
-        // Then - nothing should happen for child account
-        XCTAssertFalse(sut.isSaving)
+        let result = await sut.saveAppleHealth()
+        XCTAssertFalse(result)
     }
-    
-    func testSaveAppleHealthOncePerDay_AlreadySavedToday_DoesNotSaveAgain() async {
-        // Given
-        let mainUser = TestDataFactory.createUserDataModel(
-            id: "main-id",
-            accountType: .main
-        )
-        mockUserViewModel.user = mainUser
-        
-        // Set that we already saved today
-        let today = Calendar.current.startOfDay(for: Date())
-        UserDefaults.standard.set(today, forKey: "appleHealth.lastSavedDate")
-        
-        // When
-        await sut.syncHealthKitDataFromDevice()
-        
-        // Then - should not attempt to save
-        // (we can't easily verify this without mocking more, but the date should remain the same)
-        let savedDate = UserDefaults.standard.object(forKey: "appleHealth.lastSavedDate") as? Date
-        XCTAssertEqual(savedDate, today)
-    }
-    
-    func testSaveAppleHealthOncePerDay_SavedYesterday_ShouldSaveAgain() async {
-        // Given
-        let mainUser = TestDataFactory.createUserDataModel(
-            id: "main-id",
-            accountType: .main
-        )
-        mockUserViewModel.user = mainUser
-        
-        // Set that we saved yesterday
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
-        UserDefaults.standard.set(yesterday, forKey: "appleHealth.lastSavedDate")
-        
-        // When
-        await sut.syncHealthKitDataFromDevice()
-        
-        // Then - should have attempted to save (even if it fails due to no auth)
-        // The date should be updated if save was successful, or remain yesterday if failed
-        XCTAssertFalse(sut.isSaving)
-    }
-    
-    // MARK: - isConnected Parameter Tests
-    
-    func testSaveAppleHealth_WithExplicitIsConnected_UsesProvidedValue() async {
-        // Given
+
+    func testSaveAppleHealth_WithExplicitIsConnectedTrue_DoesNotCrash() async {
         let testUser = TestDataFactory.createUserDataModel(id: "test-user-id")
         mockUserViewModel.user = testUser
-        
-        // When - passing explicit isConnected = true
         _ = await sut.saveAppleHealth(isConnected: true)
-        
-        // Then - should use the provided value (can't easily verify without mocking Amplify)
         XCTAssertFalse(sut.isSaving)
     }
-    
-    func testSaveAppleHealth_WithExplicitIsConnectedFalse() async {
-        // Given
+
+    func testSaveAppleHealth_WithExplicitIsConnectedFalse_DoesNotCrash() async {
         let testUser = TestDataFactory.createUserDataModel(id: "test-user-id")
         mockUserViewModel.user = testUser
-        
-        // When - passing explicit isConnected = false
         _ = await sut.saveAppleHealth(isConnected: false)
-        
-        // Then
         XCTAssertFalse(sut.isSaving)
     }
 
-    // MARK: - Payload Serialization Tests
+    // MARK: - HealthKitSyncPolicy
 
-    func testPayloadSerializer_Prune_RemovesEmptyCollectionsAndStrings() throws {
+    func testSyncPolicy_ForcedMode_AlwaysAllows() {
+        let userId = "user-123"
+        XCTAssertTrue(HealthKitSyncPolicy.shouldSync(for: userId, mode: .forced))
+        HealthKitSyncPolicy.recordSync(for: userId)
+        XCTAssertTrue(HealthKitSyncPolicy.shouldSync(for: userId, mode: .forced))
+        UserDefaults.standard.removeObject(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+    }
+
+    func testSyncPolicy_LaunchMode_BlocksWithinInterval() {
+        let userId = "launch-user"
+        HealthKitSyncPolicy.recordSync(for: userId)
+        XCTAssertFalse(HealthKitSyncPolicy.shouldSync(for: userId, mode: .launch))
+        UserDefaults.standard.removeObject(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+    }
+
+    func testSyncPolicy_LaunchMode_AllowsWithNoHistory() {
+        let userId = "fresh-user-\(UUID().uuidString)"
+        XCTAssertTrue(HealthKitSyncPolicy.shouldSync(for: userId, mode: .launch))
+    }
+
+    func testSyncPolicy_DailyMode_BlocksOnSameDay() {
+        let userId = "daily-user"
+        HealthKitSyncPolicy.recordSync(for: userId)
+        XCTAssertFalse(HealthKitSyncPolicy.shouldSync(for: userId, mode: .daily))
+        UserDefaults.standard.removeObject(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+    }
+
+    func testSyncPolicy_DailyMode_AllowsOnNewDay() {
+        let userId = "yesterday-user"
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+        UserDefaults.standard.set(yesterday, forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+        XCTAssertTrue(HealthKitSyncPolicy.shouldSync(for: userId, mode: .daily))
+        UserDefaults.standard.removeObject(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+    }
+
+    func testSyncPolicy_RecordSync_SetsTimestamp() {
+        let userId = "record-user"
+        let before = Date()
+        HealthKitSyncPolicy.recordSync(for: userId)
+        let saved = UserDefaults.standard.object(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId)) as? Date
+        XCTAssertNotNil(saved)
+        XCTAssertGreaterThanOrEqual(saved!, before)
+        UserDefaults.standard.removeObject(forKey: HealthKitSyncPolicy.lastSyncKey(for: userId))
+    }
+
+    // MARK: - Payload Serialization
+
+    func testPayloadSerializer_Prune_RemovesEmptyCollections() throws {
         let input: [String: Any] = [
             "heartRate": [],
             "stepCount": [["date": "2026-03-27T10:00:00Z", "value": 1200]],
-            "notes": "   ",
-            "isConnected": false
+            "notes": "   "
         ]
-
         let result = AppleHealthPayloadSerializer.prune(input) as? [String: Any]
-
         XCTAssertNil(result?["heartRate"])
         XCTAssertNil(result?["notes"])
-        XCTAssertEqual(result?["isConnected"] as? Bool, false)
         XCTAssertEqual((result?["stepCount"] as? [[String: Any]])?.count, 1)
+    }
+
+    func testPayloadSerializer_Prune_RemovesBooleanArtefacts() throws {
+        let input: [String: Any] = [
+            "stepCount": [["date": "2026-03-27T10:00:00Z", "value": NSNumber(value: 0.0)]],
+            "distance": [["date": "2026-03-27T10:00:00Z", "value": NSNumber(value: 1500)]]
+        ]
+        let result = AppleHealthPayloadSerializer.prune(input) as? [String: Any]
+        let steps = (result?["stepCount"] as? [[String: Any]])?.first
+        let dist = (result?["distance"] as? [[String: Any]])?.first
+        XCTAssertNil(steps)
+        XCTAssertEqual(dist?["value"] as? NSNumber, NSNumber(value: 1500))
     }
 
     func testPayloadSerializer_JsonString_OmitsEmptyPayloadKeys() throws {
         let payload = AppleHealthPayload(
+            workoutActivityType: [],
+            workoutDuration: [],
+            workoutDistance: [],
+            workoutCalories: [],
+            workoutAvgHeartRate: [],
             heartRate: [],
             restingHeartRate: [],
             walkingHeartRateAverage: [],

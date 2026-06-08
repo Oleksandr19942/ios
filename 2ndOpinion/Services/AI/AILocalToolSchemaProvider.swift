@@ -9,7 +9,9 @@ struct AILocalToolSchemaProvider {
             getMedicalRecordByIdTool(),
             getMedicationByIdTool(),
             getLatestAppleHealthRecordsTool(),
-            semanticSearchTool()
+            semanticSearchTool(),
+            scheduleFollowUpNotificationTool(),
+            cancelFollowUpNotificationTool()
         ]
     }
 
@@ -145,6 +147,53 @@ struct AILocalToolSchemaProvider {
                 ]
             ],
             required: ["query", "searchTypes"]
+        )
+    }
+
+    private func scheduleFollowUpNotificationTool() -> [String: Any] {
+        strictTool(
+            name: "ScheduleFollowUpNotification",
+            description: """
+            Schedule a single proactive Care Follow-Up notification for the CURRENT chat thread. The chat context is injected by the app. \
+            Use ONLY for Health Concern conversations (symptom assessment / triage). \
+            Do NOT call this tool when: the conversation is purely educational/informational; it is mental-health or crisis-adjacent; the user said they are fine or that symptoms resolved; the user opted out of notifications; the current LOCAL time is within sleeping hours (22:00–09:00); or a follow-up was already scheduled for this thread (max 1 per thread, and keep at least a 4-hour gap from other health notifications). \
+            Choose the scenario: 'completed_triage' when a Summary was generated and you want to check on the user's status; 'incomplete_triage' when the assessment was started but no Summary exists and you want to invite the user to finish. \
+            Set delayMinutes from the timing guidance (relative to now): incomplete + low risk = 30; incomplete + moderate/high = 15; completed (no monitoring) + low = 1440; completed (no monitoring) + moderate/high = 480; completed with explicit monitoring guidance = use that window. \
+            The subtitle must be a calm, observational, low-pressure message built from: [soft opener] + [observational acknowledgement] + [gentle prompt/offer] + optional time anchor (e.g. "Just checking in — you mentioned feeling unwell earlier. How are you feeling now?"). Never use guilt, fear, pressure, fake intimacy, or any wording implying a diagnosis. \
+            chatTitle should be the concise, thoughtfully chosen chat session title used as the notification title; pass null to let the app use the existing chat title.
+            """,
+            properties: [
+                "scenario": [
+                    "type": "string",
+                    "enum": [
+                        "completed_triage",
+                        "incomplete_triage"
+                    ]
+                ],
+                "delayMinutes": [
+                    "type": "integer"
+                ],
+                "subtitle": [
+                    "type": "string"
+                ],
+                "chatTitle": nullableStringProperty()
+            ],
+            required: ["scenario", "delayMinutes", "subtitle", "chatTitle"]
+        )
+    }
+
+    private func cancelFollowUpNotificationTool() -> [String: Any] {
+        strictTool(
+            name: "CancelFollowUpNotification",
+            description: """
+            Cancel the pending Care Follow-Up notification previously scheduled for the CURRENT chat thread. The chat context is injected by the app. \
+            Call this when a follow-up is no longer appropriate — for example the user resumed the conversation, continued the assessment, stated they feel fine, or indicated the symptoms resolved. \
+            notificationId is optional: the app remembers the identifier of the last scheduled notification for this thread, so pass null unless you are cancelling a specific known identifier.
+            """,
+            properties: [
+                "notificationId": nullableStringProperty()
+            ],
+            required: ["notificationId"]
         )
     }
 

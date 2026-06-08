@@ -42,6 +42,16 @@ struct AILocalToolExecutor {
                 argumentsJSONString: argumentsJSONString,
                 context: context
             )
+        case "ScheduleFollowUpNotification":
+            return await scheduleFollowUpNotification(
+                argumentsJSONString: argumentsJSONString,
+                context: context
+            )
+        case "CancelFollowUpNotification":
+            return await cancelFollowUpNotification(
+                argumentsJSONString: argumentsJSONString,
+                context: context
+            )
         default:
             return makeErrorJSON(
                 code: "unsupported_tool",
@@ -452,6 +462,137 @@ struct AILocalToolExecutor {
         }
     }
 
+    private func scheduleFollowUpNotification(
+        argumentsJSONString: String,
+        context: AILocalToolExecutionContext
+    ) async -> String {
+        let arguments = parseArguments(argumentsJSONString)
+
+        guard let chatId = resolvedChatId(arguments: arguments, context: context) else {
+            return makeErrorJSON(code: "invalid_arguments", message: "chatId is required.")
+        }
+        guard let subtitle = stringValue(from: arguments["subtitle"]) else {
+            return makeErrorJSON(code: "invalid_arguments", message: "subtitle is required.")
+        }
+        guard let delayMinutes = followUpDelayMinutes(from: arguments["delayMinutes"]) else {
+            return makeErrorJSON(
+                code: "invalid_arguments",
+                message: "delayMinutes must be an integer between 1 and 10080."
+            )
+        }
+
+        let scheduledAtDate = Date().addingTimeInterval(TimeInterval(delayMinutes) * 60)
+        let scheduledAt = iso8601String(from: scheduledAtDate)
+
+        var variables: [String: Any] = [
+            "chatId": chatId,
+            "scheduledAt": scheduledAt,
+            "subtitle": subtitle
+        ]
+        if let scenario = normalizedFollowUpScenario(from: arguments["scenario"]) {
+            variables["scenario"] = scenario
+        }
+        if let chatTitle = stringValue(from: arguments["chatTitle"]) {
+            variables["chatTitle"] = chatTitle
+        }
+
+        let request = GraphQLRequest<JSONValue>(
+            document: """
+            mutation ScheduleFollowUpNotification($chatId: String!, $scheduledAt: String!, $scenario: ScheduleFollowUpNotificationScenario, $subtitle: String!, $chatTitle: String) {
+              scheduleFollowUpNotification(chatId: $chatId, scheduledAt: $scheduledAt, scenario: $scenario, subtitle: $subtitle, chatTitle: $chatTitle)
+            }
+            """,
+            variables: variables,
+            responseType: JSONValue.self
+        )
+
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            switch result {
+            case .success(let response):
+                let rawScheduled = response.value(at: "scheduleFollowUpNotification")
+                let notificationId = resolveFollowUpNotificationId(from: rawScheduled)
+                if let notificationId, !notificationId.isEmpty {
+                    UserDefaults.standard.setFollowUpNotificationId(notificationId, forChatId: chatId)
+                }
+                var payload: [String: Any] = [
+                    "status": "scheduled",
+                    "chatId": chatId,
+                    "scheduledAt": scheduledAt
+                ]
+                if let scenario = variables["scenario"] as? String {
+                    payload["scenario"] = scenario
+                }
+                if let notificationId, !notificationId.isEmpty {
+                    payload["notificationId"] = notificationId
+                }
+                if let resolvedEntityId = resolveFollowUpEntityId(from: rawScheduled) {
+                    payload["entityId"] = resolvedEntityId
+                }
+                return makeJSONString(payload)
+            case .failure(let error):
+                return makeErrorJSON(code: "mutation_failed", message: error.localizedDescription)
+            }
+        } catch {
+            return makeErrorJSON(code: "unexpected", message: error.localizedDescription)
+        }
+    }
+
+    private func cancelFollowUpNotification(
+        argumentsJSONString: String,
+        context: AILocalToolExecutionContext
+    ) async -> String {
+        let arguments = parseArguments(argumentsJSONString)
+
+        guard let chatId = resolvedChatId(arguments: arguments, context: context) else {
+            return makeErrorJSON(code: "invalid_arguments", message: "chatId is required.")
+        }
+
+        let storedNotificationId = UserDefaults.standard.followUpNotificationId(forChatId: chatId)
+        guard let notificationId = stringValue(from: arguments["notificationId"]) ?? storedNotificationId else {
+            let payload: [String: Any] = [
+                "status": "no_active_notification",
+                "chatId": chatId
+            ]
+            return makeJSONString(payload)
+        }
+
+        let request = GraphQLRequest<Bool?>(
+            document: """
+            mutation CancelFollowUpNotification($chatId: String!, $notificationId: String!) {
+              cancelFollowUpNotification(chatId: $chatId, notificationId: $notificationId)
+            }
+            """,
+            variables: [
+                "chatId": chatId,
+                "notificationId": notificationId
+            ],
+            responseType: Bool?.self
+        )
+
+        do {
+            let result = try await Amplify.API.mutate(request: request)
+            switch result {
+            case .success(let response):
+                let cancelled = response ?? false
+                if cancelled, notificationId == storedNotificationId {
+                    UserDefaults.standard.setFollowUpNotificationId(nil, forChatId: chatId)
+                }
+                let payload: [String: Any] = [
+                    "status": cancelled ? "cancelled" : "not_cancelled",
+                    "chatId": chatId,
+                    "notificationId": notificationId,
+                    "cancelled": cancelled
+                ]
+                return makeJSONString(payload)
+            case .failure(let error):
+                return makeErrorJSON(code: "mutation_failed", message: error.localizedDescription)
+            }
+        } catch {
+            return makeErrorJSON(code: "unexpected", message: error.localizedDescription)
+        }
+    }
+
     private func parseArguments(_ json: String) -> [String: Any] {
         guard let data = json.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -849,6 +990,101 @@ struct AILocalToolExecutor {
 
         formatter.formatOptions = [.withInternetDateTime]
         return formatter.date(from: normalized)
+    }
+
+    private func iso8601String(from date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.string(from: date)
+    }
+
+    private func resolvedChatId(
+        arguments: [String: Any],
+        context: AILocalToolExecutionContext
+    ) -> String? {
+        let providedChatId = (arguments["chatId"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let defaultChatId = context.defaultChatId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let chatId = defaultChatId?.isEmpty == false ? defaultChatId : providedChatId
+        guard let chatId, !chatId.isEmpty else { return nil }
+        return chatId
+    }
+
+    private func followUpDelayMinutes(from value: Any?) -> Int? {
+        let resolved: Int?
+        switch value {
+        case let int as Int:
+            resolved = int
+        case let number as NSNumber:
+            resolved = number.intValue
+        case let string as String:
+            resolved = Int(string.trimmingCharacters(in: .whitespacesAndNewlines))
+        default:
+            resolved = nil
+        }
+        guard let resolved, (1...10080).contains(resolved) else { return nil }
+        return resolved
+    }
+
+    private func normalizedFollowUpScenario(from value: Any?) -> String? {
+        guard let raw = stringValue(from: value)?.lowercased() else { return nil }
+        switch raw {
+        case "completed_triage", "completed", "complete", "complete_triage":
+            return "completed_triage"
+        case "incomplete_triage", "incomplete", "interrupted", "interrupted_triage":
+            return "incomplete_triage"
+        default:
+            return nil
+        }
+    }
+
+    /// GraphQL schema declares `scheduleFollowUpNotification` as `String`, but the resolver
+    /// may return either a notification id string or a scheduler record object at runtime.
+    private func resolveFollowUpNotificationId(from rawValue: JSONValue?) -> String? {
+        guard let rawValue else { return nil }
+
+        if let stringId = nonEmptyString(from: rawValue) {
+            return stringId
+        }
+
+        if let object = rawValue.asObject {
+            return nonEmptyString(from: object["notificationId"])
+                ?? nonEmptyString(from: object["id"])
+        }
+
+        return nil
+    }
+
+    private func resolveFollowUpEntityId(from rawValue: JSONValue?) -> String? {
+        guard let object = rawValue?.asObject else { return nil }
+        return nonEmptyString(from: object["entityId"])
+            ?? nonEmptyString(from: object["chatId"])
+    }
+
+    private func nonEmptyString(from value: JSONValue?) -> String? {
+        guard let trimmed = value?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
+    }
+
+    private func followUpRawValueDescription(_ value: JSONValue?) -> String {
+        guard let value else { return "nil" }
+        switch value {
+        case .string(let string):
+            return "string(\(string))"
+        case .object(let object):
+            return "object(keys: \(object.keys.sorted().joined(separator: ", ")))"
+        case .null:
+            return "null"
+        case .boolean(let bool):
+            return "boolean(\(bool))"
+        case .number(let number):
+            return "number(\(number))"
+        case .array(let array):
+            return "array(count: \(array.count))"
+        }
     }
 }
 

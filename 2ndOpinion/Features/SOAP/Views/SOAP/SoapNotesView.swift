@@ -122,7 +122,8 @@ struct SoapNotesView: View {
                                     .background(Color.white)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 16)
-                                            .stroke(Color.grey224, lineWidth: 1)
+                                            .inset(by: 0.5)
+                                            .stroke(.black.opacity(0.08), lineWidth: 1)
                                     )
                                     .cornerRadius(16)
 

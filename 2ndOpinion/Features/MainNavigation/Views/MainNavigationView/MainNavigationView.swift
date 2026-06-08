@@ -19,6 +19,8 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var fileUploadViewModel: FileUploadViewModel
     @EnvironmentObject private var fileListViewModel: FileListViewModel
     @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
+    @EnvironmentObject private var pushManager: PushService
+    @StateObject private var fcmTokenService = FCMTokenService()
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
     @State private var modernSelection: ModernTabSelection
@@ -134,9 +136,20 @@ struct MainTabContainerView: View {
         }
         .task {
             applyUploadDeepLinkIfNeeded()
+            applyChatDeepLinkIfNeeded()
+            registerDeviceTokenIfPossible()
+        }
+        .onChange(of: userViewModel.user?.id) { _, _ in
+            registerDeviceTokenIfPossible()
+        }
+        .onChange(of: userViewModel.activeAccount?.id) { _, _ in
+            registerDeviceTokenIfPossible()
         }
         .onChange(of: navigationManager.pendingUploadDeepLink) { _, _ in
             applyUploadDeepLinkIfNeeded()
+        }
+        .onChange(of: navigationManager.pendingChatDeepLink) { _, _ in
+            applyChatDeepLinkIfNeeded()
         }
     }
 
@@ -149,6 +162,63 @@ struct MainTabContainerView: View {
             navigationManager.shouldOpenUploadsSheetOnRecordsTab = true
         }
         navigationManager.pendingUploadDeepLink = nil
+    }
+
+    /// Registers the device's FCM token with the backend for the current user on every
+    /// launch into the main app, so push delivery works for returning (already-onboarded)
+    /// users and after token rotation — not only during onboarding.
+    private func registerDeviceTokenIfPossible() {
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else {
+            return
+        }
+        fcmTokenService.observeDeviceToken(pushManager: pushManager, userId: userId)
+    }
+
+    private func applyChatDeepLinkIfNeeded() {
+        guard let link = navigationManager.pendingChatDeepLink else { return }
+        navigationManager.pendingChatDeepLink = nil
+        Task { await openChatFromDeepLink(link) }
+    }
+
+    @MainActor
+    private func openChatFromDeepLink(_ link: FollowUpNotificationDeepLink) async {
+        let chatId = link.chatId
+        var targetChat = chatViewModel.chats.first { $0.id == chatId }
+        if targetChat == nil {
+            if let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id {
+                await chatViewModel.fetchChats(userId)
+            }
+            targetChat = chatViewModel.chats.first { $0.id == chatId }
+        }
+
+        guard let chat = targetChat else { return }
+
+        await chatViewModel.switchToChat(chat, skip: false, waitForMessages: true)
+
+        if let subtitle = link.subtitle, !subtitle.isEmpty {
+            await chatViewModel.appendFollowUpNotificationMessage(
+                chatId: chatId,
+                subtitle: subtitle,
+                notificationId: link.notificationId
+            )
+        }
+        summaryViewModel.isFetchingChatSummaries = false
+        closeAccountOverlayIfNeeded()
+        navigationManager.isChatListOverlayPresented = false
+        navigationManager.opensChatRouteOnSearchTab = true
+        navigationManager.navigate(to: .chat)
+
+        if #available(iOS 26.0, *) {
+            shouldSkipNextSearchChatCreation = true
+            withAnimation(.smooth(duration: 0.25)) {
+                isMessageInputExpanded = true
+            }
+            setModernSelectionWithoutAnimation(.search)
+        } else {
+            withAnimation(.smooth(duration: 0.25)) {
+                isMessageInputExpanded = true
+            }
+        }
     }
 
     @available(iOS 26.0, *)
@@ -523,6 +593,16 @@ struct MainTabContainerView: View {
 
         let currentMessageText = accessoryMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         accessoryMessageText = ""
+
+        let debugCommand = currentMessageText.lowercased()
+        if debugCommand == "/testfollowup" || debugCommand == "/testfollowup cancel" {
+            await chatViewModel.runTestFollowUpNotificationSchedule(
+                chatId: chatId,
+                userId: userId,
+                cancel: debugCommand.contains("cancel")
+            )
+            return
+        }
 
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
         let uploadedSignedFileUrls = fileUploadViewModel.uploadedSignedFileUrl.map { $0.absoluteString }

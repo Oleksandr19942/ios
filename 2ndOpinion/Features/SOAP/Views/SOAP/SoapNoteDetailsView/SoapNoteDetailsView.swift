@@ -14,6 +14,8 @@ struct SoapNoteDetailsView: View {
     @StateObject private var viewModel: SoapDetailsService
     @State private var activeSummaryRoute: EditableSummaryRoute?
     @FocusState private var editingVital: VitalField?
+    @State private var insight: DiagnosticInsight = DiagnosticInsightsMockData.preview
+    @State private var heroScrollProgress: CGFloat = 0
     private let isSheetPresentation: Bool
 
     init(summary: SummeryInChat, summaryViewModel: SummaryViewModel, isSheetPresentation: Bool = false, openInEditMode: Bool = false) {
@@ -85,8 +87,16 @@ struct SoapNoteDetailsView: View {
                     title: viewModel.isEditingSummary ? "Edit summary".localized : nil,
                     subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.chiefComplaint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
                 )
+//                .overlay(alignment: .center) {
+//                    if !viewModel.isEditingSummary {
+//                        compactHeroOverlay
+//                            .opacity(heroScrollProgress)
+//                            .allowsHitTesting(false)
+//                    }
+//                }
+
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {                        
+                    VStack(alignment: .leading, spacing: 16) {
                         if viewModel.isEditingSummary {
                             SoapNoteEditableContentView(
                                 viewModel: viewModel,
@@ -105,6 +115,15 @@ struct SoapNoteDetailsView: View {
                             )
                         } else {
                             let summaryForView = viewModel.currentSummary
+//                            DiagnosticHeroSectionView(insight: insight)
+//                                .background(
+//                                    GeometryReader { geo in
+//                                        Color.clear.preference(
+//                                            key: HeroBottomPreferenceKey.self,
+//                                            value: geo.frame(in: .named("soapScroll")).maxY
+//                                        )
+//                                    }
+//                                )
                             SoapNoteView(summaryViewModel: viewModel.currentSummaryViewModel, summary: viewModel.currentSummary)
                             if viewModel.hasSubjectiveInfo(summaryForView) {
                                 SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {
@@ -132,6 +151,15 @@ struct SoapNoteDetailsView: View {
                         }
                     }
                     .padding(.bottom, bottomContentPadding)
+                }
+                .coordinateSpace(name: "soapScroll")
+                .onPreferenceChange(HeroBottomPreferenceKey.self) { bottom in
+                    let fadeZone: CGFloat = 120
+                    let progress = max(0, min(1, 1.0 - bottom / fadeZone))
+                    guard abs(progress - heroScrollProgress) > 0.005 else { return }
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        heroScrollProgress = progress
+                    }
                 }
                 .padding(.top, 16)
             }
@@ -177,6 +205,13 @@ struct SoapNoteDetailsView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .onChange(of: viewModel.isEditingSummary) { _, isEditing in
+            if isEditing {
+                withAnimation(.easeOut(duration: 0.15)) {
+                    heroScrollProgress = 0
+                }
+            }
+        }
         .onAppear {
             if !isSheetPresentation {
                 navigationManager.isSoapDetailsFlowPresented = true
@@ -325,6 +360,25 @@ struct SoapNoteDetailsView: View {
                 )
             }
         }
+    }
+
+    // MARK: - Compact hero overlay (shown in header when hero scrolls off-screen)
+
+    @ViewBuilder
+    private var compactHeroOverlay: some View {
+        HStack(spacing: 6) {
+            Text("\(insight.primaryCondition.probabilityPercent)%")
+                .font(.system(size: 16, weight: .semibold))
+                .tracking(0.2)
+            Circle()
+                .fill(Color.black.opacity(0.25))
+                .frame(width: 3, height: 3)
+            Text(insight.primaryCondition.name)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Color.black.opacity(0.56))
+                .lineLimit(1)
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .center)))
     }
 
     private func handleDelete() {

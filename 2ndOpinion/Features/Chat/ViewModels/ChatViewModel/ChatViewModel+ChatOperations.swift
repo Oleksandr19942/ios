@@ -29,7 +29,7 @@ extension ChatViewModel {
         startListening()
     }
     
-    func switchToChat(_ chat: ChatData, skip: Bool = true) async {
+    func switchToChat(_ chat: ChatData, skip: Bool = true, waitForMessages: Bool = false) async {
         if skip && self.chat?.id == chat.id { return }
         let previousChatId = self.chat?.id
         if let previousChatId, previousChatId == streamingChatId {
@@ -59,7 +59,7 @@ extension ChatViewModel {
         startListening()
 
         switchChatRefreshTask?.cancel()
-        switchChatRefreshTask = Task { [weak self] in
+        let refreshTask = Task { [weak self] in
             guard let self = self else { return }
             await self.fetchMessagesForChat(
                 chatId: targetChatId,
@@ -71,6 +71,10 @@ extension ChatViewModel {
                     self.restoreBackgroundStreamIfNeeded(for: targetChatId)
                 }
             }
+        }
+        switchChatRefreshTask = refreshTask
+        if waitForMessages {
+            await refreshTask.value
         }
 
         withAnimation(.easeInOut(duration: 0.5)) {

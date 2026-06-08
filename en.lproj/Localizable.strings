@@ -759,6 +759,10 @@
 "GoToSettings" = "Go to Settings";
 
 //MARK: USERPROFILE
+"General Information" = "GENERAL INFORMATION";
+"Body Metrics" = "BODY METRICS";
+"Lifestyle Habits" = "LIFESTYLE HABITS";
+"Medical Information" = "MEDICAL INFORMATION";
 "CONNECTED_APPS" = "CONNECTED APPS";
 "DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
 "Confirm" = "Confirm";

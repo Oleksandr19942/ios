@@ -95,10 +95,15 @@ final class AccountProfileViewModel: ObservableObject {
         return start...end
     }
 
+    var defaultBirthdayDate: Date {
+        birthdayDateRange.upperBound
+    }
+
     var currentBirthdayDate: Date {
         guard let birthday = user?.birthday,
+              !birthday.isEmpty,
               let date = Self.storageDateFormatter.date(from: birthday) else {
-            return Calendar.current.date(byAdding: .year, value: -25, to: Date()) ?? Date()
+            return defaultBirthdayDate
         }
         return date
     }
@@ -201,9 +206,17 @@ final class AccountProfileViewModel: ObservableObject {
 
     func toggleBirthdayPicker() {
         if !isBirthdayPickerVisible {
-            selectedBirthdayDate = currentBirthdayDate
+            syncBirthdayPickerSelection()
         }
         isBirthdayPickerVisible.toggle()
+    }
+
+    func syncBirthdayPickerSelection() {
+        let clamped = min(
+            max(currentBirthdayDate, birthdayDateRange.lowerBound),
+            birthdayDateRange.upperBound
+        )
+        selectedBirthdayDate = clamped
     }
 
     func saveBirthday() async {

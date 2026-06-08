@@ -33,6 +33,7 @@ struct BirthdayPickerSheet: View {
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .onAppear {
             hasDateChanged = false
+            viewModel.syncBirthdayPickerSelection()
         }
     }
 }

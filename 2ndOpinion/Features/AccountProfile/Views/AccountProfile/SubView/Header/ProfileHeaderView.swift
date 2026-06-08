@@ -27,7 +27,7 @@ struct ProfileHeaderView: View {
 
                 Text("verify_information".localized)
                     .font(.system(size: 17))
-                    .lineSpacing(7)
+                    .lineSpacing(3)
                     .foregroundColor(Constants.ForegroundForegroundSecondary)
                     .lineLimit(nil)
                     .multilineTextAlignment(.leading)

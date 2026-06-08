@@ -9,8 +9,9 @@
 import SwiftUI
 
 struct UniversalSectionView<Content: View>: View {
+    var topPadding: CGFloat = 8
     @ViewBuilder var content: Content
-    
+
     var body: some View {
         VStack(spacing: 0) {
             content
@@ -20,6 +21,6 @@ struct UniversalSectionView<Content: View>: View {
                 .fill(Color(.systemBackground))
         )
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, topPadding)
     }
 }

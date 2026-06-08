@@ -8,6 +8,18 @@
 import SwiftUI
 import Amplify
 
+//UniversalRowView(title: "Name".localized, subtitle: userViewModel.user?.displayableName ?? "title_not_set".localized, showImage: false, leadingImage: .contextMenuEdit) {
+//    guard isEditMode else { return }
+//    navigateToEditName = true
+//}
+//UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+//if userViewModel.user?.accountType != .child {
+//    UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .calendarMr) {
+//        guard isEditMode else { return }
+//        selectedType = .ethnicity
+//    }
+//}
+
 struct UserProfile: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
     @EnvironmentObject var userViewModel: UserViewModel
@@ -37,20 +49,8 @@ struct UserProfile: View {
                         VStack(alignment: .leading) {
                             Color.clear
                                 .frame(height: topContentInset)
-
-                            if !isEditMode {
-                                Text("Health Profile".localized)
-                                    .font(.system(size: 32, weight: .bold))
-                                    .padding(.leading)
-                            }
                             
-                            UniversalSectionView {
-                                UniversalRowView(title: "Name".localized, subtitle: userViewModel.user?.displayableName ?? "title_not_set".localized, showImage: false, leadingImage: .contextMenuEdit) {
-                                    guard isEditMode else { return }
-                                    navigateToEditName = true
-                                }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                
+                            SettingsSectionGroup(title: "General Information") {
                                 if userViewModel.user?.accountType == .child {
                                     ChildBirthdayPickerView(
                                         birthday: Binding(
@@ -110,7 +110,9 @@ struct UserProfile: View {
                                     guard isEditMode else { return }
                                     selectedType = .bloodType
                                 }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+                            }
+                            
+                            SettingsSectionGroup(title: "Body Metrics") {
                                 UserMetricRow(
                                     label: "Height".localized,
                                     value: Binding(
@@ -170,12 +172,10 @@ struct UserProfile: View {
                                 .allowsHitTesting(isEditMode)
                                 .padding(.horizontal, 16)
                                 .frame(height: 44)
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "Ethnicity".localized, subtitle: userViewModel.user?.ethnicity?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .calendarMr) {
-                                    guard isEditMode else { return }
-                                    selectedType = .ethnicity
-                                }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+                            }
+                            
+                            
+                            SettingsSectionGroup(title: "Lifestyle Habits") {
                                 if userViewModel.user?.accountType != .child {
                                     UniversalRowView(title: "Smoking".localized, subtitle: userViewModel.user?.smoking?.localized ?? "title_not_set".localized, showImage: false, leadingImage: .userSmoking) {
                                         guard isEditMode else { return }
@@ -197,7 +197,9 @@ struct UserProfile: View {
                                     guard isEditMode else { return }
                                     selectedType = .activity
                                 }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+                            }
+                            
+                            SettingsSectionGroup(title: "Medical Information") {
                                 UniversalRowView(title: "Conditions".localized, subtitle: userViewModel.user?.medicalConditions?.localized ?? "title_not_set".localized, showImage: true, leadingImage: .userCondions) {
                                     guard isEditMode else { return }
                                     selectedType = .conditions
@@ -213,6 +215,8 @@ struct UserProfile: View {
                                     selectedType = .allergies
                                 }
                             }
+                            
+                            
                             Group {
                                 if #available(iOS 26.0, *) {
                                     Spacer()
@@ -356,22 +360,22 @@ struct UserProfile: View {
         userViewModel.revertMetric(metric, heightSnapshot: heightSnapshot, weightSnapshot: weightSnapshot)
         editingUserMetric = nil
     }
-
+    
     private var hasProfileChanges: Bool {
         guard isEditMode, let initialEditSnapshot else { return false }
         return ProfileSnapshot(user: userViewModel.user) != initialEditSnapshot
     }
-
+    
     private func beginEditMode() {
         initialEditSnapshot = ProfileSnapshot(user: userViewModel.user)
         withAnimation(.easeInOut(duration: 0.22)) {
             isEditMode = true
         }
     }
-
+    
     private func finishEditing() {
         guard hasProfileChanges else { return }
-
+        
         if editingUserMetric != nil {
             saveCurrentMetricAndDismissKeyboard()
         }
@@ -383,7 +387,7 @@ struct UserProfile: View {
             isEditMode = false
         }
     }
-
+    
     private func cancelEditing() {
         if editingUserMetric != nil {
             revertCurrentMetricAndDismissKeyboard()

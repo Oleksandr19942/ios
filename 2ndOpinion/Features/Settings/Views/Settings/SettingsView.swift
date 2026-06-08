@@ -51,9 +51,7 @@ struct SettingsView: View {
                                     UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro", leadingImage: .sbSettings) { }
                                 }
                             }
-                            SettingsSectionHeaderView(title: "GENERAL".localized)
-                                .padding(.bottom, -6)
-                            UniversalSectionView {
+                            SettingsSectionGroup(title: "GENERAL".localized) {
                                 UniversalRowView(
                                     title: SelectionType.language.localizedTitle,
                                     subtitle: LanguageService.shared.displayLanguage(languageManager.currentLanguage),
@@ -76,9 +74,7 @@ struct SettingsView: View {
                             }
 
                             if userViewModel.user?.accountType != .child {
-                                SettingsSectionHeaderView(title: "CONNECTED APPS".localized)
-                                    .padding(.bottom, -6)
-                                UniversalSectionView {
+                                SettingsSectionGroup(title: "CONNECTED APPS".localized) {
                                     UniversalRowView(
                                         title: "AppleHealth".localized,
                                         subtitle: userViewModel.user?.isConnected == true ? "Connected".localized : "NotConnected".localized,
@@ -92,9 +88,7 @@ struct SettingsView: View {
                                 }
                             }
 
-                            SettingsSectionHeaderView(title: "SupportAndLegalPolicies".localized)
-                                .padding(.bottom, -6)
-                            UniversalSectionView {
+                            SettingsSectionGroup(title: "SupportAndLegalPolicies".localized) {
                                 UniversalRowView(title: "HelpCenter".localized, showImage: true, leadingImage: .hcSettings) {
                                     open(urlString: Constants.helpCenter)
                                 }

@@ -88,7 +88,7 @@ struct ChildBirthdayPickerView: View {
                         in: sixteenYearsAgo...today,
                         displayedComponents: [.date]
                     )
-                    .datePickerStyle(.graphical)
+                    .datePickerStyle(.wheel)  
                     .labelsHidden()
                 }
             }

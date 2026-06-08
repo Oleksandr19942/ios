@@ -11,6 +11,7 @@ extension UserDefaults {
     private enum Keys {
         static let lastActiveChatId = "lastActiveChatId"
         static let pinnedChatIdsPrefix = "pinnedChatIds."
+        static let followUpNotificationIdPrefix = "followUpNotificationId."
     }
 
     var lastActiveChatId: String? {
@@ -31,6 +32,25 @@ extension UserDefaults {
             removeObject(forKey: key)
         } else {
             set(chatIds, forKey: key)
+        }
+    }
+
+    /// The identifier of the most recently scheduled Care Follow-Up notification for a chat thread.
+    /// Persisted so the assistant can cancel a pending notification later even when the original
+    /// identifier is no longer present in the conversation context.
+    func followUpNotificationId(forChatId chatId: String) -> String? {
+        guard !chatId.isEmpty else { return nil }
+        return string(forKey: "\(Keys.followUpNotificationIdPrefix)\(chatId)")
+    }
+
+    func setFollowUpNotificationId(_ notificationId: String?, forChatId chatId: String) {
+        guard !chatId.isEmpty else { return }
+        let key = "\(Keys.followUpNotificationIdPrefix)\(chatId)"
+
+        if let notificationId, !notificationId.isEmpty {
+            set(notificationId, forKey: key)
+        } else {
+            removeObject(forKey: key)
         }
     }
 }

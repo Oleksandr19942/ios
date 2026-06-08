@@ -41,6 +41,16 @@ extension ChatViewModel {
         medicalRecords: [String]? = nil,
         originalId: String? = nil
     ) async {
+        if let command = message?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+           command == "/testfollowup" || command == "/testfollowup cancel" {
+            await runTestFollowUpNotificationSchedule(
+                chatId: chatId,
+                userId: userId,
+                cancel: command.contains("cancel")
+            )
+            return
+        }
+
         if streamingChatId == chatId {
             stopMessageStream()
         }

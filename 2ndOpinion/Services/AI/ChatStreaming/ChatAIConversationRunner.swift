@@ -51,6 +51,8 @@ struct ChatAIConversationRunner {
         onRateLimitRetry: @escaping (String) -> Void
     ) async throws -> ChatAIConversationRunResult {
         let tools = toolSchemaProvider.makeTools()
+        let toolNames = tools.compactMap { $0["name"] as? String }
+        print("🧰 [AI] tools sent to model (\(toolNames.count)): \(toolNames)")
         let toolContext = AILocalToolExecutionContext(
             defaultUserId: request.userId,
             defaultChatId: request.chatId,
@@ -112,6 +114,8 @@ struct ChatAIConversationRunner {
                 }
             }
 
+            print("🔁 [AI] turn finished. toolCalls=\(turnResult.toolCalls.map { $0.name }), hasFinalText=\(!(turnResult.finalOutputText?.isEmpty ?? true))")
+
             if !turnResult.toolCalls.isEmpty {
                 guard let resolvedResponseID = turnResult.responseID ?? previousResponseID,
                       !resolvedResponseID.isEmpty else {
@@ -124,6 +128,7 @@ struct ChatAIConversationRunner {
                 var shouldKeepSummaryFetchingActive = false
 
                 for toolCall in turnResult.toolCalls {
+                    print("🛠️ [AI] tool call: name=\(toolCall.name) args=\(toolCall.argumentsJSONString)")
                     let signature = normalizedToolCallSignature(
                         name: toolCall.name,
                         argumentsJSONString: toolCall.argumentsJSONString

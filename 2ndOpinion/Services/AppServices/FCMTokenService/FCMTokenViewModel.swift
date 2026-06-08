@@ -20,6 +20,7 @@ class FCMTokenService: ObservableObject {
                 await self?.sendDeviceToken(token, userId: userId)
             }
         }
+        pushManager.refreshFCMToken()
     }
     
     func cancelDeviceTokenObservation() {
@@ -52,8 +53,8 @@ class FCMTokenService: ObservableObject {
             let result = try await Amplify.API.mutate(request: request)
 
             switch result {
-            case .success(let data):
-                print("✅ Device token set successfully: \(data)")
+            case .success:
+                break
             case .failure(let apiError):
                 Crashlytics.crashlytics().record(error: apiError)
                 Crashlytics.crashlytics().log(

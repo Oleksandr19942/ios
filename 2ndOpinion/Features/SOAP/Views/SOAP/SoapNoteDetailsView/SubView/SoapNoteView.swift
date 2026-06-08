@@ -20,7 +20,6 @@ struct SoapNoteView: View {
                 .foregroundStyle(Color.black.opacity(0.56))
                 .padding(.bottom)
         }
-        .padding(.top)
         .padding(.horizontal)
     }
 }

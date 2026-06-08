@@ -37,6 +37,7 @@ final class NavigationService: ObservableObject {
     @Published var isMedicalRecordsSearchPresented: Bool = false
     @Published var shouldOpenUploadsSheetOnRecordsTab: Bool = false
     @Published var pendingUploadDeepLink: UploadDeepLink?
+    @Published var pendingChatDeepLink: FollowUpNotificationDeepLink?
     @Published var isFullScreenMediaViewerPresented: Bool = false
 
     @Published var activeRoute: Route = .chat
@@ -54,6 +55,17 @@ final class NavigationService: ObservableObject {
         NotificationCenter.default.publisher(for: .uploadReviewDeepLinkTapped)
             .sink { [weak self] _ in self?.setPendingUploadDeepLink(.review) }
             .store(in: &deepLinkCancellables)
+
+        NotificationCenter.default.publisher(for: .followUpNotificationTapped)
+            .sink { [weak self] notification in
+                guard let link = FollowUpNotificationDeepLinkEvents.deepLink(
+                    fromEventUserInfo: notification.userInfo
+                ) else { return }
+                self?.pendingChatDeepLink = link
+            }
+            .store(in: &deepLinkCancellables)
+
+        NotificationTapRouter.applyStoredDeepLinks(to: self)
     }
 
     func setPendingUploadDeepLink(_ link: UploadDeepLink) {

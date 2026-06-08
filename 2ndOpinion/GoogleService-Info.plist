@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyCMWlq3FqKxHlBbDPzILg_CIsxDpHW41go</string>
+	<string>AIzaSyB4_KUswivhbcvzBWcLQjjbjXx6QzmY3S4</string>
 	<key>GCM_SENDER_ID</key>
-	<string>417058606579</string>
+	<string>701036108119</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.2ndopinions.-ndOpinions</string>
 	<key>PROJECT_ID</key>
-	<string>ndopinions-57c23</string>
+	<string>test2ndopinions</string>
 	<key>STORAGE_BUCKET</key>
-	<string>ndopinions-57c23.firebasestorage.app</string>
+	<string>test2ndopinions.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:417058606579:ios:573bf44a38928cc3541686</string>
+	<string>1:701036108119:ios:5e1be4400034e5d0a7c612</string>
 </dict>
 </plist>

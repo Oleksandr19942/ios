@@ -29,7 +29,17 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         
         UNUserNotificationCenter.current().delegate = self
         Messaging.messaging().delegate = self
-        
+
+        if let userInfo = launchOptions?[.remoteNotification] as? [AnyHashable: Any],
+           NotificationTapRouter.shouldHandleColdStartRemoteNotification(userInfo) {
+            NotificationTapRouter.handle(
+                userInfo: userInfo,
+                categoryIdentifier: NotificationTapRouter.categoryIdentifier(from: userInfo),
+                body: NotificationTapRouter.alertBody(from: userInfo),
+                title: NotificationTapRouter.alertTitle(from: userInfo)
+            )
+        }
+
         requestNotificationPermission()
         Task {
             await UploadSessionCleanup.onAppLaunch(recovery: uploadJobRecovery)
@@ -44,7 +54,6 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             guard granted else {
                 Crashlytics.crashlytics().log("Push permission denied")
-                print("⚠️ Push permission denied")
                 return
             }
             DispatchQueue.main.async {
@@ -55,6 +64,18 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken
+        refreshFCMToken()
+    }
+
+    func refreshFCMToken() {
+        Messaging.messaging().token { [weak self] token, error in
+            if let error {
+                Crashlytics.crashlytics().log("FCM token fetch failed: \(error.localizedDescription)")
+                return
+            }
+            guard let token else { return }
+            self?.updateToken(token)
+        }
     }
     
     func application(
@@ -141,7 +162,6 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         Crashlytics.crashlytics().log("Failed to register for push notifications: \(error.localizedDescription)")
-        print("❌ Failed to register for push notifications: \(error)")
     }
     
     private func updateToken(_ token: String) {
@@ -183,6 +203,7 @@ extension PushService: MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let token = fcmToken else {
             Crashlytics.crashlytics().log("Firebase Messaging returned nil FCM token")
+            refreshFCMToken()
             return
         }
         updateToken(token)
@@ -195,17 +216,6 @@ extension PushService {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        let userInfo = notification.request.content.userInfo
-
-        if let jsonData = try? JSONSerialization.data(withJSONObject: userInfo, options: [.prettyPrinted]),
-           let jsonString = String(data: jsonData, encoding: .utf8) {
-            print("""
-            📩 Push received in foreground (formatted):
-            \(jsonString)
-            """)
-        } else {
-            print("📩 Push received in foreground (raw): \(userInfo)")
-        }
         completionHandler([.banner, .sound, .badge])
     }
     
@@ -214,20 +224,13 @@ extension PushService {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let categoryIdentifier = response.notification.request.content.categoryIdentifier
-
-        if categoryIdentifier == UploadLocalNotificationService.uploadReviewCategory
-            || categoryIdentifier == UploadLocalNotificationService.uploadCompleteCategory {
-            DispatchQueue.main.async {
-                UploadDeepLinkEvents.post(for: categoryIdentifier)
-            }
-        } else {
-            if let url = URL(string: "https://apps.apple.com/app/id6560104742") {
-                DispatchQueue.main.async {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
-            }
-        }
+        let content = response.notification.request.content
+        NotificationTapRouter.handle(
+            userInfo: content.userInfo,
+            categoryIdentifier: content.categoryIdentifier,
+            body: content.body,
+            title: content.title
+        )
 
         completionHandler()
     }

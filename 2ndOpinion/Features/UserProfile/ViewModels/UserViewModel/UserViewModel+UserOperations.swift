@@ -13,6 +13,7 @@ import FirebaseCrashlytics
 extension UserViewModel {
     func fetchUserByID(_ userID: String) async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
         do {
             self.user = try await userRepository.fetchUserByID(userID)
@@ -21,11 +22,11 @@ extension UserViewModel {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Error in fetchUserByID: \(error.localizedDescription)")
         }
-        isLoading = false
     }
     
     func deleteMainUser() async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
 
         let customQuery = """
@@ -42,11 +43,9 @@ extension UserViewModel {
             let result = try await Amplify.API.query(request: request)
             switch result {
             case .success(let response):
-                print("Delete user successful: \(response)")
+                Crashlytics.crashlytics().log("deleteMainUser: success — \(response)")
                 await MediaImagePipeline.shared.clearAllCaches()
-                await AuthService().signOut {
-                    print("SignOut completed after deletion")
-                }
+                await authManager.signOut {}
             case .failure(let apiError):
                 Crashlytics.crashlytics().record(error: apiError)
                 Crashlytics.crashlytics().log("GraphQL error in deleteMainUser: \(apiError.localizedDescription)")
@@ -61,12 +60,11 @@ extension UserViewModel {
             Crashlytics.crashlytics().log("Unexpected error in deleteMainUser: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-
-        isLoading = false
     }
-    
+
     func deleteChildUser(user: User) async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
         
         do {
@@ -75,7 +73,7 @@ extension UserViewModel {
             
             switch result {
             case .success(let deletedUser):
-                print("Delete user successful: \(deletedUser)")
+                Crashlytics.crashlytics().log("deleteChildUser: success — \(deletedUser.id)")
             case .failure(let error):
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("GraphQL error in deleteChildUser: \(error.localizedDescription)")
@@ -90,7 +88,6 @@ extension UserViewModel {
             Crashlytics.crashlytics().log("Unexpected error in deleteChildUser: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-        isLoading = false
     }
         
     func profile() async {
@@ -112,8 +109,9 @@ extension UserViewModel {
     }
     
     func updateUser(user: UserDataModel) async {
-        guard let _ = self.user else { return }
+        guard self.user != nil else { return }
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
 
         do {
@@ -125,7 +123,6 @@ extension UserViewModel {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Error in updateUser(): \(error.localizedDescription)")
         }
-        isLoading = false
     }
 
     /// Keeps Amplify `User` caches aligned with freshly updated profile data.

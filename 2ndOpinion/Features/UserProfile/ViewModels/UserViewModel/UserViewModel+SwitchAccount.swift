@@ -58,13 +58,14 @@ extension UserViewModel {
 
     func addAssociatedAccount(account: User) async -> Bool {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
-        
+
         do {
             let result = try await Amplify.API.mutate(request: .create(account))
             switch result {
             case .success(let user):
-                print("User created successfully: \(user)")
+                Crashlytics.crashlytics().log("addAssociatedAccount: created user \(user.id)")
                 self.associatedAccounts.append(user)
                 self.activeAccount = user
                 return true
@@ -77,21 +78,20 @@ extension UserViewModel {
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("API error in addAssociatedAccount: \(error.localizedDescription)")
             self.errorMessage = "Failed to create user: \(error)"
-            
         } catch {
             Crashlytics.crashlytics().record(error: error)
-            Crashlytics.crashlytics().log("Unexpected error in addAssociatedAccount:\(error.localizedDescription)")
+            Crashlytics.crashlytics().log("Unexpected error in addAssociatedAccount: \(error.localizedDescription)")
             self.errorMessage = "Unexpected error occurred."
         }
-        
-        isLoading = false
+
         return false
     }
     
     func fetchAssociatedAccounts() async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
-        
+
         do {
             let result = try await Amplify.API.query(request: .list(User.self))
             switch result {
@@ -124,8 +124,6 @@ extension UserViewModel {
             Crashlytics.crashlytics().log("Unexpected error in fetchAssociatedAccounts: \(error.localizedDescription)")
             self.errorMessage = "An unexpected error occurred. Please try again."
         }
-        
-        isLoading = false
     }
 
     

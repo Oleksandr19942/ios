@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProfileSnapshot: Equatable {
+    let avatar: String?
     let displayName: String?
     let birthday: String?
     let gender: String?
@@ -24,6 +25,7 @@ struct ProfileSnapshot: Equatable {
     let allergies: String?
 
     init(user: UserDataModel?) {
+        avatar = user?.avatar
         displayName = user?.displayableName
         birthday = user?.birthday
         gender = user?.gender

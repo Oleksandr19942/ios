@@ -21,10 +21,6 @@ struct SettingsView: View {
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
     @State private var isLoading = false
-    @State private var selectedImage: UIImage?
-    @State private var showUploadMenu = false
-    @State private var isShowingPhotoPicker = false
-    @State private var isShowingCamera = false
     @State private var navigateToAppleHealthSync = false
     @State private var showLogOutModal = false
     @State private var showDeleteProfileChild = false
@@ -41,10 +37,6 @@ struct SettingsView: View {
 
                     ScrollView{
                         VStack(alignment: .leading) {
-                            UserAvatarInfoView(
-                                selectedImage: $selectedImage,
-                                isShowingPhotoPicker: $showUploadMenu
-                            )
                             SubscriptionPromoBannerView()
                             if subscriptionViewModel.isPremiumUser {
                                 UniversalSectionView {
@@ -179,16 +171,6 @@ struct SettingsView: View {
                         SafariSheetView(url: url)
                     }
                 }
-                .sheet(isPresented: $isShowingPhotoPicker) {
-                    PhotoPicker(selectedImage: $selectedImage)
-                        .edgesIgnoringSafeArea(.all)
-                }
-                .sheet(isPresented: $isShowingCamera) {
-                    ImagePicker(sourceType: .camera) { image in
-                        selectedImage = image
-                    }
-                    .edgesIgnoringSafeArea(.all)
-                }
                 .navigationDestination(item: $selectedType) { type in
                     EditUserProfileView(
                         selectionType: type,
@@ -210,53 +192,6 @@ struct SettingsView: View {
                             CustomProgressView()
                         }
                     }
-                }
-
-                if showUploadMenu {
-                    Color.black.opacity(0.001)
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            showUploadMenu = false
-                        }
-                }
-
-                if showUploadMenu {
-                    VStack(spacing: 0) {
-                        MedicationMenuRowView(title: "AttachPhotos".localized, imageName: "ic_add_photo") {
-                            showUploadMenu = false
-                            isShowingPhotoPicker = true
-                        }
-                        UniversalDivider()
-                        MedicationMenuRowView(title: "TakePhoto".localized, imageName: "ic_camera") {
-                            showUploadMenu = false
-                            isShowingCamera = true
-                        }
-                        if selectedImage != nil || userViewModel.user?.avatar != nil {
-                            UniversalDivider()
-
-                            MedicationMenuRowView(
-                                title: "RemovePhoto".localized,
-                                imageName: "ic_trash_red",
-                                action: {
-                                    selectedImage = nil
-                                    showUploadMenu = false
-                                    Task {
-                                        await userViewModel.removeUserAvatar()
-                                    }
-                                },
-                                titleColor: .backgroundRed
-                            )
-                        }
-                    }
-                    .frame(width: 250)
-                    .background(
-                        RoundedRectangle(cornerRadius: 34)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 34))
-                    .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
-                    .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
-                    .padding(.top, 200)
                 }
             }
             .task {

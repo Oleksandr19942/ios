@@ -8,9 +8,8 @@
 "Profile" = "Профіль";
 "Health Profile " = "Профіль здоровʼя";
 "Health Profile" = "Здоровʼя";
-"Edit Health Profile" = "Редагування профілю здоровʼя";
+"Edit Health Profile" = "Редагування";
 "Finish editing" = "Завершити редагування";
-"Edit health profile" = "Редагувати профіль здоровʼя";
 "Records" = "Записи";
 "Health Records" = "Медичні записи";
 "Language" = "Мова";
@@ -762,8 +761,8 @@
 
 //MARK: USERPROFILE
 "General Information" = "ЗАГАЛЬНА ІНФОРМАЦІЯ";
-"Body Metrics" = "ПОКАЗНИКИ ТІЛА";
-"Lifestyle Habits" = "ЗВИЧКИ СПОСОБУ ЖИТТЯ";
+"Body Metrics" = "ФІЗИЧНІ ПАРАМЕТРИ";
+"Lifestyle Habits" = "ЗВИЧКИ";
 "Medical Information" = "МЕДИЧНА ІНФОРМАЦІЯ";
 "CONNECTED_APPS" = "ПІДКЛЮЧЕНІ ДОДАТКИ";
 "DeleteProfileMessage" = "Ви впевнені, що хочете видалити профіль? Цю дію неможливо скасувати.";

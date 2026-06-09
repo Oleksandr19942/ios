@@ -20,7 +20,6 @@ struct StableGraphicalDatePickerCard: View {
         .labelsHidden()
         .tint(Constants.AccentsBrand)
         .frame(maxWidth: .infinity)
-        .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 16)
         .animation(nil, value: selection)

@@ -175,6 +175,7 @@ struct SettingsView: View {
             UniversalRowView(
                 title: SelectionType.language.localizedTitle,
                 subtitle: LanguageService.shared.displayLanguage(languageManager.currentLanguage),
+                showImage: true,
                 leadingImage: .languageSettings
             ) {
                 selectedType = .language
@@ -373,19 +374,22 @@ struct SettingsView: View {
 private struct StackedAvatarsView: View {
     let accounts: [User]
     private let avatarSize: CGFloat = 28
-    private let overlap: CGFloat = 4
+    private let overlap: CGFloat = 8
+
+    private var displayedAccounts: [User] {
+        Array(accounts.prefix(2))
+    }
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            ForEach(Array(accounts.prefix(2).enumerated()), id: \.element.id) { index, user in
+        HStack(spacing: -overlap) {
+            ForEach(Array(displayedAccounts.enumerated()), id: \.element.id) { index, user in
                 SingleAvatarView(user: user, size: avatarSize)
-                    .offset(x: CGFloat(index) * (avatarSize - overlap))
-                    .zIndex(Double(accounts.count - index))
+                    .zIndex(index == 0 ? 1 : 0)
             }
         }
         .frame(
-            width: accounts.count > 1
-                ? avatarSize + (avatarSize - overlap)
+            width: displayedAccounts.count > 1
+                ? avatarSize * 2 - overlap
                 : avatarSize,
             height: avatarSize
         )

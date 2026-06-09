@@ -39,7 +39,7 @@ struct ManageProfilesView: View {
             .background(Color.background)
 
             if isDeleting {
-                Color.black.opacity(0.4)
+                Constants.OverlayOverlayDimmed
                     .ignoresSafeArea()
                 CustomProgressView()
             }
@@ -83,7 +83,7 @@ struct ManageProfilesView: View {
             Spacer()
 
             UniversalCircleButton(action: { addProfileTapped() }) {
-                Image(systemName: "plus")
+                Image(.addChild)
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.primary)
             }
@@ -95,14 +95,12 @@ struct ManageProfilesView: View {
     // MARK: - Profile List
 
     private var profileList: some View {
-        UniversalSectionView(topPadding: 0) {
+        UniversalSectionView(topPadding: 16, horizontalPadding: 0) {
             ForEach(Array(userViewModel.sortedAssociatedAccounts.enumerated()), id: \.element.id) { index, user in
-                if index > 0 {
-                    UniversalDivider(leadingPadding: 68, trailingPadding: 16)
-                }
                 ManageProfileRowView(
                     user: user,
                     isCurrentUser: user.id == userViewModel.user?.id,
+                    showsDivider: index > 0,
                     onDelete: user.accountType == .child ? {
                         withAnimation { profileToDelete = user }
                     } : nil
@@ -230,52 +228,70 @@ private struct ProfileDeleteAlertView: View {
 // MARK: - Profile Row
 
 private struct ManageProfileRowView: View {
+    private static let horizontalPadding: CGFloat = 16
+    private static let avatarSize: CGFloat = 40
+    private static let contentSpacing: CGFloat = 12
+
     let user: User
     let isCurrentUser: Bool
+    var showsDivider: Bool = false
     let onDelete: (() -> Void)?
 
     @State private var avatarImage: UIImage?
 
     var body: some View {
-        HStack(spacing: 12) {
-            avatarView
-                .frame(width: 40, height: 40)
-                .clipShape(Circle())
-                .overlay(
-                    Circle()
-                        .strokeBorder(Color.black.opacity(0.04), lineWidth: 1)
-                )
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(displayName)
-                    .customFont(style: .bodyLMedium)
-                    .foregroundColor(Constants.ForegroundForegroundPrimary)
-                    .lineLimit(1)
-
-                Text(roleLabel)
-                    .customFont(style: .bodySRegular)
-                    .foregroundColor(Constants.ForegroundForegroundSecondary)
-            }
-
-            Spacer()
-
-            if let onDelete {
-                Button(action: onDelete) {
-                    Text("Delete".localized)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(Constants.AccentsRed)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(
-                            Capsule()
-                                .fill(Constants.AccentsRed.opacity(0.08))
-                        )
+        VStack(spacing: 0) {
+            if showsDivider {
+                HStack(spacing: 0) {
+                    Color.clear
+                        .frame(width: Self.horizontalPadding + Self.avatarSize + Self.contentSpacing)
+                    Rectangle()
+                        .fill(Color.black.opacity(0.08))
+                        .frame(height: 1)
                 }
-                .buttonStyle(.plain)
+                .padding(.trailing, Self.horizontalPadding)
             }
+
+            HStack(spacing: Self.contentSpacing) {
+                avatarView
+                    .frame(width: Self.avatarSize, height: Self.avatarSize)
+                    .clipShape(Circle())
+                    .overlay(
+                        Circle()
+                            .strokeBorder(Color.black.opacity(0.04), lineWidth: 1)
+                    )
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(displayName)
+                        .customFont(style: .bodyLMedium)
+                        .foregroundColor(Constants.ForegroundForegroundPrimary)
+                        .lineLimit(1)
+
+                    Text(roleLabel)
+                        .customFont(style: .bodySRegular)
+                        .foregroundColor(Constants.ForegroundForegroundSecondary)
+                }
+
+                Spacer()
+
+                if let onDelete {
+                    Button(action: onDelete) {
+                        Text("Delete".localized)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Constants.AccentsRed)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                Capsule()
+                                    .fill(Constants.AccentsRed.opacity(0.08))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, Self.horizontalPadding)
+            .padding(.vertical, 12)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
         .task(id: user.avatar) {
             avatarImage = await AvatarStorageService.loadImage(from: user.avatar, userID: user.id)
         }

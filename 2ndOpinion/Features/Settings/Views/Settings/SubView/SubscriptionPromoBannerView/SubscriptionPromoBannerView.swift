@@ -67,7 +67,7 @@ struct SubscriptionPromoBannerView: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.top, 24)
             .sheet(isPresented: $showSubscriptionSheet) {
                 SubscriptionView(showSheet: $showSubscriptionSheet)
             }

@@ -989,3 +989,12 @@
 "upload.notification.failed.body" = "Your files couldn't be uploaded. Tap to review";
 "upload.notification.fallback.title" = "Upload status";
 "upload.notification.fallback.body" = "Tap to check your Health Records upload results";
+
+//MARK: Manage Profiles
+"ManageProfiles" = "Manage profiles";
+"YouLabel" = "(You)";
+"ShareLiveLocation" = "Share live location";
+"Profiles" = "Profiles";
+"DeleteProfileAlertTitle" = "Are you sure you want to delete %@ profile?";
+"DeleteProfileAlertBody" = "The profile and all its data will be permanently deleted. This action can not be undone.";
+"YesDeleteButton" = "Yes, delete";

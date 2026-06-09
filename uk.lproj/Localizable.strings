@@ -992,3 +992,12 @@
 "upload.notification.failed.body" = "Файли не вдалося завантажити. Торкніться, щоб переглянути";
 "upload.notification.fallback.title" = "Статус завантаження";
 "upload.notification.fallback.body" = "Торкніться, щоб перевірити результати завантаження в Health Records";
+
+//MARK: Manage Profiles
+"ManageProfiles" = "Управління профілями";
+"YouLabel" = "(Ви)";
+"ShareLiveLocation" = "Поділитись геопозицією";
+"Profiles" = "Профілі";
+"DeleteProfileAlertTitle" = "Ви впевнені, що хочете видалити профіль %@?";
+"DeleteProfileAlertBody" = "Профіль та всі його дані будуть видалені назавжди. Цю дію неможливо скасувати.";
+"YesDeleteButton" = "Так, видалити";

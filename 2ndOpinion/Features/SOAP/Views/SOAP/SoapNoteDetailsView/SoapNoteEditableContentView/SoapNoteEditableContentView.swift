@@ -96,7 +96,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Chief complaint".localized,
                         subtitle: subtitleValue(viewModel.editingSummary?.chiefComplaint),
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditChiefComplaint()
                     }
@@ -104,7 +104,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Onset".localized,
                         subtitle: onsetSubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditOnset()
                     }
@@ -112,7 +112,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Location".localized,
                         subtitle: locationSubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditLocation()
                     }
@@ -120,7 +120,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Sensation".localized,
                         subtitle: sensationSubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditSensation()
                     }
@@ -128,7 +128,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Time pattern".localized,
                         subtitle: timePatternSubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditTimePattern()
                     }
@@ -136,7 +136,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Severity".localized,
                         subtitle: severitySubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditSeverity()
                     }
@@ -144,7 +144,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Aggravating factors".localized,
                         subtitle: subtitleValue(viewModel.editingSummary?.aggravatingFactors),
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditAggravatingFactors()
                     }
@@ -152,7 +152,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Relieving factors".localized,
                         subtitle: subtitleValue(viewModel.editingSummary?.relievingFactors),
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditRelievingFactors()
                     }
@@ -160,7 +160,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Associated symptoms".localized,
                         subtitle: subtitleValue(viewModel.editingSummary?.associatedSymptoms),
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditAssociatedSymptoms()
                     }
@@ -168,7 +168,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Additional comments".localized,
                         subtitle: additionalCommentsSubtitle,
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditAdditionalComments()
                     }
@@ -180,7 +180,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalRowView(
                         title: "Blood pressure (BP)".localized,
                         subtitle: subtitleValue(viewModel.editingSummary?.bloodPressure),
-                        showImage: true
+                        showImage: false
                     ) {
                         onEditBloodPressure()
                     }

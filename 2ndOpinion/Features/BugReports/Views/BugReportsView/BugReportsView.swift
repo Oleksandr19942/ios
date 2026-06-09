@@ -104,8 +104,7 @@ struct BugReportsView: View {
         .padding(0)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: Self.preferredHeight, alignment: .topLeading)
-        .background(Constants.SurfaceSurfaceElevated)
-        .cornerRadius(32)
+        .glassCardStyle(cornerRadius: 40, shadow: .top)
     }
 
     private func close() {

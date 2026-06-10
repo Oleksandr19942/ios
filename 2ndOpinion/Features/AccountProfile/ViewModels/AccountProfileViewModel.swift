@@ -186,19 +186,17 @@ final class AccountProfileViewModel: ObservableObject {
         }
     }
 
-    func commitName() async {
-        guard let userViewModel, let user else { return }
-        let trimmedFirst = trimmedFirstName
-        let trimmedLast = trimmedLastName
+    func commitName() {
+        guard let userViewModel else { return }
 
-        user.firstName   = trimmedFirst
-        user.lastName    = trimmedLast
-        user.displayName = [trimmedFirst, trimmedLast].filter { !$0.isEmpty }.joined(separator: " ")
+        userViewModel.firstName = trimmedFirstName
+        userViewModel.lastName = trimmedLastName
 
-        userViewModel.firstName = trimmedFirst
-        userViewModel.lastName  = trimmedLast
+        guard userViewModel.applyNameChangesToUser() else { return }
 
-        await userViewModel.updateUser(user: user)
+        firstName = userViewModel.firstName
+        lastName = userViewModel.lastName
+        userViewModel.saveUserInBackground()
         refreshDerivedState()
     }
 

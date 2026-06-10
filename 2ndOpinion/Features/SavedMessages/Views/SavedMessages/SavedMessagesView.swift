@@ -19,6 +19,7 @@ struct SavedMessagesView: View {
     @Binding var openSavedMessages: Bool
     @Binding var showOptions: Bool
     var openSideBar: (() -> Void)?
+    var managesChatListOverlayState: Bool = true
 
     @State private var searchText = ""
     @State private var isSearching = false
@@ -52,11 +53,12 @@ struct SavedMessagesView: View {
                     isSearchActive: $isSearchActive,
                     showOptions: $showOptions,
                     isChatListPresented: isChatListPresented,
-                    selectedMainTab: .notes,
-                    onSelectMainTab: switchMainSection,
                     onLeadingHeaderButtonTap: {
-                        if let openSideBar {
-                            openSideBar()
+                        hideKeyboard()
+                        showOptions = false
+                        focusedField = nil
+                        if !managesChatListOverlayState {
+                            openSideBar?()
                         } else {
                             withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
                                 isChatListPresented = true
@@ -81,6 +83,13 @@ struct SavedMessagesView: View {
                 .defaultScrollAnchor(.bottomLeading)
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !managesChatListOverlayState,
+                   navigationManager.isSavedMessagesPresentedFromChatList {
+                    Color.clear
+                        .frame(height: UIApplication.customTabBarHeight + UIApplication.customTabBarBottomPadding)
+                }
+            }
 
             if isChatListPresented {
                 ChatList(
@@ -91,39 +100,38 @@ struct SavedMessagesView: View {
                             isChatListPresented = false
                         }
                     },
+                    onCreateChatButtonTap: {
+                        Task {
+                            await createNewChatFromNotes()
+                            withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
+                                isChatListPresented = false
+                            }
+                        }
+                    },
                     shouldDismissOnChatSelection: true
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea()
                 .transition(.move(edge: .leading))
                 .zIndex(10)
             }
         }
         .onChange(of: isChatListPresented) { _, isPresented in
-            navigationManager.isChatListOverlayPresented = isPresented
+            guard managesChatListOverlayState else { return }
+            if isPresented {
+                navigationManager.isChatListOverlayPresented = true
+            } else {
+                navigationManager.resetChatListOverlayState()
+            }
         }
         .onDisappear {
-            navigationManager.isChatListOverlayPresented = false
+            guard managesChatListOverlayState else { return }
+            navigationManager.resetChatListOverlayState()
         }
         .task(id: searchText) {
             try? await Task.sleep(nanoseconds: 500 * 1_000_000)
             guard !Task.isCancelled, let userId = userViewModel.user?.id else { return }
             await noteViewModel.searchNotes(query: searchText.isEmpty ? nil : searchText, userId: userId, limit: nil)
         }
-    }
-
-    @MainActor
-    private func switchMainSection(to tab: ChatMainTab) {
-        guard tab == .chat else { return }
-
-        chatViewModel.skipNextRefreshChatData = true
-        navigationManager.opensChatRouteOnSearchTab = true
-        isSearchActive = false
-        searchText = ""
-        showOptions = false
-        focusedField = nil
-        hideKeyboard()
-        navigationManager.navigateToChatMainSection(.chat)
     }
 
     @MainActor

@@ -8,9 +8,6 @@
 import SwiftUI
 
 struct ChatInterfaceHeaderCenterContent: View {
-    let shouldShowChatNotesSegmentedControl: Bool
-    let selectedMainTab: ChatMainTab
-    let onSelectMainTab: (ChatMainTab) -> Void
     let onContextHeaderTap: () -> Void
     let isSavedMessages: Bool
     let chatTopic: String?
@@ -22,37 +19,39 @@ struct ChatInterfaceHeaderCenterContent: View {
     let isShowingFiles: Bool
 
     var body: some View {
-        Group {
-            if isShowingFiles {
-                ChatInterfaceContextHeaderPill(
-                    isSavedMessages: isSavedMessages,
-                    chatTopic: chatTopic,
-                    userDisplayName: userDisplayName,
-                    avatarImage: avatarImage,
-                    initials: initials,
-                    isMenuShown: isMenuShown,
-                    onTap: onContextHeaderTap,
-                    titleOverride: nil,
-                    subtitleOverride: filesSubtitle,
-                    leadingImageResource: nil,
-                    showAvatar: true,
-                    showsDisclosure: false
-                )
-            } else if shouldShowChatNotesSegmentedControl {
-                ChatMainSegmentedControl(screenTab: selectedMainTab) { tab in
-                    onSelectMainTab(tab)
-                }
-            } else {
-                ChatInterfaceContextHeaderPill(
-                    isSavedMessages: isSavedMessages,
-                    chatTopic: chatTopic,
-                    userDisplayName: userDisplayName,
-                    avatarImage: avatarImage,
-                    initials: initials,
-                    isMenuShown: isMenuShown,
-                    onTap: onContextHeaderTap
-                )
-            }
+        if isShowingFiles {
+            ChatInterfaceContextHeaderPill(
+                isSavedMessages: isSavedMessages,
+                chatTopic: chatTopic,
+                userDisplayName: userDisplayName,
+                avatarImage: avatarImage,
+                initials: initials,
+                isMenuShown: isMenuShown,
+                onTap: onContextHeaderTap,
+                titleOverride: nil,
+                subtitleOverride: filesSubtitle,
+                leadingImageResource: nil,
+                showAvatar: true,
+                showsDisclosure: false
+            )
+        } else if isSavedMessages {
+            Text("Notes")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color(hex: "#0A0A0A"))
+        } else if chatTopic != nil {
+            ChatInterfaceContextHeaderPill(
+                isSavedMessages: isSavedMessages,
+                chatTopic: chatTopic,
+                userDisplayName: userDisplayName,
+                avatarImage: avatarImage,
+                initials: initials,
+                isMenuShown: isMenuShown,
+                onTap: onContextHeaderTap
+            )
+            .transition(.asymmetric(
+                insertion: .opacity.combined(with: .scale(scale: 0.88, anchor: .center)),
+                removal: .identity
+            ))
         }
     }
 }

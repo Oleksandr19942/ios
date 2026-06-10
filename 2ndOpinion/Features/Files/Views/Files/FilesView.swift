@@ -16,6 +16,7 @@ struct FilesView: View {
     var chatId: String? = nil
     var title: String = "Library".localized
     var showsHeader: Bool = true
+    var usesLeadingBackButton: Bool = false
     var onClose: (() -> Void)? = nil
 
     @State private var selectedFileUrl: String? = nil
@@ -51,7 +52,7 @@ struct FilesView: View {
                             dismiss()
                         }
                     } content: {
-                        Image(systemName: "xmark")
+                        Image(systemName: usesLeadingBackButton ? "chevron.left" : "xmark")
                             .font(.system(size: 16, weight: .semibold))
                     }
                     Spacer()
@@ -114,7 +115,7 @@ struct FilesView: View {
                 .padding(.top, 16)
             }
         }
-        .padding(.top, topPadding)
+        .padding(.top, usesLeadingBackButton ? 8 : topPadding)
         .background(Color.background)
         .sheet(item: $selectedFileUrl) { fileUrl in
             ImageViewFullScreen(fileUrl: fileUrl)

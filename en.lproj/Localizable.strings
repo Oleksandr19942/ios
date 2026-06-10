@@ -424,6 +424,7 @@
 
 //MARK: SIDEBAR
 "CONVERSATIONS" = "CONVERSATIONS";
+"RECENTS" = "RECENTS";
 "Rename" = "Rename";
 "AccountsCenter" = "Accounts Center";
 "AddChildAccount" = "Add Child Account";

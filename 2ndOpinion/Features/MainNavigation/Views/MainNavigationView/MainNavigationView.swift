@@ -223,6 +223,10 @@ struct MainTabContainerView: View {
             if #available(iOS 26.0, *) {
                 if navigationManager.shouldShowCustomTabBar {
                     let onSavedMessages = modernSelection == .savedMessages
+                        || navigationManager.isSavedMessagesPresentedFromChatList
+                    let savedMessagesShowOptionsBinding = navigationManager.isSavedMessagesPresentedFromChatList
+                        ? $navigationManager.chatListNotesShowOptions
+                        : $savedMessageShowOptions
                     ZStack(alignment: .bottom) {
                         if shouldShowBottomBackdropBlur {
                             DirectionalBlurView(edge: .bottom)
@@ -236,7 +240,7 @@ struct MainTabContainerView: View {
                             activeTab: $selectedTab,
                             isMessageInputExpanded: $isMessageInputExpanded,
                             messageText: onSavedMessages ? $savedMessageText : $accessoryMessageText,
-                            showOptions: onSavedMessages ? $savedMessageShowOptions : $accessoryShowOptions,
+                            showOptions: onSavedMessages ? savedMessagesShowOptionsBinding : $accessoryShowOptions,
                             isFilePickerPresented: onSavedMessages ? $savedMessageIsFilePickerPresented : $accessoryIsFilePickerPresented,
                             showPhotoPicker: onSavedMessages ? $savedMessageShowPhotoPicker : $accessoryShowPhotoPicker,
                             selectedFiles: onSavedMessages ? $savedMessageSelectedFiles : $accessorySelectedFiles,
@@ -279,6 +283,14 @@ struct MainTabContainerView: View {
             }
         }
         .animation(.smooth(duration: 0.28), value: navigationManager.shouldShowCustomTabBar)
+        .onChange(of: navigationManager.isSavedMessagesPresentedFromChatList) { _, isPresented in
+            if isPresented {
+                isMessageInputExpanded = true
+            } else if modernSelection != .savedMessages,
+                      !navigationManager.isChatListOverlayPresented {
+                isMessageInputExpanded = false
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             isKeyboardVisible = !isKeyboardHiding(notification: notification)
         }
@@ -374,6 +386,10 @@ struct MainTabContainerView: View {
 
     private var legacyTabContainer: some View {
         let onSavedMessages = navigationManager.activeRoute == .savedMessages
+            || navigationManager.isSavedMessagesPresentedFromChatList
+        let savedMessagesShowOptionsBinding = navigationManager.isSavedMessagesPresentedFromChatList
+            ? $navigationManager.chatListNotesShowOptions
+            : $savedMessageShowOptions
         return VStack(spacing: 0) {
             Group {
                 if onSavedMessages {
@@ -429,7 +445,7 @@ struct MainTabContainerView: View {
                                 activeTab: $selectedTab,
                                 isMessageInputExpanded: $isMessageInputExpanded,
                                 messageText: onSavedMessages ? $savedMessageText : $accessoryMessageText,
-                                showOptions: onSavedMessages ? $savedMessageShowOptions : $accessoryShowOptions,
+                                showOptions: onSavedMessages ? savedMessagesShowOptionsBinding : $accessoryShowOptions,
                                 isFilePickerPresented: onSavedMessages ? $savedMessageIsFilePickerPresented : $accessoryIsFilePickerPresented,
                                 showPhotoPicker: onSavedMessages ? $savedMessageShowPhotoPicker : $accessoryShowPhotoPicker,
                                 selectedFiles: onSavedMessages ? $savedMessageSelectedFiles : $accessorySelectedFiles,

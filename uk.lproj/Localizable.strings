@@ -424,6 +424,7 @@
 
 //MARK: SIDEBAR
 "CONVERSATIONS" = "ДІАЛОГИ";
+"RECENTS" = "НЕЩОДАВНІ";
 "Rename" = "Перейменувати";
 "AccountsCenter" = "Центр акаунтів";
 "AddChildAccount" = "Додати дитячий акаунт";

@@ -62,9 +62,7 @@ struct RenamePopupOverlay: View {
                 keyboardHeight = 0
             }
             .onChange(of: isShown) { _, newValue in
-                if !newValue {
-                    keyboardHeight = 0
-                }
+                keyboardHeight = 0
             }
         }
     }
@@ -75,7 +73,11 @@ struct RenamePopupOverlay: View {
         }
 
         let screenHeight = UIScreen.main.bounds.height
-        let overlap = max(0, screenHeight - keyboardFrame.minY - UIApplication.bottomSafeAreaInset)
-        return overlap + 25
+        guard keyboardFrame.minY < screenHeight else { return 0 }
+
+        let overlap = screenHeight - keyboardFrame.minY
+        guard overlap > 0, overlap <= screenHeight * 0.75 else { return 0 }
+
+        return overlap
     }
 }

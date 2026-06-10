@@ -18,24 +18,26 @@ struct UniversalHeaderView: View {
     var topPadding: CGFloat = 0
     var useCircleLeftButton: Bool = false
     var usePlainRightButton: Bool = false
+    var iconButtonBackgroundColor: Color? = nil
     var onLeftTap: (() -> Void)? = nil
     var onRightTap: (() -> Void)? = nil
-    
+
+    private var headerHeight: CGFloat {
+        iconButtonBackgroundColor == nil ? 42 : 44
+    }
+
+    private var resolvedTopPadding: CGFloat {
+        if topPadding > 0 {
+            return topPadding
+        }
+        return iconButtonBackgroundColor == nil ? 0 : 16
+    }
+
     var body: some View {
         HStack {
             if let leftImage = leftImage {
                 if useCircleLeftButton {
-                    Button(action: {
-                        onLeftTap?()
-                    }) {
-                        Image(leftImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    headerIconButton(image: leftImage, action: { onLeftTap?() })
                 } else {
                     UniversalCircleButton(action: {
                         onLeftTap?()
@@ -60,17 +62,12 @@ struct UniversalHeaderView: View {
                 .disabled(isRightDisabled)
             } else if let rightImage = rightImage {
                 if usePlainRightButton {
-                    Button(action: { onRightTap?() }) {
-                        Image(rightImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
-                            .foregroundColor(isRightDisabled ? .gray : activeRightColor)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isRightDisabled)
+                    headerIconButton(
+                        image: rightImage,
+                        action: { onRightTap?() },
+                        isDisabled: isRightDisabled,
+                        foregroundColor: isRightDisabled ? .gray : activeRightColor
+                    )
                 } else {
                     UniversalCircleButton(action: { onRightTap?() }) {
                         Image(rightImage)
@@ -88,8 +85,34 @@ struct UniversalHeaderView: View {
                     .foregroundColor(.primary)
             }
         }
+        .frame(height: headerHeight)
+        .padding(.top, resolvedTopPadding)
         .padding(.horizontal)
-        .padding(.top, topPadding)
-        .frame(height: 42)
+    }
+
+    @ViewBuilder
+    private func headerIconButton(
+        image: String,
+        action: @escaping () -> Void,
+        isDisabled: Bool = false,
+        foregroundColor: Color? = nil
+    ) -> some View {
+        Button(action: action) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .foregroundColor(foregroundColor)
+                .padding(iconButtonBackgroundColor == nil ? 0 : 10)
+                .background {
+                    if let iconButtonBackgroundColor {
+                        Circle().fill(iconButtonBackgroundColor)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
     }
 }

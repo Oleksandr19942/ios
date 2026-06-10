@@ -830,6 +830,7 @@
 "DeleteProfileMessage" = "Are you sure you want to delete your profile? This action cannot be undone.";
 "Confirm" = "Confirm";
 "Account" = "Account";
+"SwitchProfiles" = "Switch profiles";
 
 "AttachPhotos" = "Attach photos";
 "TakePhoto" = "Take photo";

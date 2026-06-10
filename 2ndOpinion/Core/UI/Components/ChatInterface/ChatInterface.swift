@@ -25,8 +25,6 @@ struct ChatInterface: View {
     @Binding var isSearchActive: Bool
     @Binding var showOptions: Bool
     var isChatListPresented: Bool = false
-    let selectedMainTab: ChatMainTab
-    let onSelectMainTab: (ChatMainTab) -> Void
     let onLeadingHeaderButtonTap: () -> Void
     let onTrailingHeaderButtonTap: () -> Void
     let onCreateChatButtonTap: () -> Void
@@ -72,6 +70,10 @@ struct ChatInterface: View {
     }
     
     private var chatMessagesBottomPadding: CGFloat {
+        if isSavedMessages {
+            return isKeyboardVisible ? 98 : 46
+        }
+
         if isKeyboardVisible {
             return 98
         }
@@ -532,8 +534,6 @@ struct ChatInterface: View {
             }
         } else {
             ChatInterfaceHeaderView(
-                selectedMainTab: selectedMainTab,
-                onSelectMainTab: onSelectMainTab,
                 onContextHeaderTap: {
                     hideKeyboard()
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
@@ -550,7 +550,6 @@ struct ChatInterface: View {
                 },
                 isSavedMessages: isSavedMessages,
                 messageCount: chatViewModel.messagesData.count,
-                savedItemCount: chatViewModel.savedItems.count,
                 chatTopic: chatViewModel.chat?.topic,
                 filesSubtitle: filesSubtitle,
                 user: userViewModel.user,

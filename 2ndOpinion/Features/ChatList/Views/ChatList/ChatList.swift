@@ -7,6 +7,15 @@
 
 import SwiftUI
 
+// MARK: - Destination
+
+private enum ChatListDestination: Hashable {
+    case notes
+    case mediaLibrary
+}
+
+// MARK: - ChatList
+
 struct ChatList: View {
     @EnvironmentObject var chatViewModel: ChatViewModel
     @EnvironmentObject var summaryViewModel: SummaryViewModel
@@ -16,15 +25,18 @@ struct ChatList: View {
     var selectedItem: Route
     var onLeadingHeaderButtonTap: () -> Void = {}
     var onTrailingHeaderButtonTap: () -> Void = {}
+    var onCreateChatButtonTap: () -> Void = {}
     var shouldDismissOnChatSelection: Bool = false
-    
+
     @State private var searchTask: Task<Void, Never>?
     @State private var showDeletePopup = false
     @State private var selectedChatForDeletion: ChatData?
     @State private var showRenamePopup = false
     @State private var selectedChatForRename: ChatData?
-    @State private var showFilesView = false
-    
+    @State private var navigationPath: [ChatListDestination] = []
+    @State private var lastSelectedAction: ChatListDestination?
+    @FocusState private var isSearchFieldFocused: Bool
+
     private var visibleChats: [ChatData] {
         let normalizedQuery = chatViewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
@@ -33,7 +45,7 @@ struct ChatList: View {
                   !topic.isEmpty else {
                 return false
             }
-            
+
             guard !normalizedQuery.isEmpty else { return true }
             return topic.lowercased().contains(normalizedQuery)
         }
@@ -53,25 +65,54 @@ struct ChatList: View {
     }
 
     var body: some View {
-        ZStack {
-            fullListLayout
-            
-            DeletePopupOverlay(
-                chatViewModel: chatViewModel,
-                isShown: $showDeletePopup,
-                selectedChat: selectedChatForDeletion,
-                userId: userViewModel.activeAccount?.id ?? userViewModel.user?.id
-            )
-            
-            RenamePopupOverlay(
-                isShown: $showRenamePopup,
-                selectedChat: selectedChatForRename,
-                chatViewModel: chatViewModel,
-                usesManualKeyboardTracking: true
-            )
+        NavigationStack(path: $navigationPath) {
+            ZStack {
+                fullListLayout
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+                DeletePopupOverlay(
+                    chatViewModel: chatViewModel,
+                    isShown: $showDeletePopup,
+                    selectedChat: selectedChatForDeletion,
+                    userId: userViewModel.activeAccount?.id ?? userViewModel.user?.id
+                )
+
+                RenamePopupOverlay(
+                    isShown: $showRenamePopup,
+                    selectedChat: selectedChatForRename,
+                    chatViewModel: chatViewModel,
+                    usesManualKeyboardTracking: false
+                )
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: ChatListDestination.self) { destination in
+                switch destination {
+                case .notes:
+                    SavedMessagesView(
+                        openSavedMessages: .constant(true),
+                        showOptions: $navigationManager.chatListNotesShowOptions,
+                        openSideBar: popToChatListRoot,
+                        managesChatListOverlayState: false
+                    )
+                    .toolbar(.hidden, for: .navigationBar)
+
+                case .mediaLibrary:
+                    FilesView(
+                        title: "Media library".localized,
+                        showsHeader: true,
+                        usesLeadingBackButton: true,
+                        onClose: popToChatListRoot
+                    )
+                    .toolbar(.hidden, for: .navigationBar)
+                }
+            }
         }
-        .sheet(isPresented: $showFilesView) {
-            FilesView(topPadding: 24)
+        .background(Color.background)
+        .onAppear {
+            syncOverlayState(for: navigationPath)
+        }
+        .onChange(of: navigationPath) { _, path in
+            syncOverlayState(for: path)
         }
         .onChange(of: chatViewModel.searchText) {
             searchTask?.cancel()
@@ -89,60 +130,211 @@ struct ChatList: View {
             searchTask = nil
         }
     }
-    
+
+    @discardableResult
+    private func dismissSearchKeyboardIfNeeded() -> Bool {
+        guard isSearchFieldFocused else { return false }
+        isSearchFieldFocused = false
+        hideKeyboard()
+        return true
+    }
+
+    private func syncOverlayState(for path: [ChatListDestination]) {
+        navigationManager.syncChatListNestedNavigation(
+            isNotesOpen: path.last == .notes,
+            isMediaLibraryOpen: path.last == .mediaLibrary
+        )
+    }
+
+    private func popToChatListRoot() {
+        navigationManager.syncChatListNestedNavigation(isNotesOpen: false, isMediaLibraryOpen: false)
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
+            navigationPath = []
+        }
+    }
+
+    private var highlightedAction: ChatListDestination? {
+        guard navigationPath.isEmpty else { return nil }
+        return lastSelectedAction
+    }
+
+    private func closeChatList() {
+        guard !dismissSearchKeyboardIfNeeded() else { return }
+        lastSelectedAction = nil
+        onTrailingHeaderButtonTap()
+    }
+
+    private func handleCreateChat() {
+        guard !dismissSearchKeyboardIfNeeded() else { return }
+        lastSelectedAction = nil
+        onCreateChatButtonTap()
+    }
+
+    private func openNotes() {
+        lastSelectedAction = .notes
+        navigationManager.syncChatListNestedNavigation(isNotesOpen: true, isMediaLibraryOpen: false)
+        navigationPath.append(.notes)
+    }
+
+    private func openMediaLibrary() {
+        lastSelectedAction = .mediaLibrary
+        navigationManager.syncChatListNestedNavigation(isNotesOpen: false, isMediaLibraryOpen: true)
+        navigationPath.append(.mediaLibrary)
+    }
+
+    // MARK: - Main list layout
+
     private var fullListLayout: some View {
         VStack(spacing: 0) {
-            ChatListHeaderView(
-                searchText: $chatViewModel.searchText,
-                onLeadingButtonTap: {
-                    onLeadingHeaderButtonTap()
-                    showFilesView = true
-                },
-                onTrailingButtonTap: onTrailingHeaderButtonTap
-            )
-            
-            Text("CONVERSATIONS".localized)
-                .font(.system(size: 16, weight: .medium))
-                .lineSpacing(4)
-                .foregroundColor(Color.black.opacity(0.32))
-                .padding(.top, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
+            ChatListHeaderView(onTrailingButtonTap: closeChatList)
 
-            List {
-                ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
-                    conversationListRow(chat, index: index, totalCount: visibleChats.count)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+            ScrollView {
+                VStack(spacing: 16) {
+                    actionsSection
+
+                    if !visibleChats.isEmpty {
+                        conversationsSection
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+            }
+            .overlay {
+                if isSearchFieldFocused {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            dismissSearchKeyboardIfNeeded()
+                        }
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .padding(.top, 8)
             .refreshable {
                 if let userId = userViewModel.user?.id {
                     await chatViewModel.fetchChats(userId)
                 }
             }
+
+            ChatListBottomBar(
+                searchText: $chatViewModel.searchText,
+                onCreateChatTap: handleCreateChat,
+                isSearchFieldFocused: $isSearchFieldFocused
+            )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.background)
     }
-    
+
+    // MARK: - Actions section
+
+    private var actionsSection: some View {
+        VStack(spacing: 0) {
+            actionRow(
+                customIcon: Image(.sideBarNote),
+                title: "Notes".localized,
+                isActive: highlightedAction == .notes
+            ) {
+                openNotes()
+            }
+
+            actionRow(
+                customIcon: Image(.sideBarLibrary),
+                title: "Library".localized,
+                isActive: highlightedAction == .mediaLibrary
+            ) {
+                openMediaLibrary()
+            }
+        }
+        .padding(8)
+        .background(chatListCardBackground)
+    }
+
+    private var conversationsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(.recentsChatList)
+                    .font(.system(size: 16, weight: .medium))
+
+                Text("RECENTS".localized)
+                    .font(.system(size: 16, weight: .medium))
+                    .lineSpacing(4)
+                    .foregroundColor(Constants.ForegroundForegroundTertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+
+            VStack(spacing: 0) {
+                ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
+                    conversationListRow(chat, index: index, totalCount: visibleChats.count)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
+        }
+        .background(chatListCardBackground)
+    }
+
+    private var chatListCardBackground: some View {
+        RoundedRectangle(cornerRadius: 32)
+            .fill(Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 32)
+                    .strokeBorder(Color.black.opacity(0.04), lineWidth: 1)
+            )
+    }
+
+    @ViewBuilder
+    private func actionRow(
+        customIcon: Image,
+        title: String,
+        isActive: Bool,
+        onTap: @escaping () -> Void
+    ) -> some View {
+        Button {
+            guard !dismissSearchKeyboardIfNeeded() else { return }
+            onTap()
+        } label: {
+            HStack(spacing: 8) {
+                customIcon
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(Color(hex: "#0A0A0A"))
+
+                Text(title)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color(hex: "#0A0A0A"))
+
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 48)
+            .background(
+                Capsule().fill(isActive ? Color.black.opacity(0.04) : Color.clear)
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.2), value: isActive)
+    }
+
+    // MARK: - Conversation row
+
     @ViewBuilder
     private func conversationListRow(_ chat: ChatData, index: Int, totalCount: Int) -> some View {
         let topic = (chat.topic ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let date = (chat.updatedAt ?? chat.createdAt)?.formatted(.dateTime.month(.abbreviated).day().year())
         let isLast = index == max(0, totalCount - 1)
-        
+        let isActiveChat = chat.id == chatViewModel.chat?.id
+
         ChatListRowView(
             topic: topic,
-            date: date,
             isPinned: chatViewModel.isChatPinned(chat),
+            isActive: isActiveChat,
             isLast: isLast,
             corners: rowCorners(for: index, totalCount: totalCount),
             onTap: {
+                guard !dismissSearchKeyboardIfNeeded() else { return }
+                lastSelectedAction = nil
                 Task {
                     await chatViewModel.switchToChat(chat, skip: false)
                     summaryViewModel.isFetchingChatSummaries = false
@@ -152,10 +344,13 @@ struct ChatList: View {
                     }
                 }
             },
+            isEmbeddedInCard: true,
             contextMenu: {
                 EditChatView(
                     isPinned: chatViewModel.isChatPinned(chat),
                     onRename: {
+                        isSearchFieldFocused = false
+                        hideKeyboard()
                         selectedChatForRename = chat
                         chatViewModel.forceFullWidthSidebar = true
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
@@ -178,29 +373,20 @@ struct ChatList: View {
     }
 
     private func rowCorners(for index: Int, totalCount: Int) -> UIRectCorner {
-        if totalCount <= 1 {
-            return .allCorners
-        }
-
-        if index == 0 {
-            return [.topLeft, .topRight]
-        }
-
-        if index == totalCount - 1 {
-            return [.bottomLeft, .bottomRight]
-        }
-
-        return []
+        .allCorners
     }
 }
 
+// MARK: - Row view
+
 private struct ChatListRowView<ContextMenuContent: View>: View {
     let topic: String
-    let date: String?
     let isPinned: Bool
+    let isActive: Bool
     let isLast: Bool
     let corners: UIRectCorner
     let onTap: () -> Void
+    var isEmbeddedInCard: Bool = false
     @ViewBuilder let contextMenu: () -> ContextMenuContent
 
     private var contextMenuPreviewShape: RoundedCorner {
@@ -210,7 +396,7 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
     private var contextMenuPreviewWidth: CGFloat {
         min(UIScreen.main.bounds.width - 32, 360)
     }
-    
+
     var body: some View {
         if #available(iOS 16.0, *) {
             interactiveRow
@@ -232,10 +418,10 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
             shape: RoundedCorner(radius: 32, corners: corners),
             showsDivider: !isLast
         )
-            .contentShape(Rectangle())
-            .onTapGesture {
-                onTap()
-            }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onTap()
+        }
     }
 
     private var contextMenuPreview: some View {
@@ -245,24 +431,15 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
 
     @ViewBuilder
     private func rowCard(shape: RoundedCorner, showsDivider: Bool) -> some View {
-        VStack(spacing: 0) {
+        let rowContent = VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(topic)
-                        .lineLimit(1)
-                        .font(.system(size: 16, weight: .regular))
-                        .lineSpacing(4)
-                        .foregroundStyle(Color(hex: "#0A0A0A"))
+                Text(topic)
+                    .lineLimit(1)
+                    .font(.system(size: 16, weight: .regular))
+                    .lineSpacing(4)
+                    .foregroundStyle(Color(hex: "#0A0A0A"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    if let date {
-                        Text(date)
-                            .font(.system(size: 14))
-                            .lineSpacing(6)
-                            .foregroundStyle(Color.black.opacity(0.56))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                
                 if isPinned {
                     Image(.pinChat)
                         .resizable()
@@ -270,16 +447,24 @@ private struct ChatListRowView<ContextMenuContent: View>: View {
                         .frame(width: 20, height: 20)
                 }
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
-            
-            if showsDivider {
-                Divider()
-                    .padding(.horizontal)
+            .padding(.horizontal, isEmbeddedInCard ? 12 : 16)
+            .padding(.vertical, isEmbeddedInCard ? 0 : 14)
+            .frame(height: isEmbeddedInCard ? 48 : nil)
+            .background {
+                if isEmbeddedInCard {
+                    Capsule().fill(isActive ? Color.black.opacity(0.04) : Color.clear)
+                }
             }
+            .animation(.easeInOut(duration: 0.2), value: isActive)
         }
-        .background(shape.fill(Color.white))
-        .clipShape(shape)
-        .compositingGroup()
+
+        if isEmbeddedInCard {
+            rowContent
+        } else {
+            rowContent
+                .background(shape.fill(Color.white))
+                .clipShape(shape)
+                .compositingGroup()
+        }
     }
 }

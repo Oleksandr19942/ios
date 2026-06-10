@@ -16,6 +16,10 @@ extension String {
         else { return NSLocalizedString(self, comment: "") }
         return NSLocalizedString(self, bundle: bundle, comment: "")
     }
+
+    func localized(with args: CVarArg...) -> String {
+        String(format: self.localized, arguments: args)
+    }
     
     func toImage() -> UIImage? {
         if let data = Data(base64Encoded: self, options: .ignoreUnknownCharacters){

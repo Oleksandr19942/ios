@@ -11,11 +11,8 @@ struct ChatInterfaceHeaderView: View {
     @EnvironmentObject var navigationManager: NavigationService
     @EnvironmentObject var userViewModel: UserViewModel
     private static let contentTopSpacing: CGFloat = 8
-    private static let defaultCenterContentWidth: CGFloat = 128
-    private static let ukrainianCenterContentWidth: CGFloat = 153
+    private static let centerContentWidth: CGFloat = 200
 
-    let selectedMainTab: ChatMainTab
-    let onSelectMainTab: (ChatMainTab) -> Void
     let onContextHeaderTap: () -> Void
     let onLeadingHeaderButtonTap: () -> Void
     let onTrailingHeaderButtonTap: () -> Void
@@ -23,7 +20,6 @@ struct ChatInterfaceHeaderView: View {
     let onFilesBackTap: () -> Void
     let isSavedMessages: Bool
     let messageCount: Int
-    let savedItemCount: Int
     let chatTopic: String?
     let filesSubtitle: String
     let user: UserDataModel?
@@ -35,45 +31,16 @@ struct ChatInterfaceHeaderView: View {
 
     @State private var resolvedAvatarImage: UIImage?
 
-    private var shouldShowChatNotesSegmentedControl: Bool {
-        if isSavedMessages {
-            return savedItemCount == 0
-        }
-
-        return messageCount == 0
-    }
-
-    private var shouldShowCenterSegmentedControl: Bool {
-        if isShowingFiles {
-            return false
-        }
-
-        if selectedMainTab == .notes {
-            return true
-        }
-
-        return shouldShowChatNotesSegmentedControl
-    }
-
     private var shouldShowTrailingAvatarButton: Bool {
         if isShowingFiles {
             return false
         }
 
-        if selectedMainTab == .notes {
+        if isSavedMessages {
             return true
         }
 
-        return shouldShowChatNotesSegmentedControl
-    }
-
-    private var centerContentWidth: CGFloat {
-        guard shouldShowCenterSegmentedControl else {
-            return Self.defaultCenterContentWidth
-        }
-
-        let isUkrainianLocale = Locale.current.identifier.lowercased().hasPrefix("uk")
-        return isUkrainianLocale ? Self.ukrainianCenterContentWidth : Self.defaultCenterContentWidth
+        return messageCount == 0
     }
 
     var body: some View {
@@ -95,9 +62,6 @@ struct ChatInterfaceHeaderView: View {
                 Spacer(minLength: 0)
 
                 ChatInterfaceHeaderCenterContent(
-                    shouldShowChatNotesSegmentedControl: shouldShowCenterSegmentedControl,
-                    selectedMainTab: selectedMainTab,
-                    onSelectMainTab: onSelectMainTab,
                     onContextHeaderTap: onContextHeaderTap,
                     isSavedMessages: isSavedMessages,
                     chatTopic: chatTopic,
@@ -108,9 +72,10 @@ struct ChatInterfaceHeaderView: View {
                     isMenuShown: isMenuShown,
                     isShowingFiles: isShowingFiles
                 )
-                .frame(width: centerContentWidth, height: 44)
+                .frame(width: Self.centerContentWidth, height: 44)
                 .contentShape(Rectangle())
                 .allowsHitTesting(!isShowingFiles)
+                .animation(.spring(response: 0.45, dampingFraction: 0.75), value: chatTopic != nil)
 
                 Spacer(minLength: 0)
 

@@ -19,12 +19,13 @@ struct UserMetricRow: View {
     var editingMetric: FocusState<UserMetricField?>.Binding
     let thisField: UserMetricField
     var leadingImage: ImageResource? = nil
+    var showImage: Bool = false
     let onBeginEditing: () -> Void
 
     private func filteredValue(_ newValue: String) -> String {
         let allowed = CharacterSet(charactersIn: "0123456789.,")
         let trimmed = newValue.filter { char in
-            allowed.contains(char.unicodeScalars.first!)
+            char.unicodeScalars.first.map { allowed.contains($0) } ?? false
         }
         let separator: Character = trimmed.first(where: { $0 == "," || $0 == "." }) ?? "."
         let normalized = trimmed.replacingOccurrences(of: ",", with: ".")
@@ -94,10 +95,15 @@ struct UserMetricRow: View {
                     .allowsHitTesting(isEditing)
                 if !isEditing {
                     Text(displayValue)
-                        .foregroundColor(Color.black.opacity(0.56))
+                        .foregroundStyle(.secondary)
                         .customFont(style: .bodyLRegular16_20)
                         .lineLimit(1)
                 }
+            }
+
+            if showImage {
+                Image(.arrowRightGray)
+                    .frame(width: 20, height: 20)
             }
         }
         .contentShape(Rectangle())

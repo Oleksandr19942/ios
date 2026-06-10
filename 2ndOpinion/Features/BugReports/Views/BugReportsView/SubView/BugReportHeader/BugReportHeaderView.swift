@@ -2,8 +2,6 @@
 //  BugReportHeaderView.swift
 //  2ndOpinion
 //
-//  Created by Oleksandr Metelev on 28.04.2026.
-//
 
 import SwiftUI
 
@@ -14,9 +12,14 @@ struct BugReportHeaderView: View {
         HStack {
             Button(action: onClose) {
                 Image(.closeAccount)
+                    .renderingMode(.template)
+                    .foregroundStyle(Color.primary)
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.black)
-                    .padding(8)
+                    .padding(10)
+                    .background(
+                        Circle()
+                            .fill(Color.black.opacity(0.04))
+                    )
             }
             .buttonStyle(.plain)
 
@@ -24,12 +27,12 @@ struct BugReportHeaderView: View {
 
             Text("Report a bug".localized)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(Color.primary)
 
             Spacer()
 
             Color.clear
-                .frame(width: 40, height: 40)
+                .frame(width: 44, height: 44)
         }
     }
 }

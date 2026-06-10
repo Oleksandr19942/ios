@@ -27,6 +27,8 @@ final class NavigationService: ObservableObject {
     @Published var lastActiveMainTab: MainTab = .profile
     @Published var opensChatRouteOnSearchTab: Bool = true
     @Published var isChatListOverlayPresented: Bool = false
+    @Published var isSavedMessagesPresentedFromChatList: Bool = false
+    @Published var chatListNotesShowOptions: Bool = false
     @Published var isFilesPresentedInChat: Bool = false
     @Published var isBugReportPresentedInChat: Bool = false
     @Published var isSoapDetailsFlowPresented: Bool = false
@@ -70,6 +72,23 @@ final class NavigationService: ObservableObject {
 
     func setPendingUploadDeepLink(_ link: UploadDeepLink) {
         pendingUploadDeepLink = link
+    }
+
+    /// Keeps tab bar and ChatList overlay flags in sync while navigating inside ChatList.
+    func syncChatListNestedNavigation(isNotesOpen: Bool, isMediaLibraryOpen: Bool) {
+        isSavedMessagesPresentedFromChatList = isNotesOpen
+        isFilesPresentedInChat = isMediaLibraryOpen
+        isChatListOverlayPresented = !isNotesOpen
+        if !isNotesOpen {
+            chatListNotesShowOptions = false
+        }
+    }
+
+    func resetChatListOverlayState() {
+        isChatListOverlayPresented = false
+        isSavedMessagesPresentedFromChatList = false
+        isFilesPresentedInChat = false
+        chatListNotesShowOptions = false
     }
 
     var shouldShowCustomTabBar: Bool {

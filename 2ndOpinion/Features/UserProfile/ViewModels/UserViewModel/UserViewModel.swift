@@ -21,7 +21,7 @@ extension User: Identifiable {
 }
 
 @MainActor
-class UserViewModel: ObservableObject {
+final class UserViewModel: ObservableObject {
     @Published var user: UserDataModel?
     @Published var activeAccount: User?
     @Published var associatedAccounts: [User] = []
@@ -147,43 +147,35 @@ class UserViewModel: ObservableObject {
         isProfileLoading = true
         defer { isProfileLoading = false }
         
-        do {
-            await fetchUserByID(userId)
-            
-            guard let loadedUser = user else {
-                Crashlytics.crashlytics().log("loadUserProfile: user not found for id \(userId)")
-                isProfileComplete = false
-                hasCompletedOnboarding = false
-                lastOnboardingStep = .accountProfile
-                return
-            }
-            
-            if !skipOnboardingCheck,
-               let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
-               let savedStep = OnboardingStep(rawValue: stepRaw) {
-                isProfileComplete = false
-                hasCompletedOnboarding = false
-                lastOnboardingStep = savedStep
-            } else if loadedUser.isProfileComplete {
-                isProfileComplete = true
-                hasCompletedOnboarding = true
-                lastOnboardingStep = .chat
-                UserDefaults.standard.removeObject(forKey: "onboardingStep")
-            } else if !skipOnboardingCheck {
-                isProfileComplete = false
-                hasCompletedOnboarding = false
-                lastOnboardingStep = .accountProfile
-                UserDefaults.standard.set(
-                    OnboardingStep.accountProfile.rawValue,
-                    forKey: "onboardingStep"
-                )
-            }
-        } catch {
-            Crashlytics.crashlytics().log("Unexpected error in loadUserProfile: \(error.localizedDescription)")
-            user = nil
+        await fetchUserByID(userId)
+
+        guard let loadedUser = user else {
+            Crashlytics.crashlytics().log("loadUserProfile: user not found for id \(userId)")
             isProfileComplete = false
             hasCompletedOnboarding = false
             lastOnboardingStep = .accountProfile
+            return
+        }
+
+        if !skipOnboardingCheck,
+           let stepRaw = UserDefaults.standard.value(forKey: "onboardingStep") as? Int,
+           let savedStep = OnboardingStep(rawValue: stepRaw) {
+            isProfileComplete = false
+            hasCompletedOnboarding = false
+            lastOnboardingStep = savedStep
+        } else if loadedUser.isProfileComplete {
+            isProfileComplete = true
+            hasCompletedOnboarding = true
+            lastOnboardingStep = .chat
+            UserDefaults.standard.removeObject(forKey: "onboardingStep")
+        } else if !skipOnboardingCheck {
+            isProfileComplete = false
+            hasCompletedOnboarding = false
+            lastOnboardingStep = .accountProfile
+            UserDefaults.standard.set(
+                OnboardingStep.accountProfile.rawValue,
+                forKey: "onboardingStep"
+            )
         }
     }
     
@@ -254,20 +246,48 @@ class UserViewModel: ObservableObject {
         }
     }
     
-    func saveUser() async {
-        guard isFormValid else {
+    @discardableResult
+    func applyNameChangesToUser() -> Bool {
+        guard isFormValid, let currentUser = user else {
             showAlert = true
-            return
+            return false
         }
-        user?.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
-        user?.middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
-        user?.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
-        user?.displayName = generateDisplayName()
-        await updateUser(user: user!)
+
+        let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedMiddle = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        currentUser.firstName = trimmedFirst
+        currentUser.middleName = trimmedMiddle
+        currentUser.lastName = trimmedLast
+        currentUser.displayName = generateDisplayName()
+
+        firstName = trimmedFirst
+        middleName = trimmedMiddle
+        lastName = trimmedLast
+        tempFirstName = trimmedFirst
+        tempMiddleName = trimmedMiddle
+        tempLastName = trimmedLast
+
+        syncAmplifyUserCaches(with: currentUser)
+        return true
+    }
+
+    func saveUserInBackground() {
+        guard let currentUser = user else { return }
+        Task {
+            await updateUser(user: currentUser, showsLoadingIndicator: false)
+        }
+    }
+
+    func saveUser() async {
+        guard applyNameChangesToUser() else { return }
+        guard let currentUser = user else { return }
+        await updateUser(user: currentUser)
     }
     
     func hasUnsavedChanges() -> Bool {
-        firstName != tempFirstName || middleName != tempMiddleName || lastName != tempLastName
+        hasChanges
     }
     
     func resetToTemporaryValues() {
@@ -299,21 +319,19 @@ class UserViewModel: ObservableObject {
     
     func updateUserProfile(for type: SelectionType, value: String?) async {
         guard let updatedUser = user else { return }
-        
-        let finalValue = value ?? nil
 
         switch type {
-        case .smoking: updatedUser.smoking = finalValue
-        case .alcohol: updatedUser.alcohol = finalValue
-        case .sleep: updatedUser.sleep = finalValue
-        case .activity: updatedUser.activity = finalValue
-        case .gender: updatedUser.gender = finalValue
-        case .bloodType: updatedUser.bloodType = finalValue
-        case .ethnicity: updatedUser.ethnicity = finalValue
-        case .conditions: updatedUser.medicalConditions = finalValue
-        case .allergies: updatedUser.allergies = finalValue
+        case .smoking: updatedUser.smoking = value
+        case .alcohol: updatedUser.alcohol = value
+        case .sleep: updatedUser.sleep = value
+        case .activity: updatedUser.activity = value
+        case .gender: updatedUser.gender = value
+        case .bloodType: updatedUser.bloodType = value
+        case .ethnicity: updatedUser.ethnicity = value
+        case .conditions: updatedUser.medicalConditions = value
+        case .allergies: updatedUser.allergies = value
         case .language:
-            updatedUser.language = finalValue.map { LanguageService.shared.backendLanguageValue($0) }
+            updatedUser.language = value.map { LanguageService.shared.backendLanguageValue($0) }
             if let val = value {
                 LanguageService.shared.currentLanguage = LanguageService.shared.normalizedLanguageCode(val)
             }

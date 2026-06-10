@@ -36,6 +36,7 @@ struct BottomOverlaySheet<SheetContent: View>: View {
                 .allowsHitTesting(isPresented)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .allowsHitTesting(isPresented)
         .animation(.easeInOut(duration: 0.3), value: isPresented)
     }
 }

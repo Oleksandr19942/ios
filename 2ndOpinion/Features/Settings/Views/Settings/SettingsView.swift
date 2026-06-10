@@ -2,8 +2,6 @@
 //  SettingsView.swift
 //  2ndOpinion
 //
-//  Created by Oleksandr Metelev on 06.11.2025.
-//
 
 import SwiftUI
 
@@ -21,161 +19,51 @@ struct SettingsView: View {
     @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
     @State private var isLoading = false
-    @State private var selectedImage: UIImage?
-    @State private var showUploadMenu = false
-    @State private var isShowingPhotoPicker = false
-    @State private var isShowingCamera = false
     @State private var navigateToAppleHealthSync = false
     @State private var showLogOutModal = false
-    @State private var showDeleteProfileChild = false
     @State private var showSyncLocation = false
+    @State private var showBugReport = false
+    @State private var showManageProfiles = false
+
+    private var isHealthKitConnected: Bool {
+        userViewModel.user?.isConnected == true
+    }
+
+    private var isLocationSharingEnabled: Bool {
+        userViewModel.locationString != nil
+    }
 
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
                 VStack(alignment: .leading) {
-                    UniversalHeaderView(leftImage: "close_profile", title: "AccountSettings".localized, useCircleLeftButton: false, onLeftTap: {
-                        dismiss()
-                    })
+                    UniversalHeaderView(
+                        leftImage: "close_profile",
+                        title: "AccountSettings".localized,
+                        useCircleLeftButton: false,
+                        onLeftTap: { dismiss() }
+                    )
                     .padding(.top, 24)
 
-                    ScrollView{
-                        VStack(alignment: .leading) {
-                            UserAvatarInfoView(
-                                selectedImage: $selectedImage,
-                                isShowingPhotoPicker: $showUploadMenu
-                            )
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
                             SubscriptionPromoBannerView()
-                            if subscriptionViewModel.isPremiumUser {
-                                UniversalSectionView {
-                                    UniversalRowView(title: "Subscription".localized, subtitle: "2ND Opinion Pro", leadingImage: .sbSettings) { }
-                                }
-                            }
-                            SettingsSectionHeaderView(title: "GENERAL".localized)
-                                .padding(.bottom, -6)
-                            UniversalSectionView {
-                                UniversalRowView(
-                                    title: SelectionType.language.localizedTitle,
-                                    subtitle: LanguageService.shared.displayLanguage(languageManager.currentLanguage),
-                                    showImage: true,
-                                    leadingImage: .languageSettings,
-                                ) {
-                                    selectedType = .language
-                                }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(
-                                    title: "Region".localized,
-                                    subtitle: userViewModel.locationString ?? "title_not_set".localized,
-                                    showImage: true,
-                                    leadingImage: .regionSettings
-                                ) {
-                                    if userViewModel.locationString == nil {
-                                        showSyncLocation = true
-                                    }
-                                }
-                            }
+                            profilesRow
+
+                            generalSection
 
                             if userViewModel.user?.accountType != .child {
-                                SettingsSectionHeaderView(title: "CONNECTED APPS".localized)
-                                    .padding(.bottom, -6)
-                                UniversalSectionView {
-                                    UniversalRowView(
-                                        title: "AppleHealth".localized,
-                                        subtitle: userViewModel.user?.isConnected == true ? "Connected".localized : "NotConnected".localized,
-                                        subtitleColor: userViewModel.user?.isConnected == true ? .green : .red,
-                                        leadingImage: .ahSettings
-                                    ) {
-                                        if userViewModel.user?.isConnected != true {
-                                            navigateToAppleHealthSync = true
-                                        }
-                                    }
-                                }
+                                connectedAppsSection
                             }
 
-                            SettingsSectionHeaderView(title: "SupportAndLegalPolicies".localized)
-                                .padding(.bottom, -6)
-                            UniversalSectionView {
-                                UniversalRowView(title: "HelpCenter".localized, showImage: true, leadingImage: .hcSettings) {
-                                    open(urlString: Constants.helpCenter)
-                                }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "TermsOfService".localized, showImage: true, leadingImage: .tofsSettings) {
-                                    open(urlString: Constants.terms)
-                                }
-                                UniversalDivider(leadingPadding: 50, trailingPadding: 16)
-                                UniversalRowView(title: "PrivacyPolicy".localized, showImage: true, leadingImage: .ppSettings) {
-                                    open(urlString: Constants.privacy)
-                                }
-                            }
+                            supportSection
 
+                            signOutRow
 
-                            UniversalSectionView {
-                                UniversalRowView(title: "Log out".localized, showImage: true, leadingImage: .accountLogOut) {
-                                    logOutTapped()
-                                }
-                                .buttonStyle(BorderlessButtonStyle())
-                                .confirmationDialog(
-                                    "LogOutConfirmationTitle".localized,
-                                    isPresented: $showLogOutModal,
-                                    titleVisibility: .visible
-                                ) {
-                                    Button("LogOutButton".localized, role: .destructive) {
-                                        confirmLogOut()
-                                    }
-                                    Button("CancelButton".localized, role: .cancel) { }
-                                }
-                            }
-
-
-                            if userViewModel.user?.accountType == .child {
-                                UniversalSectionView {
-                                    UniversalRowView(
-                                        title: "Delete account".localized,
-                                        textColor: .backgroundRed,
-                                        leadingImage: .contextMenuDelete
-                                    ) {
-                                        deleteProfileChild()
-                                    }
-                                        .buttonStyle(BorderlessButtonStyle())
-                                        .confirmationDialog(
-                                            "DeleteProfileMessage".localized,
-                                            isPresented: $showDeleteProfileChild,
-                                            titleVisibility: .visible
-                                        ) {
-                                            Button("Confirm".localized, role: .destructive) {
-                                                confirmDeleteProfileChild()
-                                            }
-                                            Button("Cancel".localized, role: .cancel) { }
-                                        }
-                                }
-                            }
-
-                            if userViewModel.user?.accountType != .child {
-                                UniversalSectionView {
-                                    UniversalRowView(
-                                        title: "Delete account".localized,
-                                        textColor: .backgroundRed,
-                                        leadingImage: .contextMenuDelete
-                                    ) {
-                                        deleteProfileTapped()
-                                    }
-                                        .buttonStyle(BorderlessButtonStyle())
-                                        .confirmationDialog(
-                                            "DeleteProfileMessage".localized,
-                                            isPresented: $showDeleteProfileModal,
-                                            titleVisibility: .visible
-                                        ) {
-                                            Button("Confirm".localized, role: .destructive) {
-                                                confirmDeleteProfile()
-                                            }
-                                            Button("Cancel".localized, role: .cancel) { }
-                                        }
-                                }
-                            }
+                            deleteAccountRow
 
                             ProfileVersionView()
-
-                            Spacer()
+                                .padding(.bottom, 24)
                         }
                     }
                 }
@@ -184,16 +72,6 @@ struct SettingsView: View {
                     if let url = websiteViewModel.selectedURL {
                         SafariSheetView(url: url)
                     }
-                }
-                .sheet(isPresented: $isShowingPhotoPicker) {
-                    PhotoPicker(selectedImage: $selectedImage)
-                        .edgesIgnoringSafeArea(.all)
-                }
-                .sheet(isPresented: $isShowingCamera) {
-                    ImagePicker(sourceType: .camera) { image in
-                        selectedImage = image
-                    }
-                    .edgesIgnoringSafeArea(.all)
                 }
                 .navigationDestination(item: $selectedType) { type in
                     EditUserProfileView(
@@ -208,6 +86,9 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .navigationDestination(isPresented: $showManageProfiles) {
+                    ManageProfilesView()
+                }
                 .overlay {
                     if isLoading {
                         ZStack {
@@ -218,53 +99,13 @@ struct SettingsView: View {
                     }
                 }
 
-                if showUploadMenu {
-                    Color.black.opacity(0.001)
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            showUploadMenu = false
-                        }
-                }
-
-                if showUploadMenu {
-                    VStack(spacing: 0) {
-                        MedicationMenuRowView(title: "AttachPhotos".localized, imageName: "ic_add_photo") {
-                            showUploadMenu = false
-                            isShowingPhotoPicker = true
-                        }
-                        UniversalDivider()
-                        MedicationMenuRowView(title: "TakePhoto".localized, imageName: "ic_camera") {
-                            showUploadMenu = false
-                            isShowingCamera = true
-                        }
-                        if selectedImage != nil || userViewModel.user?.avatar != nil {
-                            UniversalDivider()
-
-                            MedicationMenuRowView(
-                                title: "RemovePhoto".localized,
-                                imageName: "ic_trash_red",
-                                action: {
-                                    selectedImage = nil
-                                    showUploadMenu = false
-                                    Task {
-                                        await userViewModel.removeUserAvatar()
-                                    }
-                                },
-                                titleColor: .backgroundRed
-                            )
-                        }
-                    }
-                    .frame(width: 250)
-                    .background(
-                        RoundedRectangle(cornerRadius: 34)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 34))
-                    .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
-                    .shadow(color: .black.opacity(0.18), radius: 24, x: 6, y: 14)
-                    .padding(.top, 200)
+                if showBugReport {
+                    bugReportOverlay
+                        .transition(.opacity)
+                        .zIndex(10)
                 }
             }
+            .animation(.easeInOut(duration: 0.2), value: showBugReport)
             .task {
                 healthKitManager.refreshHealthKitActiveState()
             }
@@ -272,22 +113,221 @@ struct SettingsView: View {
                 SyncLocationView(userViewModel: userViewModel)
             }
             .sheet(isPresented: $navigateToAppleHealthSync) {
-                SyncAppleHealthView(
-                    isFromProfile: true
-                )
-                .environmentObject(userViewModel)
+                SyncAppleHealthView(isFromProfile: true)
+                    .environmentObject(userViewModel)
             }
         }
     }
+
+    @ViewBuilder
+    private var bugReportOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.2)
+                .ignoresSafeArea()
+            BugReportsView(onClose: {
+                withAnimation { showBugReport = false }
+            })
+        }
+    }
+
+    // MARK: - Profiles Row
+
+    @ViewBuilder
+    private var profilesRow: some View {
+        UniversalSectionView(topPadding: 0) {
+            Button {
+                showManageProfiles = true
+            } label: {
+                HStack(spacing: 8) {
+                    StackedAvatarsView(accounts: userViewModel.sortedAssociatedAccounts)
+
+                    Text("Profiles".localized)
+                        .customFont(style: .bodyLRegular16_20)
+                        .foregroundColor(Constants.ForegroundForegroundPrimary)
+                        .padding(.leading, 4)
+
+                    Spacer()
+
+                    Image(.arrowRightGray)
+                        .frame(width: 20, height: 20)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 52)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, 8)
+    }
+
+    // MARK: - General Section
+
+    @ViewBuilder
+    private var generalSection: some View {
+        SettingsSectionGroup(title: "GENERAL".localized) {
+            UniversalRowView(
+                title: "Email".localized,
+                subtitle: userViewModel.user?.email, leadingImage: .emailSettings
+            )
+
+            UniversalDivider(leadingPadding: 16, trailingPadding: 16)
+
+            UniversalRowView(
+                title: SelectionType.language.localizedTitle,
+                subtitle: LanguageService.shared.displayLanguage(languageManager.currentLanguage),
+                showImage: true,
+                leadingImage: .languageSettings
+            ) {
+                selectedType = .language
+            }
+
+            UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+
+            SettingsToggleRowView(
+                title: "ShareLiveLocation".localized,
+                leadingImage: .shareLocationsSettings,
+                isOn: Binding(
+                    get: { isLocationSharingEnabled },
+                    set: { isOn in
+                        if isOn && !isLocationSharingEnabled {
+                            showSyncLocation = true
+                        }
+                    }
+                )
+            )
+
+            UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+
+            UniversalRowView(
+                title: "Region".localized,
+                subtitle: userViewModel.locationString ?? "title_not_set".localized,
+                leadingImage: .regionSettings
+            ) {
+                if userViewModel.locationString == nil {
+                    showSyncLocation = true
+                }
+            }
+        }
+    }
+
+    // MARK: - Connected Apps Section
+
+    @ViewBuilder
+    private var connectedAppsSection: some View {
+        SettingsSectionGroup(title: "CONNECTED APPS".localized) {
+            SettingsToggleRowView(
+                title: "AppleHealth".localized,
+                leadingImage: .ahSettings,
+                isOn: Binding(
+                    get: { isHealthKitConnected },
+                    set: { isOn in
+                        if isOn && !isHealthKitConnected {
+                            navigateToAppleHealthSync = true
+                        }
+                    }
+                )
+            )
+        }
+    }
+
+    // MARK: - Support & Legal Section
+
+    @ViewBuilder
+    private var supportSection: some View {
+        SettingsSectionGroup(title: "SupportAndLegalPolicies".localized) {
+            UniversalRowView(
+                title: "Report a bug".localized,
+                leadingImage: .bugReportSettings,
+            ) {
+                withAnimation { showBugReport = true }
+            }
+
+            UniversalDivider(leadingPadding: 16, trailingPadding: 16)
+
+            UniversalRowView(
+                title: "HelpCenter".localized,
+                leadingImage: .hcSettings
+            ) {
+                open(urlString: Constants.helpCenter)
+            }
+
+            UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+
+            UniversalRowView(
+                title: "TermsOfService".localized,
+                leadingImage: .tofsSettings
+            ) {
+                open(urlString: Constants.terms)
+            }
+
+            UniversalDivider(leadingPadding: 50, trailingPadding: 16)
+
+            UniversalRowView(
+                title: "PrivacyPolicy".localized,
+                leadingImage: .ppSettings
+            ) {
+                open(urlString: Constants.privacy)
+            }
+        }
+    }
+
+    // MARK: - Sign Out
+
+    @ViewBuilder
+    private var signOutRow: some View {
+        UniversalSectionView {
+            UniversalRowView(
+                title: "Log out".localized,
+                leadingImage: .accountLogOut
+            ) {
+                logOutTapped()
+            }
+            .buttonStyle(BorderlessButtonStyle())
+            .confirmationDialog(
+                "LogOutConfirmationTitle".localized,
+                isPresented: $showLogOutModal,
+                titleVisibility: .visible
+            ) {
+                Button("LogOutButton".localized, role: .destructive) { confirmLogOut() }
+                Button("CancelButton".localized, role: .cancel) { }
+            }
+        }
+    }
+
+    // MARK: - Delete Account
+
+    @ViewBuilder
+    private var deleteAccountRow: some View {
+        if userViewModel.user?.accountType != .child {
+            UniversalSectionView {
+                UniversalRowView(
+                    title: "Delete account".localized,
+                    textColor: .backgroundRed,
+                    leadingImage: .contextMenuDelete
+                ) {
+                    deleteProfileTapped()
+                }
+                .buttonStyle(BorderlessButtonStyle())
+                .confirmationDialog(
+                    "DeleteProfileMessage".localized,
+                    isPresented: $showDeleteProfileModal,
+                    titleVisibility: .visible
+                ) {
+                    Button("Confirm".localized, role: .destructive) { confirmDeleteProfile() }
+                    Button("Cancel".localized, role: .cancel) { }
+                }
+            }
+        }
+    }
+
+    // MARK: - Actions
 
     private func open(urlString: String) {
         guard let url = URL(string: urlString) else { return }
         websiteViewModel.openLink(url)
     }
 
-    private func deleteProfileTapped() {
-        showDeleteProfileModal = true
-    }
+    private func deleteProfileTapped() { showDeleteProfileModal = true }
 
     private func confirmDeleteProfile() {
         isLoading = true
@@ -310,18 +350,14 @@ struct SettingsView: View {
         }
     }
 
-    private func logOutTapped() {
-        showLogOutModal = true
-    }
+    private func logOutTapped() { showLogOutModal = true }
 
     private func confirmLogOut() {
-        Task {
-            await signOutAndNavigate()
-        }
+        Task { await signOutAndNavigate() }
     }
 
     private func signOutAndNavigate() async {
-        await AuthService().signOut() {
+        await AuthService().signOut {
             chatViewModel.clearChatData()
             userViewModel.clearUserData()
             healthKitManager.reset()
@@ -331,40 +367,65 @@ struct SettingsView: View {
         }
     }
 
-    private func deleteProfileChild() {
-        showDeleteProfileChild = true
+}
+
+// MARK: - StackedAvatarsView
+
+private struct StackedAvatarsView: View {
+    let accounts: [User]
+    private let avatarSize: CGFloat = 28
+    private let overlap: CGFloat = 8
+
+    private var displayedAccounts: [User] {
+        Array(accounts.prefix(2))
     }
 
-    private func confirmDeleteProfileChild() {
-        isLoading = true
-        Task { @MainActor in
-            defer { isLoading = false }
-            guard userViewModel.user?.accountType == .child else { return }
-
-            guard let amplifyUser = userViewModel.user?.toAmplifyUser() else { return }
-            await userViewModel.deleteChildUser(user: amplifyUser)
-            guard userViewModel.errorMessage == nil else { return }
-
-            guard let mainAccount = userViewModel.associatedAccounts.first(where: { $0.accountType == .main }) else { return }
-            userViewModel.switchAccount(selectedAccount: mainAccount)
-
-            guard let userID = userViewModel.activeAccount?.id else { return }
-            await userViewModel.fetchUserByID(userID)
-
-            navigationManager.showSettingsView = false
-            navigationManager.showAccountView = false
-            userViewModel.openUserProfile = false
-            chatViewModel.clearChatData()
-            chatViewModel.stopListening()
-            summaryViewModel.stopListening()
-            userViewModel.stopUserSubscription()
-
-            await chatViewModel.fetchChats(userID)
-            if let chat = chatViewModel.chat {
-                await chatViewModel.fetchMessagesForChat(chatId: chat.id)
+    var body: some View {
+        HStack(spacing: -overlap) {
+            ForEach(Array(displayedAccounts.enumerated()), id: \.element.id) { index, user in
+                SingleAvatarView(user: user, size: avatarSize)
+                    .zIndex(index == 0 ? 1 : 0)
             }
+        }
+        .frame(
+            width: displayedAccounts.count > 1
+                ? avatarSize * 2 - overlap
+                : avatarSize,
+            height: avatarSize
+        )
+    }
+}
 
-            dismiss()
+private struct SingleAvatarView: View {
+    let user: User
+    let size: CGFloat
+    @State private var avatarImage: UIImage?
+
+    var body: some View {
+        Group {
+            if let image = avatarImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                ZStack {
+                    Circle()
+                        .fill(Color.black.opacity(0.04))
+                    Text(user.initials)
+                        .font(.system(size: size * 0.42, weight: .regular))
+                        .foregroundColor(Color(hex: "#a3a3a3"))
+                }
+                .frame(width: size, height: size)
+            }
+        }
+        .overlay(
+            Circle()
+                .strokeBorder(Color.white, lineWidth: 2)
+        )
+        .task(id: user.avatar) {
+            avatarImage = await AvatarStorageService.loadImage(from: user.avatar, userID: user.id)
         }
     }
 }

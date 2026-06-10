@@ -33,6 +33,7 @@ struct BirthdayPickerSheet: View {
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .onAppear {
             hasDateChanged = false
+            viewModel.syncBirthdayPickerSelection()
         }
     }
 }
@@ -44,7 +45,11 @@ func sheetToolbar(title: String, onClose: @escaping () -> Void) -> some View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(.black)
                 .frame(width: 44, height: 44)
+                .background(Constants.FillsFillsSecondary)
+                .clipShape(Circle())
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
 
         Spacer()
 

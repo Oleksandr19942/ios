@@ -75,8 +75,6 @@ struct ChatView: View {
                     isSearchActive: $isSearchActive,
                     showOptions: showOptionsBinding,
                     isChatListPresented: isChatListPresented,
-                    selectedMainTab: .chat,
-                    onSelectMainTab: switchMainSection,
                     onLeadingHeaderButtonTap: {
                         hideKeyboard()
                         focusedField = false
@@ -96,7 +94,6 @@ struct ChatView: View {
                     },
                     accountOverlayNamespace: accountOverlayNamespace,
                     accountOverlayHeroID: "accountOverlayHero",
-                    onViewNotesFromToast: { switchMainSection(to: .notes) },
                     isSavedMessages: false
                 )
                 .task(id: searchText) {
@@ -129,40 +126,37 @@ struct ChatView: View {
                             isChatListPresented = false
                         }
                     },
+                    onCreateChatButtonTap: {
+                        Task {
+                            await createNewChat()
+                            withAnimation(.spring(response: 0.36, dampingFraction: 0.9)) {
+                                isChatListPresented = false
+                            }
+                        }
+                    },
                     shouldDismissOnChatSelection: true
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea()
                 .transition(.move(edge: .leading))
                 .zIndex(10)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: isChatListPresented) { _, isPresented in
-            navigationManager.isChatListOverlayPresented = isPresented
+            if isPresented {
+                navigationManager.syncChatListNestedNavigation(isNotesOpen: false, isMediaLibraryOpen: false)
+            } else {
+                navigationManager.resetChatListOverlayState()
+            }
         }
         .onDisappear {
-            navigationManager.isChatListOverlayPresented = false
+            if !isChatListPresented {
+                navigationManager.resetChatListOverlayState()
+            }
         }
     }
     
     // MARK: - Actions
-
-    @MainActor
-    private func switchMainSection(to tab: ChatMainTab) {
-        guard tab == .notes else { return }
-
-        navigationManager.savedMessagesTrailingAccessoryIcon = trailingAccessoryIcon
-        focusedField = false
-        isSearchActive = false
-        searchText = ""
-        showOptionsBinding.wrappedValue = false
-        chatViewModel.isSelectingMessages = false
-        chatViewModel.selectedMessageIDs.removeAll()
-        summaryViewModel.hideSummaryPopups()
-        hideKeyboard()
-        navigationManager.navigateToChatMainSection(.savedMessages)
-    }
 
     @MainActor
     private func createNewChat() async {

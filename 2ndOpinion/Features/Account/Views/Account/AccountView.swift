@@ -34,9 +34,10 @@ struct AccountView: View {
             UniversalHeaderView(
                 leftImage: "closeAccount",
                 rightImage: "accountSettings",
-                title: "Account".localized,
+                title: "SwitchProfiles".localized,
                 useCircleLeftButton: true,
                 usePlainRightButton: true,
+                iconButtonBackgroundColor: Constants.FillsFillsSecondary,
                 onLeftTap: {
                     withAnimation(.spring()) {
                         isPresented = false
@@ -110,7 +111,6 @@ struct AccountView: View {
         .onAppear {
             hideKeyboard()
         }
-        .padding(.top, 6)
         .glassCardStyle(cornerRadius: 32, shadow: .top)
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionView(showSheet: $showSubscriptionSheet)

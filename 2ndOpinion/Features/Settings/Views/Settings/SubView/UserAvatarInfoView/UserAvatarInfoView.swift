@@ -7,67 +7,55 @@
 
 import SwiftUI
 
+struct AvatarAnchorBoundsKey: PreferenceKey {
+    typealias Value = Anchor<CGRect>?
+
+    static var defaultValue: Value = nil
+
+    static func reduce(value: inout Value, nextValue: () -> Value) {
+        if let next = nextValue() {
+            value = next
+        }
+    }
+}
+
 struct UserAvatarInfoView: View {
     @EnvironmentObject var userViewModel: UserViewModel
+    let isEditMode: Bool
+    @Binding var isUploadMenuPresented: Bool
+    @Binding var isPhotoPickerPresented: Bool
+    @Binding var isCameraPresented: Bool
     @Binding var selectedImage: UIImage?
-    @Binding var isShowingPhotoPicker: Bool
-    var onEditTap: () -> Void = {}
 
     @State private var resolvedAvatarImage: UIImage?
 
+    private let avatarSize: CGFloat = 96
+
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack(alignment: .bottomTrailing) {
-                if let image = resolvedAvatarImage {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 96, height: 96)
-                        .clipShape(Circle())
-                } else {
-                    ZStack {
-                        Image(.rectangle)
-                            .resizable()
-                            .frame(width: 96, height: 96)
+        VStack() {
+            avatarView
 
-                        Text(userViewModel.user?.initials ?? "")
-                            .foregroundColor(.grey153)
-                            .customFont(style: .h1Regular)
-                    }
-                }
+            if isEditMode {
+                changePhotoButton
+            } else {
+                Text(userViewModel.user?.displayableName ?? "")
+                    .font(.system(size: 28, weight: .semibold))
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .customFont(style: .h2Semi)
+                    .padding(.horizontal)
 
-                Image(.pencil)
-                    .resizable()
-                    .frame(width: 32, height: 32)
-                    .padding(3)
+                Text(accountTypeDisplayValue)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundColor(Constants.ForegroundForegroundSecondary)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .padding(.horizontal)
             }
-            .onTapGesture {
-                isShowingPhotoPicker.toggle()
-            }
-
-            Text(userViewModel.user?.displayableName ?? "")
-                .foregroundColor(.black)
-                .multilineTextAlignment(.center)
-                .customFont(style: .h2Semi)
-                .padding(.horizontal)
-
-            Text(userViewModel.user?.email ?? "")
-                .foregroundColor(Color.black.opacity(0.56))
-                .multilineTextAlignment(.center)
-                .font(.system(size: 16, weight: .regular))
-                .lineSpacing(4)
-                .padding(.horizontal)
-
-//            UniversalWidthCircleButton(
-//                action: onEditTap,
-//                backgroundColor: Color.black.opacity(0.04)
-//            ) {
-//                Text("Edit".localized)
-//                    .font(.system(size: 16, weight: .semibold))
-//            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 16)
+        .animation(.easeInOut(duration: 0.22), value: isEditMode)
         .task(id: userViewModel.user?.avatar) {
             resolvedAvatarImage = await AvatarStorageService.loadImage(
                 from: userViewModel.user?.avatar,
@@ -78,6 +66,83 @@ struct UserAvatarInfoView: View {
             guard let newAvatar = newImage else { return }
             resolvedAvatarImage = newAvatar
             Task { await uploadAndSaveAvatar(newAvatar) }
+        }
+        .onChange(of: userViewModel.user?.avatar) { _, _ in
+            guard selectedImage == nil else { return }
+            Task {
+                resolvedAvatarImage = await AvatarStorageService.loadImage(
+                    from: userViewModel.user?.avatar,
+                    userID: userViewModel.user?.id
+                )
+            }
+        }
+        .sheet(isPresented: $isPhotoPickerPresented) {
+            PhotoPicker(selectedImage: $selectedImage)
+                .edgesIgnoringSafeArea(.all)
+        }
+        .sheet(isPresented: $isCameraPresented) {
+            ImagePicker(sourceType: .camera) { image in
+                selectedImage = image
+            }
+            .edgesIgnoringSafeArea(.all)
+        }
+    }
+
+    private var changePhotoButton: some View {
+        Button {
+            isUploadMenuPresented = true
+        } label: {
+            HStack(alignment: .center, spacing: 0) {
+                Text("avatar_change_photo".localized)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(Constants.FillsFillsPrimary)
+            .cornerRadius(Constants.RadiusRadiusFull)
+            .overlay(
+                RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull)
+                    .inset(by: 0.5)
+                    .stroke(Constants.BorderBorderSubtle, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
+        .anchorPreference(key: AvatarAnchorBoundsKey.self, value: .bounds) { $0 }
+    }
+
+    @ViewBuilder
+    private var avatarView: some View {
+        Group {
+            if let image = resolvedAvatarImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: avatarSize, height: avatarSize)
+                    .clipShape(Circle())
+            } else {
+                ZStack {
+                    Image(.rectangle)
+                        .resizable()
+                        .frame(width: avatarSize, height: avatarSize)
+
+                    Text(userViewModel.user?.initials ?? "")
+                        .foregroundColor(.grey153)
+                        .customFont(style: .h1Regular)
+                }
+            }
+        }
+    }
+
+    private var accountTypeDisplayValue: String {
+        switch userViewModel.user?.accountType {
+        case .main:
+            return "Main profile".localized
+        case .child:
+            return "Child profile".localized
+        case nil:
+            return ""
         }
     }
 

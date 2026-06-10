@@ -19,6 +19,7 @@ struct UserProfile: View {
     @StateObject private var birthdayViewModel = UserProfileBirthdayViewModel()
     @StateObject private var genderViewModel = UserProfileGenderViewModel()
     @FocusState private var editingUserMetric: UserMetricField?
+    @FocusState private var focusedNameField: ProfileNameField?
     @State private var heightSnapshot: String = ""
     @State private var weightSnapshot: String = ""
     @Namespace private var accountOverlayNamespace
@@ -49,6 +50,17 @@ struct UserProfile: View {
                                 selectedImage: $selectedAvatarImage
                             )
 
+                            if isEditMode {
+                                ProfileNameCard(
+                                    firstName: $userViewModel.firstName,
+                                    lastName: $userViewModel.lastName,
+                                    focusedField: $focusedNameField
+                                )
+                                .padding(.horizontal, 16)
+                                .padding(.top, 8)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
+
                             SettingsSectionGroup(title: "General Information") {
                                 UniversalRowView(
                                     title: "DateOfBirth".localized,
@@ -57,6 +69,7 @@ struct UserProfile: View {
                                     leadingImage: .userDateBR
                                 ) {
                                     guard isEditMode else { return }
+                                    focusedNameField = nil
                                     birthdayViewModel.toggleBirthdayPicker(
                                         userViewModel: userViewModel,
                                         isHealthDataAuthorized: healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes),
@@ -73,6 +86,7 @@ struct UserProfile: View {
                                     leadingImage: .userGender
                                 ) {
                                     guard isEditMode else { return }
+                                    focusedNameField = nil
                                     genderViewModel.showGenderPicker(userViewModel: userViewModel)
                                 }
                                 .allowsHitTesting(isEditMode)
@@ -201,11 +215,14 @@ struct UserProfile: View {
                         }
                     }
                     .overlay {
-                        if editingUserMetric != nil {
+                        if editingUserMetric != nil || focusedNameField != nil {
                             Color.clear
                                 .contentShape(Rectangle())
                                 .onTapGesture {
-                                    revertCurrentMetricAndDismissKeyboard()
+                                    if editingUserMetric != nil {
+                                        revertCurrentMetricAndDismissKeyboard()
+                                    }
+                                    focusedNameField = nil
                                 }
                         }
                     }
@@ -222,6 +239,7 @@ struct UserProfile: View {
                         }
                     }
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .animation(.easeInOut(duration: 0.22), value: isEditMode)
                 .background(Color.background)
                 UserProfileHeaderView(
@@ -421,10 +439,17 @@ struct UserProfile: View {
         guard isEditMode, let initialEditSnapshot else { return false }
         let profileChanged = ProfileSnapshot(user: userViewModel.user) != initialEditSnapshot
         let hasPendingAvatarChange = selectedAvatarImage != nil
-        return profileChanged || hasPendingAvatarChange
+        let hasNameChanges = userViewModel.hasChanges
+        let hasChanges = profileChanged || hasPendingAvatarChange || hasNameChanges
+
+        if hasNameChanges && !userViewModel.isFormValid {
+            return false
+        }
+        return hasChanges
     }
 
     private func beginEditMode() {
+        userViewModel.loadUserData()
         initialEditSnapshot = ProfileSnapshot(user: userViewModel.user)
         withAnimation(.easeInOut(duration: 0.22)) {
             isEditMode = true
@@ -437,11 +462,18 @@ struct UserProfile: View {
         if editingUserMetric != nil {
             saveCurrentMetricAndDismissKeyboard()
         }
+        focusedNameField = nil
         birthdayViewModel.isBirthdayPickerVisible = false
         genderViewModel.isGenderPickerVisible = false
         showUploadMenu = false
         selectedAvatarImage = nil
         selectedType = nil
+
+        if userViewModel.hasChanges {
+            guard userViewModel.applyNameChangesToUser() else { return }
+            userViewModel.saveUserInBackground()
+        }
+
         initialEditSnapshot = nil
         withAnimation(.easeInOut(duration: 0.22)) {
             isEditMode = false
@@ -452,6 +484,8 @@ struct UserProfile: View {
         if editingUserMetric != nil {
             revertCurrentMetricAndDismissKeyboard()
         }
+        userViewModel.resetToTemporaryValues()
+        focusedNameField = nil
         birthdayViewModel.isBirthdayPickerVisible = false
         genderViewModel.isGenderPickerVisible = false
         showUploadMenu = false

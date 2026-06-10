@@ -246,15 +246,43 @@ final class UserViewModel: ObservableObject {
         }
     }
     
-    func saveUser() async {
+    @discardableResult
+    func applyNameChangesToUser() -> Bool {
         guard isFormValid, let currentUser = user else {
             showAlert = true
-            return
+            return false
         }
-        currentUser.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
-        currentUser.middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
-        currentUser.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedMiddle = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        currentUser.firstName = trimmedFirst
+        currentUser.middleName = trimmedMiddle
+        currentUser.lastName = trimmedLast
         currentUser.displayName = generateDisplayName()
+
+        firstName = trimmedFirst
+        middleName = trimmedMiddle
+        lastName = trimmedLast
+        tempFirstName = trimmedFirst
+        tempMiddleName = trimmedMiddle
+        tempLastName = trimmedLast
+
+        syncAmplifyUserCaches(with: currentUser)
+        return true
+    }
+
+    func saveUserInBackground() {
+        guard let currentUser = user else { return }
+        Task {
+            await updateUser(user: currentUser, showsLoadingIndicator: false)
+        }
+    }
+
+    func saveUser() async {
+        guard applyNameChangesToUser() else { return }
+        guard let currentUser = user else { return }
         await updateUser(user: currentUser)
     }
     

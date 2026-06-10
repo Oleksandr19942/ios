@@ -48,33 +48,22 @@ struct UserProfileHeaderView: View {
 
             HStack {
                 if isEditing {
-                    UniversalCircleButton {
-                        onCloseEditTap()
-                    } content: {
-                        Image(.closeAccount)
-                            .font(.system(size: 16, weight: .semibold))
+                    UniversalWidthCircleButton(action: onCloseEditTap) {
+                        Text("Cancel".localized)
+                            .font(.system(size: 16, weight: .medium))
                     }
                 } else {
                     UniversalWidthCircleButton {
                         onEditTap()
                     } content: {
                         Text("Edit".localized)
-                            .customFont(style: .bodyLRegular)
+                            .font(.system(size: 16, weight: .medium))
                     }
                 }
 
                 Spacer()
                 if isEditing {
-                    UniversalCircleButtonWhite(
-                        action: { onFinishEditTap() },
-                        size: 44,
-                        backgroundColor: .blue43
-                    ) {
-                        Image(.updateNote)
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                    .opacity(hasProfileChanges ? 1 : 0.56)
-                    .disabled(!hasProfileChanges)
+                    doneButton
                 } else {
                     ZStack {
                         UserAvatarView(showsAccountMenu: true)
@@ -90,16 +79,38 @@ struct UserProfileHeaderView: View {
             .padding(.bottom, 8)
             .animation(.easeInOut(duration: 0.22), value: isEditing)
             .animation(.easeInOut(duration: 0.22), value: hasProfileChanges)
-            .overlay {
-                if isEditing {
-                    Text("Edit Health Profile".localized)
-                        .font(.system(size: 16, weight: .semibold))
-                        .lineLimit(1)
-                        .allowsHitTesting(false)
-                        .padding(.bottom, 8)
-                }
-            }
+//            .overlay {
+//                if isEditing {
+//                    Text("Edit Health Profile".localized)
+//                        .font(.system(size: 16, weight: .semibold))
+//                        .lineLimit(1)
+//                        .allowsHitTesting(false)
+//                        .padding(.bottom, 8)
+//                }
+//            }
         }
+    }
+
+    private var doneButton: some View {
+        Button(action: onFinishEditTap) {
+            HStack(alignment: .center, spacing: 0) {
+                Text("Done".localized)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(
+                        hasProfileChanges ? .white : Constants.ForegroundForegroundTertiary
+                    )
+            }
+            .padding(10)
+            .background(hasProfileChanges ? Color.blue43 : Constants.FillsFillsPrimary)
+            .cornerRadius(Constants.RadiusRadiusFull)
+            .overlay(
+                RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull)
+                    .inset(by: 0.5)
+                    .stroke(Constants.BorderBorderSubtle, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(!hasProfileChanges)
     }
 }
 

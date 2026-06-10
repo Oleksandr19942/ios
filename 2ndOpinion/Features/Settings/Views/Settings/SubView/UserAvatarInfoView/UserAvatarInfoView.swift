@@ -36,14 +36,7 @@ struct UserAvatarInfoView: View {
             avatarView
 
             if isEditMode {
-                UniversalWidthCircleButton {
-                    isUploadMenuPresented = true
-                } content: {
-                    Text("avatar_change_photo".localized)
-                        .customFont(style: .bodyLRegular)
-                }
-                .padding(.top, 4)
-                .anchorPreference(key: AvatarAnchorBoundsKey.self, value: .bounds) { $0 }
+                changePhotoButton
             } else {
                 Text(userViewModel.user?.displayableName ?? "")
                     .font(.system(size: 28, weight: .semibold))
@@ -95,6 +88,30 @@ struct UserAvatarInfoView: View {
         }
     }
 
+    private var changePhotoButton: some View {
+        Button {
+            isUploadMenuPresented = true
+        } label: {
+            HStack(alignment: .center, spacing: 0) {
+                Text("avatar_change_photo".localized)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(Constants.FillsFillsPrimary)
+            .cornerRadius(Constants.RadiusRadiusFull)
+            .overlay(
+                RoundedRectangle(cornerRadius: Constants.RadiusRadiusFull)
+                    .inset(by: 0.5)
+                    .stroke(Constants.BorderBorderSubtle, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
+        .anchorPreference(key: AvatarAnchorBoundsKey.self, value: .bounds) { $0 }
+    }
+
     @ViewBuilder
     private var avatarView: some View {
         Group {
@@ -116,7 +133,6 @@ struct UserAvatarInfoView: View {
                 }
             }
         }
-        .padding(.bottom, 8)
     }
 
     private var accountTypeDisplayValue: String {

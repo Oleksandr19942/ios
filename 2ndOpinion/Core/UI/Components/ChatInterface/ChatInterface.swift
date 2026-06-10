@@ -70,6 +70,10 @@ struct ChatInterface: View {
     }
     
     private var chatMessagesBottomPadding: CGFloat {
+        if isSavedMessages {
+            return isKeyboardVisible ? 98 : 46
+        }
+
         if isKeyboardVisible {
             return 98
         }

@@ -108,10 +108,16 @@ extension UserViewModel {
         }
     }
     
-    func updateUser(user: UserDataModel) async {
+    func updateUser(user: UserDataModel, showsLoadingIndicator: Bool = true) async {
         guard self.user != nil else { return }
-        isLoading = true
-        defer { isLoading = false }
+        if showsLoadingIndicator {
+            isLoading = true
+        }
+        defer {
+            if showsLoadingIndicator {
+                isLoading = false
+            }
+        }
         errorMessage = nil
 
         do {
@@ -128,7 +134,7 @@ extension UserViewModel {
     /// Keeps Amplify `User` caches aligned with freshly updated profile data.
     /// This ensures views reading `activeAccount` / `associatedAccounts` show
     /// current names immediately after profile save.
-    private func syncAmplifyUserCaches(with updatedUserData: UserDataModel) {
+    func syncAmplifyUserCaches(with updatedUserData: UserDataModel) {
         let amplifyUser = updatedUserData.toAmplifyUser()
 
         if activeAccount?.id == amplifyUser.id {

@@ -83,13 +83,6 @@ struct SavedMessagesView: View {
                 .defaultScrollAnchor(.bottomLeading)
                 .animation(.easeInOut, value: chatViewModel.savedItems.isEmpty)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !managesChatListOverlayState,
-                   navigationManager.isSavedMessagesPresentedFromChatList {
-                    Color.clear
-                        .frame(height: UIApplication.customTabBarHeight + UIApplication.customTabBarBottomPadding)
-                }
-            }
 
             if isChatListPresented {
                 ChatList(

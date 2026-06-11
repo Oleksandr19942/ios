@@ -425,6 +425,9 @@
 //MARK: SIDEBAR
 "CONVERSATIONS" = "CONVERSATIONS";
 "RECENTS" = "RECENTS";
+"no_conversations_yet" = "No conversations yet";
+"ask_anything_to_get_started" = "Ask anything to get started.";
+"start_a_chat" = "Start a chat";
 "Rename" = "Rename";
 "AccountsCenter" = "Accounts Center";
 "AddChildAccount" = "Add Child Account";

@@ -425,6 +425,9 @@
 //MARK: SIDEBAR
 "CONVERSATIONS" = "ДІАЛОГИ";
 "RECENTS" = "НЕЩОДАВНІ";
+"no_conversations_yet" = "Ще немає діалогів";
+"ask_anything_to_get_started" = "Запитайте що завгодно, щоб почати.";
+"start_a_chat" = "Почати чат";
 "Rename" = "Перейменувати";
 "AccountsCenter" = "Центр акаунтів";
 "AddChildAccount" = "Додати дитячий акаунт";

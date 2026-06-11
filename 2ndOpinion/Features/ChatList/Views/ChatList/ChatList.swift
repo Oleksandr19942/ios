@@ -37,6 +37,14 @@ struct ChatList: View {
     @State private var lastSelectedAction: ChatListDestination?
     @FocusState private var isSearchFieldFocused: Bool
 
+    private var normalizedSearchQuery: String {
+        chatViewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var shouldShowEmptyState: Bool {
+        visibleChats.isEmpty && normalizedSearchQuery.isEmpty
+    }
+
     private var visibleChats: [ChatData] {
         let normalizedQuery = chatViewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
@@ -194,6 +202,10 @@ struct ChatList: View {
 
                     if !visibleChats.isEmpty {
                         conversationsSection
+                    } else if shouldShowEmptyState {
+                        ChatListEmptyStateView(onStartChat: handleCreateChat)
+                            .padding(.top, 32)
+                            .padding(.bottom, 16)
                     }
                 }
                 .padding(.horizontal, 16)

@@ -299,7 +299,7 @@ class HealthKitService: ObservableObject {
         
         do {
             _ = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
-                healthStore.requestAuthorization(toShare: [], read: allTypes) { success, error in
+                healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
                     if let error = error {
                         continuation.resume(throwing: error)
                     } else {
@@ -533,6 +533,15 @@ class HealthKitService: ObservableObject {
         }
         isDataFetched = true
     }
+
+    let allTypesForSharing: Set<HKSampleType> = [
+        HKQuantityType.quantityType(forIdentifier: .stepCount)!,
+        HKQuantityType.quantityType(forIdentifier: .height)!,
+        HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
+        HKQuantityType.quantityType(forIdentifier: .bloodAlcoholContent)!,
+        HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
+        HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
+    ]
 
     let allTypes: Set<HKObjectType> = [
         // MARK: - Characteristics

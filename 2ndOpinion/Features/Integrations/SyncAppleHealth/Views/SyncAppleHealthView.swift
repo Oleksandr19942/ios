@@ -84,20 +84,21 @@ struct SyncAppleHealthView: View {
         Task { @MainActor in
             defer { isAuthorizing = false }
 
-            if healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes) {
-                healthKitManager.isHealthKitActive = true
+            // Check if user already completed the permission dialog before.
+            await healthKitManager.refreshHealthKitActiveState()
+            if healthKitManager.isHealthKitActive {
                 navigateAfterAuthorization(granted: true)
                 return
             }
 
-            let requestSucceeded = await healthKitManager.requestAuthorization()
-            let fullyAuthorized = healthKitManager.isHealthDataAuthorized(for: healthKitManager.allTypes)
-
-            if requestSucceeded && fullyAuthorized {
-                print("✅ Authorization successful.")
+            // Show the HealthKit permission sheet. After the dialog completes,
+            // isHealthKitActive = true regardless of which types the user picked.
+            // Types the user denied simply return empty query results — no alert needed.
+            let succeeded = await healthKitManager.requestAuthorization()
+            if succeeded {
                 navigateAfterAuthorization(granted: true)
             } else {
-                print("❌ Authorization failed or partial.")
+                // Only reaches here if HealthKit is unavailable or an OS-level error occurred.
                 showHealthKitAlert = true
             }
         }

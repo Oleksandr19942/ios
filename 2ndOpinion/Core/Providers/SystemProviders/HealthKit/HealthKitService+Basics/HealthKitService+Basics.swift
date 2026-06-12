@@ -11,40 +11,38 @@ import HealthKit
 @MainActor
 extension HealthKitService {
     func readUserData() async {
-        do {
-            let bioSex = try healthStore.biologicalSex()
+        if let bioSex = try? healthStore.biologicalSex() {
             biologicalSex = getBiologicalSexString(biologicalSex: bioSex.biologicalSex)
-
-            let birth = try healthStore.dateOfBirthComponents()
-            dateOfBirth = birth.date ?? Date()
-
-            let bloodTypeObj = try healthStore.bloodType()
+        }
+        if let birth = try? healthStore.dateOfBirthComponents() {
+            dateOfBirth = birth.date ?? Calendar(identifier: .gregorian).date(from: birth)
+        }
+        if let bloodTypeObj = try? healthStore.bloodType() {
             bloodType = getBloodTypeString(bloodTypeObj.bloodType)
-
-            let skinObj = try healthStore.fitzpatrickSkinType()
+        }
+        if let skinObj = try? healthStore.fitzpatrickSkinType() {
             fitzpatrickSkinType = getFitzpatrickSkinTypeString(skinObj.skinType)
-
-            let chairObj = try healthStore.wheelchairUse()
+        }
+        if let chairObj = try? healthStore.wheelchairUse() {
             wheelchairUse = chairObj.wheelchairUse == .yes
+        }
 
-            let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
-            let stepSamples = try await fetchHealthDataAsync(for: stepType) as? [HKQuantitySample] ?? []
+        let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
+        if let stepSamples = try? await fetchHealthDataAsync(for: stepType) as? [HKQuantitySample] {
             let stepData = stepSamples.map { (startDate: $0.startDate, stepCount: $0.quantity.doubleValue(for: HKUnit.count())) }
             stepCountSamples = stepData
             let totalSteps = stepData.reduce(0) { $0 + $1.stepCount }
             activityLevel = ActivityLevelTypes.getTypeByValue(totalSteps / max(1, Double(stepData.count)))
+        }
 
-            let heightType = HKQuantityType.quantityType(forIdentifier: .height)!
-            if let latestHeight = try await fetchHealthDataWithAnchorAsync(for: heightType)?.first {
-                height = Int(latestHeight.quantity.doubleValue(for: HKUnit.meterUnit(with: .centi)))
-            }
+        let heightType = HKQuantityType.quantityType(forIdentifier: .height)!
+        if let latestHeight = try? await fetchHealthDataWithAnchorAsync(for: heightType)?.first {
+            height = Int(latestHeight.quantity.doubleValue(for: HKUnit.meterUnit(with: .centi)))
+        }
 
-            let weightType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
-            if let latestWeight = try await fetchHealthDataWithAnchorAsync(for: weightType)?.first {
-                weight = Int(latestWeight.quantity.doubleValue(for: HKUnit.gramUnit(with: .kilo)))
-            }
-        } catch {
-            print("HealthKit readUserData error: \(error)")
+        let weightType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
+        if let latestWeight = try? await fetchHealthDataWithAnchorAsync(for: weightType)?.first {
+            weight = Int(latestWeight.quantity.doubleValue(for: HKUnit.gramUnit(with: .kilo)))
         }
     }
 

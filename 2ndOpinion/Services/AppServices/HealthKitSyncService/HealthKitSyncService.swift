@@ -11,6 +11,14 @@ import SwiftUI
 class HealthKitSyncService {
     static let shared = HealthKitSyncService()
     private init() {}
+
+    private static let birthdayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = .current
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
     
     func updateAllFromHealthKit(
         healthKitWeight: Double,
@@ -58,34 +66,40 @@ class HealthKitSyncService {
     }
     
     private func shouldUpdateWeightFromHealthKit(_ weight: Double, _ userViewModel: UserViewModel) -> Bool {
+        guard weight > 0 else { return false }
         guard let userWeight = userViewModel.user?.weight, let currentWeight = Double(userWeight) else { return true }
         return weight != currentWeight
     }
     
     private func shouldUpdateHeightFromHealthKit(_ height: Double, _ userViewModel: UserViewModel) -> Bool {
+        guard height > 0 else { return false }
         guard let userHeight = userViewModel.user?.height, let currentHeight = Double(userHeight) else { return true }
         return height != currentHeight
     }
     
     private func shouldUpdateBirthdayFromHealthKit(_ birthday: Date, _ userViewModel: UserViewModel) -> Bool {
         guard let userBirthday = userViewModel.user?.birthday else { return true }
-        let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
-        return formattedBirthday != userBirthday
+        let formatted = Self.birthdayFormatter.string(from: birthday)
+        return formatted != userBirthday
     }
     
     private func shouldUpdateGenderFromHealthKit(_ gender: String, _ userViewModel: UserViewModel) -> Bool {
+        guard !gender.isEmpty else { return false }
         return gender != userViewModel.user?.gender
     }
     
     private func shouldUpdateAlcoholFromHealthKit(_ alcohol: String, _ userViewModel: UserViewModel) -> Bool {
+        guard !alcohol.isEmpty, alcohol != AlcoholConsumptionTypes.none.rawValue else { return false }
         return alcohol != userViewModel.user?.alcohol
     }
     
     private func shouldUpdateActivityLevelFromHealthKit(_ activityLevel: String, _ userViewModel: UserViewModel) -> Bool {
+        guard activityLevel != ActivityLevelTypes.none.rawValue else { return false }
         return activityLevel != userViewModel.user?.activity
     }
     
     private func shouldUpdateSleepHoursFromHealthKit(_ sleepHours: String, _ userViewModel: UserViewModel) -> Bool {
+        guard !sleepHours.isEmpty, sleepHours != SleepLevel.notSet.description else { return false }
         return sleepHours != userViewModel.user?.sleep
     }
     
@@ -107,8 +121,7 @@ class HealthKitSyncService {
     
     private func saveBirthdayFromHealthKit(_ birthday: Date, _ userViewModel: UserViewModel) async {
         guard let user = userViewModel.user else { return }
-        let formattedBirthday = DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
-        user.birthday = formattedBirthday
+        user.birthday = Self.birthdayFormatter.string(from: birthday)
         await userViewModel.updateUser(user: user)
     }
     

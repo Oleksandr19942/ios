@@ -93,7 +93,7 @@ struct UserAvatarInfoView: View {
             isUploadMenuPresented = true
         } label: {
             HStack(alignment: .center, spacing: 0) {
-                Text(resolvedAvatarImage == nil ? "Upload".localized : "avatar_change_photo".localized)
+                Text(resolvedAvatarImage == nil ? "attach_photos".localized : "avatar_change_photo".localized)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundColor(Constants.ForegroundForegroundPrimary)
             }

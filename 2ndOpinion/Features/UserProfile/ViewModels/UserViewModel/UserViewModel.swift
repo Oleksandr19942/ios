@@ -66,10 +66,16 @@ final class UserViewModel: ObservableObject {
         
         subscriptionManager.onUserUpdate = { [weak self] updatedUser in
             guard let self = self else { return }
-            
-            let updatedDataModel = UserDataModel(user: updatedUser)
-            if self.user?.id == updatedDataModel.id {
-                self.user = updatedDataModel
+            let incoming = UserDataModel(user: updatedUser)
+            guard let currentUser = self.user, currentUser.id == incoming.id else { return }
+
+            if let incomingDate = incoming.updatedAt,
+               let currentDate = currentUser.updatedAt {
+                if incomingDate > currentDate {
+                    self.user = incoming
+                }
+            } else {
+                self.user = incoming
             }
         }
     }

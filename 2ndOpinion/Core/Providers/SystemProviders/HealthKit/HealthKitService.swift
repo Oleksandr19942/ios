@@ -17,6 +17,14 @@ class HealthKitService: ObservableObject {
     
     @Published var isHealthKitActive: Bool = false
     var alcoholConsumptionType: AlcoholConsumptionTypes = .none
+
+    // Persisted flag: once the user has seen the HealthKit permission dialog,
+    // we trust they made their choices. Apple hides per-type read status for privacy.
+    private static let authorizationRequestedKey = "healthKit_authorizationRequested"
+    private var wasAuthorizationRequested: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.authorizationRequestedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.authorizationRequestedKey) }
+    }
     var activityLevel: ActivityLevelTypes = .none
     var isDataFetched = false
     
@@ -286,42 +294,40 @@ class HealthKitService: ObservableObject {
         HKHealthStore.isHealthDataAvailable()
         && isHealthDataAuthorized(for: allTypes)
     }
-
-    func refreshHealthKitActiveState() {
-        isHealthKitActive = isHealthDataAuthorized(for: allTypes)
+    func refreshHealthKitActiveState() async {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            isHealthKitActive = false
+            return
+        }
+        if wasAuthorizationRequested {
+            isHealthKitActive = true
+            return
+        }
+        let status = await withCheckedContinuation { (continuation: CheckedContinuation<HKAuthorizationRequestStatus, Never>) in
+            healthStore.getRequestStatusForAuthorization(toShare: [], read: allTypes) { status, _ in
+                continuation.resume(returning: status)
+            }
+        }
+        if status == .unnecessary {
+            wasAuthorizationRequested = true
+            isHealthKitActive = true
+        }
     }
-    
+
     func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
-            print("Health data is not available!")
+            print("HealthKit is not available on this device.")
             return false
         }
-        
         do {
-            _ = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
-                healthStore.requestAuthorization(toShare: allTypesForSharing, read: allTypes) { success, error in
-                    if let error = error {
-                        continuation.resume(throwing: error)
-                    } else {
-                        continuation.resume(returning: success)
-                    }
-                }
-            }
-            
-            
-            if self.isHealthDataAuthorized(for: self.allTypes) {
-                print("Authorization successful.")
-                self.isHealthKitActive = true
-                await self.readAllHealthData()
-                return true
-            } else {
-                print("Authorization denied or partial access granted.")
-                self.isHealthKitActive = false
-                return false
-            }
-            
+            try await healthStore.requestAuthorization(toShare: [], read: allTypes)
+            wasAuthorizationRequested = true
+            isHealthKitActive = true
+            await readAllHealthData()
+            return true
         } catch {
-            print("Authorization error: \(error.localizedDescription)")
+            print("HealthKit authorization error: \(error.localizedDescription)")
+            isHealthKitActive = false
             return false
         }
     }
@@ -534,15 +540,6 @@ class HealthKitService: ObservableObject {
         isDataFetched = true
     }
 
-    let allTypesForSharing: Set<HKSampleType> = [
-        HKQuantityType.quantityType(forIdentifier: .stepCount)!,
-        HKQuantityType.quantityType(forIdentifier: .height)!,
-        HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
-        HKQuantityType.quantityType(forIdentifier: .bloodAlcoholContent)!,
-        HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)!,
-        HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
-    ]
-
     let allTypes: Set<HKObjectType> = [
         // MARK: - Characteristics
         HKCharacteristicType(.biologicalSex),
@@ -750,47 +747,20 @@ class HealthKitService: ObservableObject {
     ]
 
     
+    // authorizationStatus(for:) reflects WRITE/sharing permission only — useless
+    // for a read-only app. isHealthKitActive is set via getRequestStatusForAuthorization
+    // (.unnecessary = user completed the dialog) and is the source of truth.
     func isHealthDataAuthorized(for types: Set<HKObjectType>) -> Bool {
-        guard HKHealthStore.isHealthDataAvailable() else {
-            print("❌ Health data is not available.")
-            return false
-        }
-        
-        var hasAtLeastOneAuthorized = false
-        var deniedPermissions: [String] = []
-        
-        for type in types {
-            let status = healthStore.authorizationStatus(for: type)
-            
-            switch status {
-            case .notDetermined:
-                deniedPermissions.append("\(type)")
-            case .sharingDenied:
-                deniedPermissions.append("\(type)")
-            case .sharingAuthorized:
-                hasAtLeastOneAuthorized = true
-            @unknown default:
-                return false
-            }
-        }
-        
-        if !deniedPermissions.isEmpty {
-        }
-        return hasAtLeastOneAuthorized
+        HKHealthStore.isHealthDataAvailable() && isHealthKitActive
     }
     
     func getBiologicalSexString(biologicalSex: HKBiologicalSex) -> String {
         switch biologicalSex {
-        case .female:
-            return "Female".localized
-        case .male:
-            return "Male".localized
-        case .other:
-            return "Other".localized
-        case .notSet:
-            return "Not Set".localized
-        @unknown default:
-            fatalError("Unknown")
+        case .female:  return "Female"
+        case .male:    return "Male"
+        case .other:   return "Other"
+        case .notSet:  return ""
+        @unknown default: return ""
         }
     }
     

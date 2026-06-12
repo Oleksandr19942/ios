@@ -107,7 +107,7 @@ struct SettingsView: View {
             }
             .animation(.easeInOut(duration: 0.2), value: showBugReport)
             .task {
-                healthKitManager.refreshHealthKitActiveState()
+                await healthKitManager.refreshHealthKitActiveState()
             }
             .sheet(isPresented: $showSyncLocation) {
                 SyncLocationView(userViewModel: userViewModel)

@@ -20,6 +20,7 @@ class FileUploadViewModel: ObservableObject {
     @Published var uploadError: Error? = nil
     @Published var uploadSuccess = false
     @Published var uploadedFileUrl: [URL] = []
+    @Published var uploadedStorageKeys: [String] = []
     @Published var uploadedSignedFileUrl: [URL] = []
     @Published var uploadedOrder: [URL] = []
     @Published var uploadedMetadataByPath: [String: UploadedFileMetadata] = [:]
@@ -100,8 +101,9 @@ class FileUploadViewModel: ObservableObject {
                     self.uploadSuccess = true
                     self.uploadedSignedFileUrl.append(url)
                     self.uploadedFileUrl.append(cleanUrl)
+                    self.uploadedStorageKeys.append(uploadedFilePath)
                     self.uploadedOrder.append(cleanUrl)
-                    self.uploadedMetadataByPath[cleanUrl.absoluteString] = UploadedFileMetadata(
+                    self.uploadedMetadataByPath[uploadedFilePath] = UploadedFileMetadata(
                         name: normalizedFileName,
                         fileSize: localFileSize
                     )
@@ -141,6 +143,7 @@ class FileUploadViewModel: ObservableObject {
 
     func clearUploadedState() {
         uploadedFileUrl.removeAll()
+        uploadedStorageKeys.removeAll()
         uploadedSignedFileUrl.removeAll()
         uploadedOrder.removeAll()
         uploadedMetadataByPath.removeAll()

@@ -151,11 +151,16 @@ struct DocumentsRowView: View {
                 }
             }
             .onAppear {
-                let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
-                if let url = url, mediaLoaderViewModel == nil {
-                    mediaLoaderViewModel = isLocal ?
-                    MediaLoaderViewModel(localURL: url) :
-                    MediaLoaderViewModel(fileUrl: url.absoluteString)
+                if let link = file?.link?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !link.isEmpty,
+                   mediaLoaderViewModel == nil {
+                    mediaLoaderViewModel = isLocal
+                        ? (fileURL.flatMap { MediaLoaderViewModel(localURL: $0) })
+                        : MediaLoaderViewModel(fileUrl: link)
+                } else if let fileURL, mediaLoaderViewModel == nil {
+                    mediaLoaderViewModel = isLocal
+                        ? MediaLoaderViewModel(localURL: fileURL)
+                        : MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
                 }
             }
             
@@ -199,11 +204,14 @@ struct DocumentsRowView: View {
 
     private func openDocument() {
         let openAction = {
-            let url = file?.link.flatMap { URL(string: $0) } ?? fileURL
-            if let url = url {
-                mediaLoaderViewModel = isLocal ?
-                MediaLoaderViewModel(localURL: url) :
-                MediaLoaderViewModel(fileUrl: url.absoluteString)
+            if let link = file?.link?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !link.isEmpty {
+                mediaLoaderViewModel = MediaLoaderViewModel(fileUrl: link)
+                activeSheet = .fullScreen
+            } else if let fileURL {
+                mediaLoaderViewModel = isLocal
+                    ? MediaLoaderViewModel(localURL: fileURL)
+                    : MediaLoaderViewModel(fileUrl: fileURL.absoluteString)
                 activeSheet = isLocal ? .local : .fullScreen
             }
         }

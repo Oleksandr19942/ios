@@ -901,6 +901,36 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertNil(pendingMessage)
     }
 
+    func testNormalizedMessagesForDisplay_RemovesDuplicateAssistantPreferringServerCopy() {
+        // Given
+        sut.streamingChatId = "chat-1"
+        sut.streamingAssistantMessageId = "placeholder-id"
+
+        let placeholder = ChatDataMessage(
+            id: "placeholder-id",
+            chatId: "chat-1",
+            content: "Assistant reply",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let serverCopy = ChatDataMessage(
+            id: "server-id",
+            chatId: "chat-1",
+            content: "Assistant reply",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            originalId: "orig-1"
+        )
+
+        // When
+        let normalized = sut.normalizedMessagesForDisplay([placeholder, serverCopy])
+
+        // Then
+        XCTAssertEqual(normalized.count, 1)
+        XCTAssertEqual(normalized.first?.id, "server-id")
+    }
+
     func testHandleSubscribedMessage_MergesSummaryIntoExistingAssistantMessageAndClearsErrorState() async {
         // Given
         let controller = MockSummaryFetchingController()

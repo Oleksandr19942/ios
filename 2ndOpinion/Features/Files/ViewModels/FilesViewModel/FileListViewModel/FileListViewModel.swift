@@ -99,7 +99,7 @@ class FileListViewModel: ObservableObject {
                 let metadata = uploadedMetadataByPath[url]
                 return FileDataModel(
                     userId: userId,
-                    name: metadata?.name ?? URL(string: url)?.lastPathComponent,
+                    name: metadata?.name ?? S3StorageFileReference.fileName(from: url),
                     fileType: inferredFileType(from: url),
                     path: url,
                     fileSize: metadata?.fileSize,

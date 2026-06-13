@@ -610,33 +610,25 @@ struct MainTabContainerView: View {
         let currentMessageText = accessoryMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         accessoryMessageText = ""
 
-        let debugCommand = currentMessageText.lowercased()
-        if debugCommand == "/testfollowup" || debugCommand == "/testfollowup cancel" {
-            await chatViewModel.runTestFollowUpNotificationSchedule(
-                chatId: chatId,
-                userId: userId,
-                cancel: debugCommand.contains("cancel")
-            )
-            return
-        }
-
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
+        let uploadedStorageKeys = fileUploadViewModel.uploadedStorageKeys
         let uploadedSignedFileUrls = fileUploadViewModel.uploadedSignedFileUrl.map { $0.absoluteString }
         let uploadedMetadataByPath = fileUploadViewModel.uploadedMetadataByPath
         let attachedFiles = makeAttachedFileReferences(
             uploadedFileUrls: uploadedFileUrls,
+            uploadedStorageKeys: uploadedStorageKeys,
             uploadedSignedFileUrls: uploadedSignedFileUrls,
             uploadedMetadataByPath: uploadedMetadataByPath
         )
         let messageToSend: String? = currentMessageText.isEmpty ? nil : currentMessageText
 
-        guard messageToSend != nil || !uploadedFileUrls.isEmpty || !selectedMedicalIds.isEmpty else {
+        guard messageToSend != nil || !uploadedStorageKeys.isEmpty || !selectedMedicalIds.isEmpty else {
             return
         }
 
-        let filesToSend: [CustomDataFilesType]? = uploadedFileUrls.isEmpty
+        let filesToSend: [CustomDataFilesType]? = uploadedStorageKeys.isEmpty
             ? nil
-            : uploadedFileUrls.map(makeChatAttachment)
+            : uploadedStorageKeys.map(makeChatAttachment)
         let originalId = UUID().uuidString
         let currentDate = Date()
         summaryViewModel.hideSummaryPopups()
@@ -657,9 +649,9 @@ struct MainTabContainerView: View {
         )
         chatViewModel.messagesData.append(localMessage)
 
-        if !uploadedFileUrls.isEmpty {
+        if !uploadedStorageKeys.isEmpty {
             fileListViewModel.appendUploadedFiles(
-                urls: uploadedFileUrls,
+                urls: uploadedStorageKeys,
                 userId: userId,
                 chatId: chatId,
                 createdAt: currentDate,
@@ -683,7 +675,7 @@ struct MainTabContainerView: View {
             chatId: chatId,
             message: currentMessageText,
             userId: userId,
-            files: uploadedSignedFileUrls.isEmpty ? (uploadedFileUrls.isEmpty ? nil : uploadedFileUrls) : uploadedSignedFileUrls,
+            files: uploadedStorageKeys.isEmpty ? nil : uploadedStorageKeys,
             attachedFiles: attachedFiles,
             localDocumentURLs: localDocumentURLs,
             medicalRecords: selectedMedicalIds,
@@ -695,14 +687,16 @@ struct MainTabContainerView: View {
     private func saveSavedMessage() {
         let trimmedText = savedMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let uploadedFileUrls = fileUploadViewModel.uploadedFileUrl.map { $0.absoluteString }
-        let filesToSend: [customFilesType]? = uploadedFileUrls.isEmpty
+        let uploadedStorageKeys = fileUploadViewModel.uploadedStorageKeys
+        let filesToSend: [customFilesType]? = uploadedStorageKeys.isEmpty
             ? nil
-            : uploadedFileUrls.map { customFilesType(link: $0) }
+            : uploadedStorageKeys.map { customFilesType(link: $0) }
         let stagedDocumentURLs = savedMessageSelectedFiles
 
         defer {
             ChatAIDocumentStaging.removeStagingCopies(at: stagedDocumentURLs)
             fileUploadViewModel.uploadedFileUrl.removeAll()
+            fileUploadViewModel.uploadedStorageKeys.removeAll()
             savedMessageText = ""
             savedMessageSelectedFiles.removeAll()
             savedMessageSelectedImages.removeAll()
@@ -728,31 +722,33 @@ struct MainTabContainerView: View {
         }
     }
 
-    private func makeChatAttachment(from urlString: String) -> CustomDataFilesType {
-        let fileName = URL(string: urlString)?.lastPathComponent
+    private func makeChatAttachment(from storageKey: String) -> CustomDataFilesType {
+        let fileName = S3StorageFileReference.fileName(from: storageKey)
 
         return CustomDataFilesType(
-            link: urlString,
+            link: storageKey,
             name: fileName,
-            type: FileTypeResolver.mimeType(from: urlString),
-            kind: FileTypeResolver.fileKind(from: urlString)
+            type: FileTypeResolver.mimeType(from: storageKey),
+            kind: FileTypeResolver.fileKind(from: storageKey)
         )
     }
 
     private func makeAttachedFileReferences(
         uploadedFileUrls: [String],
+        uploadedStorageKeys: [String],
         uploadedSignedFileUrls: [String],
         uploadedMetadataByPath: [String: UploadedFileMetadata]
     ) -> [AIAttachedFileReference] {
-        uploadedFileUrls.enumerated().map { index, persistentPath in
-            let accessURL = index < uploadedSignedFileUrls.count ? uploadedSignedFileUrls[index] : persistentPath
-            let metadata = uploadedMetadataByPath[persistentPath]
-            let fallbackName = URL(string: persistentPath)?.lastPathComponent
-                ?? URL(string: accessURL)?.lastPathComponent
-                ?? persistentPath
+        uploadedFileUrls.enumerated().map { index, displayURL in
+            let storageKey = index < uploadedStorageKeys.count
+                ? uploadedStorageKeys[index]
+                : (S3StorageFileReference.storageKey(from: displayURL) ?? displayURL)
+            let accessURL = index < uploadedSignedFileUrls.count ? uploadedSignedFileUrls[index] : displayURL
+            let metadata = uploadedMetadataByPath[storageKey]
+            let fallbackName = S3StorageFileReference.fileName(from: storageKey)
 
             return AIAttachedFileReference(
-                persistentPath: persistentPath,
+                persistentPath: storageKey,
                 accessURL: accessURL,
                 name: metadata?.name ?? fallbackName,
                 fileSize: metadata?.fileSize

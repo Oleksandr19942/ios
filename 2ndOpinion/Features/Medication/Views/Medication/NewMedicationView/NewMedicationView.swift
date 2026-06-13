@@ -352,7 +352,7 @@ struct NewMedicationView: View {
                 )
             }
         }
-        .onChange(of: fileUploadViewModel.uploadedFileUrl, perform: handleUploadedFiles)
+        .onChange(of: fileUploadViewModel.uploadedStorageKeys, perform: handleUploadedStorageKeys)
         .sheet(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
         .sheet(isPresented: $medicationInfoViewModel.showPhotoPicker) {
             showGalleryPicker()
@@ -496,18 +496,19 @@ struct NewMedicationView: View {
     }
     
     // MARK: - Fetch Medication
-    private func handleUploadedFiles(_ urls: [URL]) {
-        guard let uploadedUrl = urls.last else { return }
-        
+    private func handleUploadedStorageKeys(_ storageKeys: [String]) {
+        guard let storageKey = storageKeys.last else { return }
+
         DispatchQueue.main.async {
-            medicationInfoViewModel.imageURL = uploadedUrl.absoluteString
+            medicationInfoViewModel.imageURL = storageKey
             medicationInfoViewModel.isUploadingImage = true
         }
-        
+
         Task {
-            await medicationInfoViewModel.fetchMedicationInfo(from: uploadedUrl.absoluteString)
+            await medicationInfoViewModel.fetchMedicationInfo(from: storageKey)
             DispatchQueue.main.async {
                 fileUploadViewModel.uploadedFileUrl.removeAll()
+                fileUploadViewModel.uploadedStorageKeys.removeAll()
                 medicationInfoViewModel.isUploadingImage = false
             }
         }

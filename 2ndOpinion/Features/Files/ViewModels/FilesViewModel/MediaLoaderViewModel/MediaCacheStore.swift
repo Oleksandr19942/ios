@@ -34,9 +34,16 @@ enum MediaCacheStore {
     }
 
     static func extractStoragePath(from url: String) -> String? {
-        guard let parsedURL = URL(string: url) else { return nil }
-        let trimmedPath = parsedURL.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        return trimmedPath.isEmpty ? nil : trimmedPath
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        if S3StorageFileReference.isStorageKey(trimmed) {
+            return trimmed
+        }
+
+        guard let parsedURL = URL(string: trimmed) else { return nil }
+        let path = parsedURL.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return path.isEmpty ? nil : path
     }
 
     // MARK: - Disk

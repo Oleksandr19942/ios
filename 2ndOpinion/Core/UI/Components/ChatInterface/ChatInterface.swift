@@ -927,18 +927,26 @@ struct ChatInterface: View {
             chatViewModel.showConnectionFailedView = false
         }
         
-        let filesToSend: [String]? = messageToRetry.files?.compactMap { $0.link }
+        let filesToSend: [String]? = messageToRetry.files?
+            .compactMap { file in
+                guard let link = file.link?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !link.isEmpty else {
+                    return nil
+                }
+                return S3StorageFileReference.storageKey(from: link)
+            }
         let attachedFiles = (messageToRetry.files ?? []).compactMap { file -> AIAttachedFileReference? in
             guard let link = file.link?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !link.isEmpty else {
+                  !link.isEmpty,
+                  let storageKey = S3StorageFileReference.storageKey(from: link) else {
                 return nil
             }
 
-            let fallbackName = URL(string: link)?.lastPathComponent ?? link
+            let fallbackName = S3StorageFileReference.fileName(from: storageKey)
             let normalizedName = file.name?.trimmingCharacters(in: .whitespacesAndNewlines)
 
             return AIAttachedFileReference(
-                persistentPath: link,
+                persistentPath: storageKey,
                 accessURL: link,
                 name: normalizedName?.isEmpty == false ? normalizedName ?? fallbackName : fallbackName,
                 fileSize: nil

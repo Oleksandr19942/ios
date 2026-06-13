@@ -124,7 +124,24 @@ final class ChatMessageLocalCache {
 
         try modelContext.save()
     }
-    
+
+    func replaceMessages(forChatId chatId: String, with messages: [ChatDataMessage]) async throws {
+        let targetChatId = chatId
+        let descriptor = FetchDescriptor<ChatDataMessage>(
+            predicate: #Predicate<ChatDataMessage> { message in
+                message.chatId == targetChatId
+            }
+        )
+        let existing = try modelContext.fetch(descriptor)
+        let incomingIds = Set(messages.map(\.id))
+
+        for cachedMessage in existing where !incomingIds.contains(cachedMessage.id) {
+            modelContext.delete(cachedMessage)
+        }
+
+        try await saveMessages(messages)
+    }
+
     func clearSummary(withId summaryId: String) async throws {
         let fetchDescriptor = FetchDescriptor<ChatDataMessage>()
         let allMessages = try modelContext.fetch(fetchDescriptor)

@@ -10,7 +10,11 @@ import Amplify
 
 enum FileTypeResolver {
     static func fileExtension(from urlString: String) -> String {
-        URL(string: urlString)?.pathExtension.lowercased() ?? ""
+        let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.contains("://"), let url = URL(string: trimmed) {
+            return url.pathExtension.lowercased()
+        }
+        return (trimmed as NSString).pathExtension.lowercased()
     }
 
     static func mimeType(forExtension fileExtension: String) -> String? {

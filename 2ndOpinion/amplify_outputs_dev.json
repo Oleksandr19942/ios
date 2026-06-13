@@ -30,17 +30,11 @@
       ],
       "redirect_sign_in_uri": [
         "myapp://",
-        "http://localhost:5173//profile",
-        "https://2ndopinions.ai/profile",
-        "https://www.2ndopinions.ai/profile",
-        "https://app.2ndopinions.ai/profile"
+        "http://localhost:5173/auth"
       ],
       "redirect_sign_out_uri": [
         "myapp://",
-        "http://localhost:5173//",
-        "https://2ndopinions.ai/",
-        "https://www.2ndopinions.ai/",
-        "https://app.2ndopinions.ai/"
+        "http://localhost:5173/"
       ],
       "response_type": "code",
       "scopes": [
@@ -57,8 +51,10 @@
   "data": {
     "url": "https://zhmq7bhdprbkzepjnz7ntnhgla.appsync-api.eu-central-1.amazonaws.com/graphql",
     "aws_region": "eu-central-1",
+    "api_key": "da2-cmt4d5oeffepxiv7a6yq62jipq",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
     "authorization_types": [
+      "API_KEY",
       "AWS_IAM"
     ],
     "model_introspection": {
@@ -264,6 +260,13 @@
               "name": "isConnected",
               "isArray": false,
               "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
+            "timezone": {
+              "name": "timezone",
+              "isArray": false,
+              "type": "String",
               "isRequired": false,
               "attributes": []
             },
@@ -555,6 +558,20 @@
               "attributes": [],
               "isArrayNullable": true
             },
+            "actionPayload": {
+              "name": "actionPayload",
+              "isArray": false,
+              "type": "AWSJSON",
+              "isRequired": false,
+              "attributes": []
+            },
+            "isShared": {
+              "name": "isShared",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
             "updatedAt": {
               "name": "updatedAt",
               "isArray": false,
@@ -617,6 +634,13 @@
                       "create",
                       "update",
                       "delete",
+                      "read"
+                    ]
+                  },
+                  {
+                    "allow": "public",
+                    "provider": "apiKey",
+                    "operations": [
                       "read"
                     ]
                   }
@@ -721,6 +745,17 @@
             {
               "type": "model",
               "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "medicalRecordsByUserIdAndCreatedAt",
+                "queryField": "listMedicalRecordByUserIdAndCreatedAt",
+                "fields": [
+                  "userId",
+                  "createdAt"
+                ]
+              }
             },
             {
               "type": "key",
@@ -1142,6 +1177,17 @@
               "properties": {
                 "fields": [
                   "id"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "dataFromFilesByUserIdAndCreatedAt",
+                "queryField": "listDataFromFileByUserIdAndCreatedAt",
+                "fields": [
+                  "userId",
+                  "createdAt"
                 ]
               }
             },
@@ -1572,6 +1618,17 @@
                 "queryField": "listSummeryInChatByChatIdAndCreatedAt",
                 "fields": [
                   "chatId",
+                  "createdAt"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "summeryInChatsByPatientIdAndCreatedAt",
+                "queryField": "listSummeryInChatByPatientIdAndCreatedAt",
+                "fields": [
+                  "patientId",
                   "createdAt"
                 ]
               }
@@ -2016,6 +2073,13 @@
             "end_of_triage"
           ]
         },
+        "ScheduleFollowUpNotificationScenario": {
+          "name": "ScheduleFollowUpNotificationScenario",
+          "values": [
+            "completed_triage",
+            "incomplete_triage"
+          ]
+        },
         "CustomFilesTypeKind": {
           "name": "CustomFilesTypeKind",
           "values": [
@@ -2031,7 +2095,9 @@
             "createNewUser",
             "createSummary",
             "changeUser",
-            "connectAppleHealth"
+            "connectAppleHealth",
+            "scheduleFollowUpNotification",
+            "cancelFollowUpNotification"
           ]
         }
       },
@@ -2367,114 +2433,6 @@
         }
       },
       "queries": {
-        "sendMessage": {
-          "name": "sendMessage",
-          "isArray": false,
-          "type": {
-            "model": "ChatMessage"
-          },
-          "isRequired": false,
-          "arguments": {
-            "message": {
-              "name": "message",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "chatId": {
-              "name": "chatId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "userId": {
-              "name": "userId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "files": {
-              "name": "files",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "medicalRecords": {
-              "name": "medicalRecords",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "medication": {
-              "name": "medication",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "originalId": {
-              "name": "originalId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            }
-          }
-        },
-        "sendMessageV2": {
-          "name": "sendMessageV2",
-          "isArray": false,
-          "type": "String",
-          "isRequired": false,
-          "arguments": {
-            "message": {
-              "name": "message",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "chatId": {
-              "name": "chatId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "userId": {
-              "name": "userId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "files": {
-              "name": "files",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "medicalRecords": {
-              "name": "medicalRecords",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "medication": {
-              "name": "medication",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "originalId": {
-              "name": "originalId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            }
-          }
-        },
         "deleteUser": {
           "name": "deleteUser",
           "isArray": false,
@@ -2848,6 +2806,22 @@
               "isRequired": true
             }
           }
+        },
+        "getSharedMessage": {
+          "name": "getSharedMessage",
+          "isArray": false,
+          "type": {
+            "model": "ChatMessage"
+          },
+          "isRequired": false,
+          "arguments": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
         }
       },
       "mutations": {
@@ -3080,74 +3054,6 @@
             }
           }
         },
-        "createTestDataForMedicalRecord": {
-          "name": "createTestDataForMedicalRecord",
-          "isArray": false,
-          "type": "String",
-          "isRequired": false,
-          "arguments": {
-            "userId": {
-              "name": "userId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "ownerId": {
-              "name": "ownerId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "count": {
-              "name": "count",
-              "isArray": false,
-              "type": "Int",
-              "isRequired": false
-            }
-          }
-        },
-        "createTestDataForMedication": {
-          "name": "createTestDataForMedication",
-          "isArray": false,
-          "type": "String",
-          "isRequired": false,
-          "arguments": {
-            "userId": {
-              "name": "userId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "ownerId": {
-              "name": "ownerId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "count": {
-              "name": "count",
-              "isArray": false,
-              "type": "Int",
-              "isRequired": false
-            }
-          }
-        },
-        "createTestDataForUser": {
-          "name": "createTestDataForUser",
-          "isArray": false,
-          "type": {
-            "model": "User"
-          },
-          "isRequired": false,
-          "arguments": {
-            "userId": {
-              "name": "userId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            }
-          }
-        },
         "getMedicationInfo": {
           "name": "getMedicationInfo",
           "isArray": false,
@@ -3291,6 +3197,66 @@
             }
           }
         },
+        "scheduleFollowUpNotification": {
+          "name": "scheduleFollowUpNotification",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "scheduledAt": {
+              "name": "scheduledAt",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "scenario": {
+              "name": "scenario",
+              "isArray": false,
+              "type": {
+                "enum": "ScheduleFollowUpNotificationScenario"
+              },
+              "isRequired": false
+            },
+            "subtitle": {
+              "name": "subtitle",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "chatTitle": {
+              "name": "chatTitle",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
+        },
+        "cancelFollowUpNotification": {
+          "name": "cancelFollowUpNotification",
+          "isArray": false,
+          "type": "Boolean",
+          "isRequired": false,
+          "arguments": {
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "notificationId": {
+              "name": "notificationId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
         "generateChatTitle": {
           "name": "generateChatTitle",
           "isArray": false,
@@ -3380,6 +3346,7 @@
         "region": "eu-central-1",
         "apiName": "myHttpApiamplifyd3neyf1lni33u0devbranchfd8c00140eapistack1C33CD2B"
       }
-    }
+    },
+    "sendMessageStreamUrl": "https://c5gkjz3ma7jycm4oy3km7g7irm0tzyyw.lambda-url.eu-central-1.on.aws/"
   }
 }

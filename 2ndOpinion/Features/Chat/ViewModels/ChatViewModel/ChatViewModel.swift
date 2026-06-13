@@ -58,21 +58,14 @@ class ChatViewModel: ObservableObject {
 
     weak var summaryFetchingController: ChatSummaryFetchingControlling?
     private let firstChatIdKey = "firstMessages"
-    private let aiConversationResponseIDsKey = "aiResponses.previousResponseIDs"
     var recoveredOriginalIDsThisLaunch = Set<String>()
     var repository: ChatMessageService
     private let messageSubscriptionManager = ChatMessageSubscriptionService()
     let localCache: ChatMessageLocalCache
-    let aiConfigService = AIConfigService()
-    let aiResponsesClient = AIResponsesClient()
+    let streamingCoordinator: ChatStreamingCoordinator
     let aiOutputFormatter = AIOutputFormatter()
-    let aiToolSchemaProvider = AILocalToolSchemaProvider()
-    let aiToolExecutor = AILocalToolExecutor()
     let aiAssistantPayloadParser = ChatAIAssistantPayloadParser()
-    let aiToolOutputCompactor = ChatAIToolOutputCompactor()
     let aiFileMetadataPersistenceManager: ChatAIFileMetadataPersistenceManager
-    var aiConfiguration = AIModelConfiguration()
-    var aiConfigLoaded = false
     var streamTask: Task<Void, Never>?
     var streamingAssistantMessageId: String?
     var streamingAssistantMessage: ChatDataMessage?
@@ -80,9 +73,7 @@ class ChatViewModel: ObservableObject {
     var backgroundStreamTasksByChatId: [String: Task<Void, Never>] = [:]
     var backgroundStreamingAssistantMessageIDsByChatId: [String: String] = [:]
     var backgroundStreamingAssistantMessagesByChatId: [String: ChatDataMessage] = [:]
-    let maxAIToolCallTurns = Int.max
-    let maxAIHistoryMessages = 60
-
+    var backendReplyFallbackTask: Task<Void, Never>?
     let modelContext: ModelContext
     var isEditingNote: Bool {
         editingItem != nil
@@ -110,33 +101,17 @@ class ChatViewModel: ObservableObject {
         return currentChatId == streamingChatId && isLoadingMessages
     }
 
-    var aiConversationInputBuilder: ChatAIConversationInputBuilder {
-        ChatAIConversationInputBuilder(maxHistoryMessages: maxAIHistoryMessages)
-    }
-
-    var aiConversationRunner: ChatAIConversationRunner {
-        ChatAIConversationRunner(
-            maxToolCallTurns: maxAIToolCallTurns,
-            outputFormatter: aiOutputFormatter,
-            toolSchemaProvider: aiToolSchemaProvider,
-            toolExecutor: aiToolExecutor,
-            toolOutputCompactor: aiToolOutputCompactor
-        )
-    }
-
     var aiFileAttachmentEnrichmentManager: ChatAIFileAttachmentEnrichmentManager {
-        ChatAIFileAttachmentEnrichmentManager(
-            inputBuilder: aiConversationInputBuilder,
-            payloadParser: aiAssistantPayloadParser
-        )
+        ChatAIFileAttachmentEnrichmentManager()
     }
 
-    var aiDocumentAttachmentResolver: ChatAIDocumentAttachmentResolver {
-        ChatAIDocumentAttachmentResolver()
-    }
-
-    init(modelContext: ModelContext, networkMonitor: NetworkMonitor) {
+    init(
+        modelContext: ModelContext,
+        networkMonitor: NetworkMonitor,
+        streamingCoordinator: ChatStreamingCoordinator = ChatStreamingCoordinator()
+    ) {
         self.modelContext = modelContext
+        self.streamingCoordinator = streamingCoordinator
         self.aiFileMetadataPersistenceManager = ChatAIFileMetadataPersistenceManager(modelContext: modelContext)
         let localCache = ChatMessageLocalCache(modelContext: modelContext)
         let networkService = MessageNetworkManager()
@@ -162,19 +137,6 @@ class ChatViewModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: firstChatIdKey) }
     }
 
-    private var storedAIResponseIDs: [String: String] {
-        get {
-            UserDefaults.standard.dictionary(forKey: aiConversationResponseIDsKey) as? [String: String] ?? [:]
-        }
-        set {
-            if newValue.isEmpty {
-                UserDefaults.standard.removeObject(forKey: aiConversationResponseIDsKey)
-            } else {
-                UserDefaults.standard.set(newValue, forKey: aiConversationResponseIDsKey)
-            }
-        }
-    }
-    
     func restoreLastActiveChat() async {
         if let currentChat = chat,
            chats.contains(where: { $0.id == currentChat.id }) {
@@ -200,7 +162,6 @@ class ChatViewModel: ObservableObject {
                 showHTTPErrorView = false
                 showConnectionFailedView = false
             }
-            clearStoredAIResponseID(for: lastUserMessage.chatId)
         }
     }
 
@@ -759,7 +720,6 @@ class ChatViewModel: ObservableObject {
         chats.removeAll()
         messagesData.removeAll()
         savedItems.removeAll()
-        storedAIResponseIDs = [:]
     }
     
     func resetCurrentChat(cancelStreaming: Bool = true) {
@@ -818,6 +778,9 @@ class ChatViewModel: ObservableObject {
     }
 
     func clearStreamingState(chatId: String, assistantMessageId: String) {
+        backendReplyFallbackTask?.cancel()
+        backendReplyFallbackTask = nil
+
         if streamingChatId == chatId,
            streamingAssistantMessageId == assistantMessageId {
             streamTask = nil
@@ -857,34 +820,5 @@ class ChatViewModel: ObservableObject {
 
         chats.sort { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
         return storedChat
-    }
-
-    func storedAIResponseID(for _: String) -> String? {
-        return nil
-    }
-
-    func storeAIResponseID(_ responseID: String, for chatId: String) {
-        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
-        let normalizedResponseID = responseID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !normalizedChatId.isEmpty, !normalizedResponseID.isEmpty else {
-            return
-        }
-
-        var stored = storedAIResponseIDs
-        stored[normalizedChatId] = normalizedResponseID
-        storedAIResponseIDs = stored
-    }
-
-    func clearStoredAIResponseID(for chatId: String) {
-        let normalizedChatId = chatId.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !normalizedChatId.isEmpty else { return }
-
-        var stored = storedAIResponseIDs
-        stored.removeValue(forKey: normalizedChatId)
-        storedAIResponseIDs = stored
-    }
-
-    func updateAIConversationState(for chatId: String, responseID _: String?, shouldReset _: Bool) {
-        clearStoredAIResponseID(for: chatId)
     }
 }

@@ -1,45 +1,6 @@
 import Foundation
 
 struct ChatAIFileAttachmentEnrichmentManager {
-    private let inputBuilder: ChatAIConversationInputBuilder
-    private let payloadParser: ChatAIAssistantPayloadParser
-
-    init(
-        inputBuilder: ChatAIConversationInputBuilder,
-        payloadParser: ChatAIAssistantPayloadParser = ChatAIAssistantPayloadParser()
-    ) {
-        self.inputBuilder = inputBuilder
-        self.payloadParser = payloadParser
-    }
-
-    func enrichAttachedFilesIfNeeded(
-        attachedFiles: [AIAttachedFileReference],
-        outputFormatter: AIOutputFormatter,
-        requestOneTurn: @escaping (
-            _ input: Any,
-            _ previousResponseID: String?,
-            _ instructions: String,
-            _ tools: [[String: Any]]
-        ) async throws -> AIResponsesStreamTurnResult
-    ) async throws -> [AIResolvedFileMetadata] {
-        guard !attachedFiles.isEmpty else { return [] }
-
-        let input = buildFileEnrichmentInput(attachedFiles: attachedFiles)
-
-        let result = try await requestOneTurn(
-            input,
-            nil,
-            inputBuilder.fileMetadataEnrichmentInstructions,
-            []
-        )
-
-        let rawOutput = result.finalOutputText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !rawOutput.isEmpty else { return [] }
-
-        let parsed = payloadParser.parseAssistantPayload(from: rawOutput, outputFormatter: outputFormatter)
-        return resolveAssistantFileMetadata(parsed.files ?? [], attachedFiles: attachedFiles)
-    }
-
     func resolveAssistantFileMetadata(
         _ fileMetadata: [AIAssistantFileMetadata],
         attachedFiles: [AIAttachedFileReference]
@@ -110,42 +71,5 @@ struct ChatAIFileAttachmentEnrichmentManager {
         }
 
         return orderedPaths.compactMap { mergedByPath[$0] }
-    }
-
-    func buildFileEnrichmentInput(
-        attachedFiles: [AIAttachedFileReference]
-    ) -> [[String: Any]] {
-        var content: [[String: Any]] = []
-
-        if let manifest = inputBuilder.attachmentManifestText(for: attachedFiles) {
-            content.append([
-                "type": "input_text",
-                "text": manifest
-            ])
-        }
-
-        for file in attachedFiles where inputBuilder.isImageURLString(file.accessURL) {
-            content.append([
-                "type": "input_image",
-                "image_url": file.accessURL,
-                "detail": "high"
-            ])
-        }
-
-        let remainingFileLines = attachedFiles
-            .map(\.accessURL)
-            .filter { !inputBuilder.isImageURLString($0) && !inputBuilder.isPDFURLString($0) }
-            .map { "- \($0)" }
-        if !remainingFileLines.isEmpty {
-            content.append([
-                "type": "input_text",
-                "text": "Additional file access URLs:\n\(remainingFileLines.joined(separator: "\n"))"
-            ])
-        }
-
-        return [[
-            "role": "user",
-            "content": content
-        ]]
     }
 }

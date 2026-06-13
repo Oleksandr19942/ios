@@ -129,16 +129,23 @@ class AttachmentService: ObservableObject {
 
         for file in files.prefix(Self.maxAttachmentsPerRecord) {
             guard let urlString = file.link ?? file.fileId,
-                  let url = URL(string: urlString) else { continue }
+                  !urlString.isEmpty else { continue }
 
+            let mediaReference = S3StorageFileReference.storageKey(from: urlString) ?? urlString
             let isImage = file.type?.lowercased().contains("image") == true
-                || FileTypeResolver.isImageURL(urlString)
+                || FileTypeResolver.isImageURL(mediaReference)
 
             if isImage {
                 let placeholderImage = UIImage(systemName: "photo") ?? UIImage()
-                tempAttachments.append(.image(placeholderImage, url))
-            } else {
+                if let url = URL(string: urlString), url.scheme != nil {
+                    tempAttachments.append(.image(placeholderImage, url))
+                } else {
+                    tempAttachments.append(.image(placeholderImage, URL(fileURLWithPath: mediaReference)))
+                }
+            } else if let url = URL(string: urlString), url.scheme != nil {
                 tempAttachments.append(.document(url))
+            } else {
+                tempAttachments.append(.document(URL(fileURLWithPath: mediaReference)))
             }
         }
 

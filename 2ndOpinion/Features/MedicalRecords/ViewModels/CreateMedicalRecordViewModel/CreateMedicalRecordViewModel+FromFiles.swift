@@ -233,7 +233,7 @@ extension CreateMedicalRecordViewModel {
             case .uploading(let progress):
                 previousProgress = progress
             case .uploaded:
-                return await backendFileReference(forStoragePath: s3Path)
+                return s3Path
             default:
                 previousProgress = 0
             }
@@ -262,15 +262,12 @@ extension CreateMedicalRecordViewModel {
                 }
 
                 let storagePath = try await uploadTask.value
-                guard let backendReference = await backendFileReference(forStoragePath: storagePath) else {
-                    return nil
-                }
                 if let i = uploadItems.firstIndex(where: { $0.id == item.id }) {
                     uploadItems[i].state = .uploaded
                     displayProgress = overallUploadProgress * 0.6
                 }
-                UploadJobStore.shared.appendUploadedPath(backendReference)
-                return backendReference
+                UploadJobStore.shared.appendUploadedPath(storagePath)
+                return storagePath
             } catch {
                 guard let i = uploadItems.firstIndex(where: { $0.id == item.id }) else { return nil }
                 if isRecoverableNetworkUploadError(error) {
@@ -322,18 +319,6 @@ extension CreateMedicalRecordViewModel {
             } else {
                 uploadItems[idx].state = .failed(result.error ?? "Unknown error")
             }
-        }
-    }
-
-    /// Web passes a bare HTTPS URL (no signed query params) to `createMedicalRecordFromFile`.
-    private func backendFileReference(forStoragePath storagePath: String) async -> String? {
-        do {
-            let url = try await Amplify.Storage.getURL(path: .fromString(storagePath))
-            let cleanURL = url.deletingQueryParameters() ?? url
-            return cleanURL.absoluteString
-        } catch {
-            logUploadError(error)
-            return nil
         }
     }
 

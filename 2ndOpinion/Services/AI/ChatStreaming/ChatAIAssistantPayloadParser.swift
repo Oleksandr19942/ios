@@ -21,7 +21,7 @@ struct ChatAIAssistantPayloadParser {
             )
         }
 
-        let message = explicitMessage(from: object) ?? ""
+        let message = explicitMessage(from: object) ?? fallbackMessage
 
         return ChatAIAssistantPayload(
             message: message,

@@ -26,7 +26,6 @@ extension ChatViewModel {
                 limit: limit,
                 nextToken: reset ? nil : nextToken
             )
-            let normalizedMessages = normalizedMessagesForDisplay(fetchedMessages)
             
             if applyOnlyIfActiveChat, self.chat?.id != chatId {
                 isLoadingPagination = false
@@ -36,21 +35,20 @@ extension ChatViewModel {
             nextToken = newNextToken
 
             if reset {
-                messagesData = normalizedMessages
+                messagesData = fetchedMessages
             } else {
-                for fetchedMessage in normalizedMessages {
+                for fetchedMessage in fetchedMessages {
                     if let existingIndex = messagesData.firstIndex(where: { $0.id == fetchedMessage.id }) {
                         messagesData[existingIndex] = fetchedMessage
                     } else {
                         messagesData.append(fetchedMessage)
                     }
                 }
-                messagesData = normalizedMessagesForDisplay(messagesData)
             }
-            messagesData = messagesData.chronologicallyOrdered()
-            if messagesData.filter({ $0.chatId == chatId }).isEmpty {
-                clearStoredAIResponseID(for: chatId)
-            }
+            messagesData = normalizedMessagesForDisplay(messagesData)
+
+            let chatMessages = messagesData.filter { $0.chatId == chatId }
+            try? await localCache.replaceMessages(forChatId: chatId, with: chatMessages)
 
         } catch {
             Crashlytics.crashlytics().record(error: error)

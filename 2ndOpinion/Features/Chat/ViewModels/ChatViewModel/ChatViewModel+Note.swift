@@ -46,7 +46,16 @@ extension ChatViewModel {
             "content": message.content ?? ""
         ]
         if let files = message.files, !files.isEmpty {
-            variables["files"] = files.compactMap { $0?.link }
+            let normalizedFiles: [String] = files.compactMap { file in
+                guard let link = file?.link,
+                      let storageKey = S3StorageFileReference.storageKey(from: link) else {
+                    return nil
+                }
+                return storageKey
+            }
+            if !normalizedFiles.isEmpty {
+                variables["files"] = normalizedFiles
+            }
         }
 
         let request = GraphQLRequest<NoteResponse>(

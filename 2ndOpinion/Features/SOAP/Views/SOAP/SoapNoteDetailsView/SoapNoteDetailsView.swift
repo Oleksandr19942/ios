@@ -87,13 +87,13 @@ struct SoapNoteDetailsView: View {
                     title: viewModel.isEditingSummary ? "Edit summary".localized : nil,
                     subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.chiefComplaint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
                 )
-//                .overlay(alignment: .center) {
-//                    if !viewModel.isEditingSummary {
-//                        compactHeroOverlay
-//                            .opacity(heroScrollProgress)
-//                            .allowsHitTesting(false)
-//                    }
-//                }
+                .overlay(alignment: .center) {
+                    if !viewModel.isEditingSummary {
+                        compactHeroOverlay
+                            .opacity(heroScrollProgress)
+                            .allowsHitTesting(false)
+                    }
+                }
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -115,15 +115,15 @@ struct SoapNoteDetailsView: View {
                             )
                         } else {
                             let summaryForView = viewModel.currentSummary
-//                            DiagnosticHeroSectionView(insight: insight)
-//                                .background(
-//                                    GeometryReader { geo in
-//                                        Color.clear.preference(
-//                                            key: HeroBottomPreferenceKey.self,
-//                                            value: geo.frame(in: .named("soapScroll")).maxY
-//                                        )
-//                                    }
-//                                )
+                            DiagnosticHeroSectionView(insight: insight)
+                                .background(
+                                    GeometryReader { geo in
+                                        Color.clear.preference(
+                                            key: HeroBottomPreferenceKey.self,
+                                            value: geo.frame(in: .named("soapScroll")).maxY
+                                        )
+                                    }
+                                )
                             SoapNoteView(summaryViewModel: viewModel.currentSummaryViewModel, summary: viewModel.currentSummary)
                             if viewModel.hasSubjectiveInfo(summaryForView) {
                                 SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {

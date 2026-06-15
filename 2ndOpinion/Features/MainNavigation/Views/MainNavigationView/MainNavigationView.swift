@@ -105,6 +105,29 @@ struct MainTabContainerView: View {
         )
     }
 
+    private var isChatTabActive: Bool {
+        if #available(iOS 26.0, *) {
+            return modernSelection == .search
+        }
+
+        let onSavedMessages = navigationManager.activeRoute == .savedMessages
+            || navigationManager.isSavedMessagesPresentedFromChatList
+        return isMessageInputExpanded && !onSavedMessages
+    }
+
+    private var chatAccountBottomOverlayBinding: Binding<Bool> {
+        Binding(
+            get: {
+                navigationManager.showAccountView
+                    && !chatViewModel.messagesData.isEmpty
+                    && isChatTabActive
+            },
+            set: { isPresented in
+                navigationManager.showAccountView = isPresented
+            }
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             if #available(iOS 26.0, *) {
@@ -120,6 +143,9 @@ struct MainTabContainerView: View {
                 )
                 .allowsHitTesting(false)
             }
+
+            AccountBottomOverlayContainer(isPresented: chatAccountBottomOverlayBinding)
+                .zIndex(1000)
         }
         .animation(.easeInOut(duration: 0.2), value: isSummaryToastVisible)
         .onAppear {

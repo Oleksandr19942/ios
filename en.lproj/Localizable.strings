@@ -497,6 +497,8 @@
 
 "SUBJECTIVE" = "SUBJECTIVE";
 "OBJECTIVE" = "OBJECTIVE";
+"CONFIDENCE" = "CONFIDENCE";
+"POSSIBLE CONDITIONS" = "POSSIBLE CONDITIONS";
 
 "Chief complaint" = "Chief complaint";
 "Onset" = "Onset";

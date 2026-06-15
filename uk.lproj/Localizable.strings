@@ -497,6 +497,8 @@
 
 "SUBJECTIVE" = "СУБʼЄКТИВНІ";
 "OBJECTIVE" = "ОБʼЄКТИВНІ";
+"CONFIDENCE" = "ВПЕВНЕНІСТЬ";
+"POSSIBLE CONDITIONS" = "МОЖЛИВІ ЗАХВОРЮВАННЯ";
 
 "Chief complaint" = "Основна скарга";
 "Onset" = "Початок симптомів";

@@ -30,7 +30,7 @@ struct ConfidenceCardView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 16, height: 16)
-            Text("CONFIDENCE")
+            Text("CONFIDENCE".localized)
                 .font(.system(size: 12, weight: .semibold))
                 .tracking(0.4)
                 .foregroundStyle(Color.black.opacity(0.32))
@@ -111,6 +111,7 @@ private struct ConfidenceTrackView: View {
                 .padding(outerPadding)
         }
         .frame(width: indicatorSize, height: indicatorSize)
+        .padding(.horizontal, 4)
     }
 
     private func gradientSegment(

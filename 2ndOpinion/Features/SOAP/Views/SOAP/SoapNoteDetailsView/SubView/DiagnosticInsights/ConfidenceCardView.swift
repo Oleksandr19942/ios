@@ -30,7 +30,7 @@ struct ConfidenceCardView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 16, height: 16)
-            Text("CONFIDENCE".localized)
+            Text("ENHANCE".localized)
                 .font(.system(size: 12, weight: .semibold))
                 .tracking(0.4)
                 .foregroundStyle(Color.black.opacity(0.32))

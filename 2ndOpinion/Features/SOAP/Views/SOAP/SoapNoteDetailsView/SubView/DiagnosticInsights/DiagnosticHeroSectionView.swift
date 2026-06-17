@@ -15,12 +15,12 @@ struct DiagnosticHeroSectionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             heroBlock
 
             bodyBlock
         }
-        .frame(maxWidth: .infinity, alignment: .center)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .sheet(item: $presentedDetail) { detail in
@@ -53,7 +53,7 @@ struct DiagnosticHeroSectionView: View {
     // MARK: - Body (cards + disclaimer)
 
     private var bodyBlock: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             ConfidenceCardView(confidence: insight.confidence)
                 .opacity(isRevealed ? 1 : 0)
                 .offset(y: isRevealed ? 0 : 10)

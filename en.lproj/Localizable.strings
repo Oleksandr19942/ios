@@ -497,8 +497,9 @@
 
 "SUBJECTIVE" = "SUBJECTIVE";
 "OBJECTIVE" = "OBJECTIVE";
-"CONFIDENCE" = "CONFIDENCE";
+"ENHANCE" = "ENHANCE";
 "POSSIBLE CONDITIONS" = "POSSIBLE CONDITIONS";
+"diagnostic_insight_disclaimer" = "This is not a diagnosis. You may have a condition that is not mentioned here. For medical advice or care, please consult a healthcare provider.";
 
 "Chief complaint" = "Chief complaint";
 "Onset" = "Onset";

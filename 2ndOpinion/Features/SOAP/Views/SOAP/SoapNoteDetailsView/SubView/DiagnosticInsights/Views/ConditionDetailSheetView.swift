@@ -313,9 +313,11 @@ private struct ConditionDetailTextCard: View {
     }
 }
 
+#if DEBUG
 #Preview {
     if let insight = SummeryInChat.previewDiagnosticSample.diagnosticInsight,
        let detail = insight.detail(for: insight.primaryCondition.id) {
         ConditionDetailSheetView(detail: detail)
     }
 }
+#endif

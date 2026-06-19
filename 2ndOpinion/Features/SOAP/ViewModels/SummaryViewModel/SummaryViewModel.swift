@@ -111,18 +111,18 @@ class SummaryViewModel: ObservableObject, ChatSummaryFetchingControlling {
         !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")
     }
     
-    func hasSubjectiveData(_ summary: SummeryInChat) -> Bool {
-        if let chief = summary.chiefComplaint, hasValidData(chief) { return true }
-        if let hpi = summary.historyOfPresentIllness, hasValidData(hpi) { return true }
-        if let pmh = summary.pastMedicalHistory?.compactMap({ $0 }).filter({ hasValidData($0) }), !pmh.isEmpty { return true }
-        if let meds = summary.medications?.compactMap({ $0 }).filter({ hasValidData($0) }), !meds.isEmpty { return true }
-        if let allergies = summary.allergies?.compactMap({ $0 }).filter({ hasValidData($0) }), !allergies.isEmpty { return true }
-        if let social = summary.socialHistory, hasValidData(social) { return true }
-        if let family = summary.familyHistory, hasValidData(family) { return true }
-        if let ros = summary.reviewOfSystems, hasValidData(ros) { return true }
-        if let comments = summary.additionalComments?.compactMap({ $0 }).filter({ hasValidData($0) }), !comments.isEmpty { return true }
-        return false
-    }
+//    func hasSubjectiveData(_ summary: SummeryInChat) -> Bool {
+//        if let chief = summary.chiefComplaint, hasValidData(chief) { return true }
+//        if let hpi = summary.historyOfPresentIllness, hasValidData(hpi) { return true }
+//        if let pmh = summary.pastMedicalHistory?.compactMap({ $0 }).filter({ hasValidData($0) }), !pmh.isEmpty { return true }
+//        if let meds = summary.medications?.compactMap({ $0 }).filter({ hasValidData($0) }), !meds.isEmpty { return true }
+//        if let allergies = summary.allergies?.compactMap({ $0 }).filter({ hasValidData($0) }), !allergies.isEmpty { return true }
+//        if let social = summary.socialHistory, hasValidData(social) { return true }
+//        if let family = summary.familyHistory, hasValidData(family) { return true }
+//        if let ros = summary.reviewOfSystems, hasValidData(ros) { return true }
+//        if let comments = summary.additionalComments?.compactMap({ $0 }).filter({ hasValidData($0) }), !comments.isEmpty { return true }
+//        return false
+//    }
     
     func validArray(_ array: [String?]?) -> Bool {
         guard let arr = array?.compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) }),
@@ -130,27 +130,27 @@ class SummaryViewModel: ObservableObject, ChatSummaryFetchingControlling {
         return arr.contains { !$0.isEmpty }
     }
 
-    func hasAssessmentData(_ summary: SummeryInChat) -> Bool {
-        func valid(_ text: String?) -> Bool {
-            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
-            return !text.isEmpty
-        }
-        return valid(summary.primaryDiagnosis)
-            || validArray(summary.summaryOfKeyFindings)
-            || validArray(summary.differentialDiagnoses)
-    }
-
-    func hasPlanData(_ summary: SummeryInChat) -> Bool {
-        return validArray(summary.referrals)
-            || validArray(summary.education)
-            || validArray(summary.nonPharmacologicInterventions)
-    }
-    
-    func hasObjectiveData(_ summary: SummeryInChat) -> Bool {
-        func valid(_ text: String?) -> Bool {
-            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
-            return !text.isEmpty && text != "{}"
-        }
-        return valid(summary.vitals) || valid(summary.labs) || valid(summary.imaging)
-    }
+//    func hasAssessmentData(_ summary: SummeryInChat) -> Bool {
+//        func valid(_ text: String?) -> Bool {
+//            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+//            return !text.isEmpty
+//        }
+//        return valid(summary.primaryDiagnosis)
+//            || validArray(summary.summaryOfKeyFindings)
+//            || validArray(summary.differentialDiagnoses)
+//    }
+//
+//    func hasPlanData(_ summary: SummeryInChat) -> Bool {
+//        return validArray(summary.referrals)
+//            || validArray(summary.education)
+//            || validArray(summary.nonPharmacologicInterventions)
+//    }
+//    
+//    func hasObjectiveData(_ summary: SummeryInChat) -> Bool {
+//        func valid(_ text: String?) -> Bool {
+//            guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+//            return !text.isEmpty && text != "{}"
+//        }
+//        return valid(summary.vitals) || valid(summary.labs) || valid(summary.imaging)
+//    }
 }

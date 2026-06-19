@@ -14,9 +14,12 @@ struct SoapNoteDetailsView: View {
     @StateObject private var viewModel: SoapDetailsService
     @State private var activeSummaryRoute: EditableSummaryRoute?
     @FocusState private var editingVital: VitalField?
-    @State private var insight: DiagnosticInsight = DiagnosticInsightsMockData.preview
     @State private var heroScrollProgress: CGFloat = 0
     private let isSheetPresentation: Bool
+
+    private var insight: DiagnosticInsight? {
+        viewModel.currentSummary.diagnosticInsight
+    }
 
     init(summary: SummeryInChat, summaryViewModel: SummaryViewModel, isSheetPresentation: Bool = false, openInEditMode: Bool = false) {
         _viewModel = StateObject(wrappedValue: SoapDetailsService(summary: summary, summaryViewModel: summaryViewModel, openInEditMode: openInEditMode))
@@ -68,11 +71,12 @@ struct SoapNoteDetailsView: View {
                             return
                         }
                         if viewModel.isEditingSummary {
-                            if viewModel.hasUnsavedChanges {
-                                viewModel.showUnsavedChangesModal = true
-                            } else {
-                                viewModel.cancelEditing()
-                            }
+                            viewModel.showUnsavedChangesModal = true
+//                            if viewModel.hasUnsavedChanges {
+//                                viewModel.showUnsavedChangesModal = true
+//                            } else {
+//                                viewModel.cancelEditing()
+//                            }
                         } else {
                             dismiss()
                         }
@@ -80,20 +84,21 @@ struct SoapNoteDetailsView: View {
                     onPdf: { exportPdf() },
                     onDelete: { handleDelete() },
                     isEditing: viewModel.isEditingSummary,
-                    hasUnsavedChanges: viewModel.hasUnsavedChanges,
+                    hasUnsavedChanges: true,
+//                    hasUnsavedChanges: viewModel.hasUnsavedChanges,
                     isUpdatingSummary: viewModel.isUpdateSummary,
                     onEdit: { viewModel.handleEditTap() },
                     isSheetPresentation: isSheetPresentation,
                     title: viewModel.isEditingSummary ? "Edit summary".localized : nil,
-                    subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.chiefComplaint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
+                    subtitle: viewModel.isEditingSummary ? (viewModel.editingSummary?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") : nil
                 )
-//                .overlay(alignment: .center) {
-//                    if !viewModel.isEditingSummary {
-//                        compactHeroOverlay
-//                            .opacity(heroScrollProgress)
-//                            .allowsHitTesting(false)
-//                    }
-//                }
+                .overlay(alignment: .center) {
+                    if !viewModel.isEditingSummary {
+                        compactHeroOverlay
+                            .opacity(heroScrollProgress)
+                            .allowsHitTesting(false)
+                    }
+                }
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -115,39 +120,20 @@ struct SoapNoteDetailsView: View {
                             )
                         } else {
                             let summaryForView = viewModel.currentSummary
-//                            DiagnosticHeroSectionView(insight: insight)
-//                                .background(
-//                                    GeometryReader { geo in
-//                                        Color.clear.preference(
-//                                            key: HeroBottomPreferenceKey.self,
-//                                            value: geo.frame(in: .named("soapScroll")).maxY
-//                                        )
-//                                    }
-//                                )
-                            SoapNoteView(summaryViewModel: viewModel.currentSummaryViewModel, summary: viewModel.currentSummary)
-                            if viewModel.hasSubjectiveInfo(summaryForView) {
-                                SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {
-                                    SubjectiveSectionView(viewModel: viewModel)
-                                }
+                            if let insight {
+                                DiagnosticHeroSectionView(
+                                    insight: insight,
+                                    revealToken: summaryForView.id
+                                )
+                                    .background(
+                                        GeometryReader { geo in
+                                            Color.clear.preference(
+                                                key: HeroBottomPreferenceKey.self,
+                                                value: geo.frame(in: .named("soapScroll")).maxY
+                                            )
+                                        }
+                                    )
                             }
-                            
-                            SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: $viewModel.isObjectiveExpanded) {
-                                ObjectiveSectionView(summary: summaryForView)
-                            }
-                            
-                            if viewModel.hasAssessmentInfo(summaryForView) {
-                                SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: $viewModel.isAssessmentExpanded) {
-                                    AssessmentSectionView(summary: summaryForView)
-                                }
-                            }
-                            
-                            if viewModel.hasPlanInfo(summaryForView) {
-                                SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: $viewModel.isPlanExpanded) {
-                                    PlanSectionView(summary: summaryForView)
-                                }
-                            }
-                            
-                            DisclaimerText()
                         }
                     }
                     .padding(.bottom, bottomContentPadding)
@@ -222,163 +208,165 @@ struct SoapNoteDetailsView: View {
                 navigationManager.isSoapDetailsFlowPresented = false
             }
         }
-        .navigationDestination(item: $activeSummaryRoute) { route in
-            switch route {
-            case .chiefComplaint:
-                EditableSummaryFieldView(
-                    title: "Chief complaint".localized,
-                    text: Binding(
-                        get: { viewModel.editingSummary?.chiefComplaint ?? "" },
-                        set: { newValue in
-                            viewModel.updateEditingSummary { editable in
-                                editable.chiefComplaint = newValue
-                            }
-                        }
-                    )
-                )
-            case .aggravatingFactors:
-                EditableSummaryFieldView(
-                    title: "Aggravating factors".localized,
-                    text: Binding(
-                        get: { viewModel.editingSummary?.aggravatingFactors ?? "" },
-                        set: { newValue in
-                            viewModel.updateEditingSummary { editable in
-                                editable.aggravatingFactors = newValue
-                            }
-                        }
-                    ),
-                    popupStyle: StyleSummaryPopOpView.aggravatingFactorsInfo
-                )
-            case .relievingFactors:
-                EditableSummaryFieldView(
-                    title: "Relieving factors".localized,
-                    text: Binding(
-                        get: { viewModel.editingSummary?.relievingFactors ?? "" },
-                        set: { newValue in
-                            viewModel.updateEditingSummary { editable in
-                                editable.relievingFactors = newValue
-                            }
-                        }
-                    ),
-                    popupStyle: StyleSummaryPopOpView.relievingFactorsInfo
-                )
-            case .associatedSymptoms:
-                EditableSummaryFieldView(
-                    title: "Associated symptoms".localized,
-                    text: Binding(
-                        get: { viewModel.editingSummary?.associatedSymptoms ?? "" },
-                        set: { newValue in
-                            viewModel.updateEditingSummary { editable in
-                                editable.associatedSymptoms = newValue
-                            }
-                        }
-                    ),
-                    showFactorsHint: true
-                )
-            case .additionalComments:
-                EditableSummaryFieldView(
-                    title: "Additional comments".localized,
-                    text: Binding(
-                        get: {
-                            viewModel.editingSummary?.additionalComments?
-                                .compactMap { $0 }
-                                .joined(separator: "\n") ?? ""
-                        },
-                        set: { newValue in
-                            viewModel.updateEditingSummary { editable in
-                                editable.additionalComments = newValue.isEmpty
-                                    ? nil
-                                    : newValue.components(separatedBy: "\n").map { Optional($0) }
-                            }
-                        }
-                    )
-                )
-            case .onset:
-                OptionsSelectionView(
-                    title: "Onset".localized,
-                    optionKeys: SoapSelectionOptions.onset,
-                    selectedOptionKeys: Binding(
-                        get: { viewModel.editingOnsetOptionKeys },
-                        set: { viewModel.editingOnsetOptionKeys = $0 }
-                    ),
-                    allowsMultipleSelection: false,
-                    onsetSpecificDate: Binding(
-                        get: { viewModel.editingOnsetDateString },
-                        set: { viewModel.editingOnsetDateString = $0 }
-                    ),
-                    onSave: { _ in
-                        viewModel.updateEditingSummary { $0.onset = viewModel.currentOnsetString }
-                    }
-                )
-            case .sensation:
-                OptionsSelectionView(
-                    title: "Sensation".localized,
-                    optionKeys: SoapSelectionOptions.sensation,
-                    selectedOptionKeys: Binding(
-                        get: { viewModel.editingSensationOptionKeys },
-                        set: { viewModel.editingSensationOptionKeys = $0 }
-                    ),
-                    onSave: { selected in
-                        viewModel.updateEditingSummary { $0.sensaion = selected.isEmpty ? nil : selected.sorted().joined(separator: ",") }
-                    }
-                )
-            case .timePattern:
-                TimePatternSelectionView(
-                    timePattern: Binding(
-                        get: { viewModel.editingSummary?.timePattern },
-                        set: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
-                    ),
-                    onSave: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
-                )
-            case .severity:
-                SeveritySelectionView(
-                    selectedKey: Binding(
-                        get: { viewModel.editingSummary?.saverity },
-                        set: { new in viewModel.updateEditingSummary { $0.saverity = new } }
-                    ),
-                    onSave: { new in viewModel.updateEditingSummary { $0.saverity = new } }
-                )
-            case .location:
-                LocationSelectionView(
-                    selectedOptionKeys: Binding(
-                        get: { viewModel.editingLocationOptionKeys },
-                        set: { viewModel.editingLocationOptionKeys = $0 }
-                    ),
-                    onSave: {
-                        viewModel.updateEditingSummary { editable in
-                            editable.locations = viewModel.editingLocationOptionKeys.sorted().joined(separator: ",")
-                        }
-                    }
-                )
-            case .bloodPressure:
-                BloodPressureEditView(
-                    bloodPressure: Binding(
-                        get: { viewModel.editingSummary?.bloodPressure },
-                        set: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
-                    ),
-                    onSave: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
-                )
-            }
-        }
+//        .navigationDestination(item: $activeSummaryRoute) { route in
+//            switch route {
+//            case .chiefComplaint:
+//                EditableSummaryFieldView(
+//                    title: "Chief complaint".localized,
+//                    text: Binding(
+//                        get: { viewModel.editingSummary?.chiefComplaint ?? "" },
+//                        set: { newValue in
+//                            viewModel.updateEditingSummary { editable in
+//                                editable.chiefComplaint = newValue
+//                            }
+//                        }
+//                    )
+//                )
+//            case .aggravatingFactors:
+//                EditableSummaryFieldView(
+//                    title: "Aggravating factors".localized,
+//                    text: Binding(
+//                        get: { viewModel.editingSummary?.aggravatingFactors ?? "" },
+//                        set: { newValue in
+//                            viewModel.updateEditingSummary { editable in
+//                                editable.aggravatingFactors = newValue
+//                            }
+//                        }
+//                    ),
+//                    popupStyle: StyleSummaryPopOpView.aggravatingFactorsInfo
+//                )
+//            case .relievingFactors:
+//                EditableSummaryFieldView(
+//                    title: "Relieving factors".localized,
+//                    text: Binding(
+//                        get: { viewModel.editingSummary?.relievingFactors ?? "" },
+//                        set: { newValue in
+//                            viewModel.updateEditingSummary { editable in
+//                                editable.relievingFactors = newValue
+//                            }
+//                        }
+//                    ),
+//                    popupStyle: StyleSummaryPopOpView.relievingFactorsInfo
+//                )
+//            case .associatedSymptoms:
+//                EditableSummaryFieldView(
+//                    title: "Associated symptoms".localized,
+//                    text: Binding(
+//                        get: { viewModel.editingSummary?.associatedSymptoms ?? "" },
+//                        set: { newValue in
+//                            viewModel.updateEditingSummary { editable in
+//                                editable.associatedSymptoms = newValue
+//                            }
+//                        }
+//                    ),
+//                    showFactorsHint: true
+//                )
+//            case .additionalComments:
+//                EditableSummaryFieldView(
+//                    title: "Additional comments".localized,
+//                    text: Binding(
+//                        get: {
+//                            viewModel.editingSummary?.additionalComments?
+//                                .compactMap { $0 }
+//                                .joined(separator: "\n") ?? ""
+//                        },
+//                        set: { newValue in
+//                            viewModel.updateEditingSummary { editable in
+//                                editable.additionalComments = newValue.isEmpty
+//                                    ? nil
+//                                    : newValue.components(separatedBy: "\n").map { Optional($0) }
+//                            }
+//                        }
+//                    )
+//                )
+//            case .onset:
+//                OptionsSelectionView(
+//                    title: "Onset".localized,
+//                    optionKeys: SoapSelectionOptions.onset,
+//                    selectedOptionKeys: Binding(
+//                        get: { viewModel.editingOnsetOptionKeys },
+//                        set: { viewModel.editingOnsetOptionKeys = $0 }
+//                    ),
+//                    allowsMultipleSelection: false,
+//                    onsetSpecificDate: Binding(
+//                        get: { viewModel.editingOnsetDateString },
+//                        set: { viewModel.editingOnsetDateString = $0 }
+//                    ),
+//                    onSave: { _ in
+//                        viewModel.updateEditingSummary { $0.onset = viewModel.currentOnsetString }
+//                    }
+//                )
+//            case .sensation:
+//                OptionsSelectionView(
+//                    title: "Sensation".localized,
+//                    optionKeys: SoapSelectionOptions.sensation,
+//                    selectedOptionKeys: Binding(
+//                        get: { viewModel.editingSensationOptionKeys },
+//                        set: { viewModel.editingSensationOptionKeys = $0 }
+//                    ),
+//                    onSave: { selected in
+//                        viewModel.updateEditingSummary { $0.sensaion = selected.isEmpty ? nil : selected.sorted().joined(separator: ",") }
+//                    }
+//                )
+//            case .timePattern:
+//                TimePatternSelectionView(
+//                    timePattern: Binding(
+//                        get: { viewModel.editingSummary?.timePattern },
+//                        set: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
+//                    ),
+//                    onSave: { new in viewModel.updateEditingSummary { $0.timePattern = new } }
+//                )
+//            case .severity:
+//                SeveritySelectionView(
+//                    selectedKey: Binding(
+//                        get: { viewModel.editingSummary?.saverity },
+//                        set: { new in viewModel.updateEditingSummary { $0.saverity = new } }
+//                    ),
+//                    onSave: { new in viewModel.updateEditingSummary { $0.saverity = new } }
+//                )
+//            case .location:
+//                LocationSelectionView(
+//                    selectedOptionKeys: Binding(
+//                        get: { viewModel.editingLocationOptionKeys },
+//                        set: { viewModel.editingLocationOptionKeys = $0 }
+//                    ),
+//                    onSave: {
+//                        viewModel.updateEditingSummary { editable in
+//                            editable.locations = viewModel.editingLocationOptionKeys.sorted().joined(separator: ",")
+//                        }
+//                    }
+//                )
+//            case .bloodPressure:
+//                BloodPressureEditView(
+//                    bloodPressure: Binding(
+//                        get: { viewModel.editingSummary?.bloodPressure },
+//                        set: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
+//                    ),
+//                    onSave: { new in viewModel.updateEditingSummary { $0.bloodPressure = new } }
+//                )
+//            }
+//        }
     }
 
     // MARK: - Compact hero overlay (shown in header when hero scrolls off-screen)
 
     @ViewBuilder
     private var compactHeroOverlay: some View {
-        HStack(spacing: 6) {
-            Text("\(insight.primaryCondition.probabilityPercent)%")
-                .font(.system(size: 16, weight: .semibold))
-                .tracking(0.2)
-            Circle()
-                .fill(Color.black.opacity(0.25))
-                .frame(width: 3, height: 3)
-            Text(insight.primaryCondition.name)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color.black.opacity(0.56))
-                .lineLimit(1)
+        if let insight {
+            HStack(spacing: 6) {
+                Text("\(insight.primaryCondition.probabilityPercent)%")
+                    .font(.system(size: 16, weight: .semibold))
+                    .tracking(0.2)
+                Circle()
+                    .fill(Color.black.opacity(0.25))
+                    .frame(width: 3, height: 3)
+                Text(insight.primaryCondition.name)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.black.opacity(0.56))
+                    .lineLimit(1)
+            }
+            .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .center)))
         }
-        .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .center)))
     }
 
     private func handleDelete() {

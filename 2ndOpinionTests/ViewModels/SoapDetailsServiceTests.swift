@@ -85,12 +85,7 @@ final class SoapDetailsServiceTests: XCTestCase {
     }
 
     func testHandleEditTap_EnteringEditModeSeedsEditingState() {
-        let summary = makeSummary(
-            title: "SOAP",
-            onset: "sudden, 2026-02-01",
-            locations: "Head",
-            sensation: "Sharp"
-        )
+        let summary = makeSummary(title: "SOAP", chiefComplaint: "Pain")
         let manager = makeService(summary: summary)
 
         manager.handleEditTap()
@@ -98,14 +93,11 @@ final class SoapDetailsServiceTests: XCTestCase {
         XCTAssertTrue(manager.isEditingSummary)
         XCTAssertEqual(manager.editingSummary?.id, summary.id)
         XCTAssertEqual(manager.baselineEditingSummary?.id, summary.id)
-        XCTAssertEqual(manager.editingLocationOptionKeys, Set(["Head"]))
-        XCTAssertEqual(manager.editingSensationOptionKeys, Set(["Sharp"]))
-        XCTAssertEqual(manager.editingOnsetOptionKeys, Set(["sudden"]))
-        XCTAssertEqual(manager.editingOnsetDateString, "2026-02-01")
+        XCTAssertEqual(manager.editingSummary?.chiefComplaint, "Pain")
     }
 
     func testCancelEditing_ResetsEditingState() {
-        let summary = makeSummary(onset: "gradual, 2026-01-10", locations: "Back", sensation: "Dull")
+        let summary = makeSummary(chiefComplaint: "Pain")
         let manager = makeService(summary: summary)
         manager.handleEditTap()
         manager.showUnsavedChangesModal = true
@@ -128,33 +120,6 @@ final class SoapDetailsServiceTests: XCTestCase {
         manager.editingOnsetDateString = "2026-03-10"
 
         XCTAssertEqual(manager.currentOnsetString, "intermittent,sudden,2026-03-10")
-    }
-
-    func testHasUnsavedChanges_IgnoresWhitespaceOnlyDifferences() {
-        let summary = makeSummary(
-            chiefComplaint: "Pain",
-            onset: "sudden,2026-02-01",
-            additionalComments: ["Note"]
-        )
-        let manager = makeService(summary: summary)
-        manager.handleEditTap()
-        manager.updateEditingSummary { editing in
-            editing.chiefComplaint = "  Pain  "
-            editing.additionalComments = [" Note ", nil]
-        }
-
-        XCTAssertFalse(manager.hasUnsavedChanges)
-    }
-
-    func testHasUnsavedChanges_ReturnsTrueForActualFieldChange() {
-        let summary = makeSummary(chiefComplaint: "Pain", heartRate: "80")
-        let manager = makeService(summary: summary)
-        manager.handleEditTap()
-        manager.updateEditingSummary { editing in
-            editing.heartRate = "95"
-        }
-
-        XCTAssertTrue(manager.hasUnsavedChanges)
     }
 
     func testParseJSON_ConvertsBoolAndIgnoresEmptyStrings() {
@@ -182,21 +147,6 @@ final class SoapDetailsServiceTests: XCTestCase {
         )
     }
 
-    func testHasInfoSections_ReflectAvailableData() {
-        let summary = makeSummary(
-            patientName: "Oleksandr",
-            additionalComments: ["Comment"],
-            primaryDiagnosis: "Migraine",
-            safety: ["Return if worse"]
-        )
-        let manager = makeService(summary: summary)
-
-        XCTAssertTrue(manager.hasPatientInfo(summary))
-        XCTAssertTrue(manager.hasSubjectiveInfo(summary))
-        XCTAssertTrue(manager.hasAssessmentInfo(summary))
-        XCTAssertTrue(manager.hasPlanInfo(summary))
-    }
-
     func testHasValidData_ReturnsTrueForBooleanJSONAndFalseForEmptyObject() {
         let manager = makeService()
 
@@ -216,13 +166,8 @@ private extension SoapDetailsServiceTests {
         title: String = "Title",
         patientName: String? = nil,
         chiefComplaint: String? = nil,
-        onset: String? = nil,
-        locations: String? = nil,
-        sensation: String? = nil,
-        heartRate: String? = nil,
-        additionalComments: [String?]? = nil,
-        primaryDiagnosis: String? = nil,
-        safety: [String?]? = nil
+        confidence: SummeryInChatConfidence? = .moderate,
+        conditions: [customConditionType?]? = nil
     ) -> SummeryInChat {
         SummeryInChat(
             id: id,
@@ -232,20 +177,8 @@ private extension SoapDetailsServiceTests {
             title: title,
             patientName: patientName,
             chiefComplaint: chiefComplaint,
-            onset: onset,
-            locations: locations,
-            sensaion: sensation,
-            medications: [],
-            socialHistory: "{}",
-            additionalComments: additionalComments,
-            heartRate: heartRate,
-            primaryDiagnosis: primaryDiagnosis,
-            safety: safety
+            confidence: confidence,
+            conditions: conditions
         )
-    }
-
-    func parseJSON(_ json: String?) -> [String: Any]? {
-        guard let json, let data = json.data(using: .utf8) else { return nil }
-        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 }

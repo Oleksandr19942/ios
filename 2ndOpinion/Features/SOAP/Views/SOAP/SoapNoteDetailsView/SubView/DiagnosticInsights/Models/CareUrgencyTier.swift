@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// Recommended care level for a possible condition (Figma care-tier annotations).
 enum CareUrgencyTier: String, CaseIterable, Hashable {
     case selfManageable
     case worthCheckup
@@ -15,13 +14,13 @@ enum CareUrgencyTier: String, CaseIterable, Hashable {
     var subtitle: String {
         switch self {
         case .selfManageable:
-            return "Can usually be managed at home while monitoring symptoms."
+            return "summary.care_tier.self_manageable".localized
         case .worthCheckup:
-            return "Usually not urgent, may benefit from a routine medical check-up."
+            return "summary.care_tier.worth_checkup".localized
         case .seekMedicalAdvice:
-            return "Professional medical advice is generally recommended."
+            return "summary.care_tier.seek_medical_advice".localized
         case .urgentEmergency:
-            return "Requires prompt medical attention, seek care without delay."
+            return "summary.care_tier.urgent_emergency".localized
         }
     }
 }

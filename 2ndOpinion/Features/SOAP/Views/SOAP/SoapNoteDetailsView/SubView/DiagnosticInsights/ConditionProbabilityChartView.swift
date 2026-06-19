@@ -7,26 +7,22 @@
 
 import SwiftUI
 
-// MARK: - Figma (8278:9073–9087)
-
 private enum FigmaGaugeLayout {
     static let designWidth: CGFloat = 358
     static let designHeight: CGFloat = 178
     static let backgroundArcWidth: CGFloat = 339.452_819_824_218_75
     static let bottomInset: CGFloat = 8
+    static let scaleLabelHalfWidth: CGFloat = 22
 }
 
 // MARK: - Layout metrics
 
-/// Shared geometry for the canvas and 0% / 100% labels.
 private struct GaugeLayoutMetrics {
     let size: CGSize
     let trackLineWidth: CGFloat
     let progressLineWidth: CGFloat
 
     var horizontalStrokeInset: CGFloat { trackLineWidth / 2 }
-
-    /// Width used for scaling so round stroke caps are not clipped on the sides.
     var drawableWidth: CGFloat {
         max(0, size.width - 2 * horizontalStrokeInset)
     }
@@ -36,7 +32,7 @@ private struct GaugeLayoutMetrics {
     var center: CGPoint {
         CGPoint(
             x: size.width / 2,
-            y: size.height - FigmaGaugeLayout.bottomInset * scale
+            y: size.height - FigmaGaugeLayout.bottomInset * scale - trackLineWidth / 2
         )
     }
 
@@ -51,7 +47,6 @@ private struct GaugeLayoutMetrics {
         SemicircleArcGeometry(center: center, radius: arcRadius)
     }
 
-    /// Left / right ends of the semicircle (0% and 100%).
     var leftEndpoint: CGPoint { arcGeometry.point(atFraction: 0) }
     var rightEndpoint: CGPoint { arcGeometry.point(atFraction: 1) }
 }
@@ -59,16 +54,20 @@ private struct GaugeLayoutMetrics {
 // MARK: - Progress gradient (Figma export)
 
 private enum ProgressArcGradient {
+    static let lightStart = Color(red: 0.89, green: 0.95, blue: 0.99)
+
     static let stops: [Gradient.Stop] = [
+        .init(color: lightStart, location: 0),
         .init(color: Color(red: 0.11, green: 0.62, blue: 0.86), location: 0.45),
-        .init(color: Color(red: 0.89, green: 0.95, blue: 0.99), location: 0.80),
     ]
 
-    static func shading(center: CGPoint) -> GraphicsContext.Shading {
+    static let angle = Angle.degrees(180)
+
+    static func shading(metrics: GaugeLayoutMetrics) -> GraphicsContext.Shading {
         .conicGradient(
             Gradient(stops: stops),
-            center: center,
-            angle: .degrees(90)
+            center: metrics.center,
+            angle: angle
         )
     }
 }
@@ -83,11 +82,14 @@ struct ConditionProbabilityChartView: View {
     @State private var displayedProgress: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var animationTarget: Double {
+        isRevealed ? probability : 0
+    }
+
     private static let trackLineWidth: CGFloat = 34
     private static let progressLineWidth: CGFloat = 18
     private static let trackColor = Color.black.opacity(0.04)
 
-    /// Extra headroom so the round stroke cap is not clipped at the top.
     private static var chartVerticalHeadroom: CGFloat {
         trackLineWidth / 2 + 4
     }
@@ -103,16 +105,9 @@ struct ConditionProbabilityChartView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
-        .onAppear {
-            guard isRevealed else { return }
-            applyProgress(probability, isInitialReveal: true)
-        }
-        .onChange(of: isRevealed) { _, revealed in
-            applyProgress(revealed ? probability : 0, isInitialReveal: revealed)
-        }
-        .onChange(of: probability) { _, new in
-            guard isRevealed else { return }
-            applyProgress(new, isInitialReveal: false)
+        .onChange(of: animationTarget) { oldValue, newValue in
+            let isInitialReveal = oldValue == 0 && newValue > 0
+            applyProgress(newValue, isInitialReveal: isInitialReveal)
         }
     }
 
@@ -162,23 +157,31 @@ struct ConditionProbabilityChartView: View {
     }
 
     private func scaleAndConditionRow(metrics: GaugeLayoutMetrics) -> some View {
-        ZStack(alignment: .top) {
+        let leadingInset = metrics.leftEndpoint.x + FigmaGaugeLayout.scaleLabelHalfWidth
+        let trailingInset = metrics.size.width - metrics.rightEndpoint.x + FigmaGaugeLayout.scaleLabelHalfWidth
+
+        return ZStack(alignment: .top) {
             Text(conditionName)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.black)
                 .lineLimit(1)
+                .truncationMode(.tail)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .padding(.leading, leadingInset)
+                .padding(.trailing, trailingInset)
+                .frame(maxWidth: .infinity, alignment: .center)
 
-            Text("0%")
+            Text("summary.chart.min_percent".localized)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.black.opacity(0.32))
+                .foregroundColor(Constants.ForegroundForegroundTertiary)
                 .position(x: metrics.leftEndpoint.x, y: 11)
+                .zIndex(1)
 
-            Text("100%")
+            Text("summary.chart.max_percent".localized)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.black.opacity(0.32))
+                .foregroundColor(Constants.ForegroundForegroundTertiary)
                 .position(x: metrics.rightEndpoint.x, y: 11)
+                .zIndex(1)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 22)
@@ -238,9 +241,7 @@ private struct SemicircleGaugeCanvas: View, Animatable {
             )
             let clampedProgress = min(max(progress, 0), 1)
             let geometry = metrics.arcGeometry
-            let center = metrics.center
 
-            // Wider gray semicircle — always full, always visible
             context.stroke(
                 geometry.path(for: 1),
                 with: .color(trackColor),
@@ -255,24 +256,41 @@ private struct SemicircleGaugeCanvas: View, Animatable {
 
             let progressPath = geometry.path(for: clampedProgress)
 
+            let progressStyle = StrokeStyle(
+                lineWidth: progressLineWidth,
+                lineCap: .round,
+                lineJoin: .round
+            )
+
             context.stroke(
                 progressPath,
-                with: ProgressArcGradient.shading(center: center),
-                style: StrokeStyle(lineWidth: progressLineWidth, lineCap: .round, lineJoin: .round)
+                with: ProgressArcGradient.shading(metrics: metrics),
+                style: progressStyle
+            )
+
+            let capRadius = progressLineWidth / 2
+            let start = geometry.point(atFraction: 0)
+            context.fill(
+                Path(
+                    ellipseIn: CGRect(
+                        x: start.x - capRadius,
+                        y: start.y - capRadius,
+                        width: progressLineWidth,
+                        height: progressLineWidth
+                    )
+                ),
+                with: .color(ProgressArcGradient.lightStart)
             )
         }
     }
 }
 
-// MARK: - Geometry (math semicircle: 0% left → 100% right via top)
+// MARK: - Geometry
 
-/// Builds the upper semicircle from π (left) toward 0 (right) through the top.
-/// Uses y-up math then converts to screen coordinates.
 private struct SemicircleArcGeometry {
     let center: CGPoint
     let radius: CGFloat
 
-    /// `fraction` 0…1 along the arc (0 = left / 0%, 1 = right / 100%).
     func point(atFraction fraction: Double) -> CGPoint {
         let t = min(max(fraction, 0), 1)
         let angle = Double.pi * (1 - t)

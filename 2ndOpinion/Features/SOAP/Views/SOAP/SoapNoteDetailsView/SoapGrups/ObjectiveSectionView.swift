@@ -14,43 +14,43 @@ struct ObjectiveSectionView: View {
         VStack(alignment: .leading, spacing: 8) {
             vitalsSection
             
-            if let labs = summary.labs?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !labs.isEmpty, labs != "{}" {
-                DividerSection()
-                KeyValueView(input: labs, title: "LabResults".localized)
-                DividerSection()
-            }
+//            if let labs = summary.labs?.trimmingCharacters(in: .whitespacesAndNewlines),
+//               !labs.isEmpty, labs != "{}" {
+//                DividerSection()
+//                KeyValueView(input: labs, title: "LabResults".localized)
+//                DividerSection()
+//            }
             
-            if let imaging = summary.imaging?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !imaging.isEmpty, imaging != "{}" {
-                KeyValueView(input: imaging, title: "Imaging".localized)
-            }
+//            if let imaging = summary.imaging?.trimmingCharacters(in: .whitespacesAndNewlines),
+//               !imaging.isEmpty, imaging != "{}" {
+//                KeyValueView(input: imaging, title: "Imaging".localized)
+//            }
         }
     }
 
     private var vitalsSection: some View {
-        func formattedValue(for key: String) -> String {
-            func format(_ value: String?, suffix: String) -> String {
-                let raw = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                guard !raw.isEmpty else { return "-" }
-                let valueOnly = raw.filter { $0.isNumber || $0 == "." || $0 == "/" }
-                guard !valueOnly.isEmpty else { return "-" }
-                return valueOnly + suffix
-            }
-
-            switch key {
-            case "BP":
-                return format(summary.bloodPressure, suffix: "vitals.unit.mmhg".localized)
-            case "HR":
-                return format(summary.heartRate, suffix: " bpm".localized)
-            case "Temp":
-                return format(summary.bodyTemperature, suffix: " °С")
-            case "Weight":
-                return format(summary.weight, suffix: " kg".localized)
-            default:
-                return "-"
-            }
-        }
+//        func formattedValue(for key: String) -> String {
+//            func format(_ value: String?, suffix: String) -> String {
+//                let raw = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+//                guard !raw.isEmpty else { return "-" }
+//                let valueOnly = raw.filter { $0.isNumber || $0 == "." || $0 == "/" }
+//                guard !valueOnly.isEmpty else { return "-" }
+//                return valueOnly + suffix
+//            }
+//
+//            switch key {
+//            case "BP":
+//                return format(summary.bloodPressure, suffix: "vitals.unit.mmhg".localized)
+//            case "HR":
+//                return format(summary.heartRate, suffix: " bpm".localized)
+//            case "Temp":
+//                return format(summary.bodyTemperature, suffix: " °С")
+//            case "Weight":
+//                return format(summary.weight, suffix: " kg".localized)
+//            default:
+//                return "-"
+//            }
+//        }
 
         func row(label: String, key: String) -> some View {
             HStack(alignment: .firstTextBaseline) {
@@ -58,9 +58,9 @@ struct ObjectiveSectionView: View {
                     .customFont(style: .bodyLRegular)
                     .foregroundStyle(Color.black.opacity(0.56))
                     .frame(width: 160, alignment: .leading)
-                Text(formattedValue(for: key))
-                    .customFont(style: .bodyLRegular)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+//                Text(formattedValue(for: key))
+//                    .customFont(style: .bodyLRegular)
+//                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 4)
         }

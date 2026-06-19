@@ -30,11 +30,11 @@
       ],
       "redirect_sign_in_uri": [
         "myapp://",
-        "http://localhost:5173/auth"
+        "https://dev.d2vt21iy8uxfw2.amplifyapp.com/auth"
       ],
       "redirect_sign_out_uri": [
         "myapp://",
-        "http://localhost:5173/"
+        "https://dev.d2vt21iy8uxfw2.amplifyapp.com/"
       ],
       "response_type": "code",
       "scopes": [
@@ -1277,6 +1277,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "schemaVersion": {
+              "name": "schemaVersion",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "patientId": {
               "name": "patientId",
               "isArray": false,
@@ -1291,31 +1298,10 @@
               "isRequired": false,
               "attributes": []
             },
-            "patientAge": {
-              "name": "patientAge",
-              "isArray": false,
-              "type": "Int",
-              "isRequired": false,
-              "attributes": []
-            },
-            "patientGender": {
-              "name": "patientGender",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
             "date": {
               "name": "date",
               "isArray": false,
               "type": "AWSDateTime",
-              "isRequired": false,
-              "attributes": []
-            },
-            "incomplete": {
-              "name": "incomplete",
-              "isArray": false,
-              "type": "Boolean",
               "isRequired": false,
               "attributes": []
             },
@@ -1326,257 +1312,21 @@
               "isRequired": false,
               "attributes": []
             },
-            "historyOfPresentIllness": {
-              "name": "historyOfPresentIllness",
+            "confidence": {
+              "name": "confidence",
               "isArray": false,
-              "type": "AWSJSON",
+              "type": {
+                "enum": "SummeryInChatConfidence"
+              },
               "isRequired": false,
               "attributes": []
             },
-            "onset": {
-              "name": "onset",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "duration": {
-              "name": "duration",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "frequency": {
-              "name": "frequency",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "locations": {
-              "name": "locations",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "sensaion": {
-              "name": "sensaion",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "timePattern": {
-              "name": "timePattern",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "saverity": {
-              "name": "saverity",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "aggravatingFactors": {
-              "name": "aggravatingFactors",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "relievingFactors": {
-              "name": "relievingFactors",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "associatedSymptoms": {
-              "name": "associatedSymptoms",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "pastMedicalHistory": {
-              "name": "pastMedicalHistory",
+            "conditions": {
+              "name": "conditions",
               "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "medications": {
-              "name": "medications",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "allergies": {
-              "name": "allergies",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "socialHistory": {
-              "name": "socialHistory",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "familyHistory": {
-              "name": "familyHistory",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "reviewOfSystems": {
-              "name": "reviewOfSystems",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "additionalComments": {
-              "name": "additionalComments",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "vitals": {
-              "name": "vitals",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "bloodPressure": {
-              "name": "bloodPressure",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "heartRate": {
-              "name": "heartRate",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "raspiratoryRate": {
-              "name": "raspiratoryRate",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "bodyTemperature": {
-              "name": "bodyTemperature",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "oxygenSaturation": {
-              "name": "oxygenSaturation",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "weight": {
-              "name": "weight",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "labs": {
-              "name": "labs",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "imaging": {
-              "name": "imaging",
-              "isArray": false,
-              "type": "AWSJSON",
-              "isRequired": false,
-              "attributes": []
-            },
-            "otherObjectiveData": {
-              "name": "otherObjectiveData",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "summaryOfKeyFindings": {
-              "name": "summaryOfKeyFindings",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "primaryDiagnosis": {
-              "name": "primaryDiagnosis",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "differentialDiagnoses": {
-              "name": "differentialDiagnoses",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "referrals": {
-              "name": "referrals",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "nonPharmacologicInterventions": {
-              "name": "nonPharmacologicInterventions",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "education": {
-              "name": "education",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "attributes": [],
-              "isArrayNullable": true
-            },
-            "safety": {
-              "name": "safety",
-              "isArray": true,
-              "type": "String",
+              "type": {
+                "nonModel": "customConditionType"
+              },
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": true
@@ -2026,6 +1776,14 @@
             "docx"
           ]
         },
+        "SummeryInChatConfidence": {
+          "name": "SummeryInChatConfidence",
+          "values": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
         "BugReportCategory": {
           "name": "BugReportCategory",
           "values": [
@@ -2283,8 +2041,8 @@
               "isRequired": false,
               "attributes": []
             },
-            "chiefComplaint": {
-              "name": "chiefComplaint",
+            "overview": {
+              "name": "overview",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -2294,6 +2052,67 @@
               "name": "createdAt",
               "isArray": false,
               "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
+        "customConditionType": {
+          "name": "customConditionType",
+          "fields": {
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "probability": {
+              "name": "probability",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false,
+              "attributes": []
+            },
+            "careTier": {
+              "name": "careTier",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "overview": {
+              "name": "overview",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "symptoms": {
+              "name": "symptoms",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "diagnosis": {
+              "name": "diagnosis",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "treatment": {
+              "name": "treatment",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "prognosis": {
+              "name": "prognosis",
+              "isArray": false,
+              "type": "String",
               "isRequired": false,
               "attributes": []
             }
@@ -2433,12 +2252,6 @@
         }
       },
       "queries": {
-        "deleteUser": {
-          "name": "deleteUser",
-          "isArray": false,
-          "type": "String",
-          "isRequired": false
-        },
         "profile": {
           "name": "profile",
           "isArray": false,
@@ -2888,6 +2701,12 @@
             }
           }
         },
+        "removeAccount": {
+          "name": "removeAccount",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false
+        },
         "deleteFile": {
           "name": "deleteFile",
           "isArray": false,
@@ -2956,53 +2775,6 @@
             },
             "body": {
               "name": "body",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            }
-          }
-        },
-        "createSummaryInChat": {
-          "name": "createSummaryInChat",
-          "isArray": false,
-          "type": {
-            "model": "SummeryInChat"
-          },
-          "isRequired": false,
-          "arguments": {
-            "chatId": {
-              "name": "chatId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "messageId": {
-              "name": "messageId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "from": {
-              "name": "from",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false
-            },
-            "to": {
-              "name": "to",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false
-            },
-            "messagesId": {
-              "name": "messagesId",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "ownerId": {
-              "name": "ownerId",
               "isArray": false,
               "type": "String",
               "isRequired": false

@@ -40,7 +40,7 @@ extension ChatDataMessage {
                 CustomDataSummaryInChatType(
                     id: $0.id,
                     title: $0.title,
-                    chiefComplaint: $0.chiefComplaint,
+                    chiefComplaint: $0.overview,
                     createdAt: $0.createdAt?.foundationDate
                 )
             },
@@ -85,7 +85,7 @@ extension ChatDataMessage {
                 customSummaryInChatType(
                     id: s.id,
                     title: s.title,
-                    chiefComplaint: s.chiefComplaint,
+                    overview: s.chiefComplaint,
                     createdAt: s.createdAt?.temporalDateTime
                 )
             },

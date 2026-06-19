@@ -192,10 +192,17 @@ struct HighlightedText: View {
                 .onTapGesture {
                     let shortSummary = summary
                     Task {
-                        if let fullSummary = try? await summaryViewModel.fetchSummaryById(shortSummary.id) {
-                            summaryViewModel.selectedSummary = fullSummary
-                            summaryViewModel.isShowingDetailsSheet = true
+                        let chatId = chatViewModel.chat?.id ?? ""
+                        let resolvedSummary: SummeryInChat
+                        if let fetched = try? await summaryViewModel.fetchSummaryById(shortSummary.id) {
+                            resolvedSummary = fetched
+                        } else if let cached = summaryViewModel.allSummaries.first(where: { $0.id == shortSummary.id }) {
+                            resolvedSummary = cached
+                        } else {
+                            resolvedSummary = shortSummary.asSummeryInChat(chatId: chatId)
                         }
+                        summaryViewModel.selectedSummary = resolvedSummary
+                        summaryViewModel.isShowingDetailsSheet = true
                     }
                 }
             }

@@ -33,6 +33,7 @@ extension User {
     case location
     case test
     case isConnected
+    case timezone
     case owner
     case updatedAt
   }
@@ -84,6 +85,7 @@ extension User {
       .field(user.location, is: .optional, ofType: .embedded(type: Location.self)),
       .field(user.test, is: .optional, ofType: .string),
       .field(user.isConnected, is: .optional, ofType: .bool),
+      .field(user.timezone, is: .optional, ofType: .string),
       .field(user.owner, is: .optional, ofType: .string),
       .field(user.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
@@ -175,6 +177,9 @@ extension ModelPath where ModelType == User {
     }
   public var isConnected: FieldPath<Bool>   {
       bool("isConnected") 
+    }
+  public var timezone: FieldPath<String>   {
+      string("timezone") 
     }
   public var owner: FieldPath<String>   {
       string("owner") 

@@ -497,6 +497,28 @@
 
 "SUBJECTIVE" = "СУБʼЄКТИВНІ";
 "OBJECTIVE" = "ОБʼЄКТИВНІ";
+"ENHANCE" = "ПОСИЛЕННЯ";
+"POSSIBLE CONDITIONS" = "МОЖЛИВІ ЗАХВОРЮВАННЯ";
+"diagnostic_insight_disclaimer" = "Це не є діагнозом. У вас може бути захворювання, яке тут не згадано. За медичною порадою або допомогою зверніться до медичного працівника.";
+"summary.condition.unknown" = "Невідоме захворювання";
+"summary.chart.min_percent" = "0%";
+"summary.chart.max_percent" = "100%";
+"summary.condition_detail.overview" = "Огляд";
+"summary.condition_detail.symptoms" = "Симптоми";
+"summary.condition_detail.diagnosis" = "Діагностика";
+"summary.condition_detail.treatment" = "Лікування";
+"summary.condition_detail.prognosis" = "Прогноз";
+"summary.condition_detail.common_assessments" = "ПОШИРЕНІ ОБСТЕЖЕННЯ ТА ТЕСТИ";
+"summary.confidence.low" = "Низька";
+"summary.confidence.moderate" = "Помірна";
+"summary.confidence.high" = "Висока";
+"summary.confidence.low.description" = "Результат може не повністю відображати вашу ситуацію через обмежену інформацію.";
+"summary.confidence.moderate.description" = "Результат має обґрунтування, але додаткові деталі можуть його змінити.";
+"summary.confidence.high.description" = "Результат, ймовірно, відображає вашу ситуацію.";
+"summary.care_tier.self_manageable" = "Зазвичай можна керувати вдома, контролюючи симптоми.";
+"summary.care_tier.worth_checkup" = "Зазвичай не терміново, може бути корисним плановий медичний огляд.";
+"summary.care_tier.seek_medical_advice" = "Зазвичай рекомендується професійна медична консультація.";
+"summary.care_tier.urgent_emergency" = "Потрібна негайна медична допомога, зверніться без затримки.";
 
 "Chief complaint" = "Основна скарга";
 "Onset" = "Початок симптомів";

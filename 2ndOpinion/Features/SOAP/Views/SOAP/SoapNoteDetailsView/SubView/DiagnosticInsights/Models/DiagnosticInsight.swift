@@ -3,19 +3,19 @@
 //  2ndOpinion
 //
 
+import Amplify
 import Foundation
 
-/// Diagnostic block on the SOAP details screen (hero, confidence, possible conditions).
 struct DiagnosticInsight: Hashable {
     let primaryCondition: ConditionInsight
     let possibleConditions: [ConditionInsight]
-    let confidence: DiagnosticConfidenceLevel
-    private let detailsByConditionID: [UUID: ConditionDetail]
+    let confidence: SummeryInChatConfidence?
+    let detailsByConditionID: [UUID: ConditionDetail]
 
     init(
         primaryCondition: ConditionInsight,
         possibleConditions: [ConditionInsight],
-        confidence: DiagnosticConfidenceLevel,
+        confidence: SummeryInChatConfidence?,
         detailsByConditionID: [UUID: ConditionDetail]
     ) {
         self.primaryCondition = primaryCondition

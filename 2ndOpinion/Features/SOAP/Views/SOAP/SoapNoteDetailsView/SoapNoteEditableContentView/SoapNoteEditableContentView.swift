@@ -24,52 +24,52 @@ struct SoapNoteEditableContentView: View {
     var onEditAdditionalComments: () -> Void
     var onEditBloodPressure: () -> Void
 
-    private var additionalCommentsSubtitle: String {
-        guard let items = viewModel.editingSummary?.additionalComments?
-            .compactMap({ $0 })
-            .filter({ viewModel.hasValidData($0) }),
-              !items.isEmpty
-        else { return "-" }
-        return items.joined(separator: ", ")
-    }
-
-    private var onsetSubtitle: String {
-        guard let raw = viewModel.editingSummary?.onset, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "-" }
-        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        return parts.map { $0.localized }.joined(separator: ", ")
-    }
-
-    private var locationSubtitle: String {
-        if !viewModel.editingLocationOptionKeys.isEmpty {
-            return viewModel.editingLocationOptionKeys
-                .sorted()
-                .map { $0.localized }
-                .joined(separator: ", ")
-        }
-        return subtitleValue(viewModel.editingSummary?.locations)
-    }
-
-    private var sensationSubtitle: String {
-        if !viewModel.editingSensationOptionKeys.isEmpty {
-            return viewModel.editingSensationOptionKeys
-                .sorted()
-                .map { $0.localized }
-                .joined(separator: ", ")
-        }
-        return subtitleValue(viewModel.editingSummary?.sensaion)
-    }
-
-    private var severitySubtitle: String {
-        guard let key = viewModel.editingSummary?.saverity, !key.isEmpty else { return "-" }
-        return key.localized
-    }
-
-    private var timePatternSubtitle: String {
-        guard let raw = viewModel.editingSummary?.timePattern, !raw.isEmpty else { return "-" }
-        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        if parts.isEmpty { return "-" }
-        return parts.map { $0.localized }.joined(separator: ", ")
-    }
+//    private var additionalCommentsSubtitle: String {
+//        guard let items = viewModel.editingSummary?.additionalComments?
+//            .compactMap({ $0 })
+//            .filter({ viewModel.hasValidData($0) }),
+//              !items.isEmpty
+//        else { return "-" }
+//        return items.joined(separator: ", ")
+//    }
+//
+//    private var onsetSubtitle: String {
+//        guard let raw = viewModel.editingSummary?.onset, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "-" }
+//        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+//        return parts.map { $0.localized }.joined(separator: ", ")
+//    }
+//
+//    private var locationSubtitle: String {
+//        if !viewModel.editingLocationOptionKeys.isEmpty {
+//            return viewModel.editingLocationOptionKeys
+//                .sorted()
+//                .map { $0.localized }
+//                .joined(separator: ", ")
+//        }
+//        return subtitleValue(viewModel.editingSummary?.locations)
+//    }
+//
+//    private var sensationSubtitle: String {
+//        if !viewModel.editingSensationOptionKeys.isEmpty {
+//            return viewModel.editingSensationOptionKeys
+//                .sorted()
+//                .map { $0.localized }
+//                .joined(separator: ", ")
+//        }
+//        return subtitleValue(viewModel.editingSummary?.sensaion)
+//    }
+//
+//    private var severitySubtitle: String {
+//        guard let key = viewModel.editingSummary?.saverity, !key.isEmpty else { return "-" }
+//        return key.localized
+//    }
+//
+//    private var timePatternSubtitle: String {
+//        guard let raw = viewModel.editingSummary?.timePattern, !raw.isEmpty else { return "-" }
+//        let parts = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+//        if parts.isEmpty { return "-" }
+//        return parts.map { $0.localized }.joined(separator: ", ")
+//    }
 
     var body: some View {
         if viewModel.editingSummary != nil {
@@ -95,7 +95,7 @@ struct SoapNoteEditableContentView: View {
                 UniversalSectionView {
                     UniversalRowView(
                         title: "Chief complaint".localized,
-                        subtitle: subtitleValue(viewModel.editingSummary?.chiefComplaint),
+//                        subtitle: subtitleValue(viewModel.editingSummary?.chiefComplaint),
                         showImage: false
                     ) {
                         onEditChiefComplaint()
@@ -103,7 +103,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Onset".localized,
-                        subtitle: onsetSubtitle,
+//                        subtitle: onsetSubtitle,
                         showImage: false
                     ) {
                         onEditOnset()
@@ -111,7 +111,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Location".localized,
-                        subtitle: locationSubtitle,
+//                        subtitle: locationSubtitle,
                         showImage: false
                     ) {
                         onEditLocation()
@@ -119,7 +119,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Sensation".localized,
-                        subtitle: sensationSubtitle,
+//                        subtitle: sensationSubtitle,
                         showImage: false
                     ) {
                         onEditSensation()
@@ -127,7 +127,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Time pattern".localized,
-                        subtitle: timePatternSubtitle,
+//                        subtitle: timePatternSubtitle,
                         showImage: false
                     ) {
                         onEditTimePattern()
@@ -135,7 +135,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Severity".localized,
-                        subtitle: severitySubtitle,
+//                        subtitle: severitySubtitle,
                         showImage: false
                     ) {
                         onEditSeverity()
@@ -143,7 +143,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Aggravating factors".localized,
-                        subtitle: subtitleValue(viewModel.editingSummary?.aggravatingFactors),
+//                        subtitle: subtitleValue(viewModel.editingSummary?.aggravatingFactors),
                         showImage: false
                     ) {
                         onEditAggravatingFactors()
@@ -151,7 +151,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Relieving factors".localized,
-                        subtitle: subtitleValue(viewModel.editingSummary?.relievingFactors),
+//                        subtitle: subtitleValue(viewModel.editingSummary?.relievingFactors),
                         showImage: false
                     ) {
                         onEditRelievingFactors()
@@ -159,7 +159,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Associated symptoms".localized,
-                        subtitle: subtitleValue(viewModel.editingSummary?.associatedSymptoms),
+//                        subtitle: subtitleValue(viewModel.editingSummary?.associatedSymptoms),
                         showImage: false
                     ) {
                         onEditAssociatedSymptoms()
@@ -167,7 +167,7 @@ struct SoapNoteEditableContentView: View {
                     UniversalDivider()
                     UniversalRowView(
                         title: "Additional comments".localized,
-                        subtitle: additionalCommentsSubtitle,
+//                        subtitle: additionalCommentsSubtitle,
                         showImage: false
                     ) {
                         onEditAdditionalComments()
@@ -179,79 +179,79 @@ struct SoapNoteEditableContentView: View {
                 UniversalSectionView {
                     UniversalRowView(
                         title: "Blood pressure (BP)".localized,
-                        subtitle: subtitleValue(viewModel.editingSummary?.bloodPressure),
+//                        subtitle: subtitleValue(viewModel.editingSummary?.bloodPressure),
                         showImage: false
                     ) {
                         onEditBloodPressure()
                     }
                     UniversalDivider()
-                    VitalEditRowView(
-                        title: "Heart rate (HR)".localized,
-                        value: viewModel.editingSummary?.heartRate,
-                        text: Binding(
-                            get: { viewModel.editingSummary?.heartRate ?? "" },
-                            set: { newValue in viewModel.updateEditingSummary { $0.heartRate = newValue.isEmpty ? nil : newValue } }
-                        ),
-                        placeholder:"-",
-                        editingVital: editingVital,
-                        thisField: .heartRate,
-                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .heartRate } }
-                    )
-                    UniversalDivider()
-                    VitalEditRowView(
-                        title: "Respiratory rate (RR)".localized,
-                        value: viewModel.editingSummary?.raspiratoryRate,
-                        text: Binding(
-                            get: { viewModel.editingSummary?.raspiratoryRate ?? "" },
-                            set: { newValue in viewModel.updateEditingSummary { $0.raspiratoryRate = newValue.isEmpty ? nil : newValue } }
-                        ),
-                        placeholder: "-",
-                        editingVital: editingVital,
-                        thisField: .respiratoryRate,
-                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .respiratoryRate } }
-                    )
-                    UniversalDivider()
-                    VitalEditRowView(
-                        title: "Body temperature".localized,
-                        value: viewModel.editingSummary?.bodyTemperature,
-                        text: Binding(
-                            get: { viewModel.editingSummary?.bodyTemperature ?? "" },
-                            set: { newValue in viewModel.updateEditingSummary { $0.bodyTemperature = newValue.isEmpty ? nil : newValue } }
-                        ),
-                        placeholder: "-",
-                        editingVital: editingVital,
-                        thisField: .bodyTemperature,
-                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .bodyTemperature } }
-                    )
-                    UniversalDivider()
-                    VitalEditRowView(
-                        title: "Oxygen saturation (O2 Sat)".localized,
-                        value: viewModel.editingSummary?.oxygenSaturation,
-                        text: Binding(
-                            get: { viewModel.editingSummary?.oxygenSaturation ?? "" },
-                            set: { newValue in viewModel.updateEditingSummary { $0.oxygenSaturation = newValue.isEmpty ? nil : newValue } }
-                        ),
-                        placeholder: "-",
-                        editingVital: editingVital,
-                        thisField: .oxygenSaturation,
-                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .oxygenSaturation } }
-                    )
-                    UniversalDivider()
-                    VitalEditRowView(
-                        title: "Weight".localized,
-                        value: viewModel.editingSummary?.weight.flatMap { $0.split(separator: " ", maxSplits: 1).first.map(String.init) },
-                        text: Binding(
-                            get: {
-                                guard let w = viewModel.editingSummary?.weight else { return "" }
-                                return w.trimmingCharacters(in: .whitespaces).split(separator: " ", maxSplits: 1).first.map(String.init) ?? w
-                            },
-                            set: { newValue in viewModel.updateEditingSummary { $0.weight = newValue.isEmpty ? nil : newValue } }
-                        ),
-                        placeholder: "-",
-                        editingVital: editingVital,
-                        thisField: .weight,
-                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .weight } }
-                    )
+//                    VitalEditRowView(
+//                        title: "Heart rate (HR)".localized,
+//                        value: viewModel.editingSummary?.heartRate,
+//                        text: Binding(
+//                            get: { viewModel.editingSummary?.heartRate ?? "" },
+//                            set: { newValue in viewModel.updateEditingSummary { $0.heartRate = newValue.isEmpty ? nil : newValue } }
+//                        ),
+//                        placeholder:"-",
+//                        editingVital: editingVital,
+//                        thisField: .heartRate,
+//                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .heartRate } }
+//                    )
+//                    UniversalDivider()
+//                    VitalEditRowView(
+//                        title: "Respiratory rate (RR)".localized,
+//                        value: viewModel.editingSummary?.raspiratoryRate,
+//                        text: Binding(
+//                            get: { viewModel.editingSummary?.raspiratoryRate ?? "" },
+//                            set: { newValue in viewModel.updateEditingSummary { $0.raspiratoryRate = newValue.isEmpty ? nil : newValue } }
+//                        ),
+//                        placeholder: "-",
+//                        editingVital: editingVital,
+//                        thisField: .respiratoryRate,
+//                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .respiratoryRate } }
+//                    )
+//                    UniversalDivider()
+//                    VitalEditRowView(
+//                        title: "Body temperature".localized,
+//                        value: viewModel.editingSummary?.bodyTemperature,
+//                        text: Binding(
+//                            get: { viewModel.editingSummary?.bodyTemperature ?? "" },
+//                            set: { newValue in viewModel.updateEditingSummary { $0.bodyTemperature = newValue.isEmpty ? nil : newValue } }
+//                        ),
+//                        placeholder: "-",
+//                        editingVital: editingVital,
+//                        thisField: .bodyTemperature,
+//                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .bodyTemperature } }
+//                    )
+//                    UniversalDivider()
+//                    VitalEditRowView(
+//                        title: "Oxygen saturation (O2 Sat)".localized,
+//                        value: viewModel.editingSummary?.oxygenSaturation,
+//                        text: Binding(
+//                            get: { viewModel.editingSummary?.oxygenSaturation ?? "" },
+//                            set: { newValue in viewModel.updateEditingSummary { $0.oxygenSaturation = newValue.isEmpty ? nil : newValue } }
+//                        ),
+//                        placeholder: "-",
+//                        editingVital: editingVital,
+//                        thisField: .oxygenSaturation,
+//                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .oxygenSaturation } }
+//                    )
+//                    UniversalDivider()
+//                    VitalEditRowView(
+//                        title: "Weight".localized,
+//                        value: viewModel.editingSummary?.weight.flatMap { $0.split(separator: " ", maxSplits: 1).first.map(String.init) },
+//                        text: Binding(
+//                            get: {
+//                                guard let w = viewModel.editingSummary?.weight else { return "" }
+//                                return w.trimmingCharacters(in: .whitespaces).split(separator: " ", maxSplits: 1).first.map(String.init) ?? w
+//                            },
+//                            set: { newValue in viewModel.updateEditingSummary { $0.weight = newValue.isEmpty ? nil : newValue } }
+//                        ),
+//                        placeholder: "-",
+//                        editingVital: editingVital,
+//                        thisField: .weight,
+//                        onBeginEditing: { DispatchQueue.main.async { editingVital.wrappedValue = .weight } }
+//                    )
                 }
             }
             .overlay {

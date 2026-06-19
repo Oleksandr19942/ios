@@ -5,14 +5,13 @@
 //  Created by Oleksandr Metelev on 04.06.2026.
 //
 
+import Amplify
 import SwiftUI
 
 // MARK: - Confidence Card
 
-/// Universal card displaying the AI diagnosis confidence level.
-/// Designed to work standalone — pass any `DiagnosticConfidenceLevel`.
 struct ConfidenceCardView: View {
-    let confidence: DiagnosticConfidenceLevel
+    let confidence: SummeryInChatConfidence
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -30,7 +29,7 @@ struct ConfidenceCardView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 16, height: 16)
-            Text("CONFIDENCE")
+            Text("ENHANCE".localized)
                 .font(.system(size: 12, weight: .semibold))
                 .tracking(0.4)
                 .foregroundStyle(Color.black.opacity(0.32))
@@ -44,13 +43,13 @@ struct ConfidenceCardView: View {
 
     private var cardBody: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(confidence.label)
+            Text(confidence.diagnosticLabel)
                 .customFont(style: .h3Semi)
                 .padding(.horizontal, 4)
 
             VStack(alignment: .leading, spacing: 8) {
                 ConfidenceTrackView(level: confidence)
-                Text(confidence.description)
+                Text(confidence.diagnosticDescription)
                     .customFont(style: .bodyLRegular)
                     .foregroundStyle(Color.black.opacity(0.56))
                     .padding(.horizontal, 4)
@@ -62,9 +61,8 @@ struct ConfidenceCardView: View {
 
 // MARK: - Confidence Track Slider
 
-/// A gradient bar with a position indicator showing Low / Moderate / High.
 private struct ConfidenceTrackView: View {
-    let level: DiagnosticConfidenceLevel
+    let level: SummeryInChatConfidence
 
     private let trackHeight: CGFloat = 8
     private let outerPadding: CGFloat = 4
@@ -111,6 +109,7 @@ private struct ConfidenceTrackView: View {
                 .padding(outerPadding)
         }
         .frame(width: indicatorSize, height: indicatorSize)
+        .padding(.horizontal, 4)
     }
 
     private func gradientSegment(

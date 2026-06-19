@@ -21,6 +21,8 @@ extension ChatMessage {
     case originalId
     case owner
     case actions
+    case actionPayload
+    case isShared
     case updatedAt
   }
   
@@ -31,7 +33,8 @@ extension ChatMessage {
     let chatMessage = ChatMessage.keys
     
     model.authRules = [
-      rule(allow: .owner, ownerField: "owner", identityClaim: "sub", provider: .userPools, operations: [.create, .update, .delete, .read])
+      rule(allow: .owner, ownerField: "owner", identityClaim: "sub", provider: .userPools, operations: [.create, .update, .delete, .read]),
+      rule(allow: .public, provider: .apiKey, operations: [.read])
     ]
     
     model.listPluralName = "ChatMessages"
@@ -61,6 +64,8 @@ extension ChatMessage {
       .field(chatMessage.originalId, is: .optional, ofType: .string),
       .field(chatMessage.owner, is: .optional, ofType: .string),
       .field(chatMessage.actions, is: .optional, ofType: .embeddedCollection(of: CustomActionsType.self)),
+      .field(chatMessage.actionPayload, is: .optional, ofType: .string),
+      .field(chatMessage.isShared, is: .optional, ofType: .bool),
       .field(chatMessage.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
     )
     }
@@ -112,6 +117,12 @@ extension ModelPath where ModelType == ChatMessage {
     }
   public var owner: FieldPath<String>   {
       string("owner") 
+    }
+  public var actionPayload: FieldPath<String>   {
+      string("actionPayload") 
+    }
+  public var isShared: FieldPath<Bool>   {
+      bool("isShared") 
     }
   public var updatedAt: FieldPath<Temporal.DateTime>   {
       datetime("updatedAt") 

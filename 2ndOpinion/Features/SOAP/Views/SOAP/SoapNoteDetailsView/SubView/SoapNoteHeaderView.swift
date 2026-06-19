@@ -30,12 +30,12 @@ struct SoapNoteHeaderView: View {
             }
             Spacer()
             if isSheetPresentation {
-                if !isEditing {
-                    UniversalCircleButton(action: onPdf) {
-                        Image(.pdf)
-                            .frame(width: 24, height: 24)
-                    }
-                }
+//                if !isEditing {
+//                    UniversalCircleButton(action: onPdf) {
+//                        Image(.pdf)
+//                            .frame(width: 24, height: 24)
+//                    }
+//                }
             } else {
                 if isEditing {
                     if !isUpdatingSummary {
@@ -48,17 +48,17 @@ struct SoapNoteHeaderView: View {
                     }
                 } else {
                     Menu {
-                        Button {
-                            onEdit()
-                        } label: {
-                            Label("Edit".localized, image: "contextMenuEdit")
-                        }
+//                        Button {
+//                            onEdit()
+//                        } label: {
+//                            Label("Edit".localized, image: "contextMenuEdit")
+//                        }
 
-                        Button {
-                            onPdf()
-                        } label: {
-                            Label("Share".localized, image: "contextMenuShare")
-                        }
+//                        Button {
+//                            onPdf()
+//                        } label: {
+//                            Label("Share".localized, image: "contextMenuShare")
+//                        }
 
                         Button(role: .destructive) {
                             onDelete()

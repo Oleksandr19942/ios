@@ -28,7 +28,8 @@ class SummarySubscriptionService {
         currentUserID = userId
         isSubscribing = true
         createTask = startLoop(
-            type: .onCreate,
+            document: SummeryInChatGraphQL.onCreateDocument,
+            decodePath: "onCreateSummeryInChat",
             label: "create",
             userId: userId,
             setSubscription: { [weak self] subscription in
@@ -39,7 +40,8 @@ class SummarySubscriptionService {
         }
 
         updateTask = startLoop(
-            type: .onUpdate,
+            document: SummeryInChatGraphQL.onUpdateDocument,
+            decodePath: "onUpdateSummeryInChat",
             label: "update",
             userId: userId,
             setSubscription: { [weak self] subscription in
@@ -64,19 +66,26 @@ class SummarySubscriptionService {
     }
 
     private func startLoop(
-        type: GraphQLSubscriptionType,
+        document: String,
+        decodePath: String,
         label: String,
         userId: String,
         setSubscription: @escaping (AmplifyAsyncThrowingSequence<GraphQLSubscriptionEvent<SummeryInChat>>) -> Void,
         onSummary: @escaping (SummeryInChat) -> Void
     ) -> Task<Void, Never> {
-        Task {
+        let reconnectionDelay = reconnectionDelay
+        return Task.detached(priority: .utility) {
             while !Task.isCancelled {
                 do {
-                    let subscription = Amplify.API.subscribe(
-                        request: .subscription(of: SummeryInChat.self, type: type)
+                    let request = GraphQLRequest<SummeryInChat>(
+                        document: document,
+                        responseType: SummeryInChat.self,
+                        decodePath: decodePath
                     )
-                    setSubscription(subscription)
+                    let subscription = Amplify.API.subscribe(request: request)
+                    await MainActor.run {
+                        setSubscription(subscription)
+                    }
 
                     for try await event in subscription {
                         if Task.isCancelled { break }
@@ -88,10 +97,13 @@ class SummarySubscriptionService {
                             switch result {
                             case .success(let summary):
                                 guard summary.patientId == userId else { continue }
-                                onSummary(summary)
+                                await MainActor.run {
+                                    onSummary(summary)
+                                }
                             case .failure(let error):
                                 Crashlytics.crashlytics().record(error: error)
                                 Crashlytics.crashlytics().log("Error in summary subscription (\(label)) data: \(error.localizedDescription)")
+                                print("❌ Summary subscription (\(label)) data error: \(error)")
                             }
                         }
                     }
@@ -99,6 +111,7 @@ class SummarySubscriptionService {
                     if Task.isCancelled { break }
                     Crashlytics.crashlytics().record(error: error)
                     Crashlytics.crashlytics().log("Error in summary subscription (\(label)) loop: \(error.localizedDescription)")
+                    print("❌ Summary subscription (\(label)) loop error: \(error)")
                 }
 
                 if !Task.isCancelled {

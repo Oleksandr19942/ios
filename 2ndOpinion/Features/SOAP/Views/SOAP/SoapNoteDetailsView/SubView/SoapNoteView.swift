@@ -13,7 +13,7 @@ struct SoapNoteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(summary.chiefComplaint ?? "SoapNoteFileName".localized)
+            Text(summary.title ?? "SoapNoteFileName".localized)
                 .customFont(style: .h3Semi)
             Text(summary.updatedAt?.formattedString() ?? "")
                 .customFont(style: .bodyLRegular)

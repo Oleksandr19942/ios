@@ -29,18 +29,19 @@ extension UserViewModel {
         defer { isLoading = false }
         errorMessage = nil
 
-        let customQuery = """
-        query DeleteUser {
-          deleteUser
+        let mutation = """
+        mutation RemoveAccount {
+          removeAccount
         }
         """
         let request = GraphQLRequest<String>(
-            document: customQuery,
-            responseType: String.self
+            document: mutation,
+            responseType: String.self,
+            decodePath: "removeAccount"
         )
 
         do {
-            let result = try await Amplify.API.query(request: request)
+            let result = try await Amplify.API.mutate(request: request)
             switch result {
             case .success(let response):
                 Crashlytics.crashlytics().log("deleteMainUser: success — \(response)")

@@ -32,6 +32,7 @@ extension MedicalRecord {
     model.syncPluralName = "MedicalRecords"
     
     model.attributes(
+      .index(fields: ["userId", "createdAt"], name: "medicalRecordsByUserIdAndCreatedAt"),
       .index(fields: ["title", "createdAt"], name: "medicalRecordsByTitleAndCreatedAt"),
       .index(fields: ["owner", "createdAt"], name: "medicalRecordsByOwnerAndCreatedAt"),
       .primaryKey(fields: [medicalRecord.id])

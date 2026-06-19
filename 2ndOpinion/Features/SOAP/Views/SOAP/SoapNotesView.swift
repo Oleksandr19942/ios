@@ -105,7 +105,7 @@ struct SoapNotesView: View {
                                 ZStack(alignment: .topTrailing) {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 5) {
-                                            Text(summary.chiefComplaint ?? "soap.note.default".localized)
+                                            Text(summary.title ?? "soap.note.default".localized)
                                                 .customFont(style: .bodyLMedium)
                                                 .lineLimit(1)
                                                 .truncationMode(.tail)

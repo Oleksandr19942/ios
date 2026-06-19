@@ -9,18 +9,19 @@ import SwiftUI
 
 struct DiagnosticHeroSectionView: View {
     let insight: DiagnosticInsight
+    let revealToken: String
 
     @State private var isRevealed = false
     @State private var presentedDetail: ConditionDetail?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             heroBlock
 
             bodyBlock
         }
-        .frame(maxWidth: .infinity, alignment: .center)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .sheet(item: $presentedDetail) { detail in
@@ -28,13 +29,14 @@ struct DiagnosticHeroSectionView: View {
                 .presentationDetents([.large])
                 .presentationCornerRadius(40)
         }
-        .task(id: insight.primaryCondition.id) {
+        .task(id: revealToken) {
             isRevealed = false
             guard !reduceMotion else {
                 isRevealed = true
                 return
             }
             try? await Task.sleep(for: DiagnosticHeroAnimation.chartRevealDelay)
+            guard !Task.isCancelled else { return }
             isRevealed = true
         }
     }
@@ -53,23 +55,18 @@ struct DiagnosticHeroSectionView: View {
     // MARK: - Body (cards + disclaimer)
 
     private var bodyBlock: some View {
-        VStack(spacing: 16) {
-            ConfidenceCardView(confidence: insight.confidence)
-                .opacity(isRevealed ? 1 : 0)
-                .offset(y: isRevealed ? 0 : 10)
+        VStack(alignment: .leading, spacing: 16) {
+            if let confidence = insight.confidence {
+                ConfidenceCardView(confidence: confidence)
+            }
 
             PossibleConditionsCardView(conditions: insight.possibleConditions) { condition in
                 presentedDetail = insight.detail(for: condition.id)
             }
-            .opacity(isRevealed ? 1 : 0)
-            .offset(y: isRevealed ? 0 : 10)
 
             DiagnosticInsightDisclaimerView()
-                .opacity(isRevealed ? 1 : 0)
         }
         .padding(.top, 48)
-        .animation(reduceMotion ? nil : DiagnosticHeroAnimation.confidenceReveal, value: isRevealed)
-        .animation(reduceMotion ? nil : DiagnosticHeroAnimation.conditionsReveal, value: isRevealed)
     }
 }
 
@@ -82,7 +79,12 @@ struct HeroBottomPreferenceKey: PreferenceKey {
 
 #Preview {
     ScrollView {
-        DiagnosticHeroSectionView(insight: DiagnosticInsightsMockData.preview)
+        if let insight = SummeryInChat.previewDiagnosticSample.diagnosticInsight {
+            DiagnosticHeroSectionView(
+                insight: insight,
+                revealToken: SummeryInChat.previewDiagnosticSample.id
+            )
+        }
     }
     .background(Color(.systemGroupedBackground))
 }

@@ -77,6 +77,7 @@ struct HeroBottomPreferenceKey: PreferenceKey {
     }
 }
 
+#if DEBUG
 #Preview {
     ScrollView {
         if let insight = SummeryInChat.previewDiagnosticSample.diagnosticInsight {
@@ -88,3 +89,4 @@ struct HeroBottomPreferenceKey: PreferenceKey {
     }
     .background(Color(.systemGroupedBackground))
 }
+#endif

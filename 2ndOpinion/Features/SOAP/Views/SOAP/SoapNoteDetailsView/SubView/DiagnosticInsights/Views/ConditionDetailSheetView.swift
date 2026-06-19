@@ -34,11 +34,11 @@ struct ConditionDetailSheetView: View {
 
     private var sections: [ConditionDetailSection] {
         [
-            ConditionDetailSection(id: "overview", title: "Overview"),
-            ConditionDetailSection(id: "symptoms", title: "Symptoms"),
-            ConditionDetailSection(id: "diagnosis", title: "Diagnosis"),
-            ConditionDetailSection(id: "treatment", title: "Treatment"),
-            ConditionDetailSection(id: "prognosis", title: "Prognosis")
+            ConditionDetailSection(id: "overview", title: "summary.condition_detail.overview".localized),
+            ConditionDetailSection(id: "symptoms", title: "summary.condition_detail.symptoms".localized),
+            ConditionDetailSection(id: "diagnosis", title: "summary.condition_detail.diagnosis".localized),
+            ConditionDetailSection(id: "treatment", title: "summary.condition_detail.treatment".localized),
+            ConditionDetailSection(id: "prognosis", title: "summary.condition_detail.prognosis".localized)
         ]
     }
 
@@ -195,58 +195,73 @@ struct ConditionDetailSheetView: View {
         }
     }
 
+    @ViewBuilder
     private var diagnosisCard: some View {
-        VStack(spacing: 0) {
-            Text(detail.diagnosisIntro)
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(Color.black)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+        if !detail.diagnosisIntro.isEmpty || !detail.assessments.isEmpty {
+            VStack(spacing: 0) {
+                if !detail.diagnosisIntro.isEmpty {
+                    conditionDetailBodyText(detail.diagnosisIntro)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 14)
+                }
 
-            Divider()
-                .overlay(Color.black.opacity(0.08))
+                if !detail.assessments.isEmpty {
+                    if !detail.diagnosisIntro.isEmpty {
+                        Divider()
+                            .overlay(Color.black.opacity(0.08))
+                    }
 
-            VStack(alignment: .leading, spacing: 0) {
-                Text("COMMON ASSESSMENTS & TESTS")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.32))
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                    .padding(.bottom, 4)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("summary.condition_detail.common_assessments".localized)
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(Color.black.opacity(0.32))
+                            .padding(.horizontal, 16)
+                            .padding(.top, 16)
+                            .padding(.bottom, 4)
 
-                VStack(spacing: 12) {
-                    ForEach(detail.assessments) { item in
-                        assessmentRow(item)
+                        VStack(spacing: 12) {
+                            ForEach(detail.assessments) { item in
+                                assessmentRow(item)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
             }
+            .cardStyle()
         }
-        .cardStyle()
     }
 
     private func assessmentRow(_ item: ConditionAssessmentItem) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Circle()
-                .fill(Color.black)
+                .fill(Constants.ForegroundForegroundPrimary)
                 .frame(width: 6, height: 6)
                 .padding(.top, 9)
 
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Color.black)
+                    .foregroundColor(Constants.ForegroundForegroundPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text(item.subtitle)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(Color.black.opacity(0.56))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !item.subtitle.isEmpty {
+                    Text(item.subtitle)
+                        .customFont(style: .conditionDetailSecondary)
+                        .foregroundColor(Constants.ForegroundForegroundPrimary.opacity(0.56))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(.horizontal, 4)
         }
+    }
+
+    private func conditionDetailBodyText(_ text: String) -> some View {
+        Text(text)
+            .customFont(style: .conditionDetailBody)
+            .foregroundColor(Constants.ForegroundForegroundPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Toolbar transition
@@ -286,20 +301,21 @@ private struct ConditionDetailTextCard: View {
     let text: String
 
     var body: some View {
-        Text(text)
-            .font(.system(size: 17, weight: .regular))
-            .foregroundStyle(Color.black)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .cardStyle()
+        if !text.isEmpty {
+            Text(text)
+                .customFont(style: .conditionDetailBody)
+                .foregroundColor(Constants.ForegroundForegroundPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .cardStyle()
+        }
     }
 }
 
 #Preview {
-    ConditionDetailSheetView(
-        detail: DiagnosticInsightsMockData.preview.detail(
-            for: DiagnosticInsightsMockData.preview.primaryCondition.id
-        )!
-    )
+    if let insight = SummeryInChat.previewDiagnosticSample.diagnosticInsight,
+       let detail = insight.detail(for: insight.primaryCondition.id) {
+        ConditionDetailSheetView(detail: detail)
+    }
 }

@@ -30,39 +30,7 @@ extension SummaryViewModel {
                 from: $from,
                 to: $to
             ) {
-                id
-                chatId
-                from
-                to
-                title
-                patientId
-                patientName
-                patientAge
-                patientGender
-                date
-                chiefComplaint
-                historyOfPresentIllness
-                pastMedicalHistory
-                medications
-                allergies
-                socialHistory
-                familyHistory
-                reviewOfSystems
-                additionalComments
-                vitals
-                labs
-                imaging
-                otherObjectiveData
-                summaryOfKeyFindings
-                primaryDiagnosis
-                differentialDiagnoses
-                referrals
-                nonPharmacologicInterventions
-                education
-                safety
-                createdAt
-                updatedAt
-                owner
+                \(SummeryInChatGraphQL.selectionSet)
             }
         }
         """

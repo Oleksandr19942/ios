@@ -47,30 +47,30 @@ struct SoapNoteHeaderView: View {
                         .disabled(!hasUnsavedChanges)
                     }
                 } else {
-//                    Menu {
+                    Menu {
 //                        Button {
 //                            onEdit()
 //                        } label: {
 //                            Label("Edit".localized, image: "contextMenuEdit")
 //                        }
-//
+
 //                        Button {
 //                            onPdf()
 //                        } label: {
 //                            Label("Share".localized, image: "contextMenuShare")
 //                        }
-//
-//                        Button(role: .destructive) {
-//                            onDelete()
-//                        } label: {
-//                            Label("Delete".localized, image: "contextMenuDelete")
-//                        }
-//                    } label: {
-//                        UniversalCircleButton(action: {}) {
-//                            Image(.addNewVisits)
-//                                .frame(width: 24, height: 24)
-//                        }
-//                    }
+
+                        Button(role: .destructive) {
+                            onDelete()
+                        } label: {
+                            Label("Delete".localized, image: "contextMenuDelete")
+                        }
+                    } label: {
+                        UniversalCircleButton(action: {}) {
+                            Image(.addNewVisits)
+                                .frame(width: 24, height: 24)
+                        }
+                    }
                 }
             }
         }

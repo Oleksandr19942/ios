@@ -14,12 +14,9 @@ extension SummeryInChat {
     case patientId
     case patientName
     case date
-    case incomplete
-    case overview
-    case symptoms
-    case diagnosis
-    case treatment
-    case prognosis
+    case chiefComplaint
+    case confidence
+    case conditions
     case createdAt
     case owner
     case updatedAt
@@ -55,12 +52,9 @@ extension SummeryInChat {
       .field(summeryInChat.patientId, is: .optional, ofType: .string),
       .field(summeryInChat.patientName, is: .optional, ofType: .string),
       .field(summeryInChat.date, is: .optional, ofType: .dateTime),
-      .field(summeryInChat.incomplete, is: .optional, ofType: .bool),
-      .field(summeryInChat.overview, is: .optional, ofType: .string),
-      .field(summeryInChat.symptoms, is: .optional, ofType: .string),
-      .field(summeryInChat.diagnosis, is: .optional, ofType: .string),
-      .field(summeryInChat.treatment, is: .optional, ofType: .string),
-      .field(summeryInChat.prognosis, is: .optional, ofType: .string),
+      .field(summeryInChat.chiefComplaint, is: .optional, ofType: .string),
+      .field(summeryInChat.confidence, is: .optional, ofType: .enum(type: SummeryInChatConfidence.self)),
+      .field(summeryInChat.conditions, is: .optional, ofType: .embeddedCollection(of: customConditionType.self)),
       .field(summeryInChat.createdAt, is: .optional, ofType: .dateTime),
       .field(summeryInChat.owner, is: .optional, ofType: .string),
       .field(summeryInChat.updatedAt, is: .optional, isReadOnly: true, ofType: .dateTime)
@@ -103,23 +97,8 @@ extension ModelPath where ModelType == SummeryInChat {
   public var date: FieldPath<Temporal.DateTime>   {
       datetime("date") 
     }
-  public var incomplete: FieldPath<Bool>   {
-      bool("incomplete") 
-    }
-  public var overview: FieldPath<String>   {
-      string("overview") 
-    }
-  public var symptoms: FieldPath<String>   {
-      string("symptoms") 
-    }
-  public var diagnosis: FieldPath<String>   {
-      string("diagnosis") 
-    }
-  public var treatment: FieldPath<String>   {
-      string("treatment") 
-    }
-  public var prognosis: FieldPath<String>   {
-      string("prognosis") 
+  public var chiefComplaint: FieldPath<String>   {
+      string("chiefComplaint") 
     }
   public var createdAt: FieldPath<Temporal.DateTime>   {
       datetime("createdAt") 

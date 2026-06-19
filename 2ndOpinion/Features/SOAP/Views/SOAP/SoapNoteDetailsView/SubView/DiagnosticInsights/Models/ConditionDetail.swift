@@ -17,7 +17,6 @@ struct ConditionAssessmentItem: Identifiable, Hashable {
     }
 }
 
-/// Full condition article presented in the bottom sheet (Figma 8275:17537).
 struct ConditionDetail: Identifiable, Hashable {
     let id: UUID
     let conditionName: String

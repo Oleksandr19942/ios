@@ -13,11 +13,9 @@ public struct SummeryInChat: Model {
   public var patientName: String?
   public var date: Temporal.DateTime?
   public var incomplete: Bool?
-  public var overview: String?
-  public var symptoms: String?
-  public var diagnosis: String?
-  public var treatment: String?
-  public var prognosis: String?
+  public var chiefComplaint: String?
+  public var confidence: SummeryInChatConfidence?
+  public var conditions: [customConditionType?]?
   public var createdAt: Temporal.DateTime?
   public var owner: String?
   public var updatedAt: Temporal.DateTime?
@@ -32,11 +30,9 @@ public struct SummeryInChat: Model {
       patientName: String? = nil,
       date: Temporal.DateTime? = nil,
       incomplete: Bool? = nil,
-      overview: String? = nil,
-      symptoms: String? = nil,
-      diagnosis: String? = nil,
-      treatment: String? = nil,
-      prognosis: String? = nil,
+      chiefComplaint: String? = nil,
+      confidence: SummeryInChatConfidence? = nil,
+      conditions: [customConditionType?]? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil) {
     self.init(id: id,
@@ -49,11 +45,9 @@ public struct SummeryInChat: Model {
       patientName: patientName,
       date: date,
       incomplete: incomplete,
-      overview: overview,
-      symptoms: symptoms,
-      diagnosis: diagnosis,
-      treatment: treatment,
-      prognosis: prognosis,
+      chiefComplaint: chiefComplaint,
+      confidence: confidence,
+      conditions: conditions,
       createdAt: createdAt,
       owner: owner,
       updatedAt: nil)
@@ -68,11 +62,9 @@ public struct SummeryInChat: Model {
       patientName: String? = nil,
       date: Temporal.DateTime? = nil,
       incomplete: Bool? = nil,
-      overview: String? = nil,
-      symptoms: String? = nil,
-      diagnosis: String? = nil,
-      treatment: String? = nil,
-      prognosis: String? = nil,
+      chiefComplaint: String? = nil,
+      confidence: SummeryInChatConfidence? = nil,
+      conditions: [customConditionType?]? = nil,
       createdAt: Temporal.DateTime? = nil,
       owner: String? = nil,
       updatedAt: Temporal.DateTime? = nil) {
@@ -86,11 +78,9 @@ public struct SummeryInChat: Model {
       self.patientName = patientName
       self.date = date
       self.incomplete = incomplete
-      self.overview = overview
-      self.symptoms = symptoms
-      self.diagnosis = diagnosis
-      self.treatment = treatment
-      self.prognosis = prognosis
+      self.chiefComplaint = chiefComplaint
+      self.confidence = confidence
+      self.conditions = conditions
       self.createdAt = createdAt
       self.owner = owner
       self.updatedAt = updatedAt

@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// A ranked possible condition shown in the hero gauge or conditions list.
 struct ConditionInsight: Identifiable, Hashable {
     let id: UUID
     let name: String

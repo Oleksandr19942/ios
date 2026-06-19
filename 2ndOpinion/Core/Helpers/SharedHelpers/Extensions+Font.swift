@@ -83,9 +83,19 @@ extension TypographyStyle {
         lineHeight: 20,
         letterSpacing: 0
     )
+    static let conditionDetailBody = TypographyStyle(
+        font: .system(size: 17, weight: .regular, design: .default),
+        fontSize: 17,
+        lineHeight: 24,
+        letterSpacing: 0
+    )
+    static let conditionDetailSecondary = TypographyStyle(
+        font: .system(size: 16, weight: .regular, design: .default),
+        fontSize: 16,
+        lineHeight: 20,
+        letterSpacing: 0
+    )
 
-
-    
     // Buttons
     static let buttonL = TypographyStyle(font: .buttonL, fontSize: 16, lineHeight: 20, letterSpacing: -0.5)
     static let buttonM = TypographyStyle(font: .buttonM, fontSize: 14, lineHeight: 20, letterSpacing: -0.25)

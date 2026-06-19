@@ -500,6 +500,25 @@
 "ENHANCE" = "ENHANCE";
 "POSSIBLE CONDITIONS" = "POSSIBLE CONDITIONS";
 "diagnostic_insight_disclaimer" = "This is not a diagnosis. You may have a condition that is not mentioned here. For medical advice or care, please consult a healthcare provider.";
+"summary.condition.unknown" = "Unknown condition";
+"summary.chart.min_percent" = "0%";
+"summary.chart.max_percent" = "100%";
+"summary.condition_detail.overview" = "Overview";
+"summary.condition_detail.symptoms" = "Symptoms";
+"summary.condition_detail.diagnosis" = "Diagnosis";
+"summary.condition_detail.treatment" = "Treatment";
+"summary.condition_detail.prognosis" = "Prognosis";
+"summary.condition_detail.common_assessments" = "COMMON ASSESSMENTS & TESTS";
+"summary.confidence.low" = "Low";
+"summary.confidence.moderate" = "Moderate";
+"summary.confidence.high" = "High";
+"summary.confidence.low.description" = "The result may not fully reflect your situation due to limited information.";
+"summary.confidence.moderate.description" = "The result has a reasonable basis, but more details could change it.";
+"summary.confidence.high.description" = "The result is likely to reflect your situation.";
+"summary.care_tier.self_manageable" = "Can usually be managed at home while monitoring symptoms.";
+"summary.care_tier.worth_checkup" = "Usually not urgent, may benefit from a routine medical check-up.";
+"summary.care_tier.seek_medical_advice" = "Professional medical advice is generally recommended.";
+"summary.care_tier.urgent_emergency" = "Requires prompt medical attention, seek care without delay.";
 
 "Chief complaint" = "Chief complaint";
 "Onset" = "Onset";

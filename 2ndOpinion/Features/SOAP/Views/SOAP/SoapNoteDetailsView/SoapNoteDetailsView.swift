@@ -14,10 +14,12 @@ struct SoapNoteDetailsView: View {
     @StateObject private var viewModel: SoapDetailsService
     @State private var activeSummaryRoute: EditableSummaryRoute?
     @FocusState private var editingVital: VitalField?
-    @State private var insight: DiagnosticInsight = DiagnosticInsightsMockData.preview
-    @State private var loadedSummaryId: String = ""
     @State private var heroScrollProgress: CGFloat = 0
     private let isSheetPresentation: Bool
+
+    private var insight: DiagnosticInsight? {
+        viewModel.currentSummary.diagnosticInsight
+    }
 
     init(summary: SummeryInChat, summaryViewModel: SummaryViewModel, isSheetPresentation: Bool = false, openInEditMode: Bool = false) {
         _viewModel = StateObject(wrappedValue: SoapDetailsService(summary: summary, summaryViewModel: summaryViewModel, openInEditMode: openInEditMode))
@@ -118,39 +120,20 @@ struct SoapNoteDetailsView: View {
                             )
                         } else {
                             let summaryForView = viewModel.currentSummary
-                            DiagnosticHeroSectionView(insight: insight)
-                                .background(
-                                    GeometryReader { geo in
-                                        Color.clear.preference(
-                                            key: HeroBottomPreferenceKey.self,
-                                            value: geo.frame(in: .named("soapScroll")).maxY
-                                        )
-                                    }
+                            if let insight {
+                                DiagnosticHeroSectionView(
+                                    insight: insight,
+                                    revealToken: summaryForView.id
                                 )
-//                            SoapNoteView(summaryViewModel: viewModel.currentSummaryViewModel, summary: viewModel.currentSummary)
-//                            if viewModel.hasSubjectiveInfo(summaryForView) {
-//                                SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: $viewModel.isSubjectiveExpanded) {
-//                                    SubjectiveSectionView(viewModel: viewModel)
-//                                }
-//                            }
-//                            
-//                            SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: $viewModel.isObjectiveExpanded) {
-//                                ObjectiveSectionView(summary: summaryForView)
-//                            }
-//                            
-//                            if viewModel.hasAssessmentInfo(summaryForView) {
-//                                SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: $viewModel.isAssessmentExpanded) {
-//                                    AssessmentSectionView(summary: summaryForView)
-//                                }
-//                            }
-//                            
-//                            if viewModel.hasPlanInfo(summaryForView) {
-//                                SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: $viewModel.isPlanExpanded) {
-//                                    PlanSectionView(summary: summaryForView)
-//                                }
-//                            }
-//                            
-//                            DisclaimerText()
+                                    .background(
+                                        GeometryReader { geo in
+                                            Color.clear.preference(
+                                                key: HeroBottomPreferenceKey.self,
+                                                value: geo.frame(in: .named("soapScroll")).maxY
+                                            )
+                                        }
+                                    )
+                            }
                         }
                     }
                     .padding(.bottom, bottomContentPadding)
@@ -208,12 +191,6 @@ struct SoapNoteDetailsView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .task(id: viewModel.currentSummary.id) {
-            let summary = viewModel.currentSummary
-            guard summary.id != loadedSummaryId else { return }
-            loadedSummaryId = summary.id
-            insight = DiagnosticInsightsMockData.preview.applying(summary: summary)
-        }
         .onChange(of: viewModel.isEditingSummary) { _, isEditing in
             if isEditing {
                 withAnimation(.easeOut(duration: 0.15)) {
@@ -375,19 +352,21 @@ struct SoapNoteDetailsView: View {
 
     @ViewBuilder
     private var compactHeroOverlay: some View {
-        HStack(spacing: 6) {
-            Text("\(insight.primaryCondition.probabilityPercent)%")
-                .font(.system(size: 16, weight: .semibold))
-                .tracking(0.2)
-            Circle()
-                .fill(Color.black.opacity(0.25))
-                .frame(width: 3, height: 3)
-            Text(insight.primaryCondition.name)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color.black.opacity(0.56))
-                .lineLimit(1)
+        if let insight {
+            HStack(spacing: 6) {
+                Text("\(insight.primaryCondition.probabilityPercent)%")
+                    .font(.system(size: 16, weight: .semibold))
+                    .tracking(0.2)
+                Circle()
+                    .fill(Color.black.opacity(0.25))
+                    .frame(width: 3, height: 3)
+                Text(insight.primaryCondition.name)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.black.opacity(0.56))
+                    .lineLimit(1)
+            }
+            .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .center)))
         }
-        .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .center)))
     }
 
     private func handleDelete() {

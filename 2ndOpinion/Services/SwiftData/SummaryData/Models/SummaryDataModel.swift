@@ -8,6 +8,41 @@
 import SwiftData
 import Foundation
 
+private struct CachedCondition: Codable {
+    let name: String?
+    let probability: Int?
+    let careTier: String?
+    let overview: String?
+    let symptoms: String?
+    let diagnosis: String?
+    let treatment: String?
+    let prognosis: String?
+
+    init(_ condition: customConditionType) {
+        name = condition.name
+        probability = condition.probability
+        careTier = condition.careTier
+        overview = condition.overview
+        symptoms = condition.symptoms
+        diagnosis = condition.diagnosis
+        treatment = condition.treatment
+        prognosis = condition.prognosis
+    }
+
+    func asCustomConditionType() -> customConditionType {
+        customConditionType(
+            name: name,
+            probability: probability,
+            careTier: careTier,
+            overview: overview,
+            symptoms: symptoms,
+            diagnosis: diagnosis,
+            treatment: treatment,
+            prognosis: prognosis
+        )
+    }
+}
+
 @Model
 final class SummaryDataModel: Identifiable {
     @Attribute(.unique) var id: String
@@ -26,13 +61,9 @@ final class SummaryDataModel: Identifiable {
     var schemaVersion: String?
     var patientName: String?
     var incomplete: Bool?
-
-    // Diagnostic content (SummeryInChat v2)
-    var overview: String?
-    var symptoms: String?
-    var diagnosis: String?
-    var treatment: String?
-    var prognosis: String?
+    var chiefComplaint: String?
+    var confidenceRaw: String?
+    var conditionsJSON: String?
 
     // Meta
     var createdAt: Date?
@@ -50,11 +81,9 @@ final class SummaryDataModel: Identifiable {
         schemaVersion: String?,
         patientName: String?,
         incomplete: Bool?,
-        overview: String?,
-        symptoms: String?,
-        diagnosis: String?,
-        treatment: String?,
-        prognosis: String?,
+        chiefComplaint: String?,
+        confidenceRaw: String?,
+        conditionsJSON: String?,
         createdAt: Date?,
         updatedAt: Date?,
         owner: String?
@@ -69,11 +98,9 @@ final class SummaryDataModel: Identifiable {
         self.schemaVersion = schemaVersion
         self.patientName = patientName
         self.incomplete = incomplete
-        self.overview = overview
-        self.symptoms = symptoms
-        self.diagnosis = diagnosis
-        self.treatment = treatment
-        self.prognosis = prognosis
+        self.chiefComplaint = chiefComplaint
+        self.confidenceRaw = confidenceRaw
+        self.conditionsJSON = conditionsJSON
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.owner = owner
@@ -92,11 +119,9 @@ final class SummaryDataModel: Identifiable {
             schemaVersion: summary.schemaVersion,
             patientName: summary.patientName,
             incomplete: summary.incomplete,
-            overview: summary.overview,
-            symptoms: summary.symptoms,
-            diagnosis: summary.diagnosis,
-            treatment: summary.treatment,
-            prognosis: summary.prognosis,
+            chiefComplaint: summary.chiefComplaint,
+            confidenceRaw: summary.confidence?.rawValue,
+            conditionsJSON: Self.encodeConditions(summary.conditions),
             createdAt: createdDate,
             updatedAt: summary.updatedAt?.foundationDate ?? createdDate,
             owner: summary.owner
@@ -113,13 +138,55 @@ final class SummaryDataModel: Identifiable {
         schemaVersion = summary.schemaVersion
         patientName = summary.patientName
         incomplete = summary.incomplete
-        overview = summary.overview
-        symptoms = summary.symptoms
-        diagnosis = summary.diagnosis
-        treatment = summary.treatment
-        prognosis = summary.prognosis
+        chiefComplaint = summary.chiefComplaint
+        confidenceRaw = summary.confidence?.rawValue
+        conditionsJSON = Self.encodeConditions(summary.conditions)
         createdAt = summary.createdAt?.foundationDate ?? createdAt
         updatedAt = summary.updatedAt?.foundationDate ?? updatedAt
         owner = summary.owner
+    }
+
+    func asSummeryInChat() -> SummeryInChat {
+        let fromTemporal = (from ?? createdAt ?? Date()).temporalDateTime
+        let toTemporal = (to ?? createdAt ?? Date()).temporalDateTime
+        let dateTemporal = date?.temporalDateTime
+        let confidence = confidenceRaw.flatMap(SummeryInChatConfidence.init(rawValue:))
+
+        return SummeryInChat(
+            id: id,
+            chatId: chatId,
+            from: fromTemporal,
+            to: toTemporal,
+            title: title,
+            schemaVersion: schemaVersion,
+            patientId: userId,
+            patientName: patientName,
+            date: dateTemporal,
+            incomplete: incomplete,
+            chiefComplaint: chiefComplaint,
+            confidence: confidence,
+            conditions: Self.decodeConditions(from: conditionsJSON),
+            createdAt: createdAt?.temporalDateTime,
+            owner: owner
+        )
+    }
+
+    private static func encodeConditions(_ conditions: [customConditionType?]?) -> String? {
+        let payload = conditions?.compactMap { $0 }.map(CachedCondition.init) ?? []
+        guard !payload.isEmpty else { return nil }
+        guard let data = try? JSONEncoder().encode(payload),
+              let json = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        return json
+    }
+
+    private static func decodeConditions(from json: String?) -> [customConditionType?]? {
+        guard let json,
+              let data = json.data(using: .utf8),
+              let payload = try? JSONDecoder().decode([CachedCondition].self, from: data) else {
+            return nil
+        }
+        return payload.map { $0.asCustomConditionType() }
     }
 }

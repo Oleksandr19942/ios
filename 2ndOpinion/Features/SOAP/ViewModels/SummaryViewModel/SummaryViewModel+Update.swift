@@ -21,56 +21,7 @@ extension SummaryViewModel {
         let mutation = """
         mutation UpdateSummaryInChat($newSummary: String!) {
           updateSummaryInChat(newSummary: $newSummary) {
-            id
-            chatId
-            from
-            to
-            title
-            patientId
-            patientName
-            patientAge
-            patientGender
-            date
-            incomplete
-            chiefComplaint
-            historyOfPresentIllness
-            onset
-            duration
-            frequency
-            locations
-            sensaion
-            timePattern
-            saverity
-            aggravatingFactors
-            relievingFactors
-            associatedSymptoms
-            pastMedicalHistory
-            medications
-            allergies
-            socialHistory
-            familyHistory
-            reviewOfSystems
-            additionalComments
-            vitals
-            bloodPressure
-            heartRate
-            raspiratoryRate
-            bodyTemperature
-            oxygenSaturation
-            weight
-            labs
-            imaging
-            otherObjectiveData
-            summaryOfKeyFindings
-            primaryDiagnosis
-            differentialDiagnoses
-            referrals
-            nonPharmacologicInterventions
-            education
-            safety
-            createdAt
-            owner
-            updatedAt
+            \(SummeryInChatGraphQL.selectionSet)
           }
         }
         """
@@ -86,7 +37,6 @@ extension SummaryViewModel {
         } catch {
             throw error
         }
-//        print("📤 updateSummaryInChat sending: \(newSummary)")
         let request = GraphQLRequest<UpdateSummaryInChatResponse>(
             document: mutation,
             variables: ["newSummary": newSummary],
@@ -144,22 +94,29 @@ private extension SummaryViewModel {
             "id": summary.id,
             "chatId": summary.chatId,
             "patientId": stringOrNull(summary.patientId),
-//            "chiefComplaint": stringOrNull(summary.chiefComplaint),
-//            "onset": stringOrNull(keysToDisplayString(summary.onset)),
-//            "locations": stringOrNull(keysToDisplayString(summary.locations)),
-//            "sensaion": stringOrNull(keysToDisplayString(summary.sensaion)),
-//            "timePattern": stringOrNull(keysToDisplayString(summary.timePattern)),
-//            "saverity": stringOrNull(summary.saverity.map { $0.localized }),
-//            "aggravatingFactors": stringOrNull(summary.aggravatingFactors),
-//            "relievingFactors": stringOrNull(summary.relievingFactors),
-//            "associatedSymptoms": stringOrNull(summary.associatedSymptoms),
-//            "additionalComments": summary.additionalComments?.compactMap { $0 } ?? [],
-//            "bloodPressure": stringOrNull(summary.bloodPressure),
-//            "heartRate": stringOrNull(summary.heartRate),
-//            "raspiratoryRate": stringOrNull(summary.raspiratoryRate),
-//            "bodyTemperature": stringOrNull(summary.bodyTemperature),
-//            "oxygenSaturation": stringOrNull(summary.oxygenSaturation),
-//            "weight": stringOrNull(summary.weight)
+            "chiefComplaint": stringOrNull(summary.chiefComplaint),
+            "confidence": summary.confidence?.rawValue ?? NSNull(),
+            "conditions": encodeConditions(summary.conditions)
         ]
+    }
+
+    func encodeConditions(_ conditions: [customConditionType?]?) -> [[String: Any]] {
+        func stringOrNull(_ value: String?) -> Any {
+            value ?? NSNull()
+        }
+
+        guard let conditions else { return [] }
+        return conditions.compactMap { $0 }.map { condition in
+            [
+                "name": stringOrNull(condition.name),
+                "probability": condition.probability ?? NSNull(),
+                "careTier": stringOrNull(condition.careTier),
+                "overview": stringOrNull(condition.overview),
+                "symptoms": stringOrNull(condition.symptoms),
+                "diagnosis": stringOrNull(condition.diagnosis),
+                "treatment": stringOrNull(condition.treatment),
+                "prognosis": stringOrNull(condition.prognosis)
+            ]
+        }
     }
 }

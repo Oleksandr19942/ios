@@ -30,11 +30,11 @@
       ],
       "redirect_sign_in_uri": [
         "myapp://",
-        "http://localhost:5173/auth"
+        "https://dev.d2vt21iy8uxfw2.amplifyapp.com/auth"
       ],
       "redirect_sign_out_uri": [
         "myapp://",
-        "http://localhost:5173/"
+        "https://dev.d2vt21iy8uxfw2.amplifyapp.com/"
       ],
       "response_type": "code",
       "scopes": [
@@ -1305,47 +1305,31 @@
               "isRequired": false,
               "attributes": []
             },
-            "incomplete": {
-              "name": "incomplete",
-              "isArray": false,
-              "type": "Boolean",
-              "isRequired": false,
-              "attributes": []
-            },
-            "overview": {
-              "name": "overview",
+            "chiefComplaint": {
+              "name": "chiefComplaint",
               "isArray": false,
               "type": "String",
               "isRequired": false,
               "attributes": []
             },
-            "symptoms": {
-              "name": "symptoms",
+            "confidence": {
+              "name": "confidence",
               "isArray": false,
-              "type": "String",
+              "type": {
+                "enum": "SummeryInChatConfidence"
+              },
               "isRequired": false,
               "attributes": []
             },
-            "diagnosis": {
-              "name": "diagnosis",
-              "isArray": false,
-              "type": "String",
+            "conditions": {
+              "name": "conditions",
+              "isArray": true,
+              "type": {
+                "nonModel": "customConditionType"
+              },
               "isRequired": false,
-              "attributes": []
-            },
-            "treatment": {
-              "name": "treatment",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
-            },
-            "prognosis": {
-              "name": "prognosis",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false,
-              "attributes": []
+              "attributes": [],
+              "isArrayNullable": true
             },
             "createdAt": {
               "name": "createdAt",
@@ -1792,6 +1776,14 @@
             "docx"
           ]
         },
+        "SummeryInChatConfidence": {
+          "name": "SummeryInChatConfidence",
+          "values": [
+            "low",
+            "moderate",
+            "high"
+          ]
+        },
         "BugReportCategory": {
           "name": "BugReportCategory",
           "values": [
@@ -2065,6 +2057,67 @@
             }
           }
         },
+        "customConditionType": {
+          "name": "customConditionType",
+          "fields": {
+            "name": {
+              "name": "name",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "probability": {
+              "name": "probability",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false,
+              "attributes": []
+            },
+            "careTier": {
+              "name": "careTier",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "overview": {
+              "name": "overview",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "symptoms": {
+              "name": "symptoms",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "diagnosis": {
+              "name": "diagnosis",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "treatment": {
+              "name": "treatment",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "prognosis": {
+              "name": "prognosis",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            }
+          }
+        },
         "UnifiedNoteType": {
           "name": "UnifiedNoteType",
           "fields": {
@@ -2199,12 +2252,6 @@
         }
       },
       "queries": {
-        "deleteUser": {
-          "name": "deleteUser",
-          "isArray": false,
-          "type": "String",
-          "isRequired": false
-        },
         "profile": {
           "name": "profile",
           "isArray": false,
@@ -2654,6 +2701,12 @@
             }
           }
         },
+        "removeAccount": {
+          "name": "removeAccount",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false
+        },
         "deleteFile": {
           "name": "deleteFile",
           "isArray": false,
@@ -2722,53 +2775,6 @@
             },
             "body": {
               "name": "body",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            }
-          }
-        },
-        "createSummaryInChat": {
-          "name": "createSummaryInChat",
-          "isArray": false,
-          "type": {
-            "model": "SummeryInChat"
-          },
-          "isRequired": false,
-          "arguments": {
-            "chatId": {
-              "name": "chatId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": true
-            },
-            "messageId": {
-              "name": "messageId",
-              "isArray": false,
-              "type": "String",
-              "isRequired": false
-            },
-            "from": {
-              "name": "from",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false
-            },
-            "to": {
-              "name": "to",
-              "isArray": false,
-              "type": "AWSDateTime",
-              "isRequired": false
-            },
-            "messagesId": {
-              "name": "messagesId",
-              "isArray": true,
-              "type": "String",
-              "isRequired": false,
-              "isArrayNullable": true
-            },
-            "ownerId": {
-              "name": "ownerId",
               "isArray": false,
               "type": "String",
               "isRequired": false

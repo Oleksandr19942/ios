@@ -66,7 +66,7 @@ final class MessageNetworkManager: ChatMessageNetworkService {
                     summary {
                         id
                         title
-                        chiefComplaint
+                        overview
                         createdAt
                     }
                     originalId

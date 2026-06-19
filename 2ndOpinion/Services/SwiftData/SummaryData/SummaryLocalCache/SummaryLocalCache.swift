@@ -24,32 +24,7 @@ final class SummaryLocalCache {
         )
 
         let cached = try modelContext.fetch(descriptor)
-
-        return cached.map { local in
-            let fromTemporal = (local.from ?? local.createdAt ?? Date()).temporalDateTime
-            let toTemporal = (local.to ?? local.createdAt ?? Date()).temporalDateTime
-            let dateTemporal = local.date?.temporalDateTime
-
-            return SummeryInChat(
-                id: local.id,
-                chatId: local.chatId,
-                from: fromTemporal,
-                to: toTemporal,
-                title: local.title,
-                schemaVersion: local.schemaVersion,
-                patientId: local.userId,
-                patientName: local.patientName,
-                date: dateTemporal,
-                incomplete: local.incomplete,
-                overview: local.overview,
-                symptoms: local.symptoms,
-                diagnosis: local.diagnosis,
-                treatment: local.treatment,
-                prognosis: local.prognosis,
-                createdAt: local.createdAt?.temporalDateTime,
-                owner: local.owner
-            )
-        }
+        return cached.map { $0.asSummeryInChat() }
     }
 
     func saveSummaries(_ summaries: [SummeryInChat]) async throws {
@@ -86,4 +61,3 @@ final class SummaryLocalCache {
         try modelContext.save()
     }
 }
-

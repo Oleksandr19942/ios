@@ -60,7 +60,6 @@ private struct SoapSummaryPdfContent: View {
 //                }
 //            }
 
-            DisclaimerText()
         }
         .padding()
     }

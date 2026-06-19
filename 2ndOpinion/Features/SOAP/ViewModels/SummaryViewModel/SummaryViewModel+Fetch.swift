@@ -18,56 +18,7 @@ extension SummaryViewModel {
         let mutation = """
         mutation createSummaryInChat($chatId: String!, $messagesId: [String], $from: AWSDateTime, $to: AWSDateTime) {
           createSummaryInChat(chatId: $chatId, messagesId: $messagesId, from: $from, to: $to) {
-            id
-            chatId
-            from
-            to
-            title
-            patientId
-            patientName
-            patientAge
-            patientGender
-            date
-            incomplete
-            chiefComplaint
-            historyOfPresentIllness
-            onset
-            duration
-            frequency
-            locations
-            sensaion
-            timePattern
-            saverity
-            aggravatingFactors
-            relievingFactors
-            associatedSymptoms
-            pastMedicalHistory
-            medications
-            allergies
-            socialHistory
-            familyHistory
-            reviewOfSystems
-            additionalComments
-            vitals
-            bloodPressure
-            heartRate
-            raspiratoryRate
-            bodyTemperature
-            oxygenSaturation
-            weight
-            labs
-            imaging
-            otherObjectiveData
-            summaryOfKeyFindings
-            primaryDiagnosis
-            differentialDiagnoses
-            referrals
-            nonPharmacologicInterventions
-            education
-            safety
-            createdAt
-            owner
-            updatedAt
+            \(SummeryInChatGraphQL.selectionSet)
           }
         }
         """
@@ -161,10 +112,17 @@ extension SummaryViewModel {
     func fetchSummaryById(_ id: String) async throws -> SummeryInChat? {
         isLoading = true
         defer { isLoading = false }
-        let result = try await Amplify.API.query(request: .get(SummeryInChat.self, byId: id))
+
+        let request = GraphQLRequest<GetSummeryInChatResponse>(
+            document: SummeryInChatGraphQL.getByIdDocument,
+            variables: ["id": id],
+            responseType: GetSummeryInChatResponse.self
+        )
+
+        let result = try await Amplify.API.query(request: request)
         switch result {
-        case .success(let summary):
-            return summary
+        case .success(let response):
+            return response.getSummeryInChat
         case .failure(let error):
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Failed to fetch summary by id \(id): \(error.localizedDescription)")

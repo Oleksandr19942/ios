@@ -9,6 +9,7 @@ import SwiftUI
 
 struct DiagnosticHeroSectionView: View {
     let insight: DiagnosticInsight
+    let revealToken: String
 
     @State private var isRevealed = false
     @State private var presentedDetail: ConditionDetail?
@@ -28,13 +29,14 @@ struct DiagnosticHeroSectionView: View {
                 .presentationDetents([.large])
                 .presentationCornerRadius(40)
         }
-        .task(id: insight.primaryCondition.id) {
+        .task(id: revealToken) {
             isRevealed = false
             guard !reduceMotion else {
                 isRevealed = true
                 return
             }
             try? await Task.sleep(for: DiagnosticHeroAnimation.chartRevealDelay)
+            guard !Task.isCancelled else { return }
             isRevealed = true
         }
     }
@@ -54,17 +56,17 @@ struct DiagnosticHeroSectionView: View {
 
     private var bodyBlock: some View {
         VStack(alignment: .leading, spacing: 16) {
-            ConfidenceCardView(confidence: insight.confidence)
+            if let confidence = insight.confidence {
+                ConfidenceCardView(confidence: confidence)
+            }
 
             PossibleConditionsCardView(conditions: insight.possibleConditions) { condition in
                 presentedDetail = insight.detail(for: condition.id)
             }
 
             DiagnosticInsightDisclaimerView()
-                .opacity(isRevealed ? 1 : 0)
         }
         .padding(.top, 48)
-        .animation(reduceMotion ? nil : DiagnosticHeroAnimation.confidenceReveal, value: isRevealed)
     }
 }
 
@@ -77,7 +79,12 @@ struct HeroBottomPreferenceKey: PreferenceKey {
 
 #Preview {
     ScrollView {
-        DiagnosticHeroSectionView(insight: DiagnosticInsightsMockData.preview)
+        if let insight = SummeryInChat.previewDiagnosticSample.diagnosticInsight {
+            DiagnosticHeroSectionView(
+                insight: insight,
+                revealToken: SummeryInChat.previewDiagnosticSample.id
+            )
+        }
     }
     .background(Color(.systemGroupedBackground))
 }

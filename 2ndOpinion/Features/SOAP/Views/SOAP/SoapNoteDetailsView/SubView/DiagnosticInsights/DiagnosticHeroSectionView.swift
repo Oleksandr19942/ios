@@ -55,21 +55,16 @@ struct DiagnosticHeroSectionView: View {
     private var bodyBlock: some View {
         VStack(alignment: .leading, spacing: 16) {
             ConfidenceCardView(confidence: insight.confidence)
-                .opacity(isRevealed ? 1 : 0)
-                .offset(y: isRevealed ? 0 : 10)
 
             PossibleConditionsCardView(conditions: insight.possibleConditions) { condition in
                 presentedDetail = insight.detail(for: condition.id)
             }
-            .opacity(isRevealed ? 1 : 0)
-            .offset(y: isRevealed ? 0 : 10)
 
             DiagnosticInsightDisclaimerView()
                 .opacity(isRevealed ? 1 : 0)
         }
         .padding(.top, 48)
         .animation(reduceMotion ? nil : DiagnosticHeroAnimation.confidenceReveal, value: isRevealed)
-        .animation(reduceMotion ? nil : DiagnosticHeroAnimation.conditionsReveal, value: isRevealed)
     }
 }
 

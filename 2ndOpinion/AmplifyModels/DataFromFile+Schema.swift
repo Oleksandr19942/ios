@@ -41,6 +41,7 @@ extension DataFromFile {
     
     model.attributes(
       .index(fields: ["id"], name: nil),
+      .index(fields: ["userId", "createdAt"], name: "dataFromFilesByUserIdAndCreatedAt"),
       .index(fields: ["path", "createdAt"], name: "dataFromFilesByPathAndCreatedAt"),
       .index(fields: ["owner", "createdAt"], name: "dataFromFilesByOwnerAndCreatedAt"),
       .primaryKey(fields: [dataFromFile.id])

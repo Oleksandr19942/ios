@@ -30,8 +30,8 @@ extension UserViewModel {
         errorMessage = nil
 
         let customQuery = """
-        query DeleteUser {
-          deleteUser
+        query RemoveAccount {
+          removeAccount
         }
         """
         let request = GraphQLRequest<String>(

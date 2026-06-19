@@ -31,71 +31,71 @@ private struct SoapSummaryPdfContent: View {
         VStack(alignment: .leading, spacing: 16) {
             SoapNoteView(summaryViewModel: summaryViewModel, summary: summary)
 
-            if hasSubjectiveInfo(summary) {
-                SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: .constant(true)) {
-                    SubjectiveSectionView(
-                        viewModel: SoapDetailsService(
-                            summary: summary,
-                            summaryViewModel: summaryViewModel
-                        )
-                    )
-                }
-            }
-
-            if hasObjectiveInfo(summary) {
-                SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: .constant(true)) {
-                    ObjectiveSectionView(summary: summary)
-                }
-            }
-
-            if hasAssessmentInfo(summary) {
-                SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: .constant(true)) {
-                    AssessmentSectionView(summary: summary)
-                }
-            }
-
-            if hasPlanInfo(summary) {
-                SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: .constant(true)) {
-                    PlanSectionView(summary: summary)
-                }
-            }
+//            if hasSubjectiveInfo(summary) {
+//                SoapDisclosureGroup(title: "S: Subjective".localized, isExpanded: .constant(true)) {
+//                    SubjectiveSectionView(
+//                        viewModel: SoapDetailsService(
+//                            summary: summary,
+//                            summaryViewModel: summaryViewModel
+//                        )
+//                    )
+//                }
+//            }
+//
+//            if hasObjectiveInfo(summary) {
+//                SoapDisclosureGroup(title: "O: Objective".localized, isExpanded: .constant(true)) {
+//                    ObjectiveSectionView(summary: summary)
+//                }
+//            }
+//
+//            if hasAssessmentInfo(summary) {
+//                SoapDisclosureGroup(title: "A: Assessment".localized, isExpanded: .constant(true)) {
+//                    AssessmentSectionView(summary: summary)
+//                }
+//            }
+//
+//            if hasPlanInfo(summary) {
+//                SoapDisclosureGroup(title: "P: Plan".localized, isExpanded: .constant(true)) {
+//                    PlanSectionView(summary: summary)
+//                }
+//            }
 
             DisclaimerText()
         }
         .padding()
     }
 
-    private func hasSubjectiveInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.chiefComplaint) ||
-        hasValue(summary.historyOfPresentIllness) ||
-        validArray(summary.pastMedicalHistory) ||
-        validArray(summary.medications) ||
-        validArray(summary.allergies) ||
-        hasValue(summary.socialHistory) ||
-        hasValue(summary.familyHistory) ||
-        hasValue(summary.reviewOfSystems) ||
-        validArray(summary.additionalComments)
-    }
-
-    private func hasObjectiveInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.vitals) ||
-        hasValue(summary.labs) ||
-        hasValue(summary.imaging) ||
-        hasValue(summary.otherObjectiveData)
-    }
-
-    private func hasAssessmentInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.primaryDiagnosis) ||
-        validArray(summary.summaryOfKeyFindings) ||
-        validArray(summary.differentialDiagnoses)
-    }
-
-    private func hasPlanInfo(_ summary: SummeryInChat) -> Bool {
-        validArray(summary.referrals) ||
-        validArray(summary.education) ||
-        validArray(summary.nonPharmacologicInterventions) ||
-        validArray(summary.safety)
-    }
+//    private func hasSubjectiveInfo(_ summary: SummeryInChat) -> Bool {
+//        hasValue(summary.chiefComplaint) ||
+//        hasValue(summary.historyOfPresentIllness) ||
+//        validArray(summary.pastMedicalHistory) ||
+//        validArray(summary.medications) ||
+//        validArray(summary.allergies) ||
+//        hasValue(summary.socialHistory) ||
+//        hasValue(summary.familyHistory) ||
+//        hasValue(summary.reviewOfSystems) ||
+//        validArray(summary.additionalComments)
+//    }
+//
+//    private func hasObjectiveInfo(_ summary: SummeryInChat) -> Bool {
+//        hasValue(summary.vitals) ||
+//        hasValue(summary.labs) ||
+//        hasValue(summary.imaging) ||
+//        hasValue(summary.otherObjectiveData)
+//    }
+//
+//    private func hasAssessmentInfo(_ summary: SummeryInChat) -> Bool {
+//        hasValue(summary.primaryDiagnosis) ||
+//        validArray(summary.summaryOfKeyFindings) ||
+//        validArray(summary.differentialDiagnoses)
+//    }
+//
+//    private func hasPlanInfo(_ summary: SummeryInChat) -> Bool {
+//        validArray(summary.referrals) ||
+//        validArray(summary.education) ||
+//        validArray(summary.nonPharmacologicInterventions) ||
+//        validArray(summary.safety)
+//    }
 
     private func hasValidData(_ text: String?) -> Bool {
         !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")

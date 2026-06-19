@@ -7,7 +7,7 @@ extension customSummaryInChatType {
    public enum CodingKeys: String, ModelKey {
     case id
     case title
-    case chiefComplaint
+    case overview
     case createdAt
   }
   
@@ -23,7 +23,7 @@ extension customSummaryInChatType {
     model.fields(
       .field(customSummaryInChatType.id, is: .required, ofType: .string),
       .field(customSummaryInChatType.title, is: .optional, ofType: .string),
-      .field(customSummaryInChatType.chiefComplaint, is: .optional, ofType: .string),
+      .field(customSummaryInChatType.overview, is: .optional, ofType: .string),
       .field(customSummaryInChatType.createdAt, is: .optional, ofType: .dateTime)
     )
     }

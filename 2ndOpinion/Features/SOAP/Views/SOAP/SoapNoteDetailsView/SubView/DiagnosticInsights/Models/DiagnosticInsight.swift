@@ -10,7 +10,7 @@ struct DiagnosticInsight: Hashable {
     let primaryCondition: ConditionInsight
     let possibleConditions: [ConditionInsight]
     let confidence: DiagnosticConfidenceLevel
-    private let detailsByConditionID: [UUID: ConditionDetail]
+    let detailsByConditionID: [UUID: ConditionDetail]
 
     init(
         primaryCondition: ConditionInsight,

@@ -29,10 +29,10 @@ final class SoapDetailsService: ObservableObject {
     @Published var editingOnsetOptionKeys: Set<String> = []
     @Published var editingOnsetDateString: String?
 
-    var hasUnsavedChanges: Bool {
-        guard let edit = editingSummary, let baseline = baselineEditingSummary else { return false }
-        return !editingContentEquals(edit, baseline)
-    }
+//    var hasUnsavedChanges: Bool {
+//        guard let edit = editingSummary, let baseline = baselineEditingSummary else { return false }
+//        return !editingContentEquals(edit, baseline)
+//    }
 
     private let summaryViewModel: SummaryViewModel
     private let summary: SummeryInChat
@@ -86,31 +86,31 @@ final class SoapDetailsService: ObservableObject {
                         return
                     }
                     
-                    updated.chiefComplaint = normalizeOptionalString(updated.chiefComplaint)
-                    updated.onset = currentOnsetString
-                    updated.locations = normalizeOptionalString(updated.locations)
-                    updated.sensaion = normalizeOptionalString(updated.sensaion)
-                    updated.timePattern = normalizeOptionalString(updated.timePattern)
-                    updated.saverity = normalizeOptionalString(updated.saverity)
-                    updated.aggravatingFactors = normalizeOptionalString(updated.aggravatingFactors)
-                    updated.relievingFactors = normalizeOptionalString(updated.relievingFactors)
-                    updated.associatedSymptoms = normalizeOptionalString(updated.associatedSymptoms)
-                    updated.additionalComments = normalizeOptionalArray(updated.additionalComments)
-
-                    updated.bloodPressure = normalizeOptionalString(updated.bloodPressure)
-                    updated.heartRate = normalizeOptionalString(updated.heartRate)
-                    updated.raspiratoryRate = normalizeOptionalString(updated.raspiratoryRate)
-                    updated.bodyTemperature = normalizeOptionalString(updated.bodyTemperature)
-                    updated.oxygenSaturation = normalizeOptionalString(updated.oxygenSaturation)
-                    updated.weight = normalizeOptionalString(updated.weight)
-
-                    let updatedSummary = try await summaryViewModel.updateSummaryInChat(summary: updated)
-                    if summaryViewModel.selectedSummary?.id == updatedSummary.id {
-                        summaryViewModel.selectedSummary = updatedSummary
-                    }
-                    baselineEditingSummary = updatedSummary
-                    editingSummary = updatedSummary
-                    parseOnset(updatedSummary.onset)
+//                    updated.chiefComplaint = normalizeOptionalString(updated.chiefComplaint)
+//                    updated.onset = currentOnsetString
+//                    updated.locations = normalizeOptionalString(updated.locations)
+//                    updated.sensaion = normalizeOptionalString(updated.sensaion)
+//                    updated.timePattern = normalizeOptionalString(updated.timePattern)
+//                    updated.saverity = normalizeOptionalString(updated.saverity)
+//                    updated.aggravatingFactors = normalizeOptionalString(updated.aggravatingFactors)
+//                    updated.relievingFactors = normalizeOptionalString(updated.relievingFactors)
+//                    updated.associatedSymptoms = normalizeOptionalString(updated.associatedSymptoms)
+//                    updated.additionalComments = normalizeOptionalArray(updated.additionalComments)
+//
+//                    updated.bloodPressure = normalizeOptionalString(updated.bloodPressure)
+//                    updated.heartRate = normalizeOptionalString(updated.heartRate)
+//                    updated.raspiratoryRate = normalizeOptionalString(updated.raspiratoryRate)
+//                    updated.bodyTemperature = normalizeOptionalString(updated.bodyTemperature)
+//                    updated.oxygenSaturation = normalizeOptionalString(updated.oxygenSaturation)
+//                    updated.weight = normalizeOptionalString(updated.weight)
+//
+//                    let updatedSummary = try await summaryViewModel.updateSummaryInChat(summary: updated)
+//                    if summaryViewModel.selectedSummary?.id == updatedSummary.id {
+//                        summaryViewModel.selectedSummary = updatedSummary
+//                    }
+//                    baselineEditingSummary = updatedSummary
+//                    editingSummary = updatedSummary
+//                    parseOnset(updatedSummary.onset)
                 } catch {
                     print("❌ Failed to update summary:", error)
                 }
@@ -121,20 +121,20 @@ final class SoapDetailsService: ObservableObject {
         let current = currentSummary
         editingSummary = current
         baselineEditingSummary = current
-        if let locations = current.locations?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !locations.isEmpty {
-            editingLocationOptionKeys = [locations]
-        } else {
-            editingLocationOptionKeys = []
-        }
-
-        if let sensation = current.sensaion?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !sensation.isEmpty {
-            editingSensationOptionKeys = [sensation]
-        } else {
-            editingSensationOptionKeys = []
-        }
-        parseOnset(current.onset)
+//        if let locations = current.locations?.trimmingCharacters(in: .whitespacesAndNewlines),
+//           !locations.isEmpty {
+//            editingLocationOptionKeys = [locations]
+//        } else {
+//            editingLocationOptionKeys = []
+//        }
+//
+//        if let sensation = current.sensaion?.trimmingCharacters(in: .whitespacesAndNewlines),
+//           !sensation.isEmpty {
+//            editingSensationOptionKeys = [sensation]
+//        } else {
+//            editingSensationOptionKeys = []
+//        }
+//        parseOnset(current.onset)
         isEditingSummary = true
     }
 
@@ -144,37 +144,37 @@ final class SoapDetailsService: ObservableObject {
         editingSummary = editing
     }
 
-    func hasPatientInfo(_ summary: SummeryInChat) -> Bool {
-        !(summary.title ?? "").isEmpty ||
-        !(summary.patientName ?? "").isEmpty ||
-        summary.patientAge != nil ||
-        !(summary.patientGender ?? "").isEmpty
-    }
-
-    func hasSubjectiveInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.chiefComplaint) ||
-        hasValue(summary.historyOfPresentIllness) ||
-        validArray(summary.pastMedicalHistory) ||
-        validArray(summary.medications) ||
-        validArray(summary.allergies) ||
-        hasValue(summary.socialHistory) ||
-        hasValue(summary.familyHistory) ||
-        hasValue(summary.reviewOfSystems) ||
-        validArray(summary.additionalComments)
-    }
-
-    func hasAssessmentInfo(_ summary: SummeryInChat) -> Bool {
-        hasValue(summary.primaryDiagnosis) ||
-        validArray(summary.summaryOfKeyFindings) ||
-        validArray(summary.differentialDiagnoses)
-    }
-
-    func hasPlanInfo(_ summary: SummeryInChat) -> Bool {
-        validArray(summary.referrals) ||
-        validArray(summary.education) ||
-        validArray(summary.nonPharmacologicInterventions) ||
-        validArray(summary.safety)
-    }
+//    func hasPatientInfo(_ summary: SummeryInChat) -> Bool {
+//        !(summary.title ?? "").isEmpty ||
+//        !(summary.patientName ?? "").isEmpty ||
+//        summary.patientAge != nil ||
+//        !(summary.patientGender ?? "").isEmpty
+//    }
+//
+//    func hasSubjectiveInfo(_ summary: SummeryInChat) -> Bool {
+//        hasValue(summary.chiefComplaint) ||
+//        hasValue(summary.historyOfPresentIllness) ||
+//        validArray(summary.pastMedicalHistory) ||
+//        validArray(summary.medications) ||
+//        validArray(summary.allergies) ||
+//        hasValue(summary.socialHistory) ||
+//        hasValue(summary.familyHistory) ||
+//        hasValue(summary.reviewOfSystems) ||
+//        validArray(summary.additionalComments)
+//    }
+//
+//    func hasAssessmentInfo(_ summary: SummeryInChat) -> Bool {
+//        hasValue(summary.primaryDiagnosis) ||
+//        validArray(summary.summaryOfKeyFindings) ||
+//        validArray(summary.differentialDiagnoses)
+//    }
+//
+//    func hasPlanInfo(_ summary: SummeryInChat) -> Bool {
+//        validArray(summary.referrals) ||
+//        validArray(summary.education) ||
+//        validArray(summary.nonPharmacologicInterventions) ||
+//        validArray(summary.safety)
+//    }
 
     func hasValidData(_ text: String?) -> Bool {
         !parseJSON(from: text).isEmpty || (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && text != "{}")
@@ -303,33 +303,33 @@ final class SoapDetailsService: ObservableObject {
         editingOnsetDateString = dateString
     }
 
-    private func editingContentEquals(_ lhs: SummeryInChat, _ rhs: SummeryInChat) -> Bool {
-        func eq(_ a: String?, _ b: String?) -> Bool {
-            (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) ==
-            (b ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-
-        func eqArray(_ a: [String?]?, _ b: [String?]?) -> Bool {
-            joinOptionalArray(a) == joinOptionalArray(b)
-        }
-
-        return
-            eq(lhs.chiefComplaint, rhs.chiefComplaint) &&
-            eq(lhs.onset, rhs.onset) &&
-            eq(lhs.locations, rhs.locations) &&
-            eq(lhs.sensaion, rhs.sensaion) &&
-            eq(lhs.timePattern, rhs.timePattern) &&
-            eq(lhs.saverity, rhs.saverity) &&
-            eq(lhs.aggravatingFactors, rhs.aggravatingFactors) &&
-            eq(lhs.relievingFactors, rhs.relievingFactors) &&
-            eq(lhs.associatedSymptoms, rhs.associatedSymptoms) &&
-            eqArray(lhs.additionalComments, rhs.additionalComments) &&
-
-            eq(lhs.bloodPressure, rhs.bloodPressure) &&
-            eq(lhs.heartRate, rhs.heartRate) &&
-            eq(lhs.raspiratoryRate, rhs.raspiratoryRate) &&
-            eq(lhs.bodyTemperature, rhs.bodyTemperature) &&
-            eq(lhs.oxygenSaturation, rhs.oxygenSaturation) &&
-            eq(lhs.weight, rhs.weight)
-    }
+//    private func editingContentEquals(_ lhs: SummeryInChat, _ rhs: SummeryInChat) -> Bool {
+//        func eq(_ a: String?, _ b: String?) -> Bool {
+//            (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) ==
+//            (b ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+//        }
+//
+//        func eqArray(_ a: [String?]?, _ b: [String?]?) -> Bool {
+//            joinOptionalArray(a) == joinOptionalArray(b)
+//        }
+//
+//        return
+//            eq(lhs.chiefComplaint, rhs.chiefComplaint) &&
+//            eq(lhs.onset, rhs.onset) &&
+//            eq(lhs.locations, rhs.locations) &&
+//            eq(lhs.sensaion, rhs.sensaion) &&
+//            eq(lhs.timePattern, rhs.timePattern) &&
+//            eq(lhs.saverity, rhs.saverity) &&
+//            eq(lhs.aggravatingFactors, rhs.aggravatingFactors) &&
+//            eq(lhs.relievingFactors, rhs.relievingFactors) &&
+//            eq(lhs.associatedSymptoms, rhs.associatedSymptoms) &&
+//            eqArray(lhs.additionalComments, rhs.additionalComments) &&
+//
+//            eq(lhs.bloodPressure, rhs.bloodPressure) &&
+//            eq(lhs.heartRate, rhs.heartRate) &&
+//            eq(lhs.raspiratoryRate, rhs.raspiratoryRate) &&
+//            eq(lhs.bodyTemperature, rhs.bodyTemperature) &&
+//            eq(lhs.oxygenSaturation, rhs.oxygenSaturation) &&
+//            eq(lhs.weight, rhs.weight)
+//    }
 }

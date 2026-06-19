@@ -25,6 +25,13 @@ final class PushService: NSObject, ObservableObject, UNUserNotificationCenterDel
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         FirebaseApp.configure()
+#if DEBUG || APP_DEV
+        if let options = FirebaseApp.app()?.options {
+            print("🔥 Firebase projectID: \(options.projectID ?? "nil")")
+            print("🔥 Firebase googleAppID: \(options.googleAppID)")
+            print("🔥 Bundle ID: \(Bundle.main.bundleIdentifier ?? "nil")")
+        }
+#endif
         MetaAnalyticsService.shared.configureIfAvailable(application: application, launchOptions: launchOptions)
         
         UNUserNotificationCenter.current().delegate = self

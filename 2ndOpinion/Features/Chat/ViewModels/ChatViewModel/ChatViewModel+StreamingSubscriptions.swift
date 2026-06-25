@@ -8,7 +8,7 @@ extension ChatViewModel {
 
         if incomingMessage.summary != nil {
             await applyIncomingSummaryMessage(incomingMessage)
-            summaryFetchingController?.isFetchingChatSummaries = false
+            updateSummaryFetchingState(for: incomingMessage.summary)
             showHTTPErrorView = false
             showConnectionFailedView = false
             return
@@ -45,6 +45,7 @@ extension ChatViewModel {
         messagesData.append(incomingMessage)
         messagesData = normalizedMessagesForDisplay(messagesData)
         await persistMessagesToLocal(messagesData.filter { $0.chatId == incomingMessage.chatId })
+        requestSummaryGenerationIfNeeded(for: incomingMessage)
         clearStreamingStateIfReplyReceived(for: incomingMessage)
     }
 

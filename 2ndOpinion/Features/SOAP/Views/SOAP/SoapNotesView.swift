@@ -110,10 +110,12 @@ struct SoapNotesView: View {
                                                 .lineLimit(1)
                                                 .truncationMode(.tail)
 
-                                            Text(summaryViewModel.formattedDate(summary.from))
-                                                .customFont(style: .bodyMRegular)
-                                                .foregroundColor(Color.black.opacity(0.56))
-                                                .lineLimit(1)
+                                            if let displayDate = summary.date ?? summary.createdAt {
+                                                Text(summaryViewModel.formattedDate(displayDate))
+                                                    .customFont(style: .bodyMRegular)
+                                                    .foregroundColor(Color.black.opacity(0.56))
+                                                    .lineLimit(1)
+                                            }
                                         }
                                         Spacer()
                                     }
@@ -127,12 +129,15 @@ struct SoapNotesView: View {
                                     )
                                     .cornerRadius(16)
 
-                                    if summary.incomplete == false {
-                                        Image(.incompleteSoap)
-                                            .resizable()
-                                            .frame(width: 86, height: 24)
-                                            .padding(.top, 8)
+                                    if summary.status == .pending {
+                                        CustomProgressView()
                                             .padding(.trailing, 16)
+                                            .padding(.top, 8)
+                                    } else if summary.status == .failed {
+                                        Image(systemName: "exclamationmark.circle.fill")
+                                            .foregroundColor(.red)
+                                            .padding(.trailing, 16)
+                                            .padding(.top, 8)
                                     }
 
                                     if summaryViewModel.isDeletingSummary,

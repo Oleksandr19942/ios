@@ -11,57 +11,41 @@ import FirebaseCrashlytics
 
 @MainActor
 extension SummaryViewModel {
-    func searchSummaryInChat(userId: String, query: String? = nil, from: Date? = nil, to: Date? = nil, limit: Int? = nil) async {
+    func searchSummaryInChat(userId: String, query: String? = nil, limit: Int? = nil) async {
         isLoading = true
         defer { isLoading = false }
-        
+
         let document = """
         query SearchSummaryInChat(
             $userId: String!,
             $query: String,
-            $limit: Int,
-            $from: AWSDateTime,
-            $to: AWSDateTime
+            $limit: Int
         ) {
             searchSummaryInChat(
                 userId: $userId,
                 query: $query,
-                limit: $limit,
-                from: $from,
-                to: $to
+                limit: $limit
             ) {
                 \(SummeryInChatGraphQL.selectionSet)
             }
         }
         """
-        
+
         var variables: [String: Any] = ["userId": userId]
-        
+
         if let query = query {
             variables["query"] = query
         }
         if let limit = limit {
             variables["limit"] = limit
         }
-        if let from = from {
-            let formatter = ISO8601DateFormatter()
-            formatter.timeZone = TimeZone(secondsFromGMT: 0)
-            formatter.formatOptions = [.withInternetDateTime]
-            variables["from"] = formatter.string(from: from)
-        }
-        if let to = to {
-            let formatter = ISO8601DateFormatter()
-            formatter.timeZone = TimeZone(secondsFromGMT: 0)
-            formatter.formatOptions = [.withInternetDateTime]
-            variables["to"] = formatter.string(from: to)
-        }
-        
+
         let request = GraphQLRequest<SearchSummaryInChatResponse>(
             document: document,
             variables: variables,
             responseType: SearchSummaryInChatResponse.self
         )
-        
+
         do {
             let result = try await Amplify.API.query(request: request)
             switch result {

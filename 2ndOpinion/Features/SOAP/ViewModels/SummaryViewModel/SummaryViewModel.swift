@@ -26,6 +26,7 @@ class SummaryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     @Published var deletingSummaryId: String? = nil
     let api: GraphQLMutating
     private let subscriptionManager = SummarySubscriptionService()
+    weak var embeddedSummarySyncHandler: ChatEmbeddedSummarySyncing?
     private var animating: Set<String> = []
     private let summaryInfoPopupKey = "hasShownSummaryInfoPopup"
 
@@ -34,16 +35,8 @@ class SummaryViewModel: ObservableObject, ChatSummaryFetchingControlling {
         subscriptionManager.onSummaryChange = { [weak self] summary in
             guard let self = self else { return }
             Task { @MainActor in
-                if let index = self.allSummaries.firstIndex(where: { $0.id == summary.id }) {
-                    self.allSummaries[index] = summary
-                } else {
-                    self.allSummaries.insert(summary, at: 0)
-                }
+                self.applyIncomingSummary(summary)
 
-                if let selected = self.selectedSummary, selected.id == summary.id {
-                    self.selectedSummary = summary
-                }
-                
                 if self.isUpdateSummary {
                     self.isUpdateSummary = false
                 }

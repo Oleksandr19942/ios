@@ -278,6 +278,9 @@ extension ChatViewModel {
                 await generateChatTitleIfNeeded(chatId: finalMessage.chatId)
             }
             messagesData = normalizedMessagesForDisplay(messagesData)
+            if let finalMessage = assistantMessage(withID: assistantMessageId) {
+                requestSummaryGenerationIfNeeded(for: finalMessage)
+            }
         } else {
             messagesData.removeAll(where: { $0.id == assistantMessageId })
         }

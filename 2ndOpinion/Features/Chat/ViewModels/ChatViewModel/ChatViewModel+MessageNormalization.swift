@@ -88,7 +88,16 @@ extension ChatViewModel {
         _ summaryMessage: ChatDataMessage,
         into targetMessage: ChatDataMessage
     ) {
-        targetMessage.summary = summaryMessage.summary
+        if let incomingSummary = summaryMessage.summary {
+            if let existingSummary = targetMessage.summary,
+               existingSummary.id == incomingSummary.id,
+               existingSummary.isCompleted,
+               incomingSummary.isPending {
+                // Keep completed local state if the backend resends pending.
+            } else {
+                targetMessage.summary = incomingSummary
+            }
+        }
 
         if targetMessage.originalId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
             targetMessage.originalId = summaryMessage.originalId

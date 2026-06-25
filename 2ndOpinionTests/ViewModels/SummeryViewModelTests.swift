@@ -401,8 +401,6 @@ private extension SummeryViewModelTests {
         SummeryInChat(
             id: id,
             chatId: "chat-1",
-            from: Temporal.DateTime.now(),
-            to: Temporal.DateTime.now(),
             title: title,
             chiefComplaint: chiefComplaint,
             confidence: confidence,

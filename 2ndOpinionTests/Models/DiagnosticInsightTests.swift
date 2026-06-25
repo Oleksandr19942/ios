@@ -12,8 +12,6 @@ final class DiagnosticInsightTests: XCTestCase {
         let summary = SummeryInChat(
             id: "summary-1",
             chatId: "chat-1",
-            from: Temporal.DateTime.now(),
-            to: Temporal.DateTime.now(),
             confidence: .moderate,
             conditions: [
                 customConditionType(
@@ -50,8 +48,6 @@ final class DiagnosticInsightTests: XCTestCase {
         let summary = SummeryInChat(
             id: "summary-1",
             chatId: "chat-1",
-            from: Temporal.DateTime.now(),
-            to: Temporal.DateTime.now(),
             confidence: .low,
             conditions: []
         )

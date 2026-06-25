@@ -519,6 +519,9 @@
 "summary.care_tier.worth_checkup" = "Зазвичай не терміново, може бути корисним плановий медичний огляд.";
 "summary.care_tier.seek_medical_advice" = "Зазвичай рекомендується професійна медична консультація.";
 "summary.care_tier.urgent_emergency" = "Потрібна негайна медична допомога, зверніться без затримки.";
+"summary.status.generating" = "Створення підсумку…";
+"summary.status.failed" = "Не вдалося створити підсумок";
+"summary.status.failed.subtitle" = "Під час створення підсумку сталася помилка. Спробуйте ще раз.";
 
 "Chief complaint" = "Основна скарга";
 "Onset" = "Початок симптомів";

@@ -41,6 +41,7 @@ final class AppContainer: ObservableObject {
             networkMonitor: networkMonitor
         )
         chatViewModel.summaryFetchingController = summaryViewModel
+        summaryViewModel.embeddedSummarySyncHandler = chatViewModel
         self.chatViewModel = chatViewModel
 
         let userViewModel = UserViewModel(

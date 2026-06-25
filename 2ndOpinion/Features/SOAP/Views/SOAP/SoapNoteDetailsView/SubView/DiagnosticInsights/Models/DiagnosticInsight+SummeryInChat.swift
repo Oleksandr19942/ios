@@ -103,8 +103,6 @@ extension SummeryInChat {
         SummeryInChat(
             id: "preview-summary",
             chatId: "preview-chat",
-            from: Temporal.DateTime.now(),
-            to: Temporal.DateTime.now(),
             title: "Hyperthyroidism",
             chiefComplaint: "Fatigue and rapid heartbeat",
             confidence: .moderate,

@@ -12,59 +12,75 @@ import SwiftData
 
 @MainActor
 extension SummaryViewModel {
-    func fetchSummaryInChat(chatId: String, messagesId: [String]? = nil, from: Date? = nil, to: Date? = nil) async throws {
+    func fetchSummaryInChat(chatId: String) async throws {
         isFetchingChatSummaries = true
-        
+
         let mutation = """
-        mutation createSummaryInChat($chatId: String!, $messagesId: [String], $from: AWSDateTime, $to: AWSDateTime) {
-          createSummaryInChat(chatId: $chatId, messagesId: $messagesId, from: $from, to: $to) {
+        mutation CreateSummaryInChat($chatId: String!) {
+          createSummaryInChat(chatId: $chatId) {
             \(SummeryInChatGraphQL.selectionSet)
           }
         }
         """
-        
-        var variables: [String: Any] = ["chatId": chatId]
-        
-        if let messagesId = messagesId {
-            variables["messagesId"] = messagesId
-        }
-        
-        if let from = from {
-            variables["from"] = Temporal.DateTime(from).iso8601String
-        }
-        
-        if let to = to {
-            variables["to"] = Temporal.DateTime(to).iso8601String
-        }
-        
+
         struct CreateSummaryInChatResponse: Decodable {
             let createSummaryInChat: SummeryInChat
         }
-        
+
         let request = GraphQLRequest<CreateSummaryInChatResponse>(
             document: mutation,
-            variables: variables,
+            variables: ["chatId": chatId],
             responseType: CreateSummaryInChatResponse.self
         )
-        
+
         do {
             let result = try await Amplify.API.mutate(request: request)
             switch result {
             case .success(let response):
-                let summary = response.createSummaryInChat
-                allSummaries.insert(summary, at: 0)
+                applyIncomingSummary(response.createSummaryInChat)
             case .failure(let error):
+                isFetchingChatSummaries = false
                 Crashlytics.crashlytics().record(error: error)
                 Crashlytics.crashlytics().log("GraphQL error in fetchSummaryInChat: \(error.localizedDescription)")
                 throw error
             }
         } catch {
+            isFetchingChatSummaries = false
             Crashlytics.crashlytics().record(error: error)
             Crashlytics.crashlytics().log("Unexpected error in fetchSummaryInChat: \(error.localizedDescription)")
             throw error
         }
     }
-    
+
+    func applyIncomingSummary(_ summary: SummeryInChat) {
+        if let index = allSummaries.firstIndex(where: { $0.id == summary.id }) {
+            allSummaries[index] = summary
+        } else {
+            allSummaries.insert(summary, at: 0)
+        }
+
+        if let selected = selectedSummary, selected.id == summary.id {
+            selectedSummary = summary
+        }
+
+        updateFetchingState(for: summary.status)
+
+        if summary.status == .failed {
+            showSummaryPopupUnavailable = true
+        }
+
+        embeddedSummarySyncHandler?.syncEmbeddedSummary(from: summary)
+    }
+
+    func updateFetchingState(for status: SummeryInChatStatus?) {
+        switch status {
+        case .pending, .none:
+            isFetchingChatSummaries = true
+        case .completed, .failed:
+            isFetchingChatSummaries = false
+        }
+    }
+
     func fetchSummariesForUser(userId: String, modelContext: ModelContext, networkMonitor: NetworkMonitor, limit: Int? = nil) async {
         isLoading = true
         defer { isLoading = false }
@@ -84,7 +100,7 @@ extension SummaryViewModel {
                     limit: limit
                 )
             )
-            
+
             switch result {
             case .success(let paginatedList):
                 let summaries = paginatedList.elements
@@ -94,7 +110,7 @@ extension SummaryViewModel {
                         let rhsDate = rhs.createdAt?.foundationDate ?? .distantPast
                         return rhsDate < lhsDate
                     }
-                
+
                 allSummaries = summaries
                 Task {
                     try? await localCache.saveSummaries(summaries)
@@ -108,7 +124,7 @@ extension SummaryViewModel {
             Crashlytics.crashlytics().log("Unexpected error in fetchSummariesForUser: \(error.localizedDescription)")
         }
     }
-    
+
     func fetchSummaryById(_ id: String) async throws -> SummeryInChat? {
         isLoading = true
         defer { isLoading = false }

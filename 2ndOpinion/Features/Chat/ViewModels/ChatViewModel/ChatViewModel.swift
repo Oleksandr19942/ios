@@ -13,6 +13,12 @@ import FirebaseCrashlytics
 @MainActor
 protocol ChatSummaryFetchingControlling: AnyObject {
     var isFetchingChatSummaries: Bool { get set }
+    func fetchSummaryInChat(chatId: String) async throws
+}
+
+@MainActor
+protocol ChatEmbeddedSummarySyncing: AnyObject {
+    func syncEmbeddedSummary(from summary: SummeryInChat)
 }
 
 @MainActor

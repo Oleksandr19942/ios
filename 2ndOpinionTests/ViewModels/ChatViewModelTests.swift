@@ -15,6 +15,12 @@ final class ChatViewModelTests: XCTestCase {
     @MainActor
     private final class MockSummaryFetchingController: ChatSummaryFetchingControlling {
         var isFetchingChatSummaries = false
+        private(set) var lastRequestedChatId: String?
+
+        func fetchSummaryInChat(chatId: String) async throws {
+            lastRequestedChatId = chatId
+            isFetchingChatSummaries = true
+        }
     }
     
     // MARK: - Properties

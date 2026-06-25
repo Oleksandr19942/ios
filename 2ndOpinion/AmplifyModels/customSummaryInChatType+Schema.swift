@@ -8,6 +8,7 @@ extension customSummaryInChatType {
     case id
     case title
     case overview
+    case status
     case createdAt
   }
   
@@ -24,6 +25,7 @@ extension customSummaryInChatType {
       .field(customSummaryInChatType.id, is: .required, ofType: .string),
       .field(customSummaryInChatType.title, is: .optional, ofType: .string),
       .field(customSummaryInChatType.overview, is: .optional, ofType: .string),
+      .field(customSummaryInChatType.status, is: .optional, ofType: .string),
       .field(customSummaryInChatType.createdAt, is: .optional, ofType: .dateTime)
     )
     }

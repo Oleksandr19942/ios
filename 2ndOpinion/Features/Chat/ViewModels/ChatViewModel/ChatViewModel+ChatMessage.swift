@@ -39,6 +39,10 @@ extension ChatViewModel {
             } else {
                 for fetchedMessage in fetchedMessages {
                     if let existingIndex = messagesData.firstIndex(where: { $0.id == fetchedMessage.id }) {
+                        let existing = messagesData[existingIndex]
+                        if fetchedMessage.summary == nil, let existingSummary = existing.summary {
+                            fetchedMessage.summary = existingSummary
+                        }
                         messagesData[existingIndex] = fetchedMessage
                     } else {
                         messagesData.append(fetchedMessage)

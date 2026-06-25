@@ -103,6 +103,34 @@ final class ChatMessageDeduplicatorTests: XCTestCase {
         XCTAssertEqual(result.first?.id, "server-user")
     }
 
+    func testDeduplicateAssistantMessages_PreservesSummaryWhenMergingServerReply() {
+        let localWithSummary = makeAssistantMessage(
+            id: "local-assistant",
+            originalId: "turn-1",
+            content: "",
+            createdAt: Date(timeIntervalSince1970: 10)
+        )
+        localWithSummary.summary = CustomDataSummaryInChatType(
+            id: "summary-1",
+            title: "SOAP",
+            status: SummeryInChatStatus.pending.rawValue
+        )
+
+        let serverReply = makeAssistantMessage(
+            id: "server-assistant",
+            originalId: "turn-1",
+            content: "I am generating your summary.",
+            createdAt: Date(timeIntervalSince1970: 11)
+        )
+
+        let result = ChatMessageDeduplicator.deduplicate([localWithSummary, serverReply])
+
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result.first?.id, "server-assistant")
+        XCTAssertEqual(result.first?.summary?.id, "summary-1")
+        XCTAssertEqual(result.first?.content, "I am generating your summary.")
+    }
+
     private func makeUserMessage(
         id: String,
         originalId: String? = nil,

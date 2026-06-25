@@ -13,6 +13,12 @@ import FirebaseCrashlytics
 @MainActor
 protocol ChatSummaryFetchingControlling: AnyObject {
     var isFetchingChatSummaries: Bool { get set }
+    func fetchSummaryInChat(chatId: String) async throws
+}
+
+@MainActor
+protocol ChatEmbeddedSummarySyncing: AnyObject {
+    func syncEmbeddedSummary(from summary: SummeryInChat)
 }
 
 @MainActor
@@ -138,20 +144,26 @@ class ChatViewModel: ObservableObject {
     }
 
     func restoreLastActiveChat() async {
-        if let currentChat = chat,
-           chats.contains(where: { $0.id == currentChat.id }) {
-            UserDefaults.standard.lastActiveChatId = currentChat.id
+        if let lastChatId = UserDefaults.standard.lastActiveChatId,
+           let savedChat = chats.first(where: { $0.id == lastChatId }) {
+            if chat?.id != lastChatId {
+                await switchToChat(savedChat, skip: false, waitForMessages: true)
+                return
+            }
+
+            await fetchMessagesForChat(chatId: savedChat.id, reset: true, applyOnlyIfActiveChat: true)
             return
         }
 
-        if let lastChatId = UserDefaults.standard.lastActiveChatId,
-           let chat = chats.first(where: { $0.id == lastChatId }) {
-            await switchToChat(chat, skip: false)
+        if let currentChat = chat,
+           chats.contains(where: { $0.id == currentChat.id }) {
+            UserDefaults.standard.lastActiveChatId = currentChat.id
+            await fetchMessagesForChat(chatId: currentChat.id, reset: true, applyOnlyIfActiveChat: true)
             return
         }
 
         if let first = chats.first {
-            await switchToChat(first, skip: false)
+            await switchToChat(first, skip: false, waitForMessages: true)
         }
     }
 

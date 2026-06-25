@@ -519,6 +519,9 @@
 "summary.care_tier.worth_checkup" = "Usually not urgent, may benefit from a routine medical check-up.";
 "summary.care_tier.seek_medical_advice" = "Professional medical advice is generally recommended.";
 "summary.care_tier.urgent_emergency" = "Requires prompt medical attention, seek care without delay.";
+"summary.status.generating" = "Generating summary…";
+"summary.status.failed" = "Summary failed";
+"summary.status.failed.subtitle" = "Something went wrong while generating the summary. Please try again.";
 
 "Chief complaint" = "Chief complaint";
 "Onset" = "Onset";

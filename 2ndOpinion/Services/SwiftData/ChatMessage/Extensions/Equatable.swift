@@ -24,6 +24,7 @@ extension CustomDataSummaryInChatType: Equatable {
     static func == (lhs: CustomDataSummaryInChatType, rhs: CustomDataSummaryInChatType) -> Bool {
         lhs.id == rhs.id &&
         lhs.title == rhs.title &&
+        lhs.status == rhs.status &&
         lhs.createdAt == rhs.createdAt
     }
 }

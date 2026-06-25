@@ -9,10 +9,9 @@ enum SummeryInChatGraphQL {
     static let selectionSet = """
     id
     chatId
-    from
-    to
     title
     schemaVersion
+    status
     patientId
     patientName
     date

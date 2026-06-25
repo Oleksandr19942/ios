@@ -17,6 +17,7 @@ struct ContentView: View {
     @EnvironmentObject var navigationManager: NavigationService
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var hasLoggedOnboardingStart = false
     @State private var isForwardTransition = true
 
@@ -73,11 +74,17 @@ struct ContentView: View {
                 }
             }
         }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active, userViewModel.isProfileComplete else { return }
+            Task {
+                await userViewModel.syncDeviceTimezoneIfNeeded()
+            }
+        }
     }
 
     private var mainAppFlow: some View {
         MainTabContainerView(
-            opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+            opensOnSearch: true,
             initialTab: resolvedInitialMainTab
         )
     }
@@ -117,7 +124,7 @@ struct ContentView: View {
         //     )
         case .chat:
             MainTabContainerView(
-                opensOnSearch: navigationManager.opensChatRouteOnSearchTab,
+                opensOnSearch: true,
                 initialTab: resolvedInitialMainTab
             )
         }
@@ -174,7 +181,7 @@ struct ContentView: View {
     }
 
     private func loadInitialData(for userId: String) async {
-        userViewModel.refreshChatData()
+        await userViewModel.refreshChatDataIfNeeded()
         await fileListViewModel.fetchFiles(byUserId: userId)
         summaryViewModel.startListening(userId: userId)
         await summaryViewModel.fetchSummariesForUser(

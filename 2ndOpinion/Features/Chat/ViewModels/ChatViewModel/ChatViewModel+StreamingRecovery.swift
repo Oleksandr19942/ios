@@ -49,7 +49,12 @@ extension ChatViewModel {
         let latestUserCreatedAt = latestUserMessage.createdAt ?? latestUserMessage.updatedAt ?? Date.distantPast
 
         let hasAssistantReply = chatMessages.contains { message in
-            guard message.isUser == false else {
+            guard !message.isUser else {
+                return false
+            }
+
+            let messageCreatedAt = message.createdAt ?? message.updatedAt ?? Date.distantPast
+            guard messageCreatedAt >= latestUserCreatedAt else {
                 return false
             }
 
@@ -57,12 +62,11 @@ extension ChatViewModel {
                 return messageHasVisibleAssistantContent(message)
             }
 
-            guard message.summary != nil else {
-                return false
+            if message.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+                return true
             }
 
-            let messageCreatedAt = message.createdAt ?? message.updatedAt ?? Date.distantPast
-            return messageCreatedAt >= latestUserCreatedAt
+            return !(message.links ?? []).isEmpty || message.summary != nil
         }
 
         return hasAssistantReply ? nil : latestUserMessage
@@ -89,11 +93,13 @@ extension ChatViewModel {
 
             await self.fetchMessagesForChat(chatId: chatId, reset: true, applyOnlyIfActiveChat: true)
 
-            self.removeSupersededLocalAssistantReplies(
-                forChatId: chatId,
-                keepingMessageId: assistantMessageId,
-                streamingPlaceholderId: assistantMessageId
-            )
+            if let placeholder = self.messagesData.first(where: { $0.id == assistantMessageId }) {
+                self.removeSupersededLocalAssistantReplies(
+                    forChatId: chatId,
+                    keepingMessage: placeholder,
+                    streamingPlaceholderId: assistantMessageId
+                )
+            }
 
             self.messagesData = self.normalizedMessagesForDisplay(self.messagesData)
 

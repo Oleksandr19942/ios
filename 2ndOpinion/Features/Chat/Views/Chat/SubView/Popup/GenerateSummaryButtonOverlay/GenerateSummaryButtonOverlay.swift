@@ -13,7 +13,7 @@ struct GenerateSummaryButtonOverlay: View {
 
     var body: some View {
         if chatViewModel.isSelectingMessages {
-            GenerateSummaryButton(isEnabled: chatViewModel.selectedMessageIDs.count >= 3) {
+            GenerateSummaryButton(isEnabled: chatViewModel.messagesData.count >= 3) {
                 Task {
                     do {
                         withAnimation {
@@ -21,7 +21,7 @@ struct GenerateSummaryButtonOverlay: View {
                             summaryViewModel.showSummaryPopupInformation = false
                         }
                         if let chatId = chatViewModel.chat?.id {
-                            try await summaryViewModel.fetchSummaryInChat(chatId: chatId, messagesId: chatViewModel.selectedMessageIDs)
+                            try await summaryViewModel.fetchSummaryInChat(chatId: chatId)
                         }
                         chatViewModel.selectedMessageIDs.removeAll()
                     } catch {

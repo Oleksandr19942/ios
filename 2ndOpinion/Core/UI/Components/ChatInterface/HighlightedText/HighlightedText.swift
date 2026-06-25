@@ -188,8 +188,10 @@ struct HighlightedText: View {
             
             if let summary = summary {
                 SoapChatView(summary: summary)
+                .id("\(messageId)-\(summary.id)-\(summary.status ?? "none")")
                 .padding(.all, 8)
                 .onTapGesture {
+                    guard summary.isCompleted else { return }
                     let shortSummary = summary
                     Task {
                         let chatId = chatViewModel.chat?.id ?? ""

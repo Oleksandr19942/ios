@@ -7,10 +7,9 @@ extension SummeryInChat {
    public enum CodingKeys: String, ModelKey {
     case id
     case chatId
-    case from
-    case to
     case title
     case schemaVersion
+    case status
     case patientId
     case patientName
     case date
@@ -45,10 +44,9 @@ extension SummeryInChat {
     model.fields(
       .field(summeryInChat.id, is: .required, ofType: .string),
       .field(summeryInChat.chatId, is: .required, ofType: .string),
-      .field(summeryInChat.from, is: .required, ofType: .dateTime),
-      .field(summeryInChat.to, is: .required, ofType: .dateTime),
       .field(summeryInChat.title, is: .optional, ofType: .string),
       .field(summeryInChat.schemaVersion, is: .optional, ofType: .string),
+      .field(summeryInChat.status, is: .optional, ofType: .enum(type: SummeryInChatStatus.self)),
       .field(summeryInChat.patientId, is: .optional, ofType: .string),
       .field(summeryInChat.patientName, is: .optional, ofType: .string),
       .field(summeryInChat.date, is: .optional, ofType: .dateTime),
@@ -75,12 +73,6 @@ extension ModelPath where ModelType == SummeryInChat {
     }
   public var chatId: FieldPath<String>   {
       string("chatId") 
-    }
-  public var from: FieldPath<Temporal.DateTime>   {
-      datetime("from") 
-    }
-  public var to: FieldPath<Temporal.DateTime>   {
-      datetime("to") 
     }
   public var title: FieldPath<String>   {
       string("title") 

@@ -230,13 +230,14 @@ extension ChatViewModel {
 
             if let placeholder = assistantMessage(withID: assistantMessageId),
                let placeholderOriginalId = normalizedOriginalId(for: placeholder),
-               messagesData.contains(where: { message in
+               let duplicate = messagesData.first(where: { message in
                    message.id != assistantMessageId
                        && message.chatId == chatId
                        && !message.isUser
                        && normalizedOriginalId(for: message) == placeholderOriginalId
                        && messageHasVisibleAssistantContent(message)
                }) {
+                duplicate.mergeAssistantFields(from: placeholder)
                 messagesData.removeAll(where: { $0.id == assistantMessageId })
                 backgroundStreamingAssistantMessagesByChatId.removeValue(forKey: chatId)
                 backgroundStreamingAssistantMessageIDsByChatId.removeValue(forKey: chatId)
@@ -252,13 +253,14 @@ extension ChatViewModel {
         if hasVisibleAssistantContent {
             if let placeholder = assistantMessage(withID: assistantMessageId),
                let placeholderOriginalId = normalizedOriginalId(for: placeholder),
-               messagesData.contains(where: { message in
+               let duplicate = messagesData.first(where: { message in
                    message.id != assistantMessageId
                        && message.chatId == chatId
                        && !message.isUser
                        && normalizedOriginalId(for: message) == placeholderOriginalId
                        && messageHasVisibleAssistantContent(message)
                }) {
+                duplicate.mergeAssistantFields(from: placeholder)
                 messagesData.removeAll(where: { $0.id == assistantMessageId })
                 return
             }
@@ -278,6 +280,9 @@ extension ChatViewModel {
                 await generateChatTitleIfNeeded(chatId: finalMessage.chatId)
             }
             messagesData = normalizedMessagesForDisplay(messagesData)
+            if let finalMessage = assistantMessage(withID: assistantMessageId) {
+                requestSummaryGenerationIfNeeded(for: finalMessage)
+            }
         } else {
             messagesData.removeAll(where: { $0.id == assistantMessageId })
         }

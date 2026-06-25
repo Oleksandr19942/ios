@@ -52,15 +52,13 @@ final class SummaryDataModel: Identifiable {
     var chatId: String
 
     // Time
-    var from: Date?
-    var to: Date?
     var date: Date?
 
     // Patient / title
     var title: String?
     var schemaVersion: String?
     var patientName: String?
-    var incomplete: Bool?
+    var statusRaw: String?
     var chiefComplaint: String?
     var confidenceRaw: String?
     var conditionsJSON: String?
@@ -74,13 +72,11 @@ final class SummaryDataModel: Identifiable {
         id: String,
         userId: String,
         chatId: String,
-        from: Date?,
-        to: Date?,
         date: Date?,
         title: String?,
         schemaVersion: String?,
         patientName: String?,
-        incomplete: Bool?,
+        statusRaw: String?,
         chiefComplaint: String?,
         confidenceRaw: String?,
         conditionsJSON: String?,
@@ -91,13 +87,11 @@ final class SummaryDataModel: Identifiable {
         self.id = id
         self.userId = userId
         self.chatId = chatId
-        self.from = from
-        self.to = to
         self.date = date
         self.title = title
         self.schemaVersion = schemaVersion
         self.patientName = patientName
-        self.incomplete = incomplete
+        self.statusRaw = statusRaw
         self.chiefComplaint = chiefComplaint
         self.confidenceRaw = confidenceRaw
         self.conditionsJSON = conditionsJSON
@@ -112,13 +106,11 @@ final class SummaryDataModel: Identifiable {
             id: summary.id,
             userId: summary.patientId ?? fallbackUserId,
             chatId: summary.chatId,
-            from: summary.from.foundationDate,
-            to: summary.to.foundationDate,
             date: summary.date?.foundationDate,
             title: summary.title,
             schemaVersion: summary.schemaVersion,
             patientName: summary.patientName,
-            incomplete: summary.incomplete,
+            statusRaw: summary.status?.rawValue,
             chiefComplaint: summary.chiefComplaint,
             confidenceRaw: summary.confidence?.rawValue,
             conditionsJSON: Self.encodeConditions(summary.conditions),
@@ -131,13 +123,11 @@ final class SummaryDataModel: Identifiable {
     func update(from summary: SummeryInChat, fallbackUserId: String) {
         userId = summary.patientId ?? fallbackUserId
         chatId = summary.chatId
-        from = summary.from.foundationDate
-        to = summary.to.foundationDate
         date = summary.date?.foundationDate
         title = summary.title
         schemaVersion = summary.schemaVersion
         patientName = summary.patientName
-        incomplete = summary.incomplete
+        statusRaw = summary.status?.rawValue
         chiefComplaint = summary.chiefComplaint
         confidenceRaw = summary.confidence?.rawValue
         conditionsJSON = Self.encodeConditions(summary.conditions)
@@ -147,22 +137,19 @@ final class SummaryDataModel: Identifiable {
     }
 
     func asSummeryInChat() -> SummeryInChat {
-        let fromTemporal = (from ?? createdAt ?? Date()).temporalDateTime
-        let toTemporal = (to ?? createdAt ?? Date()).temporalDateTime
         let dateTemporal = date?.temporalDateTime
         let confidence = confidenceRaw.flatMap(SummeryInChatConfidence.init(rawValue:))
+        let status = statusRaw.flatMap(SummeryInChatStatus.init(rawValue:))
 
         return SummeryInChat(
             id: id,
             chatId: chatId,
-            from: fromTemporal,
-            to: toTemporal,
             title: title,
             schemaVersion: schemaVersion,
+            status: status,
             patientId: userId,
             patientName: patientName,
             date: dateTemporal,
-            incomplete: incomplete,
             chiefComplaint: chiefComplaint,
             confidence: confidence,
             conditions: Self.decodeConditions(from: conditionsJSON),

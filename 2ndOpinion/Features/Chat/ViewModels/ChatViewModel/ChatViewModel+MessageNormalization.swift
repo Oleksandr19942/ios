@@ -88,36 +88,6 @@ extension ChatViewModel {
         _ summaryMessage: ChatDataMessage,
         into targetMessage: ChatDataMessage
     ) {
-        targetMessage.summary = summaryMessage.summary
-
-        if targetMessage.originalId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-            targetMessage.originalId = summaryMessage.originalId
-        }
-
-        if targetMessage.owner?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-            targetMessage.owner = summaryMessage.owner
-        }
-
-        if targetMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false,
-           let incomingContent = summaryMessage.content?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !incomingContent.isEmpty {
-            targetMessage.content = incomingContent
-        }
-
-        if (targetMessage.actions ?? []).isEmpty,
-           let incomingActions = summaryMessage.actions,
-           !incomingActions.isEmpty {
-            targetMessage.actions = incomingActions
-        }
-
-        if !(summaryMessage.links ?? []).isEmpty {
-            targetMessage.links = summaryMessage.links
-        }
-
-        if !(summaryMessage.files ?? []).isEmpty {
-            targetMessage.files = summaryMessage.files
-        }
-
-        targetMessage.updatedAt = summaryMessage.updatedAt ?? summaryMessage.createdAt ?? Date()
+        targetMessage.mergeAssistantFields(from: summaryMessage)
     }
 }

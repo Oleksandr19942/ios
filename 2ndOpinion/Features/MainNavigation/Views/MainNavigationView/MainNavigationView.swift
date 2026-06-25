@@ -20,6 +20,7 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var fileListViewModel: FileListViewModel
     @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject private var pushManager: PushService
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @StateObject private var fcmTokenService = FCMTokenService()
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
@@ -87,6 +88,7 @@ struct MainTabContainerView: View {
         }
         _selectedTab = State(initialValue: resolvedInitialTab)
         _isMessageInputExpanded = State(initialValue: initialInputExpanded)
+        _shouldSkipNextSearchChatCreation = State(initialValue: opensOnSearch)
         _modernSelection = State(
             initialValue: opensOnSearch ? .search : ModernTabSelection(tab: resolvedInitialTab)
         )
@@ -162,11 +164,12 @@ struct MainTabContainerView: View {
         }
         .task {
             applyUploadDeepLinkIfNeeded()
-            applyChatDeepLinkIfNeeded()
+            await applyPendingChatDeepLinkIfNeeded()
             registerDeviceTokenIfPossible()
         }
         .onChange(of: userViewModel.user?.id) { _, _ in
             registerDeviceTokenIfPossible()
+            Task { await applyPendingChatDeepLinkIfNeeded() }
         }
         .onChange(of: userViewModel.activeAccount?.id) { _, _ in
             registerDeviceTokenIfPossible()
@@ -175,7 +178,10 @@ struct MainTabContainerView: View {
             applyUploadDeepLinkIfNeeded()
         }
         .onChange(of: navigationManager.pendingChatDeepLink) { _, _ in
-            applyChatDeepLinkIfNeeded()
+            Task { await applyPendingChatDeepLinkIfNeeded() }
+        }
+        .onChange(of: chatViewModel.chats.count) { _, _ in
+            Task { await applyPendingChatDeepLinkIfNeeded() }
         }
     }
 
@@ -200,40 +206,36 @@ struct MainTabContainerView: View {
         fcmTokenService.observeDeviceToken(pushManager: pushManager, userId: userId)
     }
 
-    private func applyChatDeepLinkIfNeeded() {
-        guard let link = navigationManager.pendingChatDeepLink else { return }
-        navigationManager.pendingChatDeepLink = nil
-        Task { await openChatFromDeepLink(link) }
+    @MainActor
+    private func applyPendingChatDeepLinkIfNeeded() async {
+        guard userViewModel.isProfileComplete else { return }
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
+        guard navigationManager.pendingChatDeepLink != nil else { return }
+
+        guard await navigationManager.consumePendingChatDeepLink(
+            chatViewModel: chatViewModel,
+            userId: userId
+        ) else {
+            return
+        }
+
+        await presentChatUIFromNotification()
+
+        if networkMonitor.isConnected {
+            await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: userId)
+        }
     }
 
     @MainActor
-    private func openChatFromDeepLink(_ link: FollowUpNotificationDeepLink) async {
-        let chatId = link.chatId
-        var targetChat = chatViewModel.chats.first { $0.id == chatId }
-        if targetChat == nil {
-            if let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id {
-                await chatViewModel.fetchChats(userId)
-            }
-            targetChat = chatViewModel.chats.first { $0.id == chatId }
-        }
-
-        guard let chat = targetChat else { return }
-
-        await chatViewModel.switchToChat(chat, skip: false, waitForMessages: true)
-
-        if let subtitle = link.subtitle, !subtitle.isEmpty {
-            await chatViewModel.appendFollowUpNotificationMessage(
-                chatId: chatId,
-                subtitle: subtitle,
-                notificationId: link.notificationId
-            )
-        }
+    private func presentChatUIFromNotification() async {
         summaryViewModel.isFetchingChatSummaries = false
         closeAccountOverlayIfNeeded()
         navigationManager.isChatListOverlayPresented = false
-        navigationManager.opensChatRouteOnSearchTab = true
         navigationManager.navigate(to: .chat)
+        presentChatTabForDeepLink()
+    }
 
+    private func presentChatTabForDeepLink() {
         if #available(iOS 26.0, *) {
             shouldSkipNextSearchChatCreation = true
             withAnimation(.smooth(duration: 0.25)) {

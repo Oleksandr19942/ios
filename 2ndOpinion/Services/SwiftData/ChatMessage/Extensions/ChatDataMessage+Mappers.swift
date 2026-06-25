@@ -41,6 +41,7 @@ extension ChatDataMessage {
                     id: $0.id,
                     title: $0.title,
                     chiefComplaint: $0.overview,
+                    status: $0.status,
                     createdAt: $0.createdAt?.foundationDate
                 )
             },
@@ -86,6 +87,7 @@ extension ChatDataMessage {
                     id: s.id,
                     title: s.title,
                     overview: s.chiefComplaint,
+                    status: s.status,
                     createdAt: s.createdAt?.temporalDateTime
                 )
             },

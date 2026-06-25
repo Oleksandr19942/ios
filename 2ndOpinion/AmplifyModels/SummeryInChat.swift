@@ -5,14 +5,12 @@ import Foundation
 public struct SummeryInChat: Model {
   public let id: String
   public var chatId: String
-  public var from: Temporal.DateTime
-  public var to: Temporal.DateTime
   public var title: String?
   public var schemaVersion: String?
+  public var status: SummeryInChatStatus?
   public var patientId: String?
   public var patientName: String?
   public var date: Temporal.DateTime?
-  public var incomplete: Bool?
   public var chiefComplaint: String?
   public var confidence: SummeryInChatConfidence?
   public var conditions: [customConditionType?]?
@@ -22,14 +20,12 @@ public struct SummeryInChat: Model {
   
   public init(id: String = UUID().uuidString,
       chatId: String,
-      from: Temporal.DateTime,
-      to: Temporal.DateTime,
       title: String? = nil,
       schemaVersion: String? = nil,
+      status: SummeryInChatStatus? = nil,
       patientId: String? = nil,
       patientName: String? = nil,
       date: Temporal.DateTime? = nil,
-      incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       confidence: SummeryInChatConfidence? = nil,
       conditions: [customConditionType?]? = nil,
@@ -37,14 +33,12 @@ public struct SummeryInChat: Model {
       owner: String? = nil) {
     self.init(id: id,
       chatId: chatId,
-      from: from,
-      to: to,
       title: title,
       schemaVersion: schemaVersion,
+      status: status,
       patientId: patientId,
       patientName: patientName,
       date: date,
-      incomplete: incomplete,
       chiefComplaint: chiefComplaint,
       confidence: confidence,
       conditions: conditions,
@@ -54,14 +48,12 @@ public struct SummeryInChat: Model {
   }
   internal init(id: String = UUID().uuidString,
       chatId: String,
-      from: Temporal.DateTime,
-      to: Temporal.DateTime,
       title: String? = nil,
       schemaVersion: String? = nil,
+      status: SummeryInChatStatus? = nil,
       patientId: String? = nil,
       patientName: String? = nil,
       date: Temporal.DateTime? = nil,
-      incomplete: Bool? = nil,
       chiefComplaint: String? = nil,
       confidence: SummeryInChatConfidence? = nil,
       conditions: [customConditionType?]? = nil,
@@ -70,14 +62,12 @@ public struct SummeryInChat: Model {
       updatedAt: Temporal.DateTime? = nil) {
       self.id = id
       self.chatId = chatId
-      self.from = from
-      self.to = to
       self.title = title
       self.schemaVersion = schemaVersion
+      self.status = status
       self.patientId = patientId
       self.patientName = patientName
       self.date = date
-      self.incomplete = incomplete
       self.chiefComplaint = chiefComplaint
       self.confidence = confidence
       self.conditions = conditions

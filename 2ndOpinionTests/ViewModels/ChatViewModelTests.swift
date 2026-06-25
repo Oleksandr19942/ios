@@ -1044,6 +1044,136 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
     }
 
+    func testApplyIncomingAssistantMessage_PreservesPendingSummaryWhenServerReplyArrives() async {
+        // Given
+        sut.chat = ChatData(id: "chat-1", userId: "user-1")
+
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Generate summary",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let assistantWithSummary = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: nil,
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            summary: CustomDataSummaryInChatType(
+                id: "summary-1",
+                title: "SOAP",
+                status: SummeryInChatStatus.pending.rawValue
+            ),
+            originalId: "orig-1",
+            actions: [CustomActionsTypeData(action: .createSummary)]
+        )
+        sut.messagesData = [latestUser, assistantWithSummary]
+
+        let serverReply = ChatDataMessage(
+            id: "server-assistant",
+            chatId: "chat-1",
+            content: "I am generating your summary.",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 12),
+            originalId: "orig-1"
+        )
+
+        // When
+        await sut.applyIncomingAssistantMessage(serverReply)
+
+        // Then
+        XCTAssertEqual(sut.messagesData.count, 2)
+        XCTAssertEqual(sut.messagesData.last?.id, "server-assistant")
+        XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
+        XCTAssertEqual(sut.messagesData.last?.content, "I am generating your summary.")
+    }
+
+    func testApplyIncomingAssistantMessage_PreservesSummaryFromStreamingPlaceholderBeforeAppend() async {
+        // Given
+        sut.chat = ChatData(id: "chat-1", userId: "user-1")
+        sut.streamingChatId = "chat-1"
+        sut.streamingAssistantMessageId = "local-streaming-id"
+
+        let latestUser = ChatDataMessage(
+            id: "user-1",
+            chatId: "chat-1",
+            content: "Generate summary",
+            isUser: true,
+            createdAt: Date(timeIntervalSince1970: 10),
+            originalId: "orig-1"
+        )
+        let streamingPlaceholder = ChatDataMessage(
+            id: "local-streaming-id",
+            chatId: "chat-1",
+            content: "Streaming reply",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            summary: CustomDataSummaryInChatType(
+                id: "summary-1",
+                title: "SOAP",
+                status: SummeryInChatStatus.pending.rawValue
+            ),
+            originalId: "orig-1",
+            actions: [CustomActionsTypeData(action: .createSummary)]
+        )
+        sut.messagesData = [latestUser, streamingPlaceholder]
+
+        let serverReply = ChatDataMessage(
+            id: "server-assistant",
+            chatId: "chat-1",
+            content: "I am generating your summary.",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 12),
+            originalId: "orig-1"
+        )
+
+        // When
+        await sut.applyIncomingAssistantMessage(serverReply)
+
+        // Then
+        XCTAssertNil(sut.messagesData.first(where: { $0.id == "local-streaming-id" }))
+        XCTAssertEqual(sut.messagesData.count, 2)
+        XCTAssertEqual(sut.messagesData.last?.id, "server-assistant")
+        XCTAssertEqual(sut.messagesData.last?.summary?.id, "summary-1")
+        XCTAssertEqual(sut.messagesData.last?.content, "I am generating your summary.")
+    }
+
+    func testSyncEmbeddedSummary_UpdatesPendingEmbeddedSummaryToFailed() {
+        // Given
+        sut.chat = ChatData(id: "chat-1", userId: "user-1")
+
+        let assistantMessage = ChatDataMessage(
+            id: "assistant-1",
+            chatId: "chat-1",
+            content: "Generating your summary.",
+            isUser: false,
+            createdAt: Date(timeIntervalSince1970: 11),
+            summary: CustomDataSummaryInChatType(
+                id: "summary-1",
+                title: "SOAP",
+                status: SummeryInChatStatus.pending.rawValue
+            )
+        )
+        sut.messagesData = [assistantMessage]
+
+        let failedSummary = SummeryInChat(
+            id: "summary-1",
+            chatId: "chat-1",
+            title: "SOAP",
+            status: .failed
+        )
+
+        // When
+        sut.syncEmbeddedSummary(from: failedSummary)
+
+        // Then
+        XCTAssertEqual(sut.messagesData.first?.summary?.status, SummeryInChatStatus.failed.rawValue)
+        XCTAssertTrue(sut.messagesData.first?.summary?.isFailed == true)
+    }
+
     // MARK: - Additional State Tests
     
     func testShowConnectionFailedView_CanBeSet() {

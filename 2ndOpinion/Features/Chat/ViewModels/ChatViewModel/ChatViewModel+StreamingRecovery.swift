@@ -93,11 +93,13 @@ extension ChatViewModel {
 
             await self.fetchMessagesForChat(chatId: chatId, reset: true, applyOnlyIfActiveChat: true)
 
-            self.removeSupersededLocalAssistantReplies(
-                forChatId: chatId,
-                keepingMessageId: assistantMessageId,
-                streamingPlaceholderId: assistantMessageId
-            )
+            if let placeholder = self.messagesData.first(where: { $0.id == assistantMessageId }) {
+                self.removeSupersededLocalAssistantReplies(
+                    forChatId: chatId,
+                    keepingMessage: placeholder,
+                    streamingPlaceholderId: assistantMessageId
+                )
+            }
 
             self.messagesData = self.normalizedMessagesForDisplay(self.messagesData)
 

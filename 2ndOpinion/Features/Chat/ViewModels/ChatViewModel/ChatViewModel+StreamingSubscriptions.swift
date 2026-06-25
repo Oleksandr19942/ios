@@ -21,14 +21,17 @@ extension ChatViewModel {
     func applyIncomingAssistantMessage(_ incomingMessage: ChatDataMessage) async {
         guard messageHasVisibleAssistantContent(incomingMessage) else { return }
 
-        if messagesData.contains(where: { $0.id == incomingMessage.id }) {
+        if let existingIndex = messagesData.firstIndex(where: { $0.id == incomingMessage.id }) {
+            messagesData[existingIndex].mergeAssistantFields(from: incomingMessage)
+            messagesData = normalizedMessagesForDisplay(messagesData)
+            await persistMessagesToLocal([messagesData[existingIndex]])
             clearStreamingStateIfReplyReceived(for: incomingMessage)
             return
         }
 
         removeSupersededLocalAssistantReplies(
             forChatId: incomingMessage.chatId,
-            keepingMessageId: incomingMessage.id,
+            keepingMessage: incomingMessage,
             streamingPlaceholderId: streamingAssistantMessageId
         )
 
@@ -50,19 +53,40 @@ extension ChatViewModel {
 
     func removeSupersededLocalAssistantReplies(
         forChatId chatId: String,
-        keepingMessageId: String,
+        keepingMessage: ChatDataMessage,
         streamingPlaceholderId: String? = nil
     ) {
         if let streamingPlaceholderId,
-           streamingPlaceholderId != keepingMessageId,
+           streamingPlaceholderId != keepingMessage.id,
            streamingChatId == chatId {
+            absorbAssistantFields(fromMessageId: streamingPlaceholderId, into: keepingMessage)
             messagesData.removeAll(where: { $0.id == streamingPlaceholderId })
         }
 
         if let backgroundId = backgroundStreamingAssistantMessageIDsByChatId[chatId],
-           backgroundId != keepingMessageId {
+           backgroundId != keepingMessage.id {
+            absorbAssistantFields(fromMessageId: backgroundId, into: keepingMessage)
             messagesData.removeAll(where: { $0.id == backgroundId })
         }
+    }
+
+    func absorbAssistantFields(fromMessageId sourceId: String, into target: ChatDataMessage) {
+        guard sourceId != target.id,
+              let source = messagesData.first(where: { $0.id == sourceId }) else {
+            return
+        }
+
+        target.mergeAssistantFields(from: source)
+    }
+
+    func mergeAssistantFields(fromMessageId sourceId: String, intoMessageId targetId: String) {
+        guard sourceId != targetId,
+              let source = messagesData.first(where: { $0.id == sourceId }),
+              let targetIndex = messagesData.firstIndex(where: { $0.id == targetId }) else {
+            return
+        }
+
+        messagesData[targetIndex].mergeAssistantFields(from: source)
     }
 
     func clearStreamingStateIfReplyReceived(for incomingMessage: ChatDataMessage) {
@@ -70,6 +94,7 @@ extension ChatViewModel {
             isLoadingMessages = false
             if let streamingId = streamingAssistantMessageId,
                streamingId != incomingMessage.id {
+                absorbAssistantFields(fromMessageId: streamingId, into: incomingMessage)
                 messagesData.removeAll(where: { $0.id == streamingId })
             }
             clearStreamingState(chatId: incomingMessage.chatId, assistantMessageId: streamingAssistantMessageId ?? incomingMessage.id)
@@ -84,6 +109,7 @@ extension ChatViewModel {
         if let targetIndex = summaryAttachmentTargetIndex(for: incomingMessage, in: messagesData) {
             let targetMessage = messagesData[targetIndex]
             mergeStandaloneSummaryMessage(incomingMessage, into: targetMessage)
+            refreshMessagesDataForDisplay()
             await persistMessagesToLocal([targetMessage])
             return
         }

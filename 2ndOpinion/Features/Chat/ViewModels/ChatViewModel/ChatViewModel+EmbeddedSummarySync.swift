@@ -10,12 +10,12 @@ extension ChatViewModel: ChatEmbeddedSummarySyncing {
 
         for index in messagesData.indices {
             guard messagesData[index].chatId == summary.chatId else { continue }
+            guard let existingSummary = messagesData[index].summary,
+                  existingSummary.id == summary.id else { continue }
 
-            if messagesData[index].summary?.id == summary.id {
-                messagesData[index].summary = embedded
-                updatedMessages.append(messagesData[index])
-                didUpdate = true
-            }
+            messagesData[index].summary = existingSummary.merging(with: embedded)
+            updatedMessages.append(messagesData[index])
+            didUpdate = true
         }
 
         if !didUpdate,
@@ -30,15 +30,31 @@ extension ChatViewModel: ChatEmbeddedSummarySyncing {
             didUpdate = true
         }
 
-        guard didUpdate else {
-            return
+        if !didUpdate,
+           summary.status == .failed || summary.status == .completed,
+           let pendingIndex = messagesData.lastIndex(where: { message in
+               !message.isUser
+                   && message.chatId == summary.chatId
+                   && message.summary?.isPending == true
+           }) {
+            messagesData[pendingIndex].summary = embedded
+            updatedMessages.append(messagesData[pendingIndex])
+            didUpdate = true
         }
 
-        messagesData = messagesData
-        updateSummaryFetchingState(for: embedded)
+        if didUpdate {
+            refreshMessagesDataForDisplay()
+            updateSummaryFetchingState(for: embedded)
 
-        Task {
-            await persistMessagesToLocal(updatedMessages)
+            Task {
+                await persistMessagesToLocal(updatedMessages)
+            }
+        } else if summary.status == .failed || summary.status == .completed {
+            updateSummaryFetchingState(for: embedded)
         }
+    }
+
+    func refreshMessagesDataForDisplay() {
+        messagesData = Array(messagesData)
     }
 }

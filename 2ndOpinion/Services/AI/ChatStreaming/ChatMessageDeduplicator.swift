@@ -57,8 +57,10 @@ enum ChatMessageDeduplicator {
                 let existing = keptAssistantMessages[duplicateIndex]
                 let preferred = preferredAssistantMessage(existing, message, placeholderMessageIDs: placeholderMessageIDs)
                 if preferred.id == existing.id {
+                    existing.mergeAssistantFields(from: message)
                     removedIds.insert(message.id)
                 } else {
+                    message.mergeAssistantFields(from: existing)
                     removedIds.insert(existing.id)
                     keptAssistantMessages[duplicateIndex] = message
                 }

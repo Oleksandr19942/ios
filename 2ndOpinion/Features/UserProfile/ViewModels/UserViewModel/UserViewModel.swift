@@ -200,13 +200,6 @@ final class UserViewModel: ObservableObject {
         guard let user = user else { return }
         chatViewModel.loadChatsFromLocal(userId: user.id)
         await chatViewModel.fetchChats(user.id)
-        await chatViewModel.restoreLastActiveChat()
-        if let chat = chatViewModel.chat {
-            if networkMonitor.isConnected {
-                await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: user.id)
-            }
-            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
-        }
         let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
     }
     

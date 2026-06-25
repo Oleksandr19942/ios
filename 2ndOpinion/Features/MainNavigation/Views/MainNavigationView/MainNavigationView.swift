@@ -20,6 +20,7 @@ struct MainTabContainerView: View {
     @EnvironmentObject private var fileListViewModel: FileListViewModel
     @EnvironmentObject private var medicalRecordsViewModel: MedicalRecordsViewModel
     @EnvironmentObject private var pushManager: PushService
+    @Environment(NetworkMonitor.self) private var networkMonitor
     @StateObject private var fcmTokenService = FCMTokenService()
     let opensOnSearch: Bool
     @State private var selectedTab: MainTab = .profile
@@ -162,20 +163,28 @@ struct MainTabContainerView: View {
         }
         .task {
             applyUploadDeepLinkIfNeeded()
-            applyChatDeepLinkIfNeeded()
+            await bootstrapChatSessionIfNeeded()
             registerDeviceTokenIfPossible()
         }
         .onChange(of: userViewModel.user?.id) { _, _ in
             registerDeviceTokenIfPossible()
+            Task { await bootstrapChatSessionIfNeeded() }
         }
         .onChange(of: userViewModel.activeAccount?.id) { _, _ in
             registerDeviceTokenIfPossible()
+        }
+        .onChange(of: userViewModel.isProfileComplete) { _, isComplete in
+            guard isComplete else { return }
+            Task { await bootstrapChatSessionIfNeeded() }
         }
         .onChange(of: navigationManager.pendingUploadDeepLink) { _, _ in
             applyUploadDeepLinkIfNeeded()
         }
         .onChange(of: navigationManager.pendingChatDeepLink) { _, _ in
-            applyChatDeepLinkIfNeeded()
+            Task { await bootstrapChatSessionIfNeeded() }
+        }
+        .onChange(of: chatViewModel.chats.count) { _, _ in
+            Task { await bootstrapChatSessionIfNeeded() }
         }
     }
 
@@ -200,40 +209,63 @@ struct MainTabContainerView: View {
         fcmTokenService.observeDeviceToken(pushManager: pushManager, userId: userId)
     }
 
-    private func applyChatDeepLinkIfNeeded() {
-        guard let link = navigationManager.pendingChatDeepLink else { return }
-        navigationManager.pendingChatDeepLink = nil
-        Task { await openChatFromDeepLink(link) }
+    @MainActor
+    private func bootstrapChatSessionIfNeeded() async {
+        guard userViewModel.isProfileComplete else { return }
+        guard let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id else { return }
+
+        var didEstablishChat = false
+
+        if let link = await navigationManager.resolvePendingChatDeepLink(
+            chatViewModel: chatViewModel,
+            userId: userId
+        ),
+           let chat = chatViewModel.chats.first(where: { $0.id == link.chatId }) {
+            await presentChatFromNotification(link, chat: chat)
+            didEstablishChat = true
+        } else if navigationManager.pendingChatDeepLink == nil, chatViewModel.chat == nil {
+            await chatViewModel.restoreLastActiveChat()
+            didEstablishChat = chatViewModel.chat != nil
+        }
+
+        guard didEstablishChat else { return }
+        await completeChatSessionBootstrap(userId: userId)
     }
 
     @MainActor
-    private func openChatFromDeepLink(_ link: FollowUpNotificationDeepLink) async {
-        let chatId = link.chatId
-        var targetChat = chatViewModel.chats.first { $0.id == chatId }
-        if targetChat == nil {
-            if let userId = userViewModel.user?.id ?? userViewModel.activeAccount?.id {
-                await chatViewModel.fetchChats(userId)
-            }
-            targetChat = chatViewModel.chats.first { $0.id == chatId }
+    private func completeChatSessionBootstrap(userId: String) async {
+        if networkMonitor.isConnected {
+            await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: userId)
         }
+        if let user = userViewModel.user {
+            chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+        }
+    }
 
-        guard let chat = targetChat else { return }
-
+    @MainActor
+    private func presentChatFromNotification(
+        _ link: FollowUpNotificationDeepLink,
+        chat: ChatData
+    ) async {
         await chatViewModel.switchToChat(chat, skip: false, waitForMessages: true)
 
         if let subtitle = link.subtitle, !subtitle.isEmpty {
             await chatViewModel.appendFollowUpNotificationMessage(
-                chatId: chatId,
+                chatId: link.chatId,
                 subtitle: subtitle,
                 notificationId: link.notificationId
             )
         }
+
         summaryViewModel.isFetchingChatSummaries = false
         closeAccountOverlayIfNeeded()
         navigationManager.isChatListOverlayPresented = false
         navigationManager.opensChatRouteOnSearchTab = true
         navigationManager.navigate(to: .chat)
+        presentChatTabForDeepLink()
+    }
 
+    private func presentChatTabForDeepLink() {
         if #available(iOS 26.0, *) {
             shouldSkipNextSearchChatCreation = true
             withAnimation(.smooth(duration: 0.25)) {

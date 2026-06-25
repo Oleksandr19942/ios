@@ -63,11 +63,44 @@ final class NavigationService: ObservableObject {
                 guard let link = FollowUpNotificationDeepLinkEvents.deepLink(
                     fromEventUserInfo: notification.userInfo
                 ) else { return }
-                self?.pendingChatDeepLink = link
+                self?.setPendingChatDeepLink(link)
             }
             .store(in: &deepLinkCancellables)
 
         NotificationTapRouter.applyStoredDeepLinks(to: self)
+    }
+
+    func setPendingChatDeepLink(_ link: FollowUpNotificationDeepLink) {
+        pendingChatDeepLink = link
+        opensChatRouteOnSearchTab = true
+    }
+
+    /// Returns the pending follow-up deep link only after the target chat is available.
+    /// Keeps `pendingChatDeepLink` set until resolution succeeds so cold-start races can retry.
+    func resolvePendingChatDeepLink(
+        chatViewModel: ChatViewModel,
+        userId: String
+    ) async -> FollowUpNotificationDeepLink? {
+        guard let link = pendingChatDeepLink else { return nil }
+
+        let normalizedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedUserId.isEmpty else { return nil }
+
+        if chatViewModel.chats.isEmpty {
+            chatViewModel.loadChatsFromLocal(userId: normalizedUserId)
+            await chatViewModel.fetchChats(normalizedUserId)
+        }
+
+        if !chatViewModel.chats.contains(where: { $0.id == link.chatId }) {
+            await chatViewModel.fetchChats(normalizedUserId)
+        }
+
+        guard chatViewModel.chats.contains(where: { $0.id == link.chatId }) else {
+            return nil
+        }
+
+        pendingChatDeepLink = nil
+        return link
     }
 
     func setPendingUploadDeepLink(_ link: UploadDeepLink) {

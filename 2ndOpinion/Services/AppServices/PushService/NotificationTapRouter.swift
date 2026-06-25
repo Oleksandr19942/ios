@@ -86,7 +86,7 @@ enum NotificationTapRouter {
         lock.unlock()
 
         if let followUp {
-            navigation.pendingChatDeepLink = followUp
+            navigation.setPendingChatDeepLink(followUp)
         }
 
         switch uploadCategory {

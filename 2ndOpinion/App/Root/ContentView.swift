@@ -17,6 +17,7 @@ struct ContentView: View {
     @EnvironmentObject var navigationManager: NavigationService
     @Environment(NetworkMonitor.self) private var networkMonitor
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var hasLoggedOnboardingStart = false
     @State private var isForwardTransition = true
 
@@ -71,6 +72,12 @@ struct ContentView: View {
                 if let userId = userViewModel.user?.id {
                     await loadInitialData(for: userId)
                 }
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active, userViewModel.isProfileComplete else { return }
+            Task {
+                await userViewModel.syncDeviceTimezoneIfNeeded()
             }
         }
     }

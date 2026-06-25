@@ -51,7 +51,6 @@ extension ChatViewModel {
             messagesData = normalizedMessagesForDisplay(cachedMessages)
         }
 
-        restoreBackgroundStreamIfNeeded(for: chat.id)
         startListening()
 
         switchChatRefreshTask?.cancel()

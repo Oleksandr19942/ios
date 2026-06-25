@@ -147,17 +147,18 @@ class ChatViewModel: ObservableObject {
         if let currentChat = chat,
            chats.contains(where: { $0.id == currentChat.id }) {
             UserDefaults.standard.lastActiveChatId = currentChat.id
+            await fetchMessagesForChat(chatId: currentChat.id, reset: true, applyOnlyIfActiveChat: true)
             return
         }
 
         if let lastChatId = UserDefaults.standard.lastActiveChatId,
            let chat = chats.first(where: { $0.id == lastChatId }) {
-            await switchToChat(chat, skip: false)
+            await switchToChat(chat, skip: false, waitForMessages: true)
             return
         }
 
         if let first = chats.first {
-            await switchToChat(first, skip: false)
+            await switchToChat(first, skip: false, waitForMessages: true)
         }
     }
 

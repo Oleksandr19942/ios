@@ -202,7 +202,6 @@ final class UserViewModel: ObservableObject {
         await chatViewModel.fetchChats(user.id)
         await chatViewModel.restoreLastActiveChat()
         if let chat = chatViewModel.chat {
-            await chatViewModel.fetchMessagesForChat(chatId: chat.id)
             if networkMonitor.isConnected {
                 await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: user.id)
             }

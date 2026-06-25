@@ -45,7 +45,6 @@ extension ChatViewModel {
         messagesData.append(incomingMessage)
         messagesData = normalizedMessagesForDisplay(messagesData)
         await persistMessagesToLocal(messagesData.filter { $0.chatId == incomingMessage.chatId })
-        requestSummaryGenerationIfNeeded(for: incomingMessage)
         clearStreamingStateIfReplyReceived(for: incomingMessage)
     }
 

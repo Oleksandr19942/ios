@@ -23,9 +23,9 @@ extension ChatViewModel {
         guard let summary else { return }
 
         switch summary.summaryStatus {
-        case .pending, .none:
+        case .pending:
             summaryFetchingController?.isFetchingChatSummaries = true
-        case .completed, .failed:
+        case .completed, .failed, .none:
             summaryFetchingController?.isFetchingChatSummaries = false
             if summary.isFailed {
                 (summaryFetchingController as? SummaryViewModel)?.showSummaryPopupUnavailable = true

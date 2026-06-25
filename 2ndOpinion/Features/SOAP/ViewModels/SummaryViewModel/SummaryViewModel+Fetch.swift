@@ -74,9 +74,9 @@ extension SummaryViewModel {
 
     func updateFetchingState(for status: SummeryInChatStatus?) {
         switch status {
-        case .pending, .none:
+        case .pending:
             isFetchingChatSummaries = true
-        case .completed, .failed:
+        case .completed, .failed, .none:
             isFetchingChatSummaries = false
         }
     }

@@ -31,7 +31,6 @@ extension ChatViewModel: ChatEmbeddedSummarySyncing {
         }
 
         guard didUpdate else {
-            updateSummaryFetchingState(for: embedded)
             return
         }
 

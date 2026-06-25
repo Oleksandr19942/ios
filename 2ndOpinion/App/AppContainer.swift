@@ -47,7 +47,8 @@ final class AppContainer: ObservableObject {
         let userViewModel = UserViewModel(
             userRepository: userRepository,
             chatViewModel: chatViewModel,
-            networkMonitor: networkMonitor
+            networkMonitor: networkMonitor,
+            navigationManager: navigationManager
         )
         self.userViewModel = userViewModel
 

@@ -51,17 +51,25 @@ final class UserViewModel: ObservableObject {
     let chatViewModel: ChatViewModel
     let authManager: AuthService
     let networkMonitor: NetworkMonitor
-    private let subscriptionManager = UserSubscriptionService()
+    private     let subscriptionManager = UserSubscriptionService()
+    private weak var navigationManager: NavigationService?
     
     var locationString: String? {
         let parts = [user?.location?.country, user?.location?.city].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
-    init(userRepository: UserRepository, chatViewModel: ChatViewModel, networkMonitor: NetworkMonitor, authManager: AuthService = AuthService()) {
+    init(
+        userRepository: UserRepository,
+        chatViewModel: ChatViewModel,
+        networkMonitor: NetworkMonitor,
+        navigationManager: NavigationService? = nil,
+        authManager: AuthService = AuthService()
+    ) {
         self.userRepository = userRepository
         self.chatViewModel = chatViewModel
         self.networkMonitor = networkMonitor
+        self.navigationManager = navigationManager
         self.authManager = authManager
         
         subscriptionManager.onUserUpdate = { [weak self] updatedUser in
@@ -183,25 +191,54 @@ final class UserViewModel: ObservableObject {
                 forKey: "onboardingStep"
             )
         }
-
-        await syncDeviceTimezoneIfNeeded()
     }
     
     func refreshChatData() {
         Task {
-            await loadAssociatedAccountsAndChat()
-            chatViewModel.startListening()
-            
-            if let userID = self.user?.id {
-                self.startUserSubscription(for: userID)
-            }
+            await refreshChatDataIfNeeded()
         }
     }
+
+    func refreshChatDataIfNeeded() async {
+        await loadAssociatedAccountsAndChat()
+        chatViewModel.startListening()
+
+        if let userID = self.user?.id {
+            self.startUserSubscription(for: userID)
+        }
+    }
+
     func loadAssociatedAccountsAndChat() async {
         await fetchAssociatedAccounts()
         guard let user = user else { return }
         chatViewModel.loadChatsFromLocal(userId: user.id)
         await chatViewModel.fetchChats(user.id)
+
+        if let navigationManager {
+            if await navigationManager.consumePendingChatDeepLink(
+                chatViewModel: chatViewModel,
+                userId: user.id
+            ) {
+                // Push deep link chat is active; UI layer switches to the chat tab.
+            } else if navigationManager.pendingChatDeepLink == nil {
+                await chatViewModel.restoreLastActiveChat()
+                if let chat = chatViewModel.chat {
+                    if networkMonitor.isConnected {
+                        await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: user.id)
+                    }
+                    chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+                }
+            }
+        } else {
+            await chatViewModel.restoreLastActiveChat()
+            if let chat = chatViewModel.chat {
+                if networkMonitor.isConnected {
+                    await chatViewModel.resumePendingAssistantReplyIfNeeded(userId: user.id)
+                }
+                chatViewModel.addInitialMessagesIfFirstLaunch(userName: user.displayableName)
+            }
+        }
+
         let _ = await chatViewModel.fetchSavedMessages(userID: user.id)
     }
     

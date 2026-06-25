@@ -103,6 +103,33 @@ final class NavigationService: ObservableObject {
         return link
     }
 
+    /// Opens the notification target chat and clears the pending deep link once the chat list contains it.
+    @discardableResult
+    func consumePendingChatDeepLink(
+        chatViewModel: ChatViewModel,
+        userId: String
+    ) async -> Bool {
+        guard let link = await resolvePendingChatDeepLink(
+            chatViewModel: chatViewModel,
+            userId: userId
+        ),
+              let chat = chatViewModel.chats.first(where: { $0.id == link.chatId }) else {
+            return false
+        }
+
+        await chatViewModel.switchToChat(chat, skip: false, waitForMessages: true)
+
+        if let subtitle = link.subtitle, !subtitle.isEmpty {
+            await chatViewModel.appendFollowUpNotificationMessage(
+                chatId: link.chatId,
+                subtitle: subtitle,
+                notificationId: link.notificationId
+            )
+        }
+
+        return true
+    }
+
     func setPendingUploadDeepLink(_ link: UploadDeepLink) {
         pendingUploadDeepLink = link
     }

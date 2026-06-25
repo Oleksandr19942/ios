@@ -100,7 +100,6 @@ extension UserDataModel {
                 )
             },
             isConnected: self.isConnected,
-            timezone: self.timezone,
             updatedAt: self.updatedAt?.temporalDateTime
         )
     }

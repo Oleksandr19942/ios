@@ -33,7 +33,6 @@ extension UserViewModel {
                     self.activeAccount = user
                     self.user = UserDataModel(user: user)
                     saveActiveAccountToStorage(userID: user.id)
-                    await syncDeviceTimezoneIfNeeded()
                     chatViewModel.stopListening()
                     await loadAssociatedAccountsAndChat()
                     chatViewModel.startListening()
@@ -63,12 +62,7 @@ extension UserViewModel {
         errorMessage = nil
 
         do {
-            var accountToCreate = account
-            if accountToCreate.timezone?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-                accountToCreate.timezone = DeviceTimezone.ianaIdentifier
-            }
-
-            let result = try await Amplify.API.mutate(request: .create(accountToCreate))
+            let result = try await Amplify.API.mutate(request: .create(account))
             switch result {
             case .success(let user):
                 Crashlytics.crashlytics().log("addAssociatedAccount: created user \(user.id)")

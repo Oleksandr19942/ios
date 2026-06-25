@@ -191,6 +191,8 @@ final class UserViewModel: ObservableObject {
                 forKey: "onboardingStep"
             )
         }
+
+        await syncDeviceTimezoneIfNeeded()
     }
     
     func refreshChatData() {

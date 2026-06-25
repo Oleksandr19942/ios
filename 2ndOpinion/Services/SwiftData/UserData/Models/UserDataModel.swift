@@ -40,6 +40,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
     var owner: String?
     var updatedAt: Date?
     var isConnected: Bool?
+    var timezone: String?
     
     init(
         id: String = UUID().uuidString,
@@ -71,7 +72,8 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         location: CustomDataLocation? = nil,
         owner: String? = nil,
         updatedAt: Date? = nil,
-        isConnected: Bool? = nil
+        isConnected: Bool? = nil,
+        timezone: String? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -103,6 +105,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.owner = owner
         self.updatedAt = updatedAt
         self.isConnected = isConnected
+        self.timezone = timezone
     }
     
     convenience init(user: User) {
@@ -143,7 +146,8 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
             } ?? CustomDataLocation(),
             owner: user.owner,
             updatedAt: user.updatedAt?.foundationDate,
-            isConnected: user.isConnected
+            isConnected: user.isConnected,
+            timezone: user.timezone
         )
     }
     
@@ -184,6 +188,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.owner = user.owner
         self.updatedAt = user.updatedAt?.foundationDate
         self.isConnected = user.isConnected
+        self.timezone = user.timezone
     }
 
     func update(from other: UserDataModel) {
@@ -215,6 +220,7 @@ final class UserDataModel: Identifiable, @unchecked Sendable {
         self.owner = other.owner
         self.updatedAt = other.updatedAt
         self.isConnected = other.isConnected
+        self.timezone = other.timezone
     }
 }
 

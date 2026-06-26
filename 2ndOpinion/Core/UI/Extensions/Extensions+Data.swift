@@ -14,57 +14,27 @@ extension Date {
     }
     
     static func formattedRange(start: Date?, end: Date?) -> String? {
-        guard let start = start, let end = end else { return nil }
-
-        let formatter = DateFormatter()
-        formatter.dateFormat = "d MMM"
+        guard let start, let end else { return nil }
 
         if Calendar.current.isDate(start, equalTo: end, toGranularity: .day) {
-            return formatter.string(from: start)
-        } else {
-            return "\(formatter.string(from: start)) – \(formatter.string(from: end))"
+            return DateFormatterHelper.formattedDayMonth(start)
         }
+        return "\(DateFormatterHelper.formattedDayMonth(start)) – \(DateFormatterHelper.formattedDayMonth(end))"
     }
 }
 
 extension Temporal.DateTime {
     func formattedString() -> String {
-        let isoString = self.iso8601String
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        
-        guard let date = formatter.date(from: isoString) else {
-            return isoString
-        }
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.locale = Locale.current
-        let atString = NSLocalizedString("at", comment: "")
-        displayFormatter.dateFormat = "MMM dd, yyyy '\(atString)' hh:mm a"
-        return displayFormatter.string(from: date)
+        guard let date = foundationDate else { return iso8601String }
+        return DateFormatterHelper.formattedDateTimeWithAt(date)
     }
-    
-    func formattedDateString() -> String {
-        let isoString = self.iso8601String
-        let isoFormatter = ISO8601DateFormatter()
-        isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        
-        guard let date = isoFormatter.date(from: isoString) else {
-            return isoString
-        }
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.locale = Locale.current
-        displayFormatter.dateFormat = "EEE dd, yyyy"
-        return displayFormatter.string(from: date)
-    }
-}
 
-extension Temporal.DateTime {
+    func formattedDateString() -> String {
+        guard let date = foundationDate else { return iso8601String }
+        return DateFormatterHelper.formattedSoapSummaryDate(date)
+    }
+
     var foundationDate: Date? {
-        let isoString = self.iso8601String
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: isoString)
+        DateFormatterHelper.iso8601WithFractionalSeconds.date(from: iso8601String)
     }
 }

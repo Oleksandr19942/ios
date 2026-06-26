@@ -380,14 +380,25 @@ struct ChatInterface: View {
             guard !isSavedMessages else { return }
 
             if isActive {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    navigationManager.isChatSearchPresented = true
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + Self.searchFocusDelay) {
                     searchFieldIsFocused = true
                 }
             } else {
                 searchFieldIsFocused = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        navigationManager.isChatSearchPresented = false
+                    }
+                }
             }
         }
         .onAppear {
+            if !isSavedMessages {
+                navigationManager.isChatSearchPresented = isSearchActive
+            }
             withAnimation(.easeInOut(duration: 0.25)) {
                 navigationManager.isFilesPresentedInChat = showFilesView
             }
@@ -398,6 +409,9 @@ struct ChatInterface: View {
             }
         }
         .onDisappear {
+            if !isSavedMessages {
+                navigationManager.isChatSearchPresented = false
+            }
             withAnimation(.easeInOut(duration: 0.25)) {
                 navigationManager.isFilesPresentedInChat = false
             }

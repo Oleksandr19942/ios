@@ -599,6 +599,7 @@ struct MainTabContainerView: View {
                 }
             }
         }
+        .animation(.smooth(duration: 0.28), value: navigationManager.shouldShowCustomTabBar)
     }
 
     private func handleExploreAICompletion() {

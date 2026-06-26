@@ -12,6 +12,10 @@ struct ChatListBottomBar: View {
     var onCreateChatTap: () -> Void
     var isSearchFieldFocused: FocusState<Bool>.Binding
 
+    static var reservedBottomInset: CGFloat {
+        44 + 4 + (UIApplication.bottomSafeAreaInset > 0 ? 4 : 16)
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             HStack(spacing: 8) {

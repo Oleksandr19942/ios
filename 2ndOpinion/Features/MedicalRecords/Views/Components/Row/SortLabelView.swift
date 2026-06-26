@@ -16,10 +16,10 @@ struct SortLabelView: View {
         case .recordDate:
             if let date = file.createdAt?.foundationDate {
                 VStack(spacing: 0) {
-                    Text(date, formatter: DateFormatterHelper.dayFormatter)
+                    Text(DateFormatterHelper.formattedDay(date))
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(Color(hex: "#999999"))
-                    Text(date, formatter: DateFormatterHelper.monthFormatter)
+                    Text(DateFormatterHelper.formattedMonth(date))
                         .customFont(style: TypographyStyle.bodyLRegular)
                         .foregroundColor(Color(hex: "#999999"))
                 }

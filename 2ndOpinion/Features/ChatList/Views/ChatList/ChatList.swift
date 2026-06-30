@@ -210,23 +210,16 @@ struct ChatList: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
-                .padding(.bottom, 8)
+                .padding(.bottom, 8 + ChatListBottomBar.reservedBottomInset)
             }
-            .overlay {
-                if isSearchFieldFocused {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            dismissSearchKeyboardIfNeeded()
-                        }
-                }
-            }
+            .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 if let userId = userViewModel.user?.id {
                     await chatViewModel.fetchChats(userId)
                 }
             }
-
+        }
+        .overlay(alignment: .bottom) {
             ChatListBottomBar(
                 searchText: $chatViewModel.searchText,
                 onCreateChatTap: handleCreateChat,

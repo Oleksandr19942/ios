@@ -37,6 +37,7 @@ final class NavigationService: ObservableObject {
     @Published var isUserProfileEditModeActive: Bool = false
     @Published var isSoapSearchPresented: Bool = false
     @Published var isMedicalRecordsSearchPresented: Bool = false
+    @Published var isChatSearchPresented: Bool = false
     @Published var shouldOpenUploadsSheetOnRecordsTab: Bool = false
     @Published var pendingUploadDeepLink: UploadDeepLink?
     @Published var pendingChatDeepLink: FollowUpNotificationDeepLink?
@@ -161,6 +162,7 @@ final class NavigationService: ObservableObject {
         && !isUserProfileEditModeActive
         && !isSoapSearchPresented
         && !isMedicalRecordsSearchPresented
+        && !isChatSearchPresented
         && !isFullScreenMediaViewerPresented
     }
 

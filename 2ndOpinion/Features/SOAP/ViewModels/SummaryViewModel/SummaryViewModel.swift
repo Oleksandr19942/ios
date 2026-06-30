@@ -75,12 +75,7 @@ class SummaryViewModel: ObservableObject, ChatSummaryFetchingControlling {
     }
     
     func formattedDate(_ dateTime: Temporal.DateTime) -> String {
-        guard let date = dateTime.foundationDate else { return "" }
-        
-        let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.dateFormat = "EEE dd, yyyy"
-        return formatter.string(from: date)
+        DateFormatterHelper.formattedSoapSummaryDate(dateTime.foundationDate)
     }
     
     func parseJSON(from text: String?) -> [String: String] {

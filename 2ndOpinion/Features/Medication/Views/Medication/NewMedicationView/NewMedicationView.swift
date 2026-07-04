@@ -13,10 +13,6 @@ struct NewMedicationView: View {
         case strength
     }
 
-    private enum ScrollTarget: Hashable {
-        case startDatePicker
-    }
-
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var userViewModel: UserViewModel
     @EnvironmentObject var chatViewModel: ChatViewModel
@@ -123,8 +119,7 @@ struct NewMedicationView: View {
                 isFormValid: isDoneEnabled)
                 .padding(.top, 8)
                 
-                ScrollViewReader { scrollProxy in
-                    ScrollView(showsIndicators: false) {
+                ScrollView(showsIndicators: false) {
                         MedicationImageSection(
                             imageURL: $medicationInfoViewModel.imageURL,
                             isViewMode: medicationInfoViewModel.viewMode == .view,
@@ -231,36 +226,9 @@ struct NewMedicationView: View {
 
                                 focusedField = nil
                                 hideKeyboard()
+                                medicationInfoViewModel.showStartDatePicker()
+                            }
 
-                                withAnimation {
-                                    medicationInfoViewModel.showDatePicker.toggle()
-                                }
-                            }
-                            
-                            
-                            if medicationInfoViewModel.showDatePicker,
-                               medicationInfoViewModel.viewMode != .view {
-                                DatePicker(
-                                    "",
-                                    selection: Binding(
-                                        get: {
-                                            medicationInfoViewModel.startDate ?? Date()
-                                        },
-                                        set: {
-                                            medicationInfoViewModel.startDate = $0
-                                        }
-                                    ),
-                                    displayedComponents: .date
-                                )
-                                .allowsHitTesting(!medicationInfoViewModel.isReadOnly)
-                                .datePickerStyle(.graphical)
-                                .tint(.blue43)
-                                .labelsHidden()
-                                .padding(.horizontal)
-                                .background(Color.white)
-                                .id(ScrollTarget.startDatePicker)
-                            }
-                            
                             UniversalDivider()
                             
                             navigationLinkRow(
@@ -283,13 +251,8 @@ struct NewMedicationView: View {
                         
                         Color.clear
                             .frame(height: bottomContentPadding)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: medicationInfoViewModel.showDatePicker) { isVisible in
-                        guard isVisible else { return }
-                        scrollToStartDatePicker(using: scrollProxy)
-                    }
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .background(Color.background)
             .toolbar(.hidden, for: .navigationBar)
@@ -351,6 +314,8 @@ struct NewMedicationView: View {
                     }
                 )
             }
+
+            startDatePickerOverlay
         }
         .onChange(of: fileUploadViewModel.uploadedStorageKeys, perform: handleUploadedStorageKeys)
         .sheet(isPresented: $medicationInfoViewModel.showCamera, content: showCameraPicker)
@@ -436,14 +401,15 @@ struct NewMedicationView: View {
         })
     }
 
-    private func scrollToStartDatePicker(using scrollProxy: ScrollViewProxy) {
-        DispatchQueue.main.async {
-            withAnimation(.easeInOut) {
-                scrollProxy.scrollTo(ScrollTarget.startDatePicker, anchor: .center)
-            }
+    private var startDatePickerOverlay: some View {
+        BottomOverlaySheet(
+            isPresented: medicationInfoViewModel.showDatePicker,
+            onDismiss: { medicationInfoViewModel.dismissStartDatePicker() }
+        ) {
+            MedicationStartDatePickerSheet(viewModel: medicationInfoViewModel)
         }
     }
-    
+
     // MARK: - Image Picker
     private func showCameraPicker() -> some View {
         ImagePicker(sourceType: .camera) { image in

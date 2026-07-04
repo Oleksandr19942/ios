@@ -30,6 +30,7 @@ class MedicationInfoViewModel: ObservableObject {
     @Published var showPhotoPicker: Bool = false
     @Published var showNewMedication: Bool = false
     @Published var startDate: Date?
+    @Published var selectedStartDate = Date()
     @Published var showDatePicker: Bool = false
     @Published var showUploadMenu = false
     
@@ -105,6 +106,13 @@ class MedicationInfoViewModel: ObservableObject {
         viewMode == .view
     }
 
+    var startDateRange: ClosedRange<Date> {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let lowerBound = calendar.date(byAdding: .year, value: -100, to: today) ?? today
+        return lowerBound...today
+    }
+
     func updateFields(from info: Medication) {
         imageURL = info.url
         name = info.name ?? ""
@@ -129,9 +137,21 @@ class MedicationInfoViewModel: ObservableObject {
     }
     
     func hideDatePicker() {
-        if showDatePicker {
-            showDatePicker = false
-        }
+        dismissStartDatePicker()
+    }
+
+    func showStartDatePicker() {
+        selectedStartDate = startDate ?? Date()
+        showDatePicker = true
+    }
+
+    func dismissStartDatePicker() {
+        showDatePicker = false
+    }
+
+    func saveStartDate() {
+        startDate = selectedStartDate
+        dismissStartDatePicker()
     }
     
     func openMedication(_ medication: Medication, mode: MedicationViewMode) {

@@ -341,9 +341,9 @@ final class UserDataModelTests: XCTestCase {
     func testValueFor_Language() {
         // Given
         let user = UserDataModel(language: "English")
-        
+
         // Then
-        XCTAssertEqual(user.value(for: .language), "English")
+        XCTAssertEqual(user.language, "English")
     }
     
     // MARK: - AccountType Tests

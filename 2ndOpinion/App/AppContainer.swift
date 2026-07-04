@@ -22,7 +22,6 @@ final class AppContainer: ObservableObject {
     let websiteManager = WebsiteService()
     let navigationManager = NavigationService()
     let noteViewModel = NoteViewModel()
-    let languageManager = LanguageService.shared
 
     init() {
         let mainContext = modelContainer.container.mainContext

@@ -138,22 +138,6 @@ final class UserViewModel: ObservableObject {
         }
     }
     
-    private func normalizedLanguage(_ lang: String) -> String {
-        LanguageService.shared.backendLanguageValue(lang)
-    }
-    
-    func updateLanguage(_ newLanguage: String) async {
-        let lang = normalizedLanguage(newLanguage)
-        self.user?.language = lang
-        await sendLanguageToBackend()
-    }
-    
-    private func sendLanguageToBackend() async {
-        guard let currentUser = self.user else { return }
-        currentUser.language = normalizedLanguage(LanguageService.shared.currentLanguage)
-        await updateUser(user: currentUser)
-    }
-    
     func loadUserProfile(
         userId: String,
         skipOnboardingCheck: Bool = false
@@ -369,11 +353,6 @@ final class UserViewModel: ObservableObject {
         case .ethnicity: updatedUser.ethnicity = value
         case .conditions: updatedUser.medicalConditions = value
         case .allergies: updatedUser.allergies = value
-        case .language:
-            updatedUser.language = value.map { LanguageService.shared.backendLanguageValue($0) }
-            if let val = value {
-                LanguageService.shared.currentLanguage = LanguageService.shared.normalizedLanguageCode(val)
-            }
         }
 
         await updateUser(user: updatedUser)

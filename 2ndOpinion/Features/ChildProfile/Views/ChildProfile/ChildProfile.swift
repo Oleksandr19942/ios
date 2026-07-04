@@ -10,7 +10,6 @@ import SwiftUI
 struct ChildProfile: View {
     @EnvironmentObject private var userViewModel: UserViewModel
     @EnvironmentObject private var chatViewModel: ChatViewModel
-    @EnvironmentObject private var languageManager: LanguageService
     @EnvironmentObject private var navigationManager: NavigationService
     @EnvironmentObject private var summaryViewModel: SummaryViewModel
     @Environment(NetworkMonitor.self) private var networkMonitor
@@ -22,7 +21,6 @@ struct ChildProfile: View {
                 viewModel: ChildProfileViewModel(
                     userViewModel: userViewModel,
                     chatViewModel: chatViewModel,
-                    languageManager: languageManager,
                     navigationManager: navigationManager,
                     summaryViewModel: summaryViewModel
                 ),

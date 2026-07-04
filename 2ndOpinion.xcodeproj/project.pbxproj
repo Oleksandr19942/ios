@@ -62,7 +62,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0E3BA59A2E546F7200FA72A6 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		0E3BA59D2E546F7600FA72A6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		8F4C23982ED65A32005401E6 /* 2ndOpinionDev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinionDev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FBA86552C0B5C39009A1D0B /* 2ndOpinion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2ndOpinion.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -562,7 +561,6 @@
 		0E3BA59B2E546F7200FA72A6 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				0E3BA59A2E546F7200FA72A6 /* uk */,
 				0E3BA59D2E546F7600FA72A6 /* en */,
 			);
 			name = Localizable.strings;

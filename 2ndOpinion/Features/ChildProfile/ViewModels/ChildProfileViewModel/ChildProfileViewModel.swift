@@ -32,7 +32,6 @@ final class ChildProfileViewModel: ObservableObject {
 
     private let userViewModel: UserViewModel
     private let chatViewModel: ChatViewModel
-    private let languageManager: LanguageService
     private let navigationManager: NavigationService
     private let summaryViewModel: SummaryViewModel
 
@@ -65,13 +64,11 @@ final class ChildProfileViewModel: ObservableObject {
     init(
         userViewModel: UserViewModel,
         chatViewModel: ChatViewModel,
-        languageManager: LanguageService,
         navigationManager: NavigationService,
         summaryViewModel: SummaryViewModel
     ) {
         self.userViewModel = userViewModel
         self.chatViewModel = chatViewModel
-        self.languageManager = languageManager
         self.navigationManager = navigationManager
         self.summaryViewModel = summaryViewModel
     }
@@ -145,7 +142,7 @@ final class ChildProfileViewModel: ObservableObject {
             email: userViewModel.user?.email,
             gender: gender,
             birthday: birthday,
-            language: languageManager.backendLanguageValue(languageManager.currentLanguage),
+            language: "English",
             accountType: .child,
             location: parentLocation,
             owner: ownerId

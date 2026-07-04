@@ -8,7 +8,7 @@
 import Foundation
 
 enum SelectionType: String, CaseIterable, Identifiable {
-    case gender, bloodType, ethnicity, smoking, alcohol, sleep, activity, conditions, allergies, language
+    case gender, bloodType, ethnicity, smoking, alcohol, sleep, activity, conditions, allergies
     
     var id: String { rawValue }
     
@@ -31,7 +31,6 @@ enum SelectionType: String, CaseIterable, Identifiable {
         case .activity: return "Activity Level"
         case .conditions: return "Conditions"
         case .allergies: return "Allergies"
-        case .language: return "Language"
         }
     }
     
@@ -60,8 +59,6 @@ enum SelectionType: String, CaseIterable, Identifiable {
             return ["Cardiovascular", "Respiratory", "Endocrine & metabolic disorders", "Musculoskeletal disorders", "Gastrointestinal", "Skin", "Kidney & urinary tract disorders", "Reproductive", "Immune system disorders", "Sensory & physical disabilities", "Types of cancer", "Other"]
         case .allergies:
             return ["Medications & drugs", "Foods", "Insect stings/bites", "Animal dander", "Pollen", "Mold & fungi", "Dust & mites", "Latex & other materials"]
-        case .language:
-            return ["English", "Українська"]
         }
     }
     

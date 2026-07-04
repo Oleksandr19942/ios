@@ -116,30 +116,11 @@ final class VoiceInputService: NSObject, ObservableObject {
     }
 
     private func makeSpeechRecognizer() -> SFSpeechRecognizer? {
-        let languageCode = LanguageService.shared.currentLanguage
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-
-        let localeIdentifier: String?
-        switch languageCode {
-        case "uk", "українська":
-            localeIdentifier = "uk-UA"
-        case "en", "english":
-            localeIdentifier = "en-US"
-        default:
-            localeIdentifier = nil
+        if let englishRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")) {
+            return englishRecognizer
         }
 
-        if let localeIdentifier,
-           let languageRecognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)) {
-            return languageRecognizer
-        }
-
-        if let currentLocaleRecognizer = SFSpeechRecognizer(locale: .current) {
-            return currentLocaleRecognizer
-        }
-
-        return nil
+        return SFSpeechRecognizer(locale: .current)
     }
 
     private func hasRequiredPermissions() async -> Bool {

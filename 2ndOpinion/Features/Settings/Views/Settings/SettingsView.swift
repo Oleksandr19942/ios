@@ -7,7 +7,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var userViewModel: UserViewModel
-    @ObservedObject var languageManager = LanguageService.shared
     @EnvironmentObject var chatViewModel: ChatViewModel
     @StateObject var healthKitManager = HealthKitService.shared
     @EnvironmentObject var websiteViewModel: WebsiteService
@@ -16,7 +15,6 @@ struct SettingsView: View {
     @EnvironmentObject var summaryViewModel: SummaryViewModel
     @Environment(\.dismiss) private var dismiss
 
-    @State private var selectedType: SelectionType? = nil
     @State private var showDeleteProfileModal = false
     @State private var isLoading = false
     @State private var navigateToAppleHealthSync = false
@@ -73,22 +71,6 @@ struct SettingsView: View {
                         SafariSheetView(url: url)
                     }
                 }
-                .navigationDestination(item: $selectedType) { type in
-                    EditUserProfileView(
-                        selectionType: type,
-                        initialValue: type == .language
-                            ? (userViewModel.user?.language ?? LanguageService.shared.currentLanguage)
-                            : userViewModel.user?.value(for: type),
-                        topPadding: type == .language ? 24 : 0
-                    ) { selectedValue in
-                        Task {
-                            await userViewModel.updateUserProfile(for: type, value: selectedValue)
-                        }
-                    }
-                }
-                .navigationDestination(isPresented: $showManageProfiles) {
-                    ManageProfilesView()
-                }
                 .overlay {
                     if isLoading {
                         ZStack {
@@ -115,6 +97,9 @@ struct SettingsView: View {
             .sheet(isPresented: $navigateToAppleHealthSync) {
                 SyncAppleHealthView(isFromProfile: true)
                     .environmentObject(userViewModel)
+            }
+            .navigationDestination(isPresented: $showManageProfiles) {
+                ManageProfilesView()
             }
         }
     }
@@ -171,17 +156,6 @@ struct SettingsView: View {
             )
 
             UniversalDivider(leadingPadding: 16, trailingPadding: 16)
-
-            UniversalRowView(
-                title: SelectionType.language.localizedTitle,
-                subtitle: LanguageService.shared.displayLanguage(languageManager.currentLanguage),
-                showImage: true,
-                leadingImage: .languageSettings
-            ) {
-                selectedType = .language
-            }
-
-            UniversalDivider(leadingPadding: 50, trailingPadding: 16)
 
             SettingsToggleRowView(
                 title: "ShareLiveLocation".localized,

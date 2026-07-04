@@ -8,13 +8,16 @@
 import SwiftUI
 
 extension String {
+    private static let englishBundle: Bundle? = {
+        guard let path = Bundle.main.path(forResource: "en", ofType: "lproj") else { return nil }
+        return Bundle(path: path)
+    }()
+
     var localized: String {
-        let lang = LanguageService.shared.currentLanguage
-        guard
-            let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
-            let bundle = Bundle(path: path)
-        else { return NSLocalizedString(self, comment: "") }
-        return NSLocalizedString(self, bundle: bundle, comment: "")
+        guard let englishBundle = Self.englishBundle else {
+            return NSLocalizedString(self, comment: "")
+        }
+        return NSLocalizedString(self, bundle: englishBundle, comment: "")
     }
 
     func localized(with args: CVarArg...) -> String {

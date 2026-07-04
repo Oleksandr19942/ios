@@ -8,38 +8,21 @@
 import SwiftUI
 
 struct EditUserProfileView: View {
-    @EnvironmentObject var languageManager: LanguageService
     @EnvironmentObject var navigationManager: NavigationService
     @Environment(\.dismiss) var dismiss
-    
+
     let selectionType: SelectionType
     let initialValue: String?
     let topPadding: CGFloat
     let onValueSelected: (String?) -> Void
-    
+
     @State private var selectedValue: String?
     @State private var showUnsavedChangesModal = false
-    
-    private var normalizedSelectedValue: String? {
-        if selectionType == .language {
-            return languageManager.displayLanguage(selectedValue ?? "")
-        } else {
-            return selectedValue
-        }
-    }
-    
-    private var normalizedInitialValue: String? {
-        if selectionType == .language {
-            return languageManager.displayLanguage(initialValue ?? "")
-        } else {
-            return initialValue
-        }
-    }
-    
+
     private var hasUnsavedChanges: Bool {
-        normalizedSelectedValue != normalizedInitialValue
+        selectedValue != initialValue
     }
-    
+
     init(
         selectionType: SelectionType,
         initialValue: String?,
@@ -50,16 +33,9 @@ struct EditUserProfileView: View {
         self.initialValue = initialValue
         self.topPadding = topPadding
         self.onValueSelected = onValueSelected
-        
-        if selectionType == .language {
-            let fallbackValue = LanguageService.shared.displayLanguage(LanguageService.shared.currentLanguage)
-            let initialLanguage = initialValue.map { LanguageService.shared.displayLanguage($0) } ?? fallbackValue
-            _selectedValue = State(initialValue: initialLanguage)
-        } else {
-            _selectedValue = State(initialValue: initialValue)
-        }
+        _selectedValue = State(initialValue: initialValue)
     }
-    
+
     var body: some View {
         ZStack {
             VStack {
@@ -77,11 +53,7 @@ struct EditUserProfileView: View {
                         }
                     },
                     onRightTap: {
-                        if selectionType == .language,
-                           let value = normalizedSelectedValue {
-                            LanguageService.shared.currentLanguage = LanguageService.shared.normalizedLanguageCode(value)
-                        }
-                        onValueSelected(normalizedSelectedValue)
+                        onValueSelected(selectedValue)
                         dismiss()
                     }
                 )
@@ -91,15 +63,13 @@ struct EditUserProfileView: View {
                         ForEach(selectionType.options.indices, id: \.self) { index in
                             let option = selectionType.options[index]
                             let subtitle = selectionType.optionSubtitles[index]
-                            
+
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(selectionType == .language
-                                         ? languageManager.displayLanguage(option)
-                                         : option.localized)
-                                    .foregroundColor(.primary)
-                                    .customFont(style: .bodyLRegular16_20)
-                                    
+                                    Text(option.localized)
+                                        .foregroundColor(.primary)
+                                        .customFont(style: .bodyLRegular16_20)
+
                                     if !subtitle.isEmpty {
                                         Text(subtitle.localized)
                                             .foregroundColor(Color.black.opacity(0.56))
@@ -107,16 +77,9 @@ struct EditUserProfileView: View {
                                     }
                                 }
                                 Spacer()
-                                if selectionType == .language {
-                                    if languageManager.displayLanguage(selectedValue ?? "") == languageManager.displayLanguage(option) {
-                                        Image(systemName: "checkmark")
-                                            .foregroundColor(.blue43)
-                                    }
-                                } else {
-                                    if selectedValue == option {
-                                        Image(systemName: "checkmark")
-                                            .foregroundColor(.blue43)
-                                    }
+                                if selectedValue == option {
+                                    Image(systemName: "checkmark")
+                                        .foregroundColor(.blue43)
                                 }
                             }
                             .padding(.horizontal, 16)
@@ -129,7 +92,7 @@ struct EditUserProfileView: View {
                                     selectedValue = option
                                 }
                             }
-                            
+
                             if index != selectionType.localizedOptions.indices.last {
                                 UniversalDivider()
                             }
@@ -138,7 +101,7 @@ struct EditUserProfileView: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarBackButtonHidden(true)
-                
+
             }
             .background(Color.background)
             if showUnsavedChangesModal {

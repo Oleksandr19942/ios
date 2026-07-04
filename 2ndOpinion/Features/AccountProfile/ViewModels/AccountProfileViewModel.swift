@@ -155,7 +155,6 @@ final class AccountProfileViewModel: ObservableObject {
         guard let userViewModel else { return }
 
         await loadAvatar()
-        await userViewModel.updateLanguage(LanguageService.shared.currentLanguage)
 
         if let userId = user?.id, let pm = pushManager {
             fcmTokenVM.observeDeviceToken(pushManager: pm, userId: userId)

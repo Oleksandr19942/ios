@@ -19,7 +19,6 @@ struct AppEnvironmentModifier: ViewModifier {
             .environmentObject(container.medicationInfoViewModel)
             .environmentObject(container.websiteManager)
             .environmentObject(container.summaryViewModel)
-            .environmentObject(container.languageManager)
             .environmentObject(container.navigationManager)
             .environmentObject(container.noteViewModel)
             .environmentObject(container.appleHealthViewModel)

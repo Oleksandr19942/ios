@@ -53,7 +53,6 @@ extension UserDataModel {
         case .ethnicity: return ethnicity
         case .conditions: return medicalConditions
         case .allergies: return allergies
-        case .language: return language
         }
     }
     

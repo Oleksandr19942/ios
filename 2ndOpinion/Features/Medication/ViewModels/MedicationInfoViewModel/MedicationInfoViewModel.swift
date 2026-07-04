@@ -82,9 +82,14 @@ class MedicationInfoViewModel: ObservableObject {
         let formChanged = form != (initial.form ?? "")
         let frequencyChanged = frequency != (initial.frequency ?? "")
         let durationChanged = duration != (initial.duration ?? "")
+        let imageURLChanged = imageURL != initial.url
+        let startDateChanged = Self.hasStartDateChanged(
+            from: initial.startDate?.foundationDate,
+            to: startDate
+        )
 
         return nameChanged || strengthChanged || unitChanged || formChanged ||
-               frequencyChanged || durationChanged
+               frequencyChanged || durationChanged || imageURLChanged || startDateChanged
     }
 
     var isFormValid: Bool {
@@ -141,5 +146,16 @@ class MedicationInfoViewModel: ObservableObject {
         medicationInfo = nil
         resetFields()
         showNewMedication = true
+    }
+
+    private static func hasStartDateChanged(from initial: Date?, to current: Date?) -> Bool {
+        switch (initial, current) {
+        case (nil, nil):
+            return false
+        case (let initial?, let current?):
+            return !Calendar.current.isDate(initial, inSameDayAs: current)
+        default:
+            return true
+        }
     }
 }

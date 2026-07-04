@@ -296,6 +296,67 @@ final class MedicationInfoViewModelTests: XCTestCase {
         // Then
         XCTAssertTrue(sut.hasUnsavedChanges())
     }
+
+    // MARK: - hasUnsavedChanges Tests (Edit Mode)
+
+    func testHasUnsavedChanges_EditMode_NoChanges() {
+        let medication = Medication(
+            userId: "user-1",
+            name: "Aspirin",
+            strength: "100",
+            unit: "mg",
+            form: "Tablet",
+            duration: "30 days",
+            frequency: "Daily",
+            startDate: Temporal.DateTime(Date())
+        )
+
+        sut.openMedication(medication, mode: .edit)
+
+        XCTAssertFalse(sut.hasUnsavedChanges())
+    }
+
+    func testHasUnsavedChanges_EditMode_StartDateChanged() {
+        let initialDate = Calendar.current.date(from: DateComponents(year: 2025, month: 1, day: 1))!
+        let updatedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 2, day: 1))!
+
+        let medication = Medication(
+            userId: "user-1",
+            name: "Aspirin",
+            strength: "100",
+            unit: "mg",
+            form: "Tablet",
+            duration: "30 days",
+            frequency: "Daily",
+            startDate: Temporal.DateTime(initialDate)
+        )
+
+        sut.openMedication(medication, mode: .edit)
+        sut.startDate = updatedDate
+
+        XCTAssertTrue(sut.hasUnsavedChanges())
+    }
+
+    func testHasUnsavedChanges_EditMode_StartDateSameDay() {
+        let initialDate = Calendar.current.date(from: DateComponents(year: 2025, month: 1, day: 1, hour: 9))!
+        let sameDayDate = Calendar.current.date(from: DateComponents(year: 2025, month: 1, day: 1, hour: 18))!
+
+        let medication = Medication(
+            userId: "user-1",
+            name: "Aspirin",
+            strength: "100",
+            unit: "mg",
+            form: "Tablet",
+            duration: "30 days",
+            frequency: "Daily",
+            startDate: Temporal.DateTime(initialDate)
+        )
+
+        sut.openMedication(medication, mode: .edit)
+        sut.startDate = sameDayDate
+
+        XCTAssertFalse(sut.hasUnsavedChanges())
+    }
     
     // MARK: - hideDatePicker Tests
     
